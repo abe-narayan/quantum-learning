@@ -1,6 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
+import { AmplitudeDampingDecay, T2Ceiling } from "@/components/visualizations/lazy";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { StateVector } from "@/lib/quantum/state";
@@ -14,7 +15,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Lindblad Master Equation",
   description:
-    "The continuous-time differential equation deliberately left unbuilt earlier, derived as the most general Markovian CP generator, then shown to reproduce this platform's existing discrete amplitude-damping channel exactly at every timestep, not just in an infinitesimal limit.",
+    "The differential equation for a system that loses information to an environment with no memory.",
   course: "quantum-information-theory",
   module: "the-lindblad-master-equation",
   order: 4,
@@ -25,14 +26,14 @@ export const lessonMeta = {
     "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence",
   ],
   objectives: [
-    "Derive the GKLS (Lindblad) equation's structure from the requirement that its generated dynamics stay completely positive and trace-preserving",
+    "State the GKLS (Lindblad) form of a Markovian generator and show that it gives completely positive, trace-preserving dynamics to first order in the time step",
     "Solve the Lindblad equation for pure amplitude damping and pure dephasing in closed form",
-    "Prove the discrete Kraus channel already implemented in this platform is the Lindblad equation evaluated exactly at t=dt, and derive the T2<=2T1 bound from first principles",
+    "Prove the discrete amplitude-damping Kraus channel is the Lindblad equation evaluated exactly at $t = dt$, and derive the $T_2 \\le 2T_1$ bound from first principles",
   ],
   related: [
     {
       slug: "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence",
-      note: "That lesson states T2<=2T1 with its Markovian proviso attached but no derivation; this lesson supplies the derivation, from the Lindblad generator's linearity in its jump operators, and shows exactly where that proviso is spent.",
+      note: "That lesson states $T_2 \\le 2T_1$, on the condition that the noise is Markovian, without deriving it. Here it follows from the generator adding one term per jump operator, and you can see where the Markovian condition is used.",
     },
   ],
 };
@@ -50,75 +51,35 @@ export const rhoPlus = pureStateDensityMatrix(plus);
 export const rhoPlusAfterOneStep = applyChannelRepeatedly(rhoPlus, amplitudeDampingChannel(gammaStep), 1);
 export const predictedCoherence = Math.SQRT1_2 * Math.SQRT1_2 * Math.exp(-dt / (2 * T1));
 
-export const t1Frames = [
-  {
-    paramLabel: "",
-    series: [
-      {
-        label: "Continuous P(1)(t) = e^(-t/T1)",
-        color: "brand",
-        points: Array.from({ length: 41 }, (_, i) => {
-          const t = (i / 40) * 2 * T1;
-          return { x: t, y: Math.exp(-t / T1) };
-        }),
-      },
-      {
-        label: "Discrete Kraus channel, stepped",
-        color: "accent",
-        points: Array.from({ length: 41 }, (_, i) => {
-          const steps = Math.round((i / 40) * 2 * N);
-          const r = applyChannelRepeatedly(rho1, amplitudeDampingChannel(gammaStep), steps);
-          return { x: steps * dt, y: r.get(1, 1).re };
-        }),
-      },
-    ],
-  },
-];
+export const bigStep = T1 / 2;
+export const bigChannel = amplitudeDampingChannel(decayProbabilityForTimestep(T1, bigStep));
+export const stepTimes = [0, 1, 2, 3, 4];
+export const populationSteps = stepTimes.map((n) => [
+  n * bigStep,
+  applyChannelRepeatedly(rho1, bigChannel, n).get(1, 1).re,
+]);
+export const coherenceSteps = stepTimes.map((n) => [
+  n * bigStep,
+  applyChannelRepeatedly(rhoPlus, bigChannel, n).get(0, 1).magnitude() / rhoPlus.get(0, 1).magnitude(),
+]);
 
-export const rhoPlusInitialCoherence = rhoPlus.get(0, 1).magnitude();
-export const t2Frames = [
-  {
-    paramLabel: "",
-    series: [
-      {
-        label: "Continuous |ρ01|(t) = |ρ01(0)| e^(-t/2T1)",
-        color: "brand",
-        points: Array.from({ length: 41 }, (_, i) => {
-          const t = (i / 40) * 2 * T1;
-          return { x: t, y: rhoPlusInitialCoherence * Math.exp(-t / (2 * T1)) };
-        }),
-      },
-      {
-        label: "Discrete Kraus channel, stepped",
-        color: "accent",
-        points: Array.from({ length: 41 }, (_, i) => {
-          const steps = Math.round((i / 40) * 2 * N);
-          const r = applyChannelRepeatedly(rhoPlus, amplitudeDampingChannel(gammaStep), steps);
-          return { x: steps * dt, y: r.get(0, 1).magnitude() };
-        }),
-      },
-    ],
-  },
-];
-
-<LessonHook eyebrow="Two pictures, one dynamics">
-  The Lindblad master equation and this platform's discrete Kraus
-  channels aren't just analogous descriptions of decoherence. They are
-  the same dynamics, sampled at different resolutions.
+<LessonHook>
+  A qubit with $T_1=2$ (in any time unit) starts in $|1\rangle$. Apply a weak
+  amplitude-damping channel 2000 times, once for every $0.001$ of time, or
+  solve a differential equation up to $t=2$. Both give
+  $P(1)=e^{-1}\approx0.368$.
 </LessonHook>
 
-## From Discrete Kraus Steps to a Generator
+## What differential equation produces a noise channel?
 
-Open Quantum Systems & Kraus Operators built the discrete Kraus picture
-of decoherence and explicitly declined to build the continuous-time
-differential equation underneath it, noting that "no lesson in this
-course needs it." This course does. The **Lindblad master equation**
-(more precisely, the **GKLS equation**, after Gorini, Kossakowski,
-Sudarshan, and Lindblad) is the continuous-time generator of the kind
-of Markovian, completely-positive evolution this platform's Kraus
-channels already implement at discrete steps. What this lesson proves is
-sharper than an analogy: one discrete Kraus step is an exact sample of
-the continuous flow, at any step size, not an approximation to it.
+Open Quantum Systems & Kraus Operators described decoherence as discrete
+Kraus steps and left out the continuous-time equation underneath them. That
+equation is the **Lindblad master equation** (more precisely, the **GKLS
+equation**, after Gorini, Kossakowski, Sudarshan, and Lindblad), the
+generator of the Markovian, completely positive evolution that Kraus channels
+apply in discrete steps. For amplitude damping and dephasing, one discrete
+Kraus step is an exact sample of the continuous flow at any step size, not an
+approximation to it.
 
 Primary sources: V. Gorini, A.
 Kossakowski, and E. C. G. Sudarshan, "Completely Positive Dynamical
@@ -127,16 +88,7 @@ and G. Lindblad, "On the Generators of Quantum Dynamical Semigroups,"
 *Commun. Math. Phys.* **48**, 119–130 (1976), who derived the boxed
 generator's general form independently and in the same year.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d8/Planar_Ion_Trap%3B_Magnesium_Ions_%285884514798%29.jpg"
-  alt="False-color fluorescence images of magnesium ions confined in NIST's planar ion trap, showing 1, 2, 3, 6, and 12 trapped ions"
-  caption="Real trapped-ion qubits like these are one of the physical platforms whose T1 (energy relaxation) and T2 (total coherence) times are measured directly against the Lindblad equation's predictions. T2 is not one of the two mechanisms; it is what both leave behind, 1/T2 = 1/(2·T1) + 1/T_phi, and the pure-dephasing time T_phi (written T_2,pure below) is what the second dissipator actually carries. This lesson's amplitude-damping and dephasing generators are not abstractions; they describe this kind of hardware."
-  credit="Signe Seidelin and John Chiaverini / NIST"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Planar_Ion_Trap;_Magnesium_Ions_(5884514798).jpg"
-  license="Public domain (U.S. federal government work)"
-/>
-
-## The Most General Markovian CP Generator
+## The most general Markovian CP generator
 
 ### What a Markovian CP generator must look like
 
@@ -145,28 +97,34 @@ CPTP maps with $\Lambda_0=\mathbb1$, $\Lambda_{t+s}=\Lambda_t\Lambda_s$
 (Markovian: no memory of the past beyond the current state). Writing
 $\Lambda_t=\mathbb1+\mathcal Lt+O(t^2)$ for small $t$ defines the
 **generator** $\mathcal L$, so that $\dot\rho=\mathcal L(\rho)$. The
-**GKLS theorem** (cited here as a deep structural result, not re-derived
-in full generality; its complete proof requires a careful limiting
-argument on the Choi matrix of $\Lambda_t$ as $t\to0$, beyond this
-lesson's scope) states that *any* generator of a completely positive,
+**GKLS theorem** (a deep structural result that we cite; its complete proof
+needs a careful limiting argument on the Choi matrix of $\Lambda_t$ as
+$t\to0$) states that *any* generator of a completely positive,
 trace-preserving Markovian semigroup necessarily has the form
 
 <TheoremBox title="GKLS (Lindblad) equation" provenance="cited">
+<TheoremNote>
 
 **Hypotheses.** $\mathcal H$ is finite-dimensional, and
 $\{\Lambda_t\}_{t\geq0}$ is a CPTP semigroup that is *uniformly*
 continuous, meaning $\|\Lambda_t-\mathbb1\|\to0$ in operator norm as
 $t\to0$. That is what makes the generator $\mathcal L$ a bounded operator
 with a power series, and in finite dimensions it comes free with
-continuity. In infinite dimensions it does not, and the difference is
-real: a damped harmonic oscillator's semigroup on $L^2(\mathbb R)$ is
+continuity. In infinite dimensions it does not. A damped harmonic
+oscillator's semigroup on $L^2(\mathbb R)$ is
 only *strongly* continuous, its generator is unbounded, and the boxed
 form then holds only formally, on a dense domain, with the sum over $k$
-requiring its own convergence argument. Every qubit in this lesson is
-safely finite-dimensional.
+requiring its own convergence argument. A qubit is finite-dimensional.
+
+</TheoremNote>
+
+**Conclusion.** The generator of the semigroup has the form
 
 $$
-\boxed{\dot\rho = \mathcal L(\rho) = -i[H,\rho] + \sum_k\left(L_k\rho L_k^\dagger - \frac12\{L_k^\dagger L_k,\rho\}\right)}
+\boxed{\begin{aligned}
+\dot\rho = \mathcal L(\rho) &= -i[H,\rho] \\
+&\quad+ \sum_k\left(L_k\rho L_k^\dagger - \tfrac12\{L_k^\dagger L_k,\rho\}\right)
+\end{aligned}}
 $$
 
 for some Hermitian $H$ (an effective Hamiltonian) and some set of
@@ -174,10 +132,9 @@ for some Hermitian $H$ (an effective Hamiltonian) and some set of
 
 </TheoremBox>
 
-What *is* proved here directly
-is the converse, sufficiency direction: that this form does generate
-valid CPTP dynamics, by connecting it explicitly to the
-discrete Kraus picture already built and trusted on this platform.
+We prove the converse, sufficiency: this form does generate valid CPTP
+dynamics, as you can see by connecting it to the discrete Kraus picture of
+Open Quantum Systems & Kraus Operators.
 
 ### Sufficiency: recovering a Kraus form at first order in $dt$
 
@@ -185,7 +142,11 @@ Exponentiate $\mathcal L$ over one short step $dt$:
 $\rho(t+dt)\approx\rho(t)+\mathcal L(\rho)\,dt$. Group terms into
 
 $$
-\rho(t+dt) \approx K_0\rho K_0^\dagger + \sum_{k\geq1}K_k\rho K_k^\dagger, \qquad K_0 = I + \Big(-iH-\tfrac12\sum_kL_k^\dagger L_k\Big)dt, \qquad K_k = \sqrt{dt}\,L_k\ (k\geq1)
+\begin{gathered}
+\rho(t+dt) \approx K_0\rho K_0^\dagger + \sum_{k\geq1}K_k\rho K_k^\dagger, \\
+K_0 = I + \Big(-iH-\tfrac12\sum_kL_k^\dagger L_k\Big)dt, \\
+K_k = \sqrt{dt}\,L_k\ (k\geq1)
+\end{gathered}
 $$
 
 Check trace-preservation to $O(dt)$: $K_0^\dagger K_0\approx I+\big(iH-\tfrac12\sum_kL_k^\dagger L_k\big)dt+\big(-iH-\tfrac12\sum_kL_k^\dagger L_k\big)dt=I-dt\sum_kL_k^\dagger L_k$
@@ -201,14 +162,14 @@ dynamics at every infinitesimal step.
 ### Solving it exactly for amplitude damping
 
 <PredictBeforeReveal
-  question="Under pure amplitude damping (population decaying from |1⟩ to |0⟩ at rate Gamma), how fast do you expect the off-diagonal coherence rho01 to decay, relative to the population?"
+  question="Under pure amplitude damping (population decaying from $|1\rangle$ to $|0\rangle$ at rate $\Gamma$), how fast do you expect the off-diagonal coherence $\rho_{01}$ to decay, relative to the population?"
   options={[
-    { label: "The same rate, Gamma, since it is all one decay process", value: "same" },
-    { label: "Twice as fast, rate 2*Gamma, since losing population should scramble phase even harder", value: "double" },
-    { label: "Half as fast, rate Gamma/2", value: "half" },
+    { label: "The same rate, $\\Gamma$", value: "same" },
+    { label: "Twice as fast, rate $2\\Gamma$", value: "double" },
+    { label: "Half as fast, rate $\\Gamma/2$", value: "half" },
   ]}
   correctValue="half"
-  explanation="The coherence decays at exactly half the population's rate, derived below from the Lindblad equation's own algebra. That factor of two is why pure amplitude damping alone gives T2 = 2*T1 rather than T2 = T1. It is the best-case coherence time a purely population-decaying qubit can have, before any additional pure dephasing shortens it further."
+  explanation="The coherence decays at exactly half the population's rate, derived below from the Lindblad equation's own algebra. That factor of two is why pure amplitude damping alone gives $T_2=2T_1$ rather than $T_2=T_1$. It is the best-case coherence time a purely population-decaying qubit can have, before any additional pure dephasing shortens it further."
 />
 
 Take $H=0$ and a single jump operator $L=\sqrt\Gamma\,\sigma_-$, where
@@ -218,7 +179,10 @@ direct computation gives $\sigma_-\rho\sigma_-^\dagger=\rho_{11}|0\rangle\langle
 and $\sigma_-^\dagger\sigma_-=|1\rangle\langle1|$, so
 
 $$
-\dot\rho = \Gamma\left(\sigma_-\rho\sigma_-^\dagger-\tfrac12\{\sigma_-^\dagger\sigma_-,\rho\}\right) = \Gamma\begin{pmatrix}\rho_{11} & -\rho_{01}/2\\ -\rho_{10}/2 & -\rho_{11}\end{pmatrix}
+\begin{aligned}
+\dot\rho &= \Gamma\left(\sigma_-\rho\sigma_-^\dagger-\tfrac12\{\sigma_-^\dagger\sigma_-,\rho\}\right) \\
+&= \Gamma\begin{pmatrix}\rho_{11} & -\rho_{01}/2\\ -\rho_{10}/2 & -\rho_{11}\end{pmatrix}
+\end{aligned}
 $$
 
 giving two decoupled linear ODEs: $\dot\rho_{11}=-\Gamma\rho_{11}$ and
@@ -226,82 +190,85 @@ $\dot\rho_{01}=-\tfrac\Gamma2\rho_{01}$, with **exact** closed-form
 solutions
 
 $$
-\rho_{11}(t) = \rho_{11}(0)\,e^{-\Gamma t} = \rho_{11}(0)\,e^{-t/T_1}, \qquad \rho_{01}(t) = \rho_{01}(0)\,e^{-\Gamma t/2} = \rho_{01}(0)\,e^{-t/(2T_1)}
+\begin{aligned}
+\rho_{11}(t) &= \rho_{11}(0)\,e^{-\Gamma t} = \rho_{11}(0)\,e^{-t/T_1} \\
+\rho_{01}(t) &= \rho_{01}(0)\,e^{-\Gamma t/2} = \rho_{01}(0)\,e^{-t/(2T_1)}
+\end{aligned}
 $$
 
-The population decays as T1 & T2 Decoherence defined it. The
-*coherence* decays at exactly **half** that rate in the exponent; this
-single fact, derived here for the first time on this platform, is about
-to reproduce the $T_2\leq2T_1$ bound.
+The population decays as T1 & T2 Decoherence defined it. The *coherence*
+decays at exactly **half** that rate in the exponent, and this factor of two
+is where $T_2\leq2T_1$ comes from.
 
-### The discrete channel is this solution, evaluated at $t=dt$: exactly, not approximately
+### One Kraus step is an exact sample of this solution
 
-Apply `amplitudeDampingChannel(gamma)` (Kraus operators
+Apply the amplitude-damping channel with parameter $\gamma$ (Kraus operators
 $K_0=\text{diag}(1,\sqrt{1-\gamma})$, $K_1=\begin{pmatrix}0&\sqrt\gamma\\0&0\end{pmatrix}$)
 to a general $\rho$ directly:
 $\rho'_{11}=\rho_{11}(1-\gamma)$, $\rho'_{01}=\rho_{01}\sqrt{1-\gamma}$
 (both derived the same way Open Quantum Systems & Kraus Operators
 derived trace-preservation for this channel). Substitute
-`decayProbabilityForTimestep`'s exact identity $\gamma(dt)=1-e^{-dt/T_1}$,
+the exact identity $\gamma(dt)=1-e^{-dt/T_1}$,
 so $1-\gamma=e^{-dt/T_1}$:
 
 $$
-\rho'_{11} = \rho_{11}\,e^{-dt/T_1}, \qquad \rho'_{01} = \rho_{01}\sqrt{e^{-dt/T_1}} = \rho_{01}\,e^{-dt/(2T_1)}
+\begin{aligned}
+\rho'_{11} &= \rho_{11}\,e^{-dt/T_1} \\
+\rho'_{01} &= \rho_{01}\sqrt{e^{-dt/T_1}} = \rho_{01}\,e^{-dt/(2T_1)}
+\end{aligned}
 $$
 
 **These are exactly the continuous solutions above, evaluated at
-$t=dt$**, both the population *and* the coherence, not just the
-population T1 & T2 Decoherence already checked. One discrete Kraus step
-with $\gamma=\gamma(dt)$ isn't an approximation to the Lindblad flow;
-it's a single exact sample of it, true for whatever step size $dt$ is
-chosen, matching this platform's engine to full numerical precision:
+$t=dt$**, the coherence as well as the population that T1 & T2 Decoherence
+already checked. One discrete Kraus step with $\gamma=\gamma(dt)$ is a
+single exact sample of the Lindblad flow, for any step size $dt$. Dephasing
+passes the same test in one line: its channel multiplies
+$\rho_{01}$ by $1-\lambda$ and leaves populations alone, so
+$\lambda(dt)=1-e^{-dt/T_{2,\text{pure}}}$ reproduces the dephasing-only
+solution $\rho_{01}(dt)=\rho_{01}(0)\,e^{-dt/T_{2,\text{pure}}}$.
 
-<ParametricCurve
-  frames={t1Frames}
-  xAxisLabel="time t"
-  yAxisLabel="P(1)"
-  ariaLabel="Continuous exponential decay e^(-t/T1) of P(1) plotted against the discrete Kraus channel stepped forward with gamma(dt), for T1=2, showing the two curves coincide exactly"
-/>
+For amplitude damping you can see it for both numbers at once. Take a coarse
+step, $dt=T_1/2$, apply the channel with $\gamma(dt)$ again and again, to
+$|1\rangle$ for the population and to $|+\rangle$ for the coherence, and
+every point lands on the exponential:
 
-The *coherence* matches exactly too: starting from $\rho=|+\rangle\langle+|$ (so
-$\rho_{01}(0)=1/2$) and stepping `amplitudeDampingChannel(gamma(dt))`
-forward with `applyChannelRepeatedly` reproduces
-$|\rho_{01}(t)|=\rho_{01}(0)\,e^{-t/(2T_1)}$ exactly at every sampled
-$t$, over the same time range and using the same platform functions as
-the population chart above, just read off $|\rho_{01}|$ instead of
-$\rho_{11}$:
+<AmplitudeDampingDecay T1={T1} population={populationSteps} coherence={coherenceSteps} />
 
-<ParametricCurve
-  frames={t2Frames}
-  xAxisLabel="time t"
-  yAxisLabel="|ρ₀₁|"
-  ariaLabel="Continuous exponential decay of the coherence magnitude |rho01(t)| = |rho01(0)| e^(-t/2T1), plotted against the discrete Kraus channel stepped forward with gamma(dt) starting from the plus state, for T1=2, showing the two curves coincide exactly"
-/>
-
-### Deriving $T_2\leq2T_1$ from the generator's linearity
+### Deriving $T_2\leq2T_1$ from the generator's additivity
 
 Add a *second*, independent jump operator for pure dephasing,
-$L'=\sqrt{\kappa}\,\sigma_z$ (no population exchange: check
-$\sigma_z\rho\sigma_z-\rho$ has zero diagonal, verified the same way
-Quantum Channels: Kraus and Choi checked structure directly). Its
+$L'=\sqrt{\kappa}\,\sigma_z$. It exchanges no population, since
+$\sigma_z\rho\sigma_z-\rho$ has zero diagonal. Its
 contribution to $\dot\rho_{01}$ works out to $-2\kappa\rho_{01}$, an
 independent exponential channel with its own rate $1/T_{2,\text{pure}}=2\kappa$.
-Because $\mathcal L$ is **linear** in its jump operators, running both
-processes together simply *adds* their individual contributions to
+Because $\mathcal L$ is a **sum** of one dissipator per jump operator,
+running both processes together simply *adds* their individual contributions to
 $\dot\rho_{01}$:
 
-<TheoremBox title="The T2 ≤ 2T1 bound" provenance="derived">
+<TheoremBox title="The T₂ ≤ 2T₁ bound" provenance="derived">
+<TheoremNote>
 
 **Hypotheses.** A single qubit with $H=0$ and exactly two jump
 operators, $L=\sqrt\Gamma\,\sigma_-$ and $L'=\sqrt\kappa\,\sigma_z$ with
-$\Gamma,\kappa\geq0$. The bound survives adding further jump operators,
-since any additional $L''$ can only contribute a non-negative extra rate
-to $\dot\rho_{01}$, but it does assume the dynamics is Markovian: a
-non-Markovian bath can transiently return coherence and violate this as
-an instantaneous statement.
+$\Gamma,\kappa\geq0$. The bound survives adding an excitation operator
+$\sigma_+$, which raises $1/T_1$ and the coherence rate in the same
+two-to-one proportion. It does not follow from this argument for an
+arbitrary extra jump operator: $\sigma_x$ noise, for instance, couples
+$\rho_{01}$ to $\rho_{10}$, so the coherence no longer has a single decay
+rate, and the bound then needs the two transverse directions to be
+averaged, as happens for a qubit precessing fast about $z$. It also
+assumes the dynamics is Markovian: a non-Markovian bath can transiently
+return coherence and violate this as an instantaneous statement.
+
+</TheoremNote>
+
+**Conclusion.** The coherence decays as
 
 $$
-\dot\rho_{01} = -\Big(\tfrac{\Gamma}{2}+2\kappa\Big)\rho_{01} \qquad\Longrightarrow\qquad \frac1{T_2} = \frac1{2T_1} + \frac1{T_{2,\text{pure}}}
+\begin{gathered}
+\dot\rho_{01} = -\Big(\tfrac{\Gamma}{2}+2\kappa\Big)\rho_{01} \\
+\Longrightarrow\quad \frac1{T_2} = \frac1{2T_1} + \frac1{T_{2,\text{pure}}}
+\end{gathered}
 $$
 
 Since $1/T_{2,\text{pure}}\geq0$ always, $1/T_2\geq1/(2T_1)$, i.e.
@@ -309,60 +276,71 @@ $\boxed{T_2\leq2T_1}$.
 
 </TheoremBox>
 
-This bound is **derived** from the Lindblad generator's
-structure, which is what turns the Markovian proviso T1 & T2
-Decoherence could only assert into a hypothesis you can watch being
-spent. Equality holds exactly when
+Plot $T_2$ against the pure-dephasing time and the ceiling is easy to see:
+
+<T2Ceiling />
+
+The bound is **derived** from the structure of the Lindblad generator, so
+the Markovian condition that T1 & T2 Decoherence could only assert is now a
+hypothesis you can see being used. Equality holds exactly when
 $T_{2,\text{pure}}\to\infty$ (no pure dephasing at all, a "T1-limited"
 device in that lesson's language).
 
-The rate equation also fixes what a datasheet number may be fed into
-which generator, and this is the one place the distinction bites in
-practice. $T_2$ is the *total* coherence time, not the pure-dephasing
+The rate equation also says which datasheet number goes into which
+generator, and in practice this is where people slip. $T_2$ is the *total*
+coherence time, not the pure-dephasing
 mechanism: it is $1/T_2=1/(2T_1)+1/T_{2,\text{pure}}$ already summed.
 So the dephasing jump operator's constant is $T_{2,\text{pure}}$, and
 handing it a measured $T_2$ while an amplitude-damping generator with
 that device's $T_1$ is also running counts the relaxation contribution
 twice and predicts coherence decaying faster than the device does. The
-same caution applies to this platform's `dephasingChannel`, whose
+same caution applies to the dephasing channel, whose
 strength parameter reproduces a measured $T_2$ envelope only when it acts
 alone.
 
-## Decoherence as Continuous Drift
+## Is decoherence a continuous process?
 
-The Lindblad equation says decoherence is a *continuous drift*, not a
-sequence of discrete jolts: the discrete Kraus channel was always a
-coarse-grained snapshot of this same underlying continuous process, and
-this lesson's exact-match calculation proves that snapshot loses no
-information whatsoever about the dynamics, for any step size. The
-$T_2\leq2T_1$ bound stops being an empirical hardware-datasheet rule and
-becomes a structural consequence of how independent noise channels
-combine: any two Lindblad jump operators contribute additively to every
-coherence's decay rate, so adding a *new* noise source can only shrink
-$T_2$ further, never lengthen it.
+In the Lindblad description, yes. Decoherence is a *continuous drift*, and a
+discrete Kraus channel is a coarse-grained snapshot of it. For amplitude
+damping and dephasing the snapshot loses no information about the dynamics
+at any step size. So $T_2\leq2T_1$ is more than an empirical rule from
+hardware datasheets: it follows from how independent noise channels combine.
+The generator adds one dissipator per jump operator, and for relaxation plus
+pure dephasing their coherence decay rates add, so the extra dephasing can
+only shrink $T_2$.
 
-## The Discrete Channel Recovered Exactly
+<ExternalFigure
+  src="/images/photos/planar-ion-trap-magnesium-ions.webp"
+  width={500}
+  height={375}
+  alt="Five false-color panels on dark blue showing 1, 2, 3, 6 and 12 bright ions, the twelve bent into a zigzag"
+  caption="False-color images of 1, 2, 3, 6 and 12 magnesium ions held in a NIST planar trap. An ion used as a qubit is never quite alone: its surroundings give it a relaxation time and a dephasing time, the two rates a Lindblad equation carries."
+  title="Planar Ion Trap; Magnesium Ions"
+  credit="Signe Seidelin and John Chiaverini / NIST"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Planar_Ion_Trap;_Magnesium_Ions_(5884514798).jpg"
+  license="Public domain (U.S. federal government work)"
+  changes="resized"
+/>
+
+## Worked example: 2000 damping steps
 
 **Verify $P_1(T_1)=e^{-1}$ using $N=2000$ discrete steps of size
-$dt=T_1/N$, confirming the exact match holds even far from the
-infinitesimal limit.**
+$dt=T_1/N$, confirming the exact match accumulates over many steps with no
+drift. (It holds for any $N$, down to a single step of size $T_1$.)**
 
 With $T_1=2$, $dt=0.001$ (so $N=2000$ steps reach $t=T_1$),
 $\gamma(dt)=1-e^{-dt/T_1}\approx0.00049988$. Stepping
-`amplitudeDampingChannel(gamma(dt))` $N=2000$ times via
-`applyChannelRepeatedly` on $\rho=|1\rangle\langle1|$ gives
+the amplitude-damping channel with $\gamma(dt)$ $N=2000$ times
+on $\rho=|1\rangle\langle1|$ gives
 $\rho_{11}(N\,dt)\approx0.367879441$, matching $e^{-1}\approx0.367879441$
-to 9 decimal places; this platform's own existing test suite already
-confirms this (T1 & T2 Decoherence cites it for $N=10,100,1000$;
-here it's shown to hold for the coherence as well).
-Starting instead from $\rho=|+\rangle\langle+|$ and taking just **one**
+to 9 decimal places (T1 & T2 Decoherence cites this for $N=10,100,1000$).
+The coherence matches too. Starting instead from $\rho=|+\rangle\langle+|$ and taking just **one**
 step of size $dt=0.001$: the off-diagonal entry shrinks from $0.5$ to
-$0.5\,e^{-dt/(2T_1)}\approx0.499875$, matching
-`applyChannelRepeatedly`'s single-step output exactly.
+$0.5\,e^{-dt/(2T_1)}\approx0.499875$, the value one channel step gives.
 
-## Where the Factor of Two Comes From
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking coherence decays at the same rate as population under pure
 amplitude damping.** The derivation above shows the coherence decay
 *rate* is exactly half the population decay rate ($\Gamma/2$ vs
@@ -370,17 +348,16 @@ $\Gamma$), which is why pure amplitude damping alone gives
 $T_2=2T_1$, not $T_2=T_1$.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming the Kraus-channel/Lindblad-equation match is only
 approximate for small $dt$.** It's exact, for both channels covered
 here, at *any* step size: the algebra above never used a small-$dt$
-approximation once $\gamma(dt)=1-e^{-dt/T_1}$ (the platform's own
-`decayProbabilityForTimestep`) was substituted in; the first-order
-$K_0,K_k$ construction earlier in this lesson is the *general* sufficiency
-argument, not what's being used for this specific numerical check.
+approximation once $\gamma(dt)=1-e^{-dt/T_1}$ was substituted in; the first-order
+$K_0,K_k$ construction above is the *general* sufficiency argument, and the
+exact match doesn't rely on it.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Derive $\dot\rho_{00}$ from the amplitude-damping Lindblad equation
    above, and confirm $\rho_{00}(t)+\rho_{11}(t)=1$ is preserved for all
@@ -415,21 +392,27 @@ argument, not what's being used for this specific numerical check.
    and adding the two,
 
    $$
-   \rho_{00}(t)+\rho_{11}(t)=\rho_{00}(0)+\rho_{11}(0)-\rho_{11}(0)e^{-\Gamma t}+\rho_{11}(0)e^{-\Gamma t}=1.
+   \begin{aligned}
+   \rho_{00}(t)+\rho_{11}(t)&=\rho_{00}(0)+\rho_{11}(0) \\
+   &\quad-\rho_{11}(0)e^{-\Gamma t} \\
+   &\quad+\rho_{11}(0)e^{-\Gamma t}=1.
+   \end{aligned}
    $$
 
    Every bit of population that leaves $|1\rangle$ arrives in $|0\rangle$,
    which is what a decay process should do and what the $\sigma_-$ jump
    operator was chosen to say.
 
-   The more useful observation is that this is not a special property of
-   amplitude damping. Trace preservation is built into the shape of the
+   This isn't special to amplitude damping. Trace preservation is built into the shape of the
    GKLS generator for *any* $H$ and any $\{L_k\}$:
 
    $$
-   \mathrm{Tr}\,\mathcal L(\rho)=\underbrace{-i\,\mathrm{Tr}[H,\rho]}_{=\,0}
-   +\sum_k\Big(\underbrace{\mathrm{Tr}(L_k\rho L_k^\dagger)}_{=\,\mathrm{Tr}(L_k^\dagger L_k\rho)}
-   -\tfrac12\underbrace{\mathrm{Tr}\{L_k^\dagger L_k,\rho\}}_{=\,2\,\mathrm{Tr}(L_k^\dagger L_k\rho)}\Big)=0,
+   \begin{aligned}
+   \mathrm{Tr}\,\mathcal L(\rho)&=\underbrace{-i\,\mathrm{Tr}[H,\rho]}_{=\,0} \\
+   &\quad+\sum_k\Big(\underbrace{\mathrm{Tr}(L_k\rho L_k^\dagger)}_{=\,\mathrm{Tr}(L_k^\dagger L_k\rho)}
+   -\tfrac12\underbrace{\mathrm{Tr}\{L_k^\dagger L_k,\rho\}}_{=\,2\,\mathrm{Tr}(L_k^\dagger L_k\rho)}\Big) \\
+   &=0,
+   \end{aligned}
    $$
 
    using cyclicity of the trace on the jump term and
@@ -437,8 +420,7 @@ argument, not what's being used for this specific numerical check.
    factor of $\tfrac12$ in the boxed equation is there for this
    reason: it is the unique coefficient that makes the anticommutator's
    trace cancel the jump term's. Change it and the equation stops
-   describing probability. That is worth knowing when reading the boxed
-   form, because the $\tfrac12$ otherwise looks like a convention.
+   describing probability, so the $\tfrac12$ is not a convention.
 
    </details>
 
@@ -465,17 +447,18 @@ argument, not what's being used for this specific numerical check.
    sign:
 
    $$
-   \sigma_z\rho\,\sigma_z=\begin{pmatrix}\rho_{00}&-\rho_{01}\\-\rho_{10}&\rho_{11}\end{pmatrix},
-   \qquad
+   \begin{gathered}
+   \sigma_z\rho\,\sigma_z=\begin{pmatrix}\rho_{00}&-\rho_{01}\\-\rho_{10}&\rho_{11}\end{pmatrix}, \\
    \dot\rho=\kappa\begin{pmatrix}0&-2\rho_{01}\\-2\rho_{10}&0\end{pmatrix}.
+   \end{gathered}
    $$
 
    So $\dot\rho_{00}=\dot\rho_{11}=0$ exactly, at every instant and for
    every initial state, while $\dot\rho_{01}=-2\kappa\rho_{01}$ gives
    $\rho_{01}(t)=\rho_{01}(0)e^{-2\kappa t}=\rho_{01}(0)e^{-t/T_{2,\rm pure}}$
-   with $\kappa=1/(2T_{2,\rm pure})$, which is the rate the lesson quotes.
+   with $\kappa=1/(2T_{2,\rm pure})$, the rate quoted above.
 
-   "Exactly constant" is worth pausing on: this is not a decay so slow it
+   "Exactly constant" means this is not a decay so slow it
    is negligible, it is a derivative that is identically zero. The
    structural reason is that $\sigma_z$ is diagonal in the population
    basis, so $\sigma_z|i\rangle\langle i|\sigma_z=|i\rangle\langle i|$ and
@@ -483,7 +466,7 @@ argument, not what's being used for this specific numerical check.
    channel is a random unitary, applying $Z$ with some probability and $I$
    otherwise, and $Z$ does nothing observable to a population.
 
-   That is the precise sense in which the dephasing is "pure". If the
+   That is what "pure" means here. If the
    qubit's own Hamiltonian is $H_0\propto\sigma_z$, then $[L',H_0]=0$, so
    $\langle H_0\rangle$ is a constant of the motion and the process
    exchanges no energy with the bath at all. It only randomizes the
@@ -493,8 +476,8 @@ argument, not what's being used for this specific numerical check.
 
    One caution about the basis. Populations are constant *in the
    $\sigma_z$ eigenbasis*, the one $L'$ was written in. Start from
-   $|{+}\rangle$ and the populations in the $\sigma_x$ basis decay all the
-   way to $(\tfrac12,\tfrac12)$; that is the same coherence decay, read in
+   $|{+}\rangle$ and the populations in the $\sigma_x$ basis relax from
+   $(1,0)$ to $(\tfrac12,\tfrac12)$; that is the same coherence decay, read in
    rotated coordinates. "Dephasing does not change populations" is a
    statement about a preferred basis, and the preferred basis is whichever
    one the jump operator is diagonal in.
@@ -511,10 +494,13 @@ argument, not what's being used for this specific numerical check.
 
    $T_{2,\rm pure}=200/3\approx66.7\,\mu s$.
 
-   Work in rates, which is the only way these combine cleanly:
+   Work in rates, since rates add:
 
    $$
-   \frac{1}{T_{2,\rm pure}}=\frac{1}{T_2}-\frac{1}{2T_1}=\frac{1}{40}-\frac{1}{100}=0.025-0.010=0.015\ \mu s^{-1},
+   \begin{aligned}
+   \frac{1}{T_{2,\rm pure}}&=\frac{1}{T_2}-\frac{1}{2T_1}=\frac{1}{40}-\frac{1}{100} \\
+   &=0.025-0.010=0.015\ \mu s^{-1},
+   \end{aligned}
    $$
 
    $$
@@ -527,18 +513,17 @@ argument, not what's being used for this specific numerical check.
    it describes only one of the two contributions to a total rate; $66.7>40$,
    as required.
 
-   The engineering content is in the rate split, not the time. Of the total
+   The useful part for an engineer is how the rate splits. Of the total
    coherence decay rate $0.025\ \mu s^{-1}$, amplitude damping supplies
    $0.010$ and pure dephasing supplies $0.015$: sixty percent of this
    device's decoherence has nothing to do with energy relaxation. So
    lengthening $T_1$ is the wrong thing to work on. Even an infinite $T_1$
    would only lift $T_2$ from $40$ to $66.7\,\mu s$, whereas eliminating
    the dephasing source entirely would take it to $2T_1=100\,\mu s$.
-   Rate additivity is what makes that comparison possible at a glance and
-   is the practical reason the Lindblad picture is worth having on a
-   hardware team.
+   Because rates add, you can make that comparison at a glance, which is why
+   the Lindblad picture helps a hardware team.
 
-   The wrong turn to avoid is averaging or subtracting the *times*:
+   Averaging or subtracting the *times* gives nothing physical:
    $2T_1-T_2=60\,\mu s$ is not $T_{2,\rm pure}$ and has no meaning. Decay
    rates add because independent exponential processes multiply their
    survival probabilities; time constants do not.
@@ -562,23 +547,32 @@ argument, not what's being used for this specific numerical check.
    $K_0=I+\big(-iH-\tfrac12\sum_kL_k^\dagger L_k\big)dt$,
 
    $$
-   K_0^\dagger K_0=I+\Big(iH^\dagger-iH-\sum_kL_k^\dagger L_k\Big)dt+O(dt^2),
+   \begin{aligned}
+   K_0^\dagger K_0&=I+\Big(iH^\dagger-iH-\sum_kL_k^\dagger L_k\Big)dt \\
+   &\quad+O(dt^2),
+   \end{aligned}
    $$
 
    and $\sum_{k\geq1}K_k^\dagger K_k=dt\sum_kL_k^\dagger L_k$ exactly. The
    $L$ terms cancel between the two by construction, leaving
 
    $$
-   K_0^\dagger K_0+\sum_{k\geq1}K_k^\dagger K_k=I+i\big(H^\dagger-H\big)\,dt+O(dt^2).
+   \begin{aligned}
+   K_0^\dagger K_0+\sum_{k\geq1}K_k^\dagger K_k&=I+i\big(H^\dagger-H\big)\,dt \\
+   &\quad+O(dt^2).
+   \end{aligned}
    $$
 
    Hermiticity is the condition that kills the surviving term.
 
-   Quantify the damage when it fails. Write $H=H_R+iH_I$ with $H_R,H_I$
+   How large is the damage when it fails? Write $H=H_R+iH_I$ with $H_R,H_I$
    Hermitian; then $i(H^\dagger-H)=2H_I$, so
 
    $$
-   \mathrm{Tr}\,\rho(t+dt)=\mathrm{Tr}\Big[\rho\Big(I+2H_I\,dt\Big)\Big]+O(dt^2)=1+2\,dt\,\langle H_I\rangle_\rho+O(dt^2).
+   \begin{aligned}
+   \mathrm{Tr}\,\rho(t+dt)&=\mathrm{Tr}\Big[\rho\Big(I+2H_I\,dt\Big)\Big]+O(dt^2) \\
+   &=1+2\,dt\,\langle H_I\rangle_\rho+O(dt^2).
+   \end{aligned}
    $$
 
    Total probability drifts at rate $2\langle H_I\rangle$, which is
@@ -588,8 +582,8 @@ argument, not what's being used for this specific numerical check.
    so $\dot\rho$ stops being Hermitian and $\rho$ leaves the space of
    density matrices in a second, independent way.
 
-   The instructive part is that non-Hermiticity is not forbidden here; it
-   is already present, in a precisely metered amount. $K_0$ itself is the
+   Non-Hermiticity isn't ruled out altogether, though. A precise amount of
+   it is already there: $K_0$ itself is the
    short-time propagator of the **effective Hamiltonian**
 
    $$
@@ -602,12 +596,11 @@ argument, not what's being used for this specific numerical check.
    propagate with $H_{\rm eff}$, watch the norm decay, and interpret the
    deficit as the chance to apply an $L_k$ and renormalize.
 
-   So the correct reading of the condition is not "the generator must be
-   Hermitian". It is that the anti-Hermitian part of the generator must be
-   exactly $-\tfrac{i}{2}\sum_kL_k^\dagger L_k$ and nothing more, because
+   So the condition is not "the generator must be Hermitian". The
+   anti-Hermitian part of the generator must be exactly $-\tfrac{i}{2}\sum_kL_k^\dagger L_k$ and nothing more, because
    that is the amount the jump terms $\sum_{k\geq1}K_k\rho K_k^\dagger$ put
    back. Any extra anti-Hermitian piece in $H$ has no jump term to
-   compensate it, and the books do not balance.
+   compensate it, and probability is not conserved.
 
    </details>
 
@@ -618,24 +611,14 @@ argument, not what's being used for this specific numerical check.
 - The GKLS/Lindblad equation
   $\dot\rho=-i[H,\rho]+\sum_k(L_k\rho L_k^\dagger-\tfrac12\{L_k^\dagger L_k,\rho\})$
   is the most general Markovian, completely-positive generator (stated
-  as a cited structural theorem); this lesson proved the converse:
-  that it generates valid Kraus-form dynamics at every
-  infinitesimal step.
+  as a cited structural theorem); the converse, that it generates valid
+  Kraus-form dynamics at every infinitesimal step, is proved above.
 - Solved exactly for amplitude damping: $\rho_{11}(t)=\rho_{11}(0)e^{-t/T_1}$,
   $\rho_{01}(t)=\rho_{01}(0)e^{-t/(2T_1)}$, coherence decays at exactly
   half the population's rate.
-- This platform's existing discrete `amplitudeDampingChannel(gamma(dt))`
+- The discrete amplitude-damping Kraus channel with $\gamma(dt)$
   reproduces this continuous solution **exactly** at $t=dt$, for both
   population and coherence, at any step size.
-- $T_2\leq2T_1$ is derived, not just stated: independent Lindblad jump
-  operators contribute additively to a coherence's total decay rate.
+- $T_2\leq2T_1$ follows from the generator: for relaxation plus pure
+  dephasing, the two jump operators' coherence decay rates add.
 
-## Measuring Distance Between the States That Result
-
-<NextDiscovery>
-  [Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement)
-  turns from open-system dynamics to a question this lesson creates:
-  Lindblad evolution manufactures mixed states, and entanglement measures
-  that were straightforward for pure states stop being straightforward
-  there. That lesson builds the ones that survive.
-</NextDiscovery>

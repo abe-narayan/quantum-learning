@@ -27,7 +27,7 @@ export const bb84FixedEveStrategyErrorRate: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "c",
     optionFeedback: {
-      a: "Eve does guess correctly whenever Alice uses Z, which is half the time. On the other half, when Alice uses X, Eve is certain to be wrong. Averaged over both, the error rate is not 0.",
+      a: "Eve does guess correctly whenever Alice uses Z, which is half the time. On the other half, when Alice uses X, Eve is certain to pick the wrong basis. Averaged over both, the error rate is not 0.",
       b: "Eve's strategy being fixed rather than random doesn't matter to Alice, who does not know Eve's strategy and picks her own basis independently of it. The disturbance mechanism is unaffected.",
       d: "The error rate is still a well-defined average over the two cases (Alice picks Z, or Alice picks X), each with fixed probability 1/2.",
     },
@@ -48,10 +48,10 @@ export const bb84FixedEveStrategyErrorRate: MultipleChoiceProblem = {
     finalAnswer: "The sifted-key error rate stays exactly $25\\%$.",
   },
   explanation: {
-    correctIdea: "A fixed eavesdropping strategy is exactly as detectable as a random one, as long as it is uncorrelated with Alice's basis choice, and it is, since Eve cannot know Alice's random pick in advance.",
+    correctIdea: "Committing to the Z basis leaves the overall error rate exactly where random guessing put it, because Eve still cannot know Alice's random pick in advance. It does change where the errors fall: split by Alice's basis they are $0\\%$ and $50\\%$ rather than $25\\%$ in each, so this Eve is no harder to catch.",
     whyCorrect: "The error-rate derivation only ever used the marginal probability that Eve's basis disagrees with Alice's, and that marginal probability is $1/2$ regardless of whether Eve's guesses are fixed or randomized.",
     whyWrong: [
-      { optionId: "a", text: "Counts only the half of the qubits where Eve happens to be right. On the other half she is guaranteed wrong, and the average is what the sifted-key error rate reports." },
+      { optionId: "a", text: "Counts only the half of the qubits where Eve happens to be right. On the other half she is guaranteed to pick the wrong basis, and the average is what the sifted-key error rate reports." },
       { optionId: "b", text: "Treats determinism as extra disturbance. Alice does not know Eve's strategy and picks independently of it, so the mismatch probability is unmoved." },
       { optionId: "d", text: "Reads Eve's determinism as removing the randomness. Alice's basis choice supplies all the randomness the average needs." },
     ],

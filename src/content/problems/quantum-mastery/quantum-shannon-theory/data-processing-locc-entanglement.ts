@@ -3,19 +3,19 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const dataProcessingLoccEntanglement: ConceptualProblem = {
   meta: {
     slug: "data-processing-locc-entanglement",
-    title: "Why LOCC Can Never Increase Entanglement",
+    title: "Why a Local Operation Cannot Raise Mutual Information",
     course: "quantum-shannon-theory",
     lesson: "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality",
     difficulty: "master",
     estimatedMinutes: 6,
     problemType: "conceptual",
-    tags: ["data-processing-inequality", "locc", "entanglement-monotone"],
+    tags: ["data-processing-inequality", "local-operations", "mutual-information"],
     prerequisites: ["quantum-mastery/quantum-shannon-theory/the-data-processing-inequality"],
   },
   question: {
     type: "conceptual",
     prompt:
-      "Alice and Bob share an entangled pair. Using the data-processing inequality for mutual information, explain why any sequence of local operations Bob performs on his own qubit (plus classical messages to Alice, which carry no quantum state) can never increase A-B correlation, and hence never increase their entanglement.",
+      "Alice and Bob share an entangled pair. Bob applies a local operation to his own qubit $B$ alone, with no communication. Using the inequality that governs mutual information under channels, say which way $I(A:B)$ can move and why.",
     placeholder: "Treat Bob's local operation as a channel N acting on B alone, so B' = N(B) is exactly the Markov-chain setup...",
   },
   answer: {
@@ -29,48 +29,43 @@ export const dataProcessingLoccEntanglement: ConceptualProblem = {
       {
         phrases: ["mutual information", "correlation", "shared information"],
         missingFeedback:
-          "You have the operation. Now name the quantity the inequality actually bounds, the one measuring how much A and B share.",
+          "The inequality bounds one specific quantity: the one measuring how much A and B share.",
       },
       {
-        phrases: ["cannot increase", "never increase", "can only decrease", "monotonic", "data-processing"],
+        phrases: ["cannot increase", "never increase", "can only decrease", "monotonic", "data-processing", "data processing"],
         missingFeedback:
-          "You have the operation and the quantity. Now state the inequality's direction: say which way that quantity is allowed to move under Bob's step.",
-      },
-      {
-        phrases: ["carries no quantum state", "sends no quantum state", "no entanglement is sent", "cannot create entanglement", "adds nothing for the bound"],
-        missingFeedback:
-          "You have handled Bob's quantum step. The protocol also lets him send messages: say what those messages do and do not carry, and why the bound is untroubled by them.",
+          "The inequality has a direction: it fixes which way the shared quantity can move under Bob's step.",
       },
     ],
     incorrectFeedback:
-      "Four things have to be on the page. Name what Bob's local step is, in the vocabulary the lesson's B -> B' arrow uses. Name the quantity being bounded. Name the inequality that bounds it, and state which direction it runs. And say why sending bits back and forth cannot undo the bound, which turns on what a bit does and does not carry.",
+      "Three things have to be on the page. Name what Bob's local step is, in the vocabulary the lesson's $B \\to B'$ arrow uses. Name the quantity being bounded. Name the inequality that bounds it, and state which direction it runs.",
     partialFeedback:
-      "Good start. Two things are still missing: the Markov-chain shape the inequality needs (A then B then B'), and the reason exchanging bits does not reopen what the local step closed.",
+      "A complete answer also gives the Markov-chain shape the inequality needs (A then B then B'), which is what makes the inequality apply to a step touching B alone.",
     modelAnswers: [
-      "Bob's local step is a CPTP channel acting on B alone, so A, B, B' is exactly the Markov chain the data-processing inequality wants, and it gives I(A:B') <= I(A:B). His mutual information with Alice can only decrease, never increase. A classical message carries no quantum state, so it adds nothing for the bound to act on, and no LOCC protocol can create entanglement.",
-      "Treat the local operation as a channel on B only. Data-processing says the correlation cannot increase under it, so the shared information can only decrease. The classical messages send no quantum state, so they cannot create entanglement either.",
+      "Bob's local step is a CPTP channel acting on B alone, so A, B, B' is exactly the Markov chain the data-processing inequality wants, and it gives I(A:B') <= I(A:B). The mutual information A shares with Bob can only decrease, never increase.",
+      "Treat the local operation as a channel on B only. Data-processing says the mutual information cannot increase under it, and the shared correlation can only decrease.",
     ],
   },
   hints: [
-    { text: "Bob's local operation, whatever it physically is, is some CPTP map N acting only on his own qubit: the channel in the lesson's A -> B -> B' Markov chain." },
-    { text: "The lesson's corollary says I(A:B') <= I(A:B) whenever B' = N(B) for a channel touching B alone." },
-    { text: "Classical messages from Bob to Alice carry no quantum state, so they cannot feed back into the quantum mutual information the inequality bounds. They can only help Alice and Bob use the correlation that already survived, not add to it." },
+    { text: "Bob's local operation, whatever it physically is, is some CPTP map N acting only on his own qubit: the channel in the lesson's $A \\to B \\to B'$ Markov chain." },
+    { text: "The lesson's corollary says $I(A{:}B') \\leq I(A{:}B)$ whenever $B' = N(B)$ for a channel touching $B$ alone." },
+    { text: "The hypothesis matters: the inequality covers a channel on $B$ alone. If Bob also sent Alice a classical message, $I(A:B)$ could rise, so this argument says nothing about full LOCC." },
   ],
   solution: {
     steps: [
-      { description: "Model Bob's local operation as a channel N acting on his qubit B alone, producing B' = N(B): exactly the Markov chain A -> B -> B' the lesson's corollary requires." },
-      { description: "The corollary I(A:B') <= I(A:B) then applies directly, with equality only for a reversible (unitary) local operation." },
-      { description: "Classical communication carries no quantum state, so it cannot restore any quantum correlation a local channel destroyed. At best it lets Alice and Bob coordinate how to use whatever correlation remains." },
+      { description: "Model Bob's local operation as a channel $N$ acting on his qubit $B$ alone, producing $B' = N(B)$: exactly the Markov chain $A \\to B \\to B'$ the lesson's corollary requires." },
+      { description: "The corollary $I(A{:}B') \\leq I(A{:}B)$ then applies directly, with equality when the operation is reversible (for example a unitary)." },
+      { description: "State the scope: the bound holds because Bob's operation touches $B$ alone. A classical message from Bob to Alice would be a joint step and can raise $I(A:B)$, so the argument does not extend to LOCC." },
     ],
-    finalAnswer: "Bob's local step is a channel acting on B alone, so the data-processing inequality gives I(A:B') <= I(A:B): his own operation can only lower the mutual information A shares with him. A classical message carries no quantum state, so it adds nothing for the bound to act on, and no LOCC protocol can ever increase A-B entanglement.",
+    finalAnswer: "Bob's local step is a channel acting on $B$ alone, so the data-processing inequality gives $I(A{:}B') \\leq I(A{:}B)$: his own operation can only lower the mutual information $A$ shares with him. The bound needs the operation to touch $B$ alone, with no communication.",
   },
   explanation: {
     correctIdea:
-      "LOCC monotonicity is not a separate postulate. It is the data-processing inequality for mutual information, applied one local step at a time, with classical communication contributing nothing the inequality does not already account for.",
+      "A local operation on B alone is a channel, so the data-processing inequality for mutual information applies to it directly. Mutual information is not an entanglement measure, and classical communication can raise it, so this does not show that LOCC cannot create entanglement; that needs an entanglement monotone.",
     whyCorrect:
-      "Every physically realizable local operation is a CPTP map, the channel class the lesson's monotonicity theorem covers; chaining any number of such steps, with classical messages interleaved, still only ever composes non-increasing steps.",
+      "Every physically realizable local operation is a CPTP map, the channel class the lesson's monotonicity theorem covers; chaining any number of such steps on B alone, with no communication, still only ever composes non-increasing steps.",
     whyWrong: [
-      "Arguing LOCC cannot increase entanglement just because 'no new particles are entangled' skips the mechanism. The data-processing inequality is what makes this precise and quantitative, and what generalizes to noisy or probabilistic local operations rather than idealized ones.",
+      "Concluding that mutual information cannot rise under LOCC is wrong: if Bob flips a coin and tells Alice the result, they share one bit of correlation they did not have before, with no entanglement.",
     ],
   },
 };

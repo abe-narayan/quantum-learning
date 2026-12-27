@@ -1,271 +1,181 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { KatexMath } from "@/components/ui/KatexMath";
+import { useState } from "react";
+import { Handle, Readouts, Slider } from "@/components/figure/controls";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { Ket, Label } from "@/components/figure/marks";
+import { linearScale } from "@/components/figure/scale";
+import { COLOR, STROKE, TICK_LENGTH } from "@/components/figure/spec";
+import { SimulatorFrame } from "@/components/simulators/shared/SimulatorFrame";
 import { Complex } from "@/lib/quantum/complex";
+import { measure } from "@/lib/quantum/measurement";
 import { StateVector } from "@/lib/quantum/state";
-import { measure, measurementDistribution } from "@/lib/quantum/measurement";
-import { formatAmplitudeLatex } from "@/lib/quantum/format";
-import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
-import { SuperpositionJourneyCanvas, type JourneyColumn } from "./SuperpositionJourneyCanvas";
-import { FigureReadouts } from "../FigureReadouts";
+import { ProbabilityStrip } from "../ProbabilityStrip";
 
-const DEFAULT_ALPHA = Math.SQRT1_2;
-/** How long the "measuring…" suspense beat lasts before the result is revealed — long enough to
- * read as a distinct event, short enough not to feel like a loading spinner. */
-const MEASURE_SUSPENSE_MS = 550;
-/** Matches the Bloch-sphere explorer's collapse-flash duration, for the same reason: a brief
- * highlight marking a discontinuous physical event, not a graceful transition. */
-const COLLAPSE_FLASH_MS = 400;
+const START = Math.SQRT1_2;
+const NONE = { zeros: 0, ones: 0, last: null as 0 | 1 | null };
 
-type Tally = { counts: [number, number]; total: number };
-
-const EMPTY_TALLY: Tally = { counts: [0, 0], total: 0 };
+const signed = (value: number) => (value <= -0.005 ? "−" : "") + Math.abs(value).toFixed(2);
 
 /**
- * The platform's first "aha" moment for superposition and measurement: a
- * single qubit alpha|0> + beta|1>, shown as one connected picture running
- * amplitude -> (squared) -> Born-rule probability -> a real, randomly
- * sampled collapse to a definite ket. Every number on screen comes from the
- * same engine used elsewhere (`StateVector`, `measurementDistribution`,
- * `measure`) — nothing here reimplements the Born rule independently.
- *
- * Beta is kept non-negative and derived from alpha by normalization
- * (beta = sqrt(1 - alpha^2)) rather than exposed as its own control: this is
- * the first lesson that introduces amplitudes at all, so the control surface
- * stays to the one slider a first-time reader needs — including its sign,
- * which is deliberately kept adjustable so a learner can see for themselves
- * that a negative amplitude still squares to a positive probability.
+ * One qubit α|0⟩ + β|1⟩, its two amplitudes, the chances they give and the
+ * results of measuring it. β is set by normalization, so the one control is α,
+ * sign included. Each measurement prepares the same state again.
  */
 export function SuperpositionJourney() {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const sliderId = useId();
-
-  const [alpha, setAlpha] = useState(DEFAULT_ALPHA);
-  const [measuredIndex, setMeasuredIndex] = useState<0 | 1 | null>(null);
-  const [isMeasuring, setIsMeasuring] = useState(false);
-  const [collapseFlash, setCollapseFlash] = useState(false);
-  const [tally, setTally] = useState<Tally>(EMPTY_TALLY);
-
-  const suspenseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const flashTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (suspenseTimeoutRef.current !== null) clearTimeout(suspenseTimeoutRef.current);
-      if (flashTimeoutRef.current !== null) clearTimeout(flashTimeoutRef.current);
-    };
-  }, []);
+  const [alpha, setAlpha] = useState(START);
+  const [tally, setTally] = useState(NONE);
 
   const beta = Math.sqrt(Math.max(0, 1 - alpha * alpha));
-  const state = useMemo(() => new StateVector([new Complex(alpha), new Complex(beta)]), [alpha, beta]);
-  const distribution = useMemo(() => measurementDistribution(state), [state]);
+  const state = new StateVector([new Complex(alpha), new Complex(beta)]);
+  const [p0] = state.probabilities();
+  const percent = Math.round(p0 * 100);
+  const total = tally.zeros + tally.ones;
+  const written = `${signed(alpha)}|0⟩ + ${signed(beta)}|1⟩`;
 
-  const columns: [JourneyColumn, JourneyColumn] = [
-    { ketLabel: "0", amplitude: alpha, probability: distribution[0].probability },
-    { ketLabel: "1", amplitude: beta, probability: distribution[1].probability },
-  ];
+  function change(value: number) {
+    // The controls move in hundredths, so ±0.71 stands for the equal superposition.
+    const next = Math.abs(value) === 0.71 ? Math.sign(value) * START : value;
+    if (next === alpha) return;
+    setAlpha(next);
+    // A new α is a new state, and old results say nothing about it.
+    setTally(NONE);
+  }
 
-  const handleAlphaChange = useCallback(
-    (next: number) => {
-      if (isMeasuring) return;
-      setAlpha(next);
-      // A new alpha is a genuinely new superposition — carrying the old tally
-      // forward would silently mix statistics from two different distributions.
-      setMeasuredIndex(null);
-      setTally(EMPTY_TALLY);
-    },
-    [isMeasuring]
-  );
+  function run(count: number) {
+    const results = Array.from({ length: count }, () => measure(state).outcome.index as 0 | 1);
+    const zeros = results.filter((r) => r === 0).length;
+    setTally((t) => ({ zeros: t.zeros + zeros, ones: t.ones + count - zeros, last: results[count - 1] }));
+  }
 
-  const handleMeasure = useCallback(() => {
-    if (isMeasuring) return;
-    if (suspenseTimeoutRef.current !== null) clearTimeout(suspenseTimeoutRef.current);
-    if (flashTimeoutRef.current !== null) clearTimeout(flashTimeoutRef.current);
-
-    // Sample the real measurement engine now, against the current (un-collapsed)
-    // superposition — `state` itself never changes, so pressing Measure again
-    // always re-prepares the same alpha|0> + beta|1> rather than staying collapsed.
-    const { outcome } = measure(state);
-    const outcomeIndex = outcome.index as 0 | 1;
-
-    const finalize = () => {
-      setMeasuredIndex(outcomeIndex);
-      setIsMeasuring(false);
-      setTally((prev) => {
-        const counts: [number, number] = [prev.counts[0], prev.counts[1]];
-        counts[outcomeIndex] += 1;
-        return { counts, total: prev.total + 1 };
-      });
-      setCollapseFlash(true);
-      flashTimeoutRef.current = setTimeout(() => setCollapseFlash(false), COLLAPSE_FLASH_MS);
+  function draw({ width, narrow }: Frame) {
+    const margin = narrow ? 20 : 36;
+    const inner = width - 2 * margin;
+    const zero = narrow ? 178 : 198;
+    const reach = narrow ? 82 : 104;
+    const y = linearScale([-1, 1], [zero + reach, zero - reach]);
+    const axis = margin + 26;
+    const bars = [
+      { name: "α", value: alpha, ket: "0", color: COLOR.zero, x: margin + inner * 0.3 },
+      { name: "β", value: beta, ket: "1", color: COLOR.one, x: margin + inner * (narrow ? 0.68 : 0.66) },
+    ];
+    const barWidth = narrow ? 36 : 56;
+    // Each bar is named and valued under the plot, clear of the zero line, the
+    // other bar and the handle whatever its height.
+    const ketY = zero + reach + 36;
+    const chanceY = ketY + 74;
+    const resultY = chanceY + 82;
+    return {
+      height: resultY + 52,
+      content: (
+        <>
+          <text x={width / 2} y={34}textAnchor="middle" style={{ fontFamily: "var(--serif)", fontSize: narrow ? 23 : 26 }}>
+            |<tspan fontStyle="italic">ψ</tspan>⟩ = <tspan fill={COLOR.zero}>{signed(alpha)} |0⟩</tspan> +{" "}
+            <tspan fill={COLOR.one}>{signed(beta)} |1⟩</tspan>
+          </text>
+          <Label x={margin} y={zero - reach - 30} muted>
+            amplitude
+          </Label>
+          <path d={`M${axis} ${y(1)}V${y(-1)}`} stroke={COLOR.ink} strokeWidth={STROKE.line} />
+          {[1, 0, -1].map((v) => (
+            <g key={v}>
+              <line x1={axis - TICK_LENGTH} x2={axis} y1={y(v)} y2={y(v)} stroke={COLOR.ink} strokeWidth={STROKE.line} />
+              <Label x={axis - TICK_LENGTH - 4} y={y(v) + 5.5} anchor="end" muted>
+                {v === -1 ? "−1" : v}
+              </Label>
+            </g>
+          ))}
+          {bars.map((bar) => (
+            <g key={bar.name}>
+              <rect
+                x={bar.x - barWidth / 2}
+                y={Math.min(zero, y(bar.value))}
+                width={barWidth}
+                height={Math.abs(y(bar.value) - zero)}
+                fill={bar.color}
+                stroke={COLOR.edge}
+                strokeWidth={STROKE.outline}
+              />
+              <Ket label={bar.ket} x={bar.x} y={ketY} anchor="middle" />
+              <text x={bar.x} y={ketY + 24} textAnchor="middle" fill={bar.color} style={{ fontFamily: "var(--serif)", fontSize: 18 }}>
+                <tspan fontStyle="italic">{bar.name}</tspan> = {signed(bar.value)}
+              </text>
+            </g>
+          ))}
+          <line x1={axis} x2={width - margin} y1={zero} y2={zero} stroke={COLOR.ink} strokeWidth={STROKE.line} />
+          <ProbabilityStrip x={margin} y={chanceY} width={inner} p0={p0} title="chance" />
+          <ProbabilityStrip
+            x={margin}
+            y={resultY}
+            width={inner}
+            p0={total ? tally.zeros / total : null}
+            title={total ? `${total} measured` : "no results yet"}
+          />
+          <Handle
+            x={bars[0].x}
+            y={y(alpha)}
+            axis="y"
+            label="Amplitude α"
+            valueText={signed(alpha)}
+            value={alpha}
+            min={-1}
+            max={1}
+            step={0.01}
+            fromPoint={(point) => y.invert(point[1])}
+            onChange={change}
+          />
+        </>
+      ),
     };
-
-    if (prefersReducedMotion) {
-      finalize();
-    } else {
-      setIsMeasuring(true);
-      suspenseTimeoutRef.current = setTimeout(finalize, MEASURE_SUSPENSE_MS);
-    }
-  }, [isMeasuring, state, prefersReducedMotion]);
-
-  const handleReset = useCallback(() => {
-    if (suspenseTimeoutRef.current !== null) clearTimeout(suspenseTimeoutRef.current);
-    if (flashTimeoutRef.current !== null) clearTimeout(flashTimeoutRef.current);
-    setAlpha(DEFAULT_ALPHA);
-    setMeasuredIndex(null);
-    setIsMeasuring(false);
-    setCollapseFlash(false);
-    setTally(EMPTY_TALLY);
-  }, []);
-
-  const pct0 = tally.total > 0 ? Math.round((tally.counts[0] / tally.total) * 100) : 0;
-  const pct1 = tally.total > 0 ? Math.round((tally.counts[1] / tally.total) * 100) : 0;
-
-  // Fully derived from state — no separate narration state to keep in sync.
-  const narration = isMeasuring
-    ? "Measuring…"
-    : measuredIndex === null
-      ? "Adjust α below, then press Measure to sample this superposition."
-      : `Measured |${measuredIndex}⟩. Tally so far: ${tally.counts[0]} of ${tally.total} gave |0⟩ (${pct0}%), ${tally.counts[1]} of ${tally.total} gave |1⟩ (${pct1}%).`;
-
-  const stateLatex = `|\\psi\\rangle = (${formatAmplitudeLatex(new Complex(alpha))})\\,|0\\rangle + (${formatAmplitudeLatex(
-    new Complex(beta)
-  )})\\,|1\\rangle`;
+  }
 
   return (
-    <div className="not-prose rounded-3xl border border-border bg-surface p-6">
-      <div className="mb-5">
-        <Badge tone="brand" className="mb-1.5">
-          What we&rsquo;re studying
-        </Badge>
-        <p className="text-sm text-muted-foreground">
-          Choose a superposition with the slider, then hit Measure and watch the amplitudes above turn into
-          probabilities, and the probabilities turn into one random, definite outcome.
-        </p>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        {/* `min-w-0`: a grid item's `min-width` defaults to `auto`, which
-            resolves to its min-content width, and this item contains a KaTeX
-            equation that has no break opportunity inside it. So the item sized
-            itself to the formula's 523px min-content and dragged the whole row
-            with it, which is grid blowout. Two things followed. The equation's
-            own `.katex-display { overflow-x: auto }` never got the chance to
-            act, because the column had already grown to fit rather than
-            forcing the formula to scroll. And the readouts beside it were
-            pulled along, which is how a "0.71" ended up 438px outside
-            `.instrument`'s clip at 200% text zoom, measured on the rendered
-            page with an ancestor walk rather than guessed at.
-            The `minmax(0,1fr)` on the track does the same job, but only from
-            `lg` up; below that the implicit track is `auto` and unguarded,
-            which is exactly where a 375px phone at 200% zoom lives. */}
-        <div className="min-w-0">
-          <SuperpositionJourneyCanvas
-            columns={columns}
-            measuredIndex={measuredIndex}
-            isMeasuring={isMeasuring}
-            collapseFlash={collapseFlash}
-            prefersReducedMotion={prefersReducedMotion}
-          />
-
-          {/* No `overflow-x-auto` here: the only child is a block-level
-              `.katex-display`, which fills this content box and carries its own
-              horizontal scroll (globals.css §6), so this box never had anything to
-              scroll — and `overflow-x: auto` with `overflow-y: visible` computes the
-              y axis to `auto` too, which would silently clip a tall equation. The tab
-              stop the slab needs now lives on `.katex-display` itself; see
-              `focusableDisplayHtml` in src/components/ui/KatexMath.tsx. */}
-          <div className="mt-4 panel-inset px-4 py-3">
-            <KatexMath tex={stateLatex} display />
-          </div>
-
-          <FigureReadouts
-            className="mt-4"
-            items={[
-              { label: "α", value: alpha.toFixed(3) },
-              { label: "β", value: beta.toFixed(3) },
-              { label: "P(0) = |α|²", value: distribution[0].probability.toFixed(3) },
-              { label: "P(1) = |β|²", value: distribution[1].probability.toFixed(3) },
-            ]}
-          />
-        </div>
-
-        <div>
-          <label htmlFor={sliderId} className="block">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-foreground">α (amplitude of |0⟩)</span>
-              <span className="font-mono text-xs text-muted-foreground">{alpha.toFixed(2)}</span>
-            </div>
-            <input
-              id={sliderId}
-              type="range"
-              min={-1}
-              max={1}
-              step={0.01}
-              value={alpha}
-              disabled={isMeasuring}
-              onChange={(event) => handleAlphaChange(Number(event.target.value))}
-              aria-label="Alpha, the amplitude of ket 0"
-              className="mt-2 h-11 w-full accent-brand disabled:opacity-50"
-            />
-          </label>
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            β is fixed by normalization: β = √(1 − α²), so |α|² + |β|² = 1 always.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Button className="min-h-11" onClick={handleMeasure} disabled={isMeasuring}>
-              Measure
-            </Button>
-            <Button variant="secondary" className="min-h-11" onClick={handleReset} disabled={isMeasuring}>
-              Reset
-            </Button>
-          </div>
-
-          <div
-            aria-live="polite"
-            aria-atomic="true"
-            className="mt-4 rounded-panel border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-foreground"
-          >
-            {narration}
-          </div>
-
-          <div className="mt-4 panel-inset p-4">
-            <p className="tech-label">
-              Running tally ({tally.total} measurement{tally.total === 1 ? "" : "s"})
-            </p>
-            <FigureReadouts
-              className="mt-2"
-              columns={2}
-              items={[
-                { label: "|0⟩", value: `${tally.counts[0]} / ${tally.total} ${tally.total > 0 ? `(${pct0}%)` : ""}`, plainLabel: true },
-                { label: "|1⟩", value: `${tally.counts[1]} / ${tally.total} ${tally.total > 0 ? `(${pct1}%)` : ""}`, plainLabel: true },
-              ]}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-6 rounded-panel border border-accent/30 bg-accent/5 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent">Try this</p>
-        <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-foreground">
-          <li>
-            Set α all the way to 0 (or 1) and measure a few times. With no superposition left, every
-            measurement gives the same outcome, every time.
-          </li>
-          <li>
-            Set α to about 0.71 (equal superposition) and measure ten times. You&rsquo;ll rarely get an
-            exact 5/5 split, and that randomness is real, not a rounding error.
-          </li>
-          <li>
-            Slide α to a negative value like −0.71, keeping β at 0.71. The state itself changed, but
-            P(0) didn&rsquo;t: squaring a negative amplitude still gives a positive probability.
-          </li>
-        </ul>
-      </div>
-    </div>
+    <SimulatorFrame
+      label="Measuring one qubit"
+      picture={
+        <FigureCanvas
+          role="group"
+          label={`The state ${written}. Bars show the two amplitudes, ${signed(alpha)} and ${signed(beta)}. The chance of reading 0 is ${percent} percent and of reading 1 is ${100 - percent} percent. ${
+            total ? `Measurements so far: ${total}. Read 0: ${tally.zeros}. Read 1: ${tally.ones}.` : "Nothing has been measured yet."
+          }`}
+          draw={draw}
+        />
+      }
+      sliders={<Slider label="Amplitude α" value={alpha} min={-1} max={1} step={0.01} format={signed} onChange={change} />}
+      readouts={
+        <Readouts
+          items={[
+            { label: "Times it read 0", value: tally.zeros, outcome: 0 },
+            { label: "Times it read 1", value: tally.ones, outcome: 1 },
+          ]}
+        />
+      }
+      action={{ label: "Measure", onClick: () => run(1) }}
+      extra={
+        <button type="button" className="btn-text" onClick={() => run(10)}>
+          Measure 10 times
+        </button>
+      }
+      onReset={() => {
+        setAlpha(START);
+        setTally(NONE);
+      }}
+      sentence={
+        tally.last === null
+          ? `Each measurement of this state reads 0 with a ${percent}% chance and 1 with a ${100 - percent}% chance.`
+          : // The counts keep this different from one run to the next, so it is read out each time.
+            `Measurement ${total}, on a fresh copy, read ${tally.last} and left it in |${tally.last}⟩. So far ${tally.zeros} of them read 0 and ${tally.ones} read 1.`
+      }
+      tryThis="Set α to 0.60, then to −0.60, and see whether the chances change."
+      units={
+        <>
+          Amplitudes have no units. <i>β</i> is set to{" "}
+          <span className="whitespace-nowrap">
+            √(1 − <i>α</i>²)
+          </span>
+          , so the two chances add to 1.
+        </>
+      }
+    />
   );
 }

@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
  * `src/mdx-components.tsx`): the mapping is reserved for components used
  * broadly across the corpus; narrowly-used components are imported
  * explicitly by the few lessons that use them. This is safe to enforce
- * strictly because `loadLesson` (src/lib/content/lessons.ts) does NOT catch
+ * strictly because `loadLesson` (src/lib/content/lessonModules.ts) does NOT catch
  * import/evaluation errors for known slugs — a lesson using a tag that is
  * neither mapped nor imported fails the build loudly instead of silently
  * rendering a 404.

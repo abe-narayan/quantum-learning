@@ -1,3 +1,4 @@
+import { lexiconOf } from "./lexicon";
 import type { SearchEntry } from "./types";
 
 /**
@@ -28,19 +29,19 @@ import type { SearchEntry } from "./types";
  * so no future en dash in a title, a lesson name or a problem title can put a
  * thing out of reach of the way people spell it.
  */
-// Six of these render identically in every editor font, so read the trailing
-// comment rather than the glyph: U+2329/U+232A and U+3008/U+3009 are distinct
-// codepoints that merely look the same, not duplicated keys. (NFD, which runs
-// first below, already collapses the U+2329 pair onto the U+3008 pair; both
-// are listed anyway so this table stays correct if the fold order changes.)
+// Written as escapes, since six of these look alike in every editor font. In
+// order: the mathematical left angle bracket, which KaTeX and the corpus write,
+// the legacy one and the CJK one; the same three on the right; the true minus
+// sign. (NFD, which runs first below, already makes the legacy pair the CJK pair.
+// Both are listed so this table stays correct if the fold order changes.)
 const ANGLE_AND_MINUS: Record<string, string> = {
-  "⟨": "<", // U+27E8 mathematical left angle bracket — what KaTeX and the corpus write
-  "〈": "<", // U+2329 legacy left-pointing angle bracket
-  "〈": "<", // U+3008 CJK left angle bracket
-  "⟩": ">", // U+27E9 mathematical right angle bracket
-  "〉": ">", // U+232A legacy right-pointing angle bracket
-  "〉": ">", // U+3009 CJK right angle bracket
-  "−": "-", // U+2212 true minus sign
+  "\u27E8": "<",
+  "\u2329": "<",
+  "\u3008": "<",
+  "\u27E9": ">",
+  "\u232A": ">",
+  "\u3009": ">",
+  "\u2212": "-",
 };
 
 /** U+2010 hyphen through U+2015 horizontal bar: every dash in the Unicode
@@ -51,11 +52,28 @@ const TYPOGRAPHIC_DASHES = Array.from({ length: 6 }, (_, index) =>
   String.fromCharCode(0x2010 + index)
 );
 
+/** The corpus writes C₁ and K₀; a reader types C1 and K0. */
+const SUBSCRIPT_DIGITS = Object.fromEntries(
+  Array.from({ length: 10 }, (_, digit) => [String.fromCharCode(0x2080 + digit), String(digit)])
+);
+
+/** Pages set curly quotes and primes; a keyboard types straight ones. */
+const CURLY_QUOTES: Record<string, string> = {
+  "\u2018": "'",
+  "\u2019": "'",
+  "\u2032": "'",
+  "\u201C": '"',
+  "\u201D": '"',
+};
+
 const TYPEABLE_NOTATION: Record<string, string> = {
   ...ANGLE_AND_MINUS,
   ...Object.fromEntries(TYPOGRAPHIC_DASHES.map((dash) => [dash, "-"])),
+  ...SUBSCRIPT_DIGITS,
+  ...CURLY_QUOTES,
 };
-const TYPEABLE_NOTATION_PATTERN = /[⟨〈〈⟩〉〉−‐-―]/gu;
+// None of the keys means anything inside a character class.
+const TYPEABLE_NOTATION_PATTERN = new RegExp(`[${Object.keys(TYPEABLE_NOTATION).join("")}]`, "gu");
 
 /**
  * Folds a string for matching: strips diacritics (NFD-decompose, drop the
@@ -70,7 +88,9 @@ export function foldForSearch(value: string): string {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .replace(TYPEABLE_NOTATION_PATTERN, (character) => TYPEABLE_NOTATION[character]);
+    .replace(TYPEABLE_NOTATION_PATTERN, (character) => TYPEABLE_NOTATION[character])
+    // Z_0, as it is typed for Z₀.
+    .replace(/(\p{L})_(?=\d)/gu, "$1");
 }
 
 /**
@@ -81,26 +101,7 @@ export function foldForSearch(value: string): string {
  * Probability" reduces to "map", and the query "map" would return a lesson
  * that has nothing to do with the concept map.
  */
-const ACRONYM_SKIP_WORDS = new Set([
-  "a",
-  "an",
-  "and",
-  "as",
-  "at",
-  "by",
-  "for",
-  "from",
-  "in",
-  "into",
-  "of",
-  "on",
-  "or",
-  "the",
-  "to",
-  "via",
-  "vs",
-  "with",
-]);
+const ACRONYM_SKIP_WORDS = new Set("a an and as at by for from in into of on or the to via vs with".split(" "));
 
 /**
  * The initialism of an already-folded title, or `""` for a title too short to
@@ -173,23 +174,34 @@ export type SearchableEntry = {
    * that it must never outrank the small one — see `SCORE_KEYWORD_ONLY`.
    */
   foldedKeywords: string;
+  /** Folded `description` alone, and the folded `alsoKnownAs` phrases. Read by
+   *  ./lexicon.ts, which weighs a word by the field it stands in. */
+  foldedDescription: string;
+  foldedAliases: string[];
 };
 
 export function prepareSearchEntries(entries: SearchEntry[]): SearchableEntry[] {
-  return entries.map((entry) => {
+  const prepared = entries.map((entry): SearchableEntry => {
     const foldedTitle = foldForSearch(entry.title);
+    const foldedDescription = foldForSearch(entry.description);
     return {
       entry,
       foldedTitle,
-      foldedText: `${foldedTitle} ${foldForSearch(entry.description)}`,
+      foldedText: `${foldedTitle} ${foldedDescription}`,
       foldedAcronym: acronymOf(foldedTitle),
       // Already lowercase ASCII by construction (the generator folds while it
       // extracts), but folded again rather than trusted: an index file
       // generated before this field existed, or by an older generator, must
       // not be able to make matching depend on which build wrote it.
       foldedKeywords: entry.keywords ? foldForSearch(entry.keywords) : "",
+      foldedDescription,
+      foldedAliases: (entry.alsoKnownAs ?? []).map(foldForSearch),
     };
   });
+  // Built now, while the index loads, so that the first keystroke is as quick
+  // as the rest.
+  lexiconOf(prepared);
+  return prepared;
 }
 
 /**
@@ -231,19 +243,9 @@ export function matchesAllTokens(candidate: SearchableEntry, tokens: string[]): 
 }
 
 /**
- * The band an entry lands in when the query is answered only by the terms its
- * body teaches — strictly worse than description-only (3), and named here
- * because two other modules reason about it.
- *
- * This number is the whole safety argument for adding a matchable surface
- * roughly as large as the rest of the index put together. A body-text match
- * can never outrank, or even tie, a match on what an entry calls itself: the
- * keyword channel is only ever consulted for a token the title, description
- * and initialism have all already failed, and the moment it is consulted the
- * score is pinned to the bottom band. Concretely, adding keywords cannot
- * change the first result of any query that already had one — new matches
- * either join an existing group below every result it already held, or form a
- * new group that `leadBand` sorts last (see ./groupRanking.ts).
+ * `matchScore` for a query that only the terms of a lesson's body answer:
+ * below every match on a title or a description. The ranking keeps the same
+ * order through `FIELD_STRENGTH` in ./lexicon.ts.
  */
 export const SCORE_KEYWORD_ONLY = 4;
 
@@ -309,108 +311,15 @@ function containsWordStart(haystack: string, needle: string): boolean {
  *    Length is not what makes a fragment a fragment, and a length-dependent
  *    definition of "match" is a rule nobody can predict from the search box.
  */
-function containsToken(haystack: string, token: string): boolean {
+export function containsToken(haystack: string, token: string): boolean {
   if (!isWordCharacter(token[0])) return haystack.includes(token);
   return containsWordStart(haystack, token);
 }
 
-/** Whether `needle` appears in `haystack` as a whole term rather than buried
- *  inside a longer word. */
-function containsWholeTerm(haystack: string, needle: string): boolean {
-  let from = 0;
-  for (;;) {
-    const at = haystack.indexOf(needle, from);
-    if (at === -1) return false;
-    if (!isWordCharacter(haystack[at - 1]) && !isWordCharacter(haystack[at + needle.length])) {
-      return true;
-    }
-    from = at + 1;
-  }
-}
-
 /**
- * Whether the query appears in the entry as a *term* — its tokens contiguous
- * and word-bounded — rather than as fragments scattered through the text.
+ * Used by the ranking (./rank.ts) to tell whether a query names an entry, a
+ * score of 0 or 1; the finer order there comes from the weight of each word.
  *
- * This is a tie-break inside a `matchScore` band, never a band of its own, and
- * it exists because a token still does not have to *finish* a word to match
- * (`containsToken`). That is deliberate — `state` has to find "Bell States" —
- * and the price is that `bra` also finds "**bra**nch", and `half angle` finds
- * a lesson holding "half-turn" and "rotation-angle" in different sentences.
- * Both were measured: before this, `what is a bra` led with "Capstone: From
- * Abstract Algebra to the Hydrogen Atom", and `half angle` with "Quantum
- * Gates", ahead of the two lessons that derive the Bloch half-angle.
- *
- * Four separator spellings are tried — space, hyphen, slash, and nothing at
- * all — because the corpus writes compound terms every one of those ways
- * ("half-angle", "matrix multiplication", "theta/2", "wavefunction") and a
- * reader types whichever they remember. The empty separator is the one that
- * is not obvious, and it was live: `wave function`, which is how most physics
- * textbooks spell it, led with "Orbital Angular Momentum and Spherical
- * Harmonics" and put the glossary's own Wavefunction entry in the scattered
- * band, because "wave" and "function" appear in different sentences of a
- * dozen entries and contiguously in none. It only ever runs for a multi-token
- * query (single tokens `break` after the first pass), so it cannot change
- * anything for the queries that are one word.
- *
- * A tie-break is the right instrument rather than a score band: it can
- * reorder equally-relevant rows, and can never move a row past one the query
- * names more strongly.
- */
-export function matchesAsTerm(candidate: SearchableEntry, tokens: string[]): boolean {
-  if (tokens.length === 0) return false;
-  const haystack =
-    candidate.foldedKeywords === ""
-      ? candidate.foldedText
-      : `${candidate.foldedText} ${candidate.foldedKeywords}`;
-  for (const separator of [" ", "-", "/", ""]) {
-    if (containsWholeTerm(haystack, tokens.join(separator))) return true;
-    if (tokens.length === 1) break;
-  }
-  return false;
-}
-
-/** `matchScore`'s weak bands, split by whether the entry contains the query as
- *  a term. Scattered-description (5) sits *below* whole-term-keyword (4): see
- *  `relevanceBand`. */
-const SCORE_DESCRIPTION_SCATTERED = 5;
-const SCORE_KEYWORD_SCATTERED = 6;
-
-/**
- * The band the overlay actually sorts on: `matchScore`, with its two weakest
- * bands split by `matchesAsTerm`.
- *
- *   0  the title is the query          3  the description contains the term
- *   1  title prefix / whole initialism 4  the body teaches the term
- *   2  every token is in the title     5  the description contains the words
- *                                      6  the body contains the words
- *
- * The one non-obvious ordering is 4 above 5, and it is the point of the
- * function. `half angle` matched the glossary's "Entanglement Entropy" — whose
- * definition contains "half" in one sentence and "angle" in another — and that
- * description-only hit outranked the two lessons that derive the Bloch
- * half-angle, because "description" beats "body" band-for-band. It should not:
- * an entry that contains what the reader typed, as the thing they typed, is a
- * better answer than one that happens to contain its words. So below the title
- * bands the question "is this a term or a coincidence?" is asked before "which
- * field was it in?".
- *
- * The title bands are deliberately untouched. An initialism match (`QFT`)
- * never appears as literal text at all and would be demoted by any
- * term-contiguity rule, and an entry the query *names* should not be
- * reorderable by anything.
- */
-export function relevanceBand(
-  candidate: SearchableEntry,
-  tokens: string[],
-  phrase: string = tokens.join(" ")
-): number {
-  const score = matchScore(candidate, tokens, phrase);
-  if (score <= 2 || matchesAsTerm(candidate, tokens)) return score;
-  return score === 3 ? SCORE_DESCRIPTION_SCATTERED : SCORE_KEYWORD_SCATTERED;
-}
-
-/**
  * How well an entry matches, lower being better: exact title, title prefix,
  * title substring, then description-only — the same hierarchy the overlay has
  * always sorted by, so a literal title hit is never buried under a pillar

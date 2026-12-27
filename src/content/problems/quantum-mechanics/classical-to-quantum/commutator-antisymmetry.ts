@@ -21,9 +21,9 @@ export const commutatorAntisymmetry: NumericProblem = {
     type: "numeric",
     value: -1,
     tolerance: 0.001,
-    incorrectFeedback: "You carried the given value across unchanged, as though the bracket did not care about the order of its entries. Rebuild both brackets from the definition and compare which product each one subtracts.",
+    incorrectFeedback: "A commutator is not symmetric in its entries, so the given value cannot simply carry across. Rebuild both brackets from the definition and compare which product each one subtracts.",
     nearMisses: [
-      { value: 1, feedback: "You reported the same value the prompt gave for $[\\hat x,\\hat p]$, treating the bracket as symmetric. Expand both from $AB-BA$ and the two orderings do not agree." },
+      { value: 1, feedback: "The prompt's own value for $[\\hat x,\\hat p]$ would apply only if the bracket were symmetric. Expand both from $AB-BA$ and the two orderings do not agree." },
       { value: 0, feedback: "Zero says the two operators commute. The prompt already states they do not; the question is only about the sign." },
     ],
   },

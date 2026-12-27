@@ -32,8 +32,7 @@ const SRC = path.resolve(import.meta.dirname, "../../..");
  * The budgets below existed for a while measured against raw source, and that
  * was quietly the wrong quantity. Comments are stripped by the bundler and
  * reach no browser, but they are 14–74% of the gzipped source of the modules
- * budgeted here (`lib/problems/types.ts` is 74%; `field/regimes.ts` 54%;
- * `curriculum.ts` 30%). Measuring them made these tests a tax on the one thing
+ * budgeted here (`lib/problems/types.ts` is 74%; `curriculum.ts` 30%). Measuring them made these tests a tax on the one thing
  * this codebase most wants people to do: a fifteen-line comment explaining why
  * a prerequisite edge was removed pushed `curriculum.ts` from 15.8 to 16.1 KB
  * and failed a "these ship to the browser" assertion, over bytes that ship
@@ -51,6 +50,7 @@ const SRC = path.resolve(import.meta.dirname, "../../..");
  */
 function payloadKb(absolutePath: string): number {
   const source = readFileSync(absolutePath, "utf8")
+    .replaceAll("\r", "") // a fresh checkout on Windows adds them
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .split("\n")
     .filter((line) => !line.trimStart().startsWith("//"))
@@ -72,7 +72,8 @@ function payloadKb(absolutePath: string): number {
 const SERVER_ONLY: Record<string, string> = {
   "lib/problems/registry":
     "statically imports all 547 problem modules — every answer and worked solution, ~366 KB gzip",
-  "lib/content/lessons": "the lesson-corpus loader (dynamic-imports all 219 MDX modules)",
+  "lib/content/lessons": "lesson metadata for all 219 lessons; shape a slice server-side",
+  "lib/content/lessonModules": "the lesson-corpus loader (dynamic-imports all 219 MDX modules)",
   // 239 terms with full definitions, ~38KB gzipped source and growing with
   // every lesson that needs a word explained. It reached the client exactly
   // once, through `lib/search/glossaryEntries.ts`, which `SearchOverlay`
@@ -99,60 +100,26 @@ const SERVER_ONLY: Record<string, string> = {
   // gzip) are for server components to slice; client surfaces get exactly
   // the fields they need as props (slug→title maps etc.).
   "lib/content/lessonMeta.generated.ts": "the generated all-lesson meta array behind lib/content/lessons",
-  // Was a CLIENT_DATA_BUDGET_KB entry at 20KB until it outgrew it (21.3KB
+  // Once had a size budget of 20KB and outgrew it (21.3KB
   // gzip, and climbing with every entry added). The fix was the same split
   // the problem corpus already uses: `currentQuantum/metaRegistry.ts` now
   // holds the slug/date/title/category/lesson of each entry — everything a
   // *link* to one needs — while `data.ts` keeps the summary prose, "why this
   // matters" line, source citation, image metadata and the editorial
   // provenance comments, keyed by slug. `registry.ts` joins the two.
-  // `ConceptDetailPanel` (the one client surface that ever needed any of
-  // this, to print a date and a title in a mini-card) now imports the meta
-  // registry, so the prose half has no client reader at all — and "must not
-  // reach a client bundle" is a stronger, non-renegotiable promise than a
-  // number that has to be raised every time an entry is added. The light
-  // half keeps a budget below.
+  // The prose half has no client reader at all, and "must not reach a client
+  // bundle" is a stronger, non-renegotiable promise than a number that has to
+  // be raised every time an entry is added.
   "lib/content/currentQuantum/data.ts":
     "every entry's summary/whyThisMatters/citation/image metadata; import metaRegistry.ts for slug/date/title/category",
   "lib/content/currentQuantum/registry.ts":
     "joins the meta to the prose, so it drags data.ts along; the meta-only twin is metaRegistry.ts",
+  "lib/content/currentQuantum/metaRegistry.ts": "meta for every entry; slice it server-side and pass links as props",
+  "lib/content/curriculum.ts":
+    "every course and module with its description; pass the slugs, titles and pillars the client needs as props",
+  "lib/content/concepts.ts":
+    "every concept with its definition and prerequisites; pass the ids or positions the client needs as props",
   content: "raw lesson/problem content modules",
-};
-
-/**
- * Data modules that a genuinely interactive client component may import —
- * a search box, a filter, or the concept map cannot work without the data it
- * filters — but which must not silently balloon. Sizes are gzipped source,
- * measured with `payloadKb` (comments excluded, since they ship nowhere);
- * the budget is deliberately close to current so that a large addition forces
- * a conversation rather than sliding in.
- */
-const CLIENT_DATA_BUDGET_KB: Record<string, number> = {
-  "lib/content/curriculum.ts": 12,
-  "lib/content/concepts.ts": 14,
-  // `lib/content/glossary.ts` used to sit here at a 20KB budget. It has moved
-  // to SERVER_ONLY instead — see the note there. A size budget was the right
-  // guard while a client component imported it; now that none does, "must not
-  // reach a client bundle at all" is both true and a stronger promise than any
-  // number, and it does not have to be renegotiated every time the glossary
-  // grows a term.
-  // Reached from `ConceptDetailPanel` via
-  // `currentQuantum/metaRegistry`'s `getCurrentQuantumMetaForLesson`, which
-  // closes over the whole meta list. Mitigated by the concept map being
-  // `ssr:false` and code-split, so it never blocks first paint — but it is
-  // real client weight, which is why it belongs here.
-  //
-  // This replaces the 20KB budget that `currentQuantum/data.ts` used to
-  // hold. That module carried the whole collection — prose, citations,
-  // image metadata — because the panel imported the full registry to print
-  // a date and a title; it hit 21.3KB gzip and failed. Splitting the five
-  // link-shaped fields out into `metaRegistry.ts` took the client-reachable
-  // half to 4.5KB and moved `data.ts` to SERVER_ONLY (see the note there).
-  // The number below is deliberately close to that 4.5KB: the whole point
-  // of the split is that this half grows by ~0.15KB per entry instead of
-  // ~0.7KB, so a budget this tight still allows years of entries while
-  // catching anyone who tries to move a prose field back across.
-  "lib/content/currentQuantum/metaRegistry.ts": 4,
 };
 
 /**
@@ -160,12 +127,6 @@ const CLIENT_DATA_BUDGET_KB: Record<string, number> = {
  * is genuinely small and purpose-built, not that the failure was tolerable.
  */
 const ALLOWED: Record<string, string> = {
-  // `components/layout/problemPillarIndex.ts` was the first and largest entry
-  // here and is gone: a 556-row slug->pillar table, exempted on the grounds
-  // that it carried no problem bodies, which was true and beside the point at
-  // 7.24KB gzip on every route. See the note on ALLOWED_BUDGET_KB below for
-  // what the number attached to it was for, and CLIENT_DATA_TOTAL_CEILING_KB
-  // for what replaced the table.
   "lib/content/types.ts": "types plus the DIFFICULTY_LABEL constant; trivial at runtime",
   "lib/problems/types.ts": "types only",
   "lib/content/progress": "client-side progress storage; belongs on the client by design",
@@ -184,16 +145,7 @@ const ALLOWED: Record<string, string> = {
  * badge on the 556 problem pages. At ~15 bytes gzip per slug it grew with the
  * corpus forever, and an exemption with no number attached cannot notice.
  *
- * The number noticed. It was set at 9KB against 8.4KB with the note "roughly
- * another 100 problems before someone has to decide whether the navbar's
- * pillar tint is worth a table that large" — and that decision came due at
- * 7.24KB of a 100KB ceiling rather than at the per-module cap. The answer was
- * neither "shrink it" nor "raise it" but the third option the note named:
- * `detectPillar` no longer answers `/problems/*` at all. `<PillarScope>` has
- * always published the page's pillar to `components/field/fieldStore`, so
- * `Navbar` subscribes to that with `useFieldState()`, and the table, its
- * exemption and its budget are all deleted rather than renegotiated. The
- * entry is gone from both maps; this paragraph is what it left behind.
+ * The table is gone: the number made someone decide whether it was worth it.
  *
  * A prefix that names a directory is measured as the sum of every
  * client-reachable module under it, so splitting a file in two does not
@@ -203,109 +155,63 @@ const ALLOWED_BUDGET_KB: Record<string, number> = {
   "lib/content/types.ts": 1,
   "lib/problems/types.ts": 2,
   "lib/content/progress": 3,
-  "lib/problems/progress": 3,
+  // 3 until 2026-12-26, when hiding hints again began to record its time for sync.
+  "lib/problems/progress": 3.1,
 };
 
 /**
  * Ceiling on the *sum* of every non-component module a client component can
- * reach — the number no per-module budget can see.
+ * reach, the number no per-module budget can see. A payload regresses by
+ * addition: ten new 3KB modules, each fine on its own.
  *
- * Each cap above answers "is this one module too big"; none of them answers
- * "how much data does this app ship in total", and that is the quantity that
- * actually regresses. It regresses by addition, not by growth: ten new 3KB
- * modules, each obviously fine on its own, each below every budget, each
- * added by a different person. Measured at 90.1KB gzip of payload across 85
- * modules when this was written (the earlier 160.3KB figure counted comment
- * text, which ships nowhere — see `payloadKb`); the ceiling left ~11%, about
- * five more simulators' worth of `lib/quantum` kernels, or one new content
- * registry, before it had to be raised on purpose.
+ * It is the union across all routes, not what one reader downloads. It follows
+ * static imports from every `"use client"` file, so a client component that is
+ * itself loaded lazily (every simulator) counts in full, while a plain module
+ * that is only ever fetched with `import()` does not count here at all. That
+ * second kind is what `CLIENT_CODE_WITH_LAZY_CEILING_KB` is for.
+ * The course registry and the concept list, 24KB between them, are now
+ * SERVER_ONLY. Before raising the number, run the import walk and find what
+ * grew; data that a server component could shape into props does not count as
+ * a reason.
  *
- * RAISED ONCE, ON PURPOSE, WITH THE ARITHMETIC.
+ * Raised from 112 to 124 on 2026-12-27, measured at 122. It had reached 133;
+ * loading answer grading on demand took out 10, and the old home page 3. What
+ * is left over 112 is code for features the site did not have: accounts and
+ * reports (10), and progress, streaks, practice and review (18). The rebuilt simulators (40)
+ * and the engine under them (21) load only where they are used. What one reader
+ * downloads is measured on the build by `scripts/audit/first-load.mjs`.
  *
- * That headroom is spent: the tree reached 99.9KB across 88 modules on its
- * own, and the simulator-correctness pass then added 0.435KB and crossed the
- * line. Measured, per module, rather than waved through:
- *
- *   lib/quantum/timeEvolution.ts                        +0.213KB
- *   components/simulators/bloch-sphere/
- *     useAnimatedBlochPoint.ts                          +0.207KB
- *   lib/quantum/format.ts                               +0.015KB
- *
- * All three are bug fixes with tests, not features. `timeEvolution` gained
- * two probability-mass checks that let the Wavefunction Explorer notice when
- * a packet has wrapped around the periodic FFT box, which it previously
- * narrated as physical spreading while ⟨x⟩ ran backwards;
- * `useAnimatedBlochPoint` gained the length/direction split that stops the
- * Noise Explorer's Bloch arrow growing 24% mid-tween while decohering; and
- * `format` stopped printing a zero amplitude as "-0.00". None of it is
- * corpus-shaped, none of it grows with the content, and shrinking it further
- * (the error strings are already trimmed and the two new sums already share
- * one loop) only buys back hundredths of a KB.
- *
- * 102 rather than 101: at 101 the next module of any size trips this again
- * immediately, which turns a deliberate decision into a recurring tax on
- * whoever is unlucky. The ~1.6KB of room left is roughly one more engine
- * kernel; the next person to need more should do this same arithmetic rather
- * than nudge the number.
- *
- * LOWERED AGAIN, SAME DAY, BY DERIVATION RATHER THAN BY FEEL.
- *
- * `components/layout/problemPillarIndex.ts` then left the client graph
- * entirely — 7.24KB, 7.2% of this whole ceiling, one row per problem shipped
- * on all 830 routes so the navbar could tint a badge on 556 of them. The page
- * already publishes its pillar to `components/field/fieldStore` through
- * `<PillarScope>`, so `Navbar` subscribes with `useFieldState()` instead, and
- * the count the table also carried (`PROBLEM_COUNT`) now crosses the boundary
- * as a prop from `app/layout.tsx`, the way `startLessonMinutes` already did.
- * Total: 99.9 -> 93.9KB across 89 modules.
- *
- * Leaving the ceiling at 102 would have handed that 8KB to whoever asked
- * next, which is the opposite of what a reduction is for. So it is re-derived
- * rather than restored:
- *
- *   measured total                                        93.87KB
- *   + slack the per-module budgets above already grant      5.24KB
- *       curriculum.ts        11.83 / 12   0.17
- *       concepts.ts          13.13 / 14   0.88
- *       currentQuantum/
- *         metaRegistry.ts     2.83 / 4    1.17
- *       content/types.ts      0.43 / 1    0.57
- *       problems/types.ts     1.12 / 2    0.88
- *       content/progress      2.03 / 3    0.97
- *       problems/progress     2.40 / 3    0.60
- *   ------------------------------------------------------------
- *                                                         99.11KB  ->  100
- *
- * The margin IS that slack, and nothing else. Anything with a budget of its
- * own can grow into it without this number firing first and pointing at the
- * wrong guard; anything *without* one — a new module, a new registry, an
- * unbudgeted helper — trips this immediately, which is the addition this
- * ceiling exists to catch. Rounding 99.11 up to a whole KB is the only free
- * room in it, 0.89KB, and it is there because eleven agents were editing this
- * tree while it was measured (it moved 0.74KB in ninety minutes) and a guard
- * that fires on measurement jitter gets deleted.
- *
- * Note the coupling this creates, deliberately: raising a per-module budget
- * raises the slack, so it also raises the honest value of this number. They
- * move together, and both should be re-derived in the same change.
- *
- * WHAT THIS NUMBER IS NOT. It is the union across all 830 routes, not what a
- * reader downloads. The walk roots at every `"use client"` file whether or not
- * any route eagerly renders it, and it does not model `next/dynamic`, so a
- * lazily-fetched module counts here at full weight. Measured against the real
- * build: 29 emitted chunks totalling 986KB raw are referenced by none of the
- * 824 HTML files. The ceiling is therefore conservative relative to per-reader
- * cost — which is a reason to keep it strict, not a reason to loosen it.
- *
- * `curriculum.ts` is untouched by any of this and remains the tightest thing
- * here: 11.83KB against its own 12KB budget, 0.17KB, with course descriptions
- * still being written. Nothing in this change helps it — different scope, and
- * the navbar table was never in its graph. When it goes over, the move is the
- * one `currentQuantum` already made: the client surfaces that import it
- * (`CurriculumExplorer`, `FilterChips`, `CourseList`) need slugs, titles,
- * pillars and order, not the prose, and the prose is the half that grows.
+ * Raised again to 128 the same day, measured at 126, for the 4 KB list of
+ * figure imports in `components/visualizations/lazy.ts`. This sum goes up and
+ * what a reader downloads goes down: on two builds of the same day, a lesson
+ * page fell from 530 to 244 KB of JavaScript and the home page from 518 to 228.
  */
-const CLIENT_DATA_TOTAL_CEILING_KB = 100;
+const CLIENT_DATA_TOTAL_CEILING_KB = 128;
+
+/**
+ * The same sum, following `import()` as well: every non-component module that
+ * can reach a browser at all. Without it, moving a module behind `import()`
+ * would make it disappear from every number in this file while readers still
+ * download it.
+ *
+ * Measured on 2026-12-27 at 136 KB, and it is code, not content: simulator
+ * models and narration 40, the quantum engine 21, answer grading, catalog and
+ * stored attempts 19, learning features (streaks, practice, review, backup) 15,
+ * accounts and reports 10, search 7, the list of lazy figures 4, and figure
+ * geometry and small helpers for the rest. Lower it when something goes. Before raising
+ * it, say here what grew and why it has to run in the browser.
+ *
+ * Raised from 138 to 149 on 2026-12-27, measured at 148.2, all of it search,
+ * which now leads the homepage and has a page of its own. About 9 KB is the
+ * new ranking (other names for a subject, word weights, spelling) and about
+ * 3 KB what the overlay, /search and the homepage field share. It runs in the
+ * browser because the site has no search server, and every byte of the ranking
+ * is behind `import()`: the static sum above did not rise.
+ *
+ * To 150 the same day, measured at 149.1: the rule that tells a longer form of
+ * a word ("factoring") from another word ("readout" for "read").
+ */
+const CLIENT_CODE_WITH_LAZY_CEILING_KB = 150;
 
 /**
  * The other thing this app ships to a browser, which none of the budgets above
@@ -361,10 +267,10 @@ const SEARCH_INDEX_GZIP_CEILING_KB = 145;
  * Routes whose eager client graph reaches the `katex` runtime today.
  *
  * **Empty, and meant to stay that way.** `katex.min.js` is 268KB raw / 74KB
- * gzip, and the whole point of `rehypeKatexHtml.mjs` is that this site
- * renders math to HTML at build time and does not need it in a browser.
+ * gzip, and the whole point of `rehypeMath.mjs` is that this site
+ * typesets math at build time and does not need it in a browser.
  *
- * All three chains the audit found are now closed. Two were lesson-side and
+ * All three chains that once existed are now closed. Two were lesson-side and
  * are pinned by name below (`mdx-components.tsx`, `LessonLayout.tsx`). The
  * third, and the largest by page count, was `/problems/[slug]`:
  * `ProblemView` (then a client component) -> `SolutionPanel` -> `KatexMath`,
@@ -375,7 +281,7 @@ const SEARCH_INDEX_GZIP_CEILING_KB = 145;
  * boundary by its importer, which is why the two by-name tests never saw it.
  *
  * It was fixed the way the lesson corpus already does it: `ProblemView` is
- * now a Server Component that renders the problem's math to KaTeX HTML
+ * now a Server Component that typesets the problem's math into markup
  * strings (`components/problems/renderProblemMath.ts`) and hands them to
  * `ProblemViewClient`, whose subtree only injects strings
  * (`components/problems/RenderedMathText.tsx`). Measured: ~568 bytes gzip
@@ -542,11 +448,17 @@ function externalPackagesReachableFrom(entry: string): Map<string, string[]> {
 const CLIENT_FILES = ALL_FILES.filter((file) => /^\s*["']use client["']/.test(read(file)));
 const CLIENT_SET = new Set(CLIENT_FILES.map(rel));
 
-/** Every module a `"use client"` file can reach through static imports —
- *  i.e. everything that ends up in *some* client chunk, eager or lazy. */
-function clientReachableModules(): Set<string> {
+/** Specifiers of `import("...")` calls. `typeof import("...")` is a type. */
+function lazyImportsOf(source: string): string[] {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
+  return [...code.matchAll(/(?<!typeof\s+)\bimport\(\s*["']([^"']+)["']\s*\)/g)].map((match) => match[1]);
+}
+
+/** Every module a `"use client"` file can reach through static imports, and
+ *  through `import()` too when `withLazy` is set. */
+function clientReachableModules(entries = CLIENT_FILES, withLazy = false): Set<string> {
   const reachable = new Set<string>();
-  for (const file of CLIENT_FILES) {
+  for (const file of entries) {
     const seen = new Set<string>();
     const queue = [file];
     while (queue.length > 0) {
@@ -554,7 +466,8 @@ function clientReachableModules(): Set<string> {
       if (seen.has(current)) continue;
       seen.add(current);
       reachable.add(rel(current));
-      for (const specifier of importsOf(read(current))) {
+      const source = read(current);
+      for (const specifier of [...importsOf(source), ...(withLazy ? lazyImportsOf(source) : [])]) {
         const resolved = resolve(current, specifier);
         if (resolved) queue.push(resolved);
       }
@@ -655,79 +568,6 @@ describe("client bundle boundary", () => {
     ).toEqual([]);
   });
 
-  it("keeps client-importable data modules inside their size budget", () => {
-    const over: string[] = [];
-
-    for (const [relativePath, budgetKb] of Object.entries(CLIENT_DATA_BUDGET_KB)) {
-      const full = path.join(SRC, relativePath);
-      if (!existsSync(full)) {
-        over.push(`${relativePath} no longer exists — update CLIENT_DATA_BUDGET_KB`);
-        continue;
-      }
-      const gzipped = payloadKb(full);
-      if (gzipped > budgetKb) {
-        over.push(`${relativePath} is ${gzipped.toFixed(1)}KB gzipped, over its ${budgetKb}KB budget`);
-      }
-    }
-
-    expect(
-      over,
-      "these ship to the browser for interactive filtering/search; if one has genuinely outgrown its budget, raise it deliberately or split the module",
-    ).toEqual([]);
-  });
-
-  it("keeps every budgeted data module actually reachable from a client component", () => {
-    // Guards the guard, and guards the *architecture*. A size budget is only
-    // the right instrument while a client component genuinely imports the
-    // module; the moment none does, "must not reach a client bundle at all"
-    // is both true and stronger, and the entry belongs in SERVER_ONLY
-    // instead (that is exactly the move `lib/content/glossary.ts` made, and
-    // the move `currentQuantum/data.ts` made when its prose half was split
-    // out of `currentQuantum/metaRegistry.ts`).
-    //
-    // Without this, a budget entry can go quietly vacuous: someone removes
-    // the last client importer, the module keeps a number nobody is paying,
-    // and the next person to add a client importer inherits a budget that
-    // was set for a payload that no longer resembles theirs.
-    const reachable = new Set<string>();
-    for (const file of CLIENT_FILES) {
-      const seen = new Set<string>();
-      const queue = [file];
-      while (queue.length > 0) {
-        const current = queue.shift()!;
-        if (seen.has(current)) continue;
-        seen.add(current);
-        reachable.add(rel(current));
-        for (const specifier of importsOf(read(current))) {
-          const resolved = resolve(current, specifier);
-          if (resolved) queue.push(resolved);
-        }
-      }
-    }
-
-    const orphaned = Object.keys(CLIENT_DATA_BUDGET_KB).filter((module) => !reachable.has(module));
-
-    expect(
-      orphaned,
-      "no client component imports these any more; move them to SERVER_ONLY rather than leaving an unpaid budget behind",
-    ).toEqual([]);
-  });
-
-  it("lets the concept map panel read entry meta without the Current Quantum prose", () => {
-    // The specific regression this split exists to prevent, pinned to the
-    // one client surface involved so a failure names the real mistake
-    // instead of "something, somewhere, reached data.ts". `ConceptDetailPanel`
-    // renders a date, a category chip and a title per related entry; the
-    // summary/citation/image half must stay on the server.
-    const panel = path.join(SRC, "components/map/ConceptDetailPanel.tsx");
-
-    expect(read(panel)).toContain("currentQuantum/metaRegistry");
-    expect(
-      findServerOnlyReachableFrom(panel),
-      "ConceptDetailPanel must reach currentQuantum/metaRegistry, never registry.ts or data.ts",
-    ).toBeNull();
-  });
-
   it("keeps katex out of the eager graph of the global MDX component mapping", () => {
     // `src/mdx-components.tsx` is compiled into every one of the 219 lesson
     // pages, and the client components it references hydrate on all of them
@@ -754,7 +594,7 @@ describe("client bundle boundary", () => {
   });
 
   it("keeps katex out of the eager graph of LessonLayout", () => {
-    // The other katex-to-every-lesson chain the audit found: LessonLayout
+    // The other katex-to-every-lesson chain there once was: LessonLayout
     // statically imported CourseCheckpoint, which reaches katex (it is the
     // one surface that still renders problem math in the browser — a Client
     // Component cannot render the Server Component that does it for
@@ -778,11 +618,11 @@ describe("client bundle boundary", () => {
     // names the real mistake instead of only a route. `ProblemViewClient` is
     // the `"use client"` file for /problems/[slug]: everything statically
     // below it is downloaded on all 547 problem pages before the reader
-    // touches anything. Its math arrives as KaTeX HTML strings rendered by
+    // touches anything. Its math arrives as markup strings typeset by
     // the `ProblemView` Server Component wrapper
     // (`components/problems/renderProblemMath.ts`), so the panels below it
-    // must reach only `RenderedMathText`, never `ScrollableMathText`,
-    // `MathText` or `KatexMath`.
+    // must reach only `RenderedMathText`, never `ScrollableMathText` or
+    // `MathText`.
     //
     // Uses the overapproximating walk deliberately: it does not stop at the
     // client boundary, so it also catches a *lazily* reachable katex that the
@@ -824,14 +664,14 @@ describe("client bundle boundary", () => {
 
     expect(
       offenders,
-      "this route's client bundle now contains the 268KB KaTeX runtime; lesson math is rendered to HTML at build time by rehypeKatexHtml.mjs — render this page's math on the server too, or put the component that needs it behind a lazy boundary like LazyCourseCheckpoint",
+      "this route's client bundle now contains the 268KB KaTeX runtime; lesson math is typeset at build time by rehypeMath.mjs, so typeset this page's math on the server too",
     ).toEqual([]);
   });
 
   it("keeps the recorded katex debt honest in both directions", () => {
     // Guards the guard above. Without this, the exception map is a licence
     // that outlives the problem: someone moves the problem page's math to the
-    // server, the entry stays, and the next route to reach for `KatexMath`
+    // server, the entry stays, and the next route to reach for katex
     // inherits a documented excuse for a chain that no longer exists.
     const stale = Object.keys(KATEX_IN_EAGER_CLIENT_GRAPH).filter(
       (route) => !eagerClientPackagesForRoute(route).has("katex"),
@@ -930,8 +770,23 @@ describe("client bundle boundary", () => {
 
     expect(
       totalKb,
-      `client-reachable data modules now total ${totalKb.toFixed(1)}KB gzip across ${modules.length} modules, over the ${CLIENT_DATA_TOTAL_CEILING_KB}KB ceiling; find what grew (each module's size is printed by the budget test above) before raising this number`,
+      `client-reachable data modules now total ${totalKb.toFixed(1)}KB gzip across ${modules.length} modules, over the ${CLIENT_DATA_TOTAL_CEILING_KB}KB ceiling; find what grew before raising this number`,
     ).toBeLessThanOrEqual(CLIENT_DATA_TOTAL_CEILING_KB);
+  });
+
+  it("keeps everything a browser can fetch, import() included, under a ceiling", () => {
+    // The walk itself: it sees a call, and neither a type nor a comment.
+    expect(
+      lazyImportsOf('const a = () => import("./a");\ntype B = typeof import("./b");\n// import("./c")\n/* import("./d") */'),
+    ).toEqual(["./a"]);
+
+    const modules = [...clientReachableModules(CLIENT_FILES, true)].filter((file) => file.endsWith(".ts"));
+    const totalKb = modules.reduce((total, file) => total + payloadKb(path.join(SRC, file)), 0);
+
+    expect(
+      totalKb,
+      `client code and data now total ${totalKb.toFixed(1)}KB gzip across ${modules.length} modules with import() followed, over the ${CLIENT_CODE_WITH_LAZY_CEILING_KB}KB ceiling; find what grew before raising this number`,
+    ).toBeLessThanOrEqual(CLIENT_CODE_WITH_LAZY_CEILING_KB);
   });
 
   it("keeps the lazily-fetched search index under its transfer budget", () => {

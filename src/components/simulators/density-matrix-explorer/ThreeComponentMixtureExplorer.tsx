@@ -1,235 +1,148 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Readout } from "@/components/ui/Typography";
-import { blochStateFromAngles } from "@/lib/quantum/bloch";
-import { pureStateDensityMatrix, convexCombination, purity, vonNeumannEntropy, validateDensityMatrix } from "@/lib/quantum/densityMatrix";
-import { densityMatrixToBlochVector } from "@/lib/quantum/bloch";
-import { BlochSphereCanvas } from "../bloch-sphere/BlochSphereCanvas";
-import { useAnimatedBlochTarget } from "../bloch-sphere/useAnimatedBlochPoint";
-import { DensityMatrixStatePanel } from "./DensityMatrixStatePanel";
-import { SimulatorInstrument } from "../shared/SimulatorInstrument";
-import { SimulatorFraming } from "../shared/Framing";
-import { ControlSection, SimulatorSlider, PillGroup } from "../shared/controls";
+import { useState } from "react";
+import { Readouts, Segmented, Slider } from "@/components/figure/controls";
+import { blochStateFromAngles, densityMatrixToBlochVector } from "@/lib/quantum/bloch";
+import { convexCombination, eigenvaluesHermitian2x2, pureStateDensityMatrix } from "@/lib/quantum/densityMatrix";
+import { SimulatorFrame } from "../shared/SimulatorFrame";
+import { MixturePicture, readoutsOf } from "./MixturePicture";
+import { anglesFromDegrees, fixed, rim, triangleWeights, weightText, type Point } from "./model";
 
-/** How long the derived-weight readout must hold still before it is announced. See `announcedPPlus`. */
-const SETTLE_MS = 400;
+/* The ensemble of the lesson's worked example: |0⟩, |1⟩ and |+⟩. */
+const [RHO_0, RHO_1, RHO_PLUS] = [0, 180, 90].map((degrees) =>
+  pureStateDensityMatrix(blochStateFromAngles(anglesFromDegrees(degrees))),
+);
 
-const ZERO_ANGLES = { theta: 0, phi: 0 };
-const ONE_ANGLES = { theta: Math.PI, phi: 0 };
-const PLUS_ANGLES = { theta: Math.PI / 2, phi: 0 };
-
-// Fixed once: these three kets are exactly the worked example's ensemble,
-// so this widget is deliberately scoped to that one point rather than
-// generalized into a full N-component mixer.
-const RHO_0 = pureStateDensityMatrix(blochStateFromAngles(ZERO_ANGLES));
-const RHO_1 = pureStateDensityMatrix(blochStateFromAngles(ONE_ANGLES));
-const RHO_PLUS = pureStateDensityMatrix(blochStateFromAngles(PLUS_ANGLES));
-
-type ThreeWeightPreset = {
-  id: string;
-  label: string;
-  p0: number;
-  p1: number;
-};
-
-// p_plus is always 1 - p0 - p1, so every preset here already sums to 1,
-// there's nothing to normalize or validate at the call site.
-const PRESETS: ThreeWeightPreset[] = [
-  { id: "worked-example", label: "Worked example: 0.5 / 0.25 / 0.25", p0: 0.5, p1: 0.25 },
-  { id: "equal-thirds", label: "Equal thirds", p0: 1 / 3, p1: 1 / 3 },
-  { id: "pure-0", label: "Pure |0⟩", p0: 1, p1: 0 },
+/* The weight on |+⟩ is whatever these two leave over. */
+const SETUPS = [
+  { id: "worked-example", label: "Example", p0: 0.5, p1: 0.25 },
+  { id: "equal-thirds", label: "Thirds", p0: 1 / 3, p1: 1 / 3 },
+  { id: "pure-0", label: "Pure\u00a0|0⟩", p0: 1, p1: 0 },
 ];
 
-/**
- * A small, lesson-local widget for exactly one thing the shared
- * `DensityMatrixExplorer` can't show: a genuine three-component mixture. It
- * fixes the ensemble to this lesson's worked example (|0⟩, |1⟩, |+⟩) and
- * exposes two independent sliders (p0, p1); the third probability,
- * p_plus = 1 - p0 - p1, is derived rather than independently adjustable, so
- * every reachable configuration is automatically a valid probability
- * distribution (nonnegative, summing to exactly 1) with no separate
- * renormalization step.
- */
 export function ThreeComponentMixtureExplorer() {
-  const [p0, setP0] = useState(0.5);
-  const [p1, setP1] = useState(0.25);
-  const [activePresetId, setActivePresetId] = useState<string | null>("worked-example");
+  const [weights, setWeights] = useState({ p0: SETUPS[0].p0, p1: SETUPS[0].p1 });
+  const [chosen, setChosen] = useState(SETUPS[0]);
+  const p0 = weights.p0;
+  const p1 = Math.min(weights.p1, 1 - p0);
+  const plus = Math.max(0, 1 - p0 - p1);
 
-  const clampedP1 = Math.min(p1, 1 - p0);
-  const pPlus = 1 - p0 - clampedP1;
-  /** p₀ has claimed the entire probability budget, so p₁'s slider range has collapsed to a single point. */
-  const noWeightLeftForP1 = 1 - p0 <= 0;
+  const rho = convexCombination([
+    { probability: p0, density: RHO_0 },
+    { probability: p1, density: RHO_1 },
+    { probability: plus, density: RHO_PLUS },
+  ]);
+  const vector = densityMatrixToBlochVector(rho);
+  const mixture: Point = [vector.x, vector.z];
+  const radius = Math.hypot(...mixture);
+  const isPure = eigenvaluesHermitian2x2(rho)[1] < 1e-9;
+  const [w0, w1, wPlus] = [p0, p1, plus].map(weightText);
+  const full = 1 - p0 <= 0;
 
-  /**
-   * The value the live region actually speaks, held one settle-delay behind
-   * `pPlus`.
-   *
-   * `pPlus` is derived from two sliders, so it changes on every `pointermove`
-   * of a drag, dozens of times per second. Announcing each one is not the
-   * classic timer-driven live-region spam (nothing here updates unless the
-   * reader is doing something), but it is chatty in a way that actively hurts:
-   * NVDA and VoiceOver queue polite updates rather than dropping them, so a
-   * one-second drag leaves a reader listening to twenty stale numbers before
-   * hearing the one they stopped on, and JAWS interrupts its own reading of
-   * the slider's `aria-valuetext` to do it.
-   *
-   * Debouncing to the end of the gesture makes it one announcement per drag,
-   * the number the reader actually chose. Keyboard scrubbing behaves the same
-   * way: hold an arrow key and you hear the result once, on release, instead
-   * of once per repeat. `SETTLE_MS` is long enough to span pointer-event
-   * cadence and key auto-repeat, short enough that it still reads as a
-   * response to the action rather than a later interruption.
-   */
-  const [announcedPPlus, setAnnouncedPPlus] = useState(pPlus);
-  useEffect(() => {
-    const id = window.setTimeout(() => setAnnouncedPPlus(pPlus), SETTLE_MS);
-    return () => window.clearTimeout(id);
-  }, [pPlus]);
-
-  const rho = useMemo(
-    () =>
-      convexCombination([
-        { probability: p0, density: RHO_0 },
-        { probability: clampedP1, density: RHO_1 },
-        { probability: pPlus, density: RHO_PLUS },
-      ]),
-    [p0, clampedP1, pPlus]
+  const sentence = isPure ? (
+    <>
+      All the weight is on one state, so <i>ρ</i> is pure and its point lies on the rim.
+    </>
+  ) : radius < 1e-6 ? (
+    <>
+      <i>ρ</i> is at the center, <i>I</i>/2. A measurement along any axis gives either result half the time.
+    </>
+  ) : (
+    <>
+      <i>ρ</i> is the balance point of |0⟩ with weight {w0}, |1⟩ with weight {w1} and |+⟩ with weight {wPlus}. It lies{" "}
+      {radius.toFixed(2)} of the way from the center to the rim.
+    </>
   );
 
-  const targetBlochVector = useMemo(() => densityMatrixToBlochVector(rho), [rho]);
-  const { point: blochVector } = useAnimatedBlochTarget(targetBlochVector);
-  const purityValue = useMemo(() => purity(rho), [rho]);
-  const entropyValue = useMemo(() => vonNeumannEntropy(rho), [rho]);
-  const validation = useMemo(() => validateDensityMatrix(rho), [rho]);
-
-  function applyPreset(id: string) {
-    const preset = PRESETS.find((p) => p.id === id);
-    if (!preset) return;
-    setP0(preset.p0);
-    setP1(preset.p1);
-    setActivePresetId(preset.id);
-  }
-
   return (
-    <SimulatorInstrument
-      label="Density matrix: three-component mixture"
-      readout={<Readout label="Purity" value={purityValue.toFixed(3)} />}
-      footnote="ρ = p₀|0⟩⟨0| + p₁|1⟩⟨1| + p₊|+⟩⟨+|. p₊ is always whatever's left, so this can never drift into an invalid mixture."
-      stage={
+    <SimulatorFrame
+      label="Mixed states: a mixture of three states"
+      picture={
+        <MixturePicture
+          label={`Slice of the Bloch ball with |0⟩ at weight ${w0}, |1⟩ at weight ${w1} and |+⟩ at weight ${wPlus} at the corners of a triangle. Their mixture is at x ${fixed(vector.x)}, z ${fixed(vector.z)}. Density matrix: first row ${fixed(rho.get(0, 0).re)}, ${fixed(rho.get(0, 1).re)}; second row ${fixed(rho.get(1, 0).re)}, ${fixed(rho.get(1, 1).re)}.`}
+          states={[
+            { at: rim(0), weight: p0 },
+            { at: rim(180), weight: p1 },
+            { at: rim(90), weight: plus },
+          ]}
+          lines={[[0, 1], [1, 2], [2, 0]]}
+          mixture={mixture}
+          balance={{
+            valueText: `weights ${w0} on |0⟩, ${w1} on |1⟩, ${wPlus} on |+⟩`,
+            onMove: (point) => setWeights(triangleWeights(point)),
+            onNudge: (dx, dz, fine) => {
+              const step = fine ? 0.02 : 0.04;
+              setWeights(triangleWeights([plus + dx * step, p0 - p1 + dz * step]));
+            },
+          }}
+          rho={rho}
+        />
+      }
+      setups={
+        <Segmented
+          label="Weights"
+          value={SETUPS.find((s) => Math.abs(s.p0 - p0) < 1e-9 && Math.abs(s.p1 - p1) < 1e-9)?.id ?? ""}
+          options={SETUPS.map((s) => ({ value: s.id, label: s.label }))}
+          onChange={(id) => {
+            const setup = SETUPS.find((s) => s.id === id)!;
+            setChosen(setup);
+            setWeights({ p0: setup.p0, p1: setup.p1 });
+          }}
+        />
+      }
+      sliders={
         <>
-          <div className="mx-auto max-w-sm">
-            <BlochSphereCanvas blochPoint={blochVector} className="mx-auto w-full" />
-          </div>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            The point pulled by three weighted components at once, not the pairwise workaround above.
-          </p>
-          <div className="mt-6">
-            <DensityMatrixStatePanel rho={rho} purityValue={purityValue} entropyValue={entropyValue} validation={validation} />
-          </div>
-
-          <SimulatorFraming
-            shows="A mixture doesn't need to stay pairwise: three independently-weighted pure states can pull the Bloch point to the same interior location a two-component mixture reaches, as long as the weights land on the same effective average."
-            watchFor="p₊ is derived, not a third slider; every point you can reach with p₀ and p₁ is automatically a valid probability distribution, so nothing here can be normalized wrong."
-            tryThis="Drag p₀ to 1 (or p₁ to 1 − p₀) so p₊ hits 0. The mixture collapses back to the two-component case above. Then split the weight three ways with Equal thirds and compare the entropy reading to the two-component 50/50 presets."
+          <Slider
+            label="Weight on |0⟩"
+            value={p0}
+            min={0}
+            max={1}
+            step={0.01}
+            format={weightText}
+            endLabels={["0.00", "1.00"]}
+            onChange={(value) => setWeights({ p0: value, p1 })}
           />
+          <div>
+            <Slider
+              label="Weight on |1⟩"
+              value={p1}
+              min={0}
+              max={full ? 1 : 1 - p0}
+              step={0.01}
+              format={weightText}
+              endLabels={["0.00", weightText(1 - p0)]}
+              disabled={full}
+              onChange={(value) => setWeights({ p0, p1: value })}
+            />
+            <p className="mt-2">
+              Weight on |+⟩, the rest: <span className="font-semibold">{wPlus}</span>
+            </p>
+          </div>
         </>
       }
-      controls={
-        <div className="space-y-6">
-          <ControlSection id="mixture3-presets" title="Presets">
-            <PillGroup
-              label="Weight presets"
-              value={activePresetId}
-              options={PRESETS.map((preset) => ({ id: preset.id, label: preset.label }))}
-              onChange={applyPreset}
-            />
-          </ControlSection>
-
-          <ControlSection
-            id="mixture3-weights"
-            title="Mixing weights"
-            description="ρ = p₀·ρ₀ + p₁·ρ₁ + p₊·ρ₊, where ρ₀, ρ₁, ρ₊ are the density matrices of |0⟩, |1⟩ and |+⟩."
-          >
-            <div className="space-y-4">
-              <SimulatorSlider
-                id="mixture3-p0"
-                label="p₀ (|0⟩)"
-                value={p0}
-                min={0}
-                max={1}
-                step={0.01}
-                formatValue={(v) => v.toFixed(2)}
-                onChange={(value) => {
-                  setP0(value);
-                  setActivePresetId(null);
-                }}
-              />
-              <SimulatorSlider
-                id="mixture3-p1"
-                label="p₁ (|1⟩)"
-                value={clampedP1}
-                min={0}
-                max={1 - p0}
-                step={0.01}
-                formatValue={(v) => v.toFixed(2)}
-                // At p₀ = 1 (the "Pure |0⟩" preset does exactly this) the
-                // remaining weight is zero, so this slider's own range
-                // collapses to a single point: it looks live, moves nowhere,
-                // and says nothing about why. Disabling it and saying so is
-                // the honest reading of "there is no weight left to give."
-                disabled={noWeightLeftForP1}
-                hint={
-                  noWeightLeftForP1
-                    ? "p₀ has taken all of the weight, so there is none left to put on |1⟩. Lower p₀ to free some up."
-                    : undefined
-                }
-                onChange={(value) => {
-                  setP1(value);
-                  setActivePresetId(null);
-                }}
-              />
-              <div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-foreground">p₊ (|+⟩), derived</span>
-                  {/* The visible readout is no longer the live region itself.
-                      It repaints on every pointermove of a drag, which is
-                      right for eyes and wrong for a speech queue; the
-                      announcement now comes from the settled `sr-only` region
-                      beside it, so the two can be paced independently. */}
-                  <span className="font-mono text-sm text-foreground">{pPlus.toFixed(2)}</span>
-                  {/* The one number on this panel nothing else announces: it
-                      has no slider of its own, and the purity readout in the
-                      instrument header reports a different quantity. Without
-                      a live region a screen-reader user dragging p₀ or p₁
-                      never learns what the third weight became.
-                      Named in the text rather than relying on the adjacent
-                      visible label, because a live announcement arrives with
-                      no surrounding context: "0.25" alone says nothing about
-                      which of the three weights just moved. */}
-                  {/* `role="status"` + `aria-atomic="true"`. This was the one
-                      live region on the bench actually exposed to the bare-
-                      number failure: a role-less element's implicit
-                      `aria-atomic` is `false`, and the only thing that ever
-                      changes inside this span is the formatted number, so an
-                      update announced "0.25" with the "p₊ (|+⟩) is" prefix
-                      dropped, which is exactly the context the surrounding
-                      comment says the region exists to supply. Atomic forces
-                      the whole sentence to be re-read on every change. */}
-                  <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-                    p₊ (|+⟩) is {announcedPPlus.toFixed(2)}
-                  </span>
-                </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
-                  <div
-                    className="h-full rounded-full bg-pillar transition-[width] duration-300 ease-out motion-reduce:transition-none"
-                    style={{ width: `${Math.max(0, Math.min(100, pPlus * 100))}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </ControlSection>
-        </div>
+      readouts={<Readouts items={readoutsOf(rho)} />}
+      onReset={() => setWeights({ p0: chosen.p0, p1: chosen.p1 })}
+      sentence={sentence}
+      tryThis={
+        isPure ? (
+          <>
+            Drag <i>ρ</i> into the triangle to mix the states again.
+          </>
+        ) : plus < 0.005 ? (
+          <>
+            Drag <i>ρ</i> toward |+⟩ to give that state some weight.
+          </>
+        ) : (
+          <>
+            Drag <i>ρ</i> onto the line from |0⟩ to |1⟩ and the weight on |+⟩ drops to zero.
+          </>
+        )
+      }
+      units={
+        <p>
+          The three weights add to 1, and the area of each disc is its weight. The circle is the x–z slice of the Bloch
+          ball. Entropy is in bits.
+        </p>
       }
     />
   );

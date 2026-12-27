@@ -1,418 +1,186 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { cn } from "@/lib/utils";
-import { TechLabel } from "@/components/ui/Typography";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
-type TocEntry = { id: string; text: string };
+type TocEntry = { id: string; text: string; html?: string };
 
-/**
- * Below this many `##` sections, a jump-list adds more chrome than it saves
- * a reader — a 2-3 section lesson is short enough to skim in one scroll.
- */
+/** A lesson with fewer `##` sections than this gets no contents list. */
 const MIN_HEADINGS = 4;
 
 const EMPTY_ENTRIES: TocEntry[] = [];
+
+/** A heading with math is copied as markup: its plain text loses subscripts. */
+function headingHtml(heading: Element): string | undefined {
+  if (!heading.querySelector("math")) return undefined;
+  const copy = heading.cloneNode(true) as Element;
+  copy.querySelector("[data-section-link]")?.remove();
+  // A link may not sit inside the list's own link.
+  for (const link of copy.querySelectorAll("a")) link.replaceWith(...link.childNodes);
+  return copy.innerHTML;
+}
 
 function readHeadings(containerId: string): TocEntry[] {
   const container = document.getElementById(containerId);
   if (!container) return [];
   return Array.from(container.querySelectorAll<HTMLHeadingElement>("h2"))
     .filter((el) => el.id)
-    .map((el) => ({ id: el.id, text: el.textContent?.trim() ?? "" }));
+    .map((el) => ({ id: el.id, text: el.textContent?.trim() ?? "", html: headingHtml(el) }));
 }
 
-const noopSubscribe = () => () => {};
-
-/**
- * Heading text/ids only exist as DOM nodes: `children` reaches
- * `LessonLayout` as already-compiled MDX (a React tree, not an AST this
- * codebase's `@next/mdx` pipeline exposes a walkable representation of), so
- * the only robust way to enumerate a lesson's `##` sections is to read the
- * rendered `id` attributes rehype-slug already stamped onto them — i.e. to
- * read a value out of an external system (the DOM), which is exactly what
- * `useSyncExternalStore` is for. `getServerSnapshot` matches what SSR
- * rendered (no entries yet), and the headings never change again once the
- * static MDX content has mounted, so `subscribe` is a no-op and the
- * per-instance ref cache below just guards against re-querying the DOM
- * (and returning a fresh array reference) on every render, which would
- * otherwise make `useSyncExternalStore` think the store keeps changing.
- */
-function useHeadings(containerId: string): TocEntry[] {
-  const cacheRef = useRef<TocEntry[] | null>(null);
-  const getSnapshot = useCallback(() => {
-    if (cacheRef.current === null) {
-      cacheRef.current = readHeadings(containerId);
-    }
-    return cacheRef.current;
-  }, [containerId]);
-  const getServerSnapshot = useCallback(() => EMPTY_ENTRIES, []);
-  return useSyncExternalStore(noopSubscribe, getSnapshot, getServerSnapshot);
+function EntryText({ entry }: { entry: TocEntry }) {
+  if (!entry.html) return entry.text;
+  // MathML drops out of a link's accessible name, so it says the plain text.
+  return (
+    <>
+      <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: entry.html }} />
+      <span className="sr-only">{entry.text}</span>
+    </>
+  );
 }
 
 /**
- * ============================================================
- * Shared active-heading observer
- * ============================================================
- * `LessonLayout` renders both `TableOfContentsDesktop` and
- * `TableOfContentsMobile` on every lesson page — CSS-hidden at different
- * breakpoints, but both genuinely mounted at once — and both need the same
- * "which section is the reader in right now" answer for the same
- * `containerId`. Each independently owning an `IntersectionObserver`
- * watching the exact same headings was two observers doing one job.
+ * The lesson's `##` sections, read from the ids rehype-slug stamped onto them.
  *
- * One `IntersectionObserver` per `containerId` instead, module-level and
- * reference-counted by subscriber (same shape as `Reveal.tsx`'s shared
- * observer): the first of the two consumers to mount creates it, the
- * second just adds a listener to the existing one, and it's disconnected
- * only once both have unmounted. Since desktop and mobile always share one
- * `containerId` on a given lesson page, they always resolve to the same
- * heading elements — sharing by `containerId` alone is exactly sharing by
- * heading set here.
+ * This component stays mounted when the reader moves to another lesson, so the
+ * read happens in an effect keyed on the route, after the new lesson is in the
+ * DOM. Never read during render: at that point the page still holds the
+ * previous lesson. A list read for another route is not returned at all: the
+ * answer is `null` until this route's headings have been read.
  */
-type ActiveHeadingListener = (activeId: string | null) => void;
+function useHeadings(containerId: string): TocEntry[] | null {
+  const pathname = usePathname();
+  const [read, setRead] = useState<{ pathname: string; entries: TocEntry[] } | null>(null);
 
-type ActiveHeadingObservation = {
-  observer: IntersectionObserver;
-  listeners: Set<ActiveHeadingListener>;
-  activeId: string | null;
-};
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      setRead({ pathname, entries: readHeadings(containerId) })
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [containerId, pathname]);
 
-const activeHeadingObservations = new Map<string, ActiveHeadingObservation>();
-
-// Treat a heading as "current" once it's past the sticky navbar (~64px) and
-// the reading-progress bar, and stop counting a heading once it's more than
-// 70% of the way up the viewport — this keeps the highlighted entry
-// roughly matched to whatever section occupies the top of the reading
-// area, without needing scroll-position math of our own.
-const ACTIVE_HEADING_OBSERVER_OPTIONS: IntersectionObserverInit = {
-  rootMargin: "-96px 0px -70% 0px",
-  threshold: 0,
-};
-
-function subscribeActiveHeading(
-  containerId: string,
-  headingEls: HTMLElement[],
-  listener: ActiveHeadingListener
-): () => void {
-  let observation = activeHeadingObservations.get(containerId);
-
-  if (!observation) {
-    const listeners = new Set<ActiveHeadingListener>();
-    const created: ActiveHeadingObservation = {
-      // Placeholder — replaced synchronously below once `observer` exists,
-      // since the observer's own callback needs to reach back into
-      // `created.activeId`/`created.listeners`.
-      observer: null as unknown as IntersectionObserver,
-      listeners,
-      activeId: null,
-    };
-    created.observer = new IntersectionObserver((observerEntries) => {
-      const visible = observerEntries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) {
-        created.activeId = visible[0].target.id;
-        created.listeners.forEach((notify) => notify(created.activeId));
-      }
-    }, ACTIVE_HEADING_OBSERVER_OPTIONS);
-
-    headingEls.forEach((el) => created.observer.observe(el));
-
-    activeHeadingObservations.set(containerId, created);
-    observation = created;
-  }
-
-  observation.listeners.add(listener);
-  // Sync the new subscriber to whatever the observer already knows,
-  // rather than leaving it at `null` until the next intersection change.
-  listener(observation.activeId);
-
-  return () => {
-    observation!.listeners.delete(listener);
-    if (observation!.listeners.size === 0) {
-      observation!.observer.disconnect();
-      activeHeadingObservations.delete(containerId);
-    }
-  };
+  return read?.pathname === pathname ? read.entries : null;
 }
 
-function useTocEntries(containerId: string) {
-  const entries = useHeadings(containerId);
+/**
+ * The id of the section being read: the last heading that has reached the top
+ * part of the window, or `null` above the first one.
+ *
+ * Measured from positions on every scroll frame, so it is right after a jump
+ * and on the way back up. Watching for headings to enter a band is not: it
+ * hears nothing while the reader is inside a long section.
+ */
+export function useActiveHeading(entries: TocEntry[]): string | null {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
-    // `< MIN_HEADINGS`, not `=== 0`: below that threshold both consumers
-    // render nothing (the desktop rail collapses to an empty `<nav>`, the
-    // mobile toggle returns `null`), so an observer created here had no
-    // reader for its answer. It still attached an IntersectionObserver to
-    // every `h2` on the page and ran the browser's intersection bookkeeping
-    // through the whole scroll of the lesson, on every short lesson in the
-    // corpus, to update state nothing renders.
+    // Below the threshold nothing renders, so there is no one to tell.
     if (entries.length < MIN_HEADINGS) return undefined;
     const headingEls = entries
       .map((entry) => document.getElementById(entry.id))
       .filter((el): el is HTMLElement => Boolean(el));
     if (headingEls.length === 0) return undefined;
 
-    return subscribeActiveHeading(containerId, headingEls, setActiveId);
-  }, [containerId, entries]);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // Never above where an in-page link parks its heading (`scroll-margin-top`),
+      // or the section a reader has just chosen would not count as reached.
+      const parked = parseFloat(getComputedStyle(headingEls[0]).scrollMarginTop) || 0;
+      const line = Math.max(window.innerHeight * 0.3, parked + 8);
+      let current: string | null = null;
+      for (const el of headingEls) {
+        if (el.getBoundingClientRect().top > line) break;
+        current = el.id;
+      }
+      setActiveId(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
 
-  return { entries, activeId, hasEnoughHeadings: entries.length >= MIN_HEADINGS };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [entries]);
+
+  return activeId;
 }
 
-/**
- * Desktop rail, meant to sit in the second column of a `lg:grid` beside the
- * lesson prose. When there aren't enough headings to bother with, this
- * renders a genuinely empty `<nav>` (no text, no children) rather than
- * `null` — LessonLayout pairs that with a `has-[nav:empty]:grid-cols-1`
- * utility on the grid wrapper so the rail's column collapses away instead
- * of leaving a dead gap on short lessons.
- */
+function useToc(containerId: string) {
+  const read = useHeadings(containerId);
+  const entries = read ?? EMPTY_ENTRIES;
+  const activeId = useActiveHeading(entries);
+
+  return { entries, activeId, isRead: read !== null, hasEnoughHeadings: entries.length >= MIN_HEADINGS };
+}
+
+/** The contents rail at the left of the lesson, from 1100px up. */
 export function TableOfContentsDesktop({ containerId }: { containerId: string }) {
-  const { entries, activeId, hasEnoughHeadings } = useTocEntries(containerId);
-
-  if (!hasEnoughHeadings) {
-    return <nav aria-hidden="true" className="hidden lg:block" />;
-  }
-
-  const activeIndex = entries.findIndex((entry) => entry.id === activeId);
-  const positionLabel = `${String(Math.max(activeIndex, 0) + 1).padStart(2, "0")} / ${String(entries.length).padStart(2, "0")}`;
+  const { entries, activeId, hasEnoughHeadings } = useToc(containerId);
+  if (!hasEnoughHeadings) return null;
 
   return (
     <nav
       aria-label="On this page"
-      // `pl-1.5 pr-1 pb-1` is not rhythm, it is the focus ring's clearance, and
-      // it is the same remedy `GlossaryFilter`'s two scrolling A-Z rails already
-      // carry. `overflow-y: auto` computes `overflow-x` from `visible` to
-      // `auto`, so this nav clips at its padding box on *both* axes. The links
-      // below are `-ml-px` block-level flex items that fill the content box,
-      // and they take the sitewide `:focus-visible` outline, which paints 2px
-      // to 4px outside their border box: with no padding, the left and right
-      // edges of that ring were entirely outside the padding box, as was the
-      // bottom edge of the last link. Outlines contribute nothing to
-      // scrollable overflow, so there was nothing to scroll back to and the
-      // ring was simply gone on all 219 lesson pages. WCAG 2.4.7.
-      //
-      // The left edge needs 6px, not 4px, and the extra half-step is not
-      // slack: `-ml-px` puts a link's border box 1px to the LEFT of this
-      // nav's content box, and the outline reaches 4px beyond that, so the
-      // ring's outer edge sat at -5px against 4px of padding. Overflow to the
-      // start side is never scrollable, so that last 1px was clipped outright
-      // rather than pushed into a scroll range. 6px clears it with the
-      // `-ml-px` counted; 4px is exactly the ring's reach everywhere the
-      // content box is not shifted, which is the right and bottom edges here.
-      className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1 lg:pb-1 lg:pl-1.5"
+      // The padding, taken back by the margin, keeps the focus ring inside the
+      // box that scrolls.
+      className="rail sticky top-22 -mx-1.5 mt-14.5 max-h-[calc(100dvh-6.5rem)] self-start overflow-y-auto p-1.5 max-[1100px]:hidden"
     >
-      {/* An instrument readout, not a plain label: the section the reader is
-          currently in relative to the total is visible at a glance, and the
-          left rail is pillar-tinted so this rail visibly belongs to the
-          same identity as everything else PillarScope retints. */}
-      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2">
-        <TechLabel>On this page</TechLabel>
-        <span className="tech-value text-micro text-subtle-foreground">{positionLabel}</span>
-      </div>
-      <ul className="mt-3 space-y-1 border-l border-border text-sm">
-        {entries.map((entry, index) => {
-          const isActive = activeId === entry.id;
-          const isPast = activeIndex >= 0 && index < activeIndex;
-          return (
-            <li key={entry.id}>
-              <a
-                href={`#${entry.id}`}
-                aria-current={isActive ? "location" : undefined}
-                className={cn(
-                  "-ml-px flex items-baseline gap-2 border-l-2 py-1.5 pl-3 transition-colors",
-                  isActive
-                    ? "border-pillar font-medium text-pillar-text"
-                    : isPast
-                      ? "border-pillar-dim/60 text-muted-foreground hover:text-foreground"
-                      : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  data-decorative=""
-                  className="tech-value shrink-0 text-micro text-subtle-foreground"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span>{entry.text}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      <p className="mb-2.5 font-semibold">On this page</p>
+      <ol>
+        {entries.map((entry) => (
+          <li key={entry.id}>
+            <a href={`#${entry.id}`} aria-current={activeId === entry.id ? "location" : undefined}>
+              <EntryText entry={entry} />
+            </a>
+          </li>
+        ))}
+      </ol>
     </nav>
   );
 }
 
-/**
- * Mobile/tablet collapsible toggle, meant to sit just below the lesson
- * header, beside `LessonObjectives`. Two changes from a plain disclosure make
- * this "genuinely usable on a phone" rather than a shrunk desktop control:
- *
- * 1. The closed trigger names the *current* section (falling back to a
- *    section count when nothing is active yet), so a reader glancing at it
- *    mid-lesson gets their position for free without opening anything —
- *    the same progress-awareness the desktop rail gets from its rung
- *    indicator.
- * 2. It closes on outside tap, Escape, and blur — the same disclosure
- *    contract `Navbar`'s `TracksDropdown` implements — instead of only via
- *    a second tap on the trigger, which is easy to miss on a touchscreen
- *    once the list has scrolled the trigger off-screen.
- *
- * The trigger is one line, not two. Label above value is display scale for
- * two facts that fit on one baseline, and it cost 27px of the band between
- * the lesson title and its first teaching sentence on every lesson in the
- * corpus — the same trade `LessonInstrumentLine` already made when it
- * collapsed three stacked readouts into one instrument row. Nothing is
- * dropped: the section number, the total and the current section's title are
- * all still printed, and the title `truncate`s rather than wrapping so the
- * row's height cannot depend on how long a heading happens to be.
- *
- * `className` rather than a fixed `mt-8 max-w-reading`: `LessonLayout` now
- * places this inside the header stack, directly under the objectives
- * disclosure, and that stack owns the measure and the rhythm. `lg:hidden`
- * stays here — that is this component's own identity, not its caller's
- * business.
- */
-export function TableOfContentsMobile({
-  containerId,
-  className,
-}: {
-  containerId: string;
-  className?: string;
-}) {
-  const { entries, activeId, hasEnoughHeadings } = useTocEntries(containerId);
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    function handlePointerDown(event: PointerEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        if (containerRef.current?.contains(document.activeElement)) {
-          buttonRef.current?.focus();
-        }
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
-
-  if (!hasEnoughHeadings) return null;
-
-  const activeIndex = entries.findIndex((entry) => entry.id === activeId);
-  const currentLabel =
-    activeIndex >= 0 ? entries[activeIndex].text : `${entries.length} sections`;
+/** The same list as one ruled row under the lesson head, below 1100px. */
+export function TableOfContentsMobile({ containerId }: { containerId: string }) {
+  const { entries, activeId, isRead, hasEnoughHeadings } = useToc(containerId);
+  if (isRead && !hasEnoughHeadings) return null;
 
   return (
-    <div
-      ref={containerRef}
-      className={cn("lg:hidden", className)}
-      onBlur={(event) => {
-        if (!containerRef.current?.contains(event.relatedTarget as Node | null)) {
-          setIsOpen(false);
-        }
-      }}
-    >
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        aria-expanded={isOpen}
-        // Named only while the panel exists. This disclosure unmounts its
-        // panel when collapsed, and an `aria-controls` IDREF that resolves
-        // to nothing is invalid — assistive tech either announces the
-        // relationship as broken or drops it. `aria-expanded` carries the
-        // state on its own while there is nothing to point at. Matches
-        // `TracksDropdown`/`SearchTrigger` in the chrome.
-        aria-controls={isOpen ? "lesson-toc-mobile-panel" : undefined}
-        // A stable hook for the print stylesheet, which hides this control
-        // (globals.css §print). It used to select on
-        // `[aria-controls="lesson-toc-mobile-panel"]`, which stopped matching
-        // the moment that attribute became conditional above — and the
-        // collapsed state is the common one, so the toggle would have started
-        // printing on every lesson. An attribute that exists for styling
-        // should not be one whose presence depends on runtime state.
-        data-toc-toggle=""
-        className="flex w-full min-h-11 items-center justify-between gap-3 rounded-panel border border-border bg-surface-muted/60 px-4 py-2.5 text-left text-sm transition-colors hover:bg-surface-muted"
-      >
-        <span className="flex min-w-0 items-baseline gap-2.5">
-          <span className="shrink-0 tech-label text-subtle-foreground">
-            {activeIndex >= 0 ? `Section ${activeIndex + 1} / ${entries.length}` : "Contents"}
+    // Served hidden before the headings are read, so the row already has its
+    // height and the lesson text does not jump down under a reader.
+    <nav aria-label="On this page" className={`mt-5.5 min-[1100px]:hidden${isRead ? "" : " invisible"}`}>
+      <details data-toc-toggle="" className="group border-y border-rule">
+        <summary className="flex list-none items-center justify-between gap-4 py-3.5 [&::-webkit-details-marker]:hidden">
+          <span className="font-semibold">
+            On this page
+            <span
+              aria-hidden="true"
+              data-decorative=""
+              className="ml-3 inline-block size-2 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-ink group-open:translate-y-0.5 group-open:rotate-225"
+            />
           </span>
-          {/* Truncate a section title, never the fallback count.
-              A section title that gets clipped here costs the reader nothing:
-              the same words are the heading in the page below and a row in
-              the panel this button opens, one tap away. "N sections" is not
-              duplicated anywhere, so clipping it loses the only copy. At 200%
-              text zoom (WCAG 1.4.4) it did exactly that, measured on the Apex
-              lesson: 131px of content in a 39px box, because the `shrink-0`
-              span beside it doubles too and takes the row. The count is short
-              enough to sit next to that span at any zoom, so it simply keeps
-              its width. */}
-          <span
-            className={
-              activeIndex >= 0
-                ? "truncate text-sm text-muted-foreground"
-                : "shrink-0 text-sm text-muted-foreground"
-            }
-          >
-            {currentLabel}
-          </span>
-        </span>
-        <svg
-          aria-hidden="true"
-          data-decorative=""
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.75}
-          className={cn("h-4 w-4 shrink-0 text-pillar-text transition-transform", isOpen && "rotate-180")}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="m5 7.5 5 5 5-5" />
-        </svg>
-      </button>
-      {isOpen ? (
-        <ul
-          id="lesson-toc-mobile-panel"
-          className="mt-2 space-y-0.5 rounded-panel border border-border bg-surface p-2 text-sm"
-        >
-          {entries.map((entry, index) => (
-            <li key={entry.id}>
+          <span className="text-t1 text-ink-2">{isRead ? `${entries.length} sections` : null}</span>
+        </summary>
+        <ol className="columns-[2_18.75rem] gap-x-8 pb-3.5 leading-[1.35]">
+          {entries.map((entry) => (
+            <li key={entry.id} className="break-inside-avoid">
               <a
                 href={`#${entry.id}`}
-                onClick={() => setIsOpen(false)}
                 aria-current={activeId === entry.id ? "location" : undefined}
-                className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-(--radius-tight) px-3 py-2 transition-colors",
-                  activeId === entry.id
-                    ? "bg-pillar-wash font-medium text-pillar-text"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
+                className="block border-l-3 border-transparent py-3 pl-3.5 text-ink-2 no-underline aria-[current]:border-ink aria-[current]:font-semibold aria-[current]:text-ink"
               >
-                <span aria-hidden="true" data-decorative="" className="tech-value text-micro text-subtle-foreground">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span>{entry.text}</span>
+                <EntryText entry={entry} />
               </a>
             </li>
           ))}
-        </ul>
-      ) : null}
-    </div>
+        </ol>
+      </details>
+    </nav>
   );
 }

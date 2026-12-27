@@ -26,15 +26,15 @@ export const oneStateDensityMatrixChoice: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "That is ρ for |0⟩, not |1⟩. Check which basis vector carries the amplitude.",
-      c: "That matrix is not an outer product of |1⟩ with itself. It carries off-diagonal entries, and |1⟩⟨1| is diagonal.",
+      b: "That is $\\rho$ for $|0\\rangle$, not $|1\\rangle$. Check which basis vector carries the amplitude.",
+      c: "That matrix is not an outer product of $|1\\rangle$ with itself. It carries off-diagonal entries, and $|1\\rangle\\langle 1|$ is diagonal.",
       d: "That matrix isn't Hermitian, so it can't be any valid density matrix.",
     },
-    defaultIncorrectFeedback: "Compute the outer product directly: |1⟩⟨1| = (0,1)ᵀ(0,1).",
+    defaultIncorrectFeedback: "Compute the outer product directly: $|1\\rangle\\langle 1| = (0,1)^{T}(0,1)$.",
   },
   hints: [
-    { text: "|1⟩ = (0,1)ᵀ as a column vector." },
-    { text: "⟨1| = (0,1) as a row vector." },
+    { text: "$|1\\rangle = (0,1)^{T}$ as a column vector." },
+    { text: "$\\langle 1| = (0,1)$ as a row vector." },
     { text: "Multiply the column by the row to get a 2×2 matrix." },
   ],
   solution: {
@@ -47,11 +47,11 @@ export const oneStateDensityMatrixChoice: MultipleChoiceProblem = {
     finalAnswer: "$\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$",
   },
   explanation: {
-    correctIdea: "The outer product of |1⟩ with itself places a 1 in the (1,1) position and 0 elsewhere.",
+    correctIdea: "The outer product of $|1\\rangle$ with itself places a 1 in the (1,1) position and 0 elsewhere.",
     whyCorrect: "Direct matrix multiplication of the column and row vectors gives exactly this matrix.",
     whyWrong: [
-      { optionId: "b", text: "The density matrix of |0⟩, with the 1 in the wrong corner." },
-      { optionId: "c", text: "Off-diagonal where |1⟩⟨1| is diagonal. Its trace is 0, so it is not a density matrix at all." },
+      { optionId: "b", text: "The density matrix of $|0\\rangle$, with the 1 in the wrong corner." },
+      { optionId: "c", text: "Off-diagonal where $|1\\rangle\\langle 1|$ is diagonal. Its trace is 0, so it is not a density matrix at all." },
       { optionId: "d", text: "Not Hermitian, which every density matrix has to be." },
     ],
   },

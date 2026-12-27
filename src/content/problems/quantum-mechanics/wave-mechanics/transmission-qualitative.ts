@@ -15,24 +15,24 @@ export const transmissionQualitative: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Using the approximate transmission scale e^(-2*kappa*a), explain in one or two sentences what happens to tunneling probability as barrier width a increases, and why this matches the observation that tunneling is negligible for macroscopic barriers.",
+      "Using the approximate transmission scale $e^{-2\\kappa a}$, explain in one or two sentences what happens to tunneling probability as barrier width a increases, and why this matches the observation that tunneling is negligible for macroscopic barriers.",
     placeholder: "Explain the effect of barrier width on transmission...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["decreases exponentially", "falls off exponentially", "shrinks rapidly"],
+        phrases: ["decreases exponentially", "falls off exponentially", "shrinks rapidly", "drops exponentially", "drops off exponentially", "decays exponentially", "exponentially suppressed", "exponentially small", "exponentially smaller", "exponential decrease", "exponential decay", "exponential suppression", "exponential falloff"],
         missingFeedback:
           "Say how the transmission behaves as the width grows, and be specific about the functional form rather than just saying it gets smaller.",
       },
       {
-        phrases: ["macroscopic", "wide barrier", "everyday", "negligible for large a"],
+        phrases: ["macroscopic", "wide barrier", "everyday", "negligible for large a", "thick barrier", "human scale", "large scale", "ordinary objects", "never see", "atomic scale", "tiny scale"],
         missingFeedback:
           "You have the trend. Now connect it to experience: say what that trend implies for a barrier of ordinary size, and why the effect is only ever seen at tiny scales.",
       },
     ],
-    incorrectFeedback: "You described what tunneling is rather than how it scales with a. Reason about the exponent -2*kappa*a itself: doubling a does not halve the transmission, it squares it. Then ask what that does over an a of one millimetre.",
+    incorrectFeedback: "Describing what tunneling is does not say how it scales with a. Reason about the exponent $-2\\kappa a$ itself: doubling a does not halve the transmission, it squares it. Then ask what that does over an a of one millimetre.",
     partialFeedback: "One half. The other half is the payoff: put a real number in for a and say what the result means for objects you can actually see.",
     modelAnswers: [
       "Transmission decreases exponentially with barrier width. Doubling the width squares the suppression, so for anything macroscopic the exponent is enormous and the probability is negligible; only at atomic scales is a barrier thin enough for it to matter.",
@@ -40,9 +40,9 @@ export const transmissionQualitative: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Fix kappa and treat e^(-2*kappa*a) as a function of a alone. Is a inside the exponent or outside it?" },
+    { text: "Fix $\\kappa$ and treat $e^{-2\\kappa a}$ as a function of a alone. Is a inside the exponent or outside it?" },
     { text: "Compare two thicknesses differing by a factor of ten and take the ratio of the two transmissions. It is not ten." },
-    { text: "Now put physical numbers in: kappa for an electron facing a few-eV wall is a few inverse angstroms. Evaluate the exponent for a wall one centimetre thick." },
+    { text: "Now put physical numbers in: $\\kappa$ for an electron is about 0.5 times the square root of (V - E in eV) per angstrom, so roughly 1 per angstrom for a 4 eV wall. Evaluate the exponent $2\\kappa a$ for a wall one centimetre ($10^8$ angstroms) thick." },
   ],
   solution: {
     steps: [

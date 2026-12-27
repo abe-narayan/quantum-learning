@@ -15,7 +15,7 @@ export const qsvtVersusTrotterAsymptoticClaim: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "A classmate claims: 'QSVT-based Hamiltonian simulation has better asymptotic query complexity in the target precision ε than first-order Trotterization, so Trotterization is now obsolete and QSVT always wins in practice.' Explain precisely what's wrong with this claim, distinguishing an asymptotic query-complexity result from a universal practical recommendation, and say what QSVT actually establishes about Trotterization and Grover's algorithm rather than replacing them.",
+      "A classmate claims: 'QSVT-based Hamiltonian simulation has better asymptotic query complexity in the target precision $\\varepsilon$ than first-order Trotterization, so Trotterization is now obsolete and QSVT always wins in practice.' Explain precisely what's wrong with this claim, distinguishing an asymptotic query-complexity result from a universal practical recommendation, and say what QSVT actually establishes about Hamiltonian simulation and Grover's algorithm, and what it does not establish about Trotterization.",
     placeholder: "Think about what 'asymptotic' means, and what QSVT's unifying role actually is versus what it guarantees for any one fixed problem size...",
   },
   answer: {
@@ -24,7 +24,7 @@ export const qsvtVersusTrotterAsymptoticClaim: ConceptualProblem = {
       {
         phrases: ["asymptotic", "big-o", "big o", "query complexity", "scaling"],
         missingFeedback:
-          "You have named the practical objection but not the kind of claim being objected to. Say what sort of statement a complexity result in epsilon actually is.",
+          "You have named the practical objection but not the kind of claim being objected to. Say what sort of statement a complexity result in $\\varepsilon$ actually is.",
       },
       {
         phrases: ["constant factor", "overhead", "practical", "circuit depth", "fixed", "small problem", "doesn't mean"],
@@ -32,37 +32,37 @@ export const qsvtVersusTrotterAsymptoticClaim: ConceptualProblem = {
           "You have identified the kind of claim correctly. Now say why a better limit does not settle which method to run on a machine of a fixed size.",
       },
       {
-        phrases: ["unify", "unifying", "unification", "framework", "special case", "explains why", "same construction", "one construction"],
+        phrases: ["unify", "unifying", "unification", "framework", "special case", "explains why", "same construction", "one construction", "separate method", "different method", "different algorithm"],
         missingFeedback:
-          "The limits-versus-instances half is there. The other half is about what this construction's existence actually establishes for Trotterization and Grover: not that they are obsolete, but something about their relationship to it. Say what that relationship is.",
+          "The limits-versus-instances half is there. The other half is about what this construction's existence actually establishes: which of these methods it contains as special cases, and what that leaves for Trotterization. Say what that relationship is.",
       },
     ],
     incorrectFeedback:
-      "Two different errors are stacked here. The first treats a statement about limiting behaviour as if it were a verdict on any particular instance a reader might actually run. The second treats 'contains X as a sub-case' as 'replaces X', which is backwards: a construction that reproduces an older method is evidence the older method was right, not a reason to retire it.",
+      "Two different errors are stacked here. The first treats a statement about limiting behavior as if it were a verdict on any particular instance a reader might actually run. The second treats a new construction as having retired the older methods. QSVT reproduces Grover's algorithm as a special case, and it does not even contain Trotterization, which needs no block encoding and remains a separate method.",
     partialFeedback:
-      "Half the claim is still standing. Name what a limiting statement about large t or tiny ε does not settle for a problem of a size someone actually runs, and say what it means for a newer construction to contain an older method as a sub-case rather than to supersede it.",
+      "Half the claim is still standing. Name what a limiting statement about large $t$ or tiny $\\varepsilon$ does not settle for a problem of a size someone actually runs, and say what this newer construction does contain as a sub-case and what it leaves standing as a separate method.",
     modelAnswers: [
-      "The claim mixes up an asymptotic query complexity result with a practical recommendation. Better big-O scaling in epsilon does not mean lower circuit depth on a fixed, small problem, where constant factors and overhead can easily go the other way. What QSVT really gives you is a unifying framework in which Hamiltonian simulation and Grover both come out as special cases of one construction, not a replacement for either.",
-      "Asymptotic query complexity is about the limit, not about the machine you have. For a fixed problem size the constant factors and the overhead of block encoding can make Trotter cheaper in practice. QSVT's contribution is unification: it explains why those two algorithms work, as instances of the same construction.",
+      "The claim mixes up an asymptotic query complexity result with a practical recommendation. Better big-O scaling in epsilon does not mean lower circuit depth on a fixed, small problem, where constant factors and overhead can easily go the other way. What QSVT really gives you is a unifying framework in which a Hamiltonian simulation algorithm and Grover both come out as special cases of one construction. Trotterization is a separate method it does not contain or retire.",
+      "Asymptotic query complexity is about the limit, not about the machine you have. For a fixed problem size the constant factors and the overhead of block encoding can make Trotter cheaper in practice. QSVT's contribution is unification: Grover's algorithm and its own route to Hamiltonian simulation are instances of the same construction, while Trotter is a different algorithm for that job.",
     ],
   },
   hints: [
-    { text: "A claim about behaviour in the limit of large t or tiny ε is not a claim about any particular t and ε someone actually runs." },
-    { text: "A method with the better limiting behaviour can still need more gates at the sizes near-term devices reach, once block encodings and phase finding are counted." },
-    { text: "Ask what the newer construction does to Trotterization and Grover: does it discard them, or does it place them inside a single mathematical picture and thereby account for them?" },
+    { text: "A claim about behavior in the limit of large $t$ or tiny $\\varepsilon$ is not a claim about any particular $t$ and $\\varepsilon$ someone actually runs." },
+    { text: "A method with the better limiting behavior can still need more gates at the sizes near-term devices reach, once block encodings and phase finding are counted." },
+    { text: "Ask what the newer construction does to Grover's algorithm, which it contains as a special case, and what it leaves untouched: Trotter product formulas are a different method that it does not contain." },
   ],
   solution: {
     steps: [
-      { description: "First-order Trotterization's error bound is linear in 1/ε (on the order of t²/ε steps for a fixed accuracy target), while QSVT-based simulation achieves query complexity scaling like t + log(1/ε)/loglog(1/ε), which is provably near-optimal and asymptotically better in ε." },
-      { description: "'Asymptotically better' describes behavior as ε→0 or t→∞; it is a statement about scaling exponents, not a claim that QSVT wins for every concrete, fixed-size instance. Constant factors, ancilla overhead, and the cost of constructing and controlling the block encoding itself can make Trotterization cheaper in practice for modest t and modest accuracy targets." },
-      { description: "QSVT's actual contribution here is explanatory and organizational: it shows Hamiltonian simulation (in any product-formula or QSVT-based form) and Grover-style amplitude amplification are both special cases of one polynomial-transformation construction, applied to different choices of P. That unification is real and significant, but it is a different claim from 'always strictly better,' which the asymptotic result alone does not establish." },
+      { description: "First-order Trotterization needs a number of steps linear in $1/\\varepsilon$ (on the order of $t^2/\\varepsilon$ for a fixed accuracy target), while QSVT-based simulation achieves query complexity scaling like $t +\\log(1/\\varepsilon)/\\log\\log(1/\\varepsilon)$, which is provably near-optimal and asymptotically better in $\\varepsilon$." },
+      { description: "'Asymptotically better' describes behavior as $\\varepsilon\\to 0$ or $t\\to\\infty$; it is a statement about scaling exponents, not a claim that QSVT wins for every concrete, fixed-size instance. Constant factors, ancilla overhead, and the cost of constructing and controlling the block encoding itself can make Trotterization cheaper in practice for modest $t$ and modest accuracy targets." },
+      { description: "QSVT's actual contribution here is explanatory and organizational: it shows that query-optimal Hamiltonian simulation and Grover-style amplitude amplification are both special cases of one polynomial-transformation construction, applied to different choices of P. Trotter product formulas are not instances of it; they are a separate method that needs no block encoding. That unification is real and significant, but it is a different claim from 'always strictly better,' which the asymptotic result alone does not establish." },
     ],
     finalAnswer:
-      "The claim conflates an asymptotic query-complexity advantage (real, for large t or small ε) with a universal practical one; QSVT's actual contribution is unifying Hamiltonian simulation and Grover's algorithm as special cases of one construction, which is compatible with Trotterization still being the better choice for many fixed, modest-size problems.",
+      "The claim conflates an asymptotic query-complexity advantage (real, for large $t$ or small $\\varepsilon$) with a universal practical one; QSVT's actual contribution is unifying a Hamiltonian simulation algorithm and Grover's algorithm as special cases of one construction, which is compatible with Trotterization, a separate method, still being the better choice for many fixed, modest-size problems.",
   },
   explanation: {
-    correctIdea: "An asymptotic complexity result and a practical recommendation for a fixed problem size are different claims, and QSVT's significance is as a unifying framework, not as a blanket replacement for every specialized method it generalizes.",
-    whyCorrect: "The claim runs together two separate things: what QSVT establishes about asymptotics, and what it establishes about which method to reach for. It recovers Grover's algorithm and Hamiltonian simulation as instances of one polynomial construction, which accounts for why they work; whether it also beats them at a given size is a different question with a different answer.",
+    correctIdea: "An asymptotic complexity result and a practical recommendation for a fixed problem size are different claims, and QSVT's significance is as a unifying framework, not as a blanket replacement for other methods.",
+    whyCorrect: "The claim runs together two separate things: what QSVT establishes about asymptotics, and what it establishes about which method to reach for. It recovers Grover's algorithm and a query-optimal simulation algorithm as instances of one polynomial construction (Trotterization is not one of them), which accounts for why those instances work; whether it also beats them at a given size is a different question with a different answer.",
     whyWrong: ["Concluding Trotterization is 'obsolete' ignores that near-optimal asymptotic scaling says nothing about constant factors, block-encoding overhead, or circuit depth at any particular, fixed problem size."],
   },
 };

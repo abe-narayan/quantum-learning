@@ -3,10 +3,10 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = {
   meta: {
     slug: "capstone-landscape-logical-qubits-from-a-physical-count",
-    title: "What 1,121 Physical Qubits Actually Buys",
+    title: "Logical Qubits in 1,121 Physical Qubits",
     course: "research-methods-and-synthesis",
     lesson: "apex/research-methods-and-synthesis/capstone-the-quantum-computing-landscape-today",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 9,
     problemType: "numeric",
     tags: ["state-of-the-field", "resource-estimation", "fault-tolerance", "claim-evaluation", "synthesis"],
@@ -18,7 +18,7 @@ export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = 
   question: {
     type: "numeric",
     prompt:
-      "A press release leads with a 1,121-physical-qubit superconducting processor and calls it a step into the fault-tolerant era. This capstone's first question about a headline qubit count is whether it is physical or logical, and the resource-estimation pipeline the prerequisite Fault Tolerance Frontiers capstone built is what turns one into the other. Use that capstone's operating point: rotated surface-code patches at distance d = 9, each holding d² data qubits plus d² − 1 syndrome-measurement ancilla qubits. Setting routing space and any magic-state factory aside, how many complete distance-9 logical patches fit inside 1,121 physical qubits?",
+      "A press release leads with a 1,121-physical-qubit superconducting processor and calls it a step into the fault-tolerant era. The Quantum Computing Landscape Today capstone's first question about a headline qubit count is whether it is physical or logical, and the resource-estimation pipeline the prerequisite Fault Tolerance Frontiers capstone built is what turns one into the other. Use that capstone's operating point: rotated surface-code patches at distance $d = 9$, each holding $d^2$ data qubits plus $d^2 - 1$ syndrome-measurement ancilla qubits. Setting routing space and any magic-state factory aside, how many complete distance-9 logical patches fit inside 1,121 physical qubits?",
     inputHint: "an integer (a number of logical patches)",
   },
   answer: {
@@ -41,17 +41,17 @@ export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = 
       {
         value: 1121,
         feedback:
-          "1,121 is the headline number read as though the chip's qubits were already logical. Substituting one count for the other is precisely what the press release invites, and the calculation exists to show the two differ by the 161 physical qubits every distance-9 patch costs.",
+          "1,121 is the headline number read as though the chip's qubits were already logical. The press release invites you to substitute one count for the other, but every distance-9 patch costs 161 physical qubits.",
       },
       {
         value: 0,
         feedback:
-          "0 is what you get if a magic-state factory has to fit as well: one round of 15-to-1 distillation is 15 patches, or 2,415 physical qubits, more than twice the whole chip. The prompt sets the factory aside deliberately, and the fact that it does not fit is the finding rather than the answer.",
+          "0 is what you get if a magic-state factory has to fit as well: the prerequisite capstone's simple model of one 15-to-1 round is 15 patches, or 2,415 physical qubits, more than twice the whole chip. The prompt sets the factory aside deliberately, and the fact that it does not fit is the finding rather than the answer.",
       },
     ],
   },
   hints: [
-    { text: "This lesson's Hardware row and Scaling Challenges before it make the same point about a raw component count: before dividing, work out what one unit of the thing you actually want costs." },
+    { text: "The landscape capstone's Hardware row and Scaling Challenges before it make the same point about a raw component count: before dividing, work out what one unit of the thing you actually want costs." },
     { text: "Write down the physical-qubit cost of a single distance-9 rotated patch from the two counts the prompt gives, then set that against the chip's budget as a division." },
     { text: "The division does not come out whole. Decide which way a leftover fraction of a patch has to be resolved before reporting an integer." },
   ],
@@ -75,7 +75,7 @@ export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = 
       },
     ],
     finalAnswer:
-      "6 logical patches. At 161 physical qubits each, 1,121/161 = 6.96 rounds down to 6, with 155 qubits spare and nothing left over for the 2,415-qubit magic-state factory the same pipeline says a universal computation needs.",
+      "6 logical patches. At 161 physical qubits each, 1,121/161 = 6.96 rounds down to 6, with 155 qubits spare and nothing left over for the 2,415-qubit magic-state factory that same pipeline budgeted for its toy algorithm.",
   },
   explanation: {
     correctIdea:
@@ -85,7 +85,7 @@ export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = 
     whyWrong: [
       "Counting data qubits and treating syndrome extraction as free. Nothing about the code works without repeated stabilizer measurement, and the qubits that perform it sit on the same chip as the data.",
       "Rounding a fractional patch up. Code distance is not an average; a patch six qubits short has a shorter minimum-weight logical operator and therefore a different, worse error rate.",
-      "Reading the headline number as logical. That substitution is the single most common way a hardware announcement outruns its own evidence, and it is the first thing this capstone tells you to check.",
+      "Reading the headline number as logical. That substitution is a common way for a hardware announcement to outrun its evidence, and it is the first thing the landscape capstone tells you to check.",
     ],
   },
 };

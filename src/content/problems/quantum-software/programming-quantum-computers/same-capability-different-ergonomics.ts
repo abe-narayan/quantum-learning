@@ -14,9 +14,9 @@ export const sameCapabilityDifferentErgonomics: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Per this lesson, do Qiskit, Cirq, and PennyLane differ in what they can compute, or in how it feels to write?",
+    prompt: "Do Qiskit, Cirq, and PennyLane differ in what they can compute, or in how it feels to write?",
     options: [
-      { id: "a", text: "In how it feels: all three express the same circuits and reach the same backends, differing in ergonomics" },
+      { id: "a", text: "In how it feels: all three express the same circuits and can each reach several providers, differing in ergonomics" },
       { id: "b", text: "In what they compute: each is tied to its own vendor's hardware, so a circuit does not port between them" },
       { id: "c", text: "In how it feels, except for gradients: only PennyLane can differentiate a circuit, which the others cannot" },
       { id: "d", text: "In what they compute: only Qiskit's transpiler reaches hardware-native gate sets, so only it runs on devices" },
@@ -26,9 +26,9 @@ export const sameCapabilityDifferentErgonomics: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Each SDK has a home vendor, but all three target multiple providers, and a circuit is portable through OpenQASM in any case. Vendor affinity is an ecosystem fact, not a capability wall.",
-      c: "Half right, and the half it gets wrong is the important one. The parameter-shift rule is implemented across the major SDKs, so gradients are an ergonomics difference like all the others, not the one exception to the rule.",
-      d: "Every major SDK transpiles to hardware-native gate sets and submits to real devices. Transpiler maturity differs; access does not.",
+      b: "Each SDK has a home vendor, but all three reach multiple providers, and a circuit is portable through OpenQASM in any case. Vendor affinity is an ecosystem fact, not a capability wall.",
+      c: "Half right, and the half it gets wrong is the important one. The parameter-shift rule is implemented in several major SDKs, so gradients are an ergonomics difference like all the others, not the one exception to the rule.",
+      d: "Each of the three transpiles to hardware-native gate sets and reaches real devices through at least one provider. Transpiler maturity differs; access does not.",
     },
     defaultIncorrectFeedback: "Ask whether anything named is something the other SDKs cannot do, or something they make you work harder to do.",
   },
@@ -42,11 +42,11 @@ export const sameCapabilityDifferentErgonomics: MultipleChoiceProblem = {
     finalAnswer: "In how it feels to write: the three share the same underlying capability, and differ in ergonomics and ecosystem.",
   },
   explanation: {
-    correctIdea: "Framework choice here is a question of fit, not of reach. Every one of these SDKs can express what the others can.",
+    correctIdea: "Framework choice here is a question of fit, not of reach. Each of these SDKs can express what the others can.",
     whyCorrect: "All three describe the same gate model, transpile to hardware-native gate sets, and reach multiple providers, so nothing here is computable in one and not another. What differs is the shape of the API and the ecosystem around it.",
     whyWrong: [
       { optionId: "b", text: "Turns vendor affinity into a hard restriction. All three target multiple providers." },
-      { optionId: "c", text: "Gets the shape right and then carves out one exception that is not there. Every major SDK implements the parameter-shift rule." },
+      { optionId: "c", text: "Gets the shape right and then carves out one exception that is not there. Several major SDKs implement the parameter-shift rule." },
       { optionId: "d", text: "Turns transpiler maturity into a monopoly on hardware access." },
     ],
   },

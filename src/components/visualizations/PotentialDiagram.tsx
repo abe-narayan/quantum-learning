@@ -1,236 +1,428 @@
-const WIDTH = 480;
-const HEIGHT = 220;
-const PAD = 30;
+"use client";
 
-/**
- * Type size for an energy-line label, in viewBox units.
- *
- * This SVG carries an intrinsic `width` and no `w-full`, so the viewBox scale
- * is 1.0 and 12 units is a literal 12 CSS pixels at every viewport, including
- * 320px (the figure overflows into its `overflow-x-auto` wrapper there rather
- * than shrinking). Same reasoning as the marker labels below.
- */
-const LEVEL_FONT = 12;
-/**
- * Minimum vertical separation, in units, between two energy labels sharing an
- * end of the plot. One label's box is LEVEL_FONT tall plus the 3-unit lift off
- * its line, so 16 is the first value at which two consecutive labels cannot
- * touch. Levels closer together than this alternate ends instead of stacking.
- */
-const LEVEL_LABEL_GAP = 16;
-
-const SUBSCRIPT_DIGITS = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
-
-function subscript(n: number): string {
-  return String(n)
-    .split("")
-    .map((d) => SUBSCRIPT_DIGITS[Number(d)] ?? d)
-    .join("");
-}
+import { Figure } from "@/components/figure/Figure";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { Label, Tex, type Point } from "@/components/figure/marks";
+import { Area, Axes, Curve, formatValue, plotFrame, StepPath, type Plot } from "@/components/figure/plot";
+import { niceTicks } from "@/components/figure/scale";
+import { COLOR, EXTENSION_OPACITY, LEVEL_DASH, STROKE } from "@/components/figure/spec";
+import { serifWidth, spread } from "./EnergyLevelDiagram";
 
 export type EnergyLevel = { value: number; label?: string };
+type NamedLevel = Required<EnergyLevel>;
+type Marker = { x: number; label: string };
 
-/**
- * Normalizes the two energy-line APIs into one labelled, ascending ladder.
- *
- * A bare `number` in `energyLines` is auto-labelled E₁, E₂, … by ascending
- * value, which is the convention for the thing this array exists to draw: a
- * ladder of bound-state energies in one well. Passing `{ value, label }`
- * overrides that for a ladder whose rungs are not eigenvalues (a Fermi level,
- * a drive detuning). The legacy single `energyLine` is deliberately left
- * unlabelled, because every existing call site draws it unlabelled today and
- * an API kept "backward compatible" while quietly adding ink to three shipped
- * figures is not backward compatible.
- */
-function normalizeLevels(energyLine: number | undefined, energyLines: (number | EnergyLevel)[] | undefined): EnergyLevel[] {
-  const extra = (energyLines ?? []).map((entry) => (typeof entry === "number" ? { value: entry } : entry));
-  const sorted = [...extra].sort((a, b) => a.value - b.value);
-  const labelled = sorted.map((level, i) => ({
-    value: level.value,
-    label: level.label ?? (sorted.length > 1 ? `E${subscript(i + 1)}` : undefined),
-  }));
-  return energyLine === undefined ? labelled : [{ value: energyLine }, ...labelled];
+/* A level is named by its own label, else by its value, numbered in a ladder. */
+function nameLevels(energyLine: number | undefined, energyLines: (number | EnergyLevel)[] = []): NamedLevel[] {
+  const ladder = energyLines
+    .map((entry): EnergyLevel => (typeof entry === "number" ? { value: entry } : entry))
+    .sort((a, b) => a.value - b.value)
+    .map(({ value, label }, i) => ({
+      value,
+      label: label ?? `E${energyLines.length > 1 ? `_{${i + 1}}` : ""} = ${formatValue(value, 2)}`,
+    }));
+  return energyLine === undefined ? ladder : [{ value: energyLine, label: `E = ${formatValue(energyLine, 2)}` }, ...ladder];
 }
 
-function scaleFns(xValues: number[], yValuesForRange: number[]) {
-  const xMin = Math.min(...xValues);
-  const xMax = Math.max(...xValues);
-  const yMin = Math.min(...yValuesForRange);
-  const yMax = Math.max(...yValuesForRange);
-  const xSpan = xMax - xMin || 1;
-  const ySpan = yMax - yMin || 1;
-  const plotW = WIDTH - 2 * PAD;
-  const plotH = HEIGHT - 2 * PAD;
+/* The sample nearest to x. */
+function sample(xs: number[], ys: number[], x: number) {
+  let best = 0;
+  xs.forEach((v, i) => {
+    if (Math.abs(v - x) < Math.abs(xs[best] - x)) best = i;
+  });
+  return ys[best];
+}
+
+/* "x₁" and "x = L" are math; "dot edge" is words. */
+function MarkerLabel({ x, y, anchor, children }: { x: number; y: number; anchor: "start" | "middle" | "end"; children: string }) {
+  const Text = /^\p{L}($|\p{No}| ?=)/u.test(children) ? Tex : Label;
+  return (
+    <Text x={x} y={y} anchor={anchor} halo="ground">
+      {children}
+    </Text>
+  );
+}
+
+function Levels({ plot, levels }: { plot: Plot; levels: NamedLevel[] }) {
+  const ys = levels.map((l) => plot.y(l.value));
+  const labelYs = spread(ys, 22, plot.top, plot.bottom);
+  return levels.map(({ label }, i) => (
+    <g key={i}>
+      <line
+        x1={plot.left}
+        y1={ys[i]}
+        x2={plot.right}
+        y2={ys[i]}
+        stroke={COLOR.ink}
+        strokeWidth={STROKE.line}
+        strokeDasharray={LEVEL_DASH}
+      />
+      {Math.abs(labelYs[i] - ys[i]) > 1 && (
+        <line x1={plot.right} y1={ys[i]} x2={plot.right + 7} y2={labelYs[i]} stroke={COLOR.ink} strokeWidth={STROKE.line} />
+      )}
+      <Tex x={plot.right + 10} y={labelYs[i] + 6}>
+        {label}
+      </Tex>
+    </g>
+  ));
+}
+
+const levelRoom = (levels: NamedLevel[]) => Math.max(14, ...levels.map((l) => Math.ceil(serifWidth(l.label)) + 14));
+
+type Props = {
+  xValues: number[];
+  /** `Infinity` is an infinite wall: it runs off the top of the plot. */
+  potential: number[];
+  /** Name of the position axis, with its unit. */
+  xName: string;
+  /** Name of the vertical axis of the potential, with its unit. */
+  yName: string;
+  /** Where a piecewise constant potential jumps. It is then drawn with vertical walls. */
+  walls?: number[];
+  /** The raised parts of the walled potential are a barrier. */
+  barrier?: boolean;
+  /** The height of the barrier, as math: "V_0 = 5". */
+  heightLabel?: string;
+  /** Tells this curve from its neighbours, in the top right corner: "l = 1". */
+  curveName?: string;
+  /**
+   * ψ on the energy level: its samples already sit on `energyLine`, which is its
+   * zero. Its height is rescaled to the plot.
+   */
+  wavefunction?: number[];
+  /** |ψ|², drawn in its own panel above the potential. */
+  density?: number[];
+  /** Holds both axes of a density figure still across the frames of a slider. */
+  axisMax?: { energy: number; density: number };
+  energyLine?: number;
+  /** A ladder of levels in one well. Bare numbers are numbered by ascending value. */
+  energyLines?: (number | EnergyLevel)[];
+  /** Turning points on a smooth potential, or names of walls. */
+  markers?: Marker[];
+  /** A classically allowed range, shaded between the level and the potential. */
+  shadedRegion?: { from: number; to: number; label?: string };
+  /** The part of the x range to show. Defaults to all of `xValues`. */
+  xDomain?: readonly [number, number];
+  ariaLabel: string;
+};
+
+function drawWell(
+  { width }: Frame,
+  {
+    xValues,
+    potential,
+    xName,
+    yName,
+    walls,
+    barrier,
+    heightLabel,
+    curveName,
+    wavefunction,
+    markers = [],
+    shadedRegion,
+    xDomain,
+  }: Props,
+  levels: NamedLevel[],
+) {
+  const [x0, x1] = xDomain ?? [xValues[0], xValues[xValues.length - 1]];
+  const shown = potential.filter((v, i) => Number.isFinite(v) && xValues[i] >= x0 && xValues[i] <= x1);
+  const infinite = potential.includes(Infinity);
+  const floor = Math.min(...shown);
+  const depth = Math.max(...shown) - floor || 1;
+
+  // ψ has no energy units, so its height is set to suit the well.
+  const level = levels[0]?.value;
+  let psi: Point[] | undefined;
+  if (wavefunction) {
+    const peak = Math.max(...wavefunction.map((w) => Math.abs(w - level))) || 1;
+    psi = xValues.map((x, i) => [x, level + ((wavefunction[i] - level) / peak) * 0.35 * depth]);
+  }
+
+  const all = [0, ...shown, ...levels.map((l) => l.value), ...(psi?.map(([, y]) => y) ?? [])];
+  const low = Math.min(...all);
+  const high = Math.max(...all);
+  const range = high - low || 1;
+  const height = 320;
+  const domain = [low < 0 ? low - 0.08 * range : 0, high + 0.16 * range] as const;
+  let ticks = niceTicks(domain[0], domain[1]);
+  // A well that dips below zero needs its depth on the axis.
+  if (floor < 0 && !ticks.some((t) => t < 0)) ticks = [Number(floor.toPrecision(2)), ...ticks];
+  // With nothing but V = 0 between infinite walls there is no other height.
+  if (infinite && high === low) ticks = [0];
+  const plot = plotFrame({
+    width,
+    height,
+    x: { name: xName, domain: [x0, x1] },
+    y: { name: yName, domain, ticks },
+    right: levelRoom(levels),
+  });
+  const points: Point[] = xValues.map((x, i) => [x, potential[i]]);
+  const edges = walls && [x0, ...walls.filter((w) => w > x0 && w < x1), x1];
+  const values = edges?.slice(1).map((e, i) => sample(xValues, potential, (edges[i] + e) / 2));
+  // The names of a well's walls stand above them; those of a barrier, beside it.
+  const namesAbove = !!walls && !barrier && !infinite;
+  const middle = markers.reduce((sum, m) => sum + m.x, 0) / (markers.length || 1);
+
+  let shade = null;
+  if (shadedRegion) {
+    const { from, to, label } = shadedRegion;
+    const inside = points.filter(([x]) => x > from && x < to);
+    const base = level === undefined ? plot.bottom : plot.y(level);
+    const outline = inside.map(([x, v]) => `L${plot.x(x)} ${level === undefined ? plot.top : plot.y(v)}`).join("");
+    const centre = sample(xValues, potential, (from + to) / 2);
+    shade = (
+      <>
+        <path d={`M${plot.x(from)} ${base}${outline}L${plot.x(to)} ${base}Z`} fill={COLOR.fill} />
+        {label && (
+          <Tex x={plot.x((from + to) / 2)} y={plot.y((centre + (level ?? centre)) / 2) + 6} anchor="middle">
+            {label}
+          </Tex>
+        )}
+      </>
+    );
+  }
+
+  // The names of the two curves, wherever an energy axis holds more than V.
+  let names = null;
+  if (levels.length > 0) {
+    const at = walls ? x0 : x0 + 0.06 * (x1 - x0);
+    const peak = psi?.reduce((best, p) => (Math.abs(p[1] - level) > Math.abs(best[1] - level) ? p : best));
+    names = (
+      <>
+        <Tex
+          x={plot.x(at) + 8}
+          y={plot.y(sample(xValues, potential, at)) + (walls ? (namesAbove && markers.length ? 22 : -9) : 0)}
+          halo="ground"
+        >
+          V(x)
+        </Tex>
+        {peak && (
+          <Tex x={plot.x(peak[0])} y={plot.y(peak[1]) + (peak[1] > level ? -10 : 22)} anchor="middle" halo="ground">
+            ψ(x)
+          </Tex>
+        )}
+      </>
+    );
+  }
+
   return {
-    xOf: (x: number) => PAD + ((x - xMin) / xSpan) * plotW,
-    yOf: (y: number) => PAD + (1 - (y - yMin) / ySpan) * plotH,
+    height,
+    content: (
+      <>
+        {shade}
+        {/* A step path that already runs along V = 0 needs no zero line, which would lid a well. */}
+        <Axes plot={plot} zero={!values?.includes(0)} />
+        <Levels plot={plot} levels={levels} />
+        {edges && values ? (
+          <>
+            <StepPath plot={plot} edges={edges} values={values} apparatus={barrier} />
+            {values.map((v, i) => {
+              if (v !== Infinity) return null;
+              // Beside the wall, on the side away from the well.
+              const left = i === 0;
+              return (
+                <Tex key={i} x={plot.x(edges[left ? 1 : i]) + (left ? -8 : 8)} y={plot.top + 14} anchor={left ? "end" : "start"}>
+                  ∞
+                </Tex>
+              );
+            })}
+            {heightLabel && <HeightName plot={plot} edges={edges} values={values} text={heightLabel} />}
+          </>
+        ) : (
+          <Curve plot={plot} data={points} />
+        )}
+        {psi && <Curve plot={plot} data={psi} />}
+        {names}
+        {curveName && (
+          <Tex x={plot.right - 4} y={plot.top + 14} anchor="end">
+            {curveName}
+          </Tex>
+        )}
+        {markers.map((marker) => {
+          const left = marker.x <= middle;
+          const x = plot.x(marker.x);
+          const eps = (x1 - x0) / 100;
+          // A turning point sits on its level. A wall is named above its higher
+          // side, or else half way up.
+          let y = plot.y(level ?? sample(xValues, potential, marker.x));
+          if (walls) {
+            const sides = [sample(xValues, potential, marker.x - eps), sample(xValues, potential, marker.x + eps)];
+            if (namesAbove) y = plot.y(Math.max(...sides)) - 9;
+            else y = infinite ? (plot.top + plot.bottom) / 2 + 6 : plot.y((sides[0] + sides[1]) / 2) + 6;
+          }
+          return (
+            <g key={marker.x}>
+              {!walls && (
+                <>
+                  <line x1={x} y1={y} x2={x} y2={plot.bottom} stroke={COLOR.ink} strokeWidth={STROKE.line} opacity={EXTENSION_OPACITY} />
+                  <circle cx={x} cy={y} r={4} fill={COLOR.ink} />
+                </>
+              )}
+              <MarkerLabel
+                x={namesAbove ? x : x + (left ? -8 : 8)}
+                y={walls ? y : y + 22}
+                anchor={namesAbove ? "middle" : left ? "end" : "start"}
+              >
+                {marker.label}
+              </MarkerLabel>
+            </g>
+          );
+        })}
+      </>
+    ),
   };
 }
 
-function pathFor(xValues: number[], yValues: number[], xOf: (x: number) => number, yOf: (y: number) => number): string {
-  return xValues.map((x, i) => `${i === 0 ? "M" : "L"}${xOf(x).toFixed(1)},${yOf(yValues[i]).toFixed(1)}`).join(" ");
+/*
+ * The height of a barrier, over its highest part. With `beside`, for a panel
+ * whose level and wall lines cross that space, it goes to the right of the
+ * barrier, or inside one that reaches the edge of the plot.
+ */
+function HeightName({
+  plot,
+  edges,
+  values,
+  text,
+  beside,
+}: {
+  plot: Plot;
+  edges: number[];
+  values: number[];
+  text: string;
+  beside?: boolean;
+}) {
+  const i = values.indexOf(Math.max(...values));
+  const top = plot.y(values[i]);
+  const inside = beside && i === values.length - 1;
+  const after = beside && !inside;
+  return (
+    <Tex
+      x={after ? plot.x(edges[i + 1]) + 8 : plot.x((edges[i] + edges[i + 1]) / 2)}
+      y={beside ? (top + plot.y(0)) / 2 + 6 : top - 8}
+      anchor={after ? "start" : "middle"}
+      color={inside ? COLOR.edge : undefined}
+    >
+      {text}
+    </Tex>
+  );
+}
+
+/* Carries the position of each wall up through a panel. */
+function WallLines({ plot, walls }: { plot: Plot; walls: number[] }) {
+  return walls.map((w) => (
+    <line
+      key={w}
+      x1={plot.x(w)}
+      y1={plot.top}
+      x2={plot.x(w)}
+      y2={plot.bottom}
+      stroke={COLOR.ink}
+      strokeWidth={STROKE.line}
+      opacity={EXTENSION_OPACITY}
+    />
+  ));
+}
+
+/* Two panels on one x axis: |ψ|² above, the energies and the potential below. */
+function drawScattering(
+  { width }: Frame,
+  { xValues, potential, density = [], xName, yName, walls = [], barrier, heightLabel, axisMax, markers = [] }: Props,
+  levels: NamedLevel[],
+) {
+  const domain = [xValues[0], xValues[xValues.length - 1]] as const;
+  const topHeight = 220;
+  const energyMax = axisMax?.energy ?? Math.max(...potential, ...levels.map((l) => l.value));
+  // On a scale holding E = 6V₀ the panel is taller, so that E just above V₀ still
+  // stands clear of the step.
+  const bottomHeight = energyMax > 3 * Math.max(...potential) ? 360 : 260;
+  const densityMax = axisMax?.density ?? Math.max(...density);
+  const panel = (indent: number, top: number, height: number, max: number) =>
+    plotFrame({
+      width: width - indent,
+      height,
+      at: [indent, top],
+      x: { name: xName, domain },
+      y: { name: yName, domain: [0, max] },
+      // The widest name on the scale, so that a slider does not move the x axis.
+      right: levelRoom(nameLevels(energyMax)),
+    });
+  const lower = topHeight - 14;
+  let upper = panel(0, 0, topHeight, densityMax * 1.12);
+  // The room above the highest energy holds the names of the walls.
+  let under = panel(0, lower, bottomHeight, energyMax * 1.2);
+  // Different tick widths must not knock the two x axes out of line.
+  const shift = upper.left - under.left;
+  if (shift > 0) under = panel(shift, lower, bottomHeight, energyMax * 1.2);
+  else if (shift < 0) upper = panel(-shift, 0, topHeight, densityMax * 1.12);
+
+  const points: Point[] = xValues.map((x, i) => [x, density[i]]);
+  const edges = [domain[0], ...walls, domain[1]];
+  const values = edges.slice(1).map((e, i) => sample(xValues, potential, (edges[i] + e) / 2));
+  const middle = markers.reduce((sum, m) => sum + m.x, 0) / (markers.length || 1);
+
+  return {
+    height: lower + bottomHeight,
+    content: (
+      <>
+        <Area plot={upper} data={points} />
+        <Axes plot={upper} xName={false} yName={false} />
+        <Tex x={0} y={16}>
+          |ψ(x)|^2
+        </Tex>
+        <WallLines plot={upper} walls={walls} />
+        <Curve plot={upper} data={points} />
+
+        {/* Both axis names start at the left edge, whatever the plot's indent. */}
+        <Axes plot={under} yName={false} />
+        <Label x={0} y={under.at[1] + 16} muted>
+          {yName}
+        </Label>
+        <WallLines plot={under} walls={walls} />
+        <StepPath plot={under} edges={edges} values={values} apparatus={barrier} />
+        {heightLabel && <HeightName plot={under} edges={edges} values={values} text={heightLabel} beside />}
+        <Levels plot={under} levels={levels} />
+        {markers.map((marker) => {
+          const left = marker.x <= middle;
+          return (
+            <MarkerLabel
+              key={marker.x}
+              x={under.x(marker.x) + (left ? -8 : 8)}
+              y={under.top + 14}
+              anchor={left ? "end" : "start"}
+            >
+              {marker.label}
+            </MarkerLabel>
+          );
+        })}
+      </>
+    ),
+  };
 }
 
 /**
- * A potential-energy curve V(x) with an optional wavefunction/density
- * overlay, one or a whole ladder of horizontal energy lines, point markers
- * (turning points, well edges), and an optional shaded region
- * (classically-allowed range, a well's interior). Every array must come from the caller's own
- * real computation (a `potentials.ts` function, a closed-form V(r), etc.)
- * — this component only draws whatever curves it's given.
+ * A potential V(x) on a named energy axis, with its energy levels and, on a
+ * level, a wavefunction, or |ψ|² in a panel above. Every array must come from the
+ * caller's own computation.
  */
-export function PotentialDiagram({
-  xValues,
-  potential,
-  wavefunction,
-  energyLine,
-  energyLines,
-  markers = [],
-  shadedRegion,
-  ariaLabel,
-}: {
-  xValues: number[];
-  potential: number[];
-  /** An optional second curve (e.g. |ψ(x)|² or ψ(x)), rescaled to share the plot visually. */
-  wavefunction?: number[];
-  /** Draws a single unlabelled horizontal dashed line at this energy value. */
-  energyLine?: number;
-  /**
-   * Draws a ladder of labelled horizontal dashed lines — the bound-state
-   * spectrum of one well, rather than one level per figure.
-   *
-   * This is the whole reason the prop exists. With only `energyLine`, showing
-   * three levels of a well meant three copies of the same figure differing in
-   * one dashed line, which is what shipped: the reader has to hold two
-   * near-identical pictures in memory to see the one difference between them,
-   * and the spacing *between* levels — the physical content of a spectrum —
-   * is never drawn at all. Passing `[E1, E2, E3]` here draws one well.
-   *
-   * Bare numbers are auto-labelled E₁… by ascending value; pass
-   * `{ value, label }` to name them yourself. Composes with `energyLine`,
-   * which stays exactly as it was.
-   */
-  energyLines?: (number | EnergyLevel)[];
-  markers?: { x: number; label: string }[];
-  shadedRegion?: { from: number; to: number; label?: string };
-  ariaLabel: string;
-}) {
-  const levels = normalizeLevels(energyLine, energyLines);
-  const yValuesForRange = [...potential, ...(wavefunction ?? []), ...levels.map((l) => l.value)];
-  const { xOf, yOf } = scaleFns(xValues, yValuesForRange);
-
-  // Label placement, in two columns.
-  //
-  // Levels are walked top-of-plot downward (highest energy first). A label
-  // goes to the right end of its line by default; when the last label already
-  // at that end is closer than LEVEL_LABEL_GAP it goes to whichever end has
-  // more room. Two alternating columns double the vertical space a ladder has
-  // before its labels touch, so labels stay clear down to 8 units of line
-  // separation — about 5% of the 160-unit plot, or five evenly spaced levels
-  // across a third of the well's depth. This SVG draws 1 unit to 1 CSS pixel
-  // at every viewport (intrinsic width, no `w-full`), so that bound is the
-  // same on a 320px phone as on a desktop.
-  //
-  // Below that separation two columns are not enough and the placement only
-  // maximizes the gap it can get. A ladder that dense wants fewer labelled
-  // rungs, not smaller type: LEVEL_FONT is already at the ~9px legibility
-  // floor's own margin and cannot absorb the difference.
-  const placed = [...levels]
-    .map((level) => ({ ...level, y: yOf(level.value) }))
-    .sort((a, b) => a.y - b.y)
-    .reduce<{ level: EnergyLevel; y: number; side: "left" | "right" }[]>((acc, level) => {
-      const lastOn = (side: "left" | "right") => [...acc].reverse().find((p) => p.side === side)?.y;
-      const gap = (side: "left" | "right") => {
-        const last = lastOn(side);
-        return last === undefined ? Number.POSITIVE_INFINITY : level.y - last;
-      };
-      const side = gap("right") >= LEVEL_LABEL_GAP || gap("right") >= gap("left") ? "right" : "left";
-      acc.push({ level, y: level.y, side });
-      return acc;
-    }, []);
-
-  const potentialPath = pathFor(xValues, potential, xOf, yOf);
-  const wavefunctionPath = wavefunction ? pathFor(xValues, wavefunction, xOf, yOf) : null;
-
+export function PotentialDiagram(props: Props) {
+  const levels = nameLevels(props.energyLine, props.energyLines);
   return (
-    // `tabIndex={0}`. The marker-label comment further down already states the
-    // geometry: this SVG "renders at its natural 480 units inside
-    // `overflow-x-auto` and the viewBox scale is 1.0" — 480 real pixels, no
-    // `w-full`, against a ~256px content box on a 320px phone. So this wrapper
-    // scrolls on every phone, and an `overflow-x-auto` div is focusable by
-    // default only in Firefox: a keyboard-only reader could see the left wall
-    // of the well and never reach the right one, or the classical turning
-    // point the shaded region marks. No `role`/`aria-label` on the wrapper —
-    // the `<svg>` already carries `role="img"` and the label.
-    <div tabIndex={0} className="not-prose overflow-x-auto panel-inset p-4">
-      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={ariaLabel}>
-        {shadedRegion && (
-          <rect
-            x={xOf(shadedRegion.from)}
-            y={PAD}
-            width={Math.max(0, xOf(shadedRegion.to) - xOf(shadedRegion.from))}
-            height={HEIGHT - 2 * PAD}
-            className="fill-accent/10"
-          />
-        )}
-        {/* The x and V axes. The baseline in particular is what a
-            wavefunction's amplitude and a barrier's height are read against,
-            so it is load-bearing. Was `stroke-border`: the panel-edge token,
-            1.41:1 on `--surface-muted`, under the 3:1 WCAG 2.1 SC 1.4.11
-            floor. `--axis` clears 3:1 on every panel depth in both themes. */}
-        <line x1={PAD} y1={HEIGHT - PAD} x2={WIDTH - PAD} y2={HEIGHT - PAD} className="stroke-axis" strokeWidth={1.25} />
-        <line x1={PAD} y1={PAD} x2={PAD} y2={HEIGHT - PAD} className="stroke-axis" strokeWidth={1.25} />
-        {placed.map((entry, i) => (
-          <g key={`level-${i}`}>
-            <line
-              x1={PAD}
-              y1={entry.y}
-              x2={WIDTH - PAD}
-              y2={entry.y}
-              className="stroke-foreground/60"
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
-            />
-            {entry.level.label ? (
-              /* `fill-muted-foreground` (6.78:1), not `fill-axis` (4.5:1):
-                 this is annotation naming a line the reader can already see,
-                 and "upgrading" it to the axis token would lower its
-                 contrast, not raise it. */
-              <text
-                x={entry.side === "right" ? WIDTH - PAD - 2 : PAD + 2}
-                y={entry.y - 3}
-                textAnchor={entry.side === "right" ? "end" : "start"}
-                fontSize={LEVEL_FONT}
-                className="fill-muted-foreground font-mono"
-              >
-                {entry.level.label}
-              </text>
-            ) : null}
-          </g>
-        ))}
-        <path d={potentialPath} fill="none" className="stroke-brand" strokeWidth={2} />
-        {wavefunctionPath && <path d={wavefunctionPath} fill="none" className="stroke-accent" strokeWidth={1.75} />}
-        {markers.map((marker, i) => (
-          <g key={i}>
-            <circle cx={xOf(marker.x)} cy={yOf(potential[xValues.findIndex((x) => x >= marker.x)] ?? 0)} r={3.5} className="fill-foreground" />
-            {/* This SVG carries an intrinsic `width` and no `w-full`, so it
-                renders at its natural 480 units inside `overflow-x-auto` and
-                the viewBox scale is 1.0 - 10 authored units is a literal
-                10px, right on the floor rather than under it, which is why
-                these marker labels only needed a nudge to 12 rather than the
-                1.6-2x other figures in this directory required. */}
-            <text x={xOf(marker.x)} y={HEIGHT - PAD + 16} textAnchor="middle" fontSize={12} className="fill-axis font-mono">
-              {marker.label}
-            </text>
-          </g>
-        ))}
-      </svg>
-      {wavefunctionPath && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          <span className="text-brand">━</span> potential energy &nbsp;
-          <span className="text-accent">━</span> wavefunction
-        </p>
-      )}
-    </div>
+    <Figure
+      className="not-prose"
+      caption={
+        props.wavefunction && (
+          <>
+            <i>ψ</i>(<i>x</i>) is measured from the dashed line. Its height is not an energy.
+          </>
+        )
+      }
+    >
+      <FigureCanvas
+        label={props.ariaLabel}
+        draw={(frame) => (props.density ? drawScattering : drawWell)(frame, props, levels)}
+        // The density figure spans its panel, as the slider under it does.
+        widths={[350, props.density ? 900 : 640]}
+      />
+    </Figure>
   );
 }

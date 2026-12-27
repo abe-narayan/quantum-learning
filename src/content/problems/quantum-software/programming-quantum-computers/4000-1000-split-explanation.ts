@@ -26,13 +26,16 @@ export const fourThousandOneThousandSplitExplanation: ConceptualProblem = {
           "Start with what random sampling alone can produce on this many shots. Quote the size of that expected wobble before you judge the data.",
       },
       {
-        phrases: ["1500", "far outside", "not consistent", "something else"],
+        phrases: [
+          "far outside", "well outside", "outside the", "far beyond", "far more than", "far larger", "far too large",
+          "much larger", "much bigger", "not consistent", "inconsistent", "something else", "something other",
+        ],
         missingFeedback:
-          "You have the expected wobble. Now measure the actual deviation from the even split, compare the two numbers, and give a verdict.",
+          "The expected wobble is half of the comparison. Measure the actual deviation from the even split, compare the two numbers, and give a verdict.",
       },
     ],
     incorrectFeedback: "This is a numeric comparison, so do it numerically. Take the lesson's worked 95% window for a fair coin at 5000 shots, write down the observed departure from 2500, and put the two side by side. Then state what follows from the size of the gap between them.",
-    partialFeedback: "Good. Now finish the comparison out loud: say how the observed departure compares with the window, and what that implies about whether counting statistics alone can account for it.",
+    partialFeedback: "The comparison is not finished until it says how the observed departure compares with the window, and what that implies about whether counting statistics alone can account for it.",
     modelAnswers: [
       "No, this cannot be shot noise alone. The expected range from random sampling is about plus or minus 71 counts around 2500, but the observed deviation is 1500, which is far outside it. Something else is wrong, in the circuit or the hardware.",
       "Random sampling on 5000 shots gives roughly 71 counts of spread. A gap of 1500 from the expected split is not consistent with that at all, so there is a real error somewhere.",
@@ -53,7 +56,7 @@ export const fourThousandOneThousandSplitExplanation: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "This applies the lesson's own statistical reasoning to distinguish expected randomness from a real problem, a practical debugging skill.",
-    whyCorrect: "Shot noise at 5000 draws has a standard deviation near 35 counts, which puts the 95% window at roughly ±71. A departure of 1500 is more than twenty windows out, a distance no unlucky sampling produces, so something upstream of the counting is wrong.",
-    whyWrong: ["Assuming any deviation from a perfect split could be shot noise, without checking it against the actual expected statistical range, misses the whole point of having computed that range."],
+    whyCorrect: "Shot noise at 5000 draws has a standard deviation near 35 counts, which puts the 95% window (about $2\\sigma$) at roughly ±71. A departure of 1500 is more than twenty windows out, a distance no unlucky sampling produces, so something upstream of the counting is wrong.",
+    whyWrong: ["Assuming any deviation from a perfect split could be shot noise, without checking it against the actual expected statistical range, misses the reason for computing that range."],
   },
 };

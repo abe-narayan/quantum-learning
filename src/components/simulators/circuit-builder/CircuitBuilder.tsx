@@ -1,202 +1,204 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { runInstructions, type GateInstruction } from "@/lib/quantum/circuitBuilder";
-import type { SingleQubitGateName, TwoQubitGateName } from "@/lib/quantum/circuitBuilder";
-import { FrameSlider } from "@/components/visualizations/FrameSlider";
-import { Readout } from "@/components/ui/Typography";
-import { CircuitDiagram } from "./CircuitDiagram";
-import { GateControls } from "./GateControls";
-import { StateInspector } from "./StateInspector";
-import { isFullyProductState } from "./separability";
-import { SimulatorInstrument } from "../shared/SimulatorInstrument";
-import { SimulatorFraming } from "../shared/Framing";
+import { useEffect, useMemo, useState } from "react";
+import { Readouts, Segmented } from "@/components/figure/controls";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
+import { qubitMeasurementProbabilities } from "@/lib/quantum/measurement";
+import { SimulatorFrame } from "../shared/SimulatorFrame";
+import { useSimulatorLink, useUrlParams } from "../shared/useSimulatorLink";
+import { Amplitudes } from "./Amplitudes";
+import { CircuitPicture } from "./CircuitPicture";
+import {
+  formatGates,
+  GATES,
+  isTwoQubit,
+  parseLink,
+  run,
+  sameCircuit,
+  SETUPS,
+  type Circuit,
+  type GateName,
+  type Placed,
+} from "./model";
+import { entangledText, gateName, narrate } from "./narration";
+import { entangledQubits } from "./separability";
 
-const DEFAULT_WHAT_TO_NOTICE =
-  "Watch the StateInspector panel below. The moment the state stops being writable as a simple product of two separate qubits is the moment CNOT actually did something CNOT-specific.";
+const STEP_MS = 900;
+const PALETTE = GATES.map((gate) => ({ value: gate, label: gate === "MEASURE" ? "Measure" : gate }));
 
-/**
- * The canonical two-gate Bell circuit, loaded on mount. An empty canvas is
- * technically a valid starting point and teaches nothing: the diagram is
- * blank, the step slider is absent, and the state inspector shows |00⟩ with
- * nothing to inspect. Opening with H then CNOT already applied means the
- * instrument mounts showing a real entangled state, a scrubable two-step
- * history, and the live "this step just entangled qubits 0 and 1" note, per
- * the bench's "open mid-phenomenon" rule. Clear empties it in one click for
- * anyone who wants to build from scratch, and switching the qubit count
- * (which the lessons' GHZ exercise does) resets to empty anyway.
- */
-const STARTING_CIRCUIT: GateInstruction[] = [
-  { gate: "H", targets: [0] },
-  { gate: "CNOT", targets: [0, 1] },
-];
+const opening = ({ qubits, gates, opensAt }: (typeof SETUPS)[number]) => ({ qubits, gates, step: opensAt });
 
 export function CircuitBuilder() {
-  const [numQubits, setNumQubits] = useState(2);
-  const [instructions, setInstructions] = useState<GateInstruction[]>(STARTING_CIRCUIT);
-  const [step, setStep] = useState(STARTING_CIRCUIT.length);
-  const [targetQubit, setTargetQubit] = useState(0);
-  const [controlQubit, setControlQubit] = useState(0);
-  const [twoQubitTarget, setTwoQubitTarget] = useState(1);
+  const params = useUrlParams();
+  const [start] = useState(() => parseLink(params) ?? opening(SETUPS[0]));
+  /** What Reset goes back to: the link's circuit, or the last setup chosen. */
+  const [home, setHome] = useState(start);
+  const [circuit, setCircuit] = useState<Circuit>(start);
+  const [step, setStep] = useState(start.step);
+  const [armed, setArmed] = useState<GateName>("H");
+  const [wire, setWire] = useState<number | null>(null);
+  const [running, setRunning] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
-  const state = useMemo(
-    () => runInstructions(numQubits, instructions.slice(0, step)),
-    [numQubits, instructions, step]
-  );
+  const { qubits, gates } = circuit;
+  const { states, bits } = useMemo(() => run(qubits, gates), [qubits, gates]);
+  const playing = running && !reducedMotion && step < gates.length;
+  const link = useSimulatorLink("circuit-builder", {
+    qc_n: String(qubits),
+    qc: formatGates(gates),
+    qc_step: String(step),
+  });
 
-  const previousState = useMemo(
-    () => runInstructions(numQubits, instructions.slice(0, Math.max(0, step - 1))),
-    [numQubits, instructions, step]
-  );
+  useEffect(() => {
+    if (!playing) return;
+    const timeout = setTimeout(() => setStep(step + 1), STEP_MS);
+    return () => clearTimeout(timeout);
+  }, [playing, step]);
 
-  // If the gate that just ran (at this step) turned a fully-product state
-  // into an entangled one, name the qubits it entangled: a concrete,
-  // step-specific payoff on top of the static "what to notice" copy.
-  const entanglementNote = useMemo(() => {
-    const appliedInstruction = step > 0 ? instructions[step - 1] : undefined;
-    if (!appliedInstruction || appliedInstruction.targets.length !== 2) return null;
-    if (!isFullyProductState(previousState) || isFullyProductState(state)) return null;
-    const [a, b] = appliedInstruction.targets;
-    return `This step just entangled qubits ${a} and ${b}.`;
-  }, [step, instructions, previousState, state]);
-
-  const handleNumQubitsChange = (n: number) => {
-    setNumQubits(n);
-    setInstructions([]);
-    setStep(0);
-    setTargetQubit(0);
-    setControlQubit(0);
-    setTwoQubitTarget(1);
+  const seek = (next: number) => {
+    setRunning(false);
+    setStep(next);
+  };
+  const load = (next: Circuit, at: number) => {
+    setCircuit(next);
+    setWire(null);
+    seek(at);
+  };
+  const edit = (next: Placed[]) => load({ qubits, gates: next }, next.length);
+  /** A third wire keeps every gate. Taking it away drops the gates that touch it. */
+  const resize = (next: Circuit["qubits"]) => {
+    const fits = (gate: Placed) => gate.targets.every((t) => t < next);
+    load({ qubits: next, gates: gates.filter(fits) }, gates.slice(0, step).filter(fits).length);
+  };
+  const choose = (next: typeof start) => {
+    setHome(next);
+    load(next, next.step);
   };
 
-  const handleApplySingleQubitGate = (gate: SingleQubitGateName, target: number) => {
-    const next: GateInstruction[] = [...instructions, { gate, targets: [target] }];
-    setInstructions(next);
-    setStep(next.length);
+  const place = (q: number) => {
+    if (isTwoQubit(armed)) {
+      if (wire === null || wire === q) return setWire(wire === null ? q : null);
+      return edit([...gates, { gate: armed, targets: [wire, q] } as Placed]);
+    }
+    if (armed !== "MEASURE") return edit([...gates, { gate: armed, targets: [q] } as Placed]);
+    const [zero] = qubitMeasurementProbabilities(states[gates.length], q);
+    edit([...gates, { gate: "MEASURE", targets: [q], ...(Math.random() >= zero && { outcome: 1 as const }) }]);
   };
 
-  const handleApplyTwoQubitGate = (gate: TwoQubitGateName, control: number, target: number) => {
-    if (control === target) return;
-    const next: GateInstruction[] = [...instructions, { gate, targets: [control, target] }];
-    setInstructions(next);
-    setStep(next.length);
-  };
-
-  const handleApplyMeasurement = (target: number) => {
-    const next: GateInstruction[] = [...instructions, { gate: "MEASURE", targets: [target] }];
-    setInstructions(next);
-    setStep(next.length);
-  };
-
-  const handleRemoveLast = () => {
-    const next = instructions.slice(0, -1);
-    setInstructions(next);
-    setStep((s) => Math.min(s, next.length));
-  };
-
-  const handleClear = () => {
-    setInstructions([]);
-    setStep(0);
-  };
-
-  /**
-   * Puts the mounting circuit back. It also forces the qubit count to 2,
-   * because `STARTING_CIRCUIT`'s CNOT targets qubits 0 and 1 and the reader
-   * may well be on the 3-qubit GHZ exercise when they reach for this. A
-   * "load the example" button that silently left three wires with a two-wire
-   * circuit on them would be the confusing outcome, not the helpful one.
-   */
-  const handleLoadBellCircuit = () => {
-    setNumQubits(2);
-    setInstructions(STARTING_CIRCUIT);
-    setStep(STARTING_CIRCUIT.length);
-    setTargetQubit(0);
-    setControlQubit(0);
-    setTwoQubitTarget(1);
-  };
+  const { sentence, tryThis } = narrate({
+    qubits,
+    gates,
+    states,
+    bits,
+    step,
+    armed,
+    pending: wire,
+  });
+  const chosen = SETUPS.find((s) => sameCircuit(s, circuit))?.id;
 
   return (
-    <SimulatorInstrument
-      label="Circuit builder: build then run"
-      readout={<Readout label="Step" value={`${step} / ${instructions.length}`} />}
-      // The diagram widens with every qubit/gate added; splitting it against
-      // a 320px control rail (even once there's technically room per the
-      // container query) leaves less width for it than it can use. Full-width
-      // stage, controls in a band underneath; see SimulatorInstrument.tsx.
-      layout="stacked"
-      stageClassName="space-y-6"
-      stage={
-        <>
-          {/* Trimmed: how to read the diagram is unique to this paragraph and
-              stays; the walkthrough of every button below it (Clear, Load
-              Bell circuit) is visible on the controls themselves and does not
-              need restating here. */}
-          <p className="text-sm text-muted-foreground">
-            A quantum circuit reads left to right: each line is a qubit, each box a gate. Loaded here is the
-            two-gate circuit that produces a Bell pair. Drag the step slider to run it forward and backward,
-            or add your own gates from the controls.
-          </p>
-
-          <CircuitDiagram numQubits={numQubits} instructions={instructions} step={step} onSelectStep={setStep} />
-
-          {instructions.length > 0 && (
-            <FrameSlider
-              label="Step"
-              valueLabel={`${step} / ${instructions.length}`}
-              index={step}
-              max={instructions.length}
-              onChange={setStep}
-            />
-          )}
-
-          {/* `role="status"` + `aria-atomic="true"`: a role-less live region's
-              implicit `aria-atomic` is `false`, so an update announces only
-              the text nodes that actually changed. This one swaps a whole
-              sentence, so it was safe in practice but not by construction. */}
-          <div role="status" aria-live="polite" aria-atomic="true" className="rounded-panel border border-pillar/25 bg-pillar/5 px-4 py-3 text-sm text-foreground">
-            {entanglementNote ?? DEFAULT_WHAT_TO_NOTICE}
-          </div>
-
-        </>
-      }
-      stageAfter={
-        <>
-          <StateInspector state={state} />
-
-          <SimulatorFraming
-            shows="The same build-then-run workflow real quantum SDKs use: stack gates, then scrub through the step slider to see the state vector evolve one gate at a time."
-            watchFor="Scrub the step slider back to 1. After H alone, the state inspector still calls this a product state: H on one qubit cannot entangle anything. Only the CNOT at step 2 flips that verdict."
-            tryThis={
-              <ul>
-                <li>
-                  On 2 qubits: add H to qubit 0, then CNOT(0→1), then scrub the step slider back and forth and
-                  watch the state go from a simple product state to an entangled one at the CNOT step.
-                </li>
-                <li>On 3 qubits, build a GHZ state: H on qubit 0, then CNOT(0→1), then CNOT(0→2).</li>
-              </ul>
-            }
+    <SimulatorFrame
+      label="Circuit builder"
+      picture={
+        <div className="flex h-full flex-col justify-between gap-5 px-5 py-4 @min-[560px]:px-7 @min-[560px]:py-6">
+          <Segmented
+            label="Gate to place"
+            options={PALETTE}
+            value={armed}
+            onChange={(gate) => {
+              setArmed(gate);
+              setWire(null);
+            }}
+            className="grid-cols-[repeat(4,1fr)_1.35fr] @min-[760px]:grid-cols-10 [&>button]:px-0 [&>button]:text-center [&>button]:font-semibold"
           />
+          {/* The pull puts the wire names on the same edge as the gates above. Visible
+              overflow: the knob's focus ring may reach past the drawing. */}
+          <div className="-ml-2.5 [&_svg]:block [&_svg]:overflow-visible">
+            <CircuitPicture
+              qubits={qubits}
+              gates={gates}
+              step={step}
+              bits={bits}
+              armed={armed}
+              pending={wire}
+              onPlace={place}
+              onCancel={() => setWire(null)}
+              onStep={seek}
+            />
+          </div>
+          <div>
+            <p className="mb-3 border-t border-rule pt-3 font-semibold">
+              {step === 0 ? "State before the first gate" : `State after step ${step}: ${gateName(gates[step - 1])}`}
+            </p>
+            <Amplitudes state={states[step]} />
+          </div>
+        </div>
+      }
+      setups={
+        <Segmented<string>
+          label="Setup"
+          options={SETUPS.map((s) => ({ value: s.id, label: s.label }))}
+          value={chosen ?? ""}
+          onChange={(id) => choose(opening(SETUPS.find((s) => s.id === id)!))}
+          className="[&>button]:px-0 [&>button]:text-center"
+        />
+      }
+      sliders={
+        <>
+          <div className="flex items-center justify-between gap-3">
+            <span>Qubits</span>
+            <Segmented
+              label="Qubits"
+              options={[
+                { value: "2", label: "2" },
+                { value: "3", label: "3" },
+              ]}
+              value={String(qubits)}
+              onChange={(n) => Number(n) !== qubits && resize(n === "2" ? 2 : 3)}
+              className="w-28 [&>button]:text-center"
+            />
+          </div>
+          {/* aria-disabled, so that focus stays on the button as the circuit empties. */}
+          <div className="flex flex-wrap gap-x-6 [&>[aria-disabled=true]]:text-ink-2 [&>[aria-disabled=true]]:no-underline">
+            <button type="button" className="btn-text" aria-disabled={!gates.length} onClick={() => edit(gates.slice(0, -1))}>
+              Remove last gate
+            </button>
+            <button type="button" className="btn-text" aria-disabled={!gates.length} onClick={() => edit([])}>
+              Clear circuit
+            </button>
+          </div>
         </>
       }
-      controls={
-        <GateControls
-          disabled={false}
-          numQubits={numQubits}
-          onNumQubitsChange={handleNumQubitsChange}
-          targetQubit={targetQubit}
-          onTargetQubitChange={setTargetQubit}
-          controlQubit={controlQubit}
-          onControlQubitChange={setControlQubit}
-          twoQubitTarget={twoQubitTarget}
-          onTwoQubitTargetChange={setTwoQubitTarget}
-          onApplySingleQubitGate={handleApplySingleQubitGate}
-          onApplyTwoQubitGate={handleApplyTwoQubitGate}
-          onApplyMeasurement={handleApplyMeasurement}
-          onRemoveLast={handleRemoveLast}
-          onClear={handleClear}
-          onLoadBellCircuit={handleLoadBellCircuit}
-          canRemove={instructions.length > 0}
-        />
+      readouts={<Readouts items={[{ label: "Entangled", value: entangledText(entangledQubits(states[step])) }]} />}
+      action={{
+        label: reducedMotion ? "Advance" : playing ? "Pause" : "Play",
+        disabled: !gates.length,
+        onClick: () => {
+          if (playing) return setRunning(false);
+          const from = step >= gates.length ? 0 : step;
+          setStep(reducedMotion ? from + 1 : from);
+          setRunning(!reducedMotion);
+        },
+      }}
+      step={{ onClick: () => seek(step + 1), disabled: step >= gates.length }}
+      time={{
+        label: "Step",
+        value: step,
+        max: Math.max(1, gates.length),
+        text: gates.length ? `${step} of ${gates.length}` : "no gates",
+        onChange: (next) => seek(Math.min(next, gates.length)),
+      }}
+      onReset={() => load(home, home.step)}
+      link={link}
+      playing={playing}
+      sentence={sentence}
+      tryThis={tryThis}
+      units={
+        <p>
+          On a dial, the arrow&apos;s length is the size of the amplitude (the rim is 1) and its angle is the phase. The
+          percentage is the chance of that result. Amplitudes are rounded to two places, and percentages use the
+          unrounded values. The first digit of a ket is q0, the top wire.
+        </p>
       }
     />
   );

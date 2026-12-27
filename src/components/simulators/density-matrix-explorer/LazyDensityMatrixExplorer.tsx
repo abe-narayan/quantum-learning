@@ -9,7 +9,7 @@ const DensityMatrixExplorer = dynamic(
   () => import("./DensityMatrixExplorer").then((mod) => mod.DensityMatrixExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="density-matrix-explorer" variant="standard" />,
   }
 );
 
@@ -22,7 +22,7 @@ export function LazyDensityMatrixExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <DensityMatrixExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <DensityMatrixExplorer /> : <SimulatorSkeleton name="density-matrix-explorer" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

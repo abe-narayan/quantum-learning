@@ -1,7 +1,9 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
+import { ScatteringSetup } from "@/components/visualizations/lazy";
+import { PartialWaves } from "@/components/visualizations/PartialWaves";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/symmetry-scattering-and-semiclassical-methods/three-dimensional-scattering-and-the-s-matrix"
@@ -25,7 +27,6 @@ export const crossSectionFrames = [
     series: [
       {
         label: "σ₀(ka) / (4πa²)",
-        color: "brand",
         points: Array.from({ length: 200 }, (_, i) => {
           const ka = 0.02 + (i / 199) * (4 - 0.02);
           return { x: ka, y: sWaveCrossSection(ka) / (4 * Math.PI * hardSphereRadius ** 2) };
@@ -42,7 +43,7 @@ export const radialWaveRMax = hardSphereRadius + radialWaveRWindow;
 export const radialWaveFrameCount = 60;
 
 export const radialWaveFrames = Array.from({ length: radialWaveFrameCount }, (_, i) => {
-  const ka = 0.02 + (i / (radialWaveFrameCount - 1)) * (4 - 0.02);
+  const ka = 0.5 + (i / (radialWaveFrameCount - 1)) * (4 - 0.5);
   const k = ka / hardSphereRadius;
   const delta0 = sWavePhaseShift(ka);
   const rPoints = Array.from({ length: 150 }, (_, j) => (j / 149) * radialWaveRMax);
@@ -50,22 +51,20 @@ export const radialWaveFrames = Array.from({ length: radialWaveFrameCount }, (_,
     paramLabel: `ka = ${ka.toFixed(2)}  (δ₀ = ${delta0.toFixed(2)} rad)`,
     series: [
       {
-        label: "free wave sin(kr − lπ/2)",
-        color: "muted",
+        label: "free wave",
+        role: "reference",
         points: rPoints.map((r) => ({ x: r, y: Math.sin(k * r) })),
       },
       {
-        label: "actual wave u₀(r) ∝ sin(kr + δ₀)",
-        color: "brand",
+        label: "actual wave u₀",
         points: rPoints.map((r) => ({
           x: r,
           y: r < hardSphereRadius ? 0 : Math.sin(k * r + delta0),
         })),
       },
       {
-        label: "hard wall (r = a)",
-        color: "warning",
-        excludeFromDomain: true,
+        label: "r = a",
+        role: "apparatus",
         points: [
           { x: hardSphereRadius, y: -1.4 },
           { x: hardSphereRadius, y: 1.4 },
@@ -78,7 +77,7 @@ export const radialWaveFrames = Array.from({ length: radialWaveFrameCount }, (_,
 export const lessonMeta = {
   title: "Three-Dimensional Scattering and the S-Matrix",
   description:
-    "Generalizes 1D scattering to a real 3D central potential: the partial-wave expansion, phase shifts δₗ, the cross-section formula built from them, and the S-matrix, worked explicitly for hard-sphere scattering with a closed-form δ₀=−ka and a famous low-energy cross-section limit that is not the sphere's geometric shadow.",
+    "Partial waves, phase shifts and cross sections, worked out for a hard sphere.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "three-dimensional-scattering-and-the-s-matrix",
   order: 1,
@@ -90,9 +89,9 @@ export const lessonMeta = {
     "quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics",
   ],
   objectives: [
-    "Derive the partial-wave radial equation from separating a 3D central-potential Schrödinger equation, and identify the phase shift δₗ as the full content of the scattering information in each channel",
-    "State and apply the differential and total cross-section formulas built from the δₗ's, and define the S-matrix Sₗ=exp(2iδₗ)",
-    "Work hard-sphere scattering explicitly, deriving the exact s-wave phase shift δ₀=−ka and evaluating its low-energy cross-section limit against the sphere's classical geometric area",
+    "Derive the partial-wave radial equation from separating a 3D central-potential Schrödinger equation, and identify the phase shift $\\delta_l$ as the full content of the scattering information in each channel",
+    "State and apply the differential and total cross-section formulas built from the $\\delta_l$'s, and define the $S$-matrix $S_l = \\exp(2i\\delta_l)$",
+    "Work hard-sphere scattering explicitly, deriving the exact $s$-wave phase shift $\\delta_0 = -ka$ and evaluating its low-energy cross-section limit against the sphere's classical geometric area",
   ],
   related: [
     {
@@ -103,29 +102,37 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Same idea, three real dimensions">
-  A beam of particles off a nucleus, electrons off an atom. Real
-  scattering happens in three dimensions. The matching idea from 1D
-  survives entirely intact; what's new here is substance, not notation.
+  Fire electrons at an atom, or alpha particles at a nucleus, and they come
+  off in every direction. How many go each way is set by one number for each
+  angular momentum $l$, the phase shift, which comes from matching $\psi$ and
+  $\psi'$ as in one dimension.
 </LessonHook>
 
-## From One Dimension to Three
+## Scattering in three dimensions
 
 Scattering Off a Step Potential and Resonant Transmission Through a
 Barrier solved 1D scattering completely: match $\psi,\psi'$ at each
-boundary, read off reflection and transmission. Real scattering
-experiments happen in three dimensions, off a potential $V(r)$
-depending only on distance from a center.
+boundary, read off reflection and transmission. Scattering experiments
+happen in three dimensions, off a potential $V(r)$ depending only on
+distance from a center. Rutherford's 1911 analysis, done at Manchester, of
+alpha particles scattering off gold nuclei showed how much such an
+experiment can reveal about a force no one can observe directly.
+Partial-wave phase shifts came later, in work such as Faxén and Holtsmark's
+1927 study of slow electrons passing through gases.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/9/97/Sir_Ernest_Rutherfords_laboratory%2C_early_20th_century._%289660575343%29.jpg"
-  alt="The apparatus Rutherford used in his atom-splitting experiments, set up on a small table in the centre of his research room at Cambridge. The equipment is bench-scale, occupying a single tabletop rather than filling the room around it."
-  caption="Scattering theory, phase shifts, cross sections, and all, traces directly back to Rutherford's own laboratory: his 1911 analysis of alpha particles scattering off gold nuclei is the historical origin of describing a potential entirely through what it does to an incoming beam at infinity, this lesson's partial-wave program."
-  credit="Science Museum London / Science and Society Picture Library, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Sir_Ernest_Rutherfords_laboratory,_early_20th_century._(9660575343).jpg"
-  license="CC BY-SA 2.0"
-/>
+Far from the potential, the wavefunction is the incoming plane wave plus an
+outgoing spherical wave,
 
-## Partial Waves, Phase Shifts, and the S-Matrix
+$$
+\psi \;\xrightarrow{r\to\infty}\; e^{ikz}+f(\theta)\,\frac{e^{ikr}}{r},
+$$
+
+and the scattering amplitude $f(\theta)$ fixes how many particles leave in
+each direction.
+
+<ScatteringSetup />
+
+## Partial waves, phase shifts and the S-matrix
 
 ### Separating the 3D problem into independent channels
 
@@ -139,13 +146,16 @@ $u_l(r)=rR_l(r)$ into the full 3D Schrödinger equation gives, for each
 $l$ separately:
 
 $$
--\frac{\hbar^2}{2m}u_l''(r) + \left[V(r)+\frac{\hbar^2l(l+1)}{2mr^2}\right]u_l(r) = E\,u_l(r), \qquad u_l(0)=0
+\begin{aligned}
+&-\frac{\hbar^2}{2m}u_l''(r) + \left[V(r)+\frac{\hbar^2l(l+1)}{2mr^2}\right]u_l(r) \\
+&\qquad = E\,u_l(r), \qquad u_l(0)=0
+\end{aligned}
 $$
 
 This is **exactly a 1D Schrödinger equation** on the half-line $r\ge0$,
 so the identical continuity-of-$\psi,\psi'$ matching technique from the 1D
-scattering lessons applies unchanged. Two things are new here,
-neither cosmetic: (1) an extra **centrifugal barrier**
+scattering lessons applies unchanged. Two things are new:
+(1) an extra **centrifugal barrier**
 $\hbar^2l(l+1)/2mr^2$, absent from any real 1D problem, pushing the
 particle away from $r=0$ for $l>0$; (2) the boundary condition
 $u_l(0)=0$ (needed for the actual 3D wavefunction $R_l(r)=u_l(r)/r$ to
@@ -154,16 +164,16 @@ condition on *both* sides. And because $l$ is conserved (a central
 potential cannot scatter a particle from one $l$ into another), the full
 3D problem splits into a **discrete, independent set of 1D-like
 scattering problems**, one per $l$, usually called **partial-wave
-channels**. This channel structure, not the boundary-matching mechanics
-itself, is the real qualitative difference from 1D.
+channels**. The channel structure is the main qualitative difference from
+1D; the boundary matching is the same.
 
-### Phase shifts: the entire content of the scattering information
+### Phase shifts
 
 Beyond the potential's range, $u_l(r)$ solves the *free* radial equation,
-whose two independent solutions are the spherical Bessel functions
-$j_l(kr)$ and $n_l(kr)$ (cited here as the standard closed-form free
-solutions, the direct analogue of $\sin,\cos$ solving the free 1D
-equation). Any physical solution's large-$r$ behavior takes the universal
+whose two independent solutions are $kr\,j_l(kr)$ and $kr\,n_l(kr)$, built
+from the spherical Bessel functions $j_l$ and $n_l$ (cited here as the
+standard closed-form free solutions, the direct analogue of $\sin$ and
+$\cos$ solving the free 1D equation). Any physical solution's large-$r$ behavior takes the universal
 form:
 
 $$
@@ -178,48 +188,55 @@ built entirely from the set $\{\delta_l\}$.
 
 ### Cross section and the S-matrix
 
-The scattering amplitude and cross sections (a standard, longer algebraic
-construction from matching the partial-wave sum to the physical
-"incident plane wave plus outgoing spherical wave" boundary condition,
-cited here without the full re-derivation, the same convention Resonant
-Transmission Through a Barrier used for its own longer matching algebra):
+The scattering amplitude and cross sections come from matching the
+partial-wave sum to the boundary condition "incident plane wave plus
+outgoing spherical wave". The algebra is long and standard, and the result
+is cited here:
 
 <TheoremBox title="Partial-wave cross-section formula" provenance="cited">
+<TheoremNote>
 
 **Hypotheses.** $V$ is real (so scattering is purely elastic, with no
-absorption), spherically symmetric, and **short-range**: it must fall off
-faster than $1/r$, fast enough that $rV(r)\to0$. Short-range is the
-hypothesis that quietly does the most work here, because it is what makes
-$\delta_l$ a finite number at all. It fails for the Coulomb potential.
+absorption), spherically symmetric, and **short-range**. Each $\delta_l$
+exists when $\int^\infty|V(r)|\,dr$ is finite, and the total cross section
+$\sigma$ is finite when $V$ also falls off faster than $1/r^2$. The first
+condition fails for the Coulomb potential.
 An incoming particle in a $1/r$ tail is still being pushed at
 arbitrarily large $r$, its asymptotic phase acquires a divergent
 $\eta\ln(2kr)$ term, and no constant $\delta_l$ exists to absorb it.
-Rutherford's own experiment, pictured above, therefore sits outside the
-formula this lesson is about, and Coulomb scattering has to be treated by
-a separate modified partial-wave analysis. The hard sphere below is at the
+Rutherford's own experiment, mentioned above, therefore sits outside this
+formula, and Coulomb scattering has to be treated by a separate modified
+partial-wave analysis. The hard sphere below is at the
 opposite extreme, with strictly zero range beyond $r=a$.
 
+</TheoremNote>
+
+**Conclusion.** The scattering amplitude and the cross sections are
+
 $$
-f(\theta) = \frac1k\sum_{l=0}^\infty (2l+1)\,e^{i\delta_l}\sin\delta_l\,P_l(\cos\theta), \qquad
-\frac{d\sigma}{d\Omega}=|f(\theta)|^2
+\begin{aligned}
+f(\theta) &= \frac1k\sum_{l=0}^\infty (2l+1)\,e^{i\delta_l}\sin\delta_l\,P_l(\cos\theta), \\
+\frac{d\sigma}{d\Omega} &= |f(\theta)|^2
+\end{aligned}
 $$
 
 $$
-\boxed{\;\sigma = \frac{4\pi}{k^2}\sum_{l=0}^\infty (2l+1)\sin^2\delta_l\;}
+\sigma = \frac{4\pi}{k^2}\sum_{l=0}^\infty (2l+1)\sin^2\delta_l
 $$
 
 </TheoremBox>
 
-(the total cross section's sum-of-squares form, rather than a
-square-of-sums, follows from the Legendre polynomials' orthogonality
-killing every cross term upon integrating $|f(\theta)|^2$ over solid
-angle).
+$\sigma$ is a sum of squares because the Legendre polynomials are
+orthogonal, so every cross term vanishes when $|f(\theta)|^2$ is integrated
+over solid angle.
 
 <DefinitionBox title="S-matrix">
 
 The **$S$-matrix** in channel $l$ is defined as
 $S_l\equiv e^{2i\delta_l}$, the <Term id="partial-wave-scattering-s-matrix">ratio of the outgoing to incoming</Term>
-spherical-wave coefficient hiding inside $\sin(kr-l\pi/2+\delta_l)=\frac1{2i}\left[e^{i(kr-l\pi/2+\delta_l)}-e^{-i(kr-l\pi/2+\delta_l)}\right]$.
+spherical-wave coefficient, measured against the same ratio for the free
+particle, $(-1)^{l+1}$. Both coefficients are visible in
+$\sin(kr-l\pi/2+\delta_l)=\frac1{2i}\left[e^{i(kr-l\pi/2+\delta_l)}-e^{-i(kr-l\pi/2+\delta_l)}\right]$.
 
 </DefinitionBox>
 
@@ -241,12 +258,13 @@ general $l$; worked exactly for $l=0$ below). Using the standard closed
 forms $j_0(x)=\sin(x)/x$, $n_0(x)=-\cos(x)/x$:
 
 $$
-\tan\delta_0 = \frac{j_0(ka)}{n_0(ka)} = \frac{\sin(ka)/ka}{-\cos(ka)/ka} = -\tan(ka)
-\;\Longrightarrow\; \boxed{\;\delta_0 = -ka\;}
+\begin{aligned}
+\tan\delta_0 &= \frac{j_0(ka)}{n_0(ka)} = \frac{\sin(ka)/ka}{-\cos(ka)/ka} \\
+&= -\tan(ka) \;\Longrightarrow\; \boxed{\;\delta_0 = -ka\;}
+\end{aligned}
 $$
 
-An exact, hand-checkable closed form, not an approximation. Substituting
-into the boxed cross-section formula (keeping only $l=0$, the dominant
+This is exact. Substituting into the cross-section formula above (keeping only $l=0$, the dominant
 channel at low energy, since higher $l$'s are suppressed by the
 centrifugal barrier):
 
@@ -255,19 +273,19 @@ $$
 $$
 
 <PredictBeforeReveal
-  question="As ka→0 (long-wavelength limit), what should the quantum cross section σ₀ approach, relative to the sphere's classical geometric cross section πa²?"
+  question="As $ka\to 0$ (long-wavelength limit), what should the quantum cross section $\sigma_0$ approach, relative to the sphere's classical geometric cross section $\pi a^2$?"
   options={[
-    { label: "σ₀ → πa², matching the classical silhouette exactly", value: "classical" },
-    { label: "σ₀ → 0, since a long wavelength barely notices the sphere", value: "zero" },
-    { label: "σ₀ → 4πa², four times the classical area", value: "four" },
+    { label: "$\\sigma_0\\to \\pi a^2$", value: "classical" },
+    { label: "$\\sigma_0\\to  0$", value: "zero" },
+    { label: "$\\sigma_0\\to  4\\pi a^2$", value: "four" },
   ]}
   correctValue="four"
-  explanation="Taking sin(ka)≈ka in σ₀=(4π/k²)sin²(ka) gives σ₀→4πa², not πa². A long-wavelength wave doesn't just clip the sphere's silhouette. It diffracts around the whole thing, and the detector far away registers that too."
+  explanation="Taking $\sin(ka) \approx ka$ in $\sigma_0 = (4\pi/k^2)\sin^2(ka)$ gives $\sigma_0\to 4\pi a^2$, not $\pi a^2$. A long wave doesn't only clip the sphere's silhouette. It diffracts around the whole sphere, and a distant detector registers that too."
 />
 
 <InteractiveSection
-  title="s-wave cross section, in units of 4πa²"
-  description="Plotted from the real closed-form δ₀=−ka above, no numbers hand-typed beyond a=1. As ka→0 the curve approaches exactly 1 (σ₀→4πa²), the famous 'four times the classical area' quantum result. It falls away as ka grows and the sin(ka)≈ka approximation stops holding, reaching exactly 0 at ka=π where sin(ka) vanishes, then rising into a small secondary lobe (0.036 at ka=4). The plotted quantity is sinc²(ka), so those zeros and lobes are the sinc function's, not an artifact."
+  title="$s$-wave cross section, in units of $4\pi a^2$"
+  description="$\sigma_0/4\pi a^2$ is $\sin^2(ka)/(ka)^2$, the sinc function squared. It starts from its small-$ka$ limit, falls to zero at $ka = \pi$, where $\sin(ka)$ vanishes, and rises into a small second lobe (0.036 at $ka = 4$)."
 >
   <ParametricCurve
     frames={crossSectionFrames}
@@ -278,51 +296,44 @@ $$
   />
 </InteractiveSection>
 
-The "entire content of the scattering information" claim made algebraically
-above, that $\delta_l$ is the *only* thing distinguishing $u_l(r)$ from the
-free wave at large $r$, is easiest to see directly: plot the free wave
-against the actual hard-sphere wave and
-watch the gap between them.
+At large $r$, $\delta_l$ is all that separates $u_l(r)$ from the free wave.
+Plot the free wave against the hard-sphere wave and you can see it.
 
 <InteractiveSection
-  title="Free wave vs. actual wave: the phase shift made visible"
-  description="The free wave sin(kr−lπ/2) (l=0, no sphere) against the actual s-wave u₀(r)∝sin(kr+δ₀), both plotted past the hard wall at r=a. u₀ is forced to exactly zero inside the sphere (r<a, the wall), then rejoins the same frequency kr as the free wave but offset by δ₀=−ka. Drag the slider: the wave is shifted outward by exactly one sphere radius at every energy. What visibly changes with ka is how many oscillations fit in the same window, making the shift more apparent, the same δ₀ that sets σ₀(ka) in the plot above."
+  title="The free wave and the hard-sphere wave"
+  description="The free $s$-wave $\sin  kr$ and the hard-sphere wave $u_0\propto\sin(kr+\delta_0)$. Inside $r < a$, $u_0$ is zero. Outside, it has the free wave's wavelength and is shifted outward by one sphere radius, since $\delta_0 = -ka$. Raising $ka$ with the slider keeps the shift at one radius, but that radius becomes a larger fraction of a wavelength."
 >
-  {/* The `excludeFromDomain: true` on the "hard wall (r = a)" series in
-      `radialWaveFrames` above. That series is a marker, not data: two points
-      standing in for a vertical rule at r = a, authored at y = ±1.4 so the
-      rule would look full height. Left inside the y-domain it *set* the
-      domain, stretching it to [−1.4, 1.4] while the two waves never leave
-      [−1, 1], so the waves got 105.7 of this plot's 148 viewBox units (55.9
-      CSS px at a 320px viewport) and 28.6% of the height went to empty margin
-      above and below them. Excluded, the domain is the waves' own [−1, 1],
-      they occupy all 148 units, and `ParametricCurve` still draws the rule,
-      clamped to the plot box, so it reads as the full-height wall it is.
-      Keep the ±1.4 authoring: it is what "as tall as you have" looks like
-      once the series is out of the domain. */}
   <ParametricCurve
     frames={radialWaveFrames}
-    xAxisLabel="radius r"
+    xAxisLabel="radius r, in units of a"
     yAxisLabel="u₀(r)"
-    sliderLabel="ka"
-    ariaLabel="Free wave sin(kr) versus the actual hard-sphere s-wave u0(r) proportional to sin(kr plus delta0), plotted against radius r past the hard wall at r=a, with a slider over ka from 0.02 to 4. Because delta0 equals minus ka, the two curves differ by a horizontal shift of exactly one sphere radius at every ka; what changes across frames is the wavelength, so the same fixed shift spans a larger fraction of a wavelength and becomes easier to see"
+    sliderLabel="Wave number times radius, ka"
+    ariaLabel="Free wave sin(kr) versus the actual hard-sphere s-wave u0(r) proportional to sin(kr plus delta0), plotted against radius r past the hard wall at r=a, with a slider over ka from 0.5 to 4. Because delta0 equals minus ka, the two curves differ by a horizontal shift of exactly one sphere radius at every ka; what changes across frames is the wavelength, so the same fixed shift spans a larger fraction of a wavelength and becomes easier to see"
   />
 </InteractiveSection>
 
-## Why Low Energy Sees Only One Channel
+## The low-energy cross section
 
 At low energy ($ka\ll1$), $\sin(ka)\approx ka$, so
 $\sigma_0\to(4\pi/k^2)(ka)^2=4\pi a^2$: **four times** the sphere's
-classical cross-sectional area $\pi a^2$. This is a strange-looking
-result, and a correct one, not a paradox: a classical particle either hits
-the sphere (cross section $\pi a^2$) or misses entirely; a long-wavelength
-quantum wave diffracts around the whole sphere, and the wave nature of
-scattering, not the sphere's literal silhouette, sets the cross section.
-The plot above shows this limit is approached smoothly and directly
-from the same closed form governing every $ka$, with no separate
-asymptotic argument needed.
+classical cross-sectional area $\pi a^2$. It looks strange, but it is right.
+A classical particle either hits the sphere (cross section $\pi a^2$) or
+misses it. A long-wavelength quantum wave diffracts around the whole sphere,
+and that wave behavior, more than the sphere's silhouette, sets the cross
+section. The limit needs no separate asymptotic argument: it comes from the
+same closed form as every other $ka$.
 
-## Dropping the Centrifugal Term
+How long can the $s$-wave stand alone? For a hard sphere
+$\tan\delta_l=j_l(ka)/n_l(ka)$ in every channel, so the channels can be
+drawn together. Each contributes
+$\sigma_l=(4\pi/k^2)(2l+1)\sin^2\delta_l$. Below $ka\approx0.5$ the total is
+nearly all $l=0$; at $ka=1$ the $l=1$ channel supplies about a sixth of it;
+and at $ka=\pi$, where the $s$-wave vanishes, the higher channels carry all of
+it.
+
+<PartialWaves />
+
+## Common mistakes
 
 <Callout type="mistake">
 **Forgetting the centrifugal term when writing down the "radial
@@ -332,17 +343,17 @@ this term is exactly what makes different $l$'s behave differently even
 for the *same* potential $V(r)$.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming $\delta_l$ alone (without the $(2l+1)$ weight) sets each
-channel's contribution to $\sigma$.** The boxed formula weights
-$\sin^2\delta_l$ by $(2l+1)$, the degeneracy of the $l$-th channel's $m$
-values; a small $\delta_l$ at large $l$ can still matter if $(2l+1)$ is
+channel's contribution to $\sigma$.** The cross-section formula weights
+$\sin^2\delta_l$ by $(2l+1)$, the weight the incident plane wave gives
+its $l$-th partial wave (only $m=0$ is present along the beam axis); a small $\delta_l$ at large $l$ can still matter if $(2l+1)$ is
 large enough, though in practice the centrifugal barrier usually
 suppresses $\delta_l$ itself fast enough at low energy that $l=0$
 dominates, as used above.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using $\delta_0=-ka$, compute $\sigma_0$ for $ka=0.5$ (sphere radius
    $a=1$), and express your answer as a multiple of $4\pi a^2$.
@@ -355,34 +366,36 @@ dominates, as used above.
    With $a=1$ and $ka=0.5$ we have $k=0.5$, so
 
    $$
-   \sigma_0=\frac{4\pi}{k^2}\sin^2(ka)=\frac{4\pi}{0.25}\,(0.4794255)^2=16\pi\times0.2298488=11.5535.
+   \begin{aligned}
+   \sigma_0&=\frac{4\pi}{k^2}\sin^2(ka)=\frac{4\pi}{0.25}\,(0.4794255)^2 \\
+   &=16\pi\times0.2298488=11.5535.
+   \end{aligned}
    $$
 
-   The cleaner route is to divide by $4\pi a^2$ before evaluating
-   anything, because $k$ and $a$ then disappear into the single
-   dimensionless variable the physics actually depends on:
+   It is cleaner to divide by $4\pi a^2$ first, because $k$ and $a$ then
+   combine into the one dimensionless variable $ka$:
 
    $$
-   \frac{\sigma_0}{4\pi a^2}=\frac{(4\pi/k^2)\sin^2(ka)}{4\pi a^2}=\frac{\sin^2(ka)}{(ka)^2}=\mathrm{sinc}^2(ka),
+   \begin{aligned}
+   \frac{\sigma_0}{4\pi a^2}&=\frac{(4\pi/k^2)\sin^2(ka)}{4\pi a^2} \\
+   &=\frac{\sin^2(ka)}{(ka)^2}=\mathrm{sinc}^2(ka),
+   \end{aligned}
    $$
 
    and $\mathrm{sinc}^2(0.5)=(0.4794255/0.5)^2=(0.958851)^2=0.919395$. This
-   is the quantity the plot above draws, which is why its curve starts at
+   is the quantity the $s$-wave plot above draws, which is why its curve starts at
    exactly $1$ and has zeros at $ka=\pi,2\pi,\dots$.
 
    Two things follow from writing it that way. The answer depends only on
    $ka$, so a sphere twice as large probed at half the wavenumber gives the
    identical ratio; there is no separate size scale in the problem. And
    $ka=0.5$ is already deep enough into the long-wavelength regime that the
-   cross section sits within $9\%$ of the full $4\pi a^2$ limit, which is
-   worth knowing because "low energy" sounds like it should demand
-   $ka\ll1$ by orders of magnitude and does not.
+   cross section sits within $9\%$ of the full $4\pi a^2$ limit. "Low
+   energy" does not demand $ka\ll1$ by orders of magnitude.
 
-   The wrong turn is to answer $\sigma_0\approx11.55$ and stop. That
-   number is in units of $a^2$ with $a$ set to $1$, and the ratio to the
-   classical geometric cross section $\pi a^2$ is $11.553/\pi=3.68$, still
-   most of the way to the factor of four. Quoting a bare number here hides
-   the only comparison that means anything.
+   $\sigma_0\approx11.55$ on its own is in units of $a^2$ with $a$ set to
+   $1$. The ratio to the classical geometric cross section $\pi a^2$ is
+   $11.553/\pi=3.68$, still most of the way to the factor of four.
 
    </details>
 
@@ -392,53 +405,54 @@ dominates, as used above.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The short version is the one the question asks for: $R_l=u_l/r$, so
-   $u_l(0)\neq0$ makes $R_l$ diverge like $1/r$ at the origin, and a
+   $R_l=u_l/r$, so $u_l(0)\neq0$ makes $R_l$ diverge like $1/r$ at the origin, and a
    wavefunction cannot do that. Near $r=0$ the radial equation is dominated
-   by the centrifugal term, and its two behaviours are $u_l\sim r^{l+1}$
+   by the centrifugal term, and its two behaviors are $u_l\sim r^{l+1}$
    (regular, giving $R_l\sim r^l$, finite) and $u_l\sim r^{-l}$ (irregular,
    giving $R_l\sim r^{-l-1}$). Imposing $u_l(0)=0$ selects the first and
    discards the second, in every channel.
 
-   That answer is correct but incomplete, and the gap is worth opening,
-   because "finite" is not actually the criterion a Hilbert space applies.
-   Membership in $L^2$ is, and the radial measure is $r^2\,dr$:
+   "Finite" is not quite the criterion a Hilbert space applies, though.
+   The criterion is membership in $L^2$, and the radial measure is $r^2\,dr$:
 
    $$
-   \int|\psi|^2\,d^3r=\int_0^\infty |R_l(r)|^2 r^2\,dr=\int_0^\infty|u_l(r)|^2\,dr.
+   \begin{aligned}
+   \int|\psi|^2\,d^3r&=\int_0^\infty |R_l(r)|^2 r^2\,dr \\
+   &=\int_0^\infty|u_l(r)|^2\,dr.
+   \end{aligned}
    $$
 
    For $l\geq1$ the irregular solution $u_l\sim r^{-l}$ gives
-   $\int_0 r^{-2l}\,dr$, which diverges, so those solutions genuinely are
+   $\int_0 r^{-2l}\,dr$, which diverges, so those solutions are
    not states and normalizability alone throws them out. For $l=0$ it does
    not. The irregular $s$-wave solution is $u_0\to\text{const}$, giving
    $R_0\sim1/r$ and $\int_0|u_0|^2dr$ perfectly finite. The function
    $1/r$ *is* square-integrable near the origin in three dimensions. So the
-   argument that works for $l\geq1$ fails precisely in the channel this
-   lesson cares about most.
+   argument that works for $l\geq1$ fails for $l=0$, the channel the
+   hard-sphere example uses.
 
    What rules it out is that $R_0=1/r$ does not solve the Schrödinger
    equation at the origin. Using $\nabla^2(1/r)=-4\pi\delta^3(\vec r)$, the
    candidate $\psi=1/r$ satisfies $H\psi=E\psi$ everywhere except $r=0$,
    where it leaves behind an uncancelled delta function. Accepting it would
-   mean silently adding a point interaction at the origin that is not in
+   mean adding a point interaction at the origin that is not in
    the $V(r)$ you wrote down. Stated in the language of Hilbert Spaces and
    Self-Adjointness: the radial operator on the half-line is symmetric but
    not self-adjoint until a boundary condition at $r=0$ is chosen, there is
    a one-parameter family of admissible choices, and $u_0(0)=0$ is the one
    that reproduces the three-dimensional Laplacian. The other choices are
-   not errors; they are the delta-shell and Fermi-pseudopotential
-   interactions used to model contact forces in cold-atom physics, which is
-   a *different* Hamiltonian.
+   not errors; they are zero-range point interactions at the origin, such
+   as the Fermi pseudopotential used to model contact forces in cold-atom
+   physics, which is a *different* Hamiltonian.
 
-   One hypothesis is quietly assumed throughout: that $V(r)$ is less
-   singular than $1/r^2$ near the origin. A potential diverging as fast as
+   All of this assumes that $V(r)$ is less singular than $1/r^2$ near the
+   origin. A potential diverging as fast as
    or faster than $-1/r^2$ competes with the centrifugal term on equal
-   footing, the two near-origin behaviours stop being $r^{l+1}$ and
+   footing, the two near-origin behaviors stop being $r^{l+1}$ and
    $r^{-l}$, and for a strong enough attractive $-\lambda/r^2$ the spectrum
    becomes unbounded below and no boundary condition at the origin saves
-   it. Hard-sphere and finite-range potentials, this lesson's subject
-   matter, are all comfortably inside the safe regime.
+   it. Hard-sphere and finite-range potentials are well inside the safe
+   regime.
 
    </details>
 
@@ -452,21 +466,23 @@ dominates, as used above.
    Because $\vec L^{\,2}$ commutes with $H$, so $l$ is a constant of the
    motion and no amount of time evolution can change it.
 
-   The one-line proof is worth doing explicitly, since it shows the
-   conclusion holds to all orders and not just perturbatively. Let
+   The proof takes one line, and it holds to all orders, not just
+   perturbatively. Let
    $|l\rangle$ and $|l'\rangle$ be eigenstates of $\vec L^{\,2}$ with
    eigenvalues $\hbar^2l(l+1)$ and $\hbar^2l'(l'+1)$. Then
 
    $$
-   0=\langle l'|[H,\vec L^{\,2}]|l\rangle=\hbar^2\left[l(l+1)-l'(l'+1)\right]\langle l'|H|l\rangle,
+   \begin{aligned}
+   0&=\langle l'|[H,\vec L^{\,2}]|l\rangle \\
+   &=\hbar^2\left[l(l+1)-l'(l'+1)\right]\langle l'|H|l\rangle,
+   \end{aligned}
    $$
 
    so $\langle l'|H|l\rangle=0$ whenever $l\neq l'$ (the bracket is nonzero
    for distinct non-negative integers). $H$ is block diagonal in $l$, hence
    so is $e^{-iHt/\hbar}$, and an amplitude that starts entirely in $l=0$
-   stays there for all time. This is the formal content of the lesson's
-   claim that the 3D problem "splits into independent channels": the
-   splitting is exact, not an approximation good at low energy.
+   stays there for all time. So the split of the 3D problem into independent
+   channels is exact, at every energy.
 
    The commutator itself comes from rotational invariance. $\vec L$
    generates rotations, and $H=p^2/2m+V(r)$ is built from two rotational
@@ -474,35 +490,34 @@ dominates, as used above.
    language of Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem,
    $V(r)$ is a rank-$0$ spherical tensor, and Wigner-Eckart says a rank-$0$
    operator has vanishing matrix elements between states of different $l$
-   (and different $m$). The partial-wave decomposition is a selection rule,
-   nothing more exotic.
+   (and different $m$). The partial-wave decomposition is a selection rule.
 
-   Naming the hypothesis matters here, because it is the one real
-   scattering problems break. "Central" has to mean $V$ depends on $r$
-   alone. A spin-orbit term $\vec L\cdot\vec S$ is the near miss worth
-   getting right, because it looks like a counterexample and is not one:
+   The hypothesis is the part that real scattering problems break. "Central"
+   has to mean $V$ depends on $r$ alone. A spin-orbit term $\vec L\cdot\vec
+   S$ looks like a counterexample and isn't one:
    $\vec L^{\,2}$ commutes with every component of $\vec L$ and with all
    of $\vec S$, so $[\vec L^{\,2},\vec L\cdot\vec S]=0$ identically and
-   $l$ remains conserved. What spin-orbit coupling costs is $m_l$ and
-   $m_s$ separately, leaving $l$, $j$ and $m_j$ good, so the phase shift
+   $l$ remains conserved. Spin-orbit coupling does spoil $m_l$ and $m_s$
+   separately, leaving $l$, $j$ and $m_j$ good, so the phase shift
    picks up a second label, $\delta_{l,j}$, and the interaction can flip
-   the spin without ever moving amplitude between $l$ channels. A genuine
+   the spin without ever moving amplitude between $l$ channels. A true
    tensor force
    $S_{12}\propto3(\vec\sigma_1\cdot\hat r)(\vec\sigma_2\cdot\hat r)-\vec\sigma_1\cdot\vec\sigma_2$
-   is a rank-2 tensor and does mix $l$ by two units: the deuteron is the
+   is still a rotational scalar, built by contracting a rank-2 spin tensor
+   with a rank-2 tensor in $\hat r$, and because its orbital part has rank
+   2 it does mix $l$ by two units: the deuteron is the
    textbook case, a bound state that is roughly $96\%$ $l=0$ and $4\%$
-   $l=2$ with the same $j$. Any external field, even a weak one, breaks
-   full rotational symmetry too, and then not even $j$ survives.
+   $l=2$ with the same $j$. An external field with a preferred direction,
+   even a weak one, breaks full rotational symmetry too, and then not even
+   $j$ survives.
 
-   The tensor force is what makes the hypothesis's exact shape matter, so
-   it is worth stating the conclusion in the form the proof actually
-   supports. Rotational invariance alone buys conservation of $j$ and
-   $m_j$, since it says only that $\vec J$ generates a symmetry. Getting
+   So state the conclusion the way the proof supports it. With spin
+   present, rotational invariance alone gives conservation of $j$ and $m_j$, since it says only that $\vec J$ generates a symmetry. Getting
    $l$ as well needs the stronger statement that the interaction commutes
    with $\vec L^{\,2}$, which holds for $V(r)$ and for $\vec L\cdot\vec S$
    and fails for $S_{12}$. So the correct claim is "$l$ is conserved by
    dynamics commuting with $\vec L^{\,2}$", and a rotationally invariant
-   force need not qualify: the deuteron is the standing counterexample.
+   force need not do that, as the deuteron shows.
 
    Parity is a useful cross-check on the specific case asked about. A
    central potential conserves parity, $l=0$ is even and $l=1$ is odd, so
@@ -519,8 +534,7 @@ dominates, as used above.
    <summary>Answer</summary>
 
    That particles are disappearing from channel $l$: the potential is
-   absorptive, and the elastic problem this lesson set up is no longer the
-   whole story.
+   absorptive, and the elastic problem set up above is no longer enough.
 
    Track it through the algebra. $S_l=e^{2i\delta_l}$, so writing
    $\delta_l=\alpha_l+i\beta_l$ gives $|S_l|=e^{-2\beta_l}$, and
@@ -531,32 +545,31 @@ dominates, as used above.
    The continuity equation then has a sink term rather than balancing, so
    flux into the interaction region exceeds flux out.
 
-   The essential point is that nothing about quantum mechanics has broken.
-   $W$ is bookkeeping for channels the elastic calculation declined to
-   model: the projectile knocked a nucleon out, excited the target, or was
+   Quantum mechanics hasn't broken. $W$ stands in for channels the elastic
+   calculation leaves out: the projectile knocked a nucleon out, excited the target, or was
    captured. Restore those channels and the full multi-channel $S$-matrix
    is exactly unitary again. $|S_l|<1$ is a statement about an incomplete
    description, not about lost probability.
 
-   The quantitative consequence is the part worth carrying away. With
+   With
    $f=\frac1{2ik}\sum_l(2l+1)(S_l-1)P_l(\cos\theta)$, the cross sections
    separate into
 
    $$
-   \sigma_{\text{el}}=\frac{\pi}{k^2}\sum_l(2l+1)\,|1-S_l|^2,
-   \qquad
-   \sigma_{\text{r}}=\frac{\pi}{k^2}\sum_l(2l+1)\left(1-|S_l|^2\right),
+   \begin{aligned}
+   \sigma_{\text{el}}&=\frac{\pi}{k^2}\sum_l(2l+1)\,|1-S_l|^2, \\
+   \sigma_{\text{r}}&=\frac{\pi}{k^2}\sum_l(2l+1)\left(1-|S_l|^2\right),
+   \end{aligned}
    $$
 
    the second counting everything that left the elastic channel, and
    $\sigma_{\text{tot}}=\sigma_{\text{el}}+\sigma_{\text{r}}$ still obeying
    the optical theorem $\sigma_{\text{tot}}=(4\pi/k)\,\mathrm{Im}f(0)$.
-   Note that $\sigma_{\text{r}}$ vanishes identically when $|S_l|=1$, which
-   is the consistency check that this reduces to the lesson's elastic case.
+   $\sigma_{\text{r}}$ vanishes when $|S_l|=1$, which recovers the elastic
+   case.
 
-   Now the counter-intuitive fact this makes visible, and the wrong turn it
-   guards against. It is natural to read absorption as "the particle was
-   swallowed, so it did not scatter". Set $S_l=0$, total absorption in
+   It is natural to read absorption as "the particle was swallowed, so it
+   did not scatter". Set $S_l=0$, total absorption in
    channel $l$, and the formulas give
 
    $$
@@ -566,12 +579,14 @@ dominates, as used above.
    equal. A perfectly black channel scatters elastically exactly as much as
    it absorbs. Summing over the $l\lesssim ka$ that a black disk of radius
    $a$ blocks gives $\sigma_{\text{tot}}\to2\pi a^2$, twice the geometric
-   area, for the same reason as the $4\pi a^2$ result earlier in this
-   lesson: removing amplitude from the forward beam requires a diffracted
+   area. This is a short-wavelength ($ka\gg1$) effect, not the mechanism
+   behind the long-wavelength $4\pi a^2$ earlier in this lesson, where the
+   scattering is isotropic $s$-wave and casts no shadow. Here, removing
+   amplitude from the forward beam requires a diffracted
    wave to interfere it away, and that shadow-forming wave is itself
    elastic scattering that a detector off-axis will register.
 
-   The one thing $|S_l|>1$ would imply is that the model has a source in
+   The opposite inequality, $|S_l|>1$, would mean that the model has a source in
    it, creating particles from nothing. Unitarity of the underlying
    many-channel theory forbids it, so $|S_l|\leq1$ is a hard bound rather
    than a convention, and a fit that returns $|S_l|>1$ is a fit with an
@@ -588,18 +603,8 @@ dominates, as used above.
   $\hbar^2l(l+1)/2mr^2$ and the boundary condition $u_l(0)=0$.
 - Every observable is built from the phase shifts $\delta_l$:
   $\sigma=(4\pi/k^2)\sum_l(2l+1)\sin^2\delta_l$, and the $S$-matrix
-  $S_l=e^{2i\delta_l}$ satisfies $|S_l|=1$ exactly, the 3D generalization
-  of 1D scattering's $R+T=1$.
+  $S_l=e^{2i\delta_l}$ satisfies $|S_l|=1$ for a real potential, the 3D
+  generalization of 1D scattering's $R+T=1$.
 - Hard-sphere scattering gives the exact closed form $\delta_0=-ka$, and
   the low-energy limit $\sigma_0\to4\pi a^2$, four times the classical
-  geometric cross section, both computed here from that closed form.
-
-## Semiclassical Limits of the Same Problem
-
-<NextDiscovery>
-  The [capstone](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/capstone-symmetry-and-the-classical-limit)
-  puts phase shifts beside Berry phase and WKB, three quantities that
-  each reduce to a classical action or a classical geometry in the
-  appropriate limit, and asks what they have in common beyond the word
-  "phase."
-</NextDiscovery>
+  geometric cross section.

@@ -1,115 +1,26 @@
 import type { Course, LessonMetaWithSlug, Pillar, PillarInfo } from "@/lib/content/types";
+import type { CurrentQuantumEntryMeta } from "@/lib/content/currentQuantum/types";
 import type { GlossaryTerm } from "@/lib/content/glossary";
 import type { ProblemMeta } from "@/lib/problems/types";
 import type { SearchEntry } from "./types";
+// Relative runtime imports, so the plain-Node index generator can follow them.
+import { plainMath } from "../content/plainMath";
+import { ALSO_KNOWN_AS } from "./alsoKnownAs";
+import { containsToken, foldForSearch } from "./match";
+import { FOOTER_REFERENCE_ITEMS, navDescription } from "../nav";
+import { SIMULATORS } from "../simulators";
 
-/**
- * Hardcoded from the actual `<section id="...">` entries on
- * src/app/simulators/page.tsx (titles + descriptions copied verbatim, ids
- * matching the real scroll anchors) — there is no programmatic registry of
- * simulators to source this from, so it must be kept in sync by hand if
- * that page's set of simulators ever changes.
- */
-const SIMULATOR_ENTRIES: SearchEntry[] = [
-  {
-    type: "simulator",
-    title: "Bloch Sphere Explorer",
-    description:
-      "Rotate a single qubit's state on the Bloch sphere in real time. Apply gates, watch the state vector move, and measure it.",
-    href: "/simulators#bloch-sphere",
-  },
-  {
-    type: "simulator",
-    title: "Complex Plane & Amplitude Explorer",
-    description:
-      "Drag a complex amplitude around and watch its real part, imaginary part, magnitude and phase move together, then see which of them the probability depends on.",
-    href: "/simulators#complex-amplitude-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Density Matrix Explorer",
-    description:
-      "Build a single-qubit density matrix live from two mixed-in pure states and watch it move on the Bloch sphere as purity and entropy update.",
-    href: "/simulators#density-matrix-explorer",
-  },
-  {
-    type: "simulator",
-    title: "2-Qubit State Explorer",
-    description:
-      "Prepare two-qubit states, apply gates and CNOT, and see entanglement, measurement, and correlation play out with real quantum math.",
-    href: "/simulators#two-qubit-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Circuit Builder",
-    description:
-      "Build a real circuit gate by gate on 2 or 3 qubits, then step through it to watch the state vector evolve at every stage.",
-    href: "/simulators#circuit-builder",
-  },
-  {
-    type: "simulator",
-    title: "CHSH Bell Test",
-    description:
-      "Pick four measurement angles on a shared entangled pair and watch the real computed CHSH value S update live, crossing the classical bound of 2.",
-    href: "/simulators#chsh-bell-test",
-  },
-  {
-    type: "simulator",
-    title: "Rabi / Qubit Dynamics Explorer",
-    description:
-      "Drive a two-level system and watch population oscillate between the ground and excited state via direct numerical integration of the Schrödinger equation.",
-    href: "/simulators#rabi-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Noise & Decoherence Explorer",
-    description:
-      "Apply a real Kraus-operator noise channel (amplitude damping or dephasing) to a qubit step by step and watch its Bloch vector shrink toward the channel's fixed point.",
-    href: "/simulators#noise-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Wavefunction Explorer",
-    description:
-      "A one-dimensional wavefunction solved in your browser: position and momentum grids, a real FFT, and time evolution by the split-operator method.",
-    href: "/simulators#wavefunction-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Grover's Algorithm Explorer",
-    description:
-      "Step through Grover's algorithm one oracle-and-diffusion iteration at a time and watch the marked state's amplitude grow, using the platform's real Grover engine.",
-    href: "/simulators#grover-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Period-Finding Explorer",
-    description:
-      "Pick any small composite N, any base a coprime to it, and any number of counting qubits, then watch the real period-finding engine (the QFT-based mechanism behind Shor's algorithm) at work.",
-    href: "/simulators#period-finding-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Max-Cut QAOA Explorer",
-    description:
-      "Drag the cost angle γ and mixer angle β across a p=1 QAOA circuit on a few small graphs and watch the computed expected cut size chase the brute-force optimum.",
-    href: "/simulators#qaoa-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Syndrome Explorer",
-    description:
-      "Inject a real X or Z error into a 3-qubit repetition code, then watch the platform's own error-correction engine read the syndrome and apply the fix. Bit-flip and phase-flip, both live.",
-    href: "/simulators#syndrome-explorer",
-  },
-  {
-    type: "simulator",
-    title: "Cross-Simulator Comparison",
-    description:
-      "One real qubit state and one set of controls, shown through three of this page's own lenses at once: the Bloch sphere, the complex amplitude plane, and the probability bar chart.",
-    href: "/simulators#compare-states-explorer",
-  },
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
+
+const SIMULATOR_ENTRIES: SearchEntry[] = SIMULATORS.map((simulator) => ({
+  type: "simulator",
+  title: simulator.name,
+  description: simulator.description,
+  href: `/simulators/${simulator.id}`,
+}));
 
 /** The real pillar landing page each course is shown on (there's no per-course route). */
 // Every pillar has a real landing page now, Quantum Mastery included — it was
@@ -139,6 +50,36 @@ const PILLAR_HREF: Record<Pillar, string> = {
   apex: "/apex",
 };
 
+/** `SearchEntry.level`, left out on the lowest rung. Lessons call that
+ *  "foundational" and problems "beginner"; the others have one name. */
+function levelOf(difficulty: string): { level?: number } {
+  const level = ["intermediate", "advanced", "master"].indexOf(difficulty) + 1;
+  return level > 0 ? { level } : {};
+}
+
+/** Pages the header and footer do not describe, or do not list at all. The
+ *  account page is left out: a site without accounts has none. */
+const OTHER_PAGES = [
+  {
+    label: "Problem of the week",
+    href: "/problems/weekly",
+    description: "One problem a week, and the problems from past weeks.",
+  },
+  {
+    label: "For teachers",
+    href: "/teachers",
+    description: "Teachers using the site with a class: links, printing, Google Classroom and what each course needs.",
+  },
+  { label: "Saved lessons", href: "/saved", description: "The lessons you saved for later and the notes you wrote on them." },
+  { label: "Changes", href: "/changes", description: "New courses, lessons and simulators, by date." },
+  { label: "Report a mistake", href: "/report", description: "Tell us about a mistake, a typo, something broken or something you could not use." },
+  { label: "Privacy", href: "/privacy", description: "What StudyQuantum keeps about you, who else handles it and how to delete it." },
+  { label: "Terms", href: "/terms", description: "The rules for using StudyQuantum, in plain words. It is free, and you can use the lessons if you give credit." },
+  { label: "Accessibility", href: "/accessibility", description: "How the site works with a keyboard, a screen reader, large text and a small screen, and how to report a barrier." },
+  { label: "Picture credits", href: "/credits", description: "Who made each photograph and borrowed drawing, and under what license." },
+  { label: "Licenses", href: "/licenses", description: "How you can use the lessons, and the open-source software and fonts the site is built with." },
+];
+
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
@@ -157,9 +98,19 @@ function titleCase(value: string): string {
  */
 type IndexedLesson = LessonMetaWithSlug & { keywords?: string };
 
+/** A term the title or description already holds is found there first, so
+ *  storing it again only costs bytes. */
+function notIn(text: string, keywords: string): string {
+  const covered = foldForSearch(text);
+  return keywords
+    .split(" ")
+    .filter((term) => !containsToken(covered, foldForSearch(term)))
+    .join(" ");
+}
+
 /**
  * Builds the flat, site-wide search index from already-resolved lesson,
- * problem, and course metadata, plus the hardcoded simulator list above.
+ * problem, and course metadata, plus the simulator registry above.
  *
  * Deliberately pure and synchronous, with NO filesystem or Next.js-specific
  * dependencies — every import above is type-only (fully erased at runtime,
@@ -194,7 +145,9 @@ export function buildSearchIndex(
    *  lesson file, and passed in rather than computed here because this module
    *  reads no files. Defaulted, so every existing caller still compiles and
    *  simply gets no weighting. */
-  termLinkCounts: Record<string, number> = {}
+  termLinkCounts: Record<string, number> = {},
+  /** The Current Quantum entries, so that "willow" finds the Willow chip. */
+  current: readonly CurrentQuantumEntryMeta[] = []
 ): SearchEntry[] {
   const coursePillarBySlug = new Map(courses.map((course) => [course.slug, course.pillar]));
   // The course a lesson/problem lives in, by title. A result row that says
@@ -212,14 +165,30 @@ export function buildSearchIndex(
   // Omitted rather than emitted empty when a caller has none, so the JSON
   // stays byte-identical to what it was for every entry kind that has no
   // keywords, and `SearchEntry.keywords` reads as genuinely optional.
-  const lessonEntries: SearchEntry[] = lessons.map((lesson) => ({
+  //
+  // In teaching order: of two lessons that answer equally well, the one taught
+  // first is listed first.
+  const courseOrder = new Map(courses.map(({ slug }, position) => [slug, position]));
+  const place = ({ course, module, order }: IndexedLesson) => {
+    const position = courseOrder.get(course) ?? courses.length;
+    const modules = courses.find(({ slug }) => slug === course)?.modules ?? [];
+    return [position, modules.findIndex(({ slug }) => slug === module), order];
+  };
+  const taught = lessons
+    .map((lesson) => ({ lesson, at: place(lesson) }))
+    .sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1] || a.at[2] - b.at[2])
+    .map(({ lesson }) => lesson);
+  const lessonEntries: SearchEntry[] = taught.map((lesson) => ({
     type: "lesson",
     title: lesson.title,
-    description: lesson.description,
+    description: plainMath(lesson.description),
     href: `/lessons/${lesson.slug}`,
     pillar: coursePillarBySlug.get(lesson.course),
     course: courseTitleBySlug.get(lesson.course),
-    ...(lesson.keywords ? { keywords: lesson.keywords } : {}),
+    ...levelOf(lesson.difficulty),
+    ...(lesson.keywords
+      ? { keywords: notIn(`${lesson.title} ${plainMath(lesson.description)}`, lesson.keywords) }
+      : {}),
   }));
 
   const problemEntries: SearchEntry[] = problems.map((problem) => {
@@ -231,13 +200,14 @@ export function buildSearchIndex(
       href: `/problems/${problem.slug}`,
       pillar: coursePillarBySlug.get(problem.course),
       course: courseTitleBySlug.get(problem.course),
+      ...levelOf(problem.difficulty),
     };
   });
 
   const courseEntries: SearchEntry[] = courses.map((course) => ({
     type: "course",
     title: course.title,
-    description: course.description,
+    description: plainMath(course.description),
     // Deliberately NOT `PILLAR_HREF[course.pillar]`. Searching a course title
     // and landing on the pillar landing page — where you then have to find
     // that same course again in a list of eight — is a dead end dressed up as
@@ -280,7 +250,9 @@ export function buildSearchIndex(
   const termEntries: SearchEntry[] = terms.map((term) => ({
     type: "term",
     title: term.title,
-    description: term.definition,
+    // Plain text: it is what gets matched. The generator adds typeset markup
+    // for the rows whose first line has math (`definitionPreview`).
+    description: plainMath(term.definition),
     href: `/glossary#${term.id}`,
     pillar: term.pillar,
     // Ranking only, never rendered. See `linkCount` in ./types.ts for the tie
@@ -303,6 +275,28 @@ export function buildSearchIndex(
     pillar: pillar.slug,
   }));
 
+  // The site's own pages, under the names the nav and footer give them.
+  const pageEntries: SearchEntry[] = [
+    ...FOOTER_REFERENCE_ITEMS,
+    ...OTHER_PAGES,
+  ].map((item) => ({
+    type: "page",
+    title: item.label,
+    description: navDescription(item, problems.length),
+    href: item.href,
+  }));
+
+  const currentEntries: SearchEntry[] = current.map((entry) => {
+    const [year, month] = entry.date.split("-");
+    return {
+      type: "current",
+      title: entry.title,
+      // Short on purpose: every byte of this file is downloaded on first search.
+      description: `${MONTHS[Number(month) - 1]} ${year}, ${entry.category}`,
+      href: `/current-quantum#${entry.slug}`,
+    };
+  });
+
   return [
     ...termEntries,
     ...lessonEntries,
@@ -310,5 +304,10 @@ export function buildSearchIndex(
     ...SIMULATOR_ENTRIES,
     ...courseEntries,
     ...trackEntries,
-  ];
+    ...pageEntries,
+    ...currentEntries,
+  ].map((entry) => {
+    const alsoKnownAs = ALSO_KNOWN_AS[entry.href];
+    return alsoKnownAs ? { ...entry, alsoKnownAs } : entry;
+  });
 }

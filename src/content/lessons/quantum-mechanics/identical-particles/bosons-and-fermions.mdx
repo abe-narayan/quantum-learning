@@ -3,7 +3,7 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Complex } from "@/lib/quantum/complex";
 import { symmetrize, antisymmetrize, exchangeParticles } from "@/lib/quantum/identicalParticles";
 import { vectorToExchangeGrid } from "@/components/visualizations/ExchangeDiagram";
-import { ExchangeDiagramExplorer } from "@/components/visualizations/ExchangeDiagramExplorer";
+import { ExchangeDiagramExplorer, TwoParticleBox } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/identical-particles/bosons-and-fermions"
@@ -19,8 +19,8 @@ export const eigenstatePresets = [
     label: "Symmetric (bosons)",
     before: vectorToExchangeGrid(psiS, basisDim),
     after: vectorToExchangeGrid(exchangeParticles(psiS, basisDim, basisDim), basisDim),
-    beforeLabel: "ψ_S = symmetrize(e0, e1)",
-    afterLabel: "P₁₂ψ_S",
+    beforeLabel: "ψₛ = (|0⟩|1⟩ + |1⟩|0⟩)/√2",
+    afterLabel: "P₁₂ψₛ",
     basisLabels: ["0", "1", "2"],
     verdict: "symmetric"
   },
@@ -28,8 +28,8 @@ export const eigenstatePresets = [
     label: "Antisymmetric (fermions)",
     before: vectorToExchangeGrid(psiA, basisDim),
     after: vectorToExchangeGrid(exchangeParticles(psiA, basisDim, basisDim), basisDim),
-    beforeLabel: "ψ_A = antisymmetrize(e0, e1)",
-    afterLabel: "P₁₂ψ_A",
+    beforeLabel: "ψₐ = (|0⟩|1⟩ − |1⟩|0⟩)/√2",
+    afterLabel: "P₁₂ψₐ",
     basisLabels: ["0", "1", "2"],
     verdict: "antisymmetric"
   }
@@ -38,7 +38,7 @@ export const eigenstatePresets = [
 export const lessonMeta = {
   title: "Bosons & Fermions",
   description:
-    "symmetrize(a,b) and antisymmetrize(a,b) build the actual +1 and -1 exchange eigenstates from any two single-particle states, checked here against exchangeParticles rather than taken on faith.",
+    "Symmetric and antisymmetric states of two identical particles, and which one vanishes when the two states match.",
   course: "identical-particles",
   module: "bosons-and-fermions",
   order: 1,
@@ -47,49 +47,61 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/identical-particles/indistinguishability"],
   objectives: [
     "Construct the normalized symmetric and antisymmetric combinations of two single-particle states",
-    "Verify numerically that these combinations are genuine +1 and -1 eigenstates of the exchange operator",
-    "State the spin-statistics connection (integer spin = boson, half-integer spin = fermion) as an experimental fact this course doesn't derive",
+    "Verify that these combinations are +1 and −1 eigenstates of the exchange operator",
+    "State the spin-statistics connection (integer spin = boson, half-integer spin = fermion) as a theorem of relativistic quantum field theory that this course takes as given",
   ],
 };
 
 <LessonHook eyebrow="One sign, two families of matter">
-Every particle in three-dimensional space belongs to one of two families, and the choice is made by a single sign. One sign lets a billion particles pile into the same state, which is what a laser beam and a superfluid are. The other forbids even two, which is why matter is solid.
+In a laser beam or a superfluid, a billion particles can pile into the same state. Electrons can't put even two there, which is why matter is solid. In three-dimensional space every particle belongs to one of these two families, and a single sign decides which.
 </LessonHook>
 
-## What the last lesson left to be built
+## Adding or subtracting the two orderings
 
-The previous lesson ruled out the obvious candidate: a bare product state
-carries a fact about which particle is where, so it cannot describe two
-identical particles. It also showed that whatever does describe them must
-be a $\pm1$ eigenstate of exchange.
+[Indistinguishability](/lessons/quantum-mechanics/identical-particles/indistinguishability) ruled out the obvious candidate: a bare product of two
+different states carries a fact about which particle is where, so it cannot
+describe two identical particles. It also showed that an exchange
+eigenstate can only have eigenvalue $\pm1$, and adopted as a postulate that
+every state of identical particles is one.
 
-That is a strong enough constraint to make the construction almost
-forced. From two single-particle states there are exactly two ways to
-combine them without privileging either particle: add the two orderings,
-or subtract them. This lesson builds both, checks their eigenvalues
-against the exchange operator rather than against the algebra that
-produced them, and finds that the second construction fails in one
-specific case. That failure is the Pauli exclusion principle.
+With that constraint the construction is almost forced. From two
+single-particle states there are two ways to combine them without
+privileging either particle: add the two orderings, or subtract them.
+Subtracting fails when the two states are the same, and that failure is the
+Pauli exclusion principle.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/5a/Liquid_helium_lambda_point_transition.jpg"
-  alt="Liquid helium in a glass flask shown either side of the lambda point: first churning with bubbles throughout its volume, then entirely still with a flat, mirror-like surface"
-  caption="Liquid helium-4, cooled through the 2.2 K lambda point: the violent boiling abruptly stops as the liquid transitions to a superfluid. This is a macroscopic, directly photographed consequence of helium-4 atoms being bosons: below the transition, a large fraction condense into the very same symmetric quantum state this lesson constructs algebraically as |ψ_S⟩."
+  src="/images/photos/liquid-helium-lambda-point-transition.webp"
+  width={1280}
+  height={1312}
+  alt="Black-and-white film still of liquid helium in a flask boiling violently, with bubbles throughout the liquid"
+  caption="Liquid helium-4 boiling violently in the brief moment as it is cooled to the 2.2 K lambda point, a still from Alfred Leitner's film Liquid Helium, Superfluid. Just below that temperature the boiling stops and the surface goes still, which this frame doesn't show. The superfluid that forms there is a large-scale consequence of helium-4 atoms being bosons: the atoms occupy a shared many-particle state, symmetric under exchange in the same way as the two-particle symmetric state."
+  title="Liquid helium lambda point transition"
   credit="Alfred Leitner"
   creditUrl="https://commons.wikimedia.org/wiki/File:Liquid_helium_lambda_point_transition.jpg"
   license="Public domain"
+  changes="resized"
 />
 
-## Symmetrize, antisymmetrize, then check
+## Symmetric and antisymmetric two-particle states
 
 ### Symmetric combination: bosons
+
+<EquationReveal
+  terms={[
+    { id: "N", symbol: "$\\mathcal N$", gloss: "a normalization constant, equal to $1/\\sqrt2$ when $a$ and $b$ are orthonormal and distinct," },
+    { id: "ab", symbol: "$|a\\rangle\\otimes|b\\rangle$", gloss: "particle 1 in the state $a$ and particle 2 in the state $b$," },
+    { id: "ba", symbol: "$|b\\rangle\\otimes|a\\rangle$", gloss: "the same two states with the particles the other way round." },
+  ]}
+>
 
 $$
 |\psi_S\rangle = \mathcal N\big(|a\rangle\otimes|b\rangle + |b\rangle\otimes|a\rangle\big)
 $$
 
-with $\mathcal N$ a <Term id="normalization">normalization</Term> constant, equal to $1/\sqrt2$ when $a$ and
-$b$ are orthonormal and distinct. Applying $P_{12}$ swaps the two terms,
+</EquationReveal>
+
+Applying $P_{12}$ swaps the two terms,
 and a sum is unchanged by reordering it:
 $P_{12}|\psi_S\rangle=+|\psi_S\rangle$. This is a $+1$ <Term id="eigenvalue-eigenvector">eigenstate</Term> for every
 choice of $a$ and $b$, $a=b$ included, where the two terms coincide and
@@ -104,49 +116,59 @@ $$
 Applying $P_{12}$ swaps the two terms, which reverses the sign of the
 difference: $P_{12}|\psi_A\rangle=-|\psi_A\rangle$, a $-1$ eigenstate.
 
-With one exception. Set $a=b$ and the two terms become identical, so the
+There is one exception. Set $a=b$ and the two terms become identical, so the
 difference is the zero vector. Zero is not a state: it cannot be
 normalized, and $\mathcal N$ would have to be infinite. The construction
-has not produced a state with some special property; it has failed to
-produce a state at all, which is the formalism's way of saying the
-configuration does not exist. This is the <Term id="pauli-exclusion-principle">Pauli exclusion principle</Term>,
-and the next lesson is about how much of chemistry hangs on it.
+has not produced a state with some special property. It has failed to
+produce a state at all, which is how the formalism says the configuration
+does not exist. This is the <Term id="pauli-exclusion-principle">Pauli exclusion principle</Term>,
+and [The Pauli Exclusion Principle](/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle) covers how much of chemistry hangs on it.
 
-### Checking the construction against the operator
+### Where the two particles are found
 
-This platform's `symmetrize` and `antisymmetrize` build these two
-combinations, with `normalizeVector` supplying $\mathcal N$, while
-`exchangeParticles` swaps a combined vector's particle labels without
-knowing where that vector came from.
+The sign also changes where the particles are found. Put two particles in a
+one-dimensional box, one in the lowest state ($n=1$) and one in the next
+($n=2$), and measure both positions many times. Compare two particles that can
+be told apart with a symmetric pair and an antisymmetric pair.
 
-Running `symmetrize(a,b)` through `exchangeParticles` returns the input
-unchanged; running `antisymmetrize(a,b)` through it returns the input's
-negative. Both hold to floating-point precision. Because the swapping
-function has no knowledge of how the two combinations were constructed,
-this tests the eigenvalue claim rather than retracing the algebra that
-motivated it.
+Take a box of length 1, where the single-particle states are
+$\phi_n(x)=\sqrt2\,\sin(n\pi x)$. For two particles that can be told apart,
+with particle 1 in $\phi_1$ and particle 2 in $\phi_2$, the probability
+density of finding them at $x_1$ and $x_2$ is
 
-## The theorem that assigns the signs
+$$
+P(x_1,x_2) = \big|\phi_1(x_1)\,\phi_2(x_2)\big|^2
+$$
+
+For an identical pair you combine the two orderings first and square after,
+with $+$ for the symmetric state and $-$ for the antisymmetric one:
+
+$$
+P_\pm = \tfrac12\,\big|\phi_1(x_1)\,\phi_2(x_2) \pm \phi_2(x_1)\,\phi_1(x_2)\big|^2
+$$
+
+<TwoParticleBox ariaLabel="Three square scatter plots of the position of particle 1 across and particle 2 up, both from 0 to 1 box lengths, with a dashed diagonal where the two positions are equal. For distinguishable particles the dots form two blobs, one above the other, centered at particle 1 in the middle and particle 2 at one quarter and three quarters. For bosons the dots gather on the diagonal, around (0.25, 0.25) and (0.75, 0.75), with a root-mean-square separation of 0.20. For fermions the diagonal is empty and the dots sit in two blobs at (0.25, 0.75) and (0.75, 0.25), with a separation of 0.41. The distinguishable value is 0.32." />
+
+## The spin-statistics theorem
 
 Nothing so far says which particles take which sign. The algebra permits
-both and is silent about the assignment.
+both.
 
 The **spin-statistics theorem** settles it: particles with integer spin
 ($0,1,2,\dots$: photons, and the spin-1 case from Angular Momentum &
 Spin) are bosons, and particles with half-integer spin
 ($\tfrac12,\tfrac32,\dots$: electrons, protons, neutrons) are fermions.
-The proof belongs to relativistic quantum field theory and is well beyond
-this course; it needs special relativity, which is a clue in itself, since
-nothing in the exchange argument above mentioned either spin or
+The proof belongs to relativistic quantum field theory, and we take the
+result as given. It needs special relativity, which is a clue in itself,
+since nothing in the exchange argument above mentioned either spin or
 relativity.
 
-Taken as given, the rule is worth noticing for how much it fixes. Spin
-was derived in an earlier course from a commutator, exchange symmetry in
-the last lesson from a relabelling, and the theorem welds two apparently
-unrelated results into one.
+The theorem joins two results that look unrelated: spin, which came from a
+commutator, and exchange symmetry, which came from a relabeling in
+Indistinguishability.
 
-The rule is stated for particles, and the photograph at the top of this
-lesson is of helium, which is not one. A helium-4 nucleus is two protons
+The rule is stated for particles, and the liquid in the photograph above is
+helium, whose atoms are not elementary particles. A helium-4 nucleus is two protons
 and two neutrons bound together, and every one of those is spin-$\tfrac12$.
 
 <PredictBeforeReveal
@@ -157,54 +179,39 @@ and two neutrons bound together, and every one of those is spin-$\tfrac12$.
     { label: "A boson: four half-integer spins add to an integer", value: "boson" },
   ]}
   correctValue="boson"
-  explanation="A boson. Spins combine, and four half-integer spins can only add to an integer, so spin-statistics puts helium-4 in the boson family. The general rule: swapping two composites swaps each constituent pair in turn, so a composite of an even number of fermions picks up an even number of minus signs and comes back with a plus. That is what the flask in the photograph is showing. Helium-3 is the control experiment: one neutron fewer, five fermions per atom counting electrons, an odd number, so a fermion. It does become superfluid, but not until about 2.5 millikelvin and only by pairing up first, roughly a thousand times colder than helium-4's 2.17 K."
+  explanation="A boson. Spins combine, and four half-integer spins can only add to an integer, so spin-statistics puts helium-4 in the boson family. The general rule: swapping two composites swaps each constituent pair in turn, so a composite of an even number of fermions picks up an even number of minus signs and comes back with a plus. That is why the liquid in the photograph becomes a superfluid just below this point. Helium-3 is the control experiment: one neutron fewer, five fermions per atom counting electrons, an odd number, so a fermion. It does become superfluid, but only by pairing up first, and not until about 1 millikelvin at its own vapor pressure (about 2.5 millikelvin near the melting pressure), some two thousand times colder than helium-4's 2.17 K."
 />
 
-## Confirming a minus-one eigenstate on the engine
+## Comparing the two grids
 
-**Using a 3-dimensional single-particle basis $\{|0\rangle,|1\rangle,|2\rangle\}$,
-confirm `antisymmetrize(e0,e1)` is a genuine $-1$ eigenstate.**
+Here are both combinations of $|0\rangle$ and $|1\rangle$ written out as
+grids of amplitudes, before and after exchange.
 
-`antisymmetrize(e0,e1)` gives the normalized vector proportional to
-$|0\rangle\otimes|1\rangle-|1\rangle\otimes|0\rangle$. Applying
-`exchangeParticles` to that result gives the negative of the input. The
-platform's test suite reports a maximum entrywise difference of $0$
-between `antisymmetrize(e0,e1)` and
-$-$`exchangeParticles(antisymmetrize(e0,e1))`, so the $-1$ eigenvalue is
-confirmed numerically and not merely by construction.
-
-Now repeat it with `antisymmetrize(e0,e0)`. Every entry cancels, and
-`normalizeVector` is handed the zero vector and throws rather than
-returning anything. The engine does not have a special case for Pauli
-exclusion; the exception *is* the exclusion principle, arriving as the
-absence of a state rather than as a rule about one. Two fermions in the
-same single-particle state have nothing to occupy.
-
-<InteractiveSection title="Compare the two constructions directly" description="Switch between ψ_S and ψ_A, both built from the same e0 and e1. Exchange leaves ψ_S's grid unchanged, the +1 eigenvalue. For ψ_A every entry flips sign, the −1 eigenvalue. Both grids have their weight off the diagonal, since a ≠ b here; the diagonal cells are where a = b would sit, and they are exactly the cells the antisymmetric construction cannot fill.">
+<InteractiveSection title="Compare the two constructions" description="Switch between the symmetric and antisymmetric states, both built from the same $|0\rangle$ and $|1\rangle$. Exchange leaves the symmetric grid unchanged, the +1 eigenvalue. In the antisymmetric grid every entry flips sign, the −1 eigenvalue. Both grids have their weight off the diagonal, since $a \ne b$ here; the diagonal cells are where $a = b$ would sit, and they are the cells the antisymmetric construction cannot fill.">
   <ExchangeDiagramExplorer
     presets={eigenstatePresets}
-    ariaLabel="Two 3-by-3 coefficient grids side by side, before and after exchange, rows and columns labelled 0, 1, 2. The symmetric preset has +0.707 at row 0 column 1 and +0.707 at row 1 column 0, and the after grid is identical: eigenvalue +1. The antisymmetric preset has +0.707 at row 0 column 1 and −0.707 at row 1 column 0, and the after grid has those two signs swapped, so every entry is negated: eigenvalue −1. All remaining cells are zero in both, including the whole diagonal."
+    ariaLabel="Two 3-by-3 coefficient grids side by side, before and after exchange, rows and columns labeled 0, 1, 2. The symmetric preset has +0.707 at row 0 column 1 and +0.707 at row 1 column 0, and the after grid is identical: eigenvalue +1. The antisymmetric preset has +0.707 at row 0 column 1 and −0.707 at row 1 column 0, and the after grid has those two signs swapped, so every entry is negated: eigenvalue −1. All remaining cells are zero in both, including the whole diagonal."
   />
 </InteractiveSection>
 
-## The normalization step is doing real work
+## Common mistakes
 
-<Callout type="warning">
-**Forgetting the normalization step matters.** $|a\rangle\otimes|b\rangle\pm|b\rangle\otimes|a\rangle$
+<Callout type="mistake">
+**Forgetting to normalize.** $|a\rangle\otimes|b\rangle\pm|b\rangle\otimes|a\rangle$
 is *not* automatically normalized even when $|a\rangle,|b\rangle$
 individually are (its norm depends on whether $a,b$ are orthogonal, and
-whether $a=b$). `normalizeVector` handles this correctly in both cases,
-rather than assuming a fixed $1/\sqrt2$ factor.
+whether $a=b$). Normalizing the constructed vector handles both cases,
+where assuming a fixed $1/\sqrt2$ factor would not.
 </Callout>
 
-<Callout type="note">
-**Thinking symmetrization or antisymmetrization is a modelling choice.**
+<Callout type="mistake">
+**Thinking symmetrization or antisymmetrization is a modeling choice.**
 The particle species fixes it through the spin-statistics connection.
-There is no regime, temperature, or approximation in which an electron
-pair may be treated as symmetric.
+There is no regime, temperature, or approximation in which the complete
+state of an electron pair, space and spin together, may be symmetric.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Show that $|\psi_S\rangle$ is a valid (normalizable) state for
    *every* choice of $a,b$, including $a=b$, while $|\psi_A\rangle$ is
@@ -213,11 +220,14 @@ pair may be treated as symmetric.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The whole difference lives in the case $a=b$, where the two terms
-   coincide and a sum doubles while a difference cancels:
+   The difference shows up at $a=b$, where the two terms coincide and a sum
+   doubles while a difference cancels:
 
    $$
-   |a\rangle\otimes|a\rangle + |a\rangle\otimes|a\rangle = 2\,|a\rangle\otimes|a\rangle, \qquad |a\rangle\otimes|a\rangle - |a\rangle\otimes|a\rangle = 0
+   \begin{aligned}
+   |a\rangle\otimes|a\rangle + |a\rangle\otimes|a\rangle &= 2\,|a\rangle\otimes|a\rangle \\
+   |a\rangle\otimes|a\rangle - |a\rangle\otimes|a\rangle &= 0
+   \end{aligned}
    $$
 
    The symmetric result has norm $2$, so dividing by $\mathcal N^{-1}=2$
@@ -227,9 +237,8 @@ pair may be treated as symmetric.
    division by the norm, and there is no dividing by zero.
 
    Both are normalizable whenever $a\neq b$, so the failure is confined to
-   the coincident case. Computing the norms in general shows how the
-   failure arrives, which is more illuminating than the special case
-   alone. With $|a\rangle$ and $|b\rangle$ each normalized and
+   the coincident case. To see how the failure arrives, compute the norms
+   in general. With $|a\rangle$ and $|b\rangle$ each normalized and
    $s=\langle a|b\rangle$ their overlap:
 
    $$
@@ -237,23 +246,25 @@ pair may be treated as symmetric.
    $$
 
    The symmetric norm *squared* runs from $2$ up to $4$ as the two states
-   approach each other, never in trouble. The antisymmetric one runs from
+   approach each other and never causes trouble. The antisymmetric one runs from
    $2$ down to $0$, reaching zero exactly when $|s|=1$, which is when $a$
    and $b$ are the same state up to a phase.
 
-   That continuity is the part worth carrying away. The exclusion
-   principle is not a switch thrown when two labels happen to match. The
-   antisymmetric state shrinks smoothly toward nothing as the two
-   single-particle states are brought into alignment, and two fermions in
-   *nearly* the same state are already strongly suppressed relative to two
-   bosons. Exclusion at $a=b$ is the endpoint of a gradient, not an
-   isolated prohibition.
+   The shrinking length does not make exclusion gradual. Write
+   $|b\rangle=s|a\rangle+\sqrt{1-|s|^2}\,|a_\perp\rangle$, where
+   $|a_\perp\rangle$ is normalized and orthogonal to $|a\rangle$. The
+   $s|a\rangle$ part antisymmetrizes to nothing, so what is left is
+   $\sqrt{1-|s|^2}$ times the combination built from $a$ and $a_\perp$.
+   Normalizing removes that factor. For every $|s|<1$, however close to
+   $1$, the pair is in exactly the state of two fermions filling the
+   orthogonal states $a$ and $a_\perp$. Only at $|s|=1$, where there is no
+   second state left to fill, is there no state at all.
 
    </details>
 
 2. If $a$ and $b$ are orthogonal and each individually normalized, what
    is $\||a\rangle\otimes|b\rangle+|b\rangle\otimes|a\rangle\|^2$, before
-   normalizing? (This is exactly what `normalizeVector` divides out.)
+   normalizing? (Normalization divides this out.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -263,22 +274,25 @@ pair may be treated as symmetric.
    Expanding the inner product gives four terms:
 
    $$
-   \big\||ab\rangle+|ba\rangle\big\|^2 = \underbrace{\langle ab|ab\rangle}_{1} + \underbrace{\langle ba|ba\rangle}_{1} + \underbrace{\langle ab|ba\rangle}_{|\langle a|b\rangle|^2} + \underbrace{\langle ba|ab\rangle}_{|\langle a|b\rangle|^2} = 2
+   \begin{aligned}
+   &\big\||ab\rangle+|ba\rangle\big\|^2 \\
+   &\quad= \underbrace{\langle ab|ab\rangle}_{1} + \underbrace{\langle ba|ba\rangle}_{1} \\
+   &\qquad + \underbrace{\langle ab|ba\rangle}_{|\langle a|b\rangle|^2} + \underbrace{\langle ba|ab\rangle}_{|\langle a|b\rangle|^2} \\
+   &\quad= 2
+   \end{aligned}
    $$
 
    The two cross terms each carry a factor $\langle a|b\rangle\langle
    b|a\rangle=|\langle a|b\rangle|^2$, which orthogonality sends to zero.
 
-   Orthogonality is a hypothesis here, not decoration, and dropping it
-   breaks the familiar answer. The general result is $2(1+|s|^2)$ from the
+   Orthogonality is a hypothesis here, and dropping it breaks the familiar
+   answer. The general result is $2(1+|s|^2)$ from the
    previous question, so a non-orthogonal pair needs a different
    $\mathcal N$: at $s=1$ the norm squared is $4$ and the constant is
-   $1/2$, not $1/\sqrt2$. This is why the platform calls
-   `normalizeVector` on the constructed vector rather than multiplying by
-   a hard-coded $1/\sqrt2$. The hard-coded factor is right for the
-   orthonormal case and quietly wrong everywhere else, and a state that is
-   off by a constant factor produces probabilities that do not sum to one
-   with no error to announce it.
+   $1/2$, not $1/\sqrt2$. So you normalize the combination by its actual
+   norm. A fixed factor of $1/\sqrt2$ is right for the orthonormal case
+   and wrong everywhere else, and a state that is off by a constant factor
+   gives probabilities that don't sum to one.
 
    </details>
 
@@ -305,47 +319,33 @@ pair may be treated as symmetric.
    and the parity of the constituent count decides. Helium-4, with an even
    number of fermions, is a boson and becomes superfluid at $2.17$ K.
    Helium-3, one neutron lighter and therefore an odd number, is a fermion
-   and needs about a thousand times lower temperature and a pairing
-   mechanism first. Same element, same chemistry, entirely different
-   low-temperature physics, decided by a count of spin-$\tfrac12$ parts.
+   and needs a temperature some two thousand times lower and a pairing
+   mechanism first. The two isotopes have the same chemistry, and a count of
+   spin-$\tfrac12$ parts gives them entirely different low-temperature
+   physics.
 
    </details>
 
-4. Why is checking `exchangeParticles(antisymmetrize(a,b))` against
-   $-$`antisymmetrize(a,b)` numerically a stronger confirmation than just
-   re-deriving the algebra that built `antisymmetrize` in the first
-   place?
+4. In a $3\times3$ coefficient grid like the one above, which cells can a
+   fermion state fill, and how many independent amplitudes does it have?
+   What about a boson state?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because re-deriving the algebra can only tell you the derivation agrees
-   with itself. It has no way to catch an error in the derivation, and no
-   way at all to catch an error in the code that the rest of the course
-   actually runs.
+   Write the state as $\sum_{ij}c_{ij}\,|i\rangle\otimes|j\rangle$.
+   Exchange swaps the row and the column, so $P_{12}|\psi\rangle=-|\psi\rangle$
+   means $c_{ji}=-c_{ij}$ for every cell.
 
-   The two routes are genuinely different pieces of work.
-   `antisymmetrize` constructs a vector from a formula. `exchangeParticles`
-   takes a flat amplitude vector and permutes its entries, with no
-   knowledge of where the vector came from or what it is supposed to
-   satisfy. So the test asks whether an object built one way has a
-   property verified another way, which is the situation in which
-   agreement carries information.
+   On the diagonal this reads $c_{ii}=-c_{ii}$, which forces $c_{ii}=0$,
+   the exclusion principle again. The six cells off the diagonal come in
+   three mirror pairs with opposite amplitudes, so a fermion state has three
+   independent amplitudes, one for each way of choosing two different
+   states out of $|0\rangle,|1\rangle,|2\rangle$.
 
-   It rules out a specific and realistic class of mistakes: a sign written
-   the wrong way round in the construction, a normalization applied to the
-   wrong quantity, and above all an index-ordering slip in flattening a
-   two-particle amplitude into one vector, which is the sort of error that
-   produces plausible-looking numbers and no exception.
-
-   The honest limit of the argument, since independence is a matter of
-   degree rather than a binary. If both functions shared the *same* wrong
-   convention for which index runs fastest, they could agree with each
-   other and disagree with the physics, and this test would pass. What
-   would catch that is a third check against something outside the pair,
-   such as computing an observable both ways or comparing against a
-   hand-worked small case. A test's value is exactly the set of errors it
-   could have detected, and it is worth knowing where that set ends.
+   A boson state needs $c_{ji}=c_{ij}$. Now the three diagonal cells are
+   free and each mirror pair shares one amplitude, which gives $3+3=6$. The
+   two counts add up to the nine cells of the grid.
 
    </details>
 
@@ -359,13 +359,5 @@ pair may be treated as symmetric.
   is a valid $-1$ exchange eigenstate only when $a\neq b$ (fermions); at
   $a=b$ it vanishes entirely.
 - The spin-statistics theorem (integer spin ↔ boson, half-integer spin ↔
-  fermion) is taken as an experimental fact; this platform's engine
-  checks the ±1 eigenvalue claims against `exchangeParticles` directly,
-  rather than resting on the construction alone.
-
-## When the antisymmetric combination vanishes
-
-<NextDiscovery>
-[The Pauli Exclusion Principle](/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle) treats the $a=b$
-vanishing result as real physics rather than a mathematical curiosity.
-</NextDiscovery>
+  fermion) is taken as given, since its proof needs relativistic quantum
+  field theory.

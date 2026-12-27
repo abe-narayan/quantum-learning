@@ -1,5 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { ConcatenationCrossing, ConcatenationTree } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/fault-tolerance-frontiers/the-threshold-theorem"
@@ -51,43 +52,16 @@ export const DEEPER_TOTAL_PHYSICAL_QUBITS = STEANE_QUBITS_PER_LEVEL ** DEEPER_RE
 
 export const DEEPER_QUBIT_COST_FACTOR = DEEPER_TOTAL_PHYSICAL_QUBITS / TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT;
 
-export const crossoverRatios = Array.from({ length: 41 }, (_, i) => 0.5 + i * 0.025);
-
-export const crossoverLevels = [1, 2, 3, 4, 5];
-
-export const logicalRateAtRatio = (ratio, levels, c) =>
-  (1 / c) * Math.pow(ratio, Math.pow(2, levels));
-
-export const crossoverFrames = crossoverLevels.map((levels) => ({
-  paramLabel: `L = ${levels} concatenation level${levels === 1 ? "" : "s"}`,
-  series: [
-    {
-      label: "log10 of the logical error rate p_L",
-      color: "brand",
-      points: crossoverRatios.map((ratio) => ({
-        x: ratio,
-        y: Math.log10(logicalRateAtRatio(ratio, levels, THRESHOLD_C)),
-      })),
-    },
-  ],
-}));
-
-export const crossoverReferenceLines = [
-  { y: Math.log10(P_TH), label: "p_L = p_th: encoding buys nothing" },
-];
-
 export const thresholdComparisonFrames = [
   {
-    paramLabel: `c = ${THRESHOLD_C.toExponential(0)}, p_th = ${P_TH.toExponential(0)}: log10(logical error rate) vs. concatenation level L`,
+    paramLabel: `c = ${THRESHOLD_C.toExponential(0)}, pₜₕ = ${P_TH.toExponential(0)}: log10(logical error rate) vs. concatenation level L`,
     series: [
       {
-        label: "Below threshold, p0 = 0.5 · p_th",
-        color: "brand",
+        label: "below: p₀ = 0.5 pₜₕ",
         points: belowThresholdSequence.map((p, level) => ({ x: level, y: Math.log10(p) })),
       },
       {
-        label: "Above threshold, p0 = 1.5 · p_th",
-        color: "warning",
+        label: "above: p₀ = 1.5 pₜₕ",
         points: aboveThresholdSequence.map((p, level) => ({ x: level, y: Math.log10(p) })),
       },
     ],
@@ -97,7 +71,7 @@ export const thresholdComparisonFrames = [
 export const lessonMeta = {
   title: "The Threshold Theorem",
   description:
-    "The theorem that turned quantum computing from a fragile theoretical curiosity into a scalable engineering target: below a constant physical error rate, concatenated encoding drives logical error arbitrarily low at only polylogarithmic cost.",
+    "Below a constant physical error rate, more encoding makes logical errors as rare as you like, at polylogarithmic cost.",
   course: "fault-tolerance-frontiers",
   module: "the-threshold-theorem",
   order: 5,
@@ -105,31 +79,33 @@ export const lessonMeta = {
   estimatedMinutes: 65,
   prerequisites: ["apex/fault-tolerance-frontiers/decoding-surface-codes", "apex/fault-tolerance-frontiers/magic-states-and-distillation"],
   objectives: [
-    "State the quantum threshold theorem precisely: if the physical error rate per gate/timestep is below a constant threshold p_th, an arbitrarily long quantum computation can be run with arbitrarily small logical error probability, at only polylogarithmic overhead in circuit size",
-    "Explain the concatenated-code proof strategy at a conceptual level: nesting a code inside itself reduces the effective error rate at each level as (p/p_th)^2-like, and iterating enough levels drives the error arbitrarily low",
-    "Contrast the concatenated-code threshold argument with the surface-code/topological threshold argument from the prerequisite lesson, and state honestly what is rigorously proven versus what is a well-supported numerical/heuristic estimate for real architectures",
+    "State the quantum threshold theorem precisely: if the physical error rate per gate/timestep is below a constant threshold $p_{\\text{th}}$, an arbitrarily long quantum computation can be run with arbitrarily small logical error probability, at only polylogarithmic overhead in circuit size",
+    "Explain the concatenated-code proof strategy at a conceptual level: nesting a code inside itself reduces the effective error rate at each level as $(p/p_{\\text{th}})^2$-like, and iterating enough levels drives the error arbitrarily low",
+    "Contrast the concatenated-code threshold argument with the surface-code/topological threshold argument from the prerequisite lesson, and state what is rigorously proven versus what is a well-supported numerical/heuristic estimate for real architectures",
   ],
   related: [
     {
       slug: "apex/fault-tolerance-frontiers/decoding-surface-codes",
-      note: "That lesson's numerical, decoder-specific surface-code threshold estimate is the 'realistic but not fully rigorous' counterpart this lesson's proven-but-pessimistic concatenated threshold is contrasted against below.",
+      note: "That lesson's numerical, decoder-specific surface-code threshold estimate is the 'realistic but not fully rigorous' counterpart this lesson's proven-but-pessimistic concatenated threshold is contrasted against.",
+    },
+    {
+      slug: "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
+      note: "The qualitative version of this result, with the surface-code numbers that motivate asking for a proof.",
     },
   ],
 };
 
-<LessonHook eyebrow="The same machinery on both sides of one number">
-  Below one fixed physical error rate, a quantum computer can run an
-  arbitrarily long computation with arbitrarily small failure
-  probability, at only polylogarithmic cost. Above it, the identical machinery makes
-  things worse instead of better.
+<LessonHook>
+  By the mid-1990s, Peter Shor's factoring algorithm had already shown
+  that a quantum computer could, in principle, outrun every known
+  classical algorithm at a problem the world's cryptography depended on.
+  Running it means a long computation on hardware whose every operation
+  can go wrong.
 </LessonHook>
 
-## The Objection That Nearly Ended the Field
+## Can continuous noise be corrected at all?
 
-By the mid-1990s, Peter Shor's factoring algorithm had already shown that
-a quantum computer could, in principle, outrun every known classical
-algorithm at a problem the world's cryptography depended on. But a
-serious, well-founded objection immediately followed: quantum states
+A serious, well-founded objection followed at once: quantum states
 decohere continuously. Classical error correction assumes errors are
 discrete and rare; a qubit's amplitude can drift by an arbitrarily small,
 continuous amount, and naively, it looked like *any* nonzero noise rate
@@ -142,51 +118,58 @@ matter of principle.
 The **quantum threshold theorem** answered the objection directly.
 
 <HistoricalMoment date="1996–1998">
-  Several groups prove the quantum threshold theorem independently, with
-  different constructions and proof techniques: Shor's own
-  fault-tolerant constructions, Aharonov and Ben-Or, Kitaev, and Knill,
-  Laflamme, and Zurek among them.
+  Shor shows in 1996 how to compute fault-tolerantly if the error per
+  gate falls polylogarithmically with the size of the computation.
+  Several groups then prove that a constant error rate is enough, with
+  different constructions and proof techniques: Aharonov and Ben-Or,
+  Kitaev, and Knill, Laflamme, and Zurek among them.
 </HistoricalMoment>
 
 It showed that continuous noise is not the problem
 it first appears to be: discretizing errors via syndrome measurement
-(the subject of this course's earlier lessons) combined with
+(the subject of the earlier error-correction lessons) combined with
 **concatenation** (nesting a code inside itself, recursively) can
 suppress logical error *arbitrarily far*, provided the physical error
 rate per gate sits below a fixed constant $p_{\text{th}}$, the
-**threshold**. This is arguably the single most historically important
-theorem in the field: it converted "quantum computing is an interesting
-theoretical curiosity that any real noise will eventually destroy" into
-"quantum computing is a scalable engineering target: build hardware
-below threshold, and error correction provably does the rest."
+**threshold**. Below it, an arbitrarily long computation runs with
+arbitrarily small failure probability at only polylogarithmic cost, and
+above it the same machinery makes things worse. This is arguably the
+most historically important theorem in the field, because it turned
+quantum computing from an interesting theoretical curiosity that any
+real noise would eventually destroy into a scalable engineering target:
+build hardware below threshold, and error correction provably does the
+rest.
 
 <ResearchConnection
-  title="The threshold theorem's original proofs"
-  source="Shor, FOCS 1996 (arXiv:quant-ph/9605011); Aharonov & Ben-Or, STOC 1997 (arXiv:quant-ph/9611025); Knill, Laflamme & Zurek, Science 279, 342 (1998)"
-  url="https://arxiv.org/abs/quant-ph/9611025"
+  title="From fault tolerance to a constant threshold"
+  source="Shor, Proc. FOCS 1996"
+  url="https://arxiv.org/abs/quant-ph/9605011"
+  more={[
+    { source: "Aharonov & Ben-Or, Proc. STOC 1997", url: "https://arxiv.org/abs/quant-ph/9611025" },
+    { source: "Knill, Laflamme & Zurek, Science 279, 342 (1998)", url: "https://doi.org/10.1126/science.279.5349.342" },
+  ]}
 >
-  Three of the independent constructions behind the theorem, published
-  within about two years of each other, with Kitaev's a fourth. Aharonov
-  and Ben-Or's is the one to read first for the recursion this lesson
-  unrolls, and for how much apparatus a rigorous constant-error proof
-  actually requires: the fault-tolerant gadget definitions, the
-  fresh-ancilla assumption, and the noise model all have to be pinned
-  down before the recursion means anything.
+  Shor's paper supplies the fault-tolerant constructions, but its error
+  rate still has to shrink as the computation grows. The other two, and
+  Kitaev's work, reach a constant threshold, all within about two years.
+  Read Aharonov and Ben-Or first for the recursion, and for how much
+  apparatus a rigorous constant-error proof requires: the fault-tolerant
+  gadget definitions, the fresh-ancilla assumption and the noise model
+  all have to be fixed before the recursion means anything.
 </ResearchConnection>
 
-## The Recursion, Unrolled
+## The concatenation recursion
 
 ### One level: why a logical error needs two physical faults
 
 Take a distance-3 code that corrects any single error: the Steane
 $[[7,1,3]]$ code, familiar from the CSS-code
-coverage in Quantum Mastery, and the code the original threshold proofs
-used as their central example. Fault-tolerant syndrome extraction is
+coverage in Quantum Mastery. Fault-tolerant syndrome extraction is
 built so that any *single* fault anywhere in the correction gadget
 (a bad gate, a bad measurement, a bad preparation) either gets corrected
 or, at worst, produces a detectable, correctable error by
-construction, as this course's decoding lessons required. A
-genuine, *uncorrected* logical error therefore requires **at least two
+construction, as the decoding lessons required. An
+*uncorrected* logical error therefore requires **at least two
 independent physical faults** landing inside the same correction cycle:
 one to introduce an error the code cannot distinguish from a different
 one, or one to slip past the first layer of protection while a second
@@ -203,11 +186,10 @@ p_1 \approx c\,p^2
 $$
 
 for some constant $c$ set entirely by the specific fault-tolerant
-gadget circuitry (how many locations a fault can occur at, how many
-pairs of them combine into an uncorrectable error), not by anything
-derived from first principles here.
+gadget circuitry (how many locations a fault can occur at, and how many
+pairs of them combine into an uncorrectable error).
 
-### Concatenating: nesting the code inside itself
+### Concatenating the code
 
 Concatenation replaces each of the level-1 code's 7 physical qubits with
 another encoded block of the same code, one level deeper. A level-2
@@ -215,28 +197,30 @@ logical qubit is now built from $7^2 = 49$ physical qubits. Crucially,
 the *inputs* to the level-2 correction gadget are no longer raw physical
 qubits with error rate $p$. They are level-1 logical qubits, each
 already suppressed to error rate $p_1 \approx cp^2$. The same two-fault
-argument applies one level up, with $p_1$ standing in for $p$, and
-iterating $L$ times gives the recursion that is the theorem's real
-engine, unrolled below to the closed-form suppression (or blowup) it
-produces:
+argument applies one level up, with $p_1$ standing in for $p$.
+
+<ConcatenationTree />
+
+Iterating $L$ times gives the recursion at the heart of the theorem, and
+solving it gives a closed form for the suppression (or blowup):
 
 <DerivationSteps>
-  <DerivationStep annotation="The same two-fault argument that gave p_1 ≈ c p² applies one level up, with the level-1 logical qubit's own error rate p_1 now standing in for the physical rate p.">
+  <DerivationStep annotation="The same two-fault argument that gave $p_1\approx cp^2$ applies one level up, with the level-1 logical qubit's own error rate $p_1$ now standing in for the physical rate $p$.">
     $$
     p_2 \approx c\,p_1^2 \approx c\,(cp^2)^2 = c^3 p^4
     $$
   </DerivationStep>
-  <DerivationStep annotation="Generalizing the pattern across levels gives the recursion driving the whole theorem: each level's logical error rate depends on the previous level's the same way p_1 depended on p.">
+  <DerivationStep annotation="Generalizing the pattern across levels gives the recursion driving the whole theorem: each level's logical error rate depends on the previous level's the same way $p_1$ depended on $p$.">
     $$
     p_{k+1} \approx c\,p_k^2, \qquad p_0 \equiv p
     $$
   </DerivationStep>
-  <DerivationStep annotation="Unrolling: p_1 = c p_0², so c p_1 = (c p_0)². Then c p_2 = (c p_1)² = (c p_0)⁴, and by induction c p_k = (c p_0)^(2^k).">
+  <DerivationStep annotation="Unrolling: $p_1=cp_0^2$, so $cp_1=(cp_0)^2$. Then $cp_2=(cp_1)^2=(cp_0)^4$, and by induction $cp_k=(cp_0)^{2^k}$.">
     $$
     c\,p_k = (c\,p_0)^{2^k}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Solving for p_L gives the double exponential the threshold theorem is named for.">
+  <DerivationStep annotation="Solving for $p_L$ gives the double exponential behind the threshold theorem.">
     $$
     p_L \;\approx\; \frac{1}{c}\left(c\,p_0\right)^{2^{L}}
     $$
@@ -257,44 +241,40 @@ recursion's fixed point. Two regimes fall out immediately:
   above-threshold behavior from the prerequisite lesson, via a
   completely different mechanism.
 
-The word "threshold" is doing something specific here that "the error
-rate has to be low enough" does not capture, and the sharpest way to see
-it is to sweep $p_0$ across $p_{\text{th}}$ at fixed $L$ rather than
-watching one fixed $p_0$ across levels:
+One caution about what $1/c$ means for a real construction. A proof
+establishes the recursion as an upper bound, $p_1 \le c\,p^2$, so $1/c$
+is a guaranteed lower bound on the true threshold. Below it concatenation
+provably helps. Above it the proof is silent, and the actual circuits may
+still improve with more levels. From here on the recursion is taken as
+an equality, a model in which the two numbers coincide.
 
-<InteractiveSection
-  title="The crossing, swept"
-  description="Logical error rate after L levels of concatenation, as the physical error rate is varied across the threshold. Drag the slider to add levels. Every curve passes through the same point, p_0 = p_th, where p_L = p_th exactly, and pivots about it, falling away steeply on the left and climbing steeply on the right. The pivot point does not move with L; only the steepness does. On the right branch at larger L the plotted value climbs past 1, which is the recursion's formal output, not a probability: above threshold the gadget has already left the small-error regime the p² step assumes."
->
-  <ParametricCurve
-    frames={crossoverFrames}
-    xAxisLabel="p / p_th"
-    yAxisLabel="log₁₀(p_L)"
-    referenceLines={crossoverReferenceLines}
-    sliderLabel="Concatenation levels L"
-    ariaLabel="Log base 10 of the logical error rate after L levels of concatenation, plotted against the ratio of physical error rate to threshold, swept from 0.5 to 1.5. At every value of L the curve passes through the same fixed point where the ratio equals 1 and the logical error rate equals the threshold. To the left of that point the curve drops, steeply and more steeply as L grows; to the right it rises, and rises faster as L grows."
-  />
-</InteractiveSection>
+A threshold is sharper than "the error rate has to be low enough". To
+see how, sweep $p_0$ across $p_{\text{th}}$ with the number of levels
+held fixed, one curve for each:
 
-That fixed crossing point is what makes $p_{\text{th}}$ a threshold and
-not merely a rule of thumb. At $p_0=p_{\text{th}}$ exactly, the recursion
-has $cp_0=1$, so $p_L=1/c=p_{\text{th}}$ for every $L$: encoding buys
-nothing, no matter how much of it you do, and the curves all pin
-themselves to that one point. On either side of it, adding a level
-squares the accumulated factor rather than multiplying it: going from
-$L=2$ to $L=3$ multiplies $p_L$ by $r^{2^2}$, which is a 16-fold
-*improvement* at $r=0.5$ and a 5-fold *regression* at $r=1.5$. The same
-hardware investment pays or charges depending only on which side of the
-crossing the device sits, and the sign flips there. A hardware programme's
-entire question is which side of that point it is on; how far from it is
-a secondary question about how many levels to build.
+<ConcatenationCrossing />
 
-### Inverting the recursion: how many levels does a target error rate need?
+That fixed crossing point is what makes $p_{\text{th}}$ a threshold. At
+$p_0=p_{\text{th}}$ the recursion has $cp_0=1$, so
+$p_L=1/c=p_{\text{th}}$ for every $L$, and no amount of encoding changes
+anything. On either side of it, adding a level squares the accumulated
+factor: with $r=cp_0$, going from $L=2$ to $L=3$ multiplies $p_L$ by
+$r^{2^2}$, which is a 16-fold *improvement* at $r=0.5$ and a 5-fold
+*regression* at $r=1.5$. The same hardware investment pays or charges
+depending only on which side of the crossing the device sits. A hardware
+program's first question is which side it is on, and how far it sits
+below the point then decides how many levels it has to build.
+
+### How many levels does a target error rate need?
 
 Solving $p_L = \varepsilon$ for $L$, with $r := cp_0 < 1$:
 
 $$
-\varepsilon = \frac{1}{c}r^{2^L} \;\;\Longrightarrow\;\; 2^L = \frac{\ln(1/(c\varepsilon))}{\ln(1/r)} \;\;\Longrightarrow\;\; L = \log_2\!\left(\frac{\ln(1/(c\varepsilon))}{\ln(1/r)}\right)
+\begin{aligned}
+\varepsilon &= \frac{1}{c}r^{2^L} \\
+\Longrightarrow\;\; 2^L &= \frac{\ln(1/(c\varepsilon))}{\ln(1/r)} \\
+\Longrightarrow\;\; L &= \log_2\!\left(\frac{\ln(1/(c\varepsilon))}{\ln(1/r)}\right)
+\end{aligned}
 $$
 
 The numerator grows only like $\ln(1/\varepsilon)$ for small
@@ -302,21 +282,25 @@ $\varepsilon$, and taking $\log_2$ of *that* is what makes
 $L = O(\log\log(1/\varepsilon))$: reaching even an astronomically small
 target logical error rate needs only a handful of concatenation levels.
 
-### Why the overhead is polylogarithmic, not polynomial
+### Why the overhead is polylogarithmic
 
-Each concatenation level multiplies the physical qubit count by the
-code's own qubit overhead $n$ (here $n=7$ for Steane), so $L$ levels use
-$n^L$ physical qubits per logical qubit. Substituting $L$ from above and
-using $n^{\log_2 X} = X^{\log_2 n}$:
+Each concatenation level multiplies the qubit count by a fixed factor
+$n$. The smallest it can be is the code's block size, $7$ for Steane, so
+$L$ levels hold the logical qubit in $n^L = 7^L$ data qubits. The
+ancillas that syndrome extraction uses at every level make the real
+per-level factor larger. That raises the exponent below but leaves its
+form unchanged, and the counts in this lesson, which take $n=7$, count
+data qubits only. Substituting $L$ from above and using
+$n^{\log_2 X} = X^{\log_2 n}$:
 
 <EquationReveal
   terms={[
-    { id: "NL", symbol: "N_L", gloss: "Physical qubits needed per logical qubit after L levels of concatenation." },
-    { id: "n", symbol: "n", gloss: "Physical qubits per encoded block for the code in use (n = 7 for the Steane code)." },
-    { id: "L", symbol: "L", gloss: "Number of concatenation levels." },
-    { id: "eps", symbol: "ε", gloss: "Target logical error rate the computation must reach." },
-    { id: "r", symbol: "r", gloss: "r = c·p₀, the physical error rate scaled by the threshold constant, with r < 1 below threshold." },
-    { id: "log2n", symbol: "log₂ n", gloss: "The fixed exponent set by the code's own qubit overhead: for Steane, log₂7." },
+    { id: "NL", symbol: "$N_L$", gloss: "qubits needed per logical qubit after $L$ levels of concatenation," },
+    { id: "n", symbol: "$n$", gloss: "factor by which each level multiplies the qubit count (at least the block size: 7 data qubits for the Steane code, more once ancillas are counted)," },
+    { id: "L", symbol: "$L$", gloss: "number of concatenation levels," },
+    { id: "eps", symbol: "$\\varepsilon$", gloss: "target logical error rate the computation must reach," },
+    { id: "r", symbol: "$r$", gloss: "$r = c\\,p_0$, the physical error rate scaled by the threshold constant, with $r<1$ below threshold," },
+    { id: "log2n", symbol: "$\\log_2 n$", gloss: "the fixed exponent set by the per-level factor: $\\log_2 7$ if only Steane's data qubits are counted." },
   ]}
 >
   $$
@@ -327,26 +311,24 @@ using $n^{\log_2 X} = X^{\log_2 n}$:
 The base of this power, $\ln(1/(c\varepsilon))$, grows only
 *logarithmically* in $1/\varepsilon$, so $N_L$ grows like
 $\big(\log(1/\varepsilon)\big)^{\log_2 n}$: a fixed power of a logarithm,
-i.e. **polylogarithmic in $1/\varepsilon$**. This is the theorem's real,
-precise quantitative content: not merely "arbitrarily reliable
-computation is possible," but "arbitrarily reliable computation costs
-only polylog overhead," a qualitatively different, far stronger claim
-than a polynomial or exponential resource cost would be.
+i.e. **polylogarithmic in $1/\varepsilon$**. This is the quantitative
+content of the theorem. Arbitrarily reliable computation is possible,
+and it costs only polylog overhead, which is a far stronger statement
+than a polynomial or exponential resource cost would allow.
 
-### What the theorem assumes, and where those assumptions bite
+### Assumptions of the threshold theorem
 
-$p_{k+1}\approx c\,p_k^2$ is not an unconditional statement about noisy
-quantum systems. It is the conclusion of a proof whose hypotheses are
-worth naming, because a device can violate any of them while still
-reporting a per-gate error rate below the quoted threshold:
+The recursion $p_{k+1}\approx c\,p_k^2$ holds only under hypotheses, and
+a device can violate any of them while still reporting a per-gate error
+rate below the quoted threshold:
 
 - **Errors are local and independent, or nearly so.** The two-fault
-  counting argument silently assumes faults at different locations are
+  counting argument assumes faults at different locations are
   uncorrelated. A noise process that hits many qubits at once, or that
   correlates faults across a correction cycle, breaks the $p^2$ step
   directly rather than merely worsening the constant. Rigorous
   extensions to non-Markovian and weakly-correlated noise exist, and
-  they buy back a threshold at the cost of a smaller constant and
+  they recover a threshold at the cost of a smaller constant and
   stronger locality assumptions on the system-bath coupling.
 - **Fresh ancillas are available on demand.** Each correction round
   discards entropy into freshly prepared $|0\rangle$ states. A device
@@ -354,10 +336,11 @@ reporting a per-gate error rate below the quoted threshold:
   them has no way to remove the entropy errors deposit, and no amount of
   concatenation substitutes for that.
 - **Operations run in parallel, and classical control keeps up.**
-  Concatenation only stays polylogarithmic in *time* if each level's
-  correction gadgets run concurrently and the classical decoding keeps
-  pace with syndrome extraction. Serialize them and the overhead
-  argument above no longer describes the runtime.
+  The threshold itself depends on correction gadgets running concurrently
+  and on the classical decoding keeping pace with syndrome extraction.
+  Serialize them and qubits waiting their turn collect errors for longer
+  as the machine grows, so no constant error rate is low enough for every
+  size of computation.
 - **The threshold constant $c$ is gadget-specific.** $c$ counts the pairs
   of fault locations in a particular fault-tolerant construction, so
   $p_{\text{th}}=1/c$ is a property of the construction, not of quantum
@@ -369,42 +352,40 @@ reporting a per-gate error rate below the quoted threshold:
   source="Aliferis, Gottesman & Preskill, Quantum Information and Computation 6, 97 (2006) (arXiv:quant-ph/0504218)"
   url="https://arxiv.org/abs/quant-ph/0504218"
 >
-  A rigorous accuracy-threshold proof for concatenated distance-3 codes,
-  written in a way that makes the assumptions above visible rather than
-  buried: the noise is specified as a bounded-strength system-bath
-  coupling rather than a stochastic per-gate failure probability, which
-  is what lets the result cover correlated and non-Markovian noise. The
-  threshold it proves is small and pessimistic by construction, which is
-  the honest price of a proof that does not assume independent errors.
+  A rigorous accuracy-threshold proof for concatenated distance-3 codes
+  that states the assumptions above explicitly. Its headline lower bound, $2.73\times10^{-5}$, is for
+  adversarial independent stochastic noise: faults strike independently,
+  and an adversary chooses what each one does. The paper also extends the
+  theorem to noise correlated in space and time, including a local
+  non-Markovian system-bath coupling. The bound is small and pessimistic
+  by construction, because the proof has to survive the worst faults its
+  assumptions allow.
 </ResearchConnection>
 
-## Noise as a Fixed Point
+## What the theorem means for hardware
 
 <InsightBlock>
-  Concatenation turns noise into a fixed point: below threshold, each
-  extra level of encoding squares the previous suppression rather than
-  just adding to it, so a handful of levels is enough to reach any target
+  Below threshold, each extra level of concatenation squares the previous
+  suppression factor, so a handful of levels is enough to reach any target
   reliability at only polylogarithmic qubit cost.
 </InsightBlock>
 
-The Quantum Hardware track's noise-and-scaling course asked a question
-it could not yet answer: as you scale up a device, do physical error
-rates compound catastrophically, killing any hope of a long computation,
-or can they be tamed? The threshold theorem is the mathematical fact
-that answers it. Below $p_{\text{th}}$, errors do **not** compound
-without bound. Concatenation (or, as the next section discusses, a
-large-enough surface code) provably suppresses them arbitrarily far, at
+The Quantum Hardware track's noise-and-scaling course left a question
+open: as you scale up a device, do physical error rates compound
+catastrophically, killing any hope of a long computation, or can they be
+tamed? The threshold theorem answers it. Below $p_{\text{th}}$, errors do
+**not** compound without bound. Concatenation (or a large-enough surface
+code, compared with it further down) provably suppresses them arbitrarily far, at
 a cost that grows only polylogarithmically in how reliable you need to
-be. That is what makes "build colder, more precisely
-controlled, lower-error qubits until you cross threshold, then let error
-correction handle the rest" a coherent long-term engineering roadmap
-rather than false hope. Every real hardware effort's obsession with
-gate fidelity traces back to this theorem: crossing
-$p_{\text{th}}$ is not one improvement among many; it is the qualitative
-threshold between "no amount of encoding saves you" and "arbitrarily
-long, arbitrarily reliable computation is achievable."
+be. This is why "build colder, more precisely controlled, lower-error
+qubits until you cross threshold, then let error correction handle the
+rest" is a coherent long-term engineering roadmap, and why hardware
+efforts care so much about gate fidelity. Crossing $p_{\text{th}}$ is a
+different kind of improvement from the others, because it separates "no
+amount of encoding saves you" from "arbitrarily long, arbitrarily
+reliable computation is achievable".
 
-## Both Sides of the Threshold, Numerically
+## A numerical example above and below threshold
 
 Take $c = 10^4$, i.e. a (illustrative, not literature-fitted) threshold
 of $p_{\text{th}} = 1/c = 10^{-4}$. Compare a physical error rate at half
@@ -413,14 +394,14 @@ one-and-a-half times threshold, $p_0 = 1.5\,p_{\text{th}} = 1.5\times10^{-4}$,
 applying $p_{k+1} = c\,p_k^2$ directly:
 
 <PredictBeforeReveal
-  question="Both starting points sit close to p_th, one at 0.5×p_th and the other at 1.5×p_th, a factor of 3 apart. After 4 levels of the same recursion p_(k+1) = c·p_k², how far apart do you expect the two final logical error rates to be?"
+  question="Both starting points sit close to $p_{\text{th}}$, one at $0.5\times p_{\text{th}}$ and the other at $1.5\times p_{\text{th}}$, a factor of 3 apart. After 4 levels of the same recursion $p_{k+1} = c\cdot p_k^2$, how far apart do you expect the two final logical error rates to be?"
   options={[
-    { label: "Still within about the same factor of 3", value: "same" },
-    { label: "A couple of orders of magnitude apart", value: "few" },
-    { label: "Many orders of magnitude apart, since the doubling exponent compounds", value: "many" },
+    { label: "Still about a factor of 3 apart", value: "same" },
+    { label: "About a hundred times apart", value: "few" },
+    { label: "More than a million times apart", value: "many" },
   ]}
   correctValue="many"
-  explanation="The table below shows it exactly: the below-threshold case collapses to about 1.5×10⁻⁹ while the above-threshold case climbs to about 6.5×10⁻², a gap of roughly seven orders of magnitude from a factor-of-3 head start. Each level squares the previous ratio to p_th, so a small initial gap on either side of threshold gets amplified explosively in opposite directions."
+  explanation="The below-threshold case collapses to about $1.5\times 10^{-9}$ while the above-threshold case climbs to about $6.5\times 10^{-2}$, a gap of roughly seven orders of magnitude from a factor-of-3 head start. Each level squares the previous ratio to $p_{\text{th}}$, which drives two nearby starting points apart in opposite directions."
 />
 
 | $L$ | $p_L$, below threshold ($p_0=0.5\,p_{\text{th}}$) | $p_L$, above threshold ($p_0=1.5\,p_{\text{th}}$) |
@@ -433,61 +414,58 @@ applying $p_{k+1} = c\,p_k^2$ directly:
 
 Four levels of concatenation take the below-threshold case from
 $5\times10^{-5}$ down to about $1.5\times10^{-9}$, a suppression by
-almost five orders of magnitude from just four levels, while the
-*identical* recursion, started only three times further from threshold,
-takes the above-threshold case from $1.5\times10^{-4}$ up past
-$6.5\times10^{-2}$: worse by nearly three orders of magnitude, and
-climbing (the small-$p$ approximation the recursion relies on is itself
-breaking down here, which is part of the point: above threshold, the
-gadget doesn't stay in the small-error regime it was designed for).
+almost five orders of magnitude. The *same* recursion, started at a
+physical error rate only three times higher, takes the above-threshold
+case from $1.5\times10^{-4}$ up past $6.5\times10^{-2}$, worse by nearly
+three orders of magnitude and still climbing. The small-$p$ approximation
+behind the recursion is breaking down by then, because above threshold
+the gadget doesn't stay in the small-error regime it was designed for.
 
-Pushing the below-threshold case further: reaching a target logical
-error rate of $\varepsilon = 10^{-18}$ (a plausible target for a
-cryptographically long algorithm) needs
-$L \approx \log_2\!\big(\ln(1/(c\varepsilon))/\ln(1/0.5)\big)$, which
-`REQUIRED_LEVELS_CONTINUOUS` evaluates to
-{REQUIRED_LEVELS_CONTINUOUS.toFixed(2)}, so `REQUIRED_LEVELS` =
+To reach a target logical error rate of $\varepsilon = 10^{-18}$ (a
+plausible target for a cryptographically long algorithm) from the
+below-threshold start takes
+$L \approx \log_2\!\big(\ln(1/(c\varepsilon))/\ln(1/0.5)\big)$, which evaluates to
+{REQUIRED_LEVELS_CONTINUOUS.toFixed(2)}, so
 {REQUIRED_LEVELS} integer levels. Continuing the recursion confirms it:
 $p_5 \approx 2.33\times10^{-14}$ (not yet below target) and
-$p_6 \approx 5.42\times10^{-24}$ (comfortably below it). Six levels of a
-7-qubit code cost $7^6$ physical qubits per logical qubit, which
-`TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT` puts at
-{TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT.toLocaleString("en-US")}: a large number, but a
-**polylogarithmic**, not exponential, function of $1/\varepsilon$.
+$p_6 \approx 5.42\times10^{-24}$ (comfortably below it). Six levels of the 7-qubit Steane code cost $7^6$ data qubits per logical qubit, which comes to
+{TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT.toLocaleString("en-US")} before any ancilla is counted. A surface code needs far fewer: by the capstone's scaling law, even at a physical error rate of $10^{-3}$, twenty times higher than here, distance $35$, or $2{,}449$ physical qubits, meets the same target, because its threshold is about a hundred times higher. The Steane figure is large, but it is a
+**polylogarithmic** function of $1/\varepsilon$.
+
 Reaching $\varepsilon = 10^{-36}$ instead, i.e. *squaring* the accuracy
 demand, moves the same formula to
 {DEEPER_REQUIRED_LEVELS_CONTINUOUS.toFixed(2)} continuous levels, so
-`DEEPER_REQUIRED_LEVELS` = {DEEPER_REQUIRED_LEVELS}: exactly **one**
+{DEEPER_REQUIRED_LEVELS} levels: exactly **one**
 more level, not a couple. But one more level is one more full factor of
 the branching number, from
 {TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT.toLocaleString("en-US")} to
-{DEEPER_TOTAL_PHYSICAL_QUBITS.toLocaleString("en-US")} physical qubits
+{DEEPER_TOTAL_PHYSICAL_QUBITS.toLocaleString("en-US")} data qubits
 per logical qubit, a factor of
 {DEEPER_QUBIT_COST_FACTOR.toFixed(0)}: considerably more than double.
 That is what the $N_L=\big(\ln(1/(c\varepsilon))/\ln(1/r)\big)^{\log_2 7}$
 formula above says too, whose continuous form gives a ratio of about
 $10$ that rounding to whole levels brings down to
-{DEEPER_QUBIT_COST_FACTOR.toFixed(0)}. The reassuring part is not that the cost barely
-moves; it is *what* the cost is a function of. $N_L$ is a fixed power of
-a **logarithm** of $1/\varepsilon$, so squaring the accuracy demand
-multiplies the machine by a constant, where an exponential dependence on
-$1/\varepsilon$ would have squared it.
+{DEEPER_QUBIT_COST_FACTOR.toFixed(0)}. What keeps this affordable is what
+the cost depends on. $N_L$ is a fixed power of a **logarithm** of
+$1/\varepsilon$, so squaring the accuracy demand multiplies the machine
+by a constant, where a polynomial dependence on $1/\varepsilon$ would
+have squared it.
 
-<InteractiveSection title="The double exponential, plotted" description="log10 of the logical error rate p_L versus concatenation level L, for the two worked cases above. The below-threshold curve (brand color) collapses toward the bottom of the chart; the above-threshold curve (warning color), started from a physical error rate only three times further from p_th, climbs instead. Same recursion, opposite direction, exactly as derived above.">
+<InteractiveSection title="Logical error rate against concatenation level" description="log₁₀ of the logical error rate at each concatenation level L, for the two cases above. The below-threshold curve (solid) collapses toward the bottom of the chart. The above-threshold curve (dashed), started from a physical error rate only three times higher, climbs under the same recursion.">
   <ParametricCurve
     frames={thresholdComparisonFrames}
     xAxisLabel="concatenation level L"
-    yAxisLabel="log₁₀(p_L)"
-    ariaLabel="Log base 10 of the logical error rate p_L plotted against concatenation level L from 0 to 4, for two cases sharing the same recursion p_(k+1) = c times p_k squared with c = 10^4: p0 = 0.5 times p_th falls from about -4.3 to -8.8, a rapid downward collapse, while p0 = 1.5 times p_th rises from about -3.8 to -1.2, climbing instead"
+    yAxisLabel="log₁₀(logical error rate)"
+    ariaLabel="Log base 10 of the logical error rate pL plotted against concatenation level L from 0 to 4, for two cases sharing the same recursion pₖ₊₁ = c times pₖ squared with c = 10⁴: p0 = 0.5 times pₜₕ falls from about -4.3 to -8.8, a rapid downward collapse, while p0 = 1.5 times pₜₕ rises from about -3.8 to -1.2, climbing instead"
   />
 </InteractiveSection>
 
-## Two Thresholds, Routinely Confused
+## Proven and simulated threshold values
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating different threshold theorems' numerical threshold values as
 contradicting each other.** The original concatenated-code threshold
-theorems are typically *fully rigorous, adversarial-noise-model proofs*,
+theorems are typically *fully rigorous proofs for a stated local noise model*,
 but the constants they can actually prove tend to be small and
 pessimistic (often quoted far below 1%, sometimes several orders of
 magnitude smaller, depending heavily on the specific fault-tolerant
@@ -499,6 +477,10 @@ percent-level physical error rates. Neither number is "the" threshold:
 comparing threshold values across code families, proof techniques, and
 noise-model assumptions is subtle, and a different quoted
 number reflects different assumptions, not different underlying physics.
+The Error Correction course's
+[capstone](/lessons/quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead)
+quotes the surface code at physical error rates near $10^{-3}$, which is the
+regime of that code's overhead estimates, not this lesson's proven threshold.
 </Callout>
 
 <Callout type="mistake">
@@ -507,29 +489,28 @@ number reflects different assumptions, not different underlying physics.
 $p_L \to 0$ as $L\to\infty$, and that polylog-in-$1/\varepsilon$ qubit
 cost gets you to any *fixed*, arbitrarily small target $\varepsilon>0$:
 it does not claim zero error is achievable, and it says nothing at all
-about what happens if the physical error rate itself sits above
-$p_{\text{th}}$, where (as the worked example above shows numerically)
-the same machinery drives the logical error rate *up*, not down.
+about what happens above the proven $p_{\text{th}}$. The upward march in
+the worked example above is what the recursion does when it is taken as
+an equality.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the same recursion $p_{k+1} \approx c\,p_k^2$ with $c = 10^4$,
    take a physical error rate three-quarters of the way to threshold,
    $p_0 = 0.75\,p_{\text{th}} = 7.5\times10^{-5}$. Compute $p_1$, $p_2$,
    and $p_3$, and compare how much more slowly this sequence collapses
-   than the lesson's own $p_0 = 0.5\,p_{\text{th}}$ column in the
-   worked-example table.
+   than the $p_0 = 0.5\,p_{\text{th}}$ column in the table above.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    $p_1=5.625\times10^{-5}$, $p_2=3.164\times10^{-5}$,
-   $p_3=1.001\times10^{-5}$. Three levels of concatenation have bought a
+   $p_3=1.001\times10^{-5}$. Three levels of concatenation gain a
    factor of $7.5$, where the same three levels at
-   $p_0=0.5\,p_{\text{th}}$ bought a factor of $128$.
+   $p_0=0.5\,p_{\text{th}}$ gain a factor of $128$.
 
-   Turning the crank:
+   Step by step:
 
    $$
    p_1 = 10^4(7.5\times10^{-5})^2 = 5.625\times10^{-5},
@@ -543,8 +524,7 @@ the same machinery drives the logical error rate *up*, not down.
    p_3 = 10^4(3.164\times10^{-5})^2 = 1.001\times10^{-5}.
    $$
 
-   The closed form makes the comparison exact rather than impressionistic.
-   With $r=cp_0$,
+   The closed form makes the comparison exact. With $r=cp_0$,
 
    $$
    \frac{p_L}{p_0} = r^{\,2^L-1},
@@ -553,28 +533,28 @@ the same machinery drives the logical error rate *up*, not down.
    so three levels multiply the error rate by $r^7$. At $r=0.5$ that is
    $1/128$; at $r=0.75$ it is $0.1335$, a factor of $7.5$. A physical
    error rate only $1.5$ times worse produces a suppression $17$ times
-   weaker, and both cost the identical $7^3=343$ physical qubits per
+   weaker, and both cost the same $7^3=343$ data qubits per
    logical qubit.
 
-   The honest way to price that is to ask what $r=0.75$ must spend to
+   To put a price on that, ask what $r=0.75$ must spend to
    match what $r=0.5$ achieves at three levels, namely
    $3.91\times10^{-7}$. Four levels gives $10^{-4}\times0.75^{16} =
    1.00\times10^{-6}$, still worse. Five levels gives
    $10^{-4}\times0.75^{32} = 1.00\times10^{-8}$, finally better. So
-   $L=5$, at $7^5=16{,}807$ physical qubits per logical qubit against the
-   other device's $343$. **A factor of $1.5$ in gate fidelity is worth a
-   factor of $49$ in hardware**, and that ratio is the entire argument
-   for why fabrication and control teams chase fidelity long after they
-   are already below threshold.
+   $L=5$, at $7^5=16{,}807$ data qubits per logical qubit against the
+   other device's $343$. **A factor of $1.5$ in physical error rate is worth a
+   factor of $49$ in data qubits**, and that ratio is why fabrication and
+   control teams keep chasing fidelity long after they are below
+   threshold.
 
-   **The wrong turn** is reading "below threshold" as a binary that has
-   been passed. Both devices are below threshold and both improve
-   without limit, so the theorem's guarantee is satisfied in both cases.
+   It is a mistake to read "below threshold" as a box that has been
+   ticked. Both devices are below threshold and both improve without
+   limit, so the theorem's guarantee is satisfied in both cases.
    What differs is the base $r$ that gets raised to $2^L$, and since $L$
    enters only through an exponent while $r$ sets what is being
    exponentiated, no amount of concatenation compensates for a worse $r$
    in a fixed qubit budget. Being under the threshold is the entry
-   requirement; the distance under it is the whole of the economics.
+   requirement, and the distance under it sets the whole of the economics.
 
    </details>
 
@@ -590,41 +570,40 @@ the same machinery drives the logical error rate *up*, not down.
    They hurt, by a factor of about $15$.
 
    $$
-   p_1 = 1.440\times10^{-4},\quad
-   p_2 = 2.074\times10^{-4},\quad
-   p_3 = 4.300\times10^{-4},\quad
-   p_4 = 1.849\times10^{-3}.
+   \begin{aligned}
+   p_1 &= 1.440\times10^{-4},\\
+   p_2 &= 2.074\times10^{-4},\\
+   p_3 &= 4.300\times10^{-4},\\
+   p_4 &= 1.849\times10^{-3}.
+   \end{aligned}
    $$
 
    Each of those is $10^{-4}\times1.2^{2^k}$, and the same ratio formula
    as question 1 gives $p_4/p_0 = 1.2^{15} = 15.4$ directly. So $7^4 =
-   2{,}401$ physical qubits have been spent per logical qubit to make
+   2{,}401$ data qubits have been spent per logical qubit to make
    that logical qubit fifteen times *less* reliable than one bare
-   physical qubit. There is no reading of that trade under which it is
-   worth making.
+   physical qubit. That trade is never worth making.
 
-   The comparison with the lesson's $1.5\,p_{\text{th}}$ column is the
-   interesting part. There the same four levels degrade the error rate by
-   $1.5^{15}=438$, nearly thirty times worse than here. So being closer
-   to threshold from above genuinely is less catastrophic, and that fact
-   is a trap: a device at $1.2\,p_{\text{th}}$ can run a level-1 or
-   level-2 experiment, see a logical error rate in the same order of
-   magnitude as its physical one, and read that as "roughly break even,
-   we are nearly there." The recursion is not nearly there. It is on the
-   wrong side of a fixed point, and the only thing distinguishing $1.2$
-   from $1.5$ is how fast the damage compounds.
+   Compare this with the $1.5\,p_{\text{th}}$ column. There the same four
+   levels degrade the error rate by $1.5^{15}=438$, nearly thirty times
+   worse than here. So being closer to threshold from above is less
+   catastrophic, and that is a trap: a device at $1.2\,p_{\text{th}}$ can
+   run a level-1 or level-2 experiment, see a logical error rate in the
+   same order of magnitude as its physical one, and read that as "roughly
+   break even, we are nearly there". It is on the wrong side of a fixed
+   point, and only the speed at which the damage compounds distinguishes
+   $1.2$ from $1.5$.
 
    **The one diagnostic that works** is the sign of the change from level
    to level, not its magnitude. $p_1>p_0$ already, at the very first
    level, and that single comparison settles which side of threshold the
    device is on. It costs one level of encoding to measure and needs no
-   knowledge of $c$ or $p_{\text{th}}$ at all. This is exactly the test
-   the Willow result reports in the surface-code language: logical error
-   rate falling as distance grows is the below-threshold signature, and
-   the factor by which it falls is a secondary number.
+   knowledge of $c$ or $p_{\text{th}}$ at all. The Willow result reports
+   this test in surface-code language: logical error rate falling as
+   distance grows is the below-threshold signature, and the factor by
+   which it falls is a secondary number.
 
-   **A caveat the lesson flags and this case makes concrete.** Above
-   threshold the recursion eventually returns values above $1$, which are
+   **A caveat about numbers above 1.** Above threshold the recursion eventually returns values above $1$, which are
    not probabilities. Here that does not happen until $L=6$
    ($p_6\approx11.7$), so the four numbers above are at least
    self-consistent as probabilities. They are still not trustworthy in
@@ -636,38 +615,40 @@ the same machinery drives the logical error rate *up*, not down.
 
    </details>
 
-3. The lesson shows that reaching $\varepsilon = 10^{-18}$ from
+3. Reaching $\varepsilon = 10^{-18}$ from
    $p_0 = 0.5\,p_{\text{th}}$ needs $L = 6$ levels of the Steane code,
-   costing $7^6 = 117{,}649$ physical qubits per logical qubit. Using
+   costing $7^6 = 117{,}649$ data qubits per logical qubit. Using
    $L = \log_2\!\big(\ln(1/(c\varepsilon))/\ln(1/r)\big)$ with the same
    $r = cp_0 = 0.5$, find the smallest integer $L$ needed to reach a
    far less demanding target of $\varepsilon = 10^{-9}$, and the
-   corresponding physical-qubit cost per logical qubit.
+   corresponding data-qubit cost per logical qubit.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $L=5$, costing $7^5 = 16{,}807$ physical qubits per logical qubit.
+   $L=5$, costing $7^5 = 16{,}807$ data qubits per logical qubit.
 
    Substituting $c\varepsilon = 10^4\times10^{-9} = 10^{-5}$ and
    $\ln(1/r)=\ln2$:
 
    $$
-   L = \log_2\!\left(\frac{\ln(10^{5})}{\ln 2}\right)
-     = \log_2\!\left(\frac{11.513}{0.6931}\right)
-     = \log_2(16.61) = 4.05 ,
+   \begin{aligned}
+   L &= \log_2\!\left(\frac{\ln(10^{5})}{\ln 2}\right) \\
+   &= \log_2\!\left(\frac{11.513}{0.6931}\right) \\
+   &= \log_2(16.61) = 4.05 ,
+   \end{aligned}
    $$
 
    and since only whole levels exist, round **up** to $L=5$.
 
-   Confirm against the recursion rather than trusting the rounding, because
-   $4.05$ is uncomfortably close to $4$. Four levels give
+   Check the recursion before trusting the rounding, because $4.05$ is
+   close to $4$. Four levels give
    $p_4 = 10^{-4}\times0.5^{16} = 1.53\times10^{-9}$, which misses the
-   $10^{-9}$ target, narrowly but genuinely. Five levels give
+   $10^{-9}$ target, narrowly. Five levels give
    $p_5 = 10^{-4}\times0.5^{32} = 2.33\times10^{-14}$, five orders of
    magnitude past it.
 
-   **That overshoot is the real lesson here.** There is no configuration
+   **The overshoot is large.** There is no configuration
    between $1.5\times10^{-9}$ and $2.3\times10^{-14}$. Concatenation
    squares the suppression at each step, so the available operating
    points are sparse, and a design that needs $10^{-9}$ ends up buying
@@ -675,24 +656,22 @@ the same machinery drives the logical error rate *up*, not down.
    ask for. The same granularity shows up in the surface code as the
    jump from distance $d$ to $d+2$, and in magic-state factories as the
    jump from one distillation round to two. Whole-number resources are
-   why real resource estimates are so often dominated by rounding.
+   why resource estimates are so often dominated by rounding.
 
-   **Now compare the two targets, which is where the polylogarithm stops
-   being an asymptotic remark.** Relaxing the requirement from
+   **Now compare the two targets.** Relaxing the requirement from
    $10^{-18}$ to $10^{-9}$, a *billion-fold* weakening of the accuracy
-   demand, saves exactly one level: $117{,}649$ qubits become $16{,}807$,
-   a factor of $7$. That cuts both ways, and the direction that matters
-   is the encouraging one. Since demanding a billion times more accuracy
-   costs only $7\times$ the hardware, a fault-tolerant machine's size is
-   set almost entirely by how many logical qubits and gates the algorithm
-   needs, and almost not at all by how reliable each one has to be. That
-   is the practical content of "polylogarithmic overhead," and it is why
-   resource estimates spend their pages on gate counts rather than on
-   target error rates.
+   demand, saves exactly one level: $117{,}649$ data qubits become
+   $16{,}807$, a factor of $7$. Read the other way, demanding a billion
+   times more accuracy costs only one more level, a fixed factor in
+   hardware. A fault-tolerant machine's size is therefore set almost
+   entirely by how many logical qubits and gates the algorithm needs, and
+   almost not at all by how reliable each one has to be. That is the
+   practical content of "polylogarithmic overhead," and it is why resource
+   estimates spend their pages on gate counts rather than on target error
+   rates.
 
-   **The wrong turn** is taking $L=4.05$ and rounding to the nearest
-   integer. The formula returns the real-valued level at which $p_L$
-   would exactly equal $\varepsilon$; anything below it is a level that
+   Don't round $L=4.05$ to the nearest integer. The formula returns the
+   real-valued level at which $p_L$ would exactly equal $\varepsilon$; anything below it is a level that
    has not reached the target. Always round up, and when the fractional
    part is small, check the recursion directly, since $L=4$ misses here
    by only $53\%$ and a plot would not show the difference.
@@ -704,10 +683,11 @@ the same machinery drives the logical error rate *up*, not down.
 ## Summary
 
 - The threshold theorem, proved independently by several groups
-  (Shor, Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek, and others)
+  (Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek, and others, building
+  on Shor's fault-tolerant constructions)
   around 1996–1998, showed that below a constant physical error rate
   $p_{\text{th}}$, concatenated encoding drives logical error
-  *arbitrarily* low, resolving the era's genuine doubt about whether
+  *arbitrarily* low, resolving the era's doubt about whether
   continuous, realistic noise could ever be tamed at all.
 - The concatenated-code proof rests on one recursion,
   $p_{k+1}\approx c\,p_k^2$, unrolled to
@@ -716,24 +696,13 @@ the same machinery drives the logical error rate *up*, not down.
   is a double-exponential blowup.
 - Inverting the recursion shows a target logical error rate
   $\varepsilon$ needs only $L=O(\log\log(1/\varepsilon))$ concatenation
-  levels, and therefore only **polylogarithmic**, not polynomial or
-  exponential, total qubit overhead in $1/\varepsilon$. That is the
-  theorem's real quantitative content.
+  levels, and therefore only **polylogarithmic** total qubit overhead in
+  $1/\varepsilon$, which is the quantitative content of the theorem.
 - The surface code's numerical, decoder-specific threshold estimates
   (prerequisite lesson) and the original concatenated-code proofs reach
-  the same qualitative conclusion by different mechanisms, with
-  different tradeoffs: rigorous-but-pessimistic versus
-  numerical-but-realistic, not competing physics.
-- This is the mathematical fact underwriting the Quantum Hardware
-  track's entire scaling roadmap: below threshold, physical error
-  rates do not compound without bound; they can be suppressed
-  arbitrarily far at polylog cost.
-
-## From Proven Constant to Engineering Target
-
-<NextDiscovery>
-  The [capstone](/lessons/apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm)
-  takes this lesson's polylog-overhead formula out of the abstract and
-  applies it to a full, concrete resource estimate for running one real
-  algorithm fault-tolerantly.
-</NextDiscovery>
+  the same qualitative conclusion by different mechanisms. One is
+  numerical and close to hardware, the other rigorous and pessimistic, and
+  they do not compete as physics.
+- The Quantum Hardware track's scaling roadmap rests on this: below
+  threshold, physical error rates do not compound without bound, and they
+  can be suppressed arbitrarily far at polylog cost.

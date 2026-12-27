@@ -65,7 +65,7 @@ export const doesThisStateFactor: MultipleChoiceProblem = {
   ],
   solution: {
     steps: [
-      { description: "Match coefficients against $|a\\rangle\\otimes|b\\rangle=a_0b_0|00\\rangle+a_0b_1|01\\rangle+a_1b_0|10\\rangle+a_1b_1|11\\rangle$.", latex: "a_0b_0=\\tfrac12,\\ a_0b_1=\\tfrac12,\\ a_1b_0=\\tfrac12,\\ a_1b_1=-\\tfrac12" },
+      { description: "Match coefficients against $|a\\rangle\\otimes|b\\rangle=a_0b_0|00\\rangle+a_0b_1|01\\rangle+a_1b_0|10\\rangle+a_1b_1|11\\rangle$.", latex: "\\begin{gathered} a_0b_0=\\tfrac12,\\ a_0b_1=\\tfrac12, \\\\ a_1b_0=\\tfrac12,\\ a_1b_1=-\\tfrac12 \\end{gathered}" },
       { description: "Since $a_0b_0=a_0b_1\\neq0$, $a_0\\neq0$, so $b_0=b_1$." },
       { description: "But then $a_1b_0=a_1b_1$ would be required, yet the target needs $a_1b_0=\\frac12$ and $a_1b_1=-\\frac12$, which are unequal. No such $a_0,a_1,b_0,b_1$ exist." },
     ],
@@ -75,9 +75,9 @@ export const doesThisStateFactor: MultipleChoiceProblem = {
     correctIdea: "A quick check against the 'obvious' candidate product states (built from $|\\pm\\rangle$) is useful, but only a full coefficient-matching argument proves factorization is impossible in general.",
     whyCorrect: "The contradiction ($b_0=b_1$ forced, yet $a_1b_0\\neq a_1b_1$ required) is airtight and doesn't depend on which candidate product states happen to have been tried.",
     whyWrong: [
-      { optionId: "a", text: "A real product state, with all four coefficients positive. The target carries a minus on |11⟩." },
-      { optionId: "b", text: "A real product state whose minus signs land on |01⟩ and |11⟩, not on |11⟩ alone." },
-      { optionId: "d", text: "A real product state whose minus signs land on |10⟩ and |11⟩. A single minus sign on |11⟩ is the pattern no product state can produce." },
+      { optionId: "a", text: "A real product state, with all four coefficients positive. The target carries a minus on $|11\\rangle$." },
+      { optionId: "b", text: "A real product state whose minus signs land on $|01\\rangle$ and $|11\\rangle$, not on $|11\\rangle$ alone." },
+      { optionId: "d", text: "A real product state whose minus signs land on $|10\\rangle$ and $|11\\rangle$. A single minus sign on $|11\\rangle$ is the pattern no product state can produce." },
     ],
   },
 };

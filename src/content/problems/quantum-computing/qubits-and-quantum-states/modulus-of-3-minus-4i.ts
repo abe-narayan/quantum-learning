@@ -25,17 +25,17 @@ export const modulusOf3Minus4i: NumericProblem = {
     type: "numeric",
     value: modulus,
     tolerance: 0.01,
-    incorrectFeedback: "Use |z| = √(a² + b²), where a is the real part and b is the imaginary part (including its sign doesn't matter since it gets squared).",
+    incorrectFeedback: "Use $|z| = \\sqrt{a^2 + b^2}$, where a is the real part and $b$ is the imaginary part (including its sign doesn't matter since it gets squared).",
     nearMisses: [
-      { value: 25, feedback: "25 is |z|², the sum of the squares. The modulus is its square root." },
-      { value: -1, feedback: "−1 is 3 + (−4), adding the parts without squaring them. The modulus is a distance in the plane, so it squares, adds, then takes the root." },
+      { value: 25, feedback: "25 is $|z|^2$, the sum of the squares. The modulus is its square root." },
+      { value: -1, feedback: "−1 is $3 +(-4)$, adding the parts without squaring them. The modulus is a distance in the plane, so it squares, adds, then takes the root." },
       { value: 7, feedback: "7 adds the magnitudes 3 and 4 directly. Distance in the plane combines perpendicular components by Pythagoras, not by addition." },
     ],
   },
   hints: [
-    { text: "The modulus formula is |z| = √(zz*) = √(a² + b²)." },
-    { text: "Here a = 3, b = -4. Squaring a negative number gives a positive result, so the sign of b doesn't matter here." },
-    { text: "Compute √(3² + (-4)²) = √(9 + 16) = √25." },
+    { text: "The modulus formula is $|z| = \\sqrt{zz^*} = \\sqrt{a^2 + b^2}$." },
+    { text: "Here $a = 3$, $b = -4$. Squaring a negative number gives a positive result, so the sign of $b$ doesn't matter here." },
+    { text: "Compute $\\sqrt{3^2 +(-4)^2} = \\sqrt{9 + 16} = \\sqrt{25}$." },
   ],
   solution: {
     steps: [
@@ -47,10 +47,10 @@ export const modulusOf3Minus4i: NumericProblem = {
   },
   explanation: {
     correctIdea: "The modulus is the distance from the origin to the point (3, -4) in the complex plane, computed the same way as an ordinary 2D distance.",
-    whyCorrect: "|z|² = zz* = (3−4i)(3+4i) = 9 + 12i − 12i − 16i² = 9 + 16 = 25, so |z| = √25 = 5.",
+    whyCorrect: "$|z|^2 = zz^* = (3-4i)(3+4i) = 9 + 12i - 12i - 16i^2 = 9 + 16 = 25$, so $|z| = \\sqrt{25} = 5$.",
     whyWrong: [
-      "Forgetting to square before adding (using 3 + (-4) = -1 directly) skips the modulus formula's actual structure.",
-      "Reporting a negative modulus is impossible: |z| is always ≥ 0 by definition, a length.",
+      "Forgetting to square before adding (using $3 +(-4) = -1$ directly) skips the modulus formula's actual structure.",
+      "Reporting a negative modulus is impossible: $|z|$ is always ≥ 0 by definition, a length.",
     ],
   },
 };

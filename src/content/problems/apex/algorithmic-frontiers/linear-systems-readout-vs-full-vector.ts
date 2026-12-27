@@ -15,7 +15,7 @@ export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "This lesson's worked example produced a state with amplitudes (0.7071, 0.7071) for b=(1,1)ᵀ, and showed that ⟨x|X|x⟩=1 is a legitimate quantity extracted from a handful of measurements. Explain precisely why claiming the algorithm 'outputs the solution vector x' is misleading, and what specifically would have to be true about the desired output for a real, unqualified quantum speedup to survive at large N.",
+      "This lesson's worked example produced a state with amplitudes (0.7071, 0.7071) for $b=(1,1)^{T}$, and showed that $\\langle x|X|x\\rangle=1$ is a legitimate quantity extracted from a handful of measurements. Explain precisely why claiming the algorithm 'outputs the solution vector x' is misleading, and what specifically would have to be true about the desired output for a real, unqualified quantum speedup to survive at large N.",
     placeholder: "Think about what it costs, as N grows, to read every amplitude of an N-dimensional state to fixed precision, versus what it costs to read one expectation value...",
   },
   answer: {
@@ -43,7 +43,7 @@ export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
           "all n amplitudes",
         ],
         missingFeedback:
-          "You have named the cheap side but not the expensive one. Rebuilding the entire solution vector to fixed precision is a measurement job in its own right, and its price is what cancels the advantage of holding N numbers on log₂N qubits.",
+          "You have named the cheap side but not the expensive one. Rebuilding the entire solution vector to fixed precision is a measurement job in its own right, and its price is what cancels the advantage of holding $N$ numbers on $\\log_2N$ qubits.",
       },
     ],
     incorrectFeedback:
@@ -53,26 +53,26 @@ export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
     modelAnswers: [
       "Saying it 'outputs x' is misleading because you get a quantum state, not a list of numbers. Reading every amplitude means tomography, and that cost grows with the dimension until it erases the speedup. It only survives if what you actually want is a small readout like an expectation value you can get from a few measurements.",
       "The algorithm hands you the state, not the vector. To get all N amplitudes you would need tomography that scales with the dimension and kills the speedup. If instead you only need one observable, a few measurements are enough and the advantage is real.",
-      "You never get to see every amplitude. Extracting all of them is a cost that grows with the size of the problem and destroys the speedup. The claim is only honest when the desired output is one expectation value, which O(1) measurements give you.",
+      "You never get to see every amplitude. Extracting all of them is a cost that grows with the size of the problem and destroys the speedup. The claim holds only when the desired output is one expectation value, which O(1) measurements give you.",
     ],
   },
   hints: [
-    { text: "The register holding x sits on log₂N qubits. A single shot does not hand those N numbers back; it returns one bitstring sampled from them." },
+    { text: "The register holding $x$ sits on $\\log_2N$ qubits. A single shot does not hand those $N$ numbers back; it returns one bitstring sampled from them." },
     { text: "Some questions about x can be answered to fixed precision with a number of repeated runs that does not depend on how large the system is. Ask which ones." },
     { text: "Rebuilding the entire vector to fixed precision is a different and much larger measurement job. Ask what that job costs, and compare it against what the encoding saved." },
   ],
   solution: {
     steps: [
       { description: "The algorithm's output is a quantum state, not a list of classical numbers; (0.7071, 0.7071) are amplitudes encoded across qubits, inaccessible directly by measurement." },
-      { description: "A small readout (an expectation value like ⟨x|X|x⟩=1, or a handful of specific amplitudes) can be estimated with a number of measurements that does not grow with the system size N, preserving the algorithm's log₂N-qubit advantage." },
+      { description: "A small readout (an expectation value like $\\langle x|X|x\\rangle = 1$, or a handful of specific amplitudes) can be estimated with a number of measurements that does not grow with the system size $N$, preserving the algorithm's $\\log_2N$-qubit advantage." },
       { description: "Reconstructing the full N-dimensional vector x to fixed precision is a state-tomography problem whose cost scales with N, which erases the exponential-in-N advantage the algorithm was built to provide; a real, unqualified speedup requires the desired output to be a small readout, not the full vector." },
     ],
     finalAnswer:
-      "Claiming the algorithm 'outputs x' is misleading because the output is a quantum state whose amplitudes aren't classically readable without a tomography-scale cost that grows with N. Only when the actual goal is a small readout (an expectation value or a few amplitudes), extractable with O(1)-scale measurements, does the quantum advantage survive.",
+      "Claiming the algorithm 'outputs x' is misleading because the output is a quantum state whose amplitudes aren't classically readable without a tomography-scale cost that grows with N. Only when the actual goal is a small readout (an expectation value or a few amplitudes), extractable with $O(1)$-scale measurements, does the quantum advantage survive.",
   },
   explanation: {
     correctIdea: "The entire quantum-versus-classical comparison hinges on what counts as 'the answer': a full vector, or a small extracted quantity.",
-    whyCorrect: "This is the fourth of the lesson's four honesty conditions, and the reason careful treatments of HHL/QSVT-based linear solvers always specify what is being read out.",
+    whyCorrect: "This is the fourth of the lesson's four conditions for a fair claim, and the reason careful treatments of HHL/QSVT-based linear solvers always specify what is being read out.",
     whyWrong: ["Saying only 'you need to measure the state' without naming that a small readout specifically (not full tomography) is what preserves the speedup misses the actual mechanism of the caveat."],
   },
 };

@@ -1,24 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ExternalFigure } from "@/components/mdx/ExternalFigure";
+import photoSources from "@/lib/legal/photoSources.json";
+import { photosByTrack } from "@/lib/legal/photos";
 import { getAllLessonSlugs } from "../lessons";
 
-// Regression coverage for the bug where next.config.ts's CSP `img-src`
-// directive didn't allow-list the external image hosts every lesson's
-// <ExternalFigure> actually points at: every image on the site silently
-// rendered as a broken-image icon, while `next build` and `tsc` both
-// reported total success (see ExternalFigure.tsx and next.config.ts's CSP
-// comment for the full story). These tests operate on the RAW `.mdx` source
-// text (not the compiled/loaded lesson module) so they can inspect the
-// literal <ExternalFigure ... /> JSX and catch a bad `src`/missing
-// attribution before it ever reaches a browser.
+// Every photograph in a lesson is a file of ours under public/images/photos,
+// with its credit beside it: the content security policy lets the browser load
+// pictures from this site only, and a CC licence ends if its terms are not met.
+// These tests operate on the RAW `.mdx` source text (not the compiled/loaded
+// lesson module) so they can inspect the literal <ExternalFigure ... /> JSX and
+// catch a bad `src` or missing attribution before it reaches a browser.
 //
 // There is more than one figure component. <AnnotatedFigure> (a pinned
 // photograph with a keyed legend, src/components/narrative/AnnotatedFigure.tsx)
 // loads its image through exactly the same plain <img> as <ExternalFigure>
 // and is therefore subject to exactly the same CSP block — for a while it was
-// invisible to this suite, so the precise failure this file exists to prevent
-// could still ship through it. Every check below now runs over the union of
+// invisible to this suite, so a fault in it could ship unnoticed. Every check below now runs over the union of
 // both components' usages; anything the two genuinely differ on is expressed
 // as data in FIGURE_CONTRACTS rather than as a branch inside a test. Adding a
 // third figure component means adding one entry there and nothing else.
@@ -30,35 +31,11 @@ import { getAllLessonSlugs } from "../lessons";
 // in lesson after lesson.
 
 const LESSONS_ROOT = path.join(process.cwd(), "src/content/lessons");
+const PUBLIC_ROOT = path.join(process.cwd(), "public");
+const PHOTOS = "/images/photos/";
 
-/**
- * Parses the exact set of external hosts next.config.ts's CSP `img-src`
- * directive allows straight out of the live config file, so this test suite
- * can't silently drift out of sync with the real CSP the browser enforces
- * (the failure mode this whole file exists to prevent). This is a plain
- * substring/regex extraction, not real TS parsing — deliberately, since
- * next.config.ts's CSP is itself hand-built from plain template-string
- * lines (see its own comments), so a few lines of text extraction here is
- * far more robust than trying to import and evaluate the config module
- * (which pulls in @next/mdx and Next's config-loading machinery) just to
- * read one directive back out.
- */
-function getAllowedImageHostsFromNextConfig(): string[] {
-  const configSource = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
-  // Anchored to the start of a line (ignoring leading whitespace) so this
-  // only matches the real directive inside the CSP template literal, not an
-  // incidental mention of "img-src" inside the file's prose comments above
-  // it (e.g. "`img-src` DOES allow-list..." or "a bare `img-src 'self' ...`
-  // ") — those aren't at the start of a line, so `^\s*img-src` skips them.
-  const imgSrcMatch = configSource.match(/^\s*img-src\s+([^;]+);/m);
-  if (!imgSrcMatch) {
-    throw new Error(
-      "Could not find an `img-src ...;` directive in next.config.ts's CSP header — " +
-        "either the CSP was restructured (update this parser) or removed entirely."
-    );
-  }
-  return [...imgSrcMatch[1].matchAll(/https:\/\/([a-zA-Z0-9.-]+)/g)].map((m) => m[1]);
-}
+/** Where each file came from, written when it was copied here. */
+const SOURCES = photoSources as Record<string, { from: string; originalFile: string; originalWidth?: number }>;
 
 type FigureComponent = "ExternalFigure" | "AnnotatedFigure";
 
@@ -76,15 +53,10 @@ type FigureComponent = "ExternalFigure" | "AnnotatedFigure";
  * *lesson corpus* an uncredited third-party photograph is a licensing
  * problem, not a styling choice.
  *
- * `minimumUsages` is a deliberately slack lower bound, not a census, so
- * neither authoring new figures nor deleting duplicate ones requires
- * touching this file — it exists only to catch the block regex silently
- * matching nothing (e.g. after a component rename), which would make every
- * other test below pass with zero assertions actually exercised. It was
- * previously pinned at the exact count measured when the suite was written,
- * which went red the moment the corpus's duplicate photographs started being
- * removed: a bound whose job is "the regex still matches something" must not
- * also assert that the corpus never shrinks.
+ * `minimumUsages` is the number of each in the corpus when last judged. A
+ * photograph stays where it shows the thing its paragraph is about, and a
+ * redesign once took most of them out without any check noticing. Lower a
+ * number only when removing a photograph on purpose.
  */
 const FIGURE_CONTRACTS: Record<
   FigureComponent,
@@ -95,16 +67,13 @@ const FIGURE_CONTRACTS: Record<
   }
 > = {
   ExternalFigure: {
-    requiredTextAttrs: ["src", "alt", "credit", "creditUrl", "license"],
+    requiredTextAttrs: ["src", "alt", "title", "credit", "creditUrl", "license"],
     requiredExpressionAttrs: [],
-    // 154 real usages across the corpus as of 2026-08-29, and falling as the
-    // duplicate photographs described below are removed.
-    minimumUsages: 120,
+    minimumUsages: 53,
   },
   AnnotatedFigure: {
-    requiredTextAttrs: ["src", "alt", "credit", "creditUrl", "license"],
+    requiredTextAttrs: ["src", "alt", "title", "credit", "creditUrl", "license"],
     requiredExpressionAttrs: ["pins"],
-    // 8 real usages as of 2026-08-29, all hardware/apparatus photographs.
     minimumUsages: 6,
   },
 };
@@ -265,17 +234,6 @@ function collectAllFigures(): Promise<FigureUsage[]> {
 }
 
 describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-src)", () => {
-  it("next.config.ts's CSP img-src directive parses to a non-empty host list", () => {
-    // Sanity check on the parser itself: if this ever comes back empty, every
-    // other test below would trivially "pass" by rejecting all hosts, which
-    // would hide a real regression instead of catching one. Pinning the
-    // exact current hosts here also means this test fails (loudly, with a
-    // clear diff) the moment someone edits next.config.ts's CSP, prompting a
-    // deliberate update rather than a silent drift.
-    const hosts = getAllowedImageHostsFromNextConfig();
-    expect(hosts).toEqual(["upload.wikimedia.org", "www.nist.gov"]);
-  });
-
   it("finds usages of every figure component in the lesson corpus (sanity check for the regex itself)", async () => {
     const figures = await collectAllFigures();
 
@@ -308,37 +266,53 @@ describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-sr
     }
   });
 
-  it("every figure src is https and points at a CSP-allow-listed host", async () => {
-    const allowedHosts = new Set(getAllowedImageHostsFromNextConfig());
+  it("every figure src is a file of ours, with its source recorded", async () => {
     const figures = await collectAllFigures();
 
     for (const figure of figures) {
-      const src = attr(figure, "src");
-      expect(
-        src,
-        `<${figure.component}> in ${figure.file} has no src attribute:\n${figure.raw}`
-      ).toBeTruthy();
+      const src = attr(figure, "src") ?? "";
+      expect(src.startsWith(PHOTOS), `${describeFigure(figure)} must be copied into public${PHOTOS}`).toBe(true);
+      expect(fs.existsSync(path.join(PUBLIC_ROOT, src)), `${describeFigure(figure)}: the file is missing`).toBe(true);
+      expect(SOURCES[src], `${describeFigure(figure)} has no entry in src/lib/legal/photoSources.json`).toBeTruthy();
+    }
+  });
 
-      let url: URL;
-      try {
-        url = new URL(src!);
-      } catch {
-        throw new Error(`${describeFigure(figure)} is not a valid absolute URL`);
+  it("every file in public/images/photos is used, and recorded", async () => {
+    const used = new Set((await collectAllFigures()).map((figure) => attr(figure, "src")));
+    const onDisk = fs.readdirSync(path.join(PUBLIC_ROOT, PHOTOS)).map((name) => `${PHOTOS}${name}`);
+    expect(onDisk.filter((src) => !used.has(src))).toEqual([]);
+    expect(Object.keys(SOURCES).sort()).toEqual(onDisk.sort());
+  });
+
+  it("every figure under a licence meets its terms: title, author, source, licence link, changes", async () => {
+    // CC up to 3.0 requires the title and ends on any breach; every CC version
+    // requires the licence link and a note of changes. The other labels name a
+    // source's own terms, which need a link to them. Public domain needs none.
+    const CC = /^CC (BY(?:-SA)?) (\d\.\d)(?: (DE))?/;
+    for (const figure of await collectAllFigures()) {
+      const license = attr(figure, "license") ?? "";
+      const link = attr(figure, "licenseUrl") ?? "";
+      const cc = license.match(CC);
+      if (cc) {
+        const [, kind, version, port] = cc;
+        const deed = `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${port ? "de/" : ""}`;
+        expect(link.startsWith(deed), `${describeFigure(figure)} needs licenseUrl="${deed}"`).toBe(true);
+      } else if (!license.startsWith("Public domain")) {
+        expect(link, `${describeFigure(figure)} has license="${license}" but no licenseUrl`).toMatch(/^(https:\/\/|\/licenses#)/);
       }
 
-      expect(
-        url.protocol,
-        `${describeFigure(figure)} must use https:, not ${url.protocol}`
-      ).toBe("https:");
-
-      expect(
-        allowedHosts.has(url.hostname),
-        `${describeFigure(figure)} points at host "${url.hostname}", which is ` +
-          `NOT in next.config.ts's CSP img-src allow-list (${[...allowedHosts].join(", ")}). ` +
-          `Either fix the src or add the host to next.config.ts's img-src directive — ` +
-          `otherwise this image will silently render as a broken-image icon in the browser.`
-      ).toBe(true);
+      const source = SOURCES[attr(figure, "src") ?? ""];
+      const width = imageSize(attr(figure, "src") ?? "").width;
+      if (source?.originalWidth && width < source.originalWidth) {
+        expect(attr(figure, "changes") ?? "", `${describeFigure(figure)} was shrunk and must say so`).toContain("resized");
+      }
     }
+  });
+
+  it("lists every lesson photograph on /credits", async () => {
+    const listed = new Set(photosByTrack().flatMap((track) => track.photos.map((photo) => photo.src)));
+    const missing = (await collectAllFigures()).filter((figure) => !listed.has(attr(figure, "src") ?? ""));
+    expect(missing.map(describeFigure)).toEqual([]);
   });
 
   it("every figure has the non-empty attributes its own component requires", async () => {
@@ -387,18 +361,18 @@ describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-sr
   });
 
   it("no photograph is used as filler across more lessons than the corpus allows", async () => {
-    // An audit during this sprint found 80 of 191 figures were duplicates:
+    // At one point 80 of 191 figures were duplicates:
     // the Google Sycamore chip photo in 7 lessons across 4 pillars, von
     // Neumann's portrait in 6, a NIST ion-trapping photo in 5. An image
     // legitimately revisited in a second lesson is fine; the same stock chip
     // in seven is filler, and it teaches the reader that the figures aren't
     // worth looking at.
     //
-    // Measured 2026-08-29, partway through the sprint's deduplication: 162
+    // Measured 2026-08-29, partway through removing duplicates: 162
     // figures over 144 distinct srcs, 13 srcs appearing in more than one
     // lesson, and a worst case of 4 lessons sharing one src (the NIST
-    // ion-trapping photo and the Sycamore chip, both down from 5 and 7 an
-    // hour earlier). The cap is set at that measured worst case, so the gains
+    // ion-trapping photo and the Sycamore chip, down from 5 and 7 earlier
+    // that day). The cap is set at that measured worst case, so the gains
     // already made are locked in and any new sharing beyond today's worst
     // offender fails. Lower it as the remaining duplicates are retired.
     const MAX_LESSONS_SHARING_ONE_IMAGE = 4;
@@ -549,11 +523,13 @@ describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-sr
         `${describeFigure(figure)} has creditUrl="${creditUrl}" — attribution links must be https:, not ${url.protocol}`
       ).toBe("https:");
 
-      const srcHost = new URL(src).hostname;
-      if (srcHost !== "upload.wikimedia.org") {
+      const source = SOURCES[src];
+      const srcHost = new URL(source.from).hostname;
+      // Wikimedia serves originals from `upload` and some thumbnails from `thumb`.
+      if (srcHost !== "upload.wikimedia.org" && srcHost !== "thumb.wikimedia.org") {
         expect(
           url.hostname,
-          `${describeFigure(figure)} is hosted on ${srcHost} but credits ${url.hostname}. The credit link should ` +
+          `${describeFigure(figure)} came from ${srcHost} but credits ${url.hostname}. The credit link should ` +
             `point at the source's own page for this image.`
         ).toBe(srcHost);
         continue;
@@ -563,7 +539,7 @@ describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-sr
         url.hostname === "commons.wikimedia.org" || url.hostname.endsWith(".wikipedia.org");
       expect(
         isWikimediaCredit,
-        `${describeFigure(figure)} loads a Wikimedia-hosted image but credits "${creditUrl}", which is not a ` +
+        `${describeFigure(figure)} is a Wikimedia image but credits "${creditUrl}", which is not a ` +
           `Wikimedia page. Link the image's Commons File: page (or the author's user page) instead.`
       ).toBe(true);
 
@@ -576,12 +552,6 @@ describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-sr
       ).toBe(true);
 
       if (!filePage) continue;
-
-      // `.../commons/thumb/1/1c/Name.jpg/1280px-Name.jpg` and
-      // `.../commons/1/1c/Name.jpg` both carry the original file name in the
-      // segment after the two hash-prefix directories.
-      const srcFileName = new URL(src).pathname.match(/\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/);
-      if (!srcFileName) continue;
 
       const normalize = (value: string) => {
         let decoded = value;
@@ -597,9 +567,9 @@ describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-sr
       expect(
         normalize(filePage[1]),
         `${describeFigure(figure)} credits "${creditUrl}", whose File: page is a different file from the one the ` +
-          `src loads. Point creditUrl at https://commons.wikimedia.org/wiki/File:${srcFileName[1]} — a credit ` +
-          `link to the wrong file is a misattribution, not a formatting nit.`
-      ).toBe(normalize(srcFileName[1]));
+          `picture was copied from. Point creditUrl at https://commons.wikimedia.org/wiki/File:${source.originalFile} ` +
+          `(a credit link to the wrong file is a misattribution).`
+      ).toBe(normalize(source.originalFile));
     }
   });
 
@@ -624,5 +594,73 @@ describe("lesson image invariants (ExternalFigure + AnnotatedFigure + CSP img-sr
           `what the figure is doing in this lesson.`
       ).toBe(false);
     }
+  });
+});
+
+/** Pixel size of a WebP file in public/, from its header. */
+function imageSize(src: string): { width: number; height: number } {
+  const bytes = fs.readFileSync(path.join(PUBLIC_ROOT, src));
+  const chunk = bytes.toString("latin1", 12, 16);
+  if (chunk === "VP8 ") return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
+  if (chunk === "VP8L") {
+    const bits = bytes.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+  }
+  if (chunk === "VP8X") return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 };
+  throw new Error(`${src} is not a WebP file`);
+}
+
+// Lesson photographs once loaded camera originals of several megabytes into a
+// column a few hundred pixels wide.
+describe("image weight and layout", () => {
+  /** A `name={123}` attribute of a figure block. */
+  function numberAttr(figure: FigureUsage, name: string): number | undefined {
+    const match = figure.raw.match(new RegExp(`^\\s*${name}=\\{(\\d+)\\}\\s*$`, "m"));
+    return match ? Number(match[1]) : undefined;
+  }
+
+  it("no photograph is larger than a screen needs", () => {
+    // The column shows a picture at most 640px wide, 1280 on a sharp screen.
+    const heavy = Object.keys(SOURCES).filter(
+      (src) => imageSize(src).width > 1280 || fs.statSync(path.join(PUBLIC_ROOT, src)).size > 600 * 1024
+    );
+    expect(heavy).toEqual([]);
+  });
+
+  // AnnotatedFigure reserves its box from `aspect`; it takes no width or height.
+  it("every ExternalFigure declares its file's pixel width and height", async () => {
+    const figures = await collectAllFigures();
+    const wrong = figures
+      .filter((figure) => figure.component === "ExternalFigure")
+      .filter((figure) => {
+        const size = imageSize(attr(figure, "src")!);
+        return numberAttr(figure, "width") !== size.width || numberAttr(figure, "height") !== size.height;
+      })
+      .map(describeFigure);
+    expect(wrong).toEqual([]);
+  });
+
+  it("ExternalFigure renders a sized, lazy image and a full credit line", () => {
+    const html = renderToStaticMarkup(
+      createElement(ExternalFigure, {
+        src: "/images/photos/example.webp",
+        alt: "A description of the picture",
+        title: "A title",
+        credit: "Someone",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Example.jpg",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        changes: "resized",
+        width: 960,
+        height: 640,
+      })
+    );
+    const img = html.match(/<img[^>]*>/)?.[0] ?? "";
+    for (const attribute of ['width="960"', 'height="640"', 'loading="lazy"', 'decoding="async"']) {
+      expect(img).toContain(attribute);
+    }
+    const text = html.replace(/<span class="sr-only">[^<]*<\/span>/g, "").replace(/<[^>]*>/g, "");
+    expect(text).toContain("Image: \u201cA title\u201d, Someone, CC BY 4.0, resized.");
+    expect(html).toContain('href="https://creativecommons.org/licenses/by/4.0/"');
   });
 });

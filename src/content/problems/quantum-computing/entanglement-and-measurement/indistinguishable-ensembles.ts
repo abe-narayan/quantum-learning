@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const indistinguishableEnsembles: ConceptualProblem = {
   meta: {
     slug: "indistinguishable-ensembles",
-    title: "Why No Experiment Reveals the Preparation Ensemble",
+    title: "Telling Two Recipes for I/2 Apart",
     course: "entanglement-and-measurement",
     lesson: "quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures",
     difficulty: "advanced",
@@ -15,7 +15,7 @@ export const indistinguishableEnsembles: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "A 50/50 mix of {|0⟩,|1⟩} and a 50/50 mix of {|+⟩,|-⟩} both give ρ=I/2. Explain why no possible measurement can determine which ensemble actually prepared a given qubit.",
+      "A 50/50 mix of {$|0\\rangle$,$|1\\rangle$} and a 50/50 mix of {$|+\\rangle$,$|-\\rangle$} both give $\\rho = I/2$. Explain why no possible measurement can determine which ensemble actually prepared a given qubit.",
     placeholder: "Explain using the expectation-value formula...",
   },
   answer: {
@@ -27,12 +27,12 @@ export const indistinguishableEnsembles: ConceptualProblem = {
       {
         phrases: ["trace", "tr(ρa)", "tr(ρ a)", "expectation value", "expectation values", "density matrix", "density operator", "same rho", "same density matrix", "born rule"],
         missingFeedback:
-          "You have asserted that nothing can tell them apart. Back it with the machinery: name the object every measurement prediction is computed from, and the formula that computes it.",
+          "The claim that nothing can tell them apart needs support. Back it with the machinery: name the object every measurement prediction is computed from, and the formula that computes it.",
       },
       {
-        phrases: ["depends only on", "depend only on", "only on ρ", "only on rho", "only on the density", "function of ρ", "function of rho", "function of the density", "determined by ρ", "determined by rho", "same statistics", "identical statistics", "same predictions", "identical predictions", "same probabilities", "no experiment", "cannot distinguish", "can't distinguish", "cannot be distinguished", "indistinguishable"],
+        phrases: ["depends only on", "depend only on", "only on ρ", "only on rho", "only on the density", "function of ρ", "function of rho", "function of the density", "determined by ρ", "determined by rho", "same statistics", "identical statistics", "same predictions", "identical predictions", "same probabilities", "identical probabilities", "same outcome statistics", "identical outcome statistics", "same measurement statistics", "no experiment", "no measurement can", "cannot distinguish", "can't distinguish", "cannot be distinguished", "indistinguishable"],
         missingFeedback:
-          "You have the right formula. Now draw the conclusion from it: say what the outcome statistics are allowed to be a function of, and what follows for two preparations that agree on it.",
+          "The formula is right. Now draw the conclusion from it: say what the outcome statistics are allowed to be a function of, and what follows for two preparations that agree on it.",
       },
     ],
     incorrectFeedback: "Ask what every measurable prediction is computed from. Does the recipe that prepared the qubit appear anywhere in that computation?",
@@ -49,15 +49,15 @@ export const indistinguishableEnsembles: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Any observable's expectation value is $\\langle A\\rangle=\\text{Tr}(\\rho A)$, a function of ρ alone." },
+      { description: "Any observable's expectation value is $\\langle A\\rangle=\\text{Tr}(\\rho A)$, a function of $\\rho$ alone." },
       { description: "Both ensembles produce the identical $\\rho=I/2$, so $\\text{Tr}(\\rho A)$ is identical for every observable $A$." },
-      { description: "Since every possible measurement's statistics reduce to some Tr(ρA), no experiment can distinguish the two preparations." },
+      { description: "Since every possible measurement's statistics reduce to some $\\operatorname{Tr}(\\rho A)$, no experiment can distinguish the two preparations." },
     ],
-    finalAnswer: "Every measurable prediction is an expectation value Tr(ρA), computed from ρ alone, and both ensembles hand you the same ρ. So no experiment can distinguish them.",
+    finalAnswer: "Every measurable prediction is an expectation value $\\operatorname{Tr}(\\rho A)$, computed from $\\rho$ alone, and both ensembles hand you the same $\\rho$. So no experiment can distinguish them.",
   },
   explanation: {
-    correctIdea: "Measurable physics is a function of ρ alone; ensembles giving identical ρ are physically identical states.",
-    whyCorrect: "This follows directly from ⟨A⟩=Tr(ρA) holding for every observable, with no dependence on the preparation recipe.",
-    whyWrong: ["Arguing 'in principle, a clever enough experiment could tell' contradicts the fact that all measurement statistics are already determined by ρ alone."],
+    correctIdea: "Measurable physics is a function of $\\rho$ alone; ensembles giving identical $\\rho$ are physically identical states.",
+    whyCorrect: "This follows directly from $\\langle A\\rangle = \\operatorname{Tr}(\\rho A)$ holding for every observable, with no dependence on the preparation recipe.",
+    whyWrong: ["Arguing 'in principle, a clever enough experiment could tell' contradicts the fact that all measurement statistics are already determined by $\\rho$ alone."],
   },
 };

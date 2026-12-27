@@ -1,62 +1,50 @@
+import type { ReactNode } from "react";
+import { Figure } from "@/components/figure/Figure";
 import { cn } from "@/lib/utils";
 
 export type PipelineStep = {
-  label: string;
-  detail?: string;
+  /** Words. Write a variable as `<var>` and program code as `<code>`. */
+  label: ReactNode;
+  detail?: ReactNode;
+  /** Sets the label of this step in bold. */
   highlight?: boolean;
 };
 
 /**
- * A labeled boxes-and-arrows flow diagram: a classical/quantum hybrid
- * loop, a compilation pipeline, a logical chain of ideas across lessons,
- * a nested code structure. Pure layout (CSS flexbox, wraps on narrow
- * screens) rather than SVG, since the content here is a sequence, not a
- * geometric figure with real coordinates.
+ * The steps of a procedure as a numbered, ruled list: a compilation flow, a
+ * classical and quantum loop, a gate sequence read in order.
  */
-export function PipelineDiagram({ steps, ariaLabel, loop = false }: { steps: PipelineStep[]; ariaLabel: string; loop?: boolean }) {
+export function PipelineDiagram({
+  steps,
+  ariaLabel,
+  loop = false,
+}: {
+  steps: PipelineStep[];
+  ariaLabel: string;
+  loop?: boolean;
+}) {
   return (
-    // `role="group"`, not `role="img"` — the same policy applied to the rest
-    // of this directory. This component's own doc comment says it outright:
-    // "Pure layout (CSS flexbox, wraps on narrow screens) rather than SVG,
-    // since the content here is a sequence, not a geometric figure". There is
-    // no picture under this role — only `step.label` and `step.detail` text
-    // boxes, which are the entire diagram. `img` erased every stage name and
-    // every sub-caption of a compilation pipeline or hybrid loop and left the
-    // caller's one-sentence label standing in for a ten-box flow.
-    // The arrows and the "↻ repeat" glyph are already `aria-hidden`, so
-    // `group` re-exposes the words without introducing double-reads.
-    //
-    // No `tabIndex={0}`: the inner row is `flex flex-wrap`, so on a narrow
-    // screen the step boxes wrap onto new lines instead of overflowing, and no
-    // single box (a short label over a short detail, `px-3` padding) is wide
-    // enough to overflow on its own. A tab stop here would land on a container
-    // with nothing to scroll.
-    <div role="group" aria-label={ariaLabel} className="not-prose overflow-x-auto panel-inset p-5">
-      <div className="flex flex-wrap items-center gap-2">
+    <Figure className="not-prose @container max-w-measure">
+      <ol
+        aria-label={ariaLabel}
+        className="border-y border-ink font-sans text-t2 [&_code]:font-mono [&_code]:text-[max(16px,0.86em)] [&_var]:font-serif [&_var]:text-[1.08em]"
+      >
         {steps.map((step, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <div
-              className={cn(
-                "rounded-(--radius-tight) border px-3 py-2 text-center text-xs font-medium",
-                step.highlight ? "border-accent bg-accent/10 text-accent" : "border-border bg-surface text-foreground"
-              )}
-            >
-              <div>{step.label}</div>
-              {step.detail && <div className="mt-0.5 font-normal text-muted-foreground">{step.detail}</div>}
-            </div>
-            {i < steps.length - 1 && (
-              <span aria-hidden="true" className="text-muted-foreground">
-                &rarr;
-              </span>
+          <li
+            key={i}
+            className="grid grid-cols-[1.5rem_1fr] gap-x-3 border-t border-rule py-2 leading-snug first:border-t-0 @xl:grid-cols-[1.5rem_17rem_1fr]"
+          >
+            <span aria-hidden className="font-semibold">
+              {i + 1}
+            </span>
+            <span className={cn(step.highlight && "font-semibold")}>{step.label}</span>
+            {step.detail && (
+              <span className="col-start-2 min-w-0 break-words font-serif @xl:col-start-auto">{step.detail}</span>
             )}
-          </div>
+          </li>
         ))}
-        {loop && (
-          <span aria-hidden="true" className="ml-1 text-xs text-muted-foreground">
-            &#8635; repeat
-          </span>
-        )}
-      </div>
-    </div>
+      </ol>
+      {loop && <p className="mt-2 font-sans text-t1">Repeat from step 1.</p>}
+    </Figure>
   );
 }

@@ -14,18 +14,18 @@ export const stepScatteringCalculation: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For E = 8 and step height V0 = 2 (natural units), find the reflection probability R.",
+    prompt: "For $E = 8$ and step height $V_{0} = 2$ (natural units), find the reflection probability R.",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value: 0.005155,
     tolerance: 0.0005,
-    incorrectFeedback: "Compute k1=sqrt(2E), k2=sqrt(2(E-V0)), then R=((k1-k2)/(k1+k2))^2.",
+    incorrectFeedback: "Compute $k_1=\\sqrt{2E}$, $k_2=\\sqrt{2(E-V_0)}$, then $R=((k_1-k_2)/(k_1+k_2))^2$.",
     nearMisses: [
-      { value: 0.0718, tolerance: 0.001, feedback: "That is the amplitude ratio (k₁−k₂)/(k₁+k₂). The reflection probability squares it." },
-      { value: 0.994845, tolerance: 0.001, feedback: "That is the transmission probability T = 1 − R. The question asks for the reflected share." },
-      { value: 0, feedback: "A step still reflects even when E exceeds V₀: the wavenumber changes discontinuously, and that mismatch alone produces reflection. Only k₁ = k₂ would give zero." },
+      { value: 0.0718, tolerance: 0.001, feedback: "That is the amplitude ratio $(k_{1}-k_{2})/(k_{1}+k_{2})$. The reflection probability squares it." },
+      { value: 0.994845, tolerance: 0.001, feedback: "That is the transmission probability $T = 1 - R$. The question asks for the reflected share." },
+      { value: 0, feedback: "A step still reflects even when E exceeds $V_{0}$: the wavenumber changes discontinuously, and that mismatch alone produces reflection. Only $k_{1} = k_{2}$ would give zero." },
     ],
   },
   hints: [
@@ -36,13 +36,13 @@ export const stepScatteringCalculation: NumericProblem = {
   solution: {
     steps: [
       { description: "$k_1=\\sqrt{16}=4$, $k_2=\\sqrt{12}\\approx3.4641$." },
-      { description: "$R = \\left(\\dfrac{4-3.4641}{4+3.4641}\\right)^{\\!2} \\approx (0.0718)^2 \\approx 0.00515$." },
+      { description: "$R = \\left(\\dfrac{4-3.4641}{4+3.4641}\\right)^{\\!2}$ $\\approx (0.0718)^2$ $\\approx 0.00515$." },
     ],
     finalAnswer: "$R \\approx 0.00515$",
   },
   explanation: {
-    correctIdea: "Even a modest step (V0 a quarter of E) still produces measurable reflection.",
-    whyCorrect: "Direct substitution into the derived closed-form formula, matching this platform's stepPotentialScattering function.",
-    whyWrong: ["Forgetting to square the ratio (using (k1-k2)/(k1+k2) directly as R) gives a much larger, wrong number, since R is defined via the squared amplitude ratio."],
+    correctIdea: "Even a modest step ($V_{0}$ a quarter of E) still produces measurable reflection.",
+    whyCorrect: "Direct substitution into the derived closed-form formula.",
+    whyWrong: ["Forgetting to square the ratio (using $(k_{1}-k_{2})/(k_{1}+k_{2})$ directly as R) gives a much larger, wrong number, since R is defined via the squared amplitude ratio."],
   },
 };

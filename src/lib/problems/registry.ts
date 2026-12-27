@@ -1,10 +1,10 @@
-import { compareProblemDifficulty, type Problem, type ProblemMeta, type Quiz } from "./types";
+import { compareProblemDifficulty, type Problem } from "./types";
 import { PROBLEMS } from "./registry.generated";
 
 /**
  * Problems are plain, statically-imported TypeScript objects rather than
  * MDX files scanned off disk at runtime (contrast `lib/content/lessons.ts`).
- * See docs/ARCHITECTURE.md §10 for the reasoning — in short, a problem is a
+ * See docs/ARCHITECTURE.md §7b for the reasoning — in short, a problem is a
  * structured record (metadata + typed question/answer/hints/solution), not
  * prose-heavy long-form content, so a plain array of typed imports gives
  * full compile-time checking of every problem's shape with no MDX
@@ -25,10 +25,6 @@ export { PROBLEMS };
 
 export function getAllProblems(): Problem[] {
   return PROBLEMS;
-}
-
-export function getAllProblemMeta(): ProblemMeta[] {
-  return PROBLEMS.map((problem) => problem.meta);
 }
 
 export function getProblem(slug: string): Problem | undefined {
@@ -78,19 +74,4 @@ export function getCourseCheckpointProblems(courseSlug: string, count = 5): Prob
   const step = courseProblems.length / count;
   const indices = Array.from({ length: count }, (_, i) => Math.floor(i * step));
   return indices.map((i) => courseProblems[i]);
-}
-
-/**
- * No quizzes are authored yet — this phase establishes the `Quiz` type and
- * its lookup functions (architecture) without building the quiz-taking UI.
- * See docs/ARCHITECTURE.md §10.
- */
-export const QUIZZES: Quiz[] = [];
-
-export function getAllQuizzes(): Quiz[] {
-  return QUIZZES;
-}
-
-export function getQuiz(slug: string): Quiz | undefined {
-  return QUIZZES.find((quiz) => quiz.slug === slug);
 }

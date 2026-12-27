@@ -1,33 +1,17 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { InteractiveSection } from "@/components/mdx/InteractiveSection";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
-import { uniformSuperposition, applyCostUnitary, applyMixerUnitary, expectedCutSize } from "@/lib/quantum/qaoa";
-import { GraphDiagram } from "@/components/visualizations/GraphDiagram";
+import { GraphDiagram, MixerAngle } from "@/components/visualizations/lazy";
+import { QaoaTriangleCircuit } from "@/components/visualizations/QaoaTriangleCircuit";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization"
 );
 
-export const mixerDemoEdges = [[0, 1], [0, 2], [1, 2]];
-export const mixerDemoGamma = Math.PI / 4;
-export const mixerDemoBetas = [0, Math.PI / 8, Math.PI / 4, (3 * Math.PI) / 8, Math.PI / 2, (5 * Math.PI) / 8, (3 * Math.PI) / 4, (7 * Math.PI) / 8, Math.PI];
-export const mixerDemoBitLabel = (index) => index.toString(2).padStart(3, "0");
-export const mixerDemoStates = mixerDemoBetas.map((beta) => applyMixerUnitary(applyCostUnitary(uniformSuperposition(3), mixerDemoEdges, mixerDemoGamma), beta));
-export const mixerDemoFrames = mixerDemoStates.map((state, i) => ({
-  paramLabel: `β = ${mixerDemoBetas[i].toFixed(3)}, ⟨cut⟩ = ${expectedCutSize(state, mixerDemoEdges).toFixed(3)}`,
-  bars: state.probabilities().map((p, idx) => ({
-    label: mixerDemoBitLabel(idx),
-    value: p,
-    highlight: idx !== 0 && idx !== 7
-  }))
-}));
-export const mixerDemoMaxProb = Math.max(...mixerDemoFrames.flatMap((f) => f.bars.map((b) => b.value)));
-
 export const lessonMeta = {
   title: "QAOA and Combinatorial Optimization",
   description:
-    "Max-Cut as a diagonal cost Hamiltonian, the alternating cost/mixer circuit, and why the resulting expectation value is exactly the expected number of cut edges, derived and checked exactly on the uniform superposition, where the answer is knowable in advance.",
+    "Max-Cut as an energy to minimize, and the layered circuit that searches for a large cut.",
   course: "quantum-algorithms-ii",
   module: "qaoa-and-combinatorial-optimization",
   order: 1,
@@ -35,8 +19,8 @@ export const lessonMeta = {
   estimatedMinutes: 25,
   prerequisites: ["quantum-computing/quantum-algorithms-ii/vqe-a-worked-toy-example"],
   objectives: [
-    "Formulate Max-Cut as a cost Hamiltonian C=Σ(1-Z_iZ_j)/2 over graph edges",
-    "Derive the cost unitary's action as a pure phase e^(-iγ × cut count) on each basis state",
+    "Formulate Max-Cut as a cost Hamiltonian $C=\\sum(1-Z_iZ_j)/2$ over graph edges",
+    "Derive the cost unitary's action as a pure phase $e^{-i\\gamma \\times \\text{cut count}}$ on each basis state",
     "Explain the mixer's role and verify the uniform superposition gives exactly half of every edge cut in expectation",
   ],
 };
@@ -45,28 +29,21 @@ export const lessonMeta = {
 Max-Cut asks you to split a graph's vertices into two groups so that as many edges as possible cross between them. It is NP-hard, and QAOA attacks it with the same hybrid loop VQE uses for ground energies.
 </LessonHook>
 
-## VQE's loop, aimed at a graph
+## What is QAOA?
 
-**<Term id="qaoa">QAOA</Term>** (the quantum approximate optimization algorithm) is VQE's hybrid
-loop, a parameterized circuit with a classically-optimized cost, pointed at
-combinatorial optimization instead of ground-state energy.
+**<Term id="qaoa">QAOA</Term>** (the quantum approximate optimization algorithm) is a
+parameterized circuit tuned by a classical optimizer, as in VQE. The
+difference is the cost, which scores answers to a combinatorial problem where
+VQE's was an energy.
 
-The retargeting takes one idea: write the thing you want to maximize as a
+To retarget it, write the thing you want to maximize as a
 Hamiltonian whose eigenvalue on each candidate answer *is* that answer's
 score. Once you have that, "find the best coloring" and "find the lowest
 energy" are the same problem, and VQE's machinery transfers unchanged.
-Max-Cut is the standard first example, and the encoding takes two lines.
+Max-Cut is the standard first example, and writing it this way takes two
+lines.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/9/98/A_Wafer_of_the_Latest_D-Wave_Quantum_Computers_%2839188583425%29.jpg"
-  alt="A wafer of D-Wave quantum computing processors"
-  caption="A processor wafer from D-Wave, a company whose quantum-annealing hardware natively encodes Ising-model optimization problems structurally related to the Max-Cut cost Hamiltonian derived below, though by a different physical mechanism than QAOA's gate-based circuit."
-  credit="Steve Jurvetson"
-  creditUrl="https://commons.wikimedia.org/wiki/File:A_Wafer_of_the_Latest_D-Wave_Quantum_Computers_(39188583425).jpg"
-  license="CC BY 2.0"
-/>
-
-## A cost Hamiltonian, a phase, and a mixer
+## The parts of the QAOA circuit
 
 ### Max-Cut as a Hamiltonian
 
@@ -76,38 +53,46 @@ $Z_i,Z_j$'s eigenvalues as $+1$ (bit 0) or $-1$ (bit 1). Then
 $\frac{1-Z_iZ_j}{2}$ equals $1$ exactly when $i,j$ have *different* bits
 (the edge is cut) and $0$ when they match. Summing over every edge:
 
+<LabeledEquation labels={[
+  { term: "t-qaoa-sum", symbol: "Σ", text: "one term per edge", narrow: "one term\nper edge", side: "below" },
+  { term: "t-qaoa-edge", symbol: "(1 − ZᵢZⱼ)/2", text: "1 if the edge is cut, else 0", narrow: "1 if cut,\nelse 0", side: "above" },
+]}>
+
 $$
-C = \sum_{(i,j)\in E}\frac{1-Z_iZ_j}{2}
+C = \term{t-qaoa-sum}{\sum_{(i,j)\in E}}\term{t-qaoa-edge}{\frac{1-Z_iZ_j}{2}}
 $$
+
+</LabeledEquation>
 
 is a <Term id="hamiltonians-time-evolution">Hamiltonian</Term> whose eigenvalue on $|z\rangle$ is exactly the number of
 edges cut by that particular 2-coloring. Maximizing $\langle C\rangle$ is
-literally Max-Cut.
+Max-Cut.
 
 For a 3-vertex triangle graph (every pair connected, 3 edges total), the
-coloring $z=100$ (vertex 0 in one group, vertices 1 and 2 in the other)
+coloring $z=100$, read from vertex 0 (vertex 0 in one group, vertices 1 and 2 in the other),
 cuts exactly 2 of the 3 edges:
 
 <GraphDiagram
   nodes={[
-    { id: "0", x: 0.5, y: 0.1, group: 0 },
-    { id: "1", x: 0.15, y: 0.9, group: 1 },
-    { id: "2", x: 0.85, y: 0.9, group: 1 }
+    { id: "0", x: 0.5, y: 0.1, group: 1 },
+    { id: "1", x: 0.15, y: 0.9, group: 0 },
+    { id: "2", x: 0.85, y: 0.9, group: 0 }
   ]}
   edges={[
     { from: "0", to: "1", cut: true },
     { from: "0", to: "2", cut: true },
     { from: "1", to: "2", cut: false }
   ]}
+  caption="A disc filled on top holds bit 0, and on the bottom bit 1. A short stroke marks a cut edge."
   ariaLabel="Triangle graph with vertex 0 in one group and vertices 1,2 in the other, showing 2 of 3 edges cut"
 />
 
-Edges 0-1 and 0-2 cross between groups (dashed, cut); edge 1-2 sits
-entirely inside one group (solid, not cut). $\langle z|C|z\rangle=2$ for
-this particular coloring, read directly off the picture by counting
-dashed edges.
+Edges 0-1 and 0-2 cross between groups, so they are cut and carry a stroke;
+edge 1-2 sits entirely inside one group and is not cut.
+$\langle z|C|z\rangle=2$ for this coloring, which you can read off the picture
+by counting the marked edges.
 
-### A checkable baseline
+### The expected cut before any circuit layer
 
 <PredictBeforeReveal
   question="On the plain uniform superposition, before any circuit layer is applied, what's the expected cut size for the 3-edge triangle graph?"
@@ -118,18 +103,12 @@ dashed edges.
     { label: "3, every edge cut on average", value: "all" },
   ]}
   correctValue="half"
-  explanation="Every basis state is equally likely at probability 1/8, and for any single edge exactly half of all colorings cut it. Summed over the triangle's 3 edges the expected cut size is 3 × 0.5 = 1.5, matching expectedCutSize's output on the uniform superposition below. Note that this baseline is also what random guessing achieves, so it is the number every QAOA result in this lesson and the next has to beat before it has shown anything."
+  explanation="Every basis state is equally likely at probability 1/8, and for any single edge exactly half of all colorings cut it. Summed over the triangle's 3 edges the expected cut size is 3 × 0.5 = 1.5. Random guessing does just as well, so every QAOA result has to beat this number before it has shown anything."
 />
 
-Before building any circuit at all, check the *starting point* QAOA begins
-from: the uniform superposition gives every basis state equal probability
-$1/2^n$, so the expected cut size is just the average of $C$ over *all*
-$2^n$ colorings. For any single edge, exactly half of all colorings cut it
-(matching the endpoints' bits differently) and half don't, so the expected
-cut count from the uniform superposition alone is exactly $|E|/2$, half
-the edge count, for *any* graph. For a 3-edge triangle: `expectedCutSize`
-on the plain uniform superposition gives exactly $1.5$, confirmed
-directly, not just argued.
+QAOA starts from the uniform superposition, which gives every basis state
+probability $1/2^n$. Before any circuit layer, then, the expected cut size is
+the average of $C$ over *all* $2^n$ colorings.
 
 ### The cost unitary is a pure phase
 
@@ -141,38 +120,43 @@ $$
 U_C(\gamma)|z\rangle = e^{-i\gamma\cdot(\text{cut count of }z)}|z\rangle
 $$
 
-`applyCostUnitary` implements this, computing each basis index's
-cut count directly (summing $1$ for every edge whose two endpoint bits
-differ) and multiplying by the corresponding phase, with **no change to
-any measurement probability** (a pure phase operator, checked directly:
-probabilities before and after `applyCostUnitary` match to $10^{-9}$).
+Each basis state picks up a phase set by the number of edges whose two
+endpoint bits differ. A phase has modulus 1, so no measurement probability
+changes.
 
 ### The mixer
 
 $U_C$ alone can't change which outcomes are likely. It only adds phases.
-The **mixer** $U_B(\beta)=e^{-i\beta B}$, $B=\sum_iX_i$, is what actually
+The **mixer** $U_B(\beta)=e^{-i\beta B}$, $B=\sum_iX_i$, is what
 moves amplitude between basis states. Because $B$ is a sum of single-qubit
 $X$ terms acting on different qubits, those terms commute and $e^{-i\beta
 B}$ factors into a tensor product of single-qubit exponentials
-$e^{-i\beta X_i}$, one per qubit. With this platform's rotation
+$e^{-i\beta X_i}$, one per qubit. With the rotation
 convention $R_x(\theta)=e^{-i\theta X/2}$, each factor $e^{-i\beta X_i}$
-is exactly $R_x(2\beta)$ on qubit $i$, so $U_B(\beta)$ is implemented as
-$R_x(2\beta)$ applied independently to every qubit (`applyMixerUnitary`),
-reusing the ordinary single-qubit rotation gate, not a new primitive. Alternating $U_C$ and
-$U_B$ for $p$ layers, starting from the uniform superposition
-(`qaoaCircuit`), is the full QAOA circuit; $p=1$ is the smallest
-nontrivial case this course's worked example uses.
+is exactly $R_x(2\beta)$ on qubit $i$. The whole mixer is therefore one
+$R_x(2\beta)$ rotation on every qubit. Alternating $U_C$ and
+$U_B$ for $p$ layers, starting from the uniform superposition,
+is the full QAOA circuit; $p=1$ is the smallest
+nontrivial case, and the one [QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example) works through.
 
-<InteractiveSection title="The mixer's pull is periodic, not one-directional" description="Slide β from 0 to π. At β=0 the mixer is the identity, so the state is the cost-phased uniform superposition: still flat at 1/8 on every basis state, with ⟨cut⟩ locked at the baseline 1.5. β is a rotation angle, not a dial that keeps helping the further you turn it. ⟨cut⟩ climbs to a peak at β=π/8 (⟨cut⟩=1.875, amplitude pulled onto the six 1-vs-2 split colorings, highlighted), then reverses and bottoms out at β=3π/8 (⟨cut⟩=0.375, weight pushed back onto the two uncut colorings 000 and 111), returns to the baseline at β=π/2, and repeats the cycle on the way to π. Same overshoot lesson as Grover.">
-  <BarChartExplorer
-    frames={mixerDemoFrames}
-    sliderLabel="mixer angle β (γ fixed at π/4)"
-    ariaLabel="Measurement probability over all 8 triangle colorings after one cost layer (fixed γ=π/4) and one mixer layer, as the mixer angle β varies"
-    maxValue={mixerDemoMaxProb}
-  />
-</InteractiveSection>
+For the triangle with $p=1$, the whole circuit is below. Each edge's factor
+$e^{-i\gamma(1-Z_iZ_j)/2}$ is made of two CNOTs with an $R_z(-\gamma)$ between
+them, which reproduces it up to a global phase.
 
-## Tagging colorings, then letting them interfere
+<QaoaTriangleCircuit />
+
+Now fix $\gamma=\pi/4$ and change only $\beta$. At $\beta=0$ the mixer is the
+identity, so every coloring still has probability $1/8$ and $\langle C\rangle$
+sits at the baseline $1.5$. Since $\beta$ is a rotation angle, turning it
+further doesn't keep helping. $\langle C\rangle$ peaks near
+$\beta\approx0.28$ at $1.96$, with the weight on the six colorings that split
+the triangle. It is lowest, $0.29$, near $\beta\approx1.06$, where the weight
+is back on the uncut colorings $000$ and $111$. The pattern repeats every
+$\pi/2$. As in Grover's algorithm, you can overshoot.
+
+<MixerAngle gamma={Math.PI / 4} />
+
+## How the cost phases and the mixer work together
 
 QAOA's cost unitary "tags" each candidate coloring with a phase
 proportional to its quality, and the mixer lets those phases <Term id="phase-interference">interfere</Term>.
@@ -190,25 +174,20 @@ Two colorings cut the edge ($|01\rangle,|10\rangle$), two don't
 ($|00\rangle,|11\rangle$), each with probability $0.25$ in the uniform
 superposition. Expected cut size
 $=0.25(0)+0.25(1)+0.25(1)+0.25(0)=0.5$, exactly half of the single edge,
-matching the general $|E|/2$ rule and the engine's direct output.
+which is the general rule: each edge is cut by exactly half of all
+colorings, so the uniform-superposition baseline is $|E|/2$ for any graph
+(here $3/2=1.5$ for the triangle).
 
-## A pure phase changes no probability
+## Does QAOA find the maximum cut?
 
-<Callout type="warning">
-**Expecting the cost unitary alone to improve the measured cut size.**
-It is a pure phase operator, so measurement probabilities, and with them
-the expected cut size, are unchanged by $U_C$ alone. Improvement happens
-only once the mixer converts those phases into amplitude differences.
-</Callout>
-
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming QAOA always finds the exact maximum cut.** It is a heuristic,
-approximate algorithm with no optimality guarantee. The next lesson's
-worked example shows $p=1$ QAOA landing close to but not on the true
+approximate algorithm with no optimality guarantee.
+[QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example) shows grid-searched $p=1$ QAOA landing close to but not on the true
 maximum, and adding layers ($p>1$) usually helps without promising to.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the expected cut size of the uniform superposition for a
    4-edge graph, using the $|E|/2$ rule. Then say what the rule does and
@@ -218,8 +197,7 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $|E|/2 = 4/2 = 2$. The engine's `expectedCutSize` on
-   `uniformSuperposition(4)` for the 4-cycle returns $2.0000000000000004$.
+   $|E|/2 = 4/2 = 2$.
 
    The rule depends on the edge count and on nothing else. The derivation
    is one line of linearity of expectation: for any single edge, the two
@@ -230,25 +208,17 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    are arranged, whether the graph is connected, or how many vertices
    there are.
 
-   The true Max-Cut is a completely different story, and the two examples
-   show it. The 4-cycle with edges $(0,1),(1,2),(2,3),(3,0)$ has Max-Cut
-   $4$: colour it alternately, $z=0101$, and every edge crosses.
-   `bruteForceMaxCut(4, square)` returns $4$. A triangle with a pendant
+   The true Max-Cut does depend on the arrangement. The 4-cycle with edges
+   $(0,1),(1,2),(2,3),(3,0)$ has Max-Cut
+   $4$: color it alternately, $z=0101$, and every edge crosses.
+   A triangle with a pendant
    edge, $(0,1),(1,2),(0,2),(2,3)$, also has four edges and the same
    baseline of $2$, but its Max-Cut is $3$: the triangle can never give up
    more than $2$ of its edges, and the pendant edge is always cuttable.
-   `bruteForceMaxCut` returns $3$.
 
-   That gap is what QAOA is being asked to close, and its size
-   varies by graph even at fixed edge count. The baseline is free and
-   uninformative; the ceiling requires knowing the graph's structure, and
-   finding it is the NP-hard part.
-
-   The wrong turn is reading $|E|/2$ as a property of the *algorithm*
-   rather than of random guessing. It is what you get with no circuit at
-   all, which is why the lesson insists it is the number every QAOA result
-   has to beat before it has shown anything. A run reporting an expected
-   cut of $2$ on a four-edge graph has demonstrated nothing.
+   The gap between $|E|/2$ and the true maximum is what QAOA is asked to
+   close, and its size varies from graph to graph even at a fixed edge count.
+   Finding the maximum is the NP-hard part.
 
    </details>
 
@@ -272,29 +242,19 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    Computationally that means: take the basis index $z$, read its bits,
    count the edges whose two endpoint bits differ, and multiply that one
    amplitude by a phase. No row of a matrix is ever touched, and no
-   amplitude is ever mixed with another. `applyCostUnitary` does this,
-   one index at a time.
+   amplitude is ever mixed with another.
 
-   The cost saving is the reason it matters. A general $2^n\times2^n$
+   This saves a great deal of work. A general $2^n\times2^n$
    matrix-vector product is $O(4^n)$ multiply-adds. Here the work is
    $O(2^n\cdot|E|)$: one pass over the amplitudes, counting edges for
    each. And on real hardware the same structure means $U_C$ compiles into
    one two-qubit $R_{zz}$ rotation per edge, a circuit whose depth grows
    with the graph rather than with the state space.
 
-   The consequence worth carrying to the next question is that $U_C$
-   changes no measurement probability at all, since multiplying an
-   amplitude by a unit-modulus phase leaves $|c_z|^2$ alone. The engine
-   confirms this directly: probabilities before and after
-   `applyCostUnitary` match to machine precision. All $U_C$ does is write
-   information into phases, and something else has to convert it into
-   amplitude.
-
-   The wrong turn is expecting a "cost" operator to make good colourings
-   more likely by itself. It cannot, for the reason just given, and a QAOA
-   circuit consisting of cost layers alone would return the uniform
-   distribution however many layers you stacked. The mixer is not a
-   refinement; it is the half that does anything visible.
+   It also means that $U_C$ changes no measurement probability, since
+   multiplying an amplitude by a phase leaves $|c_z|^2$ alone. A circuit of
+   cost layers alone would return the uniform distribution however many you
+   stacked.
 
    </details>
 
@@ -313,17 +273,17 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    $|11\rangle \to e^{0} = 1$, unchanged.
 
    So $U_C(\gamma)=\mathrm{diag}\left(1,\ e^{-i\gamma},\ e^{-i\gamma},\ 1\right)$.
-   The engine bears this out at $\gamma=0.7$ on the uniform superposition:
+   Numerically, at $\gamma=0.7$ on the uniform superposition:
    the $|00\rangle$ and $|11\rangle$ amplitudes stay at $0.5$, while
    $|01\rangle$ and $|10\rangle$ become $0.382421-0.322109i$, which is
    exactly $0.5\,e^{-0.7i}$ since $e^{-0.7i}=0.764842-0.644218i$.
 
-   Two features are worth reading off. The phase pattern is symmetric
+   Two features stand out. The phase pattern is symmetric
    under flipping both bits, because $z$ and its complement cut the same
-   edges, so QAOA can never distinguish a colouring from its mirror image.
+   edges, so QAOA can never distinguish a coloring from its mirror image.
    That degeneracy is harmless for Max-Cut, where both are equally good
    answers, and it means the measured distribution always comes in
-   complementary pairs. And the two cut colourings receive the *same*
+   complementary pairs. And the two cut colorings receive the *same*
    phase as each other, so no coloring is singled out: what the cost layer
    creates is a phase *difference* between the cut group and the uncut
    group, of size $\gamma$.
@@ -332,13 +292,9 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    the dial controlling how much of it there is. At $\gamma=0$ there is
    none and QAOA reduces to random guessing; at $\gamma=2\pi$ the phases
    wrap around to identical again, which is why the parameter is periodic
-   rather than monotonic and why the grid search in the next lesson
+   rather than monotonic and why the grid search in
+   [QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example)
    searches over a bounded interval.
-
-   The wrong turn is writing $e^{-i\gamma}$ on $|11\rangle$ on the
-   reasoning that both bits are set so "something happens". The cut count
-   asks whether the endpoints *differ*, not whether they are $1$, and
-   $|11\rangle$ leaves the edge entirely inside one group.
 
    </details>
 
@@ -350,15 +306,14 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    <summary>Answer</summary>
 
    Because $X$ is the operator that flips a bit, so $e^{-i\beta X_i}$
-   partially flips vertex $i$'s colour: it moves amplitude between
+   partially flips vertex $i$'s color: it moves amplitude between
    $|{\ldots}0_i{\ldots}\rangle$ and $|{\ldots}1_i{\ldots}\rangle$ in a
    controlled amount set by $\beta$. Summed over all vertices, $B$
-   generates moves between every colouring and each of its
-   single-vertex-flip neighbours, which is exactly the local-search
-   neighbourhood a classical heuristic for Max-Cut would use.
+   generates moves between every coloring and each of its
+   single-vertex-flip neighbors, which is exactly the local-search
+   neighborhood a classical heuristic for Max-Cut would use.
 
-   Three properties make it a good choice rather than merely a workable
-   one. It is off-diagonal, so unlike $U_C$ it genuinely redistributes
+   Three properties make it a good choice. It is off-diagonal, so unlike $U_C$ it redistributes
    probability rather than only phases. Its terms act on different qubits
    and therefore commute, so $e^{-i\beta B}$ factorizes into a tensor
    product of single-qubit exponentials with no Trotter error, and
@@ -368,18 +323,16 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    story about interpolating from $B$ to $C$ available as motivation.
 
    The interference is what turns local moves into optimization. $U_C$ has
-   already stamped each colouring with a phase proportional to its
-   quality, so when the mixer brings neighbouring colourings' amplitudes
+   already stamped each coloring with a phase proportional to its
+   quality, so when the mixer brings neighboring colorings' amplitudes
    together they add or cancel according to those phases, and good
-   colourings accumulate weight. This is the oracle-then-diffusion pattern
+   colorings accumulate weight. This is the oracle-then-diffusion pattern
    from Grover with a continuous score in place of a single marked item.
 
-   The wrong turn is treating $\beta$ as a dial where more is better. The
-   lesson's own sweep shows the expected cut climbing to $1.875$ at
-   $\beta=\pi/8$, then falling to $0.375$ at $\beta=3\pi/8$, below the
-   $1.5$ baseline, and returning to the baseline at $\pi/2$. It is a
-   rotation angle, so overshooting undoes the work, just as running
-   Grover past its optimum does.
+   A larger $\beta$ is not better, though. At $\gamma=\pi/4$ on the triangle
+   the expected cut is $1.875$ at $\beta=\pi/8$ and falls to $0.375$ at
+   $\beta=3\pi/8$, below the $1.5$ baseline. $\beta$ is a rotation angle, so
+   you can overshoot, as with Grover.
 
    </details>
 
@@ -389,15 +342,7 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
 
 - Max-Cut's cost Hamiltonian $C=\sum(1-Z_iZ_j)/2$ has eigenvalue equal to
   the cut count, for any coloring.
-- The cost unitary is a pure phase operator (verified: leaves every
-  probability unchanged); the mixer is what moves amplitude.
-- The uniform superposition's expected cut size is exactly $|E|/2$ for
-  any graph, a checkable baseline before any optimization runs.
-
-## Running it on an actual graph
-
-<NextDiscovery>
-[QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example) runs $p=1$ QAOA on a
-triangle graph and a single edge, both reaching within a few percent of
-the true optimum.
-</NextDiscovery>
+- The cost unitary only adds phases, so it leaves every probability
+  unchanged; the mixer is what moves amplitude.
+- The uniform superposition's expected cut size is $|E|/2$ for any graph,
+  the baseline that any optimized circuit has to beat.

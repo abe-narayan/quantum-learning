@@ -2,7 +2,8 @@ import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/La
 import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { AnnotatedFigure } from "@/components/narrative/AnnotatedFigure";
+import { MachZehnder } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
@@ -27,7 +28,7 @@ export const phaseSweepPoints = Array.from({ length: 61 }, (_, i) => {
 export const lessonMeta = {
   title: "Global Phase vs. Relative Phase",
   description:
-    "A proof of which phases are physically real and which aren't, and how to tell them apart by calculation rather than by feel.",
+    "A proof of which phases are physically real and which aren't, and how to tell them apart by calculation.",
   course: "qubits-and-quantum-states",
   module: "global-and-relative-phase",
   order: 1,
@@ -42,53 +43,49 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Two loose ends, one explanation">
-Two lessons ago, Y|0⟩=i|1⟩ landed on the same Bloch point as X|0⟩=|1⟩. Last lesson, Rz(2π)=−I did nothing physical despite the matrix carrying an unmistakable overall minus sign. Two loose ends, one explanation.
+In [Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates), $Y|0\rangle=i|1\rangle$ and $X|0\rangle=|1\rangle$ landed on the same Bloch point, although they differ by a factor of $i$. In [Single-Qubit Rotations](/lessons/quantum-computing/qubits-and-quantum-states/single-qubit-rotations), $R_z(2\pi)=-I$ flipped the sign of every amplitude, yet run on a qubit by itself no experiment can detect that it ran. (Run on only one branch of a larger superposition it can be detected, because the sign then multiplies some amplitudes and not others.)
 </LessonHook>
 
-## Twice asked to take something on faith
+With $Y$ and with $R_z(2\pi)$ the state's numbers changed and the physics
+did not. The amplitudes are supposed to be the complete description of the state, so how
+can two different sets of numbers describe the same thing? A phase can enter
+a state in two structurally different ways, and only one of them is a change
+of state at all.
 
-You have twice been asked to accept a result on faith. $Y|0\rangle$ and
-$X|0\rangle$ differ by a factor of $i$, yet sit at the same point on the
-Bloch sphere. $R_z(2\pi) = -I$ flips the sign of every amplitude, yet no
-experiment can detect that it ran. In both cases the state's numbers changed
-and the physics did not.
-
-That should bother you. The amplitudes are supposed to be the complete
-description of the state, so how can two different sets of numbers describe
-the same thing? The answer is that a phase can enter a state in two
-structurally different ways, and only one of them is a change of state at
-all. This lesson draws that line and proves where it falls.
-
-## Rotating the photograph, or one figure inside it
+## Definitions of global and relative phase
 
 **Global phase** multiplies an entire state by the same factor:
 $|\psi\rangle \to e^{i\gamma}|\psi\rangle$. Every amplitude gets rotated by
-the same angle in the complex plane, together, all at once, like
-rotating a photograph; the picture doesn't change, only your description
-of "which way is up" does.
+the same angle in the complex plane, like rotating a photograph: the picture
+doesn't change, only your description of "which way is up" does.
 
 **Relative phase** changes the phase of one amplitude *relative to* the
 other: $\alpha|0\rangle+\beta|1\rangle \to \alpha|0\rangle+e^{i\delta}\beta|1\rangle$.
 This is not a re-labeling. It rotates the state to a different point on the
 Bloch sphere (a different $\varphi$), and that rotation is measurable.
 
-<AnnotatedFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Mach-Zehnder_interferometer.svg"
-  alt="Schematic of a Mach-Zehnder interferometer, showing a light beam split into two paths by a beamsplitter, redirected by two mirrors, and recombined at a second beamsplitter after picking up a relative phase"
-  caption="A Mach-Zehnder interferometer, the standard laboratory device for making relative phase visible: a phase shift in one arm changes which detector the recombined beam lights up, which is the kind of observable effect a relative-phase δ produces on a qubit."
-  pins={[
-    { id: "bs1", x: 24, y: 34, label: "First beamsplitter: splits the incoming beam into two paths." },
-    { id: "mirror-a", x: 73, y: 34, label: "Mirror redirecting one path toward the second beamsplitter." },
-    { id: "mirror-b", x: 24, y: 90, label: "Mirror redirecting the other path toward the second beamsplitter." },
-    { id: "bs2", x: 73, y: 90, label: "Second beamsplitter: recombines the two paths. Which detector lights up depends on the relative phase between them." },
-  ]}
-  aspect="aspect-[468/283]"
-  credit="Ansgar Hellwig / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Mach-Zehnder_interferometer.svg"
-  license="Public domain"
-/>
+Written together, the two sit in different places in the formula:
 
-## One phase proven invisible, the other proven not
+<LabeledEquation labels={[
+  { term: "t-global", symbol: "γ", text: "global phase: multiplies both amplitudes", narrow: "global: both", side: "above" },
+  { term: "t-relative", symbol: "δ", text: "relative phase: multiplies only one", narrow: "relative: one", side: "below" },
+]}>
+
+$$
+e^{i\term{t-global}{\gamma}}\left(\zero{\alpha|0\rangle} + e^{i\term{t-relative}{\delta}}\one{\beta|1\rangle}\right)
+$$
+
+</LabeledEquation>
+
+A Mach-Zehnder interferometer is the standard laboratory device for making
+relative phase visible: a phase shift in one arm changes which detector the
+recombined beam lights up, which is the kind of observable effect a
+relative phase $\delta$ produces on a qubit. Set the phase below, then put
+the same shifter in both arms.
+
+<MachZehnder />
+
+## Which phase can be measured?
 
 ### Global phase is unobservable
 
@@ -99,15 +96,19 @@ probabilities as measuring $|\psi\rangle$.
 **Proof.** By the <Term id="born-rule">measurement postulate</Term>,
 
 $$
-P(e_i) = |\langle e_i|(e^{i\gamma}|\psi\rangle)|^2 = |e^{i\gamma}|^2|\langle e_i|\psi\rangle|^2 = |\langle e_i|\psi\rangle|^2
+\begin{aligned}
+P(e_i) &= |\langle e_i|(e^{i\gamma}|\psi\rangle)|^2 \\
+&= |e^{i\gamma}|^2|\langle e_i|\psi\rangle|^2 \\
+&= |\langle e_i|\psi\rangle|^2
+\end{aligned}
 $$
 
 using $|e^{i\gamma}|=1$ for any real $\gamma$, since a phase factor never
 changes a modulus. The right-hand side is the probability computed from
 $|\psi\rangle$ alone, with no $\gamma$ in it anywhere. Since this holds for
 *every* basis, not just the computational one, global phase is unobservable
-by any measurement whatsoever. Not "hard to detect": provably, permanently
-invisible.
+by any measurement whatsoever. No improvement in instruments could ever
+detect it.
 
 The same fact shows up geometrically: the Bloch-vector formulas
 $x=2\operatorname{Re}(\alpha^*\beta)$, $y=2\operatorname{Im}(\alpha^*\beta)$,
@@ -115,42 +116,34 @@ $z=|\alpha|^2-|\beta|^2$ depend on $\alpha,\beta$ only through
 $\alpha^*\beta$, $|\alpha|^2$, $|\beta|^2$, and substituting
 $\alpha\to e^{i\gamma}\alpha$, $\beta\to e^{i\gamma}\beta$ leaves every one
 of those combinations unchanged, since $(e^{i\gamma}\alpha)^*(e^{i\gamma}\beta)=e^{-i\gamma}e^{i\gamma}\alpha^*\beta=\alpha^*\beta$.
-Global phase moves nothing on the sphere. This is *why* the simulator you've
-been using has no "global phase" control: there is nothing for such a
-control to do.
-
-The Bloch sphere shows the *consequence* of that proof: nothing moves. The
-amplitude picture below shows the *mechanism*. Drag γ and both arrows sweep
-around the plane together, in lockstep, while P(0), P(1), and the $\alpha^*\beta$
-cross-term underneath stay frozen. Drag δ instead and only β's arrow moves.
-That is the difference between rotating the whole picture and rotating one
-part of it against the other, made visible amplitude by amplitude rather
-than point by point on the sphere.
-
-<InteractiveSection title="Two arrows, two kinds of rotation" description="Switch the explorer below to two-amplitude mode. Drag γ (global phase) and watch which arrows move, keeping P(0), P(1), and α*β underneath in view. Then drag δ (relative phase) and run exactly the same check. The difference between what the two drags disturb is the whole proof above, seen at the amplitude level instead of on the Bloch sphere.">
-  <LazyComplexAmplitudeExplorer twoAmplitudeVariant="global-vs-relative" />
-</InteractiveSection>
+Global phase moves nothing on the sphere.
 
 <PredictBeforeReveal
-  question="Now put the phase on one amplitude only: |ψ⟩ = (|0⟩ + e^iδ|1⟩)/√2, with δ free to be anything. Measure in the computational basis and sweep δ through a full turn. How far does P(0) move?"
+  question="Now put the phase on one amplitude only: $|\psi\rangle = (|0\rangle  +\exp(i\delta)|1\rangle)/\sqrt{2}$, with $\delta$ free to be anything. Measure in the computational basis and sweep $\delta$ through a full turn. How far does $P(0)$ move?"
   options={[
-    { label: "Not at all: it sits at 0.5 for every δ", value: "flat" },
-    { label: "From 1 down to 0 as δ runs from 0 to π", value: "full" },
+    { label: "Not at all: it sits at 0.5 for every $\\delta$", value: "flat" },
+    { label: "From 1 down to 0 as $\\delta$ runs from 0 to $\\pi$", value: "full" },
     { label: "Between 0.25 and 0.75, a half-sized swing", value: "half" },
-    { label: "Up to 1 at δ = π/2, then back down", value: "peak" },
+    { label: "Up to 1 at $\\delta = \\pi/2$, then back down", value: "peak" },
   ]}
   correctValue="flat"
-  explanation="P(0) = |⟨0|ψ⟩|² = |1/√2|² = 1/2 for every δ. The modulus-squared throws the phase away just as surely here as it did for a global phase, because δ sits on the |1⟩ amplitude and P(0) never touches that amplitude at all. So a *computational-basis* measurement cannot tell δ apart from any other value. That is not the same as δ being unphysical, and the section below shows what changes the moment you measure in a different basis."
+  explanation="$P(0) = |\langle 0|\psi\rangle|^2 = |1/\sqrt{2}|^2 = 1/2$ for every $\delta$. The modulus-squared throws the phase away just as surely here as it did for a global phase, because $\delta$ sits on the $|1\rangle$ amplitude and $P(0)$ never touches that amplitude at all. So a computational-basis measurement cannot tell $\delta$ apart from any other value. That doesn't make $\delta$ unphysical: measure in a different basis and it shows up."
 />
+
+The sphere formulas say that a global phase moves nothing, and the two
+amplitudes show why.
+
+<InteractiveSection title="Global and relative phase on the two amplitudes" description="Drag $\gamma$ (global phase) in the explorer below and watch which arrows move, keeping $P(0)$, $P(1)$, and $\alpha^{*}\beta$ in view. Then drag $\delta$ (relative phase) and run the same check. Compare what each drag changes with the proof above.">
+  <LazyComplexAmplitudeExplorer twoAmplitudeVariant="global-vs-relative" />
+</InteractiveSection>
 
 ### Relative phase is observable
 
 Multiply only $\beta$ this time: $\beta \to e^{i\delta}\beta$. In the
 computational basis this changes nothing, since
 $|e^{i\delta}\beta|^2=|\beta|^2$, which is why relative phase stayed
-invisible for the first several lessons of this course, where every
-measurement was implicitly in the computational basis. But recall the
-X-basis result from the Measurement lesson:
+invisible until the Measurement lesson: every earlier measurement
+was in the computational basis. Recall the X-basis result from that lesson:
 
 $$
 P(+) = \frac{1+2\operatorname{Re}(\alpha^*\beta)}{2}
@@ -168,10 +161,8 @@ $1$ at $\delta=0$ down to $0$ at $\delta=\pi$. Relative phase is measurable,
 just not in the computational basis. It is the $\varphi$ coordinate on the
 Bloch sphere, and it is what $S$, $T$, and $R_z$ manipulate.
 
-Plotting both bases against $\delta$ at once puts the two claims of this
-lesson side by side. Every point below is computed by the same
-`crossBasisProbability` routine the platform's amplitude tooling uses,
-evaluated on the state $\tfrac{1}{\sqrt2}\left(|0\rangle + e^{i\delta}|1\rangle\right)$:
+Here are both bases plotted against $\delta$ for the state
+$\tfrac{1}{\sqrt2}\left(|0\rangle + e^{i\delta}|1\rangle\right)$:
 
 <ParametricCurve
   frames={[
@@ -180,12 +171,10 @@ evaluated on the state $\tfrac{1}{\sqrt2}\left(|0\rangle + e^{i\delta}|1\rangle\
       series: [
         {
           label: "X basis: P(+)",
-          color: "accent",
           points: phaseSweepPoints.map((p) => ({ x: p.delta, y: p.pPlus })),
         },
         {
           label: "Z basis: P(0)",
-          color: "brand",
           points: phaseSweepPoints.map((p) => ({ x: p.delta, y: p.pZero })),
         },
       ],
@@ -193,16 +182,16 @@ evaluated on the state $\tfrac{1}{\sqrt2}\left(|0\rangle + e^{i\delta}|1\rangle\
   ]}
   xAxisLabel="relative phase δ (radians)"
   yAxisLabel="measurement probability"
-  ariaLabel="Two curves plotted against relative phase δ from 0 to 2π for the state (|0⟩ + e^iδ|1⟩)/√2. The X-basis probability P(+) starts at 1, falls to 0 at δ = π, and returns to 1 at δ = 2π. The Z-basis probability P(0) is a flat horizontal line at 0.5 across the entire range."
+  ariaLabel="Two curves plotted against relative phase δ from 0 to 2π for the state (|0⟩ + exp(iδ)|1⟩)/√2. The X-basis probability P(+) starts at 1, falls to 0 at δ = π, and returns to 1 at δ = 2π. The Z-basis probability P(0) is a flat horizontal line at 0.5 across the entire range."
 />
 
-The flat line is why relative phase can hide: measure in the computational
-basis and you learn nothing about $\delta$, no matter what value it takes.
-The curve is why it is nonetheless real. One change of basis and the same
-$\delta$ swings a probability across its entire range. A global phase would
-leave *both* curves flat.
+The flat line shows how relative phase can hide: measure in the
+computational basis and you learn nothing about $\delta$, whatever its
+value. The curve shows that it is still there, because after a change of
+basis the same $\delta$ swings a probability across its entire range. A
+global phase would leave *both* curves flat.
 
-### Resolving the two open threads
+### The two puzzles: $Y|0\rangle$ and $R_z(2\pi)$
 
 **$Y|0\rangle=i|1\rangle$ vs. $X|0\rangle=|1\rangle$:** here $\alpha=0$ for
 both, so there is no second amplitude for a phase to be "relative" to.
@@ -212,9 +201,12 @@ point.
 
 **$R_z(2\pi)=-I$:** multiplies both $\alpha$ and $\beta$ by $-1$ equally,
 a global phase ($\gamma=\pi$) applied to the whole state, not a relative
-one. Unobservable, as the simulator showed.
+one. Unobservable, by the proof above. The case to keep apart is the one
+[Single-Qubit Rotations](/lessons/quantum-computing/qubits-and-quantum-states/single-qubit-rotations)
+flagged: run under a control, the same $-1$ reaches only one branch, and is
+then a relative phase.
 
-## A redundancy on one side, real physics on the other
+## Relative phase in quantum algorithms
 
 Global phase is a redundancy in the mathematical description: the same
 physical state can be written infinitely many ways, differing by
@@ -222,27 +214,25 @@ $e^{i\gamma}$, and no experiment can prefer one writing over another.
 Relative phase is the opposite: it is the information <Term id="phase-interference">interference</Term>
 depends on, and it is what every phase gate in this course was built to
 manipulate. Conflating the two by dismissing *any* phase as "just a global
-phase, ignore it" is a common and expensive mistake; algorithms like
-Deutsch-Jozsa and Grover do all their real work in the phases that get
-dismissed. The point of this lesson is that you never have to guess which
-kind you are looking at. Check whether the factor multiplies every
-amplitude or only some of them.
+phase, ignore it" is a common and expensive mistake: algorithms like
+Deutsch-Jozsa and Grover depend on the very phases that get dismissed.
+Check whether the factor multiplies every amplitude or only some of them.
 
-## Turn the relative phase and watch a probability move
+## The S gate on one amplitude and on two
 
-<InteractiveSection title="Same gate, two different roles" description={`Prepare |1⟩, then apply S. The amplitudes shown numerically change (as computed in the Quantum Gates lesson, β → iβ), but the Bloch vector and both probabilities stay frozen: global phase, caught in the act of doing nothing physical. Now prepare |+⟩ and apply S. This time the vector visibly sweeps to |+i⟩, the same gate, but now acting as a relative-phase change, because this time there are two nonzero amplitudes for the phase to be relative between.`}>
+<InteractiveSection title="S on $|1\rangle$, then on $|+\rangle$" description={`Apply X to $|0\\rangle$ to prepare $|1\\rangle$, then apply S. The amplitudes shown numerically change (as computed in the Quantum Gates lesson, $\\beta \\to  i\\beta$), but the Bloch vector and both probabilities stay frozen, because here the factor is a global phase. Now prepare $|+\\rangle$ and apply S. This time the vector sweeps to $|{+i}\\rangle$: with two nonzero amplitudes for the phase to be relative between, the same gate changes a relative phase.`}>
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-## Telling the two kinds apart on a concrete pair
+## Worked example: |+⟩ and |−⟩
 
 **Do $|\psi_1\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$ and
 $|\psi_2\rangle=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)$ differ by a global
 phase, a relative phase, or neither?**
 
-If they differed by global phase, $|\psi_2\rangle = e^{i\gamma}|\psi_1\rangle$
-for some $\gamma$ would require *both* coefficients to pick up the same
-factor $e^{i\gamma}$. But $|\psi_1\rangle$'s coefficients are $(1,1)/\sqrt2$
+A global phase would mean $|\psi_2\rangle = e^{i\gamma}|\psi_1\rangle$ for
+some $\gamma$, so *both* coefficients would have to pick up the same factor
+$e^{i\gamma}$. But $|\psi_1\rangle$'s coefficients are $(1,1)/\sqrt2$
 and $|\psi_2\rangle$'s are $(1,-1)/\sqrt2$: going from the first pair to
 the second multiplies only the *second* entry by $-1$, not both entries
 by a common factor. That's a relative phase ($\delta=\pi$, since
@@ -250,22 +240,22 @@ $e^{i\pi}=-1$), not a global one, consistent with $|\psi_1\rangle=|+\rangle$
 and $|\psi_2\rangle=|-\rangle$ sitting at opposite, physically distinct
 points on the equator.
 
-## Decide which kind before dismissing it
+## Common mistakes
 
 <Callout type="mistake">
-**"It's just a phase, so it doesn't matter."** Half-true, dangerously so.
-*Global* phase never matters. *Relative* phase can matter enormously.
-Always identify which kind you're looking at before dismissing it.
+**"It's just a phase, so it doesn't matter."** This is only half true. A
+*global* phase never changes a measurement, while a *relative* phase can
+change one completely. Work out which kind you have before dismissing it.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Judging global vs. relative by whether a $-1$ or $i$ "looks small."**
 The size or simplicity of a phase factor has nothing to do with whether
 it's global or relative. Only whether it multiplies *every* amplitude
 equally (global) or only *some* of them (relative) determines that.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. $|\psi_1\rangle=\frac{3}{5}|0\rangle+\frac{4}{5}|1\rangle$ and
    $|\psi_2\rangle=-\frac{3}{5}|0\rangle-\frac{4}{5}|1\rangle$. Global
@@ -293,11 +283,10 @@ equally (global) or only *some* of them (relative) determines that.
    expectation value $\langle\psi|P|\psi\rangle$ and the two factors of $e^{i\pi}$
    meet as $e^{-i\pi}e^{i\pi} = 1$.
 
-   The mistake worth naming is treating "there are minus signs here" as
-   evidence of a relative phase. Two minus signs on two amplitudes is one
-   common factor; one minus sign on one amplitude, question 2, is not. What
-   matters is not whether a phase is present but whether it multiplies
-   everything.
+   A common mistake is treating "there are minus signs here" as
+   evidence of a relative phase. Two minus signs on two amplitudes make one
+   common factor, while one minus sign on one amplitude, as in question 2,
+   does not. The test is whether the phase multiplies everything.
 
    </details>
 
@@ -308,7 +297,7 @@ equally (global) or only *some* of them (relative) determines that.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Relative phase. These are genuinely different states.
+   Relative phase. These are different states.
 
    The same ratio test now gives two different answers:
 
@@ -323,21 +312,23 @@ equally (global) or only *some* of them (relative) determines that.
    $(0.96,\ 0,\ -0.28)$ and $|\psi_3\rangle$ is at $(-0.96,\ 0,\ -0.28)$. Same
    latitude, mirrored longitude, two distinct points.
 
-   Here is what makes this the important half of the pair. In the
+   In the
    computational basis the two are *indistinguishable*: both give
    $P(0) = 0.36$ and $P(1) = 0.64$, because squaring throws the sign away. Ask
    in the X basis instead and they could hardly be further apart:
 
    $$
-   P(+) = \frac{1+2\operatorname{Re}(\alpha^*\beta)}{2}, \qquad
-   P(+)_{\psi_1} = \frac{1+0.96}{2} = 0.98, \qquad
+   \begin{gathered}
+   P(+) = \frac{1+2\operatorname{Re}(\alpha^*\beta)}{2}, \\
+   P(+)_{\psi_1} = \frac{1+0.96}{2} = 0.98, \\
    P(+)_{\psi_3} = \frac{1-0.96}{2} = 0.02.
+   \end{gathered}
    $$
 
-   A 98/2 split against a 2/98 split, from a sign that one measurement could
-   not see at all. That is why "it's just a phase" has to be resisted until you
-   have checked which kind it is, and why choosing a basis is choosing what you
-   are able to find out.
+   A 98/2 split against a 2/98 split, from a sign that the computational
+   basis could not see at all. So check which kind of phase you have before
+   you call it "just a phase". The basis you choose decides what you are able
+   to find out.
 
    </details>
 
@@ -365,19 +356,18 @@ equally (global) or only *some* of them (relative) determines that.
    of global. The Bloch point does not move; it was at the south pole before
    and it is at the south pole after.
 
-   Said without algebra: "relative" is a two-place word. It needs a second
+   Without algebra, a relative phase needs a second
    amplitude to be relative *to*. States with one nonzero amplitude, the two
-   poles, are precisely the states that cannot supply one, which is the same
+   poles, are the states that cannot supply one, which is the same
    fact the Bloch sphere lesson recorded as "$\varphi$ has no meaning at the
    poles".
 
-   Note the scope of the claim, because it is narrower than it first looks.
+   The claim is narrower than it first looks.
    Nothing here says $|1\rangle$ is immune to interesting gates. $H|1\rangle = |-\rangle$
    creates two nonzero amplitudes out of one, and *then* a phase gate has
    something to act on. The claim is only that a diagonal phase gate, acting on
-   a state with a single nonzero amplitude, can do nothing observable. Sequence
-   a gate that spreads the state first and the same phase becomes physical
-   immediately.
+   a state with a single nonzero amplitude, can do nothing observable. Put
+   a gate that spreads the state first, and the same phase becomes physical.
 
    </details>
 
@@ -389,7 +379,7 @@ equally (global) or only *some* of them (relative) determines that.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   No experiment on those states alone can tell them apart.
+   No experiment on those states can tell them apart.
 
    Every prediction quantum mechanics makes about a single state is a
    probability of the form $P(e) = |\langle e|\psi\rangle|^2$, for whatever
@@ -405,19 +395,20 @@ equally (global) or only *some* of them (relative) determines that.
    that exposes it. The same argument runs through expectation values, so the
    two Bloch vectors coincide as well.
 
-   The qualification that matters in practice: this holds because the phase is
-   genuinely global, applied to the entire state the labs are working with.
-   It stops holding the moment the two preparations are brought into contact
-   with each other. Send both qubits into one interferometer, or use one lab's
-   qubit as the control for a gate acting on the other's, and what was a global
-   phase on one isolated state becomes a *relative* phase between two branches
-   of a single larger state. That is observable, and it is how such convention
-   mismatches are actually discovered.
+   This holds because the phase is
+   global, multiplying everything the experiment is working with. Bringing the
+   two qubits together does not change that. The extra $-1$ then multiplies the
+   whole two-qubit state, and because gates are linear it stays out in front
+   through any circuit. What would expose a sign like this is applying it
+   *conditionally*. If lab B's convention puts the $-1$ on one of its
+   operations, and that operation is run on only one branch of a superposition
+   (switched on by a control qubit, or placed in one arm of an interferometer),
+   then the $-1$ multiplies some amplitudes and not others. It is now a
+   *relative* phase, and that is observable.
 
-   So the precise answer is not "phases never matter" but "a phase common to
-   everything in the experiment never matters". As long as the two labs never
-   compare qubits, the extra $\pi$ is bookkeeping. The instant they do, it is
-   physics.
+   So don't conclude that phases never matter. A phase common to everything
+   in the experiment never matters, and here the extra $\pi$ multiplies
+   the whole of lab B's state, so it is bookkeeping.
 
    </details>
 
@@ -427,18 +418,13 @@ equally (global) or only *some* of them (relative) determines that.
 
 - Global phase, $|\psi\rangle \to e^{i\gamma}|\psi\rangle$, is
   unobservable in *any* measurement basis, proven directly from the Born
-  rule, not just asserted.
+  rule.
 - Relative phase, changing one amplitude's phase relative to the other,
   moves the state's Bloch point and is measurable (just not always in the
   computational basis).
 - This resolves both $Y|0\rangle$ vs. $X|0\rangle$ and $R_z(2\pi)=-I$: both
   are global-phase effects, hence invisible.
 
-## Where all of this gets used at once
-
-<NextDiscovery>
-[Putting It Together](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) is the capstone lesson for this course, where
-states, gates, rotations, measurement, and phase all combine to analyze
-multi-gate sequences, including one useful identity you'll verify yourself
-in the simulator.
-</NextDiscovery>
+Next: [Putting It Together](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits), where you'll combine states, gates, rotations,
+measurement and phase to analyze multi-gate sequences, including one useful
+identity that you'll verify yourself in the simulator.

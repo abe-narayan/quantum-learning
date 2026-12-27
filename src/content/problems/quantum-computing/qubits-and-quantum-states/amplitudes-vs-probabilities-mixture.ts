@@ -33,7 +33,7 @@ export const amplitudesVsProbabilitiesMixture: ConceptualProblem = {
       },
     ],
     incorrectFeedback:
-      "You said the quantum case is 'random in a different way', which is a label rather than a mechanism. Ask what object is being added in each case before you square anything, and what that ordering of operations makes possible.",
+      "Calling the quantum case 'random in a different way' names a label rather than a mechanism. Ask what object is being added in each case before you square anything, and what that ordering of operations makes possible.",
     partialFeedback: "Now connect it to what that ordering allows. What can a sum of signed or complex quantities do that a sum of non-negative ones never can?",
     modelAnswers: [
       "In the classical case you just add the probabilities and that is that. In the quantum case you add the amplitudes first and square afterwards, and because amplitudes can be negative they can cancel, which is interference. Probabilities never cancel.",
@@ -61,11 +61,11 @@ export const amplitudesVsProbabilitiesMixture: ConceptualProblem = {
       },
     ],
     finalAnswer:
-      "Classical mixtures add probabilities directly (no interference possible); quantum superpositions add amplitudes first, and squaring that sum allows genuine interference.",
+      "Classical mixtures add probabilities directly (no interference possible); quantum superpositions add amplitudes first, and squaring that sum allows interference.",
   },
   explanation: {
-    correctIdea: "The order of operations, add-then-square (quantum) versus just add (classical), is the entire source of interference.",
-    whyCorrect: "This is precisely the gap the lesson identifies as the origin of every quantum algorithmic advantage explored later in the curriculum.",
+    correctIdea: "The order of operations, add-then-square (quantum) versus just add (classical), is where interference comes from.",
+    whyCorrect: "This is the gap the lesson identifies as the origin of the interference that quantum algorithms exploit.",
     whyWrong: [
       "Saying quantum states are 'more random' than classical mixtures misses the mathematical distinction. Both involve randomness at measurement; only one involves amplitudes that can interfere before that point.",
     ],

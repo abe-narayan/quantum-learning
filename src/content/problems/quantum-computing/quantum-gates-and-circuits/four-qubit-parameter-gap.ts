@@ -23,7 +23,7 @@ export const fourQubitParameterGap: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For a general normalized 4-qubit state (after removing normalization and global phase), how many MORE real parameters does it have compared to a product of four independent single-qubit states? (Compute both counts, then subtract.)",
+      "For a general normalized 4-qubit state (after removing normalization and global phase), how many more real parameters does it have compared to a product of four independent single-qubit states? (Compute both counts, then subtract.)",
     inputHint: "an integer",
   },
   answer: {
@@ -47,7 +47,7 @@ export const fourQubitParameterGap: NumericProblem = {
   hints: [
     { text: "A general 4-qubit state has $2^4=16$ complex amplitudes, i.e. 32 real numbers, before any constraints." },
     { text: "Subtract 1 for normalization and 1 for the unobservable global phase." },
-    { text: "A product of 4 single-qubit states needs only 2 real parameters (θ, φ) per qubit, so $4\\times2=8$ total." },
+    { text: "A product of 4 single-qubit states needs only 2 real parameters $(\\theta,\\varphi)$ per qubit, so $4\\times2=8$ total." },
   ],
   solution: {
     steps: [
@@ -55,11 +55,11 @@ export const fourQubitParameterGap: NumericProblem = {
       { description: "Product of 4 single-qubit states: 2 real parameters per factor.", latex: `4\\times2 = ${productStateParameters}` },
       { description: "The gap between them:", latex: `${generalStateParameters} - ${productStateParameters} = ${gap}` },
     ],
-    finalAnswer: `${gap} real parameters. The states in this gap are the entangled 4-qubit states.`,
+    finalAnswer: `${gap} real parameters. The gap is how many more real parameters a general 4-qubit state needs than any product state.`,
   },
   explanation: {
-    correctIdea: "The gap between the general state space and the product-state subset grows with the number of qubits, showing entanglement becomes an even larger share of the full state space as systems get bigger.",
+    correctIdea: "The gap between the general state space and the product-state subset grows with the number of qubits, so entangled states need ever more real parameters beyond what products supply.",
     whyCorrect: "This is the same counting argument the lesson makes for 2 qubits (6 vs. 4, a gap of 2), scaled up: the general count grows exponentially ($2^{n+1}-2$) while the product count only grows linearly ($2n$).",
-    whyWrong: ["Forgetting to subtract both normalization AND global phase from the general count is the most common arithmetic slip here."],
+    whyWrong: ["Forgetting to subtract both normalization and global phase from the general count is the most common arithmetic slip here."],
   },
 };

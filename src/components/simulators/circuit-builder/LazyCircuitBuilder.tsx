@@ -7,7 +7,7 @@ import { useDeferredMount } from "@/components/motion/useDeferredMount";
 
 const CircuitBuilder = dynamic(() => import("./CircuitBuilder").then((mod) => mod.CircuitBuilder), {
   ssr: false,
-  loading: () => <SimulatorSkeleton variant="standard" />,
+  loading: () => <SimulatorSkeleton name="circuit-builder" variant="standard" />,
 });
 
 /** Visibility-gated so this embed's chunk doesn't fetch until it's actually
@@ -19,7 +19,7 @@ export function LazyCircuitBuilder() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <CircuitBuilder /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <CircuitBuilder /> : <SimulatorSkeleton name="circuit-builder" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

@@ -40,7 +40,7 @@ export const whyJosephsonJunctionNeeded: ConceptualProblem = {
   },
   hints: [
     { text: "A plain LC circuit's energy levels form a ladder with identical rungs: the 0-1 gap matches the 1-2 gap, and so on." },
-    { text: "A pulse tuned to 0→1 is then tuned to every other neighbouring transition too. Ask what that does to a computation." },
+    { text: "A pulse tuned to 0→1 is then tuned to every other neighboring transition too. Ask what that does to a computation." },
     { text: "The junction's current-phase relation is not proportional. Ask what an unequal ladder does for addressing one transition." },
   ],
   solution: {
@@ -52,7 +52,7 @@ export const whyJosephsonJunctionNeeded: ConceptualProblem = {
     finalAnswer: "A plain LC circuit's evenly-spaced levels make any 0→1 drive equally resonant with higher transitions; the Josephson junction's anharmonicity breaks this even spacing, isolating a clean two-level qubit.",
   },
   explanation: {
-    correctIdea: "This is the lesson's central engineering point, stated as a precise physical mechanism rather than a vague 'it makes qubits work' claim.",
+    correctIdea: "A usable qubit needs one transition that can be addressed alone, and the junction provides it by making the ladder of levels uneven.",
     whyCorrect: "A harmonic ladder has identical rungs, so a pulse tuned to the lowest transition drives every transition above it too and population escapes the computational pair. The junction's nonlinear current-phase relation makes the rungs unequal, which is what lets one transition be addressed alone.",
     whyWrong: ["Saying the Josephson junction 'adds superconductivity' misses the point. Superconductivity is already present elsewhere in the circuit; the junction's contribution is nonlinearity, and so anharmonicity."],
   },

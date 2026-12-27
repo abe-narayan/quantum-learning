@@ -20,7 +20,7 @@ export const correctOperatorOrderHThenX: MultipleChoiceProblem = {
       { id: "a", text: "$X \\cdot H$" },
       { id: "b", text: "$H \\cdot X$" },
       { id: "c", text: "$H + X$" },
-      { id: "d", text: "$XH^{-1}$" },
+      { id: "d", text: "$H \\otimes X$" },
     ],
   },
   answer: {
@@ -29,7 +29,7 @@ export const correctOperatorOrderHThenX: MultipleChoiceProblem = {
     optionFeedback: {
       b: "This reads the operator product left to right, in diagram order. Operator products compose right to left, so H, drawn first, is the rightmost factor.",
       c: "Gates compose by matrix multiplication, not addition. A sum of two unitaries does not generally preserve normalization.",
-      d: "There's no inverse involved here; both gates are actually applied, not undone.",
+      d: "A tensor product puts $H$ and $X$ on two different qubits. This circuit has one wire, so the two $2\\times2$ matrices are multiplied.",
     },
     defaultIncorrectFeedback: "Remember: a circuit reads left to right, but its operator product is written and multiplied right to left.",
   },
@@ -52,9 +52,9 @@ export const correctOperatorOrderHThenX: MultipleChoiceProblem = {
     correctIdea: "The leftmost gate in a diagram is applied first, which means it's the rightmost factor in the operator product.",
     whyCorrect: "Operators act on a ket by matrix multiplication from the left, so the first-applied operator must be closest to the ket, on the right of any product of two.",
     whyWrong: [
-      { optionId: "b", text: "Writing $H\\cdot X$ applies X first and H second, the reverse of what the diagram shows. X and H don't commute, so this computes a different final state." },
+      { optionId: "b", text: "Writing $H\\cdot X$ applies $X$ first and $H$ second, the reverse of what the diagram shows. $X$ and $H$ don't commute, so this computes a different final state." },
       { optionId: "c", text: "Gates compose by matrix product, not addition; adding them doesn't even preserve normalization." },
-      { optionId: "d", text: "No inverse appears anywhere here. Both gates are applied, neither is undone." },
+      { optionId: "d", text: "A tensor product combines gates on different wires. Here both act on the same qubit, one after the other, so they multiply." },
     ],
   },
 };

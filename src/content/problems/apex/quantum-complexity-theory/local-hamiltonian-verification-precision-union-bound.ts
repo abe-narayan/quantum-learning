@@ -10,7 +10,7 @@ export const localHamiltonianVerificationPrecisionUnionBound: NumericProblem = {
     title: "Per-Term Precision for Local Hamiltonian Verification",
     course: "quantum-complexity-theory",
     lesson: "apex/quantum-complexity-theory/the-local-hamiltonian-problem",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 7,
     problemType: "numeric",
     tags: ["local-hamiltonian", "qma-membership", "union-bound", "precision"],
@@ -19,7 +19,7 @@ export const localHamiltonianVerificationPrecisionUnionBound: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A Local Hamiltonian instance has m=50 local terms and promise gap b-a=0.02. Following the lesson's QMA-membership argument, Arthur needs the sum of his m per-term estimation errors to stay below (b-a)/3 in the worst case, so he budgets each term the same slice of that error: epsilon = (b-a)/(3m). What value of epsilon (per-term additive precision) does this give?",
+      "A Local Hamiltonian instance has $m = 50$ local terms and promise gap $b-a = 0.02$. Arthur is handed many identical copies of one state and estimates each term separately, as in the lesson's honest-Merlin budget. He needs the sum of his $m$ per-term estimation errors to stay below $(b-a)/3$ in the worst case, so he budgets each term the same slice of that error: $\\varepsilon = (b-a)/(3m)$. What value of $\\varepsilon$ (per-term additive precision) does this give?",
     inputHint: "as a decimal, to 6 decimal places, e.g. 0.000123",
   },
   answer: {
@@ -27,7 +27,7 @@ export const localHamiltonianVerificationPrecisionUnionBound: NumericProblem = {
     value: requiredPrecision,
     tolerance: 0.0000005,
     incorrectFeedback:
-      "epsilon = (b-a)/(3m) = 0.02/(3*50) = 0.02/150. Divide the promise gap by 3 times the number of terms.",
+      "$\\varepsilon = (b-a)/(3m) = 0.02/(3 \\cdot 50) = 0.02/150$. Divide the promise gap by 3 times the number of terms.",
     nearMisses: [
       {
         value: promiseGap / termCount,
@@ -38,31 +38,31 @@ export const localHamiltonianVerificationPrecisionUnionBound: NumericProblem = {
       {
         value: promiseGap / 3,
         tolerance: 0.00002,
-        feedback: "That is the whole error budget. It has to be shared across all m=50 terms, not handed to each term in full.",
+        feedback: "That is the whole error budget. It has to be shared across all $m = 50$ terms, not handed to each term in full.",
       },
     ],
   },
   hints: [
-    { text: "The lesson's argument splits a total error budget of (b-a)/3 evenly across all m terms." },
-    { text: "epsilon = (b-a)/(3m), not (b-a)/m or (b-a)/3 alone." },
-    { text: "Plug in b-a=0.02 and m=50: epsilon = 0.02/150." },
+    { text: "The lesson's argument splits a total error budget of $(b-a)/3$ evenly across all $m$ terms." },
+    { text: "$\\varepsilon = (b-a)/(3m)$, not $(b-a)/m$ or $(b-a)/3$ alone." },
+    { text: "Plug in $b-a = 0.02$ and $m = 50$: $\\varepsilon = 0.02/150$." },
   ],
   solution: {
     steps: [
-      { description: "The verifier needs the total error across all m per-term estimates to stay below (b-a)/3, leaving margin on both sides of the (a+b)/2 decision threshold." },
-      { description: "Splitting that budget evenly across m terms gives each term an allowed error of epsilon = (b-a)/(3m)." },
+      { description: "The estimate needs the total error across all $m$ per-term estimates to stay below $(b-a)/3$, leaving margin on both sides of the $(a+b)/2$ decision threshold." },
+      { description: "Splitting that budget evenly across $m$ terms gives each term an allowed error of $\\varepsilon = (b-a)/(3m)$." },
       { description: "$\\varepsilon = \\dfrac{0.02}{3 \\times 50} = \\dfrac{0.02}{150} \\approx 0.0001333$" },
     ],
-    finalAnswer: `epsilon ≈ ${requiredPrecision.toFixed(7)}`,
+    finalAnswer: `ε ≈ ${requiredPrecision.toFixed(7)}`,
   },
   explanation: {
     correctIdea:
-      "Local Hamiltonian's QMA-membership proof needs each of the m per-term energy estimates accurate to within (b-a)/(3m), so that the worst-case sum of m errors still stays inside (b-a)/3 of the true total.",
+      "Estimating the energy term by term, from identical copies of one state, needs each of the $m$ per-term estimates accurate to within $(b-a)/(3m)$, so that the worst-case sum of $m$ errors still stays inside $(b-a)/3$ of the true total. A cheating prover need not send identical copies, which is why the membership proof picks the term to test at random on each copy.",
     whyCorrect:
-      "Because the m terms' errors could in the worst case all point the same direction, the total error is bounded by m times the per-term error; requiring that total to be below (b-a)/3 forces the per-term bound (b-a)/(3m).",
+      "Because the $m$ terms' errors could in the worst case all point the same direction, the total error is bounded by $m$ times the per-term error; requiring that total to be below $(b-a)/3$ forces the per-term bound $(b-a)/(3m)$.",
     whyWrong: [
-      "Using epsilon=(b-a)/m ignores the factor of 3 margin needed to also cover the union-bound confidence requirement and leave room around the decision threshold.",
-      "Using epsilon=(b-a)/3 ignores that this budget must be split across all m terms, not given to each term in full.",
+      "Using $\\varepsilon=(b-a)/m$ ignores the factor of 3 margin needed to leave room around the decision threshold.",
+      "Using $\\varepsilon=(b-a)/3$ ignores that this budget must be split across all $m$ terms, not given to each term in full.",
     ],
   },
 };

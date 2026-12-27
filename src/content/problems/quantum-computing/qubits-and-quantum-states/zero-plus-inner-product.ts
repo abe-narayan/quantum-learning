@@ -28,16 +28,16 @@ export const zeroPlusInnerProduct: NumericProblem = {
     type: "numeric",
     value: overlap,
     tolerance: 0.01,
-    incorrectFeedback: "Expand |+⟩ into its |0⟩ and |1⟩ pieces first, then use orthonormality to see which term survives ⟨0| ... ⟩.",
+    incorrectFeedback: "Expand $|+\\rangle$ into its $|0\\rangle$ and $|1\\rangle$ pieces first, then use orthonormality to see which term survives the overlap with $\\langle 0|$.",
     nearMisses: [
-      { value: 0.5, feedback: "0.5 is |⟨0|+⟩|², the probability. The question asks for the inner product itself, before squaring." },
-      { value: 1, feedback: "1 is ⟨0|0⟩. |+⟩ is a superposition, so only part of it overlaps with |0⟩." },
-      { value: 0, feedback: "0 is ⟨0|1⟩. |+⟩ carries a nonzero |0⟩ component, so the overlap does not vanish." },
+      { value: 0.5, feedback: "0.5 is $|\\langle 0|+\\rangle|^2$, the probability. The question asks for the inner product itself, before squaring." },
+      { value: 1, feedback: "1 is $\\langle 0|0\\rangle$. $|+\\rangle$ is a superposition, so only part of it overlaps with $|0\\rangle$." },
+      { value: 0, feedback: "0 is $\\langle 0|1\\rangle$. $|+\\rangle$ carries a nonzero $|0\\rangle$ component, so the overlap does not vanish." },
     ],
   },
   hints: [
-    { text: "⟨0| = (1, 0), acting on |+⟩'s column vector, is ordinary row-times-column matrix multiplication." },
-    { text: "|+⟩ = (1/√2, 1/√2), so ⟨0|+⟩ picks out just the first entry." },
+    { text: "$\\langle 0| = (1, 0)$, acting on $|+\\rangle$'s column vector, is ordinary row-times-column matrix multiplication." },
+    { text: "$|+\\rangle = (1/\\sqrt{2}, 1/\\sqrt{2})$, so $\\langle 0|+\\rangle$ picks out just the first entry." },
     { text: "Read off that first entry. Note that the result is an amplitude, not yet a probability." },
   ],
   solution: {
@@ -48,11 +48,11 @@ export const zeroPlusInnerProduct: NumericProblem = {
     finalAnswer: "$\\langle0|{+}\\rangle = \\frac{1}{\\sqrt2} \\approx 0.707$",
   },
   explanation: {
-    correctIdea: "Taking an inner product with a basis state ⟨0| just extracts that basis state's coefficient from the ket, thanks to orthonormality.",
-    whyCorrect: "⟨0|+⟩ = ⟨0|(1/√2|0⟩+1/√2|1⟩) = 1/√2⟨0|0⟩ + 1/√2⟨0|1⟩ = 1/√2(1) + 1/√2(0) = 1/√2, using ⟨0|0⟩=1 and ⟨0|1⟩=0 directly.",
+    correctIdea: "Taking an inner product with a basis state $\\langle 0|$ just extracts that basis state's coefficient from the ket, thanks to orthonormality.",
+    whyCorrect: "$\\langle 0|+\\rangle = \\langle 0|(1/\\sqrt{2}|0\\rangle +1/\\sqrt{2}|1\\rangle$) = $1/\\sqrt{2}\\langle 0|0\\rangle  + 1/\\sqrt{2}\\langle 0|1\\rangle = 1/\\sqrt{2}(1) + 1/\\sqrt{2}(0) = 1/\\sqrt{2}$, using $\\langle 0|0\\rangle = 1$ and $\\langle 0|1\\rangle = 0$ directly.",
     whyWrong: [
-      "Answering 1 confuses this with ⟨0|0⟩. |+⟩ is a superposition, not |0⟩, so the overlap is partial.",
-      "Answering 0 would be right for ⟨0|1⟩. |+⟩ carries a nonzero |0⟩ component.",
+      "Answering 1 confuses this with $\\langle 0|0\\rangle$. $|+\\rangle$ is a superposition, not $|0\\rangle$, so the overlap is partial.",
+      "Answering 0 would be right for $\\langle 0|1\\rangle$. $|+\\rangle$ carries a nonzero $|0\\rangle$ component.",
     ],
   },
 };

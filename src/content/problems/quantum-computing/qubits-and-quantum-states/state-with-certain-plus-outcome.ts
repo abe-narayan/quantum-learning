@@ -39,13 +39,13 @@ export const stateWithCertainPlusOutcome: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "Use $P(+)=\\left|\\frac{\\alpha+\\beta}{\\sqrt2}\\right|^2$ and check which option's amplitudes make this exactly 1.",
   },
   hints: [
-    { text: "P(+) = 1 means the state overlaps completely with |+⟩, so it is |+⟩ itself, up to a global phase that changes nothing." },
-    { text: "Try each option's amplitudes in the X-basis formula and see which one gives exactly 1." },
     { text: "Certainty in a basis means the state is already one of that basis's own states, so ask which option lives in the X basis." },
+    { text: "Try each option's amplitudes in the X-basis formula and see which one gives exactly 1." },
+    { text: "$P(+) = 1$ means the state overlaps completely with $|+\\rangle$, so it is $|+\\rangle$ itself, up to a global phase that changes nothing." },
   ],
   solution: {
     steps: [
-      { description: "P(+) = 1 requires the state's overlap with $|+\\rangle$ to have magnitude 1, which only happens when the state equals $|+\\rangle$ itself." },
+      { description: "$P(+) = 1$ requires the state's overlap with $|+\\rangle$ to have magnitude 1, which only happens when the state equals $|+\\rangle$ itself." },
       {
         description: "Check directly: applying H to $|+\\rangle$ gives $|0\\rangle$ exactly, so measuring afterward (equivalent to X-basis measurement) always returns the $+$ outcome.",
         latex: `P(+)_{|+\\rangle} = ${pPlusForPlusState.toFixed(4)}`,
@@ -54,12 +54,12 @@ export const stateWithCertainPlusOutcome: MultipleChoiceProblem = {
     finalAnswer: "$|+\\rangle$",
   },
   explanation: {
-    correctIdea: "Certainty in a given basis requires the state to BE one of that basis's own states.",
-    whyCorrect: "|+⟩ measured in the X-basis is the trivial case: you're asking 'is this + or -?' of a state that already is +.",
+    correctIdea: "Certainty in a given basis requires the state to be one of that basis's own states.",
+    whyCorrect: "$|+\\rangle$ measured in the X-basis is the trivial case: you're asking 'is this + or -?' of a state that already is +.",
     whyWrong: [
       { optionId: "b", text: "Certain in the Z basis, not the X basis. Reading a pole as certain in every basis is the usual slip here." },
       { optionId: "c", text: "The other pole, and equally split in the X basis for the same reason." },
-      { optionId: "d", text: "On the equator, so it has the right latitude, but a quarter turn round in φ, which gives maximal X-basis uncertainty rather than certainty." },
+      { optionId: "d", text: "On the equator, so it has the right latitude, but a quarter turn round in $\\varphi$, which gives maximal X-basis uncertainty rather than certainty." },
     ],
   },
 };

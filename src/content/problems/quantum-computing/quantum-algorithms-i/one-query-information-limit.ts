@@ -14,9 +14,9 @@ export const oneQueryInformationLimit: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "You apply U_f once to a uniform superposition over all x, then immediately measure both registers. What do you learn?",
+    prompt: "You apply $U_f$ once to a uniform superposition over all $x$, then immediately measure both registers. What do you learn?",
     options: [
-      { id: "a", text: "One (x, f(x)) pair, chosen at random, which is what one classical query gives" },
+      { id: "a", text: "One $(x, f(x))$ pair, with $x$ chosen at random" },
       { id: "b", text: "The complete truth table of f" },
       { id: "c", text: "Whether f is constant or balanced" },
       { id: "d", text: "A value $f(x)$, but with no way to tell which $x$ produced it" },
@@ -28,18 +28,18 @@ export const oneQueryInformationLimit: MultipleChoiceProblem = {
     optionFeedback: {
       b: "Measurement collapses the superposition to one branch. The other values of f are lost, not read out.",
       c: "That requires the specific interference circuit built in later lessons (Deutsch-Jozsa), not a single immediate measurement.",
-      d: "Both registers are measured, and they collapse together: the two outcomes come from the same surviving branch, so the x you read is the x that produced the f(x) you read. The pair arrives matched.",
+      d: "Both registers are measured, and they collapse together: the two outcomes come from the same surviving branch, so the $x$ you read is the $x$ that produced the $f(x)$ you read. The pair arrives matched.",
     },
     defaultIncorrectFeedback: "Think about what measurement does to a superposition, and compare to what one classical query gives.",
   },
   hints: [
     { text: "Measurement of a superposition collapses it to exactly one branch." },
-    { text: "That one branch is one specific (x, f(x)) pair." },
+    { text: "That one branch is one specific $(x, f(x))$ pair." },
     { text: "Compare this to a single classical query at a chosen x." },
   ],
   solution: {
-    steps: [{ description: "Immediate measurement collapses the state to one random (x, f(x)) pair: the information one classical query gives, and no more." }],
-    finalAnswer: "One (x, f(x)) pair, no more than a single classical query.",
+    steps: [{ description: "Immediate measurement collapses the state to one random $(x, f(x))$ pair: the information one classical query gives, and no more." }],
+    finalAnswer: "One $(x, f(x))$ pair, no more than a single classical query.",
   },
   explanation: {
     correctIdea: "Superposition alone, without a deliberate interference step before measuring, gives no advantage over classical querying.",

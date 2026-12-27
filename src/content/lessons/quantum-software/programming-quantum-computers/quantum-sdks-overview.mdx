@@ -1,6 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { QuantumCircuit, runCircuit, sampleMeasurements } from "@/lib/quantum/circuitBuilder";
+import { BellTwoBackends, ParameterShift } from "@/components/visualizations/lazy";
 
 export const sdkSampleCircuit = new QuantumCircuit(2).h(0).cnot(0, 1);
 export const sdkSampleState = runCircuit(sdkSampleCircuit);
@@ -15,7 +16,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Quantum SDKs Overview",
   description:
-    "Qiskit, Cirq, and PennyLane look different on the surface but share the same core structure: build a circuit as data, target a backend, simulator or hardware, and read results back, with framework-specific differences mostly in ergonomics and target ecosystem, not fundamental capability.",
+    "What Qiskit, Cirq and PennyLane have in common, and where they differ.",
   course: "programming-quantum-computers",
   module: "quantum-sdks-overview",
   order: 1,
@@ -30,31 +31,15 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Different names, same shape">
-Qiskit, Cirq, and PennyLane look different on the surface, but strip away the syntax and they share the same core structure: build a circuit as data, target a backend, read results back.
+For a CNOT, Qiskit writes `qc.cx(0, 1)`, Cirq writes `cirq.CNOT(q0, q1)` and PennyLane writes `qml.CNOT(wires=[0, 1])`. The three libraries also share a pattern: you build a circuit as data, target a backend and read results back.
 </LessonHook>
 
-## Three Ecosystems, One Structure
+## Qiskit, Cirq and PennyLane
 
-Circuit Representation in Code built one small, platform-specific
-circuit abstraction. Real-world quantum programming happens through a
-handful of established SDKs: Qiskit, Cirq, PennyLane, and others. This
-lesson surveys them at a conceptual level. The goal is recognizing the
-shared structure underneath all of them (the same structure this
-platform's own `QuantumCircuit` already demonstrates in miniature),
-not memorizing any one's specific syntax.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c0/IQM_Quantum_Computers_Design.jpg"
-  alt="An IQM superconducting quantum computer, one vendor's system among several an SDK can target"
-  caption="An IQM system, from a vendor neither Qiskit nor Cirq was originally written for. That is the point of the shared structure this lesson surveys: an SDK's job is to be aimable at whichever backend you have access to, so a circuit is not rewritten every time the machine underneath it changes."
-  credit="Ragsxl / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:IQM_Quantum_Computers_Design.jpg"
-  license="CC BY-SA 4.0"
-/>
-
-## The Same Circuit in Qiskit, Cirq, and PennyLane
-
-### The major SDKs, briefly
+Most real quantum programs are written with one of a handful of established
+SDKs. The `QuantumCircuit` class from Circuit Representation in Code already
+shows the structure they share, in miniature, and that structure is worth more
+to you than any one library's syntax.
 
 - **Qiskit** (IBM): one of the most widely used, tightly integrated with
   IBM's own hardware access; strong ecosystem of add-on libraries for
@@ -64,26 +49,22 @@ not memorizing any one's specific syntax.
   giving fine-grained control over circuit scheduling and hardware-specific
   details.
 - **PennyLane** (Xanadu): built specifically around hybrid
-  quantum-classical differentiable programming, with first-class support
-  for the gradient-based optimization <Term id="vqe">VQE</Term> and QAOA (Quantum Algorithms
-  II) require.
+  quantum-classical differentiable programming, with first-class support for gradient-based optimization, which <Term id="vqe">VQE</Term> and QAOA (Quantum Algorithms II) can use.
 
-Other SDKs exist (this is not an exhaustive list). The point isn't
-memorizing every name, but recognizing the shared underlying pattern.
+There are others.
+
+## One circuit in three SDKs
 
 ### The shared structure
 
-Every one of these SDKs follows the same three-part shape this
-platform's `QuantumCircuit`/`runCircuit`/`sampleMeasurements` already
-built in simplified form: (1) **build** a circuit as a data structure,
+Every one of these SDKs follows the same three-part shape that `QuantumCircuit`, `runCircuit` and `sampleMeasurements` have in simplified form: (1) **build** a circuit as a data structure,
 (2) target a **backend**, a simulator or a specific piece of real
 hardware, to execute it, and (3) **read back results**, typically as
 measurement counts over <Term id="shot-noise-standard-error">many shots</Term> (Qubit Readout Techniques), not a
 single exact answer. Framework differences are mostly about ergonomics,
 target audience (research vs. production), and which hardware
 ecosystem each is most tightly integrated with. None of them differ in
-computational capability. Laid out as a pipeline, Qiskit, Cirq, and
-PennyLane are three different skins over the same three boxes:
+computational capability. All three do the same three things:
 
 <PipelineDiagram
   ariaLabel="Shared quantum SDK structure: build, backend, results"
@@ -94,180 +75,161 @@ PennyLane are three different skins over the same three boxes:
   ]}
 />
 
-### How this looks in real Qiskit
+### In Qiskit
 
-This platform's `QuantumCircuit` is deliberately minimal, so it's worth
-seeing what the *same* Bell-state circuit built above (`h(0).cnot(0,1)`)
-looks like in each of the three SDKs this lesson surveys.
+`QuantumCircuit` is deliberately minimal, so here is the same Bell-state circuit (`h(0).cnot(0,1)`)
+in each of the three real SDKs.
 First, Qiskit, IBM's SDK, using only the small, stable core of its API
 (circuit construction and gates, not a specific execution/backend
 call, which has changed across Qiskit versions):
 
 ```python
-# Real Qiskit syntax, shown here as a static comparison only.
-# It is not run by this platform's own simulator above.
+# For comparison only.
 from qiskit import QuantumCircuit
 
-qc = QuantumCircuit(2)   # 2-qubit circuit, same as new QuantumCircuit(2)
-qc.h(0)                  # Hadamard on qubit 0, same as .h(0)
-qc.cx(0, 1)               # CNOT with control 0, target 1, same as .cnot(0, 1)
-qc.measure_all()          # measure both qubits
+qc = QuantumCircuit(2)  # two qubits
+qc.h(0)                 # Hadamard on qubit 0
+qc.cx(0, 1)             # control 0, target 1
+qc.measure_all()        # measure both qubits
 ```
 
-Structurally, this is the same three-line build this lesson's
-`sdkSampleCircuit` performs: a Hadamard to create superposition, then a
-controlled-NOT to entangle it into a Bell state. `.h()` and `.cx()` are
-long-stable, core parts of Qiskit's `QuantumCircuit` API; only the
-"backend" step (choosing a simulator or real device, and what to call
-to execute it) changes meaningfully across SDK versions, which is the
-abstraction the next section names.
+This is the same build as `h(0).cnot(0,1)`: a Hadamard to create
+superposition, then a controlled-NOT to entangle it into a Bell state. `.h()`
+and `.cx()` are long-stable, core parts of Qiskit's `QuantumCircuit` API; only
+the "backend" step (choosing a simulator or real device, and what to call
+to execute it) changes meaningfully across SDK versions.
 
-### The same circuit in Cirq
+### In Cirq
 
-Here is the identical Bell circuit in Cirq, Google's SDK. The surface
-changes: qubits become explicit objects, and the circuit is built from
-a list of operations rather than method chaining. The three boxes do
-not change at all:
+In Cirq, Google's SDK, qubits become explicit objects, and the circuit is
+built from a list of operations instead of method chaining. The three steps
+are the same:
 
 ```python
-# Real Cirq syntax, shown as a static comparison only.
-# It is not run by this platform's own simulator above.
+# For comparison only.
 import cirq
 
-# BUILD: two named qubit objects, then the circuit as a data structure.
+# BUILD: name two qubits,
+# then list the gates.
 q0, q1 = cirq.LineQubit.range(2)
-circuit = cirq.Circuit([cirq.H(q0), cirq.CNOT(q0, q1), cirq.measure(q0, q1)])
+circuit = cirq.Circuit([
+    cirq.H(q0),
+    cirq.CNOT(q0, q1),
+    cirq.measure(q0, q1),
+])
 
-# BACKEND + RESULTS: cirq.Simulator() is the backend choice; .run()
-# executes the circuit and hands back per-shot measurement records.
-result = cirq.Simulator().run(circuit, repetitions=1000)
+# BACKEND and RESULTS:
+# run on the simulator and
+# get back every shot.
+result = cirq.Simulator().run(
+    circuit, repetitions=1000
+)
 ```
 
-### The same circuit in PennyLane
+### In PennyLane
 
-PennyLane rearranges the furniture more aggressively: the backend (a
-"device") is chosen *before* the circuit, and the circuit itself is an
-ordinary Python function wearing a decorator. Squint past that and the
-same three boxes are still all present:
+PennyLane changes more. You choose the backend (a "device") *before* the
+circuit, and the circuit is an ordinary Python function with a decorator. The
+same three steps are still there:
 
 ```python
-# Real PennyLane syntax, shown as a static comparison only.
+# For comparison only.
 import pennylane as qml
 
-# BACKEND: chosen up front, before any circuit exists.
+# BACKEND: chosen first,
+# before any circuit.
 dev = qml.device("default.qubit", wires=2)
 
-# BUILD: the circuit is a decorated function bound to that device.
+# BUILD: a decorated
+# function, bound to dev.
 @qml.qnode(dev)
 def bell():
     qml.Hadamard(wires=0)
     qml.CNOT(wires=[0, 1])
-    # RESULTS: the return statement declares what to read back.
+    # RESULTS: what to
+    # read back.
     return qml.probs(wires=[0, 1])
 
-probs = bell()  # calling the function executes it on the device
+# Calling it runs the
+# circuit on the device.
+probs = bell()
 ```
 
-Line the three snippets up and the "different skins over the same
-three boxes" claim stops being an assertion and becomes visible. Every
-one contains a Hadamard, a CNOT, and a readout; every one names a
-backend; every one hands back results. Qiskit and Cirq build a circuit
+Every one of the three snippets contains a Hadamard, a CNOT, and a readout. The Cirq and
+PennyLane snippets also name a backend and hand back results; the Qiskit one stops at the
+circuit, leaving the backend step out. Qiskit and Cirq build a circuit
 object first and pass it to a backend afterward, while PennyLane binds
-the backend up front and makes the circuit callable, but those are
-ergonomic reshufflings of the same pipeline, not different
-capabilities.
+the backend up front and makes the circuit callable. The difference is in
+ergonomics, and the three can do the same things.
 
-### What a backend abstracts over
 
-A "backend" is the abstraction that lets identical circuit code
-run against wildly different execution engines: an ideal noiseless
+### What a backend is
+
+A "backend" is whatever runs the circuit: an ideal noiseless
 simulator (giving exact <Term id="amplitude">amplitudes</Term>), a noisy simulator (Simulating
 Quantum Systems' noise-simulation lesson), or real hardware
 (Physical Qubit Platforms' actual devices, with all of Noise, Decoherence
-& Scaling's real error sources). The circuit itself doesn't need to know
-or care which backend it's targeting: that separation of concerns is
-the whole point.
+& Scaling's real error sources). The same circuit code runs on any of them
+and doesn't need to know which one it's targeting.
 
-The *same* Bell circuit (`h(0).cnot(0,1)`), run against two different
-backends this platform's own engine implements, makes this
-concrete: an exact backend returns the ideal amplitudes directly; a
-shot-sampled backend, standing in for what any real or noisy backend
-must ultimately report, hands back finite-shot counts instead.
+Take the Bell circuit `h(0).cnot(0,1)` and run it on two backends. An exact
+backend returns the ideal amplitudes directly. A shot-sampled backend,
+standing in for what any real or noisy backend must ultimately report, hands
+back finite-shot counts instead.
 
 <PredictBeforeReveal
-  question="Same circuit, same code, two backends. Will the exact-simulator backend and the 1000-shot sampled backend report identical 00/11 numbers?"
+  question="The exact backend gives 00 a probability of 50%. In 1000 sampled shots, about how far from 500 does the count of 00 typically land?"
   options={[
-    { label: "No; the sampled counts jitter from run to run", value: "different" },
-    { label: "Yes; same circuit and code, so identical numbers", value: "same" },
-    { label: "No; the two backends run different circuits", value: "different-circuit" },
+    { label: "About 1 shot", value: "one" },
+    { label: "About 16 shots", value: "sixteen" },
+    { label: "About 100 shots", value: "hundred" },
   ]}
-  correctValue="different"
-  explanation="The circuit never changes between the two runs below: only the backend does. The exact backend reports the ideal 0.5/0.5 amplitudes directly. The sampled backend reports counts out of 1000 shots, which land near 500/500 but jitter from run to run, the same statistical shot noise Writing Your First Circuit covers in full."
+  correctValue="sixteen"
+  explanation="Each shot is a fair coin between 00 and 11, so the count of 00 has a standard deviation of $\sqrt{1000 \times 0.5 \times 0.5} \approx 16$. The circuit is the same in both runs below; only the backend differs. The sampled one lands near 500 and jitters from run to run, the statistical shot noise that Writing Your First Circuit covers in full."
 />
 
-<InteractiveSection title="Same circuit, two backends" description="Backend 1 is the exact simulator: runCircuit gives the Bell state's ideal 50/50 amplitudes directly. Backend 2 is a shot-sampled backend: this page's own live sampleMeasurements call, 1000 shots against that exact same circuit object. Slide between them and notice the circuit never changed, only which backend executed it.">
-  <BarChartExplorer
-    sliderLabel="Backend"
-    ariaLabel="Bell-state circuit results from two backends: exact simulator amplitudes versus 1000-shot sampled counts"
-    maxValue={0.6}
-    frames={[
-      {
-        paramLabel: "Exact simulator",
-        bars: [
-          { label: "00", value: 0.5 },
-          { label: "11", value: 0.5, highlight: true },
-        ],
-      },
-      {
-        paramLabel: "1000-shot sampled",
-        bars: [
-          { label: "00", value: sdkCount00 / 1000 },
-          { label: "11", value: sdkCount11 / 1000, highlight: true },
-        ],
-      },
-    ]}
-  />
-</InteractiveSection>
+<BellTwoBackends
+  shots={1000}
+  sampled={[sdkCount00 / 1000, 0, 0, sdkCount11 / 1000]}
+/>
 
-## Where the Real Differences Are
+## Why use PennyLane for gradient-based VQE?
 
-This lesson is intentionally light on new technical content. Its value
-is recognizing that the specific tool (Qiskit vs. Cirq vs. PennyLane)
-matters far less than understanding the shared conceptual pattern this
-entire course has been building toward, which transfers directly to
-whichever specific SDK a reader eventually uses in practice.
-
-## Picking an SDK for a Gradient-Heavy Job
-
-**Why would a research team building VQE-based algorithms specifically
-favor PennyLane over a general-purpose SDK?**
-
-VQE (Quantum Algorithms II) requires computing gradients of a
-parametrized circuit's output with respect to its parameters, for
-classical optimization. PennyLane's differentiable-programming design
+A research team working on VQE might favor PennyLane over a general-purpose
+SDK. Gradient-based VQE (Quantum Algorithms II) computes gradients of a parametrized circuit's output with respect to its parameters for the classical optimizer. PennyLane's differentiable-programming design
 is specifically built around making this gradient computation efficient
 and ergonomic, whereas a general-purpose SDK might require the
-researcher to implement this gradient machinery manually. That is an
-ergonomics-driven distinction, not a capability-driven one, which is
-the distinction this lesson turns on.
+researcher to implement this gradient machinery manually. The difference is
+one of ergonomics, not capability.
 
-## Believing the SDKs Compute Different Physics
+One way to get that derivative from a quantum device is the parameter-shift rule.
+Take one qubit, apply the rotation $R_y(\theta)$ to $|0\rangle$, and measure $Z$,
+so that $f(\theta)=\langle Z\rangle=\cos\theta$. The derivative is half the
+difference between two runs at shifted angles:
 
-<Callout type="note">
+$$
+f'(\theta) = \frac{f(\theta+\pi/2)-f(\theta-\pi/2)}{2} = -\sin\theta .
+$$
+
+<ParameterShift />
+
+## Common mistakes about SDKs
+
+<Callout type="mistake">
 **Thinking one SDK can do something impossible in another.** All three (and others) can, in principle, express the same
 circuits and run on the same range of backends. Differences are about
 convenience and ecosystem fit, not raw computational capability.
 </Callout>
 
-<Callout type="note">
-**Assuming this platform's QuantumCircuit is "a real SDK."** It's a
-deliberately minimal illustration of the shared PATTERN real SDKs use.
+<Callout type="mistake">
+**Assuming QuantumCircuit is "a real SDK."** It's a
+deliberately minimal illustration of the shared pattern real SDKs use.
 Useful for seeing the structure clearly, but far short of any
 production SDK's feature set (error mitigation, hardware-specific
 compilation, and much more).
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Name the three SDKs above, and one distinguishing characteristic of
    each.
@@ -284,10 +246,9 @@ compilation, and much more).
    circuit scheduling and device-specific details.
 
    **PennyLane** (Xanadu): built around hybrid quantum-classical
-   differentiable programming, with first-class support for the
-   gradient-based optimization that VQE and QAOA need.
+   differentiable programming, with first-class support for gradient-based optimization, which VQE and QAOA can use.
 
-   The lesson's three code snippets show a second, purely surface-level
+   The three code snippets above show a second, surface-level
    distinction that is easy to mistake for a deeper one. Qiskit and Cirq
    build a circuit object first and hand it to a backend afterwards, and
    the difference between them is mostly whether gates arrive by method
@@ -295,14 +256,12 @@ compilation, and much more).
    PennyLane rearranges more: the device is named *before* the circuit
    exists, and the circuit is an ordinary function wearing a decorator.
 
-   The wrong turn is upgrading any of these into a capability claim.
-   All three express the same circuits, compile to the same gate model,
+   Upgrading any of these into a capability claim is wrong. All three express the same circuits, compile to the same gate model,
    can emit and consume OpenQASM, and target multiple hardware providers.
    There is no circuit one of them can run that another cannot express.
    The differences are ergonomics, ecosystem fit, and which vendor's
-   hardware access is smoothest, which is why the lesson is deliberately
-   light on syntax: the transferable thing is the shared pattern, and
-   whichever SDK you eventually use will be learned from its own
+   hardware access is smoothest. What carries over is the shared pattern,
+   and you can learn whichever SDK you end up using from its own
    documentation in an afternoon.
 
    </details>
@@ -324,13 +283,9 @@ compilation, and much more).
    **Read results back**, typically as measurement counts over many
    shots, not a single exact answer.
 
-   This platform's own `QuantumCircuit`, `runCircuit` and
-   `sampleMeasurements` are those three steps in miniature, which is why
-   the lesson can claim the pattern is shared rather than merely common.
+   `QuantumCircuit`, `runCircuit` and `sampleMeasurements` are those three steps in miniature.
 
-   The part worth understanding is that this is not a stylistic
-   convention the three SDKs happened to converge on. Each step is
-   forced by something real.
+   The three SDKs didn't just happen to agree on these steps. Each one is forced.
 
    **The circuit has to be data** because no device natively runs "H on
    qubit 0." Every machine has its own native gate set and connectivity
@@ -348,10 +303,9 @@ compilation, and much more).
    extracts a state vector from a physical device; there is only running
    the circuit again and recording another outcome.
 
-   So the answer to "why do they all look like this?" is that any tool
-   doing this job would end up looking like this. That is the reason the
-   pattern transfers to whichever SDK you meet next, including ones that
-   have not been written yet.
+   Any tool doing this job would end up looking much the same, so the
+   pattern carries over to whichever SDK you meet next, including ones
+   that have not been written yet.
 
    </details>
 
@@ -372,8 +326,8 @@ compilation, and much more).
    becomes a shaped microwave pulse at the far end. Every one of those is
    the backend's business.
 
-   **Why that is valuable** comes down to one circuit reaching many
-   targets, and the ladder that makes possible. Develop against an exact
+   **Why that is valuable:** one circuit can reach many targets, one
+   step at a time. Develop against an exact
    simulator, where the answer is unambiguous and a wrong result means a
    wrong circuit. Move to a noisy simulator to see how the same circuit
    behaves under a realistic error model. Then submit it to hardware. At
@@ -381,51 +335,46 @@ compilation, and much more).
    is attributable: the circuit was the constant, the backend was the
    variable.
 
-   The lesson's own demonstration is exactly this experiment. The same
+   The two-backend run above is this experiment. The same
    Bell circuit object, `h(0).cnot(0,1)`, is run twice. The exact backend
-   reports the ideal $0.5/0.5$. The 1000-shot backend reports counts
+   reports the ideal 50% each. The 1000-shot backend reports counts
    landing near 500 and 500, jittering from run to run by a standard
    deviation of $\sqrt{1000\times0.5\times0.5}\approx15.8$ counts. Two
    quite different-looking outputs, and the circuit never changed between
    them.
 
-   Two further payoffs are worth naming.
+   It pays off in two more ways.
 
    The compiler's job becomes well-defined. "Optimize this circuit" is
    not a question with an answer; "compile this circuit for a backend
    with *this* gate set and *this* connectivity" is.
 
-   And portability survives hardware turnover. The Intel wafer photograph
-   earlier in this course makes the point: no two chips on it have the
-   same frequencies, connectivity, or calibration, and none of them will
-   be the machine anyone uses in five years. Circuits written against a
-   backend abstraction outlive the devices they were first aimed at.
+   And portability survives hardware turnover. No two chips cut from one
+   wafer will have exactly the same frequencies or calibration, other chip
+   designs connect their qubits differently, and today's chips are
+   unlikely to be the machines anyone uses in five years. Circuits written
+   against a backend abstraction outlive the devices they were first aimed
+   at.
 
-   The wrong turn is treating the backend as merely a configuration
-   setting, a switch that picks how fast the same computation runs.
-   It changes what kind of answer comes back. Exact amplitudes and
+   It's a mistake to treat the backend as only a setting that picks how fast the same computation runs. It changes what kind of answer comes back. Exact amplitudes and
    sampled counts are different objects with different error behaviour,
    and code that consumes results has to know which it is holding.
 
    </details>
 
 4. Why might a team favor PennyLane specifically for gradient-based
-   variational algorithms, per this lesson's worked example?
+   variational algorithms?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because VQE and QAOA need the derivative of a circuit's output with
-   respect to its parameters, and PennyLane's differentiable-programming
+   Because gradient-based VQE and QAOA use the derivative of a circuit's output with respect to its parameters, and PennyLane's differentiable-programming
    design makes that derivative fall out of the framework's evaluation
    machinery rather than being something the researcher assembles.
 
-   That is the whole claim, and it is an **ergonomics** claim. It is
-   worth being careful about, because there are three tempting
-   overstatements sitting next to it, and each is false.
+   That claim is about **ergonomics**. Three overstatements sit close to it, and all three are false.
 
-   **Not "only PennyLane can differentiate a circuit."** The parameter-
-   shift rule is a general result and every major SDK implements it. What
+   **Not "only PennyLane can differentiate a circuit."** The parameter-shift rule is a general result and several major SDKs implement it. What
    differs is how much you write yourself.
 
    **Not "PennyLane's gradients are exact and the others' are finite
@@ -456,9 +405,8 @@ compilation, and much more).
    For a team whose work *is* the optimization loop, that removes a
    standing source of tedium and of bugs.
 
-   The final caution, which the lesson makes in its own Common Mistakes
-   box: this is a reason to reach for a tool, not a reason to believe it
-   computes different physics. A VQE run built carefully in Qiskit or
+   This is a reason to reach for a tool. It doesn't mean the tool
+   computes different physics: a VQE run built carefully in Qiskit or
    Cirq converges to the same ground-state energy.
 
    </details>
@@ -470,15 +418,8 @@ compilation, and much more).
 - Qiskit, Cirq, and PennyLane are three major real-world SDKs, each with
   a different ecosystem/design emphasis, but sharing the same
   build-target-read structure.
-- This platform's `QuantumCircuit` illustrates that same structure in
-  simplified form, not a production-grade SDK.
+- `QuantumCircuit` shows that same structure in simplified form. It is
+  not a production-grade SDK.
 - A "backend" abstracts over *which* execution engine (simulator or
   hardware) runs a circuit, letting the same circuit code target very
   different systems.
-
-## Writing One End to End
-
-<NextDiscovery>
-[Writing Your First Circuit](/lessons/quantum-software/programming-quantum-computers/writing-your-first-circuit) is a hands-on walkthrough building and
-running a complete circuit using this platform's own `QuantumCircuit`.
-</NextDiscovery>

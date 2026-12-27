@@ -49,21 +49,21 @@ export const classicalSimulationCliffordVsNonCliffordAdvantageCandidateMc: Multi
   hints: [
     { text: "Classify each circuit against both of the lesson's two independent criteria: gate set (Clifford-only?) and entanglement growth (bounded or volume-law?)." },
     { text: "Circuit P is entangling fast, but check whether Gottesman-Knill actually cares about that." },
-    { text: "A genuine quantum-advantage candidate needs to defeat every known efficient classical-simulation method simultaneously, not just one." },
+    { text: "A quantum-advantage candidate needs to defeat every known efficient classical-simulation method simultaneously, not just one." },
   ],
   solution: {
     steps: [
       { description: "Circuit P: gate set is entirely Clifford, so the gate-set criterion (Gottesman-Knill) applies regardless of how much entanglement the circuit generates. It is efficiently simulable no matter how deep or scrambling it is." },
       { description: "Circuit Q: gate set includes non-Clifford rotations, so the gate-set criterion does not apply; and it generates volume-law entanglement, so the bounded-bond-dimension criterion does not apply either." },
-      { description: "Circuit Q is therefore the only one of the two that violates both known efficient classical-simulation criteria at once, making it the actual candidate worth pursuing for a quantum-advantage claim." },
+      { description: "Circuit Q is therefore the only one of the two that escapes both of the lesson's classical-simulation methods at once, which makes it the candidate worth pursuing for a quantum-advantage claim (escaping these two methods is necessary, not sufficient, for hardness)." },
     ],
-    finalAnswer: "Circuit Q, because it violates both efficient-simulation criteria at once while Circuit P stays a stabilizer circuit however entangled it gets.",
+    finalAnswer: "Circuit Q, because it escapes both of the lesson's efficient-simulation methods while Circuit P stays a stabilizer circuit however entangled it gets.",
   },
   explanation: {
     correctIdea:
       "A real quantum-advantage candidate must defeat every known efficient classical-simulation method simultaneously, not just look complicated. Circuit P's entanglement is a red herring: Gottesman-Knill's guarantee never checked how entangled a stabilizer circuit's output is.",
     whyCorrect:
-      "Applying both criteria independently to each circuit shows Circuit P failing to escape Gottesman-Knill no matter how entangled it becomes, while Circuit Q escapes both known efficient methods at once. That is why real quantum-advantage experiments use random, non-Clifford, fast-entangling circuits rather than merely 'entangled' ones.",
+      "Applying both criteria independently to each circuit shows Circuit P failing to escape Gottesman-Knill no matter how entangled it becomes, while Circuit Q escapes both of the lesson's methods at once. That is why real quantum-advantage experiments use random, non-Clifford, fast-entangling circuits rather than merely 'entangled' ones.",
     whyWrong: [
       { optionId: "b", text: "Lands on the right circuit for a reason that is false. Clifford gates generate plenty of entanglement; what makes Circuit P simulable is that the tableau tracks it regardless." },
       { optionId: "c", text: "Treats entanglement as the only thing deciding simulability, when a heavily entangled stabilizer state is still simulated efficiently by Gottesman-Knill." },

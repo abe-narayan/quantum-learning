@@ -1,5 +1,5 @@
 import { Complex } from "./complex";
-import { fft, ifft, momentumGrid } from "./fourier";
+import { joinParts, momentumGrid, splitParts, transformInPlace } from "./fourier";
 import type { Grid1D } from "./wavefunction";
 import { Wavefunction1D } from "./wavefunction";
 
@@ -22,8 +22,8 @@ import { Wavefunction1D } from "./wavefunction";
  * timeEvolution.test.ts and is what "no runaway animation" and "correct at
  * small enough dt" both come down to.
  *
- * Implementation note: the two FFT calls here deliberately use the *raw*
- * fft()/ifft() pair (not the dx/sqrt(2*pi)-normalized `positionToMomentum`)
+ * Implementation note: the two transforms here are deliberately the *raw*
+ * DFT pair (not the dx/sqrt(2*pi)-normalized `positionToMomentum`)
  * — everything those wrappers add (the dx/sqrt(2*pi) scalar and the
  * centered-grid (-1)^m signs alike) is applied per momentum bin and then
  * undone in the same bin on the way back, and the kinetic factor in between
@@ -65,21 +65,43 @@ export class SplitOperatorEvolver {
 
   /** One symmetric split-operator step, advancing psi forward by `dt`. */
   step(psi: Wavefunction1D): Wavefunction1D {
+    return this.stepMultiple(psi, 1);
+  }
+
+  /**
+   * Advances psi forward by `steps * dt`. The state stays in two typed arrays
+   * until the last step, so the steps between allocate nothing.
+   */
+  stepMultiple(psi: Wavefunction1D, steps: number): Wavefunction1D {
+    if (!(steps > 0)) return psi;
     if (psi.grid.n !== this.grid.n || Math.abs(psi.grid.dx - this.grid.dx) > 1e-12) {
       throw new Error("Wavefunction grid does not match this evolver's grid.");
     }
-    const half1 = psi.amplitudes.map((a, i) => a.mul(this.potentialHalfPhase[i]));
-    const momentumSpace = fft(half1).map((a, i) => a.mul(this.kineticPhase[i]));
-    const afterKinetic = ifft(momentumSpace);
-    const half2 = afterKinetic.map((a, i) => a.mul(this.potentialHalfPhase[i]));
-    return new Wavefunction1D(psi.grid, half2);
+    const { re, im } = splitParts(psi.amplitudes);
+    const n = re.length;
+    const inverse = 1 / n;
+    for (let step = 0; step < steps; step++) {
+      multiplyByPhases(re, im, this.potentialHalfPhase);
+      transformInPlace(re, im, -1);
+      multiplyByPhases(re, im, this.kineticPhase);
+      transformInPlace(re, im, 1);
+      for (let i = 0; i < n; i++) {
+        re[i] *= inverse;
+        im[i] *= inverse;
+      }
+      multiplyByPhases(re, im, this.potentialHalfPhase);
+    }
+    return new Wavefunction1D(psi.grid, joinParts(re, im));
   }
+}
 
-  /** Advances psi forward by `steps * dt`, applying `step` repeatedly. */
-  stepMultiple(psi: Wavefunction1D, steps: number): Wavefunction1D {
-    let current = psi;
-    for (let i = 0; i < steps; i++) current = this.step(current);
-    return current;
+/** Multiplies each amplitude by the phase at its index, in place. */
+function multiplyByPhases(re: Float64Array, im: Float64Array, phases: readonly Complex[]) {
+  for (let i = 0; i < re.length; i++) {
+    const { re: c, im: s } = phases[i];
+    const a = re[i];
+    re[i] = a * c - im[i] * s;
+    im[i] = a * s + im[i] * c;
   }
 }
 

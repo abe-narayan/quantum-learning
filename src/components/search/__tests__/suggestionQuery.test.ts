@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_SUGGESTION_TOKENS, suggestionTokensFor } from "../suggestionQuery";
 import { prepareSearchEntries, tokenizeQuery } from "@/lib/search/match";
 import { suggestCorrection } from "@/lib/search/didYouMean";
-import type { SearchEntry } from "@/lib/search/types";
+import { unpackIndex, type PackedIndex } from "@/lib/search/pack";
 
 /**
  * The gate in front of the search overlay's spelling-recovery pass.
@@ -28,7 +28,7 @@ import type { SearchEntry } from "@/lib/search/types";
  */
 
 const INDEX_PATH = path.join(process.cwd(), "public/search-index.json");
-const ENTRIES = JSON.parse(readFileSync(INDEX_PATH, "utf8")) as SearchEntry[];
+const ENTRIES = unpackIndex(JSON.parse(readFileSync(INDEX_PATH, "utf8")) as PackedIndex);
 const INDEX = prepareSearchEntries(ENTRIES);
 
 describe("the index is the real one (guards the tables below)", () => {

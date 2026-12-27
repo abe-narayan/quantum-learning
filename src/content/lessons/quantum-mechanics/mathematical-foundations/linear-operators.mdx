@@ -2,10 +2,9 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Matrix } from "@/lib/quantum/matrix";
 import { Complex } from "@/lib/quantum/complex";
-import { matrixToCells } from "@/components/visualizations/MatrixGrid";
-import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
-import { VectorDiagram } from "@/components/visualizations/VectorDiagram";
-
+import { MatrixGrid } from "@/components/visualizations/MatrixGrid";
+import { VectorDiagram } from "@/components/visualizations/lazy";
+import { Figure } from "@/components/figure/Figure";
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/linear-operators"
 );
@@ -20,29 +19,13 @@ export const linearityV = { x: 1, y: 1 };
 export const linearity2V = { x: 2, y: 2 };
 export const linearityAv = applyMatrix2x2(opA, linearityV.x, linearityV.y);
 export const linearityA2v = applyMatrix2x2(opA, linearity2V.x, linearity2V.y);
-export const compositionPresets = [
-  {
-    label: "AB (A after B)",
-    panels: [
-      { label: "A", cells: matrixToCells(opA) },
-      { label: "B", cells: matrixToCells(opB) },
-      { label: "AB", cells: matrixToCells(opA.mul(opB)), highlightDiagonal: true }
-    ]
-  },
-  {
-    label: "BA (B after A)",
-    panels: [
-      { label: "B", cells: matrixToCells(opB) },
-      { label: "A", cells: matrixToCells(opA) },
-      { label: "BA", cells: matrixToCells(opB.mul(opA)), highlightDiagonal: true }
-    ]
-  }
-];
+export const productAB = opA.mul(opB);
+export const productBA = opB.mul(opA);
 
 export const lessonMeta = {
   title: "Linear Operators",
   description:
-    "Linear maps, their matrix representation, and a derivation of matrix multiplication from the completeness relation rather than as an assumed rule.",
+    "Linear maps, their matrices, and where the rule for matrix multiplication comes from.",
   course: "mathematical-foundations",
   module: "linear-operators",
   order: 1,
@@ -62,108 +45,101 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Matrix multiplication falls out on its own">
-  Matrix multiplication isn't a rule someone invented for grids of
-  numbers. Insert the completeness relation between two composed
-  operators, and it falls out on its own.
+<LessonHook eyebrow="Where matrix multiplication comes from">
+  Rotate a system, evolve it forward in time, or apply a quantum gate. Each
+  of these turns one <Term id="quantum-state">state vector</Term> into another,
+  so physics needs a mathematical object that maps vectors to vectors.
 </LessonHook>
 
-## Narrowing an enormous space of functions
+## Why operators are linear
 
-Rotate a system, evolve it forward in time, apply a quantum gate: every
-one of these turns one <Term id="quantum-state">state vector</Term> into another, so physics needs a
-mathematical object that maps vectors to vectors. An enormous space of
-possible functions could do that job, but physics restricts itself to a
-narrow slice of them, the **linear** ones, and the restriction is not a
-convenience. Linearity is what lets a superposition be built from simpler
-pieces and then have an operator act on the whole thing by acting on each
-piece separately. Lose linearity and superposition stops meaning anything.
+Many functions could do that job. The ones quantum mechanics uses for gates,
+observables and time evolution are **linear**. Linearity is what lets you
+build a superposition from simpler pieces and then apply an operator to the
+whole thing by applying it to each piece separately. Without it, knowing what
+happens to each piece would tell you nothing about what happens to the sum.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Arthur_Cayley.jpg"
-  alt="Formal black-and-white studio portrait photograph of Arthur Cayley, seated"
-  caption="Arthur Cayley, whose 1858 memoir on matrix algebra treated a matrix as a single algebraic object in its own right, rather than just a grid of coefficients, and defined the composition rule this lesson derives below from the completeness relation."
-  credit="Herbert Rose Barraud / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Arthur_Cayley.jpg"
-  license="Public domain"
-/>
-
-## The structure an operator has to respect
+## What linearity means
 
 A linear operator is a rule for turning vectors into vectors that respects
 the vector-space structure: scale the input, and the output scales the
 same way; add two inputs, and the output adds the same way. That's a
-strong restriction (most functions you could dream up aren't linear), and
-it buys something specific: a linear operator is fully determined by what
-it does to a <Term id="basis">basis</Term>, rather than needing to be specified vector by
+strong restriction (most functions you could dream up aren't linear). In
+return, a linear operator is fully determined by what it does to a
+<Term id="basis">basis</Term>, so you never have to specify it vector by
 vector.
 
-## Matrix multiplication, derived from completeness
+## Operators as matrices
 
 ### Definition
 
 A **linear operator** $A:V\to V$ satisfies, for all $u,v\in V$ and
 $a,b\in\mathbb{C}$:
 
+<EquationReveal terms={[
+  { id: "lo-left", symbol: "$A(au+bv)$", gloss: "combines the two inputs first and then applies $A$," },
+  { id: "lo-right", symbol: "$aA(u)+bA(v)$", gloss: "applies $A$ to each input first and then combines the results." },
+]}>
+
 $$
 A(au+bv) = aA(u) + bA(v)
 $$
 
+</EquationReveal>
+
 <VectorDiagram
   vectors={[
-    { label: "v", x: linearityV.x, y: linearityV.y, color: "muted" },
-    { label: "2v", x: linearity2V.x, y: linearity2V.y, color: "muted", dashed: true },
-    { label: "Av", x: linearityAv.x, y: linearityAv.y, color: "brand" },
-    { label: "A(2v) = 2Av", x: linearityA2v.x, y: linearityA2v.y, color: "accent", dashed: true }
+    { label: "v", x: linearityV.x, y: linearityV.y, role: "part", length: true },
+    { label: "2v", x: linearity2V.x, y: linearity2V.y, role: "reference", length: true },
+    { label: "Av", x: linearityAv.x, y: linearityAv.y, length: true },
+    { label: "A(2v) = 2Av", x: linearityA2v.x, y: linearityA2v.y, role: "reference", length: true }
   ]}
+  axes={{ x: "x", y: "y" }}
   ariaLabel="Vector diagram showing v and 2v lying on one line through the origin, and their images Av and A(2v) lying on a second line through the origin, with A(2v) exactly twice as far out as Av"
 />
 
 $v=(1,1)$ and $2v=(2,2)$ sit on the same line through the origin, one
 twice as far out as the other. That is what "scale the input by $2$" looks
 like geometrically. Feeding both through
-$A=\begin{pmatrix}2&0\\0&3\end{pmatrix}$ (this lesson's own worked-example
-matrix, below) lands them at $Av=(2,3)$ and $A(2v)=(4,6)$: still one
-shared line through the origin, still a factor of $2$ apart. That
-proportionality surviving the map is what $A(2v)=2A(v)$ means as a
-picture rather than as symbols.
+$A=\begin{pmatrix}2&0\\0&3\end{pmatrix}$ (the matrix in the worked example
+below) lands them at $Av=(2,3)$ and $A(2v)=(4,6)$, still on one line through
+the origin and still a factor of $2$ apart. In symbols, $A(2v)=2A(v)$.
 
-**Contrast.** A non-linear map need not preserve this. Take
+A non-linear map need not preserve this. Take
 $h(x,y)=(x^2,y)$: it sends $v=(1,1)\mapsto h(v)=(1,1)$ but
 $2v=(2,2)\mapsto h(2v)=(4,2)$, while linearity would require
-$h(2v)=2h(v)=(2,2)$. Not only is $(4,2)\neq(2,2)$; the two images no
-longer sit on a common line through the origin. Squaring a coordinate
-destroys the proportionality the diagram above shows $A$ preserving.
+$h(2v)=2h(v)=(2,2)$. Squaring a coordinate has destroyed the
+proportionality, and the two images no longer even sit on a common line
+through the origin.
 
 ### Matrix representation
 
 Fix an <Term id="orthonormal-basis">orthonormal basis</Term> $\{|e_i\rangle\}$. The **matrix elements**
-$A_{ij}=\langle e_i|A|e_j\rangle$ from the last lesson determine $A$
+$A_{ij}=\langle e_i|A|e_j\rangle$ from [The Bra-Ket Formalism](/lessons/quantum-mechanics/mathematical-foundations/bra-ket-formalism) determine $A$
 completely: any $|v\rangle=\sum_j c_j|e_j\rangle$ maps to
 
 $$
 A|v\rangle = \sum_j c_j A|e_j\rangle = \sum_j c_j \sum_i A_{ij}|e_i\rangle
 $$
 
-(expanding $A|e_j\rangle$ itself in the basis, where $A_{ij}=\langle
-e_i|A|e_j\rangle$ is its $i$-th coordinate). So once every
+because $A_{ij}$ is the $i$-th coordinate of $A|e_j\rangle$. So once every
 $A_{ij}$ is known, $A$'s action on *every* vector is known: an operator
 on an $n$-dimensional space is completely specified by an $n\times n$
 grid of numbers.
 
-### Composition, derived from completeness
+### Composing operators
 
-Applying two operators in sequence, $A$ then $B$, written $(AB)|v\rangle
-:= A(B|v\rangle)$, is itself linear, hence itself has matrix elements
+Apply $B$ first and then $A$. The result, written $(AB)|v\rangle
+:= A(B|v\rangle)$, is again a linear operator, so it has matrix elements
 $(AB)_{ik}=\langle e_i|AB|e_k\rangle$.
 
 <DerivationSteps>
-  <DerivationStep annotation="Insert the completeness relation Σⱼ|eⱼ⟩⟨eⱼ|=I (from the last lesson) directly between A and B. This is legal because inserting the identity operator never changes anything.">
+  <DerivationStep annotation="Insert the completeness relation $\sum_j|e_j\rangle\langle e_j|=I$ (from the Bra-Ket Formalism lesson) directly between $A$ and $B$. This is legal because inserting the identity operator never changes anything.">
 $$
 \langle e_i|AB|e_k\rangle = \langle e_i|A\Big(\sum_j|e_j\rangle\langle e_j|\Big)B|e_k\rangle
 $$
   </DerivationStep>
-  <DerivationStep annotation="Regroup: each term in the sum splits cleanly into a matrix element of A and a matrix element of B.">
+  <DerivationStep annotation="Regroup: each term in the sum splits cleanly into a matrix element of $A$ and a matrix element of $B$.">
 $$
 = \sum_j \langle e_i|A|e_j\rangle\langle e_j|B|e_k\rangle
 $$
@@ -175,10 +151,11 @@ $$
   </DerivationStep>
 </DerivationSteps>
 
-That final expression came from nothing but completeness: "compose two
-operators" and "multiply their matrices" collapse into the same
-operation because inserting the identity was legal, not because matrix
-multiplication was defined to work out that way from the start.
+That final expression came from nothing but completeness, so "compose two
+operators" and "multiply their matrices" are the same operation. Arthur
+Cayley defined this rule in his 1858 memoir on matrix algebra, which treated a
+matrix as a single algebraic object in its own right, rather than just a grid
+of coefficients.
 
 ### Identity, inverse
 
@@ -190,19 +167,30 @@ nonzero vector $(1,-1)$ to $(0,0)$, and any operator that sends a nonzero
 vector to zero can't be undone (there's no way to recover which input
 produced that zero output), so it has no inverse.
 
-## Gates, observables, and evolution, all one type
+## Where linear operators appear in physics
 
 Every gate in a quantum circuit, every <Term id="observable">observable</Term> in the sense of "the
 mathematical object representing a measurable quantity," and the operator
-governing how a state evolves in time are all linear operators. The next
-three lessons single out two special families, Hermitian and unitary,
-that carry specific physical meaning; between them they account for every
-observable and every gate. They do not exhaust the linear operators
+governing how a state evolves in time are all linear operators. Two special
+families, Hermitian and unitary operators, carry specific physical meaning,
+and between them they account for every observable and every gate. They do
+not exhaust the linear operators
 physics uses, though: the raising and lowering operators the harmonic
 oscillator is solved with are linear and indispensable, and are neither
 Hermitian nor unitary.
 
-## Composing two operators, two ways
+<PredictBeforeReveal
+  question="Let $A = \operatorname{diag}(2,3)$ and let $B$ swap the two basis states. Does $AB$ equal $BA$?"
+  options={[
+    { label: "Yes, matrix multiplication always commutes", value: "yes" },
+    { label: "No, order changes the result", value: "no" },
+    { label: "Only because A happens to be diagonal", value: "diagonal" },
+  ]}
+  correctValue="no"
+  explanation="No: AB puts the 2 in the top-right entry, BA puts it in the bottom-left. Applying operator B first and then A is a different operation from applying A first and then B."
+/>
+
+## Worked example: computing AB
 
 **Verify the composition formula by computing $AB$ two ways, for
 $A=\begin{pmatrix}2&0\\0&3\end{pmatrix}$ and
@@ -211,47 +199,46 @@ $B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$.**
 Direct matrix multiplication:
 
 $$
-AB = \begin{pmatrix}2&0\\0&3\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} = \begin{pmatrix}2\cdot0+0\cdot1 & 2\cdot1+0\cdot0\\0\cdot0+3\cdot1&0\cdot1+3\cdot0\end{pmatrix} = \begin{pmatrix}0&2\\3&0\end{pmatrix}
+\begin{aligned}
+AB &= \begin{pmatrix}2&0\\0&3\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} \\
+&= \begin{pmatrix}2\cdot0+0\cdot1 & 2\cdot1+0\cdot0\\0\cdot0+3\cdot1&0\cdot1+3\cdot0\end{pmatrix} \\
+&= \begin{pmatrix}0&2\\3&0\end{pmatrix}
+\end{aligned}
 $$
 
 Via the derived formula, the $(1,2)$ entry (using 1-indexing) is
 $\sum_j A_{1j}B_{j2} = A_{11}B_{12}+A_{12}B_{22} = 2\cdot1+0\cdot0=2$,
 matching the direct computation.
 
-<PredictBeforeReveal
-  question="For this lesson's A and B, does AB equal BA?"
-  options={[
-    { label: "Yes, matrix multiplication always commutes", value: "yes" },
-    { label: "No, order changes the result", value: "no" },
-    { label: "Only because A happens to be diagonal", value: "diagonal" },
-  ]}
-  correctValue="no"
-  explanation="No: AB puts the 2 in the top-right entry, BA puts it in the bottom-left. Applying gate B first and then A is physically a different process from applying A first and then B, so it would be strange if the algebra didn't care about order too."
-/>
+Written side by side, the two products hold the same numbers in different
+places:
 
-<InteractiveSection title="Confirm AB ≠ BA" description="Toggle between composing A then B versus B then A, using this lesson's own A and B, and compare the two resulting matrices entry by entry.">
-  <MatrixGridExplorer
-    presets={compositionPresets}
-    ariaLabel="Toggle between AB and BA to see the same two matrices produce different composed results depending on order"
+<Figure caption="The same A and B composed in the two orders. The diagonal entries are zero in both; the 2 and the 3 trade corners.">
+  <MatrixGrid
+    matrix={productAB}
+    label="$AB$: $B$ first, then $A$"
+    compareTo={productBA}
+    compareLabel="$BA$: $A$ first, then $B$"
+    basis={["0", "1"]}
+    ariaLabel="Two two-by-two matrices side by side. AB has 0 and 2 in its top row and 3 and 0 in its bottom row. BA has 0 and 3 in its top row and 2 and 0 in its bottom row."
   />
-</InteractiveSection>
+</Figure>
 
-## Order matters, and it matters physically
+## Common mistakes: order and invertibility
 
-<Callout type="warning">
-**Assuming $AB=BA$.** Operator composition generally does not commute:
-$AB$ and $BA$ can differ, sometimes drastically. (Whether two particular
-operators commute turns out to be physically important. Commuting
-observables can be measured simultaneously, a topic the Operators,
-Observables & Measurement course develops fully.)
+<Callout type="mistake">
+Assuming $AB=BA$. Operator composition generally does not commute:
+$AB$ and $BA$ can differ, sometimes drastically. (Commuting observables
+can be measured simultaneously, a topic the Operators, Observables &
+Measurement course develops fully.)
 </Callout>
 
-<Callout type="note">
-**Assuming every operator is invertible.** A matrix fails to be invertible
+<Callout type="mistake">
+Assuming every operator is invertible. A matrix fails to be invertible
 exactly when it sends some nonzero vector to zero.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Is the map $f(v) = v + (1,0)$ on $\mathbb{C}^2$ linear? Justify your
    answer using the definition.
@@ -268,7 +255,10 @@ exactly when it sends some nonzero vector to zero.
    Spelled out on the additivity axiom, to see where the offset accumulates:
 
    $$
-   f(v+w) = v + w + (1,0), \qquad f(v)+f(w) = v + w + (2,0).
+   \begin{aligned}
+   f(v+w) &= v + w + (1,0), \\
+   f(v)+f(w) &= v + w + (2,0).
+   \end{aligned}
    $$
 
    These differ by $(1,0)$. The constant is added once on the left and twice on
@@ -281,55 +271,43 @@ exactly when it sends some nonzero vector to zero.
    $2\times2$ sense: you cannot write $f(v) = Mv$ for any $M$, because
    $Mv$ always sends $0$ to $0$.
 
-   That matters physically. Time evolution, measurement projection and every
-   gate in the quantum-computing courses are linear, which is exactly what
-   guarantees that knowing an operator's action on a basis determines its
-   action on every superposition. An affine map would break that, and with it
-   the whole matrix-element machinery this lesson builds.
+   Time evolution, measurement projectors and every
+   gate in the quantum-computing courses are linear, which guarantees that
+   knowing what an operator does to a basis tells you what it does to every
+   superposition. An affine map would break that, and the matrix-element
+   method along with it.
 
    </details>
 
-2. Compute $BA$ for the $A,B$ in the worked example above, and confirm it
-   differs from $AB$.
+2. Keep $B$ from the worked example and let $A = \mathrm{diag}(a,b)$. Find
+   the commutator $[A,B] = AB - BA$. For which $a$ and $b$ does it vanish?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   With $A = \begin{pmatrix}2&0\\0&3\end{pmatrix}$ and
-   $B = \begin{pmatrix}0&1\\1&0\end{pmatrix}$:
-
    $$
-   BA = \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}2&0\\0&3\end{pmatrix} = \begin{pmatrix}0&3\\2&0\end{pmatrix},
-   $$
-
-   against the worked example's
-
-   $$
-   AB = \begin{pmatrix}0&2\\3&0\end{pmatrix}.
+   \begin{aligned}
+   AB &= \begin{pmatrix}0&a\\b&0\end{pmatrix}, \qquad BA = \begin{pmatrix}0&b\\a&0\end{pmatrix}, \\
+   [A,B] &= (a-b)\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+   \end{aligned}
    $$
 
-   They differ: the 2 and the 3 have traded places, so $AB \ne BA$ and these two
-   operators do not commute.
+   It vanishes only when $a=b$, which makes $A$ a multiple of the identity.
+   With the worked example's $a=2$ and $b=3$ it is
+   $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, so those two operators do not
+   commute.
 
-   The structural reason is visible without arithmetic. $B$ swaps the two
-   coordinates and $A$ scales them by different factors, so "scale then swap"
-   and "swap then scale" apply the scalings to different coordinates. Had $A$
-   been $\mathrm{diag}(2,2)$, a single scalar in disguise, the two orders would
-   have agreed; it is the *different* diagonal entries that make the order
-   matter.
+   You can see why without any arithmetic. $B$ swaps the two coordinates, so
+   "scale then swap" and "swap then scale" apply the two scalings to different
+   coordinates, which shows only when the scalings differ.
 
-   Non-commutativity is not a nuisance in this subject, it is the content. The
-   commutator $[A,B] = AB - BA$, here
-   $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, is nonzero, and it is exactly such
-   nonzero commutators that produce the uncertainty relations: two observables
-   can have a shared set of eigenvectors, and so be simultaneously measurable,
-   only when they commute.
+   Nonzero commutators like this one produce the uncertainty relations: two
+   observables can have a complete basis of shared eigenvectors, and so be
+   simultaneously measurable, only when they commute.
 
-   The reading error to avoid is treating $AB$ as "$A$ first". In
+   Don't read $AB$ as "$A$ first". In
    $(AB)|v\rangle = A(B|v\rangle)$ the rightmost operator acts first, so $AB$
-   means $B$ then $A$. Composition notation runs right to left, and this
-   question is a duplicate of the worked example only if you read it the other
-   way round.
+   means $B$ then $A$. Composition notation runs right to left.
 
    </details>
 
@@ -343,19 +321,22 @@ exactly when it sends some nonzero vector to zero.
    Not invertible. The nonzero vector $(2,-1)^\mathsf{T}$ is sent to zero:
 
    $$
-   \begin{pmatrix}1&2\\2&4\end{pmatrix}\begin{pmatrix}2\\-1\end{pmatrix} = \begin{pmatrix}2-2\\4-4\end{pmatrix} = \begin{pmatrix}0\\0\end{pmatrix}.
+   \begin{aligned}
+   \begin{pmatrix}1&2\\2&4\end{pmatrix}\begin{pmatrix}2\\-1\end{pmatrix} &= \begin{pmatrix}2-2\\4-4\end{pmatrix} \\
+   &= \begin{pmatrix}0\\0\end{pmatrix}.
+   \end{aligned}
    $$
 
-   That settles it by the argument this lesson gives: an operator sending a
+   That settles it, because an operator sending a
    nonzero vector to zero also sends the zero vector to zero, so two different
    inputs share an output, and there is no way for an inverse to decide which
    one to return.
 
-   Finding the vector is not guesswork. The columns are $(1,2)$ and $(2,4)$,
+   You don't have to guess the vector. The columns are $(1,2)$ and $(2,4)$,
    and the second is twice the first, so the combination
    $2\times(\text{column 1}) - 1\times(\text{column 2})$ vanishes, and those
    coefficients *are* the vector. Whenever the columns are linearly dependent,
-   the dependency relation hands you the kernel vector directly.
+   the dependency relation gives you the kernel vector directly.
 
    The determinant agrees, $\det = (1)(4) - (2)(2) = 0$, and is quicker to
    compute. It is worth knowing both, because the determinant tells you *that*
@@ -383,20 +364,21 @@ exactly when it sends some nonzero vector to zero.
    With $i=2$, $k=1$ and $j$ running over 1 and 2:
 
    $$
-   (AB)_{21} = A_{21}B_{11} + A_{22}B_{21} = (0)(0) + (3)(1) = 3.
+   \begin{aligned}
+   (AB)_{21} &= A_{21}B_{11} + A_{22}B_{21} \\
+   &= (0)(0) + (3)(1) = 3.
+   \end{aligned}
    $$
 
    Direct multiplication gave $AB = \begin{pmatrix}0&2\\3&0\end{pmatrix}$, whose
    $(2,1)$ entry is 3 $\checkmark$.
 
-   What the exercise is really checking is that the sum over $j$ is not an
-   arbitrary rule. It is the completeness relation
+   The sum over $j$ is no arbitrary rule. It is the completeness relation
    $\sum_j |e_j\rangle\langle e_j| = I$ inserted between $A$ and $B$ inside
    $\langle e_2|AB|e_1\rangle$, which is legal because inserting the identity
-   changes nothing. Row-times-column matrix multiplication is the shadow that
-   insertion casts, rather than a definition anyone had to choose.
+   changes nothing.
 
-   Two index habits are worth fixing here. The free indices $i$ and $k$ are the
+   Two habits with indices help here. The free indices $i$ and $k$ are the
    ones naming the entry you want and they appear once each; the summed index
    $j$ appears twice and disappears from the answer. And the shared index sits
    *adjacent* in $A_{ij}B_{jk}$, second slot of the left factor and first slot
@@ -417,6 +399,10 @@ exactly when it sends some nonzero vector to zero.
 - Not every operator is invertible; $A^{-1}$ exists only when $A$ never
   sends a nonzero vector to zero.
 
+The vectors that an observable leaves on the same line are the states in which
+it has a definite value, and every measurement postulate in this track is
+written in terms of them.
+
 ## Reading matrix elements off a map's action
 
 <ChallengePrompt prompt="Is g(x,y) = (y,x) (swapping the two coordinates) linear? Justify using the definition, and if so, write down its matrix in the standard basis.">
@@ -424,10 +410,3 @@ exactly when it sends some nonzero vector to zero.
   the same test practice question 1 used, then read the matrix elements
   off $g$'s action on the basis vectors $e_1,e_2$.
 </ChallengePrompt>
-
-<NextDiscovery>
-  Up next, [Eigenvalues and Eigenvectors](/lessons/quantum-mechanics/mathematical-foundations/eigenvalues-and-eigenvectors): the vectors an operator leaves
-  "directionally unchanged." Those turn out to be the states with definite
-  physical properties, and every measurement postulate in this track is
-  written in terms of them.
-</NextDiscovery>

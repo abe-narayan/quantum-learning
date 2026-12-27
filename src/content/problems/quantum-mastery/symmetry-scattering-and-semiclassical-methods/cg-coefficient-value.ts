@@ -19,29 +19,29 @@ export const cgCoefficientValue: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "From the lesson's l=1⊗s=1/2 table, |3/2,−1/2⟩ = √(2/3)|1,0⟩|1/2,−1/2⟩ + √(1/3)|1,−1⟩|1/2,1/2⟩. What is the numeric value of the Clebsch-Gordan coefficient ⟨1,0;1/2,−1/2|3/2,−1/2⟩?",
+      "With the Condon-Shortley phase convention, $|3/2,-1/2\\rangle$ is built from $|1,0\\rangle|1/2,-1/2\\rangle$ and $|1,-1\\rangle|1/2,1/2\\rangle$. What is the Clebsch-Gordan coefficient $\\langle 1,0;1/2,-1/2|3/2,-1/2\\rangle$?",
     inputHint: "as a decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "Read off the coefficient multiplying the |1,0⟩|1/2,−1/2⟩ term, then evaluate √(2/3) as a decimal. If you entered the smaller √(1/3), you read the neighboring term's coefficient.",
+    incorrectFeedback: "Build $|3/2,-1/2\\rangle$ by lowering twice from $|3/2,3/2\\rangle = |1,1\\rangle|1/2,1/2\\rangle$ and read off the weight on $|1,0\\rangle|1/2,-1/2\\rangle$. The weights on the two product states are $\\sqrt{2/3}$ and $\\sqrt{1/3}$, and the question is about the larger one.",
     nearMisses: [
-      { value: Math.sqrt(1 / 3), tolerance: 0.002, feedback: "That is the other term's coefficient, multiplying |1,−1⟩|1/2,1/2⟩. The question asks for the |1,0⟩|1/2,−1/2⟩ one." },
+      { value: Math.sqrt(1 / 3), tolerance: 0.002, feedback: "That is the other term's coefficient, multiplying $|1,-1\\rangle|1/2,1/2\\rangle$. The question asks for the $|1,0\\rangle|1/2,-1/2\\rangle$ one." },
       { value: 2 / 3, tolerance: 0.002, feedback: "2/3 is the squared coefficient, the probability weight. The Clebsch-Gordan coefficient itself is its square root." },
     ],
   },
   hints: [
-    { text: "A Clebsch-Gordan coefficient is, by definition, the number multiplying one uncoupled product state inside the expansion of a coupled state. Match the labels in the bra-ket against the two terms written out." },
-    { text: "Only one of the two terms carries the labels the question asks for. Identify which, and read off the surd sitting in front of it." },
-    { text: "Convert that surd to a decimal. As a check, the squares of the two coefficients in the expansion have to add to one, since the coupled state is normalised." },
+    { text: "A Clebsch-Gordan coefficient is the number multiplying one uncoupled product state inside the expansion of a coupled state. Start from the top state $|3/2,3/2\\rangle = |1,1\\rangle|1/2,1/2\\rangle$ and apply $J_{-} = L_{-} + S_{-}$ twice." },
+    { text: "Each lowering step gives a normalized combination of the product states with the right $m$. After two steps the state has $m = -1/2$, and only $|1,0\\rangle|1/2,-1/2\\rangle$ and $|1,-1\\rangle|1/2,1/2\\rangle$ can appear." },
+    { text: "The squares of the two coefficients must add to one. Convert the one attached to $|1,0\\rangle|1/2,-1/2\\rangle$ to a decimal." },
   ],
   solution: {
-    steps: [{ description: "⟨1,0;1/2,−1/2|3/2,−1/2⟩ = √(2/3) ≈ 0.8165, read directly from the lesson's derived and verified coupled-state expansion." }],
+    steps: [{ description: "$\\langle 1,0;1/2,-1/2|3/2,-1/2\\rangle = \\sqrt{2/3} \\approx 0.8165$, from lowering $|3/2,3/2\\rangle$ twice with $J_{-} = L_{-} + S_{-}$ and normalising: $|3/2,-1/2\\rangle = \\sqrt{2/3}|1,0\\rangle|1/2,-1/2\\rangle  +\\sqrt{1/3}|1,-1\\rangle|1/2,1/2\\rangle$." }],
     finalAnswer: "≈0.8165",
   },
   explanation: {
-    correctIdea: "This coefficient was verified two independent ways in the lesson: by the ladder-operator recursion by hand, and by checking the resulting state is an exact J² and Jz eigenstate using the platform's own angular-momentum operators.",
+    correctIdea: "The ladder-operator recursion gives this coefficient, and the resulting state is an eigenstate of both $J^2$ and $J_z$.",
   },
 };

@@ -14,24 +14,24 @@ export const yErrorDoubleDetection: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain why a Y error on one physical qubit is caught by both the inner (bit-flip) and outer (phase-flip) mechanisms of the Shor code independently, using Y's decomposition from the first lesson of this course.",
-    placeholder: "Recall Y=iXZ from the very first lesson of this course...",
+    prompt: "Explain why a Y error on one physical qubit is caught by both the inner (bit-flip) and outer (phase-flip) mechanisms of the Shor code independently, using the decomposition of Y from Why Quantum Errors Are Different.",
+    placeholder: "Recall the identity that writes Y in terms of X and Z...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["y = ixz", "y=ixz", "ixz", "both x and z", "x and z", "x and a z", "combination", "product of x and z", "simultaneously an x", "x part and", "x component"],
+        phrases: ["y = ixz", "y=ixz", "ixz", "both x and z", "x and z", "x and a z", "combination", "product of x and z", "simultaneously an x", "x part and", "x component", "x times z", "x error and a z error"],
         missingFeedback:
           "Start with the algebra. Write Y in terms of the other two Paulis, because that decomposition is the whole argument.",
       },
       {
-        phrases: ["inner code", "outer code", "each mechanism", "each code", "both mechanisms", "own component", "own piece", "separately", "independently"],
+        phrases: ["inner code", "outer code", "each mechanism", "each code", "both mechanisms", "own component", "own piece", "separately", "independently", "inner layer", "outer layer", "each layer", "bit-flip code", "phase-flip code", "bit-flip layer", "phase-flip layer", "bit flip code", "phase flip code"],
         missingFeedback:
           "You have the decomposition. Now say who catches what: name the two layers of the code and pair each with the piece of the error it is responsible for.",
       },
     ],
-    incorrectFeedback: "You said the Shor code 'handles arbitrary single-qubit errors', which is the theorem rather than the mechanism. Write Y in terms of the other two Paulis, then walk each factor to the layer that was designed for it.",
+    incorrectFeedback: "'The Shor code handles arbitrary single-qubit errors' states the theorem rather than the mechanism. Write Y in terms of the other two Paulis, then walk each factor to the layer that was designed for it.",
     partialFeedback: "Now explain why neither mechanism needs to know what the other one saw.",
     modelAnswers: [
       "Y is iXZ, so a Y error is simultaneously an X error and a Z error on that qubit. The inner bit-flip code sees the X part and the outer phase-flip code sees the Z part, and each fixes its own component independently.",
@@ -39,21 +39,21 @@ export const yErrorDoubleDetection: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Look up the identity from the first lesson that writes Y in terms of the other two Paulis. Write it down." },
+    { text: "Recall the identity that writes Y in terms of the other two Paulis. Write it down." },
     { text: "The Shor code has two layers. Say which kind of error each layer was built to catch, before thinking about Y at all." },
     { text: "Now apply your identity. A Y error carries one of each kind at once. Ask whether either layer needs to know what the other one saw." },
   ],
   solution: {
     steps: [
       { description: "Y=iXZ: a Y error is algebraically an X error and a Z error occurring together on the same qubit." },
-      { description: "The inner bit-flip code (within that qubit's group of 3) detects and corrects the X component exactly as in Lesson 2." },
-      { description: "The outer phase-flip code (across the 3 groups) detects and corrects the Z component exactly as in Lesson 3, unaffected by whether an X error also occurred." },
+      { description: "The inner bit-flip code (within that qubit's group of 3) detects and corrects the X component exactly as in the three-qubit bit-flip code." },
+      { description: "The outer phase-flip code (across the 3 groups) detects and corrects the Z component exactly as in the three-qubit phase-flip code, unaffected by whether an X error also occurred." },
     ],
     finalAnswer: "Y=iXZ means the two mechanisms each see and correct their own component of the combined error, independently and simultaneously.",
   },
   explanation: {
-    correctIdea: "This is why concatenating the two 3-qubit codes, rather than picking just one, is necessary and sufficient for arbitrary single-qubit errors.",
-    whyCorrect: "This directly connects the very first lesson's Pauli decomposition argument to the concrete 9-qubit construction.",
+    correctIdea: "This is why concatenating the two 3-qubit codes, rather than picking just one, is sufficient for arbitrary single-qubit errors: no third mechanism is needed for Y.",
+    whyCorrect: "This connects the Pauli decomposition Y=iXZ to the concrete 9-qubit construction.",
     whyWrong: ["Claiming a Y error needs a third, separate mechanism misses that it's already fully covered by the two existing mechanisms acting together."],
   },
 };

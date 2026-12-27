@@ -5,6 +5,9 @@ import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
 import { StateVector } from "@/lib/quantum/state";
 import { rotationX } from "@/lib/quantum/gates";
 import { stateToBlochVector } from "@/lib/quantum/bloch";
+import { Figure } from "@/components/figure/Figure";
+import { RotationCircles } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/qubits-and-quantum-states/single-qubit-rotations"
@@ -23,7 +26,7 @@ export const halfAngleSweep = Array.from({ length: 121 }, (_, i) => {
 export const lessonMeta = {
   title: "Single-Qubit Rotations",
   description:
-    "The general rotation formula that every single-qubit gate is an instance of, and what Rx, Ry, Rz compute.",
+    "The general rotation formula that every single-qubit gate is an instance of, and what $R_x$, $R_y$, $R_z$ compute.",
   course: "qubits-and-quantum-states",
   module: "single-qubit-rotations",
   order: 1,
@@ -32,35 +35,31 @@ export const lessonMeta = {
   prerequisites: ["quantum-computing/qubits-and-quantum-states/quantum-gates"],
   objectives: [
     "State the general axis-angle rotation formula for a single qubit",
-    "Compute Rx, Ry, Rz as special cases and connect them to X, Y, Z, H, S, T",
-    "Predict how Rz(θ) affects θ and φ separately",
+    "Compute $R_x$, $R_y$, $R_z$ as special cases and connect them to X, Y, Z, H, S, T",
+    "Predict how $R_z(\\theta)$ affects $\\theta$ and $\\varphi$ separately",
   ],
   related: [
     {
       slug: "quantum-software/compilation-and-hybrid-algorithms/gate-decomposition",
-      note: "The exact Rz/Ry rotation family this lesson derives is what every gate decomposition (H, X, S, T, ...) is compiled into before running on real hardware.",
+      note: "That lesson rewrites the named gates (H, X, S, T, ...) into the $R_z$/$R_y$ rotations this lesson derives, a step toward whatever native gates a device actually offers.",
     },
   ],
 };
 
 <LessonHook eyebrow="One family, not six gates">
-Nothing physical distinguishes a rotation by π/4 from a rotation by 17°. The six named gates you've met so far are convenient cases of one continuous family, and hardware has always been able to run the rest of it.
+A microwave pulse of any duration you like is no harder to generate than a pulse of one particular duration. A rotation by π/4 is no more physical than a rotation by 17°.
 </LessonHook>
 
-## A strange place to stop
+## Why more than six gates?
 
-Six named gates is a start, but it's a strange place to stop. Nothing
-physical distinguishes a rotation by $\pi/4$ from a rotation by $17°$, and
-a microwave pulse of any duration you like is no harder to generate than a
-pulse of one particular duration. So the hardware was never restricted to
-six operations; only our vocabulary was. This lesson replaces the six fixed
-gates with one continuous family parametrized by any angle, and shows the
-six were special cases of it all along.
+The six named gates you've met are convenient cases of one continuous family
+of rotations, parametrized by any angle. Hardware was never restricted to six
+operations. Six is just how many we had names for.
 
-## What the general rotation would have to look like
+## Looking for a general rotation formula
 
-If every gate is a rotation of the Bloch vector (last lesson's closing
-claim), then the next question is: what is the *general* rotation, by any
+If every gate is a rotation of the Bloch vector, as
+[Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) says, then what is the *general* rotation, by any
 angle $\theta$, about any axis $\hat n$? Ordinary 3D rotations have such a
 formula (Rodrigues' rotation formula, if you've seen it); single-qubit
 gates have a close cousin of it, built from the same three matrices $X$,
@@ -68,32 +67,36 @@ $Y$, $Z$ you already know.
 
 This family is older than quantum computing. Nuclear magnetic resonance
 spectroscopists have been rotating nuclear spins by arbitrary angles with
-radiofrequency pulses since the 1940s, and $R_x$, $R_y$, $R_z$ are the
-names for what those pulses do.
+radiofrequency pulses since the 1940s. In the frame that rotates with the
+spins, $R_x$ and $R_y$ are the names for what resonant pulses do, and $R_z$
+comes from combining them or from shifting the phase of every later pulse.
 
-## The axis-angle formula, and its special cases
+## The axis-angle rotation formula
 
 ### The general rotation formula
 
-For a unit vector $\hat n = (n_x,n_y,n_z)$ and angle $\theta$, define:
+For a unit vector $\hat n = (n_x,n_y,n_z)$, which picks out the rotation axis on
+the Bloch sphere, and an angle $\theta$, define the following, where $I$ is the
+identity matrix and $X$, $Y$, $Z$ are the Pauli matrices:
 
-<EquationReveal
-  terms={[
-    { id: "Rn", symbol: "R_n̂(θ)", gloss: "The general single-qubit rotation, by angle θ, about axis n̂." },
-    { id: "n", symbol: "n̂ = (n_x,n_y,n_z)", gloss: "A unit vector picking out the rotation axis on the Bloch sphere." },
-    { id: "I", symbol: "I", gloss: "The identity matrix." },
-    { id: "XYZ", symbol: "X, Y, Z", gloss: "The Pauli matrices, combined here according to the chosen axis." },
-  ]}
->
-$$
-R_{\hat n}(\theta) = \cos\!\left(\frac{\theta}{2}\right)I - i\sin\!\left(\frac{\theta}{2}\right)(n_xX+n_yY+n_zZ)
-$$
-</EquationReveal>
+<LabeledEquation labels={[
+  { term: "t-rot-half", symbol: "cos(θ/2)", text: "half the rotation angle", narrow: "half angle", side: "above" },
+  { term: "t-rot-axis", symbol: "nx X + ny Y + nz Z", text: "the chosen axis, built from the Pauli matrices", narrow: "the axis", side: "below" },
+]}>
 
-This looks unmotivated until you notice its resemblance to Euler's
-formula, $e^{i\alpha}=\cos\alpha+i\sin\alpha$. The resemblance is not an
-analogy: $R_{\hat n}(\theta) = e^{-i\theta(n_xX+n_yY+n_zZ)/2}$. The reason
-the expansion terminates in one cosine and one sine term rather than
+$$
+\begin{aligned}
+& R_{\hat n}(\theta) = \term{t-rot-half}{\cos(\theta/2)}\,I \\
+& {}- i\sin(\theta/2)\,\term{t-rot-axis}{(n_xX+n_yY+n_zZ)}
+\end{aligned}
+$$
+
+</LabeledEquation>
+
+This looks unmotivated until you notice how much it resembles Euler's
+formula, $e^{i\alpha}=\cos\alpha+i\sin\alpha$. That's because the rotation is
+an exponential, $R_{\hat n}(\theta) = e^{-i\theta(n_xX+n_yY+n_zZ)/2}$. The
+reason the expansion terminates in one cosine and one sine term instead of
 running on as an infinite matrix series is that $(n_xX+n_yY+n_zZ)^2=I$ for
 any unit vector $\hat n$, which you can check by matrix multiplication for
 any particular $\hat n$. That identity plays the role $i^2=-1$ plays in
@@ -104,54 +107,52 @@ Bloch sphere's canonical form and for the same reason: rotating the
 physical Bloch vector by $\theta$ corresponds to a $\theta/2$ rotation in
 amplitude space.
 
-That claim has a consequence you can plot. Below, $R_x(\theta)$ is applied
-to $|0\rangle$ for angles from $0$ to $4\pi$, with the amplitude and the
-geometry read out by the platform's own `rotationX` and
-`stateToBlochVector`. The two curves run at different rates. The Bloch
+You can see the consequence by applying $R_x(\theta)$ to $|0\rangle$ for
+angles from $0$ to $4\pi$. The two curves below run at different rates. The Bloch
 $z$-coordinate traces $\cos\theta$ and closes its cycle at $\theta=2\pi$,
 as any rotation of a sphere must. The amplitude on $|1\rangle$ traces
 $-\sin(\theta/2)$ and is only halfway through its own cycle at that point:
-it needs $4\pi$ to come home.
+it needs $4\pi$ to get back.
 
-<ParametricCurve
-  frames={[
-    {
-      paramLabel: "",
-      series: [
-        {
-          label: "Amplitude on |1⟩ (imaginary part)",
-          color: "accent",
-          points: halfAngleSweep.map((s) => ({ x: s.angle, y: s.betaImaginary })),
-        },
-        {
-          label: "Bloch z-coordinate",
-          color: "brand",
-          points: halfAngleSweep.map((s) => ({ x: s.angle, y: s.blochZ })),
-        },
-      ],
-    },
-  ]}
-  referenceLines={[{ y: 0, label: "zero" }]}
-  xAxisLabel="rotation angle θ (radians)"
-  yAxisLabel="amplitude component / z-coordinate"
-  ariaLabel="Two curves against rotation angle θ from 0 to 4π for R_x(θ) applied to |0⟩. The Bloch z-coordinate is a cosine of θ completing two full cycles over the range. The imaginary part of the amplitude on |1⟩ is a negative sine of θ/2, completing only one cycle over the same range, so it oscillates at half the rate of the geometry."
-/>
+<Figure caption={<><i>R</i><sub>x</sub>(θ) applied to |0⟩. Solid: the imaginary part of the amplitude on |1⟩. Dashed: the Bloch z-coordinate, which completes two cycles while the amplitude completes one.</>}>
+  <ParametricCurve
+    frames={[
+      {
+        paramLabel: "",
+        series: [
+          {
+            label: "Im = −sin(θ/2)",
+            points: halfAngleSweep.map((s) => ({ x: s.angle, y: s.betaImaginary })),
+          },
+          {
+            label: "z = cos θ",
+            points: halfAngleSweep.map((s) => ({ x: s.angle, y: s.blochZ })),
+          },
+        ],
+      },
+    ]}
+    xAxisLabel="rotation angle θ (radians)"
+    yAxisLabel="z, and Im of the |1⟩ amplitude"
+    ariaLabel="Two curves against rotation angle θ from 0 to 4π for Rx(θ) applied to |0⟩. The Bloch z-coordinate is a cosine of θ completing two full cycles over the range. The imaginary part of the amplitude on |1⟩ is a negative sine of θ/2, completing only one cycle over the same range, so it oscillates at half the rate of the geometry."
+  />
+</Figure>
 
-That factor of two between the two curves is the half-angle, drawn. It also
-explains the sign in $R_z(2\pi)=-I$: at $\theta = 2\pi$ the sphere is back
-where it started while the amplitudes are only halfway around, sitting at
-minus their original values.
+That factor of two between the two curves is the half-angle.
 
-Read off $\theta=\pi$ while you are here: $z=-1$, so the vector has swung
-from north pole to south pole, and the state is $|1\rangle$ up to a phase.
-That is the $X$ gate, recovered as one point on a continuous curve.
+Now read off $\theta=\pi$. There $z=-1$: the vector has swung from north pole
+to south pole, and the state is $|1\rangle$ up to a phase. That is the $X$
+gate, one point on a continuous curve.
 
 ### The coordinate-axis special cases
 
 Setting $\hat n$ to each coordinate axis in turn:
 
 $$
-R_x(\theta) = \begin{pmatrix}\cos(\theta/2) & -i\sin(\theta/2)\\-i\sin(\theta/2)&\cos(\theta/2)\end{pmatrix}, \quad R_y(\theta) = \begin{pmatrix}\cos(\theta/2) & -\sin(\theta/2)\\ \sin(\theta/2)&\cos(\theta/2)\end{pmatrix}
+R_x(\theta) = \begin{pmatrix}\cos(\theta/2) & -i\sin(\theta/2)\\-i\sin(\theta/2)&\cos(\theta/2)\end{pmatrix}
+$$
+
+$$
+R_y(\theta) = \begin{pmatrix}\cos(\theta/2) & -\sin(\theta/2)\\ \sin(\theta/2)&\cos(\theta/2)\end{pmatrix}
 $$
 
 $$
@@ -161,38 +162,49 @@ $$
 $R_z$ is the easiest to read directly: it multiplies $\alpha$ by
 $e^{-i\theta/2}$ and $\beta$ by $e^{i\theta/2}$, an overall phase
 difference of $\theta$ between them. Since only the <Term id="global-relative-phase">relative phase</Term>
-$\varphi$ is physical (next lesson makes this precise), $R_z(\theta)$'s
-entire effect is $\varphi \to \varphi+\theta$, leaving $\theta$-the-latitude
+$\varphi$ is physical ([Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) makes this precise), $R_z(\theta)$'s
+effect is $\varphi \to \varphi+\theta$, leaving the latitude $\theta$
 fixed. $R_x$ and $R_y$ mix $\alpha$ and $\beta$ together, so in general they
-change both the Bloch $\theta$ and $\varphi$ at once. The exception is a
-state already sitting on the rotation's own axis, where (as with any
-rotation) nothing moves at all.
+change both the Bloch $\theta$ and $\varphi$ at once. There are exceptions.
+A state already sitting on the rotation's own axis does not move at all, as
+with any rotation. A state on the great circle at right angles to that axis
+stays on the circle, so under $R_y$ the state $|0\rangle$ changes $\theta$
+while $\varphi$ holds still, apart from jumping by $\pi$ when the path
+crosses a pole.
+
+For a state on none of the three axes, each rotation traces its own circle:
+
+<RotationCircles />
 
 ### Reconciling with the named gates
 
-Every gate from the last lesson is one of these, up to global phase.
+Every gate from [Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) is one of these, up to global phase.
 Check $R_z(\pi/2)$ against $S$:
 
 $$
-R_z\!\left(\frac{\pi}{2}\right) = \begin{pmatrix}e^{-i\pi/4}&0\\0&e^{i\pi/4}\end{pmatrix} = e^{-i\pi/4}\begin{pmatrix}1&0\\0&e^{i\pi/2}\end{pmatrix} = e^{-i\pi/4}\begin{pmatrix}1&0\\0&i\end{pmatrix} = e^{-i\pi/4}S
+\begin{aligned}
+R_z\!\left(\frac{\pi}{2}\right) &= \begin{pmatrix}e^{-i\pi/4}&0\\0&e^{i\pi/4}\end{pmatrix} \\
+&= e^{-i\pi/4}\begin{pmatrix}1&0\\0&e^{i\pi/2}\end{pmatrix} \\
+&= e^{-i\pi/4}\begin{pmatrix}1&0\\0&i\end{pmatrix} \\
+&= e^{-i\pi/4}S
+\end{aligned}
 $$
 
 $R_z(\pi/2)$ and $S$ differ by the overall factor $e^{-i\pi/4}$, the kind
-of global phase the Bloch sphere derivation showed doesn't matter. The
+of global phase the Bloch sphere derivation set aside (the Global and
+Relative Phase lesson proves it is unobservable). The
 same pattern holds for every other named gate: $X=iR_x(\pi)$,
 $Z=iR_z(\pi)$, and so on. "Six special gates" and "one continuous family
 of rotations" are the same physics, described at two different levels of
 generality.
 
-## There is no gate the formula cannot describe
+## Every single-qubit gate is a rotation
 
-This is the payoff of the whole geometric picture: **every possible
-single-qubit operation is a rotation of the Bloch sphere**, full stop.
-There is no single-qubit gate that does something the rotation formula
-can't describe. $R_{\hat n}(\theta)$, ranging over all axes and angles,
+**Every possible single-qubit gate is a rotation of the Bloch sphere**.
+$R_{\hat n}(\theta)$, ranging over all axes and angles,
 covers every physically distinct single-qubit <Term id="unitary-operator">unitary</Term> (up to the global
-phase that was never physical anyway). Six gates were a convenient,
-standard vocabulary; the rotation formula is the whole language.
+phase that was never physical anyway), and the six named gates are a handful
+of its values.
 
 Two facts make that true, and neither needs new machinery. First, an
 overall phase is not physical, so any single-qubit gate can be written as
@@ -200,7 +212,11 @@ $e^{i\lambda}U$ with $\det U = 1$. Second, every $2\times2$ matrix
 satisfying both $U^\dagger U = I$ and $\det U = 1$ has the form
 
 $$
-U = aI - i(bX+cY+dZ) = \begin{pmatrix}a-id & -c-ib\\ c-ib & a+id\end{pmatrix}, \qquad a^2+b^2+c^2+d^2 = 1
+\begin{gathered}
+U = aI - i(bX+cY+dZ) \\
+= \begin{pmatrix}a-id & -c-ib\\ c-ib & a+id\end{pmatrix} \\[6pt]
+a^2+b^2+c^2+d^2 = 1
+\end{gathered}
 $$
 
 for real $a,b,c,d$. Unitarity makes $U$'s two rows an orthonormal pair,
@@ -213,37 +229,29 @@ $b^2+c^2+d^2 = \sin^2(\theta/2)$, so they are $\sin(\theta/2)$ times a
 unit vector $\hat n$. Substituting both gives $R_{\hat n}(\theta)$
 exactly, with nothing left over.
 
-<InsightBlock>
-Every possible single-qubit operation is a rotation of the Bloch sphere. There is no single-qubit gate that does something the rotation formula cannot describe.
-</InsightBlock>
-
-## Checking which angles each rotation moves
+## Which Bloch angles does each rotation change?
 
 <PredictBeforeReveal
-  question="R_z(2π) is a full 2π turn about the z-axis, so R_z(2π) = −I, not I (you'll show this in the practice questions). Apply R_z(2π) to |+⟩. What state comes out?"
+  question="$R_z(2\pi)$ is a full $2\pi$ turn about the $z$-axis. Using the half-angle form of $R_z$ above, apply it to $|{+}\rangle$. What state comes out?"
   options={[
-    { label: "|+⟩ again: a full turn is exactly the identity", value: "plus" },
-    { label: "−|+⟩, differing from |+⟩ by a factor of −1", value: "negplus" },
-    { label: "|−⟩, the opposite point on the equator", value: "minus" },
-    { label: "|0⟩, dragged back up to the north pole", value: "zero" },
+    { label: "$|{+}\\rangle$ again: a full turn is exactly the identity", value: "plus" },
+    { label: "$-|{+}\\rangle$, differing from $|{+}\\rangle$ by a factor of $-1$", value: "negplus" },
+    { label: "$|{-}\\rangle$, the opposite point on the equator", value: "minus" },
+    { label: "$|0\\rangle$, dragged back up to the north pole", value: "zero" },
   ]}
   correctValue="negplus"
-  explanation="−I|+⟩ = −|+⟩. That's a different vector on paper, but an overall factor of −1 is a global phase, and global phase is never observable: −|+⟩ and |+⟩ give identical measurement probabilities and identical behavior in every experiment. Geometrically this matches the Bloch picture too: a full 2π rotation about any axis brings every point back to exactly where it started, so |+⟩ has to return to the same point on the sphere. The minus sign is the amplitude-level trace of a rotation that, physically, changed nothing at all."
+  explanation="$-I|{+}\rangle = -|{+}\rangle$. That's a different vector on paper, but an overall factor of $-1$ is a global phase, and global phase is never observable: on this qubit alone, $-|{+}\rangle$ and $|{+}\rangle$ give identical measurement probabilities and identical behavior in every experiment. Geometrically this matches the Bloch picture too: a full $2\pi$ rotation about any axis brings every point back to exactly where it started, so $|{+}\rangle$ has to return to the same point on the sphere. The minus sign is the amplitude-level trace of a rotation that, physically, changed nothing at all. It comes from the half-angle: at $\theta = 2\pi$ the sphere is back where it started while the amplitudes are only halfway around, at minus their original values."
 />
 
-<InteractiveSection title="Rz vs. Rx/Ry, and a fixed point" description={`Set θ and φ to something away from the poles (e.g. via the |+⟩ preset), then apply Rz at a few different angles. Watch the state panel: θ should stay exactly fixed while φ changes. Confirm this numerically, not just visually. From the same starting state, try Rx and Ry instead. Unlike Rz, these generally move both θ and φ. Prepare |0⟩ (a pole) and apply Rz at any angle. Nothing moves: |0⟩ sits exactly on the z-axis, the rotation's own axis.`}>
+<InteractiveSection title="$R_z$ vs. $R_x$ and $R_y$, and a fixed point" description={`Set $\\theta$ and $\\varphi$ to a state that lies on none of the three axes (for example $\\theta = 60^{\\circ}$ and $\\varphi = 30^{\\circ}$), then apply $R_z$ at a few different angles. Watch the $\\theta$ and $\\varphi$ sliders: $\\theta$ should stay exactly fixed while $\\varphi$ changes. Confirm this numerically, not just visually. From the same starting state, try $R_x$ and $R_y$ instead. Unlike $R_z$, these generally move both $\\theta$ and $\\varphi$. Prepare $|0\\rangle$ (a pole) and apply $R_z$ at any angle. Nothing moves: $|0\\rangle$ sits exactly on the $z$-axis, the rotation's own axis.`}>
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-The checks above (Rz fixing θ, Rx/Ry moving both angles, Rz fixing the
-poles) are the ones this lesson's math predicts, but the same
-tool lives on its own page as the platform's full
-[Bloch Sphere Explorer](/simulators#bloch-sphere). It's worth bookmarking:
-come back to it any time you want to check a rotation, a gate sequence, or
-a measurement probability against your own hand computation, for any
-lesson in this course, not just this one.
+To check a rotation, a gate sequence or a measurement probability against
+your own hand computation later, use the full
+[Bloch sphere simulator](/simulators/bloch-sphere).
 
-## A quarter turn about z, applied to plus
+## Example: $R_z(\pi/2)$ on $|+\rangle$
 
 **Apply $R_z(\pi/2)$ to $|+\rangle$ and identify the result.**
 
@@ -252,23 +260,23 @@ $\varphi$, giving $\theta=\pi/2$, $\varphi=\pi/2$, exactly $|{+i}\rangle$.
 This matches the $S$ gate's known action ($S$ and $R_z(\pi/2)$ differ only
 by global phase, so they must agree on where the state lands): $S|+\rangle=|{+i}\rangle$.
 
-## Rz never touches theta
+## Common mistakes
 
-<Callout type="note">
-**Assuming any rotation changes both $\theta$ and $\varphi$.** Only true
-in general. $R_z$ specifically *never* changes $\theta$: it's a rotation
-about the very axis $\theta$ is measured from.
+<Callout type="mistake">
+**Assuming every rotation changes both $\theta$ and $\varphi$.** Rotations
+about $x$ or $y$ usually do, but $R_z$ *never* changes $\theta$: it's a
+rotation about the very axis $\theta$ is measured from.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Mixing up rotation direction conventions.** Different textbooks and
 tools can define "positive angle" as clockwise or counterclockwise around
-a given axis. This course's convention matches the matrices given above.
+a given axis. The convention here is the one in the matrices above.
 If your hand-computed answer's *sign* looks flipped from the simulator,
 check the convention before assuming an arithmetic error.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Starting from $|1\rangle$ (the south pole), $R_z(\theta)$ leaves it
    fixed for any $\theta$, but $R_x(\theta)$ does not. Explain
@@ -298,13 +306,13 @@ check the convention before assuming an arithmetic error.
 
    So the smallest positive angle that returns it is $\theta = 2\pi$. Nothing
    shorter works, because the state travels the whole circle and visits every
-   point on it exactly once: a great circle offers no shortcut home.
+   point on it exactly once.
 
    The tempting wrong answer is $\pi$, on the grounds that $\pi$ is a half turn
    and half turns usually undo themselves. At $\theta = \pi$ the state is at the
    *north* pole, as far from where it started as the sphere allows. Half a turn
-   about $x$ is the thing that takes $|1\rangle$ to $|0\rangle$, not the thing
-   that brings it back.
+   about $x$ takes $|1\rangle$ to $|0\rangle$, and it takes a full turn to
+   bring it back.
 
    </details>
 
@@ -317,10 +325,13 @@ check the convention before assuming an arithmetic error.
    Put $\hat n = (0,0,1)$ and $\theta = 2\pi$ into the axis-angle formula:
 
    $$
-   R_z(2\pi) = \cos(\pi)\,I - i\sin(\pi)\,Z = (-1)I - i(0)Z = -I.
+   \begin{aligned}
+   R_z(2\pi) &= \cos(\pi)\,I - i\sin(\pi)\,Z \\
+   &= (-1)I - i(0)Z = -I.
+   \end{aligned}
    $$
 
-   The half-angle is doing all the work. The rotation angle is $2\pi$, but the
+   This comes from the half-angle. The rotation angle is $2\pi$, but the
    formula evaluates its trigonometry at $\theta/2 = \pi$, and $\cos\pi = -1$.
 
    Physically, $-I$ applies a global phase of $e^{i\pi}$ to whatever state it
@@ -328,20 +339,19 @@ check the convention before assuming an arithmetic error.
    the Bloch vector does not move at all. As far as a single isolated qubit is
    concerned, $R_z(2\pi)$ and doing nothing are the same operation.
 
-   Two qualifications keep this from being a piece of trivia. First, the sign is
-   unobservable *on its own*, but it becomes observable the moment this qubit is
-   one branch of a superposition of something else: put $R_z(2\pi)$ inside a
-   controlled gate and the $-1$ is a relative phase between the control's two
-   branches, which interference will happily turn into a probability. Second,
-   the same half-angle is why the amplitudes need $\theta = 4\pi$ to return
-   exactly while the Bloch vector needs only $2\pi$, the two curves plotted
-   earlier in this lesson. The state vector runs at half the speed of the
-   picture of it.
+   The sign is not just trivia, for two reasons. First, it is unobservable
+   *on its own*, but it becomes observable the moment this qubit is one branch
+   of a superposition of something else: put $R_z(2\pi)$ inside a controlled
+   gate and the $-1$ is a relative phase between the control's two branches,
+   which interference will turn into a probability. Second, the same half-angle
+   is why the amplitudes need $\theta = 4\pi$ to return exactly while the Bloch
+   vector needs only $2\pi$, as in the two curves plotted above. The state
+   vector turns at half the rate of the Bloch vector.
 
-   The wrong reading is that a full turn "should" be the identity, so the
-   formula must be misbehaving. Both statements are true at once: the
-   *rotation* is the identity, and the *matrix representing it* is $-I$. Global
-   phase is exactly the gap between those two.
+   You might think a full turn "should" be the identity and that the formula is
+   misbehaving. Both statements are true: the *rotation* is the identity, and
+   the *matrix representing it* is $-I$. The difference between those two is a
+   global phase.
 
    </details>
 
@@ -363,16 +373,17 @@ check the convention before assuming an arithmetic error.
    gives $\tfrac{1}{\sqrt2}(1,1)^\mathsf{T} = |+\rangle$, Bloch point $(1,0,0)$
    as predicted.
 
-   Worth one caution, because this is a landmark that invites overreach.
+   Be careful not to read too much into this.
    $R_y(\pi/2)$ and $H$ both send $|0\rangle$ to $|+\rangle$, and both send
    $|1\rangle$ to $|-\rangle$ (differing only by a global sign there), so on the
-   computational basis they look interchangeable. They are not the same gate.
-   Feed them $|+\rangle$ and they part company completely: $H|+\rangle = |0\rangle$,
-   the north pole, while $R_y(\pi/2)|+\rangle = |1\rangle$, the south pole.
-   $H$ is a half turn about the diagonal $(x+z)/\sqrt2$ axis; $R_y(\pi/2)$ is a
-   quarter turn about $y$. Agreeing on two states is a long way from being the
-   same operation, which is why this lesson identifies gates by axis and angle
-   rather than by a couple of input-output pairs.
+   computational basis they look interchangeable. They are not the same gate,
+   though. Feed them $|+\rangle$ and you get opposite results:
+   $H|+\rangle = |0\rangle$, the north pole, while
+   $R_y(\pi/2)|+\rangle = |1\rangle$, the south pole. $H$ is a half turn about
+   the diagonal $(x+z)/\sqrt2$ axis, and $R_y(\pi/2)$ is a quarter turn about
+   $y$. Agreeing on two states is a long way from being the same operation, and
+   that's why gates are identified here by axis and angle, not by a couple of
+   input-output pairs.
 
    </details>
 
@@ -387,16 +398,14 @@ check the convention before assuming an arithmetic error.
    Rotations about a *shared* axis compose by adding angles, and the matrices
    make it obvious: $R_z(\theta) = \mathrm{diag}(e^{-i\theta/2}, e^{i\theta/2})$
    is diagonal, and multiplying two diagonal matrices multiplies their entries,
-   which adds the exponents. The result is $R_z(\pi/2)$ on the nose, not merely
+   which adds the exponents. The result is $R_z(\pi/2)$ on the nose, not just
    up to a phase.
 
-   Two things this does *not* generalize to.
-
-   Order would not matter here even if you swapped the two rotations, because
+   Be careful how far you take this, though. Order would not matter here even if you swapped the two rotations, because
    everything in sight is diagonal, so $R_z$ gates commute with each other.
    That is special to a common axis. $R_x(\pi/2)$ followed by $R_z(\pi/2)$ is a
-   genuinely different operation from the same two in the other order, which is
-   the observation the next lesson opens with.
+   different operation from the same two in the other order, which is
+   the fact that [Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) builds on.
 
    And "add the angles" fails across different axes. $R_x(\alpha)$ then
    $R_y(\beta)$ is still *some* rotation, because composing two rotations of a
@@ -414,17 +423,7 @@ check the convention before assuming an arithmetic error.
   structurally an "Euler's formula for the Bloch sphere."
 - $R_x,R_y,R_z$ are the coordinate-axis special cases; $X,Y,Z,H,S,T$ are
   all specific $(\hat n,\theta)$ choices, up to global phase.
-- $R_z(\theta)$ changes only $\varphi$, never $\theta$, a directly
-  testable, falsifiable claim.
+- $R_z(\theta)$ changes only $\varphi$, never $\theta$, which you can test
+  directly.
 - Every single-qubit gate is, physically, some rotation of the Bloch
-  sphere. There's nothing else a single-qubit gate could be.
-
-## Proving what has so far been asserted
-
-<NextDiscovery>
-[Global Phase vs. Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) finally proves, rather
-than just asserts, that an overall phase factor changes nothing
-physical, while a *relative* phase between $\alpha$ and $\beta$ changes
-everything about how a state behaves once other qubits or later
-measurements get involved.
-</NextDiscovery>
+  sphere.

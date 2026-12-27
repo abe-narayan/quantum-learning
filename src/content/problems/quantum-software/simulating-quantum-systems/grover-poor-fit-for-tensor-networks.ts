@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const groverPoorFitForTensorNetworks: ConceptualProblem = {
   meta: {
     slug: "grover-poor-fit-for-tensor-networks",
-    title: "Why Grover's Algorithm Doesn't Benefit From Tensor Networks",
+    title: "How Entangled Is a Grover Search State?",
     course: "simulating-quantum-systems",
     lesson: "quantum-software/simulating-quantum-systems/tensor-network-methods",
     difficulty: "advanced",
@@ -14,46 +14,46 @@ export const groverPoorFitForTensorNetworks: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain why a tensor network representation offers little to no advantage for simulating Grover's algorithm at scale, connecting to the specific structural property tensor networks exploit.",
-    placeholder: "Tensor networks exploit limited entanglement; Grover's algorithm instead...",
+    prompt: "With one marked item, every state between Grover iterations lies in the span of two product states: the uniform superposition and the marked basis state. What does that imply for the bond dimension a tensor network needs across any cut? Then say when a tensor-network simulation of Grover's algorithm would become expensive.",
+    placeholder: "A superposition of two product states has Schmidt rank at most..., so with one marked item the bond dimension is...; with many marked items...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["limited entanglement", "area law", "bond dimension"],
+        phrases: ["bond dimension of 2", "bond dimension 2", "bond dimension is 2", "rank of 2", "rank 2", "at most 2", "at most two"],
         missingFeedback:
-          "Say what structural property a tensor network needs in order to be cheaper than a state vector. Name the quantity that stays small when it holds.",
+          "A sum of two product states has a small Schmidt rank across every cut. State that rank, and what it means for the bond dimension of a tensor network holding the single-target Grover state.",
       },
       {
-        phrases: ["substantial entanglement", "no reason to expect", "grows toward exponential"],
+        phrases: ["many marked", "multiple marked", "several marked", "multi-target", "more marked", "scattered marked"],
         missingFeedback:
-          "You have the condition. Now say what Grover's algorithm does to that quantity as it runs, and therefore what happens to the saving.",
+          "The one-marked-item case is cheap, so the expense has to come from somewhere else. Say which change to the problem makes the marked-set state entangled, and what that does to the bond dimension.",
       },
     ],
-    incorrectFeedback: "Two halves have to meet. Say what property a state must have for a tensor network to represent it cheaply, then say what amplitude amplification does to that property as the iterations pile up. If the second answer undoes the first, say what happens to the representation's cost.",
-    partialFeedback: "Good. Now say what that costs in practice: with nothing keeping the representation compact, what does its size do as the algorithm runs?",
+    incorrectFeedback: "Two parts. First, count the Schmidt rank of a state that is a superposition of two product states, and say what bond dimension that allows. Second, say what changes when the marked set has many scattered elements instead of one, and what that does to the rank across a middle cut.",
+    partialFeedback: "One half is in place. The answer also needs the other half: the single-target case is cheap, and the cost returns only when the marked set is large and unstructured.",
     modelAnswers: [
-      "Tensor networks are efficient only when entanglement is limited, an area law situation where the bond dimension stays small. Grover's algorithm generically builds substantial entanglement across the register with no such structure, so the bond dimension grows toward exponential and you gain nothing.",
-      "The whole saving depends on limited entanglement. There is no reason to expect Grover's states to have it, so the representation blows up just as a state vector would.",
+      "A superposition of two product states has Schmidt rank at most 2 across any cut, so a tensor network with bond dimension 2 holds the single-target Grover state exactly and cheaply. The cost returns with many scattered marked items: the marked-set state is a sum of many unrelated product states, its Schmidt rank grows toward 2^(n/2), and the bond dimension grows toward exponential.",
+      "With one marked item the state stays in the span of the uniform state and one basis state, both product states, so the rank is at most 2 and the bond dimension is 2: efficient. With multiple marked items spread over the register the rank across a cut grows with the number of marked items, up to the exponential limit, and the saving disappears.",
     ],
   },
   hints: [
-    { text: "Tensor networks work well specifically when entanglement is limited, as in an area-law structure." },
-    { text: "Grover's amplitude amplification spreads correlations across the whole register as it proceeds." },
-    { text: "With nothing keeping the representation compact, ask where its cost ends up compared with just storing the state outright." },
+    { text: "The uniform superposition is a product state, and so is a single computational-basis state." },
+    { text: "A sum of two product states has a small, fixed Schmidt rank across any cut. What bond dimension does that allow?" },
+    { text: "Now suppose the set of items to find is large and unstructured. Its state is a sum of that many product states, and the Schmidt rank it needs across a cut grows with the set, toward exponential." },
   ],
   solution: {
     steps: [
-      { description: "Tensor networks work well specifically for states with limited entanglement, such as the area-law structure common in physical ground states, letting small bond dimensions capture the state efficiently." },
-      { description: "Grover's algorithm's amplitude amplification generically builds up substantial entanglement across the full register as the search progresses, with no reason to expect a limiting area-law-like structure." },
-      { description: "Without that limiting structure, the bond dimensions needed to represent the state accurately grow back toward the same exponential cost tensor networks exist to avoid, offering little practical advantage over ordinary state-vector simulation for this algorithm." },
+      { description: "With one marked item, every Grover iterate lies in $\\mathrm{span}\\{|s\\rangle, |w\\rangle\\}$, where $|s\\rangle$ is the uniform superposition (a product state) and $|w\\rangle$ is the marked computational-basis state (also a product state)." },
+      { description: "A superposition of two product states has Schmidt rank at most 2 across any bipartition, so a matrix product state with bond dimension 2 represents every iterate exactly. Single-target Grover is cheap in memory for a tensor network, although the number of iterations to step through still grows as $2^{n/2}$." },
+      { description: "With M marked items scattered over the register, the marked-set state is a sum of M product states with no shared structure. Its Schmidt rank across a middle cut grows with M, up to $2^{n/2}$, so the bond dimension grows back toward exponential and the saving is lost." },
     ],
-    finalAnswer: "Tensor networks need limited entanglement to be efficient. Grover's algorithm generically builds substantial entanglement with no limiting structure, so bond dimensions grow back toward exponential and there is no real advantage.",
+    finalAnswer: "With one marked item the state lies in the span of two product states, so the bond dimension is at most 2 and a tensor network needs very little memory. The cost returns with many scattered marked items, where the Schmidt rank grows toward $2^{n/2}$.",
   },
   explanation: {
-    correctIdea: "This applies the lesson's general tradeoff to one specific, previously covered algorithm, testing understanding rather than memorized definitions.",
-    whyCorrect: "A tensor network is only compact when the bond dimension across each cut stays small, and bond dimension tracks entanglement entropy. Amplitude amplification spreads correlation across the whole register with nothing bounding it, so the bonds swell back toward 2ⁿ and the representation stops saving anything.",
-    whyWrong: ["Assuming tensor networks always help 'because they're a more advanced technique' ignores the lesson's explicit warning against this exact overgeneralization."],
+    correctIdea: "Bond dimension tracks Schmidt rank across a cut, and Grover with a single marked item never leaves a two-dimensional family of product-state superpositions.",
+    whyCorrect: "Each iterate is a combination of the uniform state and the marked basis state, both unentangled, so the rank across any cut is at most 2. Adding many unstructured marked items adds that many independent product-state terms and lets the rank grow with them, which is where a tensor network stops saving anything.",
+    whyWrong: ["Assuming Grover's algorithm always builds near-maximal entanglement overlooks that, for a single marked item, its states stay in a two-dimensional span of product-state superpositions."],
   },
 };

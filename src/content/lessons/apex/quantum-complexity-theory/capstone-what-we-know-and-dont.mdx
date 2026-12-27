@@ -1,14 +1,10 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
-import { LessonHook } from "@/components/narrative/LessonHook";
-import { InsightBlock } from "@/components/narrative/InsightBlock";
 import { DerivationSteps, DerivationStep } from "@/components/narrative/DerivationSteps";
 import { ResearchConnection } from "@/components/narrative/ResearchConnection";
 import { ChallengePrompt } from "@/components/narrative/ChallengePrompt";
-import { NextDiscovery } from "@/components/narrative/NextDiscovery";
-import { ComplexityClassDiagram } from "@/components/visualizations/ComplexityClassDiagram";
+import { ComplexityClassDiagram } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/quantum-complexity-theory/capstone-what-we-know-and-dont"
@@ -17,7 +13,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Capstone: What We Know and Don't",
   description:
-    "This course's four lessons of real theorems, real conjectures, and real open questions, organized into one calibrated three-tier map, plus the one skill that map is for: classifying any new claim about quantum computational power, including 'quantum supremacy' experiments, precisely and honestly.",
+    "What quantum complexity theory has proven, what it conjectures and what is still open.",
   course: "quantum-complexity-theory",
   module: "capstone-what-we-know-and-dont",
   order: 5,
@@ -28,10 +24,10 @@ export const lessonMeta = {
     "apex/quantum-complexity-theory/query-complexity-and-lower-bounds",
   ],
   objectives: [
-    "Synthesize the whole course into a single, calibrated map of what is PROVEN, what is CONJECTURED (with strong evidence), and what is genuinely OPEN in quantum complexity theory",
-    "Explain precisely what 'quantum supremacy/advantage' experiments (e.g. random circuit sampling) do and do not establish, complexity-theoretically",
-    "Articulate, as this course's practical takeaway, how to correctly classify a new claim about quantum computational power into the proven/conjectured/open framework",
-    "Locate two results from the past decade, the quantum PCP conjecture's first necessary step and practical classical verification of quantum computation, on that map, and say which tier each moved",
+    "Sort the course's results into proven, conjectured and open",
+    "Say what a quantum supremacy experiment such as random circuit sampling does and doesn't establish",
+    "Place a new claim about quantum computing in one of those three tiers",
+    "Place the NLTS theorem and classical verification of quantum computation on that map, and say which tier each moved",
   ],
   related: [
     {
@@ -41,45 +37,31 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="The question this capstone answers">
-  Every result in this course was proven, conjectured, or left open. The
-  field's most publicly famous claim, a "quantum supremacy" experiment,
-  is a case study in why conflating those three is the most common way
-  popular writing about quantum computing goes wrong.
+<LessonHook>
+  In 2019 Google reported that a 53-qubit processor had sampled a random
+  circuit's output in about 200 seconds, a job estimated at the time to take
+  the best classical supercomputer thousands of years. What did that prove?
 </LessonHook>
 
-## Four Lessons, Four Kinds of Result
+## What has this course proved?
 
-Four lessons, four different kinds of result. Complexity Classes: P, NP,
-and BQP placed $\mathsf{BQP}$ inside the classical landscape and proved
-exactly three containments while leaving three questions open. QMA and
-Quantum Verification built the quantum analogue of $\mathsf{NP}$-verification
-and proved $\mathsf{NP}\subseteq\mathsf{QMA}\subseteq\mathsf{PSPACE}$. The
-Local Hamiltonian Problem showed, via Kitaev's theorem, that the natural
-QMA-complete problem is a real physics question: a Hamiltonian's
-ground-state energy. Query Complexity and Lower Bounds proved, by two independent
-methods, that Grover's algorithm's $\Theta(\sqrt N)$ query complexity cannot
+[Complexity Classes: P, NP, and BQP](/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp)
+placed $\mathsf{BQP}$ inside the classical landscape and proved three
+containments while leaving three questions open.
+[QMA and Quantum Verification](/lessons/apex/quantum-complexity-theory/qma-and-quantum-verification)
+built the quantum analogue of $\mathsf{NP}$-verification and proved
+$\mathsf{NP}\subseteq\mathsf{QMA}\subseteq\mathsf{PSPACE}$.
+[The Local Hamiltonian Problem](/lessons/apex/quantum-complexity-theory/the-local-hamiltonian-problem)
+showed, through Kitaev's theorem, that the natural QMA-complete problem is a
+physics question, the ground-state energy of a Hamiltonian.
+[Query Complexity and Lower Bounds](/lessons/apex/quantum-complexity-theory/query-complexity-and-lower-bounds)
+proved, by two independent methods, that Grover's algorithm's $\Theta(\sqrt N)$ query complexity cannot
 be beaten in the black-box model.
 
-Every one of those lessons was careful, at the moment it stated a result,
-to say whether that result was a theorem, a conjecture, or an open
-question, and never to blur the three. This capstone's only new content is
-to pull all four lessons' calibration into a single map, applied by name to
-every specific result this course built, and then to use that map for the
-thing it's actually for: correctly classifying a new claim, including the
-most publicly famous kind of quantum-computing claim there is, a
-"quantum supremacy" experiment. That classification skill is also the
-direct bridge to this track's next and final course, **Research Methods
-and Synthesis**, which turns this habit into a repeatable practice
-for reading real papers.
+## The three tiers
 
-## Three Tiers of Epistemic Status
-
-### The three-tier framework
-
-Three tiers, three different epistemic statuses, and conflating any two of
-them is the single most common way popular writing about quantum computing
-goes wrong:
+A claim about quantum computing can stand in one of three places, and mixing
+them up is the most common way popular writing about the subject goes wrong:
 
 - **Proven theorems.** Established by a complete mathematical proof. No
   further evidence could ever strengthen a proven theorem, and no future
@@ -88,36 +70,46 @@ goes wrong:
 - **Strongly-evidenced conjectures.** Believed by essentially the entire
   field, on the strength of specific, namable evidence, but not proven.
   A conjecture can be believed with very high confidence and still be
-  false; that is exactly what makes it a conjecture and not a theorem.
-- **Genuinely open questions.** Not even a strong consensus belief exists
+  false; that is what makes it a conjecture and not a theorem.
+- **Open questions, no strong consensus.** There is no strong consensus belief
   either way, or the question is unresolved with no decisive evidence
   pointing one direction.
 
-#### Tier 1: Proven theorems
+### Tier 1: Proven theorems
 
-<TheoremBox title="This course's proven containments and completeness results" provenance="cited">
+- $\mathsf{P}\subseteq\mathsf{BQP}\subseteq\mathsf{PSPACE}$, from
+  [Complexity Classes: P, NP, and BQP](/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp).
+  A classical circuit is a special case of a quantum one, which gives the first
+  containment. For the second, a quantum circuit's amplitudes can be computed
+  in polynomial space with a reusable path-sum.
+- $\mathsf{NP}\subseteq\mathsf{QMA}\subseteq\mathsf{PSPACE}$, from
+  [QMA and Quantum Verification](/lessons/apex/quantum-complexity-theory/qma-and-quantum-verification).
+  A classical certificate is a valid basis-state quantum witness, which gives
+  the first containment. The second uses the same space-efficient path-sum
+  idea, plus a space-efficient maximization over witnesses.
+- The Local Hamiltonian problem is $\mathsf{QMA}$-complete, by Kitaev's theorem
+  ([The Local Hamiltonian Problem](/lessons/apex/quantum-complexity-theory/the-local-hamiltonian-problem)).
+  Containment in $\mathsf{QMA}$ was derived in full, with the ground state as
+  its own witness. $\mathsf{QMA}$-hardness rests on Kitaev's history-state
+  construction, whose architecture that lesson laid out and verified on a small
+  case while citing the spectral analysis that completes the proof.
+- Grover's $\Theta(\sqrt N)$ query complexity is optimal in the black-box
+  model ([Query Complexity and Lower Bounds](/lessons/apex/quantum-complexity-theory/query-complexity-and-lower-bounds)).
+  The adversary method and the polynomial method prove independently that no
+  black-box quantum algorithm beats a quadratic speedup for unstructured
+  search.
 
-$\mathsf{P}\subseteq\mathsf{BQP}\subseteq\mathsf{PSPACE}$ and
-$\mathsf{NP}\subseteq\mathsf{QMA}\subseteq\mathsf{PSPACE}$ are proven
-containments (Lessons 1–2). The Local Hamiltonian problem is
-$\mathsf{QMA}$-complete, by Kitaev's theorem (Lesson 3). Grover's algorithm's
-$\Theta(\sqrt N)$ query complexity is provably optimal in the black-box
-model, established independently by both the adversary method and the
-polynomial method (Lesson 4).
+All four are Tier 1 because no cleverer algorithm, faster hardware or new
+experiment could ever overturn them.
 
-</TheoremBox>
-
-| Result | Proved in | Why it's Tier 1 |
-|---|---|---|
-| $\mathsf{P}\subseteq\mathsf{BQP}\subseteq\mathsf{PSPACE}$ | Lesson 1 | A classical circuit is a special case of a quantum one (first containment); a quantum circuit's amplitudes are computable in polynomial space via a reusable path-sum (second) |
-| $\mathsf{NP}\subseteq\mathsf{QMA}\subseteq\mathsf{PSPACE}$ | Lesson 2 | A classical certificate is a valid basis-state quantum witness (first containment); the same space-efficient path-sum idea, plus a space-efficient maximization over witnesses (second) |
-| Local Hamiltonian is $\mathsf{QMA}$-complete | Lesson 3 | Kitaev's theorem. Containment in $\mathsf{QMA}$ was derived in full (the ground state is its own witness); $\mathsf{QMA}$-hardness rests on Kitaev's history-state construction, whose architecture Lesson 3 laid out and verified on a small case while citing the spectral analysis that completes the proof |
-| Grover's $\Theta(\sqrt N)$ is optimal (black-box) | Lesson 4 | Proved twice, by independent techniques (the adversary method and the polynomial method), that no black-box quantum algorithm beats quadratic speedup for unstructured search |
-
-These four results share the property that makes them Tier 1: nothing
-about future algorithmic cleverness, faster hardware, or new experimental
-technique could ever overturn them. They are true the way the Pythagorean
-theorem is true.
+The results of lessons 1 to 3 fit into one diagram. Two proven chains run up
+to $\mathsf{PSPACE}$, $\mathsf{P}\subseteq
+\mathsf{BQP}\subseteq\mathsf{QMA}$ and
+$\mathsf{P}\subseteq\mathsf{NP}\subseteq\mathsf{QMA}$, where
+$\mathsf{BQP}\subseteq\mathsf{QMA}$ holds because a verifier can simply
+ignore its witness. Local Hamiltonian sits on $\mathsf{QMA}$'s boundary as
+its complete problem, and one relationship is still dashed, how
+$\mathsf{BQP}$ and $\mathsf{NP}$ compare, because it remains open.
 
 <ComplexityClassDiagram
   outer={{ id: "PSPACE", label: "PSPACE" }}
@@ -125,22 +117,15 @@ theorem is true.
   lensA={{ id: "BQP", label: "BQP" }}
   lensB={{ id: "NP", label: "NP" }}
   core={{ id: "P", label: "P" }}
-  openLabel="NP⊆BQP? / BQP⊆NP?"
+  openLabel="NP ⊆ BQP?   BQP ⊆ NP?"
   markedPoint={{ label: "Local Hamiltonian", note: "QMA-complete" }}
-  footnote="Solid boundaries (PSPACE, QMA, P) and the marked point are this course's Tier 1 theorems. The dashed BQP/NP lenses and the open-question label are Tier 3, genuinely unresolved."
-  ariaLabel="The whole course's containment map in one diagram: PSPACE contains QMA (solid, proven), which contains NP; PSPACE also contains BQP, drawn as a dashed lens since how BQP and NP relate is open; P sits proven inside both BQP and NP; Local Hamiltonian is marked on QMA's boundary as QMA-complete."
+  footnote="Solid boundaries (PSPACE, QMA, P) and the marked point are this course's Tier 1 theorems. NP ⊄ BQP is a Tier 2 conjecture, and whether BQP ⊆ NP is a Tier 3 question."
+  ariaLabel="The whole course's containment map in one diagram: PSPACE contains QMA (solid, proven), which contains both NP and BQP; the NP and BQP regions are dashed because how they relate to each other is open; P sits proven inside both; Local Hamiltonian is marked on QMA's boundary as QMA-complete."
 />
 
-This is the single picture every result in Lessons 1–3 assembles into: two
-solid, proven chains up to $\mathsf{PSPACE}$ ($\mathsf{P}\subseteq
-\mathsf{BQP}$ and $\mathsf{P}\subseteq\mathsf{NP}\subseteq\mathsf{QMA}$),
-Local Hamiltonian pinned to $\mathsf{QMA}$'s own boundary as its complete
-problem, and one relationship still drawn dashed, how $\mathsf{BQP}$ and
-$\mathsf{NP}$ compare, because that one remains open.
+### Tier 2: Strongly-evidenced conjectures
 
-#### Tier 2: Strongly-evidenced conjectures
-
-<DefinitionBox title="What makes a conjecture 'strongly evidenced' rather than merely 'popular'">
+<DefinitionBox title="What counts as a strongly-evidenced conjecture">
 
 A conjecture belongs in this tier when the field can point to specific,
 namable evidence for it (a proven result in a restricted model, decades of
@@ -149,100 +134,119 @@ has stood unbroken) while being explicit that none of that evidence
 amounts to a proof in the unrestricted setting the conjecture is actually
 about.
 
-Two different lines are being drawn here, and it is worth keeping them
-apart. The line between Tier 1 and everything below it is drawn by proof
-and nothing else; no quantity of evidence or belief carries a statement
-across it. The line between Tier 2 and Tier 3 is drawn *inside* the
-unproven territory, and there evidence and the field's expectations are
-exactly what is being assessed. So "nobody has a consensus belief either
-way" is a reason to file an open question under Tier 3 rather than Tier
-2, and never a reason to move anything into or out of Tier 1.
+Proof alone separates Tier 1 from everything below it, and no quantity of
+evidence or belief carries a statement across that line. The line between
+Tier 2 and Tier 3 runs *inside* the unproven territory, where evidence and
+the field's expectations are what is being assessed. So "nobody has a
+consensus belief either way" is a reason to file an open question under
+Tier 3 rather than Tier 2, and never a reason to move anything into or out
+of Tier 1.
 
 </DefinitionBox>
 
-| Conjecture | Why it's believed (the real evidence) | What the evidence does *not* do |
-|---|---|---|
-| $\mathsf{P}\neq\mathsf{NP}$ | The oldest, most famous open problem in all of computer science; decades of the entire field failing to find a polynomial algorithm for any $\mathsf{NP}$-complete problem | Quantum computing does not resolve this at all; it is a purely classical question, unaffected by anything this course proved |
-| $\mathsf{P}\neq\mathsf{BQP}$ | Shor's algorithm: factoring $\in\mathsf{BQP}$ with no known classical polynomial algorithm (Lesson 1) | Factoring is not known to be $\mathsf{NP}$-complete, and "factoring has no classical polynomial algorithm" is itself unproven, so this is conditional evidence, not a separation theorem |
-| $\mathsf{NP}\not\subseteq\mathsf{BQP}$ | BBBV's proven optimality of Grover's search, reinforced by Lesson 4's adversary- and polynomial-method lower bounds | All of this evidence lives in the *black-box* model; an explicitly given $\mathsf{NP}$-complete instance (e.g. a real 3-SAT formula) is not a black box, so the evidence is suggestive, not a proof for the general, structured setting |
-| Factoring has no efficient classical algorithm | The actual cryptographic assumption underlying RSA's security: decades of attempted classical attacks, none successful | No unconditional lower bound rules out a fast classical factoring algorithm; "nobody has found one" and "no such algorithm exists" remain different claims |
+- **$\mathsf{P}\neq\mathsf{NP}$.** Open, but believed almost universally. It is
+  the oldest, most famous open problem in computer science, and decades of the
+  entire field's work have not found a polynomial algorithm for any
+  $\mathsf{NP}$-complete problem. Quantum computing does not resolve it at all.
+  It is a purely classical question, unaffected by anything this course proved.
+- **$\mathsf{P}\neq\mathsf{BQP}$.** The evidence is Shor's algorithm, which puts
+  factoring in $\mathsf{BQP}$ while no classical polynomial algorithm for it is
+  known ([Complexity Classes: P, NP, and BQP](/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp)).
+  Factoring is not known to be $\mathsf{NP}$-complete, and "factoring has no
+  classical polynomial algorithm" is itself unproven, so this is conditional
+  evidence, not a separation theorem.
+- **$\mathsf{NP}\not\subseteq\mathsf{BQP}$.** BBBV proved Grover's search
+  optimal, and the adversary and polynomial lower bounds of
+  [Query Complexity and Lower Bounds](/lessons/apex/quantum-complexity-theory/query-complexity-and-lower-bounds)
+  reinforce it. All of this evidence lives in the *black-box* model. An
+  explicitly given $\mathsf{NP}$-complete instance, a real 3-SAT formula for
+  example, is not a black box, so the evidence is suggestive and is not a proof
+  for the general, structured setting.
+- **Factoring has no efficient classical algorithm.** This is the cryptographic
+  assumption underlying RSA's security, and decades of attempted classical
+  attacks have not broken it. No unconditional lower bound rules out a fast
+  classical factoring algorithm. "Nobody has found one" and "no such algorithm
+  exists" remain different claims.
 
-Notice the structural pattern: $\mathsf{P}\neq\mathsf{BQP}$'s evidence
-*is* Shor's algorithm, and Shor's own significance rests on factoring's
-conjectured classical hardness. The fourth row is the load-bearing
-assumption underneath the second. Tier 2 conjectures can depend on each
-other this way; that is normal, and does not make either one weaker or
-stronger than its own evidence independently supports.
+The evidence for $\mathsf{P}\neq\mathsf{BQP}$ is Shor's algorithm, and Shor's
+significance rests on factoring's conjectured classical hardness, so the last
+conjecture above is the assumption underneath the second. Tier 2 conjectures
+can depend on each other like this, and neither one becomes weaker or stronger
+than its own evidence supports.
 
-<InsightBlock>
-  Whether a result reaches Tier 1 is not about how confident the field
-  is; Tier 2 conjectures like $\mathsf{P}\neq\mathsf{NP}$ are believed
-  almost universally and are still not theorems. Confidence does decide
-  Tier 2 against Tier 3, since both are unproven and evidence is the only
-  thing left to sort them by. It never promotes anything to Tier 1.
-</InsightBlock>
+### Tier 3: Open questions
 
-#### Tier 3: Genuinely open questions
-
-- **Is $\mathsf{BQP}\subseteq\mathsf{NP}$?** Unlike $\mathsf{NP}\subseteq
-  \mathsf{BQP}$, there isn't even a strong heuristic argument pointing
-  either way (Lesson 1): some problems believed to be in $\mathsf{BQP}$
+- **Is $\mathsf{BQP}\subseteq\mathsf{NP}$?** As with $\mathsf{NP}\subseteq
+  \mathsf{BQP}$, no unrelativized argument settles it
+  ([Complexity Classes: P, NP, and BQP](/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp)). The main formal evidence against it is an oracle
+  separation (Raz and Tal, 2019, put $\mathsf{BQP}$ outside the whole
+  polynomial hierarchy relative to an oracle), which is black-box evidence
+  again. Some problems believed to be in $\mathsf{BQP}$
   have no known classical polynomial-length certificate, but the absence
   of a known certificate is not a proof that none exists.
-- **Are there $\mathsf{NP}$-complete problems with efficient quantum
-  algorithms?** This is essentially the question "is $\mathsf{NP}
-  \subseteq\mathsf{BQP}$?" restricted to the hardest problems in
-  $\mathsf{NP}$, and a genuine YES answer here would be tightly bound up
-  with $\mathsf{P}$ vs. $\mathsf{NP}$ itself: an efficient quantum
-  algorithm for even one $\mathsf{NP}$-complete problem would be one of
-  the most important results in the field's history, because
-  it bears so directly on Tier 2's most disbelieved conjecture.
 - **Can query-complexity lower-bound techniques be extended to
-  unconditional circuit-complexity separations?** Lesson 4's adversary and
-  polynomial methods are exact, rigorous, and entirely about the
+  unconditional circuit-complexity separations?** The adversary and
+  polynomial methods of [Query Complexity and Lower Bounds](/lessons/apex/quantum-complexity-theory/query-complexity-and-lower-bounds) are exact, rigorous, and entirely about the
   *black-box* (query) model. Nobody currently knows how to adapt either
   technique to prove an unconditional separation for explicitly given
   circuits. The Baker-Gill-Solovay relativization barrier is the obstacle
   in the way, and no proof strategy is known to get
-  around it for the questions that matter most (like $\mathsf{P}$ vs.
-  $\mathsf{NP}$ or $\mathsf{P}$ vs. $\mathsf{BQP}$).
+  around it for the main open separations, such as $\mathsf{P}$ vs.
+  $\mathsf{NP}$ or $\mathsf{P}$ vs. $\mathsf{BQP}$.
 - **Exactly how large a quantum advantage is achievable for practically
-  useful problems?** As opposed to problems specifically engineered to be
-  classically hard and quantumly easy (random circuit sampling, discussed
-  next), nobody knows the ceiling on quantum speedup for problems people
-  actually want solved: chemistry, optimization, materials science.
+  useful problems?** Random circuit sampling was engineered to be
+  classically hard and quantumly easy. For the problems people want
+  solved, in chemistry, optimization and materials science, nobody knows the
+  ceiling on quantum speedup.
   Some (like factoring) have an exponential conjectured speedup; many
   others have, at best, a proven quadratic Grover-style speedup or no
   known speedup at all, and which category a given useful problem falls
   into is frequently itself unresolved.
 
-## Sycamore, Read Through the Tiers
+Whether some $\mathsf{NP}$-complete problem has an efficient quantum
+algorithm looks as though it belongs in this list, but it is "is
+$\mathsf{NP}\subseteq\mathsf{BQP}$?" restated,
+because a quantum algorithm for one $\mathsf{NP}$-complete problem would
+solve every problem in $\mathsf{NP}$ through the reductions. So it sits
+in Tier 2, with the conjecture $\mathsf{NP}\not\subseteq\mathsf{BQP}$
+that a YES answer would refute. A YES answer would not by itself say
+anything about $\mathsf{P}$ vs. $\mathsf{NP}$, which is a purely
+classical question.
+
+## Google's 2019 Sycamore experiment
+
+<PredictBeforeReveal
+  question="In 2019 Google's Sycamore processor sampled from random circuits far faster than the best classical method then known. Which tier does the theoretical claim that this is hard for classical computers belong in?"
+  options={[
+    { label: "Tier 1: a proven theorem", value: "tier1" },
+    { label: "Tier 2: a strongly-evidenced conjecture", value: "tier2" },
+    { label: "Tier 3: an open question", value: "tier3" },
+  ]}
+  correctValue="tier2"
+  explanation="Tier 2. There is a citable theoretical argument for random circuit sampling's classical hardness, but it rests on two unproven assumptions (the polynomial hierarchy does not collapse, and computing output probabilities is hard on average), and the experiment is an empirical result on one specific circuit family, not a mathematical proof. It resolves no Tier 3 question and says nothing about advantage on practically useful problems."
+/>
 
 <ResearchConnection
   title="The Sycamore 'quantum supremacy' experiment"
-  source="Arute et al., Nature 574, 505 (2019) (arXiv:1910.11333)"
+  source="Arute et al., Nature 574, 505 (2019)"
   url="https://arxiv.org/abs/1910.11333"
+  more={[
+    { source: "Pednault et al., arXiv:1910.09534 (2019)", url: "https://arxiv.org/abs/1910.09534" },
+    { source: "Pan, Chen & Zhang, Phys. Rev. Lett. 129, 090502 (2022)", url: "https://arxiv.org/abs/2111.03011" },
+  ]}
 >
   A 53-qubit superconducting processor sampled from a specific random
-  circuit's output distribution in a way estimated, at the time, to take
-  a then-best classical supercomputer thousands of years, versus about
-  200 seconds on the quantum hardware. Pednault et al.
-  ([arXiv:1910.09534](https://arxiv.org/abs/1910.09534)) argued within
-  weeks that a cleverer classical technique, trading secondary storage
-  for the raw memory a brute-force state-vector simulation requires,
-  could reproduce the same task in days, and Pan, Chen and Zhang
-  (Phys. Rev. Lett. 129, 090502 (2022)) later did so with tensor-network
-  contraction. Similar narrowing of specific instances has continued
-  since.
+  circuit's output distribution in about 200 seconds, a task its authors
+  estimated in 2019 would take the best classical supercomputer of the day
+  10,000 years. Within weeks Pednault and coauthors at IBM argued that
+  using disk storage to hold the full state vector would bring this down to
+  days. In 2021 Pan, Chen and Zhang did the sampling task with
+  tensor-network contraction in about 15 hours on 512 GPUs. Similar
+  narrowing of specific instances has continued since.
 </ResearchConnection>
 
-Google's 2019 Sycamore experiment, already pictured elsewhere on this
-platform running the exact transmon hardware Quantum Hardware describes and
-sitting at the classical-simulation wall Simulating Quantum
-Systems computes, is the most publicly visible "quantum supremacy" claim in
-the field's history. This course's framework exists to state, with
-no more and no less confidence than is warranted, what an experiment like
-that establishes.
+Sycamore is the most publicly visible "quantum supremacy" claim in the
+field's history.
 
 **What random circuit sampling is.** A specific, carefully chosen
 computational task: sample from the output distribution of a particular
@@ -251,89 +255,69 @@ is chosen because it is believed to be *classically hard* while being
 *quantumly easy*, which makes it a clean, if narrow, place to look for a
 gap between the two models of computation.
 
-**The real theoretical basis for believing it's classically hard.** This
-is not hand-waving: there is a citable complexity-theoretic argument,
-built on the conjecture that the polynomial hierarchy does not collapse.
-Roughly, if a classical computer *could* efficiently sample from the same
-distribution a random quantum circuit produces, a chain of implications
-(cited here, not re-derived; it is its own substantial result in the
-sampling-complexity literature) would force the polynomial hierarchy down
-to a finite level, something almost as widely disbelieved as
-$\mathsf{P}\neq\mathsf{NP}$ itself. That is a named theoretical
-basis for random circuit sampling's classical hardness, and it *itself*
-rests on an unproven, if strongly believed, assumption: the same Tier 2
-shape as everything else in this lesson's middle column.
+**Why it is believed to be classically hard.** There is a published
+complexity-theoretic argument, built on the conjecture that the polynomial
+hierarchy does not collapse. Roughly, if a classical computer *could*
+efficiently sample from the same distribution a random quantum circuit
+produces, a chain of implications (a substantial result of its own in the
+sampling-complexity literature) would force the polynomial hierarchy down to
+a finite level, something almost as widely disbelieved as
+$\mathsf{P}=\mathsf{NP}$. So the classical hardness of random circuit
+sampling has a theoretical basis, and that basis rests on an unproven, if
+strongly believed, assumption, like every Tier 2 entry above.
 
 <ResearchConnection
   title="The hardness argument, with its assumptions on the surface"
   source="Bouland, Fefferman, Nirkhe & Vazirani, Nature Physics 15, 159 (2019) (arXiv:1803.04402)"
   url="https://arxiv.org/abs/1803.04402"
 >
-  The version of the argument a real experiment has to lean on, and it
-  needs two assumptions rather than the one just described. A hardware
-  device samples *approximately*, not exactly, and the collapse argument
-  above is an exact-sampling argument; closing that gap requires
-  additionally assuming that computing a random circuit's output
-  probability is hard on *average*, not merely in the worst case. This
-  paper proves a worst-case-to-average-case reduction that narrows the
-  distance between the two, which is a real theorem and is not the same
-  as removing the assumption. Tiering the claim honestly means naming
-  both dependencies, not just the famous one.
+  A real experiment has to lean on a version of the argument that needs two
+  assumptions. A hardware device samples *approximately*, not exactly, and
+  the collapse argument above is an exact-sampling argument; closing that gap
+  requires additionally assuming that computing a random circuit's output
+  probability is hard on *average*, not merely in the worst case. This paper
+  proves a worst-case-to-average-case reduction that narrows the distance
+  between the two, which is a theorem and still does not remove the
+  assumption. To place the claim in a tier you have to name both
+  assumptions.
 </ResearchConnection>
 
 **What the experiment does establish.** Strong empirical evidence
-consistent with $\mathsf{BQP}$ (or more precisely, the class of problems a
-quantum computer solves efficiently) being separated from what a classical
-computer can efficiently simulate, for this one specific, carefully
-engineered sampling task, run on real hardware, under the
-plausible-but-unproven polynomial-hierarchy assumption above.
+consistent with a quantum device sampling from a distribution that
+classical computers cannot efficiently sample from, for this one specific,
+carefully engineered sampling task, run on real hardware, under the two
+plausible-but-unproven assumptions above: that the polynomial hierarchy
+does not collapse, and that computing output probabilities is hard on
+average. Strictly, this concerns sampling problems ($\mathsf{SampBQP}$
+against $\mathsf{SampBPP}$), not the decision class $\mathsf{BQP}$.
 
 **What it does not establish.** It does not prove any Tier 3 question
-resolved. It does not prove $\mathsf{BQP}\neq$(efficiently classically
-simulable) unconditionally; that would require proving the
-polynomial-hierarchy assumption itself, which nobody has done. And it does
-not, by itself, demonstrate a quantum advantage on any *practically useful*
+resolved. It does not separate efficient quantum sampling from efficient
+classical sampling unconditionally; any such proof would have to show at
+least that $\mathsf{P}\neq\mathsf{PSPACE}$, which nobody has done, and the
+argument above moves the question onto unproven assumptions instead. And
+it does not, by itself, demonstrate a quantum advantage on any *practically useful*
 computational problem: random circuit sampling was chosen for its
 classical hardness, not for its usefulness, and Tier 3's last question
 (how large a useful-problem advantage is achievable) is left exactly as
 open by this experiment as it was before.
 
-**The honest, ongoing scientific back-and-forth.** This is not a case
-where the story stopped in 2019. Simulating Quantum Systems' own account
-of this exact experiment already notes that IBM subsequently argued a
-cleverer classical technique, trading disk space for the raw memory
-brute-force state-vector simulation requires, could approximate the same
-sampling task, narrowing the claimed classical-hardness margin. That
-pattern has continued industry-wide since: specific classical algorithms
-have, at various points, been shown to simulate specific random-circuit-
-sampling instances faster than initially estimated, and some early
-supremacy claims have had their margins reduced or contested as classical
-methods improved. **This is not a sign that the enterprise is flawed.**
-A claim resting on "no known classical algorithm is fast enough yet" is,
-by its own honest nature, a claim the field should keep trying to break.
-Successfully narrowing or contesting a specific instance is how a healthy
-field checks its own extraordinary claims, not evidence that
-the entire research program was hollow. Evaluating this kind of
-claim evenhandedly, neither dismissing it as meaningless PR
-nor overclaiming it as proof of unconditional quantum superiority, is
-what this track's next course, **Research Methods and Synthesis**,
-formalizes into a repeatable practice, in a lesson titled
-"Evaluating Quantum Advantage Claims." This capstone's random-circuit-
-sampling discussion is the direct motivating case study for why that
-lesson exists.
+**What happened after 2019.** The disk-based method of Pednault and colleagues
+at IBM, described above, narrowed the claimed classical-hardness margin, and
+the pattern has continued across the field since. Specific classical
+algorithms have, at various points, been shown to simulate specific
+random-circuit-sampling instances faster than initially estimated, and some
+early supremacy claims have had their margins reduced or contested as
+classical methods improved.
 
-<PredictBeforeReveal
-  question="Using this course's three-tier framework, before reading the step-by-step classification below, predict which tier the theoretical claim underlying Google's Sycamore 'quantum supremacy' experiment belongs in."
-  options={[
-    { label: "Tier 1: a proven theorem", value: "tier1" },
-    { label: "Tier 2: a strongly-evidenced conjecture", value: "tier2" },
-    { label: "Tier 3: a genuinely open question", value: "tier3" },
-  ]}
-  correctValue="tier2"
-  explanation="Tier 2. There is a citable theoretical argument for random circuit sampling's classical hardness, built on the conjecture that the polynomial hierarchy doesn't collapse, but that argument itself rests on an unproven assumption, and the experiment is an empirical result on one specific circuit family, not a mathematical proof. It resolves no Tier 3 question and says nothing about advantage on practically useful problems."
-/>
+A claim resting on "no known classical algorithm is fast enough yet" is one
+the field should keep trying to break, and narrowing or contesting a specific
+instance is how it checks its own extraordinary claims.
+[Evaluating Quantum Advantage Claims](/lessons/apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims),
+in the track's next course, turns that kind of judgment into a repeatable
+practice.
 
-## Auditing a Supremacy Claim
+## Classifying the Sycamore claim
 
 **Classify this claim using the three-tier framework: "Google's Sycamore
 experiment proves quantum computers are more powerful than classical
@@ -341,7 +325,7 @@ computers."**
 
 <DerivationSteps>
   <DerivationStep annotation="Establish the bare empirical fact before attaching any theoretical interpretation to it.">
-    **What was actually demonstrated?** A quantum processor sampled
+    **What was demonstrated?** A quantum processor sampled
     from a specific random circuit's output distribution in a way estimated,
     at the time, to take a then-best classical supercomputer thousands of
     years, versus about 200 seconds on the quantum hardware.
@@ -352,26 +336,27 @@ computers."**
     experimental result about one specific circuit family run on one specific
     piece of hardware.
   </DerivationStep>
-  <DerivationStep annotation="Locate the actual theoretical claim the experiment bears on, and identify the unproven assumption it rests on.">
+  <DerivationStep annotation="Locate the theoretical claim the experiment bears on, and identify the unproven assumptions it rests on.">
     **What theoretical claim does it provide evidence for, and how
     strong is that evidence?** It provides strong empirical evidence consistent
     with a separation between efficient quantum and efficient classical
-    computation, *for this specific sampling task*, resting on the
-    plausible-but-unproven conjecture that the polynomial hierarchy does not
-    collapse. That places the underlying theoretical claim in Tier 2:
+    computation, *for this specific sampling task*, resting on two
+    plausible-but-unproven conjectures: that the polynomial hierarchy does
+    not collapse, and that computing a random circuit's output
+    probabilities is hard on average. That places the underlying theoretical claim in Tier 2:
     strongly evidenced, not proven.
   </DerivationStep>
-  <DerivationStep annotation="Check the claim against every genuinely open question this course identified. None of them are touched by a result engineered for classical hardness rather than usefulness.">
+  <DerivationStep annotation="Check the claim against every open question this course identified. None of them are touched by a result engineered for classical hardness rather than usefulness.">
     **Does it resolve any Tier 3 question?** No. It says nothing
-    about $\mathsf{BQP}$ vs. $\mathsf{NP}$, nothing about whether any
-    $\mathsf{NP}$-complete problem has an efficient quantum algorithm, and
-    nothing about the achievable quantum advantage on a practically useful
-    problem. Random circuit sampling was engineered to be classically hard,
+    about whether $\mathsf{BQP}\subseteq\mathsf{NP}$, and nothing about the
+    achievable quantum advantage on a practically useful
+    problem. Nor does it bear on whether any $\mathsf{NP}$-complete problem
+    has an efficient quantum algorithm. Random circuit sampling was engineered to be classically hard,
     not to be useful.
   </DerivationStep>
-  <DerivationStep annotation="An honest classification has to account for how the evidence has moved since the original claim, not just the state at announcement.">
+  <DerivationStep annotation="A classification has to account for how the evidence has moved since the original claim, not just the state at announcement.">
     **Has the specific classical-hardness claim itself been static
-    and unchallenged?** No, and this matters for an honest classification.
+    and unchallenged?** No, and this matters for the classification.
     IBM's subsequent disk-based classical simulation argument, and later
     improved classical algorithms industry-wide, have contested or narrowed
     the classical-hardness margin for specific instances. That is normal,
@@ -383,69 +368,65 @@ computers."**
     computers" should become: "Google's Sycamore experiment provided strong
     empirical evidence, consistent with (but not a proof of) a quantum
     advantage over classical computation, for one specific, carefully chosen,
-    practically-useless sampling task, resting on a plausible but unproven
-    theoretical assumption. Some of the specific classical-hardness
+    practically-useless sampling task, resting on plausible but unproven
+    theoretical assumptions. Some of the specific classical-hardness
     margins claimed have since been legitimately narrowed or contested by
-    improved classical methods, which is exactly how this kind of claim is
-    supposed to be checked." Longer, and correct.
+    improved classical methods, which is how this kind of claim is supposed
+    to be checked."
   </DerivationStep>
 </DerivationSteps>
 
-## The Three-Tier Map
+## The map in three columns
 
-<div className="not-prose my-8 grid gap-4 rounded-panel border border-border bg-surface-muted/40 p-4 sm:grid-cols-3">
-  <div className="rounded-(--radius-tight) border border-brand/40 bg-brand/5 p-4">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Tier 1: Proven</p>
-    <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground">
-      <li>P ⊆ BQP ⊆ PSPACE</li>
-      <li>NP ⊆ QMA ⊆ PSPACE</li>
-      <li>Local Hamiltonian is QMA-complete (Kitaev)</li>
-      <li>Grover's Θ(√N) is optimal in the black-box model (adversary + polynomial methods)</li>
+Every result from the four lessons, and the status of random circuit
+sampling, sits in one of these columns.
+
+<div className="not-prose my-8 grid gap-x-7 gap-y-8 sm:grid-cols-3">
+  <div className="border-t-2 border-ink pt-3">
+    <p className="font-semibold text-ink">Tier 1: proven</p>
+    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
+      <li className="py-2">P ⊆ BQP ⊆ PSPACE</li>
+      <li className="py-2">NP ⊆ QMA ⊆ PSPACE</li>
+      <li className="py-2">Local Hamiltonian is QMA-complete (Kitaev)</li>
+      <li className="py-2">Grover's Θ(√N) is optimal in the black-box model (adversary + polynomial methods)</li>
     </ul>
   </div>
-  <div className="rounded-(--radius-tight) border border-warning/40 bg-warning/5 p-4">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-warning">Tier 2: Strongly-evidenced conjectures</p>
-    <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground">
-      <li>P ≠ NP</li>
-      <li>P ≠ BQP (Shor's algorithm, conditionally)</li>
-      <li>NP ⊄ BQP (black-box evidence only)</li>
-      <li>Factoring has no efficient classical algorithm</li>
-      <li>Random circuit sampling is classically hard (polynomial-hierarchy argument)</li>
+  <div className="border-t-2 border-ink pt-3">
+    <p className="font-semibold text-ink">Tier 2: strongly-evidenced conjectures</p>
+    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
+      <li className="py-2">P ≠ NP</li>
+      <li className="py-2">P ≠ BQP (Shor's algorithm, conditionally)</li>
+      <li className="py-2">NP ⊄ BQP (black-box evidence only)</li>
+      <li className="py-2">Factoring has no efficient classical algorithm</li>
+      <li className="py-2">Random circuit sampling is classically hard (polynomial-hierarchy argument)</li>
     </ul>
   </div>
-  <div className="rounded-(--radius-tight) border border-accent/40 bg-accent/5 p-4">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Tier 3: Genuinely open</p>
-    <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground">
-      <li>Is BQP ⊆ NP?</li>
-      <li>Any NP-complete problem with an efficient quantum algorithm?</li>
-      <li>Can query lower-bound techniques prove unconditional circuit separations?</li>
-      <li>How large a quantum advantage is achievable for practically useful problems?</li>
+  <div className="border-t-2 border-ink pt-3">
+    <p className="font-semibold text-ink">Tier 3: open</p>
+    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
+      <li className="py-2">Is BQP ⊆ NP?</li>
+      <li className="py-2">Can query lower-bound techniques prove unconditional circuit separations?</li>
+      <li className="py-2">How large a quantum advantage is achievable for practically useful problems?</li>
     </ul>
   </div>
 </div>
 
-This is the artifact this whole capstone was built to hand you: every
-specific result from all four prior lessons, plus random circuit
-sampling's real theoretical status, sorted into exactly one of three
-columns and nowhere else. Any new claim you encounter should be sortable
-into this same layout. If it can't be sorted cleanly, that is usually a
-sign the claim was stated imprecisely rather than that the framework has
-a gap.
+A new claim should sort into one of these columns too. If it won't, it has
+usually been stated imprecisely.
 
-## The Frontier: Where the Map Is Moving
+## Two recent results: NLTS and classical verification
 
-The map above is not static. Two results from the past decade show how new
-work enters it, and each is easy to mis-tier if you skim the headlines.
-Both slot into the same three columns.
+Two results from the past decade changed the map. Each is easy to put in the
+wrong tier if you only skim the headlines.
 
-### The quantum PCP conjecture: open, with one necessary step now proven
+### The quantum PCP conjecture
 
 <DefinitionBox title="The quantum PCP conjecture (open)">
 
 There exists a universal constant $\varepsilon > 0$ such that estimating a
 local Hamiltonian's ground-state energy to within $\varepsilon m$, where
-$m$ is the number of local terms, is $\mathsf{QMA}$-hard. Lesson 3's
-completeness result holds for a promise gap that shrinks like
+$m$ is the number of local terms, is $\mathsf{QMA}$-hard. The completeness result of [The Local Hamiltonian Problem](/lessons/apex/quantum-complexity-theory/the-local-hamiltonian-problem)
+holds for a promise gap that shrinks like
 $1/\mathrm{poly}(n)$; the conjecture asks whether the hardness survives
 when the gap is a constant fraction of the total energy scale. It is the
 quantum analogue of the classical PCP theorem's jump from exact to
@@ -454,11 +435,12 @@ no proof, and no refutation.
 
 </DefinitionBox>
 
-The conjecture sits in Tier 3, and it comes with a built-in test. If it is
+The conjecture sits in Tier 3, and it has a consequence that can be attacked
+on its own. If it is
 true (and $\mathsf{QMA}\neq\mathsf{NP}$), then there must exist families
 of local Hamiltonians whose every low-energy state is hard to prepare: if
-some state below energy $\varepsilon m$ could be produced by a
-constant-depth circuit, a classical description of that circuit would
+some state within $\varepsilon m$ of the ground energy could always be
+produced by a constant-depth circuit, a classical description of that circuit would
 serve as an $\mathsf{NP}$ witness for the energy estimate, and the
 hardness would collapse. Freedman and Hastings named this necessary
 consequence the NLTS ("no low-energy trivial states") conjecture. For
@@ -475,19 +457,19 @@ years, nobody could prove even that.
   the total energy requires circuit depth that grows with system size.
 </ResearchConnection>
 
-Tier the pair carefully. NLTS is now Tier 1: a proven theorem, and it will
-stay proven no matter what happens next. The quantum PCP conjecture stays
-Tier 3: proving a necessary consequence removes one way the conjecture
-could have died, but it is not a proof, and the field still lacks a
-consensus belief either way. A headline reading "major step toward quantum
-PCP" is accurate; a headline reading "quantum PCP nearly proven" is not.
+NLTS is now Tier 1, a proven theorem, and it will stay proven no matter what
+happens next. The quantum PCP conjecture stays Tier 3: proving a necessary
+consequence removes one way the conjecture could have failed, but it is not a
+proof, and the field still lacks a consensus belief either way. A headline
+reading "major step toward quantum PCP" is accurate; a headline reading
+"quantum PCP nearly proven" is not.
 
-### Classical verification: the QMA thread, made practical
+### Can a classical computer verify a quantum computation?
 
-Lesson 2's verification story had one apparent limit built in: the
-verifier is a quantum circuit. A skeptic with only a classical computer
-seemingly cannot check a quantum device's answer without trusting another
-quantum device. In 2018, Urmila Mahadev showed that this limit is not
+In [QMA and Quantum Verification](/lessons/apex/quantum-complexity-theory/qma-and-quantum-verification)
+the verifier is a quantum circuit, so a skeptic with only a classical
+computer seemingly cannot check a quantum device's answer without trusting
+another quantum device. In 2018, Urmila Mahadev showed that this limit is not
 fundamental.
 
 <ResearchConnection
@@ -502,46 +484,34 @@ fundamental.
   intractable for efficient quantum computers.
 </ResearchConnection>
 
-Where does this sit on the map? Split it the way the framework demands.
-The protocol and its analysis are Tier 1: proven theorems. The guarantee
-it delivers is conditional on LWE's quantum hardness, a cryptographic
-assumption of the same shape as "factoring has no efficient classical
-algorithm" in the Tier 2 table: unbroken after years of attack, widely
-believed, unproven. So the precise claim is: *if* LWE is quantumly hard,
-a classical skeptic can verify a quantum computation. That conditional
-structure is not a weakness to hide. It is the same honest form every
-Tier 2 row in this lesson already takes.
+On the map this result splits in two. The theorem is an implication (if LWE
+is quantumly hard, a classical verifier works), and it is Tier 1, as are the
+protocol and its analysis. The hypothesis is Tier 2. LWE's quantum hardness is
+a cryptographic assumption of the same shape as "factoring has no efficient
+classical algorithm" in Tier 2: unbroken after years of attack,
+widely believed, unproven.
 
-## Overclaiming and Its Mirror Image
+## Two ways to misread a supremacy experiment
 
-<Callout type="mistake">
-**Treating a "quantum supremacy" experiment as proof of a general
-theoretical claim.** Random circuit sampling provides strong empirical
-evidence consistent with a Tier 2 conjecture (that efficient classical
-simulation and efficient quantum computation are separated), for one
-specific, engineered task, under an unproven assumption. It is not a Tier
-1 theorem, it does not resolve any Tier 3 question, and it says nothing
-about advantage on practically useful problems. The opposite error is
-equally imprecise: dismissing the whole result as "meaningless PR"
-because it hasn't proven an unconditional separation, or because a later
-classical algorithm narrowed its margin. A carefully designed empirical
-result consistent with a real theoretical conjecture is neither proof nor
-noise.
-</Callout>
+The first is to treat it as proof of a general theoretical claim. Random
+circuit sampling provides strong empirical evidence consistent with a Tier 2
+conjecture (that efficient classical simulation and efficient quantum
+computation are separated), for one specific, engineered task, under unproven
+assumptions. It is not a Tier 1 theorem, it does not resolve any Tier 3
+question, and it says nothing about advantage on practically useful problems.
 
-<Callout type="warning">
-**Confusing "evidenced in a restricted model" with "proven in general."**
-$\mathsf{NP}\not\subseteq\mathsf{BQP}$'s evidence (BBBV, the adversary and
-polynomial methods) is real and rigorous, entirely within the black-box
-query model. An explicitly given $\mathsf{NP}$-complete instance is not a
-black box, so this evidence is suggestive of, not a proof of, the
-unrestricted claim. The same shape of error appears with random circuit
-sampling's polynomial-hierarchy argument: a citable theoretical
-basis for believing classical hardness, resting itself on an unproven
-assumption, is Tier 2 evidence, not a Tier 1 theorem.
-</Callout>
+The second is to dismiss the whole result as "meaningless PR" because it
+hasn't proven an unconditional separation, or because a later classical
+algorithm narrowed its margin. A carefully designed empirical result
+consistent with a theoretical conjecture is neither proof nor noise.
 
-## Practice Questions
+<ChallengePrompt prompt="Take the next quantum-computing headline you encounter, whether it says 'quantum advantage', 'exponential speedup', or something similar, and run it through the six steps used on the Sycamore claim above.">
+  Identify what was demonstrated, whether it's Tier 1/2/3, what assumption it
+  rests on if any, and whether the claim as stated matches what the six-step
+  classification would support.
+</ChallengePrompt>
+
+## Practice questions
 
 1. A conference talk claims: "Our random circuit sampling experiment
    proves BQP is not contained in P." Using this lesson's three-tier
@@ -556,13 +526,13 @@ assumption, is Tier 2 evidence, not a Tier 1 theorem.
    **Tier 2**. The talk is asserting Tier 1 status for it, and no
    experiment can supply that.
 
-   Three separate things have gone wrong, and they are worth keeping
-   apart because only the third is about tiers at all.
+   Three separate things have gone wrong, and only the third, the
+   conditional theory, is about tiers at all.
 
    **An experiment is the wrong kind of object.** A complexity class is a
    statement about a *family* of circuits, quantified over all input
    sizes. A device with a fixed qubit count is a single point. Even a
-   flawless run at $n=53$ places no constraint on asymptotic behaviour,
+   flawless run at $n=53$ places no constraint on asymptotic behavior,
    because asymptotics say nothing about any finite $n$ and any finite
    $n$ says nothing back. This is not a matter of the experiment being
    too small; there is no size at which it would start to count as a
@@ -571,10 +541,10 @@ assumption, is Tier 2 evidence, not a Tier 1 theorem.
    **Random circuit sampling is not in $\mathsf{BQP}$.** $\mathsf{BQP}$
    is a class of *decision* problems. Sampling from a distribution is a
    different kind of task, living in the sampling classes
-   $\mathsf{SampBQP}$ and $\mathsf{SampBPP}$. A separation there would be
-   a real and interesting result and it would not be the separation the
-   talk named. The claim is category-mismatched before its evidence is
-   even examined.
+   $\mathsf{SampBQP}$ and $\mathsf{SampBPP}$ (the classes of problems that ask for samples from a distribution rather than a yes or no answer). A separation there would be
+   an interesting result, and it would not be the separation the talk named.
+   The claim names the wrong kind of class before its evidence is even
+   examined.
 
    **The theory it rests on is conditional twice over.** The argument
    that random circuit sampling is classically hard assumes the
@@ -603,32 +573,31 @@ assumption, is Tier 2 evidence, not a Tier 1 theorem.
    is strong empirical evidence, on real hardware, that this particular
    engineered sampling task is beyond current classical methods at this
    scale, consistent with the conjectured separation and conditional on
-   the two named assumptions. That is a genuinely significant claim. It
-   is a smaller one, and the difference between the two sentences is the
-   whole subject of the next course.
+   the two named assumptions. That is a significant claim, though smaller
+   than the one in the talk. [Research Methods and Synthesis](/courses/research-methods-and-synthesis)
+   is about telling the two apart.
 
    </details>
 
-2. Explain why $\mathsf{P}\neq\mathsf{BQP}$ and "factoring has no
-   efficient classical algorithm" are both Tier 2 conjectures that depend
-   on each other, and why that dependency doesn't make either one weaker
-   than its own evidence supports.
+2. $\mathsf{P}\neq\mathsf{BQP}$ and "factoring has no efficient
+   classical algorithm" are both Tier 2 conjectures. Explain which way the
+   dependency between them runs, and why that dependency doesn't make
+   either one weaker than its own evidence supports.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The dependency runs in one direction, and that is what keeps it
-   healthy.
+   The dependency runs in one direction.
 
    Shor's theorem puts factoring in $\mathsf{BQP}$, unconditionally. So
    if factoring is not in $\mathsf{P}$, then $\mathsf{P}\neq\mathsf{BQP}$
    follows immediately: one problem in $\mathsf{BQP}$ and outside
    $\mathsf{P}$ is all a separation needs. That single implication is the
-   main reason anybody believes $\mathsf{P}\neq\mathsf{BQP}$, which is why
-   the table's second row's evidence is really the fourth row's claim.
+   best-known reason to believe $\mathsf{P}\neq\mathsf{BQP}$, which is why
+   the evidence listed for it is really factoring's conjectured hardness.
 
-   **The reason this is a chain and not a loop** is that the fourth row
-   has its own evidence, and none of it is quantum. Factoring's
+   **It is a chain rather than a loop** because factoring's hardness has its
+   own evidence, none of it quantum. That
    conjectured classical hardness rests on centuries of number theory and
    decades of concentrated algorithmic attack: trial division to Pollard
    rho to the quadratic sieve to the general number field sieve, which
@@ -641,27 +610,25 @@ assumption, is Tier 2 evidence, not a Tier 1 theorem.
    independently of it.
 
    Circularity would require the evidence for factoring's hardness to be
-   "$\mathsf{P}\neq\mathsf{BQP}$." It is not, and it never was.
+   "$\mathsf{P}\neq\mathsf{BQP}$." It is not.
 
-   **The real caution the dependency implies,** stated so that "it does
-   not weaken either" is not mistaken for "it costs nothing." It means
-   $\mathsf{P}\neq\mathsf{BQP}$ has one flagship witness rather than
-   several independent ones. Find a classical polynomial-time factoring
+   **The dependency does carry a caution.** "It does not weaken either"
+   should not be mistaken for "it costs nothing," because the case usually
+   made for $\mathsf{P}\neq\mathsf{BQP}$ leans on one flagship witness. Find a classical polynomial-time factoring
    algorithm tomorrow and the conjecture does not become false, but it
-   loses its best argument and falls back on thinner support: discrete
-   logarithm, other hidden-subgroup problems, and oracle separations that
-   the relativization barrier says cannot transfer. So the honest reading
-   is that these two beliefs will largely stand or fall together, and
-   pretending otherwise would overstate how many independent legs the
-   conjecture is standing on.
+   loses its most famous argument and falls back on others: discrete
+   logarithm, a separate problem though closely related methods attack
+   both; the simulation of quantum dynamics, which is
+   $\mathsf{BQP}$-complete and has no known efficient classical algorithm;
+   other hidden-subgroup problems; and oracle separations that the
+   relativization barrier says cannot transfer. So the two beliefs are
+   linked, but they need not fall together.
 
-   **Why the framework handles this correctly.** A Tier 2 claim resting
-   on another Tier 2 claim stays Tier 2. Nothing in the tier structure
-   lets a stack of conjectures bootstrap itself upward, because the only
-   thing that reaches Tier 1 is a proof. That rule looks pedantic right
-   up until you meet a chain of four plausible conditionals whose
-   conclusion is being reported as a fact, at which point it is the only
-   thing standing between the reader and a mistake.
+   **Resting on another conjecture.** A Tier 2 claim resting on another
+   Tier 2 claim stays Tier 2. Nothing in the tier structure lets a stack of
+   conjectures bootstrap itself upward, because the only thing that reaches
+   Tier 1 is a proof. The rule matters when a chain of four plausible
+   conditionals has its conclusion reported as a fact.
 
    </details>
 
@@ -679,9 +646,8 @@ assumption, is Tier 2 evidence, not a Tier 1 theorem.
    shape is to try to beat it. A margin that nobody attacked would be a
    margin nobody had checked.
 
-   The clean way to see it is to separate the three claims such an
-   experiment actually makes, since a later classical algorithm touches
-   exactly one of them.
+   Separate the three claims such an experiment makes, because a later
+   classical algorithm touches exactly one of them.
 
    **The measurement.** The device ran a circuit of a stated size and
    depth and produced samples with a stated fidelity. That is an
@@ -696,40 +662,44 @@ assumption, is Tier 2 evidence, not a Tier 1 theorem.
    as of a date.
 
    **The theoretical hardness argument.** That random circuit sampling is
-   classically hard rests on the polynomial hierarchy not collapsing, and
+   classically hard rests on the polynomial hierarchy not collapsing and on
+   average-case hardness of the output probabilities, and
    it is an asymptotic statement. A faster simulation at $53$ qubits does
    not touch it, because a constant-factor or memory-hierarchy
    improvement at fixed $n$ is not an asymptotic result. The crossover
    point moves; the conjectured slope does not.
 
-   **What would be genuinely bad news,** because "this is healthy" should
-   not become a formula that absorbs every criticism. A classical
-   algorithm running in time polynomial in the circuit's size and depth,
-   for the general instance family rather than for a specific circuit,
-   would attack the hardness conjecture itself and would be a serious
-   problem for the entire programme. The narrowings that have actually
-   happened are not of that kind: they trade secondary storage against
+   **What would be bad news.** "This is healthy" should not absorb every
+   criticism. A classical algorithm running in polynomial time for a whole circuit family, rather
+   than for a specific circuit, is a different kind of result, and one
+   exists for noisy devices. Aharonov, Gao, Landau, Liu and Vazirani
+   ([arXiv:2211.03999](https://arxiv.org/abs/2211.03999), 2022) gave a
+   polynomial-time classical sampler for noisy random circuits with a
+   constant error rate per gate and an anticoncentrating output, strong
+   evidence that random circuit sampling without error correction cannot
+   give a scalable advantage. It is not practical in its current form,
+   does not address the finite-size experiments, and leaves the hardness
+   conjecture for ideal circuits untouched. The narrowings of those
+   experiments are of the other kind: they trade secondary storage against
    memory, or contract the circuit as a tensor network more cleverly, on
-   particular instances. Knowing which kind of result you are reading is
-   the skill; declaring all of them harmless is not.
+   particular instances. You need to know which kind of result you are
+   reading, because not all of them are harmless.
 
-   **Where criticism is warranted, and it is not of the later work.** If
-   an original claim was phrased as though "$10{,}000$ years" were a
+   **Where criticism is warranted.** It belongs on the original claim
+   rather than on the later work. If an original claim was phrased as though "$10{,}000$ years" were a
    property of the task rather than of a particular classical program on
    particular hardware in a particular year, then the overclaim is the
    error, and it was an error on the day it was published rather than on
-   the day someone improved the simulation. Tiering a claim honestly at
-   the moment it is made is what makes later improvements read as
-   progress instead of as embarrassment.
+   the day someone improved the simulation. Tiering a claim accurately at
+   the moment it is made lets later improvements read as progress instead
+   of embarrassment.
 
-   The structural comparison worth carrying: this is exactly how
-   cryptography works. RSA is trusted because people have been paid to
-   break it for decades and have not. Nobody treats an improved factoring
-   record as evidence that public-key cryptography was a hollow research
-   programme. Adversarial testing is the mechanism by which a claim of
-   the form "nobody can do this efficiently" acquires any credibility at
-   all, and a field where such claims went unchallenged would be worth
-   far less trust, not more.
+   Cryptography works the same way. RSA is trusted because people have been
+   paid to break it for decades and have not. Nobody treats an improved
+   factoring record as evidence that public-key cryptography was a hollow
+   research program. A claim of the form "nobody can do this efficiently"
+   only becomes credible by being attacked, and a field where such claims
+   went unchallenged would deserve far less trust.
 
    </details>
 
@@ -737,50 +707,26 @@ assumption, is Tier 2 evidence, not a Tier 1 theorem.
 
 ## Summary
 
-- This course's four lessons sort cleanly into three tiers: **proven**
+- The results of this course's four lessons sort into three tiers: **proven**
   ($\mathsf{P}\subseteq\mathsf{BQP}\subseteq\mathsf{PSPACE}$,
   $\mathsf{NP}\subseteq\mathsf{QMA}\subseteq\mathsf{PSPACE}$, Local
   Hamiltonian is $\mathsf{QMA}$-complete, Grover's optimality by two
   independent methods), **strongly-evidenced conjectures**
   ($\mathsf{P}\neq\mathsf{NP}$, $\mathsf{P}\neq\mathsf{BQP}$,
   $\mathsf{NP}\not\subseteq\mathsf{BQP}$, factoring's classical hardness,
-  random circuit sampling's classical hardness), and **genuinely open
-  questions** (is $\mathsf{BQP}\subseteq\mathsf{NP}$? any efficiently
-  quantum-solvable $\mathsf{NP}$-complete problem? unconditional
+  random circuit sampling's classical hardness), and **open
+  questions** (is $\mathsf{BQP}\subseteq\mathsf{NP}$? unconditional
   circuit-complexity separations from query techniques? the ceiling on
   useful-problem quantum advantage?).
 - Random circuit sampling experiments like Sycamore provide strong
-  empirical evidence consistent with a real Tier 2 conjecture, for one
-  specific, classically-hard-by-design task, resting on the
-  polynomial-hierarchy assumption. That is not a Tier 1 proof of anything,
+  empirical evidence consistent with a Tier 2 conjecture, for one
+  specific, classically-hard-by-design task, resting on two unproven
+  assumptions (the polynomial hierarchy not collapsing, and average-case
+  hardness of the output probabilities). That is not a Tier 1 proof of anything,
   and not, by itself, a demonstration of advantage on any useful problem.
   Subsequent narrowing or contesting of specific hardness margins by
   improved classical algorithms is healthy scientific self-correction, not
   a flaw in the enterprise.
-- The actual payoff of this entire course is a repeatable question: for any
-  new claim, is it a proven theorem, a conjecture with stated evidence, or
-  a genuinely open question? And if it's experimental, exactly what task
-  was it demonstrated on, and under what classical-hardness assumption?
-
-## Where This Map Gets Used Next
-
-This completes **Quantum Complexity Theory**. From here, [How to Read a
-Quantum Computing
-Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
-opens **Research Methods and Synthesis**, the APEX track's final course,
-which turns this capstone's classification habit (proven, conjectured, or
-open, and under what assumption) into a formal, repeatable practice for
-reading real research.
-
-<ChallengePrompt prompt="Take the next quantum-computing headline you encounter, whether it says 'quantum advantage', 'exponential speedup', or something similar, and run it through all six worked-example steps above.">
-  Identify what was actually demonstrated, whether it's Tier 1/2/3, what
-  assumption it rests on if any, and whether the claim as stated matches
-  what the six-step classification would actually support.
-</ChallengePrompt>
-
-<NextDiscovery>
-  **Research Methods and Synthesis** turns this classification
-  habit into a repeatable practice, starting with how to read a real
-  quantum computing paper's claims section without either over- or
-  under-crediting it.
-</NextDiscovery>
+- For any new claim, ask whether it is a proven theorem, a conjecture with
+  stated evidence, or an open question. If it's experimental, ask what task
+  it was demonstrated on, and under what classical-hardness assumption.

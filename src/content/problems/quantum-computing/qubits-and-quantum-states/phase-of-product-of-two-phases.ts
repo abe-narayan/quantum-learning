@@ -24,7 +24,7 @@ export const phaseOfProductOfTwoPhases: MultipleChoiceProblem = {
       "$z_1$ has phase $\\pi/6$ and $z_2$ has phase $\\pi/3$ (both modulus 1). What is the phase of $z_1 z_2$?",
     options: [
       { id: "a", text: "$\\pi/2$" },
-      { id: "b", text: "$\\pi/18$" },
+      { id: "b", text: "$\\pi^2/18$" },
       { id: "c", text: "$\\pi/6$" },
       { id: "d", text: "$2\\pi/9$" },
     ],
@@ -33,16 +33,16 @@ export const phaseOfProductOfTwoPhases: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "That comes from multiplying the phases (π/6 × π/3) rather than adding them. Multiplying two complex numbers adds their phases.",
-      c: "That is z₁'s own phase, unchanged. Multiplying by z₂ rotates it by z₂'s phase.",
-      d: "Check the addition: π/6 + π/3 needs a common denominator (sixths), not ninths.",
+      b: "That comes from multiplying the phases $(\\pi/6\\times \\pi/3 = \\pi^2/18)$ rather than adding them. Multiplying two complex numbers adds their phases.",
+      c: "That is $z_1$'s own phase, unchanged. Multiplying by $z_2$ rotates it by $z_2$'s phase.",
+      d: "Check the addition: $\\pi/6 +\\pi/3$ needs a common denominator (sixths), not ninths.",
     },
-    defaultIncorrectFeedback: "Recall the polar-form multiplication rule: z₁z₂ = r₁r₂ e^{i(θ₁+θ₂)}, so the phases add.",
+    defaultIncorrectFeedback: "Recall the polar-form multiplication rule: $z_1z_2 = r_1r_2\\, e^{i(\\theta_1+\\theta_2)}$, so the phases add.",
   },
   hints: [
-    { text: "In polar form, z₁z₂ = r₁r₂ e^{i(θ₁+θ₂)}: magnitudes multiply, phases add." },
-    { text: "Add π/6 and π/3 using a common denominator of 6." },
-    { text: "π/6 + 2π/6 = 3π/6." },
+    { text: "In polar form, $z_1z_2 = r_1r_2\\, e^{i(\\theta_1+\\theta_2)}$: magnitudes multiply, phases add." },
+    { text: "Add $\\pi/6$ and $\\pi/3$ using a common denominator of 6." },
+    { text: "$\\pi/6 + 2\\pi/6 = 3\\pi/6$." },
   ],
   solution: {
     steps: [
@@ -53,11 +53,11 @@ export const phaseOfProductOfTwoPhases: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Multiplying complex numbers in polar form multiplies their magnitudes and adds their phases, a direct consequence of the exponent rule $e^{a}e^{b}=e^{a+b}$.",
-    whyCorrect: `Directly verified: z₁ = e^{iπ/6}, z₂ = e^{iπ/3}, and their product's computed phase is ${productPhase.toFixed(4)} ≈ π/2 (${(Math.PI / 2).toFixed(4)}).`,
+    whyCorrect: `With $z_1 = e^{i\\pi/6}$ and $z_2 = e^{i\\pi/3}$, the product's phase is ${productPhase.toFixed(4)} ≈ π/2 (${(Math.PI / 2).toFixed(4)}).`,
     whyWrong: [
       { optionId: "b", text: "Multiplies the phases, applying the magnitude rule to the wrong quantity. Magnitudes multiply; phases add." },
-      { optionId: "c", text: "Leaves z₁'s phase where it was, dropping z₂'s contribution entirely." },
-      { optionId: "d", text: "Adds the two but slips on the arithmetic. π/6 + π/3 shares a denominator of 6, not 9." },
+      { optionId: "c", text: "Leaves $z_1$'s phase where it was, dropping $z_2$'s contribution entirely." },
+      { optionId: "d", text: "Adds the two but slips on the arithmetic. $\\pi/6 +\\pi/3$ shares a denominator of 6, not 9." },
     ],
   },
 };

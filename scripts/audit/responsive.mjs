@@ -5,14 +5,15 @@
  * eyeballed.
  *
  * Usage:
- *   node scripts/audit/responsive.mjs [--base http://localhost:3000] [--widths 320,375,390,768,1280]
+ *   node scripts/audit/responsive.mjs [--widths 320,390,768,1100,1440]
+ *                                     (and the options of sweep.mjs)
  *
  * What it checks, per route per width:
  *
  *  - **Horizontal overflow.** The single most common mobile defect here, and
  *    invisible on a developer's 1512px screen. Elements inside a container
  *    that legitimately scrolls sideways (a wide table, a circuit diagram in a
- *    `ScrollableFigure`) are excluded, because those are the fix, not the bug.
+ *    scrolling box) are excluded, because those are the fix, not the bug.
  *  - **Tap target size.** WCAG 2.5.8 asks for 24x24 CSS px; this checks the
  *    stricter 44px that touch UI actually needs, and reports anything under.
  *  - **Console errors and uncaught exceptions**, which on a static site almost
@@ -28,56 +29,11 @@
  */
 import { pathToFileURL } from "node:url";
 
-import { launchChrome, Page } from "./cdp.mjs";
+import { absentByDesign, AUDIT_ROUTES, BASE, getArg, httpStatus, report, ROUTES, sweep } from "./sweep.mjs";
 
-const args = process.argv.slice(2);
-const getArg = (name, fallback) => {
-  const index = args.indexOf(`--${name}`);
-  return index === -1 ? fallback : args[index + 1];
-};
+const WIDTHS = getArg("widths", "320,390,768,1100,1440").split(",").map((w) => Number(w.trim()));
 
-const BASE = (getArg("base", "http://localhost:3000") ?? "").replace(/\/+$/, "");
-const WIDTHS = (getArg("widths", "320,375,390,768,1280") ?? "").split(",").map((w) => Number(w.trim()));
-const ONLY = getArg("routes", null);
-
-/**
- * One route per distinct layout on the site. Not every route: 830 pages share
- * about a dozen templates, and rendering all of them would turn a 40-second
- * check into an hour without finding anything the templates do not already
- * show.
- */
-export const DEFAULT_ROUTES = [
-  "/",
-  "/learn",
-  "/lessons",
-  "/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
-  "/lessons/quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier",
-  // A lesson whose body is mostly fixed-width SVG figures in a grid, which is
-  // the shape that has produced three separate clipping defects here. It was
-  // not in this list, and that is exactly why its two grids were still
-  // overflowing at 320px after the same bug had been fixed twice elsewhere.
-  "/lessons/quantum-hardware/physical-qubit-platforms/capstone-comparing-qubit-platforms",
-  "/problems",
-  // A real slug. This list is checked by routeInventory.test.ts, because
-  // an audit route that 404s reports on the not-found page instead and
-  // silently passes: the not-found page has no overflow and no contrast
-  // problems, so a typo here reads as a clean bill of health.
-  "/problems/bell-state-outcome-probability",
-  "/simulators",
-  "/map",
-  "/glossary",
-  "/courses/quantum-gates-and-circuits",
-  "/mechanics",
-  "/computing",
-  "/hardware",
-  "/software",
-  "/mastery",
-  "/apex",
-  "/current-quantum",
-  "/about",
-];
-
-const ROUTES = ONLY ? ONLY.split(",") : DEFAULT_ROUTES;
+export const DEFAULT_ROUTES = AUDIT_ROUTES;
 
 /** Runs inside the page. Returns every measurable layout defect it can see. */
 const PROBE = String.raw`(() => {
@@ -100,7 +56,7 @@ const PROBE = String.raw`(() => {
   // Whether some ancestor already contains this element horizontally, either
   // by scrolling it or by clipping it.
   //
-  // Scrolling was always excluded: a wide table in a ScrollableFigure is the
+  // Scrolling was always excluded: a wide table in a scrolling box is the
   // fix, not the bug. Clipping has to be too, and for a stronger reason —
   // this check exists to find things that push the *page* sideways, and
   // content inside an overflow-hidden box cannot, whatever its rect says.
@@ -203,7 +159,7 @@ const PROBE = String.raw`(() => {
   // stays small and wraps only the title, and an
   // 'after:absolute after:inset-0' fills the nearest positioned ancestor.
   // That is a considered answer to a real conflict rather than an oversight
-  // (see SiteContents.tsx): putting the description inside the anchor
+  // because putting the description inside the anchor
   // would make the link's accessible name a whole paragraph, and naming it
   // with aria-label would push that description out of the accessibility
   // tree altogether. So the anchor is named "Simulators", the sentence stays
@@ -228,10 +184,10 @@ const PROBE = String.raw`(() => {
   // both are deliberate:
   //
   //  1. 'after:absolute after:inset-0' on a small anchor inside a positioned
-  //     row (SiteContents, CourseList) — the whole row is the target while
+  //     row (CourseList) — the whole row is the target while
   //     the link's accessible name stays the destination alone.
   //  2. A 44x44 pseudo centred on a 40px painted face
-  //     (IconButton's TOUCH_TARGET_CLASSES) — the hit area grows without the
+  //     (an icon button) — the hit area grows without the
   //     visible chrome growing with it, so a row of instrument buttons keeps
   //     one baseline. It is written 'max(44px, own size)' so it can never
   //     shrink a larger labelled trigger.
@@ -279,7 +235,14 @@ const PROBE = String.raw`(() => {
     // A link inside a paragraph is inline text, not a tap target with a box.
     if (cs.display === 'inline' && el.tagName === 'A') continue;
 
-    const hit = hitArea(el);
+    // A press on a label presses its field, so for a checkbox or a radio the
+    // label is the target whenever it is the larger of the two.
+    let hit = hitArea(el);
+    const label = (el.type === 'checkbox' || el.type === 'radio') && el.labels && el.labels[0];
+    if (!hit && label) {
+      const box = label.getBoundingClientRect();
+      if (box.width * box.height > own.width * own.height) hit = { rect: box, kind: 'label' };
+    }
     const r = hit ? hit.rect : own;
 
     if (r.width < 44 || r.height < 44) {
@@ -303,7 +266,7 @@ const PROBE = String.raw`(() => {
     //
     // It is asked of the browser, not computed. A first version compared
     // rectangles and then excluded anything with 'position' other than
-    // 'static', which is not where the lift comes from: CurrentQuantumCard
+    // 'static', which is not where the lift comes from: a news card
     // puts 'relative z-10' on the FIGURE, and its 13 credit links inherit
     // that stacking context while staying static themselves. All ten of them
     // were reported as buried and every one was reachable. Stacking order is
@@ -505,152 +468,73 @@ const PROBE = String.raw`(() => {
   };
 })()`;
 
-async function main() {
-  const chrome = await launchChrome();
+async function measure(page, { route, width }) {
   const findings = [];
-  let blockers = 0;
+  const add = (level, kind, detail) => findings.push({ width, route, level, kind, detail });
+  const { timedOut, skeleton } = await page.goto(`${BASE}${route}`);
+  // Still showing `loading.tsx`. A skeleton is a handful of empty boxes: no
+  // overflow, no contrast failures, no console errors. It reports clean on
+  // everything, which is why an unmeasured route has to announce itself.
+  if (skeleton !== "cleared") {
+    add("BLOCKER", "unmeasured-skeleton", `the loading skeleton was still on screen after the settle (${skeleton}); every finding for this route is about the skeleton, not the page`);
+  }
+  if (timedOut) {
+    add("BLOCKER", "load-timeout", "the load event never fired within 45s; every finding for this route was measured on a half-rendered page");
+  }
+  const status = await httpStatus(page);
+  if (absentByDesign(route, status)) return [{ width, route, level: "INFO", kind: "not-built", detail: "no sign-in is set up" }];
+  if (status >= 400) add("BLOCKER", "http-status", `HTTP ${status}: what was measured is the error page`);
+  const probe = await page.eval(PROBE);
 
-  try {
-    for (const width of WIDTHS) {
-      const page = await Page.open(chrome.port, { width, height: 900, mobile: width < 768 });
-      for (const route of ROUTES) {
-        let probe;
-        try {
-          const { timedOut, skeleton } = await page.goto(`${BASE}${route}`);
-          if (skeleton !== "cleared") {
-            // Still showing `loading.tsx`. A skeleton is a handful of empty
-            // boxes: no overflow, no contrast failures, no console errors. It
-            // reports clean on everything, which is exactly why an unmeasured
-            // route has to announce itself.
-            findings.push({
-              width,
-              route,
-              level: "BLOCKER",
-              kind: "unmeasured-skeleton",
-              detail: `the loading skeleton was still on screen after the settle (${skeleton}); every finding for this route is about the skeleton, not the page`,
-            });
-            blockers++;
-          }
-          if (timedOut) {
-            // Surfaced rather than swallowed: everything below is about to be
-            // measured on a page that never fired `load`.
-            findings.push({
-              width,
-              route,
-              level: "BLOCKER",
-              kind: "load-timeout",
-              detail: "the load event never fired within 45s; every finding for this route was measured on a half-rendered page",
-            });
-            blockers++;
-          }
-          probe = await page.eval(PROBE);
-        } catch (err) {
-          findings.push({ width, route, level: "BLOCKER", kind: "render", detail: String(err.message ?? err) });
-          blockers++;
-          continue;
-        }
+  const errors = [
+    ...page.pageErrors,
+    ...page.consoleMessages.filter((m) => m.type === "error").map((m) => m.text),
+  ]
+    // Dev-server noise, not site errors. The HMR one in particular fires when
+    // another process saves a file mid-run.
+    .filter((text) => !/favicon|Download the React DevTools|Router action dispatched before initialization|hmrRefresh/i.test(text));
+  for (const detail of errors) add("BLOCKER", "console", detail);
 
-        const errors = [
-          ...page.pageErrors,
-          ...page.consoleMessages.filter((m) => m.type === "error").map((m) => m.text),
-        ]          // Dev-server noise, not site errors. The HMR one in particular
-          // fires when another process saves a file mid-run, which during a
-          // sprint is most of the time.
-          .filter(
-            (text) =>
-              !/favicon|Download the React DevTools|Router action dispatched before initialization|hmrRefresh/i.test(
-                text
-              )
-          );
-
-        for (const detail of errors) {
-          findings.push({ width, route, level: "BLOCKER", kind: "console", detail });
-          blockers++;
-        }
-        if (probe.horizontalScroll) {
-          findings.push({
-            width,
-            route,
-            level: "BLOCKER",
-            kind: "page-scrolls-sideways",
-            detail: `scrollWidth ${probe.scrollW} > viewport ${probe.vw}`,
-          });
-          blockers++;
-        }
-        for (const o of probe.overflow) {
-          findings.push({
-            width,
-            route,
-            level: "BLOCKER",
-            kind: "overflow",
-            detail: `${o.sel} spans ${o.left}..${o.right} | ${JSON.stringify(o.text)}`,
-          });
-          blockers++;
-        }
-        for (const c of probe.lowContrast) {
-          findings.push({
-            width,
-            route,
-            level: "BLOCKER",
-            kind: "contrast",
-            detail: `${c.sel} ${c.ratio}:1 (needs ${c.required}) at ${c.size}px ${c.color} | ${JSON.stringify(c.text)}`,
-          });
-          blockers++;
-        }
-        for (const t of probe.tinyText) {
-          findings.push({ width, route, level: "WARN", kind: "tiny-text", detail: `${t.sel} ${t.size}px | ${JSON.stringify(t.text)}` });
-        }
-        // A control sitting under a stretched click overlay cannot be
-        // clicked at all, at any width, so this is not gated on a phone
-        // viewport and is not a warning.
-        for (const t of probe.buriedTargets ?? []) {
-          findings.push({
-            width,
-            route,
-            level: "BLOCKER",
-            kind: "buried-target",
-            detail: `${t.sel} ${JSON.stringify(t.text)} sits under the stretched hit area of ${t.under}`,
-          });
-          blockers++;
-        }
-        if (width < 768) {
-          for (const t of probe.smallTargets) {
-            findings.push({
-              width,
-              route,
-              level: "WARN",
-              kind: "tap-target",
-              detail:
-                `${t.sel} ${t.w}x${t.h}${t.via ? ` (measured on its ${t.via} hit area)` : ""}` +
-                `, ${t.clearance >= 0 ? `${t.clearance}px to the nearest other target` : "no other target nearby"}` +
-                ` | ${JSON.stringify(t.text)}`,
-            });
-          }
-        }
-      }
-      await page.close();
-      process.stderr.write(`  width ${width} done\n`);
+  if (probe.horizontalScroll) {
+    add("BLOCKER", "page-scrolls-sideways", `scrollWidth ${probe.scrollW} > viewport ${probe.vw}`);
+  }
+  for (const o of probe.overflow) {
+    add("BLOCKER", "overflow", `${o.sel} spans ${o.left}..${o.right} | ${JSON.stringify(o.text)}`);
+  }
+  for (const c of probe.lowContrast) {
+    add("BLOCKER", "contrast", `${c.sel} ${c.ratio}:1 (needs ${c.required}) at ${c.size}px ${c.color} | ${JSON.stringify(c.text)}`);
+  }
+  for (const t of probe.tinyText) add("WARN", "tiny-text", `${t.sel} ${t.size}px | ${JSON.stringify(t.text)}`);
+  // A control sitting under a stretched click overlay cannot be clicked at all,
+  // at any width, so this is not gated on a phone viewport and is not a warning.
+  for (const t of probe.buriedTargets) {
+    add("BLOCKER", "buried-target", `${t.sel} ${JSON.stringify(t.text)} sits under the stretched hit area of ${t.under}`);
+  }
+  if (width < 768) {
+    for (const t of probe.smallTargets) {
+      add(
+        "WARN",
+        "tap-target",
+        `${t.sel} ${t.w}x${t.h}${t.via ? ` (measured on its ${t.via} hit area)` : ""}` +
+          `, ${t.clearance >= 0 ? `${t.clearance}px to the nearest other target` : "no other target nearby"}` +
+          ` | ${JSON.stringify(t.text)}`
+      );
     }
-  } finally {
-    await chrome.close();
   }
+  return findings;
+}
 
-  const byKind = new Map();
-  for (const f of findings) {
-    const key = `${f.level}/${f.kind}`;
-    if (!byKind.has(key)) byKind.set(key, []);
-    byKind.get(key).push(f);
-  }
-
-  console.log(`\n=== responsive audit: ${ROUTES.length} routes x ${WIDTHS.length} widths ===\n`);
-  for (const [key, list] of [...byKind.entries()].sort()) {
-    console.log(`${key}  (${list.length})`);
-    for (const f of list) console.log(`   ${String(f.width).padStart(4)}px  ${f.route}\n         ${f.detail}`);
-    console.log("");
-  }
-  if (findings.length === 0) console.log("no findings");
-  console.log(`blockers: ${blockers}`);
-  process.exit(blockers > 0 ? 1 : 0);
+async function main() {
+  const jobs = WIDTHS.flatMap((width) =>
+    ROUTES.map((route) => ({ route, width, size: { width, height: 900, mobile: width < 768 } }))
+  );
+  const results = await sweep(jobs, measure);
+  const findings = results.flatMap((result, i) =>
+    result.error
+      ? [{ width: jobs[i].width, route: jobs[i].route, level: "BLOCKER", kind: "render", detail: result.error }]
+      : result
+  );
+  process.exitCode = report(`responsive audit: ${ROUTES.length} routes x ${WIDTHS.length} widths`, findings);
 }
 
 // Only when run as a program. `DEFAULT_ROUTES` is imported by

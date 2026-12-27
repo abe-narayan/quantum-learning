@@ -1,54 +1,52 @@
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
-import { SternGerlachScreen } from "@/components/visualizations/SternGerlachScreen";
-import { SpinAxisMeasurement } from "@/components/visualizations/SpinAxisMeasurement";
+import { SequentialMagnets, SpinAxisMeasurement, SternGerlachScreen } from "@/components/visualizations/lazy";
 import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
 
 export const sequentialTree = {
   label: "start",
   children: [
     {
-      label: "z: ↑",
+      label: "z: ↑", outcome: 0,
       probability: 0.5,
       children: [
         {
           label: "x: +",
           probability: 0.5,
           children: [
-            { label: "z: ↑", probability: 0.5 },
-            { label: "z: ↓", probability: 0.5 },
+            { label: "z: ↑", outcome: 0, probability: 0.5 },
+            { label: "z: ↓", outcome: 1, probability: 0.5 },
           ],
         },
         {
           label: "x: −",
           probability: 0.5,
           children: [
-            { label: "z: ↑", probability: 0.5 },
-            { label: "z: ↓", probability: 0.5 },
+            { label: "z: ↑", outcome: 0, probability: 0.5 },
+            { label: "z: ↓", outcome: 1, probability: 0.5 },
           ],
         },
       ],
     },
     {
-      label: "z: ↓",
+      label: "z: ↓", outcome: 1,
       probability: 0.5,
       children: [
         {
           label: "x: +",
           probability: 0.5,
           children: [
-            { label: "z: ↑", probability: 0.5 },
-            { label: "z: ↓", probability: 0.5 },
+            { label: "z: ↑", outcome: 0, probability: 0.5 },
+            { label: "z: ↓", outcome: 1, probability: 0.5 },
           ],
         },
         {
           label: "x: −",
           probability: 0.5,
           children: [
-            { label: "z: ↑", probability: 0.5 },
-            { label: "z: ↓", probability: 0.5 },
+            { label: "z: ↑", outcome: 0, probability: 0.5 },
+            { label: "z: ↓", outcome: 1, probability: 0.5 },
           ],
         },
       ],
@@ -63,7 +61,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Stern-Gerlach Experiment",
   description:
-    "The 1922 experiment that first showed spin quantization directly: a silver atom beam splitting into two spots rather than a continuous smear, reproduced here as a sequence of qubit measurements along different axes.",
+    "The 1922 experiment that split a beam of silver atoms in two, treated as a series of qubit measurements.",
   course: "angular-momentum-and-spin",
   module: "the-stern-gerlach-experiment",
   order: 1,
@@ -75,50 +73,57 @@ export const lessonMeta = {
     "Compute the outcome probabilities for a sequential Z-then-X-then-Z Stern-Gerlach experiment",
     "Explain why the third measurement doesn't reproduce the first, using measurement's disturbance of incompatible observables",
   ],
+  related: [
+    {
+      slug: "quantum-mechanics/operators-observables-measurement/sequential-measurements-and-incompatibility",
+      note: "The same Z-then-X-then-Z tree, stated for any pair of incompatible observables and tied to the commutator rather than to spin alone.",
+    },
+  ],
 };
 
-<LessonHook eyebrow="Two spots, and nothing in between">
-Otto Stern and Walther Gerlach sent a beam of silver atoms through a non-uniform magnetic field and let it land on a glass screen. Classical physics predicted a smear. They got two spots, with nothing at all in between them.
+<LessonHook>
+Otto Stern and Walther Gerlach sent a beam of silver atoms through a non-uniform magnetic field and let it land on a glass screen. Classical physics predicted a smear. They got two spots, with nothing in between them.
 </LessonHook>
 
-## The classical prediction, stated fairly
+## What classical physics predicts
 
-The classical prediction is worth stating carefully, because it is not a
-weak one. A silver atom's magnetic moment gets deflected by an amount
-proportional to its component along the field gradient. If those moments
+A silver atom is deflected by an amount proportional to the component of
+its magnetic moment along the field gradient. If those moments
 point in random directions, as any classical account requires, that
 component takes every value between $-|\mu|$ and $+|\mu|$, and the beam
-should arrive as one continuous vertical band, densest in the middle.
-Instead the middle was empty. The deflection took two values and no
-others.
+should arrive as one continuous vertical band. For directions spread
+evenly over the sphere, every value of that component is equally likely.
+Instead the middle was empty, and the deflection took only two values.
+(Their beam was shaped by a narrow slit, so the two deposits on the
+plate are curved lines that join at the ends; "two spots" is the usual
+idealization.)
 
-Stern and Gerlach had no framework for explaining what they had
-recorded. Electron spin wasn't proposed for another three years, so they
-read their own result through orbital angular momentum, the only
-quantized angular momentum anyone knew about in 1922. The now-standard
+Stern and Gerlach did have a theory in hand. Stern designed the experiment
+to test the old quantum theory's "space quantization", the claim that an
+atom's orbital moment can take only certain orientations in a field, and
+for silver Bohr's version predicted two beams. They saw two and read it as
+confirmation. Electron spin wasn't proposed for another three years, and
+orbital angular momentum was the only quantized angular momentum anyone
+knew about in 1922. The now-standard
 reading came only in hindsight, once spin entered the theory: silver's
 outer electron carries zero orbital angular momentum, so the splitting
 they photographed could only be spin. In today's terms, those two spots
 are the first direct experimental evidence of $S_z$'s quantized,
-two-valued spectrum, $\pm\hbar/2$, derived abstractly over the last three
-lessons.
+two-valued spectrum, the $\pm\hbar/2$ that the algebra gives at
+$j=\tfrac12$.
 
-Toggle between the two predictions below: what a classical magnetic
-moment should have deposited on the screen, and what the silver atoms
-did.
+The experiment ran in February 1922 in Frankfurt, in a building on
+Robert-Mayer-Straße that now carries a plaque. Stern received the 1943
+Nobel Prize, for developing the molecular-ray method and discovering the
+proton's magnetic moment; Gerlach, who performed most of this experiment,
+never received one.
 
-<SternGerlachScreen ariaLabel="Schematic of the Stern-Gerlach apparatus: an atom beam passing through an inhomogeneous magnet onto a screen" />
+The figure puts what a classical magnetic moment would leave on the screen
+beside what the silver atoms left.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/b/b0/SternGerlach2.jpg"
-  alt="A commemorative plaque at the Institute of Physics on Robert-Mayer-Straße in Frankfurt am Main, marking the building where Stern and Gerlach carried out their 1922 experiment"
-  caption="The plaque on Robert-Mayer-Straße in Frankfurt, on the building where the experiment ran in February 1922. Stern received the 1943 Nobel Prize for the work; Gerlach, who performed most of the experiment, never did."
-  credit="Wikimedia Commons / Peng"
-  creditUrl="https://commons.wikimedia.org/wiki/File:SternGerlach2.jpg"
-  license="CC BY-SA 3.0"
-/>
+<SternGerlachScreen />
 
-## What the apparatus reads, and what a sequence does
+## Measuring spin once and in sequence
 
 ### What the apparatus measures
 
@@ -128,29 +133,24 @@ apparatus oriented along $z$ physically measures $S_z$, sorting atoms
 into the $|{\uparrow}\rangle$ (deflected one way) and
 $|{\downarrow}\rangle$ (deflected the other) outcomes, with the ordinary
 Born-rule probabilities. An apparatus can be oriented along any axis, and
-rotating it is the same operation as `rotationAboutAxis` from Qubits &
+rotating it is the same operation as a rotation gate from Qubits &
 Quantum States applied before measuring in the computational basis.
 
-Turning the apparatus turns which two states count as "up" and "down" in
-the first place. Rotate the analyzer axis $\hat n$ and its own
+Turning the apparatus changes which two states count as "up" and "down".
+Rotate the analyzer axis $\hat n$ and its own
 eigenstates $|{\pm}\hat n\rangle$ rotate with it, so a fixed input state's
 overlap with each, and therefore its measured probability, varies
-continuously with the angle. The two *outcomes* stay two; only the odds
-move.
+continuously with the angle. There are still two *outcomes*; only their
+probabilities move.
 
-<InteractiveSection title="Rotate the apparatus, not the atom" description="The atom's state is fixed. Drag the analyzer axis n̂ around and watch its own two eigenstates move with it, and the Born-rule probability of each recompute live. Press Measure to sample one real outcome, and see where the displayed state lands relative to the two eigenstates n̂ currently defines.">
-  <SpinAxisMeasurement inputTheta={Math.PI / 3} ariaLabel="A fixed spin state measured along a rotatable Stern-Gerlach analyzer axis, showing the axis's own two eigenstates and the real Born-rule probability of each." />
-</InteractiveSection>
+<SpinAxisMeasurement inputTheta={Math.PI / 3} ariaLabel="A fixed spin state measured along a Stern-Gerlach analyzer axis that can be turned." />
+
+The same spin-$\tfrac12$ states reappear, dragged slowly around a loop
+instead of measured once, in Quantum Mastery's
+[The Adiabatic Theorem and Berry Phase](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase),
+which derives the geometric phase that such a spin picks up along the way.
 
 ### The sequential experiment
-
-Prepare an atom in $|{\uparrow}\rangle$ (post-select on the
-$S_z$-apparatus's "up" outcome). Send it through a **second** SG
-apparatus oriented along $x$. Since
-$|{\uparrow}\rangle=\frac1{\sqrt2}(|{+}\rangle+|{-}\rangle)$ (standard
-basis change), the <Term id="born-rule">Born rule</Term> gives $50\%/50\%$ for the two $x$-outcomes.
-Post-select on "$+x$" and send that atom through a **third** apparatus,
-oriented back along $z$.
 
 <PredictBeforeReveal
   question="An atom measures 'up' along z, is then measured along x, then measured along z a third time. Does the third measurement reproduce 'up' with certainty?"
@@ -161,42 +161,62 @@ oriented back along $z$.
     { label: "No, it's always down", value: "always-down" },
   ]}
   correctValue="5050"
-  explanation="After the x-measurement the state is |+⟩ or |−⟩, and either one has equal overlap with |↑⟩ and |↓⟩. The z-information is not merely hidden by the x-measurement; there is no longer anywhere in the state for it to be kept. The third apparatus therefore splits 50/50, with no trace of the original 'up'. Note this holds for both x-outcomes, so it is not something you can dodge by post-selecting on one of them."
+  explanation="After the $x$-measurement the state is $|+\rangle$ or $|-\rangle$, and either one has equal overlap with $|\uparrow\rangle$ and $|\downarrow\rangle$. The $z$-information is not hidden by the $x$-measurement; there is no longer anywhere in the state for it to be kept. The third apparatus therefore splits 50/50, with no trace of the original 'up'. This holds for both $x$-outcomes, so post-selecting on one of them doesn't help."
 />
+
+Prepare an atom in $|{\uparrow}\rangle$ (post-select on the
+$S_z$-apparatus's "up" outcome). Send it through a **second** SG
+apparatus oriented along $x$. Since
+$|{\uparrow}\rangle=\frac1{\sqrt2}(|{+}\rangle+|{-}\rangle)$ (standard
+basis change), the <Term id="born-rule">Born rule</Term> gives $50\%/50\%$ for the two $x$-outcomes.
+Post-select on "$+x$" and send that atom through a **third** apparatus,
+oriented back along $z$.
 
 The atom was measured "$\uparrow$" a moment ago and nothing has touched
 its $z$-component since, so "$\uparrow$" again with certainty looks like
-the safe answer. It is wrong. The state after the second measurement is
+the safe answer. The state after the second measurement is
 $|{+}\rangle$, an equal superposition of $|{\uparrow}\rangle$ and
-$|{\downarrow}\rangle$, so the third apparatus splits it $50/50$ like any
-other unpolarized input.
+$|{\downarrow}\rangle$, so the third apparatus splits it $50/50$, just as it
+would an unpolarized beam, even though $|{+}\rangle$ is fully polarized
+along $x$.
+
+Here are the three magnets in a row, with one beam stopped after each of
+the first two. Change the middle magnet and compare what reaches the last
+spots:
+
+<SequentialMagnets />
 
 ### Why the third measurement erases the first
 
-The $x$-measurement actively **disturbs** the earlier $z$-information
-rather than adding to it, because $S_x$ and $S_z$ do not commute (Lesson
-1). Measuring $S_x$ leaves the atom in an $S_x$ <Term id="eigenvalue-eigenvector">eigenstate</Term>, and every $S_x$
+The $x$-measurement **erases** the earlier $z$-information
+rather than adding to it, because $S_x$ and $S_z$ do not commute (see
+[Angular Momentum Commutation Relations](/lessons/quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations)). Measuring $S_x$ leaves the atom in an $S_x$ <Term id="eigenvalue-eigenvector">eigenstate</Term>, and every $S_x$
 eigenstate has equal overlap with both $S_z$ eigenstates. There is
 nowhere left for the earlier $z$-result to be stored.
 
-That last sentence is the useful way to hold this. Collapse is not the
-apparatus jostling the atom; a two-dimensional state space has room for
-one sharp answer at a time, and writing an $x$-answer into it necessarily
-overwrites the $z$-answer. The uncertainty relation derived in this
-track's Expectation Values lesson is the quantitative version of the
-same cramped bookkeeping.
+In the standard account this is not the
+apparatus jostling the atom. A two-dimensional state space has room for
+one sharp answer at a time, so an $x$-answer takes the place of the
+$z$-answer. (Interpretations differ on what happens beneath the state;
+the predictions do not.) The uncertainty relation from the Expectation
+Values lesson states this quantitatively.
 
-## Ruling out the obvious rescue
+## Could each atom carry a definite value all along?
 
-The two-spot result on its own established quantization. The *sequential*
-experiment does something the single measurement cannot: it rules out the
-obvious rescue, which is that each atom carries a definite
-three-dimensional moment that the apparatus merely reports coarsely.
+The two spots establish quantization, and the *sequential* experiment goes
+further. Suppose each atom carried a definite three-dimensional moment and
+the apparatus merely read off one component, leaving the others alone.
+Then the atom's $z$-component would still be sitting there after the
+$x$-measurement, and the third apparatus would recover it. The third
+apparatus recovers nothing.
 
-If that were true, the atom's $z$-component would still be sitting there
-after the $x$-measurement, and the third apparatus would recover it. The
-third apparatus recovers nothing. Whatever the atom carries, it is not a
-list of answers to every question you might ask.
+That does not by itself exclude every hidden-variable story. A model in
+which the $x$-apparatus rewrites the stored $z$-value fits this data, and
+such models exist for a single spin-$\tfrac12$. Going further takes Bell's
+theorem (two entangled particles), which rules out *local* hidden
+variables, or the Kochen-Specker theorem (three or more dimensions), which
+rules out *noncontextual* ones. Neither excludes every hidden-variable
+model.
 
 ## The joint probability of one three-step sequence
 
@@ -204,32 +224,26 @@ list of answers to every question you might ask.
 "$\uparrow$" (first, $z$), "$+$" (second, $x$), "$\uparrow$" (third,
 $z$ again).**
 
-$P(\uparrow\text{ first})=\tfrac12$ (starting from an unpolarized beam,
+$P({\uparrow}\text{ first})=\tfrac12$ (starting from an unpolarized beam,
 by symmetry). Given "$\uparrow$," $P(+\text{ second})=\tfrac12$ (computed
-above). Given "$+$," $P(\uparrow\text{ third})=\tfrac12$ (computed above,
+above). Given "$+$," $P({\uparrow}\text{ third})=\tfrac12$ (computed above,
 since the second measurement erased the correlation with the first). Net
 joint probability: $\tfrac12\times\tfrac12\times\tfrac12=\tfrac18$.
 
-The multiplication is the point. These three factors multiply as though
-the stages were independent coin flips, which is only legitimate because
-each incompatible measurement destroys the correlation the previous one
-established. Replace the middle apparatus with a second $z$-apparatus and
-the factorization collapses: the sequence becomes $\tfrac12\times1\times1$,
-because repeating a compatible measurement adds no randomness at all.
+The three factors look like independent
+coin flips because each measurement along a new axis wipes out the
+correlation with the result before it. Replace the middle apparatus with a
+second $z$-apparatus and the probability of "$\uparrow$" three times becomes
+$\tfrac12\times1\times1$, because repeating a compatible measurement adds no
+randomness.
 
-The full branching structure makes this concrete: every path through the
-tree below carries probability $\tfrac12\times\tfrac12\times\tfrac12=\tfrac18$,
-including the "↑,+,↑" path just computed and its seven siblings.
+In the tree below, every path carries probability
+$\tfrac12\times\tfrac12\times\tfrac12=\tfrac18$, including the "↑,+,↑" path
+just computed and its seven siblings.
 
 <MeasurementTree root={sequentialTree} ariaLabel="A three-level branching tree from a single unpolarized start. The first z apparatus splits it into up and down at 50 percent each. Each of those splits again at the x apparatus, plus and minus at 50 percent each. Each of those four splits once more at the second z apparatus, up and down at 50 percent each. Every one of the eight leaves therefore carries 12.5 percent, and no branch anywhere in the tree is any more likely than its sibling: the final z outcome is 50/50 regardless of which path reached it." />
 
-Try the same sequence yourself, one measurement at a time:
-
-<InteractiveSection description="Measure along Z, then X, then Z again. The point jumps to a pole, then to the equator, then back to a pole chosen afresh. Run it several times: the third outcome tracks the first no better than chance, which is every path in the tree above splitting 50/50 no matter which branch reached it.">
-  <LazyBlochSphereExplorer />
-</InteractiveSection>
-
-## The third magnet does not remember the first
+## Mistakes about sequential measurement
 
 <Callout type="mistake">
 **Expecting the third measurement to reproduce the first with
@@ -239,44 +253,39 @@ post-$x$-measurement state predicts the $50/50$ split directly; nothing
 about the apparatus's quality enters the calculation.
 </Callout>
 
-<Callout type="note">
-**Picturing the original two-spot result as consistent with a classical
-"hidden" continuous magnetic moment that just happens to always measure
-as one of two values.** The sequential experiment specifically rules out
-this picture, for the reason given under "Ruling out the obvious rescue"
-above: a stored $z$-component would have to survive the $x$-measurement,
-and the third apparatus finds no trace of it.
+<Callout type="mistake">
+**Reading the sequential experiment as a proof that no hidden variables
+exist.** It excludes atoms that carry fixed answers which the magnets
+simply read off. Hidden-variable models in which measuring $x$ rewrites
+the stored $z$-value still fit these data.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Compute $P(\downarrow\text{ third}\mid+\text{ second})$, and confirm
-   it sums with $P(\uparrow\text{ third}\mid+\text{ second})$ to $1$.
+1. Compute $P({\downarrow}\text{ third}\mid+\text{ second})$, and confirm
+   it sums with $P({\uparrow}\text{ third}\mid+\text{ second})$ to $1$.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $P(\downarrow\mid+)=\tfrac12$. After the $x$-apparatus reports "$+$"
+   $P({\downarrow}\mid+)=\tfrac12$. After the $x$-apparatus reports "$+$"
    the atom is in $|{+}\rangle=\tfrac1{\sqrt2}(|{\uparrow}\rangle+
    |{\downarrow}\rangle)$, so the Born rule gives
 
    $$
-   P(\downarrow\mid+) = \left|\langle{\downarrow}|{+}\rangle\right|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12, \qquad P(\uparrow\mid+) + P(\downarrow\mid+) = \frac12+\frac12 = 1
+   \begin{aligned}
+   P({\downarrow}\mid+) &= \left|\langle{\downarrow}|{+}\rangle\right|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12, \\
+   P({\uparrow}\mid+) + P({\downarrow}\mid+) &= \frac12+\frac12 = 1
+   \end{aligned}
    $$
 
-   It is worth being clear about what that sum does and does not confirm.
-   It is guaranteed in advance. $\{|{\uparrow}\rangle,|{\downarrow}\rangle\}$
-   is a complete orthonormal basis, so for any normalized state
-   $\sum_k|\langle k|\psi\rangle|^2=\langle\psi|\psi\rangle=1$, whatever
-   $|\psi\rangle$ happens to be. The check catches arithmetic slips and
-   nothing else; it would have come out to $1$ just as reliably if the
-   split had been $90/10$.
-
-   The physics is in the individual value, $\tfrac12$, and specifically in
-   the fact that it is $\tfrac12$ rather than $0$. An atom that measured
-   "up" along $z$ two steps ago now has an even chance of reporting "down."
-   That is the number worth staring at, and no normalization identity
-   produces it.
+   The sum had to be $1$, because
+   $\{|{\uparrow}\rangle,|{\downarrow}\rangle\}$ is a complete orthonormal
+   basis, so for any normalized state
+   $\sum_k|\langle k|\psi\rangle|^2=\langle\psi|\psi\rangle=1$. It would
+   have come out to $1$ just as reliably if the split had been $90/10$, so
+   it only catches arithmetic slips. The physics is in the individual value: an atom that measured "up"
+   along $z$ two steps ago now has an even chance of reporting "down."
 
    </details>
 
@@ -289,79 +298,70 @@ and the third apparatus finds no trace of it.
 
    $\tfrac18$ again, by the same three factors.
 
-   From an unpolarized beam, $P(\uparrow\text{ first})=\tfrac12$ by
+   From an unpolarized beam, $P({\uparrow}\text{ first})=\tfrac12$ by
    symmetry. The state is then $|{\uparrow}\rangle$, and with
    $|{-}\rangle=\tfrac1{\sqrt2}(|{\uparrow}\rangle-|{\downarrow}\rangle)$:
 
    $$
-   P(-\mid\uparrow) = \left|\langle{-}|{\uparrow}\rangle\right|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12, \qquad P(\downarrow\mid-) = \left|\langle{\downarrow}|{-}\rangle\right|^2 = \left|-\frac{1}{\sqrt2}\right|^2 = \frac12
+   \begin{aligned}
+   P(-\mid{\uparrow}) &= \left|\langle{-}|{\uparrow}\rangle\right|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12, \\
+   P({\downarrow}\mid-) &= \left|\langle{\downarrow}|{-}\rangle\right|^2 = \left|-\frac{1}{\sqrt2}\right|^2 = \frac12
+   \end{aligned}
    $$
 
    $$
-   P(\uparrow,-,\downarrow) = \frac12\times\frac12\times\frac12 = \frac18
+   P({\uparrow},-,{\downarrow}) = \frac12\times\frac12\times\frac12 = \frac18
    $$
 
    The minus sign in $\langle{\downarrow}|{-}\rangle$ vanished under the
    modulus, which is why this path has the same probability as the
    "$\uparrow,+,\uparrow$" path and every other leaf of the tree.
 
-   That sign is not meaningless, though, and this is the caution worth
-   carrying away. Multiplying the three factors is legitimate only because
-   the middle apparatus *records* which branch the atom took, which is what
-   makes the branches classical alternatives to be added as probabilities.
-   Remove the record, recombining the $+x$ and $-x$ beams without learning
-   which one the atom used, and the amplitudes add instead, the relative
-   minus sign matters, and the two paths interfere: the atom emerges in
-   $|{\uparrow}\rangle$ again and the third apparatus reports "up" with
-   certainty. The $z$-information is destroyed by *learning* the
-   $x$-answer, not by the magnet touching the atom. That experiment is
-   real, and the tree diagram above quietly assumes it was not performed.
+   That sign is not meaningless, though. Multiplying the three factors is
+   legitimate only because the middle apparatus *records* which branch the
+   atom took, which makes the branches classical alternatives to be added
+   as probabilities. Remove the record, recombining the $+x$ and $-x$
+   beams without learning which one the atom used, and the amplitudes add
+   instead, the relative minus sign matters, and the two paths interfere:
+   the atom emerges in $|{\uparrow}\rangle$ again and the third apparatus
+   reports "up" with certainty. In the standard account the
+   $z$-information is lost by recording the $x$-answer, and recombining
+   the beams without a record restores it. That experiment is real, and
+   the tree diagram above assumes it was not performed.
 
    </details>
 
-3. If the *second* apparatus were oriented along $z$ again instead of
-   $x$ (i.e., measuring the same axis twice in a row with nothing in
-   between), what would $P(\uparrow\text{ second}\mid\uparrow\text{
-   first})$ be, and why is this case different from the $x$-then-$z$
-   sequence?
+3. An atom leaves a $z$-magnet as "$\uparrow$" and then passes two
+   $x$-magnets in a row, with nothing in between. What is the chance that
+   the two $x$ results agree, and what does a fourth magnet, along $z$,
+   report?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $P(\uparrow\text{ second}\mid\uparrow\text{ first})=1$. After the first
-   measurement the atom *is* in $|{\uparrow}\rangle$, which is already an
-   eigenstate of the second apparatus's observable, so
-   $|\langle{\uparrow}|{\uparrow}\rangle|^2=1$ and the second measurement
-   changes nothing.
+   The two $x$ results always agree, and the last magnet splits $50/50$.
+   The first $x$-magnet gives "$+$" or "$-$" with chance $\tfrac12$ each and
+   leaves the atom in that eigenstate, so the second finds the same result
+   with probability $|\langle{\pm}|{\pm}\rangle|^2=1$. It changes nothing,
+   and the $z$-answer was already gone after the first one.
 
-   The structural difference is compatibility. $[S_z,S_z]=0$, so the two
-   apparatuses are asking the same question and the second one finds the
-   answer already written down. $[S_x,S_z]=-i\hbar S_y\neq0$, so an
-   $x$-apparatus asks a question the state has no room to answer alongside
-   the $z$-one, and recording an $x$-answer overwrites the $z$-answer. The
-   $x$ eigenstates $|{\pm}\rangle$ are the states maximally *unaligned*
-   with the $z$ basis, giving $|\langle{\uparrow}|{\pm}\rangle|^2=\tfrac12$,
-   which is the worst case rather than a middling one.
+   The difference between the two cases is compatibility. $[S_x,S_x]=0$, so
+   the two $x$-magnets ask the same question and the second finds the answer
+   already there. $[S_x,S_z]=-i\hbar S_y\neq0$, so the $z$-magnet asks a
+   question the state has no room to answer alongside the $x$ one. The
+   $x$ eigenstates $|{\pm}\rangle$ are as far from a definite $z$ value as a
+   state can be, with $|\langle{\uparrow}|{\pm}\rangle|^2=\tfrac12$: the
+   worst case rather than a middling one.
 
-   Two hypotheses are hiding in "with nothing in between," and both are
-   load-bearing.
-
-   The measurement has to be projective and ideal: it leaves the atom in
+   The agreement assumes two things hidden in "with nothing in between." The
+   first measurement has to be projective and ideal: it leaves the atom in
    the eigenstate corresponding to the outcome rather than absorbing it or
-   partially disturbing it. A real detector that destroys the atom has no
-   second measurement to make.
-
-   And nothing may act on the spin during the flight between magnets. If
-   any stray field with a component off the $z$ axis is present, the spin
-   precesses under a Hamiltonian that does not commute with $S_z$, and the
-   probability drops below $1$ by an amount that grows with the flight
-   time. Repeatability is a statement about compatible *measurements*, not
-   a promise that a state sits still. It is also why the answer is exactly
-   $1$ here and only approximately $1$ in a laboratory.
-
-   Repeatability is what entitles the word "measurement" to mean anything.
-   An apparatus whose immediate repeat gave a different answer would not
-   be reading a property of the atom at all.
+   partially disturbing it. And nothing may act on the spin during the
+   flight between the magnets. A stray field with a component off the $x$
+   axis makes the spin precess, and the chance of agreement drops below $1$,
+   at first by more the longer the flight. In a laboratory it is only
+   approximately $1$. Repeatability is a statement about compatible
+   *measurements*, not a promise that a state sits still.
 
    </details>
 
@@ -373,27 +373,25 @@ and the third apparatus finds no trace of it.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the classical model's prediction is not a distribution shape
-   that could be off by some factor. It is the claim that the deflection
-   takes a continuous *range* of values, and the experiment found it takes
-   two.
+   Because the classical model predicts a continuous *range* of
+   deflections, and the experiment found two values.
 
-   The classical chain is short and hard to escape. An atom leaving an
+   The classical argument is short and hard to escape. An atom leaving an
    oven has its moment $\vec\mu$ pointing in some direction with no reason
    to prefer the magnet's axis, which the experimenter chose. The
    deflection is proportional to $\mu_z=|\vec\mu|\cos\theta$, and $\theta$
    ranges over the sphere, so $\mu_z$ ranges continuously over
    $[-|\vec\mu|,+|\vec\mu|]$ and the screen should show a band. The
-   damning detail is the gap in the middle. Undeflected atoms would be the
+   gap in the middle is the hardest part to explain. Undeflected atoms would be the
    ones with $\vec\mu$ lying in the plane perpendicular to the field, an
    entirely ordinary orientation with no reason to be rare, and there were
-   none. Not few: none.
+   none.
 
-   The honest limit of the argument, which is also why the sequential
-   experiment exists. Two spots rules out a *continuum* of orientations.
+   The argument has a limit, which is why you need the sequential
+   experiment. Two spots rules out a *continuum* of orientations.
    It does not rule out every classical picture. A stubborn model in which
    each atom carries a definite moment that is only ever allowed to point
-   along $+z$ or $-z$ reproduces the photograph perfectly, and one magnet
+   along $+z$ or $-z$ reproduces the two spots perfectly, and one magnet
    cannot distinguish it from quantum mechanics.
 
    What breaks that model is that the axis was the experimenter's free
@@ -401,8 +399,11 @@ and the third apparatus finds no trace of it.
    spots, along the new axis, so the atoms would have to be pre-aligned
    with every axis at once. The sequential experiment turns that into a
    measurement rather than an argument: the third magnet finds no trace of
-   the stored $z$-value, so the definite pre-existing value is not there
-   to be found.
+   the stored $z$-value, so the atoms do not carry fixed answers that the
+   magnets merely read. A model in which the $x$-magnet rewrites the
+   stored values would survive this test. Excluding such models takes
+   Bell-type experiments on entangled pairs, and even those exclude only
+   the *local* ones.
 
    </details>
 
@@ -417,20 +418,4 @@ and the third apparatus finds no trace of it.
   every stage, including the third. The intervening $x$-measurement
   erases the earlier $z$-information entirely.
 - This is measurement disturbance from incompatible observables
-  ($[S_x,S_z]\neq0$), demonstrated on a real historical experiment, not
-  just asserted abstractly.
-
-## Combining two spins instead of measuring one
-
-<NextDiscovery>
-The story continues in
-[Addition of Angular Momentum](/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum):
-combining two spin-$\tfrac12$ particles, connecting directly to the Bell
-states this platform built in Quantum Gates & Circuits.
-
-The same spin-$\tfrac12$ states measured here along an arbitrary axis
-reappear, dragged slowly around a loop instead of measured once, in
-Quantum Mastery's [The Adiabatic Theorem and Berry Phase](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase),
-which derives the famous geometric phase this platform's spin machinery
-picks up along the way.
-</NextDiscovery>
+  ($[S_x,S_z]\neq0$), shown with an extension of the 1922 experiment.

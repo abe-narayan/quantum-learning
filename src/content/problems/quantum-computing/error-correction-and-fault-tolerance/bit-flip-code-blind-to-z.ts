@@ -22,7 +22,7 @@ export const bitFlipCodeBlindToZ: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Apply a Z error to qubit 1 of the encoded state, then run the bit-flip code's syndrome extraction. What is s₁+s₂ (the sum of both syndrome bits)?",
+    prompt: "Apply a Z error to qubit 1 of the encoded state, then run the bit-flip code's syndrome extraction. What is $s_1+s_2$ (the sum of both syndrome bits)?",
     inputHint: "as an integer",
   },
   answer: {
@@ -30,7 +30,7 @@ export const bitFlipCodeBlindToZ: NumericProblem = {
     value,
     tolerance: 0.5,
     nearMisses: [
-      { value: 1, feedback: "1 would mean exactly one parity check fired. A Z error commutes with both ZZ checks, so neither of them registers anything at all." },
+      { value: 1, feedback: "1 would mean exactly one parity check fired. A $Z$ error commutes with both $ZZ$ checks, so neither of them registers anything at all." },
       { value: 2, feedback: "2 would mean both checks fired, which is the syndrome for an error on the middle qubit. That is what an X error on qubit 1 produces; a Z error is a different matter entirely." },
     ],
     incorrectFeedback: "Z changes only the relative phase, never which computational-basis term carries amplitude. Ask whether a parity check on basis values can register a pure phase change at all; the syndrome bits you sum should reflect that.",
@@ -49,7 +49,7 @@ export const bitFlipCodeBlindToZ: NumericProblem = {
   },
   explanation: {
     correctIdea: "This confirms directly, not just by argument, that the bit-flip code is completely blind to Z errors.",
-    whyCorrect: "Matches the engine's actual syndrome output of (0,0) for this error.",
+    whyCorrect: "A $Z$ on qubit 1 puts a minus sign on $\\beta|111\\rangle$ and changes no bit. Each check asks whether two neighboring qubits agree, and in both $|000\\rangle$ and $|111\\rangle$ they still do.",
     whyWrong: ["Expecting a nonzero syndrome here misunderstands that Z errors are a different error type, one this code was never designed to catch."],
   },
 };

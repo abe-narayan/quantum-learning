@@ -1,7 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { swapOverheadForLinearChain } from "@/lib/quantum/transpilation";
-import { CircuitDiagramExplorer } from "@/components/visualizations/CircuitDiagramExplorer";
+import { CircuitDiagramExplorer, SwapWalk } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation"
@@ -10,12 +9,12 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Quantum Compilation & Transpilation",
   description:
-    "Physical Qubit Platforms' connectivity constraint made concrete: a CNOT(0,3) request on a linear-chain device needs exactly 4 extra SWAP gates to execute, verified to reproduce the logical CNOT's exact result, using nothing but gates.ts's existing applySwap and applyCNOT.",
+    "How a CNOT between distant qubits is routed with SWAP gates on a chip with few connections.",
   course: "compilation-and-hybrid-algorithms",
   module: "quantum-compilation-and-transpilation",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 20,
+  estimatedMinutes: 25,
   prerequisites: ["quantum-software/simulating-quantum-systems/noise-simulation"],
   objectives: [
     "Explain why a logical circuit's gates may not directly match a specific device's connectivity constraints",
@@ -25,99 +24,84 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Not every gate can just run">
-<Term id="cnot-controlled-gates">CNOT(0, 3)</Term> is a single, free-floating logical operation, but on a linear-chain device where a qubit can only talk to its immediate neighbors, qubits 0 and 3 aren't even adjacent.
+Ask a chip whose qubits sit in a line for a <Term id="cnot-controlled-gates">CNOT(0, 3)</Term> and it can't run it as written. Each qubit talks only to its immediate neighbors, and qubits 0 and 3 are three places apart.
 </LessonHook>
 
-## The Circuit You Wrote Is Not the Circuit That Runs
+## What transpilation does
 
-Every circuit this platform's `QuantumCircuit` has built (Programming
-Quantum Computers) freely calls `cnot(control, target)` between any two
-qubit indices, a purely logical, connectivity-agnostic operation.
-Physical Qubit Platforms already noted real hardware often only supports
-gates between *specific*, physically adjacent qubit pairs. **<Term id="quantum-compilation-transpilation">Transpilation</Term>**
-is the compilation step that bridges this gap: rewriting a logical
-circuit into one a specific device's connectivity can actually execute.
+Every circuit written so far in Programming Quantum Computers applies a
+CNOT between any two qubit indices it likes, without asking how the qubits
+are wired. Physical Qubit Platforms already noted real hardware often only
+supports gates between *specific*, physically adjacent qubit pairs.
+**<Term id="quantum-compilation-transpilation">Transpilation</Term>** is the
+compilation step that bridges this gap: rewriting a logical circuit into one
+that a specific device's connectivity can execute.
 
-Transpilation is a stack, not a single rewrite. Each stage below narrows
-what the circuit is allowed to be, and the one this lesson concentrates
-on (routing, where the SWAP networks come from) is highlighted:
+Transpilation runs in stages, and each one narrows what the circuit is
+allowed to be. The SWAP networks come from step 3, routing.
 
 <PipelineDiagram
-  ariaLabel="The transpilation stack: a logical circuit passes through gate-set translation, qubit layout, routing with SWAP insertion, optimization, and pulse scheduling before it reaches the device"
+  ariaLabel="The transpilation stack: a logical circuit passes through qubit layout, routing with SWAP insertion, gate-set translation, optimization, and pulse scheduling before it reaches the device"
   steps={[
     { label: "Logical circuit", detail: "any gate, any qubit pair" },
-    { label: "Translate", detail: "to the device's native gate set" },
     { label: "Layout", detail: "map logical qubits onto physical ones" },
     { label: "Route", detail: "insert SWAPs for non-adjacent pairs", highlight: true },
+    { label: "Translate", detail: "to the device's native gate set" },
     { label: "Optimize", detail: "cancel and merge what it can" },
     { label: "Schedule", detail: "emit timed control pulses" },
   ]}
 />
 
-Only the "Route" box is forced on the circuit by the chip's wiring. The
-others would exist even on a hypothetical fully-connected device.
+Only routing is forced on the circuit by the chip's wiring. The other stages
+would exist even on a hypothetical fully-connected device.
 
-## Connectivity, SWAP Networks, and Overhead
+## Connectivity and SWAP overhead
 
 ### The connectivity problem
 
-Consider the simplest realistic connectivity constraint: a **linear
-chain**, where qubit $i$ can only directly interact with qubit $i\pm1$.
-A logical circuit requesting `CNOT(0, 3)` cannot run directly on such a
-device. Qubits 0 and 3 aren't adjacent.
+The simplest realistic connectivity constraint is a **linear chain**,
+where qubit $i$ can only directly interact with qubit $i\pm1$. A
+`CNOT(0, 3)` asks two qubits that aren't adjacent to interact.
 
 ### The SWAP-network solution
 
-The standard fix: physically move (via <Term id="qubit-routing-swap-overhead">SWAP gates</Term>) the control qubit's
-data stepwise until it sits next to the target, apply the real CNOT,
-then swap back to restore the original qubit ordering. This is what
-this platform's `cnotOnLinearChain` implements, using nothing
-beyond `applySwap` and `applyCNOT` (both already built and tested in
-Quantum Gates & Circuits). This platform's test suite confirms
-directly: running `cnotOnLinearChain` for control=0, target=3 on a test
-state gives *exactly* the same final amplitudes (difference $<10^{-9}$)
-as an idealized, connectivity-ignoring `applyCNOT(state, 0, 3)`. The
-SWAP network reproduces the correct logical result, at a computable,
-nonzero cost.
+The standard fix is to move the control qubit's data with
+<Term id="qubit-routing-swap-overhead">SWAP gates</Term>, one step at a
+time, until it sits next to the target, apply the CNOT there, and swap back
+to the original qubit ordering. Nothing beyond SWAP and CNOT gates is needed
+(both are built in Quantum Gates & Circuits). For control=0, target=3, this
+network gives the same final state as an idealized, connectivity-ignoring
+CNOT between qubits 0 and 3, whatever state you start from. The logical
+result is right, and it costs extra gates that you can count.
+
+Here is the walk for a longer request, `CNOT(0, 5)` on six qubits:
+
+<SwapWalk />
 
 ### Counting the overhead
 
-For control/target separated by distance $d=|{\text{control}-\text{target}}|$
-on a linear chain, bridging the gap needs $d-1$ SWAP gates each way (to
-walk the control qubit's data into position and back).
-$\text{swapOverheadForLinearChain}$ gives exactly $2(d-1)$ total SWAP
-gates. Each SWAP itself decomposes into three CNOTs (Quantum Gates &
-Circuits), so this overhead compounds directly into Noise, Decoherence &
-Scaling's per-gate compounding-error problem: every inserted SWAP is
-several more real gates that can fail.
+When control and target are $d=|{\text{control}-\text{target}}|$ apart on a
+linear chain, it takes $d-1$ SWAPs to walk the control qubit's data into
+position and $d-1$ more to walk it back, $2(d-1)$ SWAP gates in all. Each
+SWAP decomposes into three CNOTs (Quantum Gates & Circuits), and every one
+of those is another gate that can fail, which feeds straight into the
+compounding-error problem of Noise, Decoherence & Scaling.
 
 <PredictBeforeReveal
-  question="Using swapOverheadForLinearChain's formula, 2(d-1), how many SWAP gates does bridging a control/target pair at distance d=5 need on a linear chain?"
+  question="Suppose each CNOT on the chain succeeds 99% of the time. You ask for one CNOT between qubits a distance $d = 5$ apart. About how often does the whole routed operation succeed?"
   options={[
-    { label: "5", value: "5" },
-    { label: "6", value: "6" },
-    { label: "8", value: "8" },
-    { label: "10", value: "10" },
+    { label: "About 99%", value: "99" },
+    { label: "About 92%", value: "92" },
+    { label: "About 78%", value: "78" },
   ]}
-  correctValue="8"
-  explanation="2(d-1) = 2(5-1) = 8. The bar chart below plots this formula for d=1 through 5, and the Worked Example further down walks through the gate-by-gate SWAP sequence for this same d=5 case."
+  correctValue="78"
+  explanation="Routing needs $2(5-1) = 8$ SWAPs, four to carry the control's data next to the target and four to carry it back. Each SWAP is three CNOTs, so with the one you asked for there are 25 CNOTs, and $0.99^{25} \approx 0.78$. A gate that fails one time in a hundred has become an operation that fails more than one time in five."
 />
 
-<BarChart
-  ariaLabel="SWAP gate overhead versus control-target distance on a linear chain, for distances 1 through 5"
-  bars={[1, 2, 3, 4, 5].map((d) => ({ label: `d=${d}`, value: swapOverheadForLinearChain(0, d), highlight: d === 5 }))}
-  maxValue={8}
-/>
+At $d=1$ the qubits are already neighbors and no SWAP is needed. Each step of
+$d$ after that adds one SWAP on each side of the CNOT you asked for:
 
-Distance 1 (already-adjacent qubits) needs zero SWAPs, as the formula
-predicts; the highlighted bar at $d=5$ is the Worked Example
-below.
-
-Step through every distance from 1 to 5 below and watch the SWAP-walk
-grow (and the highlighted CNOT
-column shift right) exactly as $2(d-1)$ predicts:
-
-<InteractiveSection title="Step through the SWAP-network by distance" description="Slide across d=1 through d=5, control fixed at qubit 0. At d=1 the qubits are already adjacent, so it's a bare CNOT with zero SWAPs. Each increase in d adds one more SWAP each way, exactly the 2(d-1) overhead the bar chart above already counted.">
+<InteractiveSection description="The control stays on qubit 0 while the distance d runs from 1 to 5. The highlighted column is the requested CNOT, and every other column is routing.">
   <CircuitDiagramExplorer
     sliderLabel="Distance (d)"
     frames={[
@@ -190,83 +174,54 @@ column shift right) exactly as $2(d-1)$ predicts:
   />
 </InteractiveSection>
 
-## Not a Cosmetic Renaming Step
+## Effect on circuit cost
 
-Transpilation is not a cosmetic renaming step. It can substantially
-change a circuit's real cost. A logical circuit that looks compact in
-terms of gate count can expand significantly once connectivity
-constraints are honestly accounted for, which is why real
-device topology (Physical Qubit Platforms' connectivity comparison
-across platforms) matters for algorithm performance, not just raw qubit
-count or gate speed.
+A circuit that looks compact as written can grow a lot once it has to fit a
+chip's wiring. That's why a device's topology (Physical Qubit Platforms
+compares connectivity across platforms) affects how well an algorithm runs,
+along with its qubit count and gate speed.
 
-Qiskit's real transpiler exposes this SWAP-insertion problem directly
-as a tunable choice: optimization levels 0 through 3 trade transpilation
-time against how hard it tries to minimize the resulting SWAP overhead,
-and every real IBM device publishes its exact coupling map (which
-physical qubit pairs actually support a two-qubit gate) for the
-transpiler to route against, the connectivity constraint this
-lesson's own SWAP-counting worked example computes by hand.
+Qiskit's transpiler has a setting for this: optimization levels 0 through 3
+trade transpilation time against how hard it works to reduce SWAP overhead.
+Every IBM device publishes its coupling map (which physical qubit pairs
+support a two-qubit gate) for the transpiler to route against.
 
-## SWAP Cost on a Linear Chain
+## Example: CNOT(0, 5) on a six-qubit chain
 
 **How many SWAP gates does bridging control=0, target=5 need on a
 6-qubit linear chain?**
 
 $$
-\text{overhead} = 2(d-1) = 2(5-1) = 8 \text{ SWAP gates}
+\text{overhead} = 2(d-1) = 2(5-1) = 8
 $$
 
-8 extra SWAPs (24 extra CNOTs, since each SWAP is 3 CNOTs) just to
-execute what was logically a single two-qubit gate. That is why
-algorithms designed with connectivity in mind (grouping
-interacting qubits close together) can run substantially more
-efficiently than ones that ignore it.
+That's 8 extra SWAPs, or 24 extra CNOTs at 3 per SWAP, to execute what was
+one two-qubit gate. An algorithm designed with connectivity in mind, with the
+qubits that interact kept close together, can run substantially more
+efficiently than one that ignores it.
 
-This is the exact gate sequence `cnotOnLinearChain` walks through
-internally for control=0, target=5: four SWAPs carrying qubit 0's data
-forward to sit next to qubit 5, the real CNOT, then four SWAPs undoing
-the walk to restore the original ordering.
+The sequence is the $d=5$ step of the circuit above: four SWAPs carry qubit
+0's data forward to sit next to qubit 5, the CNOT fires, and four SWAPs undo
+the walk. Only the CNOT does the work you asked for. The other eight columns
+are overhead forced by the wiring.
 
-<StaticCircuitDiagram
-  ariaLabel="SWAP-network implementation of CNOT(0,5) on a 6-qubit linear chain: four SWAPs forward, one CNOT, four SWAPs back"
-  numQubits={6}
-  instructions={[
-    { gate: "SWAP", targets: [0, 1] },
-    { gate: "SWAP", targets: [1, 2] },
-    { gate: "SWAP", targets: [2, 3] },
-    { gate: "SWAP", targets: [3, 4] },
-    { gate: "CNOT", targets: [4, 5] },
-    { gate: "SWAP", targets: [3, 4] },
-    { gate: "SWAP", targets: [2, 3] },
-    { gate: "SWAP", targets: [1, 2] },
-    { gate: "SWAP", targets: [0, 1] }
-  ]}
-  highlightColumn={4}
-/>
+## Common mistakes
 
-The highlighted column is the one gate that actually does the requested
-work; every other column is pure overhead the connectivity constraint
-forced onto the circuit.
-
-## Assuming the Gate Count You Wrote Is the Gate Count You Get
-
-<Callout type="warning">
-**Assuming a logical circuit's gate count is what actually runs on
-hardware.** Transpilation can substantially inflate the real gate count.
-The worked example's single logical CNOT becomes 8 SWAPs (24 CNOTs)
-plus the original CNOT, a huge multiplier for a distant qubit pair.
+<Callout type="mistake">
+**Assuming a logical circuit's gate count is what runs on hardware.**
+Transpilation can substantially inflate the gate count. The worked example's
+single logical CNOT becomes 8 SWAPs (24 CNOTs) plus the original CNOT, a huge
+multiplier for a distant qubit pair.
 </Callout>
 
-<Callout type="note">
-**Thinking SWAP-network transpilation changes what the circuit
-computes.** It doesn't. This platform's own test suite confirms the
-SWAP-network version gives *exactly* the same result as the idealized
-direct CNOT; only the physical execution path (and cost) differs, not
-the logical outcome.
+<Callout type="mistake">
+**Thinking SWAP-network transpilation changes what the circuit computes.**
+The SWAP-network version gives the same amplitudes as the idealized direct
+CNOT. The physical execution path and its cost differ, and the logical
+outcome doesn't.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the SWAP overhead for control=1, target=4 on a linear chain.
    Then say what the Layout stage of the transpilation pipeline could
@@ -276,16 +231,19 @@ the logical outcome.
    <summary>Answer</summary>
 
    $$
-   d = |4-1| = 3, \qquad \text{overhead} = 2(d-1) = 2\times2 = 4 \text{ SWAP gates}.
+   \begin{aligned}
+   d &= |4-1| = 3, \\
+   \text{overhead} &= 2(d-1) = 2\times2 = 4 .
+   \end{aligned}
    $$
 
-   `swapOverheadForLinearChain(1, 4)` returns 4. The sequence is: swap
-   qubits 1 and 2, swap 2 and 3, fire the real CNOT between physical
+   That's 4 SWAP gates. The sequence is: swap
+   qubits 1 and 2, swap 2 and 3, fire the CNOT between physical
    positions 3 and 4, then swap 2 and 3 back and swap 1 and 2 back.
 
    Only the distance matters, not where on the chain the pair sits.
-   Control 0 with target 3 is the same $d=3$ and gives the same 4 SWAPs,
-   which is what makes this a function of one number rather than two.
+   Control 0 with target 3 also has $d=3$ and gives the same 4 SWAPs, so
+   the overhead depends on $d$ alone.
 
    **What Layout could have done: made the cost zero.** Look at the
    pipeline again. Routing is the stage that inserts SWAPs, and it runs
@@ -295,23 +253,20 @@ the logical outcome.
    4, a layout mapping them to adjacent physical qubits leaves the
    router with nothing to do, and the four SWAPs never exist.
 
-   That is why the two stages are separate boxes, and why Layout comes
-   first. Routing cost is not a property of the circuit alone; it is a
-   property of the circuit *plus a chosen assignment*, and choosing well
-   is free at compile time while every SWAP is paid at run time on every
+   That's why the two are separate stages, with Layout first. Routing cost
+   belongs to the circuit *together with a chosen assignment*. Choosing well
+   is free at compile time, and every SWAP is paid for at run time on every
    shot.
 
    Real circuits are of course harder than this. With many two-qubit
    gates among many pairs, no layout makes them all adjacent, and finding
    the assignment that minimizes total routing is an optimization problem
-   in its own right. That is exactly what Qiskit's transpiler
-   optimization levels 0 through 3 are trading: how long the compiler
-   spends searching for a good layout and routing against how many SWAPs
-   survive into the executed circuit.
+   in its own right. Qiskit's optimization levels 0 through 3 trade how
+   long the compiler spends searching for a good layout and routing
+   against how many SWAPs survive into the executed circuit.
 
-   The wrong turn is reading the $2(d-1)$ formula as a fixed tax
-   determined by the circuit. It is the cost of routing *a given layout*,
-   and the layout is a variable the compiler controls.
+   So $2(d-1)$ isn't a fixed tax set by the circuit. It's the cost of
+   routing *a given layout*, and the compiler controls the layout.
 
    </details>
 
@@ -323,42 +278,40 @@ the logical outcome.
    Because the goal is to make the two qubits **adjacent**, not to move
    one onto the other.
 
-   Walk it. The control's data starts at position $c$ and each SWAP moves
+   Follow the control's data. It starts at position $c$, and each SWAP moves
    it one step toward the target at position $t$. After $k$ swaps it sits
    at position $c+k$, and it is adjacent to $t$ as soon as the gap is one
-   step, which happens at $k=d-1$. At that point the real CNOT fires
+   step, which happens at $k=d-1$. At that point the CNOT fires
    between positions $t-1$ and $t$, and the $d-1$ swaps are undone to
    restore the original ordering. Total $2(d-1)$.
 
-   Two checks that pin the off-by-one.
+   Two cases check the off-by-one.
 
    At $d=1$ the qubits are already adjacent, and the formula gives
-   $2(1-1)=0$. Correct, and a formula using $d$ would demand two SWAPs to
-   bring together a pair that is already together.
+   $2(1-1)=0$. A formula using $d$ would demand two SWAPs to bring
+   together a pair that is already together.
 
-   At $d=3$, the lesson's own gate sequence is SWAP(0,1), SWAP(1,2),
-   CNOT(2,3), SWAP(1,2), SWAP(0,1). Count the SWAPs on one side: two,
-   which is $d-1$, not three.
+   At $d=3$ the gate sequence is SWAP(0,1), SWAP(1,2), CNOT(2,3),
+   SWAP(1,2), SWAP(0,1), with two SWAPs on each side, which is $d-1$.
 
    Taking the $d$-th step would swap the control's data *into* the
-   target's position, which is not merely wasteful but wrong: the two
-   pieces of data would have exchanged places, and the CNOT would then
-   need to fire between the target and whatever now sits beside it. The
-   arrangement you spent the swaps building would have been walked past.
+   target's position and push the target's data back one. The two would
+   have exchanged places but would still be neighbors, so nothing breaks:
+   the CNOT fires between the same two positions with its direction
+   reversed. The swap is pure waste, though. It gains no adjacency you did
+   not already have, and it has to be undone afterwards.
 
-   **One thing the formula assumes that is worth surfacing**, because
-   real routers do not assume it. The factor of 2 is the return journey,
-   restoring the original qubit ordering. That is a choice, and this
-   platform's `cnotOnLinearChain` makes it because it is a self-contained
-   primitive: it must leave the register as it found it so that the
-   result is comparable, amplitude for amplitude, with an idealized
-   `applyCNOT(state, 0, 3)`.
+   **The formula assumes one thing that real routers don't.** The factor of
+   2 is the return journey, which restores the original qubit ordering. That
+   is a choice: a self-contained SWAP-network CNOT must leave the register as
+   it found it so that the result is comparable, amplitude for amplitude,
+   with an idealized direct CNOT.
 
    A real transpiler does not have to. It can leave the qubits permuted
-   and simply *track* the permutation, relabelling for the rest of the
+   and *track* the permutation, relabelling for the rest of the
    circuit, and often the next gate is happier with the new arrangement
    anyway. Then the cost is $d-1$ rather than $2(d-1)$, amortized across
-   the circuit rather than paid per gate. So $2(d-1)$ is the honest cost
+   the circuit rather than paid per gate. So $2(d-1)$ is the cost
    of one isolated CNOT, and an upper bound on the marginal cost inside a
    longer circuit.
 
@@ -374,16 +327,16 @@ the logical outcome.
    <summary>Answer</summary>
 
    $$
-   8\times3 + 1 = 25 \text{ CNOT-equivalent operations.}
+   8\times3 + 1 = 25
    $$
 
-   Twenty-four from the SWAP network, plus the one CNOT that was actually
+   That's 25 CNOT-equivalent operations: twenty-four from the SWAP network, plus the one CNOT that was actually
    asked for. One logical two-qubit gate became twenty-five physical
    ones.
 
-   **What that costs, since a gate count is only half the story.**
-   Two-qubit gates are the least reliable operation on essentially every
-   platform, and routing overhead lands entirely on them. At a
+   **What that does to the success probability.**
+   Two-qubit gates are typically the least reliable gates a device has,
+   and routing overhead lands entirely on them. At a
    representative 99.5% per two-qubit gate:
 
    $$
@@ -392,23 +345,22 @@ the logical outcome.
 
    The error went from half a percent to nearly twelve, from a request
    that looked like a single gate in the source. At a better 99.9% per
-   gate the same circuit gives $0.999^{25}\approx0.975$, so the overhead
-   costs 2.5% instead of 0.5%: still a fivefold increase in error from a
+   gate the same circuit gives $0.999^{25}\approx0.975$, so the error is
+   2.5% instead of 0.1%: still roughly a twenty-five-fold increase from a
    compilation step that changes nothing about what the circuit computes.
 
-   That last clause matters and is worth stating plainly, because the
-   arithmetic can leave the impression that something went wrong. It did
-   not. The SWAP network is *exact*: this platform's test suite confirms
-   `cnotOnLinearChain` reproduces an idealized connectivity-ignoring
-   `applyCNOT` to within $10^{-9}$ in every amplitude. Transpilation
-   changes the physical execution cost and leaves the logical result
-   alone. The 25 is what correctness costs on a chip whose wiring does
-   not match the request.
+   Nothing went wrong in that compilation. The SWAP network is *exact*: it
+   reproduces an idealized connectivity-ignoring CNOT in every amplitude.
+   Transpilation changes the physical execution cost and leaves the logical
+   result alone. The 25 is what this swap-there-and-back method costs on a chip
+   whose wiring does not match the request. It is not a minimum: a ladder
+   of CNOTs between neighbors performs the same CNOT(0,5) exactly with
+   16.
 
-   The wrong turn is forgetting the $+1$, or including the SWAPs twice by
-   counting both the 8 SWAPs and their 24 CNOTs as separate operations.
-   The 24 *is* the 8, expressed in the units the hardware actually
-   executes.
+   Forgetting the $+1$, or counting the SWAPs twice by
+   counting both the 8 SWAPs and their 24 CNOTs as separate operations,
+   gives the wrong total.
+   The 24 *is* the 8, expressed in the units the hardware executes.
 
    </details>
 
@@ -420,19 +372,19 @@ the logical outcome.
    <summary>Answer</summary>
 
    Because they are not equally cheap, and the spread is enormous. On a
-   linear chain, a two-qubit gate between neighbours costs 1 CNOT and the
-   same gate at distance 5 costs 25. Writing a circuit as though every
-   pair were adjacent is writing a circuit whose real cost you have not
+   linear chain, a two-qubit gate between neighbors costs 1 CNOT and the
+   same gate at distance 5 costs 25 when routed by swapping there and
+   back. Writing a circuit as though every
+   pair were adjacent is writing a circuit whose cost you have not
    computed.
 
-   **What the difference buys.** Twenty-five two-qubit gates instead of
+   **What the difference costs.** Twenty-five two-qubit gates instead of
    one is twenty-five times the error contribution, 0.882 against 0.995
    at a 99.5% per-gate fidelity. It is also twenty-five times the
    duration of that operation, and duration is exposure to $T_1$ and
    $T_2$, so the same choice is paid twice: once in gate error and once
-   in decoherence. And it lands on the worst-performing operation the
-   device has, since SWAPs are two-qubit gates and two-qubit gates are
-   where the error budget already goes.
+   in decoherence. And it lands on what are typically the worst-performing
+   gates the device has, since SWAPs are built from two-qubit gates.
 
    **What "deliberately ordering" looks like in practice.** Choose an
    ansatz whose entangling gates connect qubits the device already
@@ -443,26 +395,22 @@ the logical outcome.
    advantage of the fact that a router can leave qubits permuted rather
    than swapping back.
 
-   Two qualifications keep this from being a rule to apply blindly.
+   Two qualifications.
 
    **Hardware-efficient is not free.** Restricting an ansatz to the
    device's native coupling graph trades expressivity for routing cost.
-   Such ansätze are also more prone to the barren-plateau problem, so the
-   circuit gets cheaper to run and possibly harder to optimize. It is a
-   trade, not a strict improvement.
+   Nor is cheap routing a guarantee of trainability: deep
+   hardware-efficient circuits with no problem structure are known to run
+   into barren plateaus. It is a trade-off.
 
-   **And the whole consideration is platform-specific.** All of this
-   assumes limited connectivity. On a trapped-ion device with all-to-all
-   coupling inside a trap, $d$ is not defined and the routing cost is
-   zero for every pair, which is precisely the architectural advantage
-   the Physical Qubit Platforms capstone identified. An algorithm tuned
+   **It also depends on the hardware.** All of this assumes limited
+   connectivity. On a trapped-ion device with all-to-all coupling inside a
+   trap, $d$ is not defined and the routing cost is zero for every pair,
+   which is the architectural advantage the Physical Qubit Platforms
+   capstone identified. An algorithm tuned
    into a linear chain's geometry gains nothing there, and a designer who
    hard-codes one machine's topology into an algorithm has written
    something less portable than the abstract circuit they started with.
-
-   The general lesson is the one the transpilation pipeline is built
-   around: a gate count is not a cost until you say which machine it runs
-   on.
 
    </details>
 
@@ -473,18 +421,9 @@ the logical outcome.
 - Transpilation rewrites a logical circuit to respect a specific
   device's connectivity constraints. SWAP-network insertion is the
   standard technique for limited (e.g. linear-chain) connectivity.
-- Verified directly: `cnotOnLinearChain` reproduces an idealized direct
+- The SWAP-network CNOT reproduces an idealized direct
   CNOT's exact result, at a computable SWAP-gate cost of
   $2(d-1)$.
 - This overhead compounds directly with Noise, Decoherence & Scaling's
   per-gate error accumulation. Connectivity-aware circuit design is a
-  first-order performance concern, not a minor detail.
-
-## The Other Half of Compilation
-
-<NextDiscovery>
-[Gate Decomposition](/lessons/quantum-software/compilation-and-hybrid-algorithms/gate-decomposition) covers the other major compilation
-step: translating each individual gate into a specific hardware's native
-gate set, verified directly against several of this platform's own gate
-matrices.
-</NextDiscovery>
+  first-order performance concern.

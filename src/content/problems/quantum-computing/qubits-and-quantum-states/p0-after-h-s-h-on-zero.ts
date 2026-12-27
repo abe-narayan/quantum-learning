@@ -28,16 +28,16 @@ export const p0AfterHSHOnZero: NumericProblem = {
     type: "numeric",
     value: pZero,
     tolerance: 0.01,
-    incorrectFeedback: "Track the state through all three gates one at a time: |0⟩ → (after H) → (after S) → (after H), then apply the Born rule to the final state.",
+    incorrectFeedback: "Track the state through all three gates one at a time: $|0\\rangle$ → (after H) → (after S) → (after H), then apply the Born rule to the final state.",
     nearMisses: [
-      { value: 1, feedback: "P(0) = 1 is what HH|0⟩ gives, with nothing between the Hadamards. The S gate in the middle changes the relative phase, and the outcome with it." },
-      { value: 0, feedback: "Nothing here forces destructive interference on |0⟩: the final amplitude is (1+i)/2, which has magnitude 1/√2, not 0." },
+      { value: 1, feedback: "$P(0) = 1$ is what $HH|0\\rangle$ gives, with nothing between the Hadamards. The S gate in the middle changes the relative phase, and the outcome with it." },
+      { value: 0, feedback: "Nothing here forces destructive interference on $|0\\rangle$: the final amplitude is $(1+i)/2$, which has magnitude $1/\\sqrt{2}$, not 0." },
     ],
   },
   hints: [
     { text: "Apply the gates one at a time, in the order given: H first, then S, then H again." },
-    { text: "After H then S, you should have |+i⟩ = (1/√2)(|0⟩ + i|1⟩)." },
-    { text: "Apply H to |+i⟩ next, then read off the |0⟩ probability from the resulting amplitudes." },
+    { text: "After H then S, you should have $|{+i}\\rangle = (1/\\sqrt{2})(|0\\rangle  + i|1\\rangle)$." },
+    { text: "Apply H to $|{+i}\\rangle$ next, then read off the $|0\\rangle$ probability from the resulting amplitudes." },
   ],
   solution: {
     steps: [
@@ -51,10 +51,10 @@ export const p0AfterHSHOnZero: NumericProblem = {
     finalAnswer: `$P(0) \\approx ${pZero.toFixed(3)}$`,
   },
   explanation: {
-    correctIdea: "Composing gates means applying them one at a time to the evolving state, exactly as this lesson's step-by-step tracking method does for HZH=X.",
-    whyCorrect: "Even though the final probability (0.5) looks like 'no information,' the final state carries a nontrivial relative phase. That makes it different from HH|0⟩, which returns to |0⟩ with P(0)=1.",
+    correctIdea: "Composing gates means applying them one at a time to the evolving state, the same step-by-step tracking used for $HZH = X$.",
+    whyCorrect: "Even though the final probability (0.5) looks like 'no information,' the final state carries a nontrivial relative phase. That makes it different from $HH|0\\rangle$, which returns to $|0\\rangle$ with $P(0) = 1$.",
     whyWrong: [
-      "Assuming H then S then H must cancel out symmetrically (since it starts and ends with H) and give P(0)=1. The S gate in the middle changes the outcome, unlike a bare wire between the two H's.",
+      "Assuming H then S then H must cancel out symmetrically (since it starts and ends with H) and give $P(0) = 1$. The S gate in the middle changes the outcome, unlike a bare wire between the two H's.",
       "Stopping after only two of the three gates and reading off that intermediate state's probability instead.",
     ],
   },

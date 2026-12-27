@@ -1,86 +1,19 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { StateVector } from "@/lib/quantum/state";
-import { applySingleQubitGate, applyCNOT, rotationY, rotationZ, PAULI_Z } from "@/lib/quantum/gates";
-import { expectationValue } from "@/lib/quantum/observables";
-import { tensorAll } from "@/lib/quantum/matrix";
-import { optimalGroverIterations } from "@/lib/quantum/grover";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/advanced-algorithms-and-complexity/capstone-what-scale-actually-requires"
 );
 
-export function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function scaledAnsatz(n, layers, params) {
-  let s = StateVector.zero(n);
-  let idx = 0;
-  for (let l = 0; l < layers; l++) {
-    for (let q = 0; q < n; q++) {
-      s = applySingleQubitGate(s, rotationY(params[idx++]), q);
-      s = applySingleQubitGate(s, rotationZ(params[idx++]), q);
-    }
-    if (n > 1) {
-      for (let q = 0; q < n; q++) s = applyCNOT(s, q, (q + 1) % n);
-    }
-  }
-  return s;
-}
-
-export function gradientVarianceForN(n, samples, seed) {
-  const layers = 4 * n;
-  const P = n * layers * 2;
-  const H = tensorAll(Array.from({ length: n }, () => PAULI_Z));
-  const rng = mulberry32(seed);
-  const grads = [];
-  for (let s = 0; s < samples; s++) {
-    const params = Array.from({ length: P }, () => rng() * 2 * Math.PI);
-    const paramsPlus = params.slice();
-    const paramsMinus = params.slice();
-    paramsPlus[0] += Math.PI / 2;
-    paramsMinus[0] -= Math.PI / 2;
-    const cPlus = expectationValue(scaledAnsatz(n, layers, paramsPlus), H).re;
-    const cMinus = expectationValue(scaledAnsatz(n, layers, paramsMinus), H).re;
-    grads.push((cPlus - cMinus) / 2);
-  }
-  const mean = grads.reduce((a, b) => a + b, 0) / grads.length;
-  const variance = grads.reduce((a, b) => a + (b - mean) ** 2, 0) / grads.length;
-  return variance;
-}
-
-export const capstoneNValues = [2, 3, 4, 5, 6];
-export const capstoneVariances = capstoneNValues.map((n) => gradientVarianceForN(n, 300, 1234 + n));
-export const capstoneBars = capstoneNValues.map((n, i) => ({
-  label: `n=${n}`,
-  value: capstoneVariances[i],
-  caption: capstoneVariances[i].toExponential(2),
-}));
-
-export const capstoneVarianceMax = Math.max(...capstoneVariances);
-
-export const capstoneN16 = optimalGroverIterations(4);
-export const capstoneN1024 = optimalGroverIterations(10);
-export const capstoneClassicalN16 = 2 ** 4;
-export const capstoneClassicalN1024 = 2 ** 10;
-
 export const lessonMeta = {
   title: "Capstone: What Scale Actually Requires",
   description:
-    "Synthesizes BQP's oracle-relative separations, Trotterization's derived error bound, and barren plateaus' exponential trainability wall into one honest account of what separates every toy result verified exactly in this platform from at-scale quantum advantage, and what real research is doing about each wall.",
+    "Oracle separations, Trotter errors and barren plateaus: what lies between a toy result and a useful one.",
   course: "advanced-algorithms-and-complexity",
   module: "capstone-what-scale-actually-requires",
   order: 6,
   difficulty: "master",
-  estimatedMinutes: 30,
+  estimatedMinutes: 40,
   prerequisites: [
     "quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity",
     "quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization",
@@ -90,220 +23,197 @@ export const lessonMeta = {
   ],
   objectives: [
     "Synthesize BQP's oracle-relative separations, Trotterization's error bound, and barren plateaus' variance scaling into one account of what scale requires",
-    "Explain why every exactly-verified toy result on this platform sits on the near side of all three walls",
-    "State, honestly and without exaggeration in either direction, what real research is doing about each wall",
-    "Recognize the shape all three walls share: each is a quantitative resource or trainability statement, not an impossibility proof, which is exactly why each is a target rather than a verdict",
+    "Explain why every exactly-verified toy result on the way here sits on the near side of all three walls",
+    "State, without exaggeration in either direction, what real research is doing about each wall",
+    "Recognize the shape all three walls share: each is a precise limit with a stated domain, and none is a proof that quantum advantage at scale is impossible",
+  ],
+  related: [
+    {
+      slug: "apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm",
+      note: "This lesson names the three walls; that capstone carries one real algorithm through the full resource-estimation pipeline to a qubit count.",
+    },
   ],
 };
 
-<LessonHook eyebrow="Three walls, one honest map">
-  Checking that an algorithm is correct, exactly, on a toy instance,
-  proves nothing about whether it still wins once the problem is scaled
-  up to where an advantage would have to show itself.
+<LessonHook>
+  Grover's algorithm finds a marked item among $16$ in $3$ iterations, Shor's
+  factors $15$, and VQE found a $1$-qubit ground state to $10^{-12}$. Every
+  one of these was checked *exactly*, number by number, against closed-form
+  mathematics.
 </LessonHook>
 
-## Every Toy Result on the Near Side
+## What small verified examples do not show
 
-Every algorithm this platform has built, Grover's on $16$ items, Shor's
-factoring $15$, VQE finding a $1$-qubit ground state to $10^{-12}$, was
-verified *exactly*, gate by gate, number by number, against closed-form
-mathematics. None of that verification was faked, rounded, or
-hand-waved. And none of it, by itself, proves anything about whether the
+None of those checks, by itself, proves anything about whether the
 same algorithms deliver a real advantage at the scale where it would
 matter: millions of gates, hundreds of qubits, cryptographically
-or scientifically relevant problem sizes. This capstone brings together
-three separate, real, derived results from this course to say why, and
-what would have to be true for that gap to close. Three walls, one
-honest map of where each one sits.
+or scientifically relevant problem sizes. Three
+results derived earlier in this course say why, and
+what would have to be true for that gap to close.
 
-The scale gap is worth stating in numbers before the walls are derived.
-Sycamore's 53 qubits were already beyond practical classical simulation
-of the specific sampling task it ran, which is a real result. It is also
-two to three orders of magnitude short of what the three walls below say
-a *structured, useful* advantage costs. Both facts are true at once, and
-holding them together is most of what separates a careful reading of the
-field from an enthusiastic one.
+Google's 2019 Sycamore experiment ran a sampling task on 53 qubits that
+was claimed at the time to be beyond practical classical simulation.
+Better classical algorithms have since overtaken that claim: Pan, Chen
+and Zhang reported matching its sampling fidelity on a cluster of $512$
+GPUs in about $15$ hours. Even the original experiment was far short of
+the scale at which a *structured, useful* advantage would have to show
+itself; the walls below say what closing that gap involves, not how wide
+it is.
 
-## Three Walls, Derived
+## Three limits on scaling
 
 ### Wall 1: oracle separations aren't unconditional advantage
 
-Module 1 proved that Deutsch-Jozsa's and Simon's algorithms' exponential
-speedups are relative to a black-box oracle, subject to the
-Baker-Gill-Solovay relativization barrier: rigorous facts
-about query complexity that say nothing unconditional about
+[BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity) showed that the exponential gaps of Deutsch-Jozsa and
+Simon count queries to a black-box oracle, and that the Deutsch-Jozsa gap
+exists only against classical algorithms that are never allowed to err.
+These are rigorous facts about query complexity, and by the
+Baker-Gill-Solovay relativization barrier they say nothing unconditional about
 $\mathsf{BPP}$ vs. $\mathsf{BQP}$ for real, structured problems. Grover's
 $\Theta(\sqrt N)$ optimality is a real theorem, but specifically for
 *unstructured* black-box search: it says nothing about whether
 structured problems (factoring, chemistry, optimization) admit a better
 quantum algorithm, which is why Shor's algorithm (exploiting
-real number-theoretic structure) can and does beat what BBBV's bound
-would suggest is possible for generic search.
+real number-theoretic structure) is not limited by what BBBV's bound
+says about generic search.
 
-### Wall 2: simulation cost is real and grows with the problem
+### Wall 2: simulation cost grows with the problem
 
-Module 2 derived a total-error bound for first-order
-Trotterization, $\frac{t^2}{2n}\|[A,B]\|$, and Module 4 derived the
+[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization) derived a total-error bound for first-order
+Trotterization, $\frac{t^2}{2n}\|[A,B]\|$, and [Phase Estimation Precision and QFT Depth](/lessons/quantum-mastery/advanced-algorithms-and-complexity/phase-estimation-precision-and-qft-depth) derived the
 exact QFT's $O(t^2)$ gate count (with a provable $O(t\log(t/\epsilon))$
-approximate alternative). These aren't pessimistic guesses: they're
-exact, checkable formulas, verified numerically against real matrix
+approximate alternative). These are
+proved, checkable formulas (the gate count exact, the error statements
+upper bounds), verified numerically against real matrix
 exponentiation and real circuit construction, respectively. What they
 establish is that simulating a real physical system, or estimating a
 real phase to useful precision, costs a *quantifiable*, *scaling*
 resource, not a fixed constant: more Hamiltonian terms, tighter target
 accuracy, or larger registers all directly and predictably increase the
-gate count required, as the derived formulas say.
+gate count the derived formulas ask for.
 
 ### Wall 3: even with enough qubits, training may not work
 
-Module 5 derived that a variational circuit's gradient has exactly zero
+[Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability) derived that a variational circuit's gradient has exactly zero
 mean, and motivated, then verified directly, on a real multi-qubit
 ansatz, that its variance shrinks as $O(2^{-n})$ for sufficiently deep,
-sufficiently expressive circuits against global cost functions. This is
-a distinct kind of obstacle from the first two: it's not about whether a
-quantum computer *can* run the circuit, but about whether a classical
+sufficiently expressive circuits against global cost functions. This
+obstacle is of a different kind from the first two. A quantum computer may run
+the circuit without trouble, and the question is whether a classical
 optimizer, given noisy access to that circuit's output, can find
-*anything* to improve, once the qubit count is large enough for
-concentration of measure to bite.
+*anything* to improve once the qubit count is large enough for
+concentration of measure to bite. In the
+<Term id="barren-plateaus">barren plateaus</Term> lesson the measured variance
+shrank by a factor of roughly $17$ over just four additional qubits.
 
-<BarChart
-  bars={capstoneBars}
-  maxValue={capstoneVarianceMax}
-  ariaLabel="Recap: measured gradient variance for a real multi-qubit variational ansatz at n=2 through 6 qubits, on a linear scale pinned to the n=2 variance, from this course's barren plateaus lesson"
-/>
+### Why the small examples never reach a wall
 
-This is the same computation from the <Term id="barren-plateaus">barren plateaus</Term> lesson,
-reproduced here because it's arguably the sharpest single number in the
-whole course: a factor of roughly $17\times$ shrinkage in just four
-additional qubits, computed from this platform's own gate and
-expectation-value engine.
-
-### Why every toy result sits on the near side of all three walls
-
-Grover's algorithm on $N=16$ needs `optimalGroverIterations(4)` $=3$
+Grover's algorithm on $N=16$ needs $3$
 iterations; on $N=1024$, $25$ iterations, both tiny, both nowhere near
 where BBBV's bound becomes an obstacle to anything, since nobody
 is proposing to break real cryptography with $16$-item search. VQE's
 $1$-qubit toy example sits so far from barren-plateau territory that its
 cost landscape has no flat regions at all. Shor's factoring
 $15$ needs a period-finding register barely large enough to demonstrate
-the mechanism. **None of this is a trick or a hidden shortcut**: every
-one of these results is exactly what it claims to be. The point is that
+the mechanism. Every
+one of these results is exactly what it claims to be, but
 "exactly correct at small scale" and "advantageous at large scale" are
-different claims, and this course has now derived where the gap between
-them comes from.
+different claims, and the gap between them is what the walls measure.
 
-<BarChart
-  bars={[
-    { label: "classical, N=16", value: capstoneClassicalN16, highlight: false },
-    { label: "Grover, N=16", value: capstoneN16, highlight: true },
-    { label: "classical, N=1024", value: capstoneClassicalN1024, highlight: false },
-    { label: "Grover, N=1024", value: capstoneN1024, highlight: true },
-  ]}
-  maxValue={capstoneClassicalN1024}
-  formatCaption={(v) => v.toFixed(0)}
-  ariaLabel={`Wall 1: unstructured search query counts at two problem sizes on one shared scale pinned to ${capstoneClassicalN1024}. At N=16 the classical worst case is ${capstoneClassicalN16} and Grover needs ${capstoneN16} iterations; at N=1024 the classical worst case is ${capstoneClassicalN1024} and Grover needs ${capstoneN1024}. Multiplying N by 64 multiplies the classical bar by 64 and Grover's by about 8, the square root of 64.`}
-/>
-
-All four bars are real numbers from this course's own Grover engine
-(`optimalGroverIterations`), not illustrative round figures, and they
-share one vertical scale so the two problem sizes can be read against
-each other; neither is restretched to fill its own frame.
-Multiplying $N$ by $64$ multiplies the classical worst case by $64$, from
-$16$ to $1024$, and multiplies Grover's optimal iteration count by only
+Multiplying $N$ by $64$, from $16$ to $1024$, multiplies the classical worst
+case by $64$ and Grover's optimal iteration count by only
 about $8$, from $3$ to $25$. The underlying scaling factor is exactly
-$\sqrt{64}=8$; the measured ratio $25/3\approx8.3$ differs only because
+$\sqrt{64}=8$; the ratio $25/3\approx8.3$ differs only because
 each count is $\lfloor\tfrac\pi4\sqrt N\rfloor$ rounded to a whole
-number, and $3$ is small enough for that rounding to show. Either way
-the square root in $\Theta(\sqrt N)$ is legible as a ratio of bar
-heights. It is
-also the gap Wall 1 says is provable
-and still nowhere near unconditional advantage on a structured problem.
+number, and $3$ is small enough for that rounding to show. That is
+the gap Wall 1 says is provable,
+and it is still nowhere near unconditional advantage on a structured problem.
 
-| Wall | What this course derived | What it implies about scale |
-|---|---|---|
-| Oracle separations (Module 1) | DJ/Simon are oracle-relative; BBBV bounds unstructured search only | Real advantage on structured problems needs problem-specific structure, not generic query-counting arguments |
-| Simulation cost (Modules 2, 4) | $\frac{t^2}{2n}\|[A,B]\|$ Trotter error; $O(t^2)$ exact / $O(t\log(t/\epsilon))$ approximate QFT gate counts | Resource costs are quantifiable and scale with system size and target precision, not free |
-| Trainability (Module 5) | Gradient variance $O(2^{-n})$ for deep, expressive ansätze against global cost functions | Naive scaling of a working small ansatz can make it untrainable well before it becomes classically hard to simulate |
+| Wall | Derived in | What this course derived | What it implies about scale |
+|---|---|---|---|
+| Oracle separations | [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity) | DJ and Simon gaps are oracle-relative (DJ's needs zero error); BBBV bounds unstructured search only | Real advantage on structured problems needs problem-specific structure, not generic query-counting arguments |
+| Simulation cost | [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization), [Phase Estimation Precision and QFT Depth](/lessons/quantum-mastery/advanced-algorithms-and-complexity/phase-estimation-precision-and-qft-depth) | $\frac{t^2}{2n}\|[A,B]\|$ Trotter error; $O(t^2)$ exact / $O(t\log(t/\epsilon))$ approximate QFT gate counts | Resource costs are quantifiable and scale with system size and target precision, not free |
+| Trainability | [Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability) | Gradient variance $O(2^{-n})$ for deep, expressive ansätze against global cost functions | Naive scaling of a working small ansatz can make it untrainable well before it becomes classically hard to simulate |
 
-## The Common Shape of All Three
+## Lower bounds and scaling laws
 
-All three walls share a common shape: each is a *quantitative*,
-*derived* limit, not a qualitative mystery and not a proof of
-impossibility. A proof of impossibility would say "this can never work."
-What this course derived says something more precise and more
-useful: "this costs exactly this much, scales exactly this way, and
-degrades for exactly this reason", which is the kind of
-statement that real research can and does push against, by finding
-smarter algorithms, better error bounds, and better-designed ansätze,
-rather than by hoping the walls aren't there.
+Each of the three is a *quantitative* limit with a stated domain, and none
+proves that quantum advantage at scale is impossible. Inside its domain a limit can
+be absolute: no algorithm that only queries an oracle finds a marked item
+among $N$ with bounded error in $o(\sqrt N)$ queries. That says nothing about problems with
+more structure. The other two are costs and scaling laws under stated
+hypotheses: "this many steps suffice, the gate count grows this way, the
+gradient shrinks this fast". Research pushes against statements of that kind
+with smarter algorithms, better error bounds, and better-designed ansätze.
 
 <PredictBeforeReveal
-  question="VQE's 1-qubit toy example converged perfectly. Scale the same ansatz pattern up naively. Which of this course's three walls would you hit first: running out of qubits to simulate the circuit, running out of gate budget for time evolution, or losing a trainable gradient?"
+  question="The gradient variance of a deep ansatz with a global cost falls as $2^{-n}$, so the shots needed to resolve one gradient component grow as 1/Var. Going from $n = 6$ to $n = 20$ qubits, by roughly what factor does the shot count grow?"
   options={[
-    { label: "Running out of qubits, since classical simulation is the first thing to break", value: "qubits" },
-    { label: "Running out of gate budget, since Trotter/QFT costs grow fastest", value: "gates" },
-    { label: "Losing a trainable gradient, since barren plateaus bite at modest qubit counts", value: "gradient" },
+    { label: "About 3 times", value: "ratio" },
+    { label: "About 14 times", value: "added" },
+    { label: "About 16,000 times", value: "exponential" },
   ]}
-  correctValue="gradient"
-  explanation="Module 5's own numbers make this concrete: gradient variance already drops by roughly 17× just going from n=2 to n=6 qubits, sizes small enough that classical simulation and Trotter gate counts are both trivial. Wall 3 is the one that shows up earliest as qubit count grows, well before Wall 1's structural limits or Wall 2's raw resource costs become the binding constraint, which is why 'just add more qubits to a working small ansatz' is not, by itself, a viable scaling strategy."
+  correctValue="exponential"
+  explanation="Each added qubit halves the variance and so doubles the shots. From n=6 to n=20 is 14 added qubits, so the shot count grows by 2¹⁴ = 16,384, about 16,000 times. The measured variances from n=2 to n=6 already show a roughly 17-fold drop over four qubits, at sizes where classical simulation and Trotter gate counts are both trivial. That is why adding qubits to a working small ansatz is not, by itself, a scaling strategy."
 />
 
-## One Ambition, Costed Against Each Wall
+## Research directions for each limit
 
-**For each wall, name one concrete research direction that specifically
-targets it, using only what this course has derived to explain why it
-helps.**
+Each wall has a line of research aimed at it, and what this course derived
+is enough to say why that line helps.
 
-*Wall 1 (structure over black boxes):* Shor's algorithm itself is the
-answer already in this platform: it doesn't try to beat BBBV's generic
-bound; it sidesteps the black-box model entirely by exploiting modular
-arithmetic's real structure (period-finding via the QFT, Module 1's
-"structured problems are fair game" point made concrete). Every serious
-quantum algorithm search for new speedups looks for this kind of
-exploitable structure, not a way around unstructured-search's proven
-limit.
+*Wall 1 (structure over black boxes):* Shor's algorithm is the standing
+example. It doesn't try to beat BBBV's generic
+bound, because that bound is about unstructured search and factoring is
+not that. Its core, period-finding via the QFT, needs a function that
+repeats, and modular arithmetic supplies one that can be built explicitly
+from the number being factored (the "structured problems are fair game" point of [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity) made concrete). The search for
+new quantum speedups looks for this kind of
+exploitable structure, since the limit on unstructured search is
+proven.
 
 *Wall 2 (simulation cost):* higher-order product formulas (this
 course's first-order bound was derived; the second-order "Strang"
-splitting, derived alongside it in Module 2, provably does better,
+splitting, derived alongside it in [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization), provably does better,
 $O(\delta^3)$ per step instead of $O(\delta^2)$) and fundamentally
 different simulation algorithms (qubitization, quantum signal
 processing) push the *same* derived-error-bound logic to better scaling,
-an active, technical, quantifiable research program, not a hope.
+an active research program with quantified results.
 
-*Wall 3 (trainability):* Module 5's own common-mistakes section already
-named the two real mitigations directly implied by the derivation: local
+*Wall 3 (trainability):* [Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability) already
+named, in its practice questions, the mitigation directly implied by the derivation, which has two halves: local
 cost functions (built from few-qubit terms, which don't trigger the
 same global-observable concentration argument) and problem-tailored
 ansätze shallow or structured enough to avoid ever reaching the
 "sufficiently random" regime the concentration-of-measure argument
-requires.
+requires. Neither half works alone for generic layered circuits: a global
+cost flattens even shallow ones, and enough depth flattens even a local
+cost.
 
-## Resource Limits Read as Impossibility
+## Common mistakes about these limits
 
-<Callout type="note">
+<Callout type="mistake">
 **Reading this capstone as "quantum computing doesn't really work."**
-Every wall derived in this course is a *resource* or *trainability*
-scaling law, not a no-go theorem. Shor's algorithm is an
-unconditional (conditional only on standard cryptographic hardness
-assumptions about factoring's classical difficulty) quantum speedup for
-a structured problem, proof that at least one of these walls
-is not, in fact, an absolute barrier.
+No wall here is a no-go theorem against quantum advantage. The query
+lower bound is a no-go theorem inside the black-box model, and only
+there; the other two are *resource* or *trainability* scaling laws.
+Shor's algorithm is a quantum speedup
+for a structured problem. It is conditional on factoring being classically
+hard, which is unproven, so it is evidence rather than proof that the
+oracle wall is not an absolute barrier.
 </Callout>
 
-<Callout type="note">
-**Reading it as "the toy results this platform built don't really
-demonstrate anything."** They demonstrate the *mechanism* exactly and
-honestly, which is a real and necessary first step; this capstone's
-whole point is that the mechanism being exactly right at small scale is
-a different, and separately earned, claim from advantage at large scale,
-not a lesser one.
+<Callout type="mistake">
+**Reading it as "the earlier toy results don't really
+demonstrate anything."** They demonstrate the *mechanism* exactly,
+which is a necessary first step. That the mechanism is right at small scale is
+a different claim from advantage at large scale, not a lesser one, and each
+has to be established separately.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Using Module 1's taxonomy, explain why Shor's algorithm is immune to
+1. Using the taxonomy of [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity), explain why Shor's algorithm is immune to
    the "oracle separation" critique in a way Deutsch-Jozsa's speedup is
    not: what specifically makes factoring a *structured*, not
    black-box, problem?
@@ -318,8 +228,8 @@ not a lesser one.
    Trace what the two algorithms are given. Deutsch-Jozsa is handed an
    oracle for a function $f$ about which it is told exactly one thing, that
    $f$ is constant or balanced, and it may learn about $f$ only by
-   querying. Every lower bound in Module 1 is a statement about how much
-   can be learned that way, and it holds for *every* $f$ satisfying the
+   querying. Every lower bound in that lesson is a statement about how much
+   can be learned that way, in the worst case over all $f$ satisfying the
    promise. Nothing about $f$'s internal structure is available, because
    nothing was supplied.
 
@@ -329,18 +239,20 @@ not a lesser one.
    somebody made; it is a theorem about the multiplicative group modulo
    $N$, whose order is finite, so $a^x$ must repeat. The quantum Fourier
    transform then reads that period off, and the period is what factors
-   $N$. Every step depends on the specific arithmetic structure, and the
-   algorithm fails outright on a generic periodic function presented as a
-   black box with no relation to modular arithmetic.
+   $N$. The period-finding core does not itself need the arithmetic: it
+   works on any black-box function that repeats with period $r$ and takes
+   distinct values within one period. Arithmetic is what turns that core
+   into a factoring algorithm, by supplying such a function for every $N$
+   and making its period reveal the factors.
 
-   That dependence is why relativization has no purchase. A
-   relativizing argument has to survive replacing the oracle with an
-   arbitrary one; Shor's algorithm does not survive that replacement, so it
-   was never making a relativizing claim, and Baker-Gill-Solovay says
-   nothing about it.
+   That is why relativization is no objection here. The claim about
+   factoring is not a query separation: the input is a string of bits, and
+   there is no oracle to swap out. Baker-Gill-Solovay limits which proof
+   techniques can separate or collapse complexity classes, and "factoring
+   is in $\mathsf{BQP}$" does neither.
 
-   The honest completion of the picture is that the two results have
-   opposite logical shapes and neither is an unconditional separation.
+   So the two results have
+   opposite logical shapes, and neither is an unconditional separation.
    Simon's is unconditional but relative to an oracle: rigorously proved,
    about a model. Shor's is un-relativized but conditional: it beats every
    classical factoring algorithm anyone has found, and there is no proof
@@ -350,7 +262,7 @@ not a lesser one.
 
    </details>
 
-2. Using Module 2's derived error bound, explain in your own words why
+2. Using the error bound derived in [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization), explain in your own words why
    "more Hamiltonian terms" and "tighter target accuracy" both directly,
    quantifiably increase simulation cost, rather than one being a
    hard limit and the other being free.
@@ -385,7 +297,7 @@ not a lesser one.
    $2$. The total gate count therefore carries the term count twice over,
    once through $n$ and once through the per-step width.
 
-   The distinction the question is pushing at is that neither of these is a
+   Neither of these is a
    threshold. Nothing happens at some critical $L$ or some critical
    $\epsilon$ where simulation stops working; the formula returns a larger
    number and you decide whether you can afford it. That is what makes the
@@ -393,17 +305,17 @@ not a lesser one.
    against a coherence time, and gets a yes or a no for a specific machine,
    rather than a verdict about the enterprise.
 
-   One place the arithmetic is much better than the naive reading suggests,
-   and it is worth carrying: the sum is over *commutators*, not over norms.
+   In one place the arithmetic is much better than the naive reading
+   suggests: the sum is over *commutators*, not over norms.
    For a local Hamiltonian most pairs of terms act on disjoint qubits and
    commute exactly, contributing zero. That is why the commutator-scaling
-   analysis cited in Module 2 revived Trotterization for chemistry after
-   norm-counting estimates had made it look hopeless. A cost estimate can
-   be loose, and improving the estimate is itself progress.
+   analysis cited in that lesson made Trotterization competitive again for
+   chemistry after norm-counting estimates had overstated its cost. A cost
+   estimate can be loose, and improving the estimate is itself progress.
 
    </details>
 
-3. Using Module 5's derivation, explain why a *local* cost function
+3. Using the derivation in [Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability), explain why a *local* cost function
    (built from few-qubit observables) might avoid the same
    concentration-of-measure argument that afflicts a *global* one like
    $Z^{\otimes n}$.
@@ -415,11 +327,11 @@ not a lesser one.
    averaged over, and a local observable only ever sees the part of the
    circuit that can reach it.
 
-   Recall precisely what the argument needs. Lévy's lemma bounds
-   fluctuations of $\langle\psi|H|\psi\rangle$ over Haar-random
-   $|\psi\rangle$ in a $D$-dimensional space by something of order $1/D$.
-   For a global observable on all $n$ qubits, $D=2^n$ and the variance is
-   $O(2^{-n})$: exponentially flat.
+   The argument needs the following. For a bounded observable $H$ and a
+   Haar-random $|\psi\rangle$ in a $D$-dimensional space, the variance of
+   $\langle\psi|H|\psi\rangle$ is of order $1/D$, and Lévy's lemma says
+   large deviations are rarer still. For a global observable on all $n$
+   qubits, $D=2^n$ and the variance is $O(2^{-n})$: exponentially flat.
 
    For a local observable such as $Z_1$, differentiating with respect to a
    parameter $\theta_i$ produces an expression involving only the circuit
@@ -432,7 +344,7 @@ not a lesser one.
    2021): global cost, exponentially flat at *constant* depth; local cost,
    polynomially flat up to logarithmic depth.
 
-   Two things not to conclude, both easy to slide into.
+   Two conclusions are easy to slide into, and both are wrong.
 
    Locality alone is not the fix; locality *plus shallowness* is. Push a
    local-cost circuit past logarithmic depth and the light cone grows to
@@ -466,9 +378,10 @@ not a lesser one.
    $N$-item space with a marking oracle can succeed with bounded error on
    every instance in $o(\sqrt N)$ queries. Sharpened by Zalka, Grover's
    algorithm is not merely asymptotically optimal but *exactly* optimal at
-   every query budget. There is nothing left to improve. The only available
-   move is to leave the model, which is precisely what Shor's algorithm
-   does by refusing to treat its input as a black box.
+   every query budget up to its optimal iteration count. There is nothing
+   left to improve. The only available move is to work on a problem with
+   more structure than unstructured search, which is what Shor's algorithm
+   does.
 
    **A cost: the Trotter step count.** $n=O(t^2\|[A,B]\|/\epsilon)$ is a
    number, and every part of it has moved. Symmetrizing the product formula
@@ -478,27 +391,24 @@ not a lesser one.
    algorithm at all. Same task, same theorem-quality rigour, a much smaller
    number.
 
-   The barren plateau sits in the second category too, which is worth
-   saying because it is the one most often misread as the first. The
+   The barren plateau sits in the second category too, which matters because it is the one most often misread as the first. The
    $O(2^{-n})$ variance is proved for deep, expressive circuits against
-   global cost functions, and each of those three qualifiers is a hypothesis
-   somebody can attack. Local costs, shallow problem-tailored ansätze, and
-   informed initialization all target one of them.
+   global cost functions, and those qualifiers are hypotheses somebody can
+   attack. Local costs combined with shallow problem-tailored ansätze, and
+   informed initialization, all target them. A local cost or shallow depth
+   alone is not enough: global costs flatten even shallow circuits.
 
-   The reason to keep the distinction sharp is that misclassifying in
-   either direction wastes effort. Read a cost as a wall and you abandon
+   Misclassifying in either direction wastes effort. Read a cost as a wall and you abandon
    something workable: Trotterization was widely written off on
    norm-counting estimates that later turned out to be loose by orders of
    magnitude. Read a wall as a cost and you spend years looking for a
    faster unstructured-search algorithm that a 1997 theorem already proved
    cannot exist.
 
-   There is also a third category this course keeps running into, which
-   belongs to neither: the conditional statement. Shor's advantage rests on
-   the unproved assumption that factoring is classically hard, and
-   $\mathsf{BPP}$ versus $\mathsf{BQP}$ is open. Those are not walls and
-   not costs; they are questions, and honest reading of the field means
-   keeping all three labels distinct.
+   A third category belongs to neither: the conditional statement. Shor's
+   advantage rests on the unproved assumption that factoring is classically
+   hard, and $\mathsf{BPP}$ versus $\mathsf{BQP}$ is open. Those are open
+   questions, and the three labels are worth keeping apart.
 
    </details>
 
@@ -506,29 +416,14 @@ not a lesser one.
 
 ## Summary
 
-- Three derived walls separate this course's exactly-verified toy
-  results from at-scale quantum advantage: oracle-relative (not
-  unconditional) separations (Module 1), quantifiable simulation-cost
-  scaling (Modules 2, 4), and exponentially vanishing trainability for
-  deep, expressive ansätze against global cost functions (Module 5).
-- Every toy result this platform built sits comfortably on the near side
-  of all three walls, not because of a hidden shortcut, but because the
-  problem sizes involved are small.
-- None of the three walls is a proof of impossibility; each is a
-  quantitative scaling law with a technical research
-  program pushing against it, the kind of honest, specific
-  optimism this course's own derivations, not slogans, can back up.
-
-## Where the Course Leaves the Frontier
-
-<NextDiscovery>
-  This completes **Quantum Algorithms, Complexity & Simulation at
-  Scale**, and with it the algorithms thread of the **Quantum Mastery**
-  track. [Rigorous Quantum Information
-  Theory](/lessons/quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification)
-  and [Hilbert Space & Spectral
-  Theory](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness)
-  hold the same standard (derivations, not assertions; computed numbers,
-  not quoted ones; explicit scope) and turn it on the
-  mathematical foundations this course assumed throughout.
-</NextDiscovery>
+- Three derived walls separate the exactly-verified toy results on the
+  way here from at-scale quantum advantage: separations that are
+  oracle-relative and not unconditional, quantifiable simulation-cost
+  scaling, and exponentially vanishing trainability for
+  deep, expressive ansätze against global cost functions.
+- Every one of those toy results sits on the near side
+  of all three walls because the problem sizes involved are small.
+- None of the three walls proves that quantum advantage at scale is
+  impossible. The query lower bound is absolute inside the black-box
+  model; the simulation-cost and trainability limits are scaling laws with
+  research programs pushing against them. Each has a stated domain.

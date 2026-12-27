@@ -39,31 +39,31 @@ export const circuitVqeMatchesExact: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Grid-searching θ for circuit.ry(0,θ)'s ⟨Z⟩ expectation value, what minimum value does the search find?",
+    prompt: "A qubit starts in $|0\\rangle$ and is rotated about the $y$ axis by an angle $\\theta$. Grid-searching $\\theta$ over $[0, 2\\pi ]$, what minimum value of the expectation value $\\langle Z\\rangle$ does the search find?",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "Think about the range of ⟨Z⟩: it runs between the two eigenvalues of Z, and the Ry ansatz sweeps that full range. If your value sits above the bottom of the range, either the search resolution or a sign convention slipped.",
+    incorrectFeedback: "Think about the range of $\\langle Z\\rangle$: it runs between the two eigenvalues of $Z$, and the Ry ansatz sweeps that full range. If your value sits above the bottom of the range, either the search resolution or a sign convention slipped.",
     nearMisses: [
-      { value: 1, feedback: "+1 is the maximum of ⟨Z⟩, reached at θ=0. The search minimizes, so it runs the other way." },
-      { value: 0, feedback: "0 is ⟨Z⟩ at θ=π/2, on the equator. The Ry ansatz can go all the way to the south pole, where ⟨Z⟩ reaches its lowest eigenvalue." },
+      { value: 1, feedback: "+1 is the maximum of $\\langle Z\\rangle$, reached at $\\theta = 0$. The search minimizes, so it runs the other way." },
+      { value: 0, feedback: "0 is $\\langle Z\\rangle$ at $\\theta = \\pi/2$, on the equator. The Ry ansatz can go all the way to the south pole, where $\\langle Z\\rangle$ reaches its lowest eigenvalue." },
     ],
   },
   hints: [
-    { text: "A variational search can at best match the true minimum. So first ask what the exact ground-state energy of H = Z is, and which basis state achieves it." },
-    { text: "The ground state of Z is the excited computational basis state, and an Ry rotation by π maps the start state onto it exactly. The ansatz can therefore reach the true minimum." },
+    { text: "A variational search can at best match the true minimum. So first ask what the exact ground-state energy of $H = Z$ is, and which basis state achieves it." },
+    { text: "The ground state of Z is $|1\\rangle$, the eigenstate with eigenvalue −1, and a rotation by $\\pi$ about the $y$ axis maps $|0\\rangle$ onto it exactly. The ansatz can therefore reach the true minimum." },
     { text: "So the grid search attains the exact ground-state energy of Z. Read that eigenvalue off the operator itself." },
   ],
   solution: {
-    steps: [{ description: "The grid search finds θ=π, giving ⟨Z⟩=-1 exactly, matching exactGroundStateEnergy(Z)=-1." }],
+    steps: [{ description: "The grid search finds $\\theta = \\pi$, giving $\\langle Z\\rangle = -1$ exactly, matching the lowest eigenvalue of $Z$, −1." }],
     finalAnswer: "-1",
   },
   explanation: {
-    correctIdea: "This confirms the QuantumCircuit-based implementation reproduces Quantum Algorithms II's matrix-based ground energy exactly, not approximately.",
-    whyCorrect: "Ry(θ) sweeps the state around the Y axis, so ⟨Z⟩ traces cos θ and bottoms out at −1 when θ = π. The check is that a grid search over the circuit and exactGroundStateEnergy on the matrix arrive at the same −1 by unrelated routes.",
-    whyWrong: ["Any value other than exactly -1 would indicate either a search-resolution issue or a genuine implementation bug; the build-time check confirms this doesn't happen."],
+    correctIdea: "A circuit-based variational search reproduces the matrix-based ground energy of Z exactly, not approximately, because the ansatz can reach the ground state.",
+    whyCorrect: "$R_{y}(\\theta)$ sweeps the state around the Y axis, so $\\langle Z\\rangle$ traces $\\cos \\theta$ and bottoms out at −1 when $\\theta = \\pi$. A grid search over the rotation angle and the lowest eigenvalue of the matrix arrive at the same −1 by unrelated routes.",
+    whyWrong: ["Any value other than exactly -1 would mean the grid missed $\\theta = \\pi$ or a sign convention slipped. The grid contains $\\theta = \\pi$, so neither happens."],
   },
 };

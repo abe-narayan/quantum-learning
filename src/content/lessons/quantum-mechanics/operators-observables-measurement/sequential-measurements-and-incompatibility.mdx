@@ -2,7 +2,9 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { StateVector } from "@/lib/quantum/state";
 import { HADAMARD, applySingleQubitGate } from "@/lib/quantum/gates";
-import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
+import { SequentialMeasure } from "@/components/visualizations/lazy";
+import { Figure } from "@/components/figure/Figure";
+import { Sym } from "@/components/figure/Symbols";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
 
@@ -22,89 +24,102 @@ export const jointXFirstThenZZero = xBasisProbs[0] * zAfterPlus[0];
 export const lessonMeta = {
   title: "Sequential Measurements and Incompatibility",
   description:
-    "A fully worked, numeric measure-then-measure-then-measure-again sequence on a single qubit, tracking step by step how an incompatible measurement destroys an earlier certainty.",
+    "Three measurements in a row on one qubit, and what the middle one does to the first answer.",
   course: "operators-observables-measurement",
   module: "sequential-measurements-and-incompatibility",
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 18,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized"],
   objectives: [
     "Track a state through a sequence of three measurements of two incompatible observables",
-    "Show explicitly how an intervening incompatible measurement destroys a prior certainty",
-    "Connect the numeric result back to the [X,Z] != 0 result from earlier in this course",
+    "Show explicitly what an intervening incompatible measurement does to a prior certainty",
+    "Connect the numeric result back to the $[X,Z] \\ne 0$ result from Simultaneous Eigenstates and Compatible Observables",
+  ],
+  related: [
+    {
+      slug: "quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment",
+      note: "The physical apparatus behind this Z-then-X-then-Z tree: a silver-atom beam sent through successive magnets along different axes.",
+    },
   ],
 };
 
-<LessonHook eyebrow="Certainty, then a factor of two">
-Does the order you measure things in change what you find? For ordinary compatible quantities, no. For Z and X on a qubit, yes, and by a specific, checkable amount: a factor of two.
+<LessonHook>
+Start a qubit in |0⟩, where a measurement of Z is certain to give 0, and measure X on it before you get to Z. Whether that certainty survives depends on how the two observables are related, and you can work it out one step at a time.
 </LessonHook>
 
-## Abstract since the first course, concrete here
+## Measuring Z, then X, then Z
 
-"Incompatible observables disturb each
-other" has been stated abstractly (uncertainty relations, non-commuting
-operators) since the very first course on this platform. This lesson
-makes it fully concrete: one specific qubit, three measurements, real
-numbers at every step.
+You've met "incompatible observables disturb each other" since the Classical
+to Quantum course, stated through uncertainty relations and non-commuting
+operators. Here it is on one qubit, with three measurements and a number at
+every step.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Exp%C3%A9rience_%C3%A0_3_polarisants.jpg"
+  src="/images/photos/experience-a-3-polarisants.webp"
+  width={1280}
+  height={970}
   alt="Three polarizing filters demonstrating that light blocked by two crossed polarizers is partly restored by inserting a third filter at 45 degrees between them"
-  caption="A classical analogue of this lesson's result. Two crossed polarizers block light completely, and inserting a third at 45° between them lets light back through. Adding a filter increases transmission, which is the same 'measuring in between changes the outcome' structure as the Z-then-X-then-Z sequence derived below."
+  caption="A classical analogue. Two crossed polarizers block light completely, and inserting a third at 45° between them lets light back through. Here the first polarizer is built into a screen, the black area is a film crossed with it, and the gray diagonal strip is a film at 45° between the two. Adding a filter increases transmission, which is the same 'measuring in between changes the outcome' structure as the Z-then-X-then-Z sequence below."
+  title="Expérience à 3 polarisants"
   credit="Camion / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Exp%C3%A9rience_%C3%A0_3_polarisants.jpg"
   license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
 />
 
-## What a shared eigenbasis would have bought
+## Why Z and X disturb each other
 
 If $Z$ and $X$ shared an eigenbasis, measuring one right after the other
 would never change anything. You'd already be sitting in an <Term id="eigenvalue-eigenvector">eigenstate</Term>
-of both. Since $[X,Z]\ne0$ (proven earlier this course), no such shared
-eigenstate exists, and this lesson traces what breaks, step by step.
+of both. Since $[X,Z]\ne0$ (proven in [Simultaneous Eigenstates and Compatible Observables](/lessons/quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables)), they share
+no eigenbasis, and on a single qubit that rules out even one shared
+eigenstate.
 
-## Three measurements, tracked step by step
+## The calculation, step by step
 
 ### Step 1: measure $Z$ on $|0\rangle$
 
 Start in $|0\rangle$, already a $Z$-eigenstate. $P(Z{=}0)=1$, with
 certainty. No surprise, and the state doesn't change.
 
-One notational point, since this lesson runs two conventions side by side
-and never mixes them. A $Z$ outcome is written as the *bit* a readout would
-report, $Z{=}0$ for the eigenvalue $+1$ and $Z{=}1$ for the eigenvalue
-$-1$; an $X$ outcome is written as its *eigenvalue*, $X{=}{+}1$ or
-$X{=}{-}1$. Both are standard, and $Z$ and $X$ have the identical spectrum
+A note on notation: the two observables are written differently here. A $Z$
+outcome is the *bit* a readout would report, $Z{=}0$ <Sym name="up" /> for the eigenvalue
+$+1$ and $Z{=}1$ <Sym name="down" /> for the eigenvalue $-1$; an $X$ outcome is written as its
+*eigenvalue*, $X{=}{+}1$ or $X{=}{-}1$. Both are standard, and $Z$ and $X$ have the identical spectrum
 $\{+1,-1\}$ despite the different labels.
 
-That certainty is the thing the rest of the lesson puts at risk, so it is
-worth guessing its fate now, before any of the arithmetic is in front of
-you.
+Does that certainty survive a measurement of $X$? Guess before doing any
+arithmetic.
 
 <PredictBeforeReveal
-  question="Start at |0⟩ (Z=0 with certainty). Measure X, then measure Z a third time. Is that final Z measurement still 100% certain to give Z=0?"
+  question="Start at $|0\rangle$ ($Z = 0$ with certainty). Measure X, then measure $Z$ a third time. Is that final $Z$ measurement still 100% certain to give $Z = 0$?"
   options={[
     { label: "Yes, still 100% certain", value: "certain" },
     { label: "It depends which X outcome occurred", value: "depends" },
-    { label: "No, it flips to 100% certain Z=1", value: "certain-flip" },
+    { label: "No, it flips to 100% certain $Z = 1$", value: "certain-flip" },
     { label: "No, it's now a 50/50 coin flip", value: "fifty-fifty" },
   ]}
   correctValue="fifty-fifty"
-  explanation="Whichever X outcome occurs, the qubit collapses to an X-eigenstate, and an X-eigenstate is an equal superposition in the Z-basis. So the third Z measurement comes back exactly 50/50, as Steps 2 and 3 below work out. Which X outcome occurred changes nothing: |+⟩ and |−⟩ give the identical split, and the Worked Example checks the second one explicitly."
+  explanation="Whichever X outcome occurs, the qubit collapses to an X-eigenstate, and an X-eigenstate is an equal superposition in the Z-basis. So the third Z measurement comes back exactly 50/50, as Steps 2 and 3 below work out. Which X outcome occurred changes nothing: $|+\rangle$ and $|-\rangle$ give the identical split, and the $|-\rangle$ case is checked further down."
 />
 
 ### Step 2: measure $X$
 
 Rewrite $|0\rangle$ in the $X$-eigenbasis:
-$|0\rangle=\tfrac{1}{\sqrt2}(|+\rangle+|-\rangle)$ (from the Measurement
-lesson's $|\pm\rangle=\tfrac{1}{\sqrt2}(|0\rangle\pm|1\rangle)$
-X-basis definition). Using the generalized <Term id="born-rule">Born rule</Term> from
-last lesson with the rank-1 projectors $P_+=|+\rangle\langle+|$,
+$|0\rangle=\tfrac{1}{\sqrt2}(|+\rangle+|-\rangle)$ (from the X-basis definition
+$|\pm\rangle=\tfrac{1}{\sqrt2}(|0\rangle\pm|1\rangle)$). Using the generalized <Term id="born-rule">Born rule</Term> from
+[The Measurement Postulate, Generalized](/lessons/quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized) with the rank-1 projectors $P_+=|+\rangle\langle+|$,
 $P_-=|-\rangle\langle-|$:
 
 $$
-P(X{=}{+}1) = |\langle+|0\rangle|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12, \qquad P(X{=}{-}1) = \frac12
+P(X{=}{+}1) = |\langle+|0\rangle|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12
+$$
+
+$$
+P(X{=}{-}1) = \frac12
 $$
 
 Suppose the outcome is $+1$. The state collapses to
@@ -112,14 +127,23 @@ $|\psi\rangle=|+\rangle = \tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$.
 
 ### Step 3: measure $Z$ again
 
-$$
-P(Z{=}0) = |\langle0|+\rangle|^2 = \left|\frac1{\sqrt2}\right|^2 = \frac12, \qquad P(Z{=}1) = \frac12
-$$
+  <details className="answer-reveal">
+  <summary>Answer</summary>
 
-**The certainty from Step 1 is gone.** Before the $X$ measurement, $Z$
-was $100\%$ predictable. After it, $Z$'s outcome is a coin flip. The $X$
-measurement did not only add new information; it *erased* the old
-certainty.
+  $$
+  P(Z{=}0) = |\langle0|+\rangle|^2 = \left|\frac1{\sqrt2}\right|^2 = \frac12
+  $$
+
+  $$
+  P(Z{=}1) = \frac12
+  $$
+
+  **The certainty from Step 1 is gone.** Before the $X$ measurement, $Z$
+  was $100\%$ predictable. After it, $Z$'s outcome is a coin flip. The $X$
+  measurement told you nothing new about $Z$, and it erased the old
+  certainty.
+
+  </details>
 
 ### Does the order matter?
 
@@ -131,48 +155,57 @@ seeing $Z{=}0$ together with $X{=}{+}1$ depends on which one you measure
 first:
 
 $$
-P(Z{=}0\text{ first, then }X{=}{+}1) = 1\times\frac12 = \frac12, \qquad P(X{=}{+}1\text{ first, then }Z{=}0) = \frac12\times\frac12 = \frac14
+P(Z{=}0\text{ first, then }X{=}{+}1) = 1\times\frac12 = \frac12
 $$
 
-Same two outcomes, same starting state, half the probability depending
-on which measurement comes first. This is the concrete, checkable
-content of "order matters" for incompatible observables: not a vague
-slogan, a factor of two you can verify by direct calculation.
+$$
+P(X{=}{+}1\text{ first, then }Z{=}0) = \frac12\times\frac12 = \frac14
+$$
 
-<BarChart
-  bars={[
-    { label: "Z first, then X=+1", value: jointZFirstThenXPlus },
-    { label: "X first, then Z=0", value: jointXFirstThenZZero, highlight: true },
-  ]}
-  ariaLabel="Bar chart comparing the joint probability of the outcome pair Z=0 and X=+1 depending on measurement order: one half when Z is measured first, one quarter when X is measured first"
-  maxValue={0.5}
-/>
+The two outcomes and the starting state are the same, and the probability is
+halved when $X$ goes first. That factor of two is what "order matters" means
+for incompatible observables.
+
+<Figure caption="The same pair of results, Z = 0 and X = +1, for a qubit that starts in |0⟩. Measuring X first halves its probability, from one half (50%) to one quarter (25%).">
+  <BarChart
+    xName="order of measurement"
+    yName="joint probability"
+    percent
+    bars={[
+      { label: "Z first, then X=+1", value: jointZFirstThenXPlus },
+      { label: "X first, then Z=0", value: jointXFirstThenZZero, highlight: true },
+    ]}
+    ariaLabel="Bar chart comparing the joint probability of the outcome pair Z=0 and X=+1 depending on measurement order: one half, or 50%, when Z is measured first, one quarter, or 25%, when X is measured first"
+    maxValue={0.5}
+  />
+</Figure>
 
 Laid out as a tree, every branch of this three-step sequence is visible
 at once:
 
 <MeasurementTree
   root={{
-    label: "|0⟩",
+    label: <var className="not-italic">|0⟩</var>,
     children: [
       {
-        label: `Z=0 (${(zero.probabilities()[0] * 100).toFixed(0)}%)`,
+        label: <><var>Z</var> = 0</>,
+        outcome: 0,
         probability: zero.probabilities()[0],
         children: [
           {
-            label: `X=+1 (${(xBasisProbs[0] * 100).toFixed(0)}%)`,
+            label: <><var>X</var> = +1</>,
             probability: xBasisProbs[0],
             children: [
-              { label: `Z=0 (${(zAfterPlus[0] * 100).toFixed(0)}%)`, probability: zAfterPlus[0] },
-              { label: `Z=1 (${(zAfterPlus[1] * 100).toFixed(0)}%)`, probability: zAfterPlus[1] }
+              { label: <><var>Z</var> = 0</>, outcome: 0, probability: zAfterPlus[0] },
+              { label: <><var>Z</var> = 1</>, outcome: 1, probability: zAfterPlus[1] }
             ]
           },
           {
-            label: `X=-1 (${(xBasisProbs[1] * 100).toFixed(0)}%)`,
+            label: <><var>X</var> = −1</>,
             probability: xBasisProbs[1],
             children: [
-              { label: `Z=0 (${(zAfterMinus[0] * 100).toFixed(0)}%)`, probability: zAfterMinus[0] },
-              { label: `Z=1 (${(zAfterMinus[1] * 100).toFixed(0)}%)`, probability: zAfterMinus[1] }
+              { label: <><var>Z</var> = 0</>, outcome: 0, probability: zAfterMinus[0] },
+              { label: <><var>Z</var> = 1</>, outcome: 1, probability: zAfterMinus[1] }
             ]
           }
         ]
@@ -183,21 +216,20 @@ at once:
 />
 
 Both paths through the $X$ branch land on the same $50/50$ split at the
-final $Z$ measurement, which is the "it doesn't matter which $X$ outcome
-occurred" fact proven below.
+final $Z$ measurement. The $X{=}{-}1$ case is worked out below.
 
-<InteractiveSection title="Run the sequence yourself" description="Start at |0⟩, apply H (the X-basis change), and measure a few times. Watch the Z-outcome go from 100% predictable to a coin flip, computed on the real state rather than replayed from a script: the three-step sequence worked out above.">
-  <LazyBlochSphereExplorer />
+<InteractiveSection title="Run the sequence yourself" description="The qubit starts in $|0\rangle$. Press Measure Z, then Measure X, then Measure Z again: these are the three measurements worked out above. The first two counts record what Z gave when read straight after X. The third counts how often a Z reading taken straight after another Z reading repeated it. The circle is the slice of the Bloch sphere through $|0\rangle$, $|1\rangle$, $|+\rangle$ and $|-\rangle$.">
+  <SequentialMeasure />
 </InteractiveSection>
 
 ## What incompatible means operationally
 
-This is what "incompatible" means operationally, not just algebraically:
-measuring $X$ forces the state into an $X$-eigenstate, and an
-$X$-eigenstate is (by the last course's basis-change formulas) an
-*equal* superposition in the $Z$-basis, as far from a $Z$-eigenstate as
-a normalized state can get. The disturbance is not a technological
-limitation or measurement noise. It is what the state has become.
+In the lab, measuring $X$ forces the state into an $X$-eigenstate, and an
+$X$-eigenstate is (by the basis-change formulas for a qubit) an *equal*
+superposition in the $Z$-basis, as far from a $Z$-eigenstate as a
+normalized state can get. "Disturbance" here means this change of state,
+which the projective measurement of an incompatible observable produces by
+itself. A clumsy apparatus or measurement noise has nothing to do with it.
 
 ## Redoing step three after the other outcome
 
@@ -209,28 +241,28 @@ $$
 P(Z{=}0) = |\langle0|-\rangle|^2 = \left|\frac1{\sqrt2}\right|^2 = \frac12
 $$
 
-Exactly the same $50/50$ result. The *specific* $X$ outcome doesn't
+The same $50/50$ result. The *specific* $X$ outcome doesn't
 matter for how thoroughly it scrambles $Z$; either $X$-eigenstate is
 equally far (in this precise sense) from either $Z$-eigenstate.
 
-## No gentler measurement is available
+## Can a gentler measurement avoid the disturbance?
 
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking the disturbance is somehow avoidable with a "gentler"
-measurement.** For incompatible observables, any measurement
-that extracts $X$'s definite value necessarily leaves $Z$ maximally
-uncertain. This is a feature of the state, not an artifact of a
-particular measuring apparatus.
+measurement.** For this pair, any projective measurement that extracts
+$X$'s definite value leaves $Z$ at 50/50, because the $X$ and $Z$
+eigenbases are as far apart as two bases can be. This is a feature of the
+state, not an artifact of a particular measuring apparatus.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting to renormalize (or re-expand) between steps.** Each
 measurement's probabilities must be computed using the *post-collapse*
 state from the previous step, not the original $|0\rangle$. Step 3's
 probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Redo this entire sequence starting from $|1\rangle$ instead of
    $|0\rangle$ and confirm you still get $50/50$ for the final $Z$
@@ -249,20 +281,23 @@ probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
    $|1\rangle=(|+\rangle-|-\rangle)/\sqrt2$, so
 
    $$
-   P(X{=}{+}1) = |\langle+|1\rangle|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12, \qquad P(X{=}{-}1) = \left|\frac{-1}{\sqrt2}\right|^2 = \frac12
+   P(X{=}{+}1) = |\langle+|1\rangle|^2 = \left|\frac{1}{\sqrt2}\right|^2 = \frac12
+   $$
+
+   $$
+   P(X{=}{-}1) = \left|\frac{-1}{\sqrt2}\right|^2 = \frac12
    $$
 
    The minus sign in the second amplitude disappears under the squared
-   magnitude, which is the first thing worth checking: it is a relative
-   phase, and it changes nothing about these probabilities.
+   magnitude. It is a relative phase and changes nothing about these
+   probabilities.
 
    **Step 3.** Say the outcome was $+1$, so the state is $|+\rangle$. Then
    $P(Z{=}0)=|\langle0|+\rangle|^2=\tfrac12$ and $P(Z{=}1)=\tfrac12$. Had
    the outcome been $-1$, the state would be $|-\rangle$ and the same two
    numbers come out. The certainty from step 1 is gone either way.
 
-   Why the starting state made no difference is worth saying rather than
-   just observing. Every $Z$-eigenstate has equal-magnitude components in
+   Why the starting state made no difference: every $Z$-eigenstate has equal-magnitude components in
    the $X$-basis, and every $X$-eigenstate has equal-magnitude components
    in the $Z$-basis. That mutual property has a name, *mutually unbiased
    bases*, and it is what makes the $50/50$ appear here regardless of
@@ -298,49 +333,47 @@ probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
    this depends on how much time is allowed to pass, provided the state is
    not evolving in between.
 
-   The contrast with the three-step sequence is the whole lesson in one
-   comparison. $Z$, then $Z$: certainty preserved. $Z$, then $X$, then
-   $Z$: certainty destroyed, down to a coin flip. The only difference is
-   the intervening measurement, and it is incompatible with $Z$. Repeated
-   measurement is not gentle *in general*; it is gentle when nothing
-   incompatible happens in between.
-
-   Two clarifications keep the claim honest.
+   Compare this with the three-step sequence. After $Z$ then $Z$ the
+   certainty is still there; after $Z$, $X$ and $Z$ it is down to a coin
+   flip. The only difference is the intervening measurement, which is
+   incompatible with $Z$. Repeated measurement is not gentle *in general*;
+   it is gentle when nothing incompatible happens in between.
 
    The question says "the same compatible pair," and the strongest version
-   of the result covers a genuinely different second observable too. If
+   of the result covers a different second observable too. If
    $[Z,B]=0$, then measuring $Z$, then $B$, then $Z$ again also reproduces
-   the first $Z$ outcome with certainty, because collapsing onto an
-   eigenspace of $B$ within the shared eigenbasis leaves the state an
-   eigenstate of $Z$. Compatibility, not sameness, is what the guarantee
-   rests on.
+   the first $Z$ outcome with certainty. The first reading leaves the state
+   inside an eigenspace of $Z$, and $B$'s projectors commute with $Z$'s, so
+   collapsing for $B$ cannot move it out. Compatibility, not sameness, is
+   what the guarantee rests on.
 
-   And "with no $X$ in between" is doing real work beyond ruling out a
-   measurement. If the system evolves under a Hamiltonian that does not
-   commute with $Z$, the state drifts out of the $Z$-eigenstate on its own
-   and the second reading is no longer certain, with no measurement
-   performed at all. The certainty here belongs to the state staying put,
-   which the lesson's setup supplies by measuring immediately.
+   Leaving out $X$ is not enough on its own, either. If the system evolves
+   under a Hamiltonian that does not commute with $Z$, the state drifts out
+   of the $Z$-eigenstate and the second reading is no longer certain, with
+   no measurement performed at all. The certainty depends on the state
+   staying put, which measuring immediately guarantees.
 
    </details>
 
-3. Using $[X,Z]=-2iY\ne0$ from earlier in this course, explain in one
+3. Using $[X,Z]=-2iY\ne0$ from [Simultaneous Eigenstates and Compatible Observables](/lessons/quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables), explain in one
    sentence why you should have *expected* Step 3 to be non-trivial,
    before doing any calculation.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because $[X,Z]\ne0$ means, by the theorem two lessons back, that $X$
+   Because $[X,Z]\ne0$ means, by the shared-eigenbasis theorem, that $X$
    and $Z$ share no eigenbasis, so the $X$-eigenstate the second
    measurement forces the qubit into cannot also be a $Z$-eigenstate, and
-   the third measurement therefore has something genuinely undetermined
+   the third measurement therefore has something undetermined
    left to decide.
 
-   The logic runs in three linked steps, each already proven.
+   The logic runs in three steps, each already proven.
    Non-commuting implies no shared eigenbasis (the if-and-only-if theorem).
-   No shared eigenbasis means every $X$-eigenstate is a nontrivial
-   superposition in the $Z$-basis, hence has $\Delta Z>0$. And the
+   On a qubit, one shared eigenvector would force a shared basis (the
+   orthogonal vector would be shared too), so no shared eigenbasis means
+   every $X$-eigenstate is a nontrivial superposition in the $Z$-basis, hence
+   has $\Delta Z>0$. And the
    measurement postulate says step 2 leaves the state in an $X$-eigenstate.
    Chaining them predicts a non-certain third reading without computing a
    single inner product.
@@ -349,23 +382,21 @@ probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
    answer is not $1$; it does not say it is $\tfrac12$. That comes from
    $X$ and $Z$ being maximally incompatible in the specific sense of
    question 1, and a different pair of non-commuting observables would
-   scramble the first outcome less thoroughly. So the commutator is a
-   qualitative gate and the explicit calculation supplies the magnitude,
-   which is the same division of labour as in the uncertainty relation:
-   $[A,B]\ne0$ says a trade-off can exist, and the state decides how
-   severe it is.
+   scramble the first outcome less thoroughly. The commutator tells you
+   that something changes, and the explicit calculation tells you how much.
+   The uncertainty relation splits the work the same way: $[A,B]\ne0$ says a
+   trade-off can exist, and the state decides how severe it is.
 
-   The wrong version of this reasoning reaches for the uncertainty
-   relation $\Delta X\,\Delta Z\ge\tfrac12|\langle[X,Z]\rangle|$ instead.
-   That bound is a statement about two spreads in *one* state, each
+   Don't reach for the uncertainty relation
+   $\Delta X\,\Delta Z\ge\tfrac12|\langle[X,Z]\rangle|$ here. That bound is a statement about two spreads in *one* state, each
    measurable on its own fresh batch of copies, and it is not a claim
    about measurements performed in sequence. Worse, it goes vacuous
    exactly where it is being invoked: in $|0\rangle$,
    $\langle[X,Z]\rangle=-2i\langle Y\rangle=0$, so the bound reads
    $0\ge0$ and forbids nothing at all, while the disturbance is total.
-   What is doing the work is the commutator's being nonzero as an
-   *operator*, which is a state-independent fact about $X$ and $Z$ and is
-   exactly what the shared-eigenbasis theorem consumes.
+   The argument rests on the commutator being nonzero as an *operator*, a
+   state-independent fact about $X$ and $Z$ and the one the
+   shared-eigenbasis theorem uses.
 
    </details>
 
@@ -383,13 +414,8 @@ probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
   }X{=}{+}1)=\tfrac12$ but $P(X{=}{+}1\text{ then }Z{=}0)=\tfrac14$, the
   same pair of outcomes at different probabilities depending on which
   observable goes first.
-- This is the concrete face of the abstract $[X,Z]\ne0$ result proven
-  earlier in this course.
+- This is the abstract $[X,Z]\ne0$ result from
+  [Simultaneous Eigenstates and Compatible Observables](/lessons/quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables) with numbers attached.
 
-## An uncertainty bound with no commutator behind it
-
-<NextDiscovery>
-[The Energy-Time Uncertainty Relation](/lessons/quantum-mechanics/operators-observables-measurement/the-energy-time-uncertainty-relation) derives a different kind
-of uncertainty bound, one that doesn't come from a commutator between
-two operators, since time isn't an operator at all.
-</NextDiscovery>
+Energy and time also obey an uncertainty bound, but it can't come from a
+commutator, since time isn't an operator.

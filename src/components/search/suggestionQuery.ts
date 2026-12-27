@@ -1,10 +1,10 @@
 import { tokenizeQuery } from "@/lib/search/match";
+import { MAX_QUERY_WORDS } from "@/lib/search/rank";
 
 /**
  * Above this many words, the zero-result screen offers no "did you mean".
  *
- * `suggestCorrection` is the one thing on the search overlay's keystroke path
- * whose cost scales with the *query* rather than with the index: it asks the
+ * The cost of `suggestCorrection` grows with the *query*: it asks the
  * matcher about every token separately (tokens × ~1,100 entries) and then
  * walks the whole title vocabulary for each token that failed. That is cheap
  * for a search and ruinous for a paste. Measured in headless Chrome against
@@ -18,7 +18,8 @@ import { tokenizeQuery } from "@/lib/search/match";
  * single token is one comparison and already cheap, while 1,400 short words
  * are 1,400 scans of the corpus.
  *
- * The number is not chosen, it is bounded from below by the corpus and from
+ * The number is `MAX_QUERY_WORDS`, which bounds the ranking for the same
+ * reason. It is not chosen, it is bounded from below by the corpus and from
  * above by the cost. The longest title in the real index is 14 words ("Which
  * Gates Are Transversal on the Surface Code, and Why Not All of Them?"), and a
  * reader who pastes a title they half-remember must still get it corrected, so
@@ -37,7 +38,7 @@ import { tokenizeQuery } from "@/lib/search/match";
  * reader who lands here still gets the advice that applies to a query this
  * long.
  */
-export const MAX_SUGGESTION_TOKENS = 24;
+export const MAX_SUGGESTION_TOKENS = MAX_QUERY_WORDS;
 
 /**
  * The tokens to run the spelling-recovery pass over, or `null` when the query

@@ -11,9 +11,9 @@ export const practiceProblems = getProblemMetaForLesson(
 export const involutionPreset = (label, matrix) => ({
   label,
   panels: [
-    { label: "M", cells: matrixToCells(matrix) },
-    { label: "M†", cells: matrixToCells(matrix.dagger()) },
-    { label: "M²", cells: matrixToCells(matrix.mul(matrix)), highlightDiagonal: true }
+    { label: "$M$", cells: matrixToCells(matrix) },
+    { label: "$M^\\dagger$", cells: matrixToCells(matrix.dagger()) },
+    { label: "$M^2$", cells: matrixToCells(matrix.mul(matrix)), highlightDiagonal: true }
   ]
 });
 export const involutionPresets = [
@@ -25,7 +25,7 @@ export const involutionPresets = [
 export const lessonMeta = {
   title: "Mathematical Foundations Challenge",
   description:
-    "A synthesis capstone, no new mathematics, just problems and worked examples that require combining tools from more than one earlier lesson, and a recap map of how everything connects.",
+    "Problems that each combine tools from more than one lesson of this course.",
   course: "mathematical-foundations",
   module: "mathematical-foundations-challenge",
   order: 1,
@@ -39,54 +39,73 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="When three problems read as one">
-Something has quietly changed over the last ten lessons: a problem that mixes trace, Hermiticity, and the Born rule in a single sentence no longer looks like three separate problems stapled together.
+<LessonHook eyebrow="One question, two results">
+  A $2\times2$ Hermitian matrix has trace 5 and determinant 6. What are its
+  eigenvalues, and are its eigenvectors orthogonal? Answering takes two
+  separate results from this course.
 </LessonHook>
 
-## The payoff of building it one piece at a time
+## Combining the tools
 
-A mixed problem reading as one problem is the
-real payoff of building complex numbers, vector spaces, inner products,
-<Term id="dirac-notation">bra-ket notation</Term>, operators, eigenvalues, Hermiticity, unitarity, and
-tensor products one at a time, then connecting all of it to physical
-prediction through the postulates. This lesson adds no new mathematics.
-It only asks you to notice, on problems that don't announce which single
-lesson they come from, that the toolkit already fits together.
+The problems below need no new mathematics. Each one draws on more than one of
+the tools built so far (complex numbers, vector spaces, inner products,
+<Term id="dirac-notation">bra-ket notation</Term>, operators, eigenvalues,
+Hermiticity, unitarity, tensor products and the measurement postulates), and
+none of them says which lesson it comes from.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d6/JohnvonNeumann-LosAlamos.jpg"
+  src="/images/photos/johnvonneumann-losalamos.webp"
+  width={960}
+  height={1245}
   alt="Black-and-white portrait photograph of the mathematician John von Neumann"
-  caption="John von Neumann, whose 1932 Mathematical Foundations of Quantum Mechanics first assembled Hilbert spaces, Hermitian operators, and the Born rule into the single rigorous framework this course has spent ten lessons rebuilding piece by piece."
+  caption="John von Neumann, whose 1932 book Mathematische Grundlagen der Quantenmechanik (Mathematical Foundations of Quantum Mechanics) first assembled Hilbert spaces, Hermitian operators, and the Born rule into a single rigorous framework."
+  title="John von Neumann at Los Alamos"
   credit="Los Alamos National Laboratory / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:JohnvonNeumann-LosAlamos.jpg"
-  license="Attribution (LANL)"
+  license="LANL notice"
+  licenseUrl="/licenses#lanl-notice"
+  changes="resized"
+  className="max-w-72"
 />
 
-## The toolkit you now have
+## Results from the course
 
-Ten separate results, each earned in its own lesson, each still doing
-work well beyond the lesson that introduced it:
+Ten results, and where each one is used again. The list is worth coming back to
+during the rest of the Quantum Mechanics track.
 
-| Lesson | Core result | Used again in |
-|---|---|---|
-| Complex Numbers for Physics | $e^{i\theta}=\cos\theta+i\sin\theta$, $\lvert e^{i\theta}\rvert=1$ | Unitary eigenvalues, global phase |
-| Vector Spaces | Basis, dimension, $\dim_{\mathbb C}$ vs. $\dim_{\mathbb R}$ | Tensor-product dimension counting |
-| Inner Products and Orthogonality | Cauchy-Schwarz; conjugation required for positive-definiteness | Bra-ket, expectation values |
-| The Bra-Ket Formalism | Completeness relation $\sum_i\lvert e_i\rangle\langle e_i\rvert=I$ | Matrix multiplication, spectral decomposition, Born rule |
-| Linear Operators | Matrix multiplication *derived* from completeness | Every later operator computation |
-| Eigenvalues and Eigenvectors | Characteristic equation; trace/det shortcuts | Hermitian & unitary eigenvalue theorems |
-| Hermitian Operators | Real eigenvalues; orthogonal eigenvectors; spectral theorem | The Born rule |
-| Unitary Operators | Norm preservation; eigenvalues have modulus $1$ | Quantum gates, time evolution (later courses) |
-| Tensor Products | $\dim(V\otimes W)=\dim(V)\dim(W)$; entanglement is generic | Composite-system states |
-| Probability and Quantum States | Born rule; $\langle A\rangle=\langle\psi\lvert A\rvert\psi\rangle$ derived, not assumed | All of quantum mechanics from here on |
+- **Complex Numbers for Physics.** $e^{i\theta}=\cos\theta+i\sin\theta$ and
+  $\lvert e^{i\theta}\rvert=1$. Used again in unitary eigenvalues and global
+  phase.
+- **Vector Spaces.** Basis, dimension, $\dim_{\mathbb C}$ vs.
+  $\dim_{\mathbb R}$. Used again in tensor-product dimension counting.
+- **Inner Products and Orthogonality.** Cauchy-Schwarz, and the conjugation
+  that positive-definiteness requires. Used again in bra-ket notation and
+  expectation values.
+- **The Bra-Ket Formalism.** The completeness relation
+  $\sum_i\lvert e_i\rangle\langle e_i\rvert=I$. Used again in matrix
+  multiplication, spectral decomposition and the Born rule.
+- **Linear Operators.** Matrix multiplication *derived* from completeness.
+  Used again in every later operator computation.
+- **Eigenvalues and Eigenvectors.** The characteristic equation and the trace
+  and determinant shortcuts. Used again in the Hermitian and unitary
+  eigenvalue theorems.
+- **Hermitian Operators.** Real eigenvalues, orthogonal eigenvectors and the
+  spectral theorem. Used again in the Born rule.
+- **Unitary Operators.** Norm preservation, and eigenvalues of modulus $1$.
+  Used again in quantum gates and, in later courses, time evolution.
+- **Tensor Products.** $\dim(V\otimes W)=\dim(V)\dim(W)$, and entanglement is
+  generic. Used again in composite-system states.
+- **Probability and Quantum States.** The Born rule, and
+  $\langle A\rangle=\langle\psi\lvert A\rvert\psi\rangle$, derived from it.
+  Used again in all of quantum mechanics from here on.
 
-## Problems that cross lesson boundaries
+## Worked problems
 
 **1. A real, symmetric $2\times2$ matrix $M$ satisfies $M^2=I$. Is $M$
 necessarily unitary?**
 
 <PredictBeforeReveal
-  question="A real, symmetric matrix M satisfies M² = I. Is M necessarily unitary?"
+  question="Is M necessarily unitary?"
   options={[
     { label: "Yes, necessarily", value: "yes" },
     { label: "No, counterexamples exist", value: "no" },
@@ -94,21 +113,22 @@ necessarily unitary?**
     { label: "Can't tell without a specific M", value: "unsure" },
   ]}
   correctValue="yes"
-  explanation="Yes, necessarily. The two-line argument below needs only two earlier facts: real plus symmetric gives Hermitian (M† = M), and Hermitian plus M² = I gives M†M = M² = I, the unitarity condition. Neither the Hermitian Operators lesson nor the Unitary Operators lesson states this combined fact on its own; it appears only once you put both to work on the same matrix."
+  explanation="Yes, necessarily. A real symmetric matrix is Hermitian, so $M^2 = I$ is the unitarity condition $M^{\dagger} M = I$."
 />
 
-Real and symmetric means $M^\dagger = M^T = M$ (conjugation does nothing
-to a real matrix), so $M$ is Hermitian. Check $M^\dagger M$: since
-$M^\dagger=M$, $M^\dagger M = M^2 = I$ directly from the given condition.
-So $M^\dagger M=I$, which is the unitarity condition. **Yes**,
-necessarily. (Pauli-$X$ is the standard example: real, symmetric, and
-$X^2=I$.) This combines the Hermitian Operators lesson's adjoint
-definition with the Unitary Operators lesson's defining condition;
-neither lesson alone states this fact.
+  <details className="answer-reveal">
+  <summary>Answer</summary>
 
-<InteractiveSection title="Check M = M† = M⁻¹ across three operators" description="All three of these are Hermitian (M = M†) and are their own inverse (M² = I), the combination the synthesis argument above turns on. Switch between them and confirm both properties hold for each.">
+  Yes, necessarily. $M$ is real and symmetric, so $M^\dagger = M$: it is
+  Hermitian. Then $M^\dagger M = M^2 = I$, which is the unitarity condition.
+  Pauli-X is the standard example: real, symmetric and $X^2 = I$.
+
+  </details>
+
+<InteractiveSection title="Check $M = M^{\dagger}$ and $M^2 = I$ across three operators" description="All three of these are Hermitian $(M = M^{\dagger})$ and are their own inverse $(M^2 = I)$, the combination problem 1 is about. Switch between them and confirm both properties hold for each.">
   <MatrixGridExplorer
     presets={involutionPresets}
+    basis={["0", "1"]}
     ariaLabel="Choose an operator to check simultaneously that it equals its own conjugate transpose and that squaring it gives the identity matrix"
   />
 </InteractiveSection>
@@ -127,46 +147,54 @@ any further calculation.
 two-qubit state via the <Term id="tensor-product">tensor product</Term> automatically normalized too?**
 
 <PredictBeforeReveal
-  question="Two normalized single-qubit states are combined with ⊗. Does the four-component result need renormalizing?"
+  question="Does $u\otimes v$ need renormalizing?"
   options={[
     { label: "No, it is already normalized", value: "no" },
-    { label: "Yes, divide by √2", value: "sqrt2" },
+    { label: "Yes, divide by $\\sqrt{2}$", value: "sqrt2" },
     { label: "Yes, but the factor depends on u and v", value: "depends" },
   ]}
   correctValue="no"
-  explanation="Already normalized, with no factor to divide out. The tensor product multiplies inner products, so ⟨u⊗v, u⊗v⟩ = ⟨u,u⟩⟨v,v⟩ = 1·1 = 1. The instinct to divide by √2 comes from adding states, where cross terms do change the norm. Combining with ⊗ is a different operation, and it leaves the norm alone."
+  explanation="Already normalized, with no factor to divide out, because the tensor product multiplies inner products."
 />
 
-Let $|u\rangle,|v\rangle$ each have norm $1$. Using the tensor-product
-inner-product rule from the Tensor Products lesson,
-$\langle u\otimes v, u\otimes v\rangle = \langle u,u\rangle\langle
-v,v\rangle = 1\cdot1=1$. **Yes**, automatically, with no separate
-renormalization step needed. This combines the Inner Products lesson's
-norm definition with the Tensor Products lesson's multiplicative rule for
-inner products on simple tensors.
+  <details className="answer-reveal">
+  <summary>Answer</summary>
 
-## The error that spans the whole course
+  Yes, with no factor to divide out. The tensor product multiplies inner
+  products:
+
+  $$
+  \langle u\otimes v,\, u\otimes v\rangle = \langle u,u\rangle\langle v,v\rangle = 1\cdot 1 = 1
+  $$
+
+  The instinct to divide by $\sqrt2$ comes from adding states, where cross
+  terms do change the norm. Combining with $\otimes$ is a different operation,
+  and it leaves the norm alone.
+
+  </details>
+
+## Common mistakes
 
 <Callout type="warning">
-**The single most common error across this entire course: using an
+**The most common error in this course: using an
 amplitude directly instead of its squared modulus.** It shows up as early
-as Complex Numbers and as late as the Born rule; always the same fix,
-square the modulus first.
+as Complex Numbers and as late as the Born rule, and the fix is the same each
+time: square the modulus first.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating Hermitian and unitary as synonyms, or assuming one implies the
 other.** They're independent conditions; some operators (the Paulis) are
 special enough to be both, but that's not the general case.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting *which* slot an <Term id="inner-product">inner product</Term> convention conjugates.** This
 course conjugated the first argument throughout, matching bra-ket
 notation; always check a source's convention before mixing formulas.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. A $2\times2$ unitary matrix has real entries. Show that it must be a
    rotation matrix $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$
@@ -194,29 +222,35 @@ notation; always check a source's convention before mixing formulas.
    The two signs give the two families. With $+$:
 
    $$
-   U = \begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}, \qquad \det U = \cos^2\theta+\sin^2\theta = +1,
+   \begin{aligned}
+   U &= \begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}, \\
+   \det U &= \cos^2\theta+\sin^2\theta = +1,
+   \end{aligned}
    $$
 
    a rotation. With $-$:
 
    $$
-   U = \begin{pmatrix}\cos\theta&\sin\theta\\\sin\theta&-\cos\theta\end{pmatrix}, \qquad \det U = -\cos^2\theta - \sin^2\theta = -1,
+   \begin{aligned}
+   U &= \begin{pmatrix}\cos\theta&\sin\theta\\\sin\theta&-\cos\theta\end{pmatrix}, \\
+   \det U &= -\cos^2\theta - \sin^2\theta = -1,
+   \end{aligned}
    $$
 
    a reflection, in the line at angle $\theta/2$ through the origin.
 
-   The determinant is what separates them and it is the honest invariant here.
+   The determinant separates them, and it is the invariant to use here.
    Rotations preserve orientation, reflections reverse it, and no continuous
-   family connects the two: a real $2\times2$ unitary group has two disconnected
-   components. Notice also that conjugation never entered the argument, because
-   the entries were assumed real, so "unitary" collapsed to "orthogonal" from
-   the first line.
+   family connects the two, so the group of real $2\times2$ unitaries has two
+   disconnected components. Conjugation never entered the argument, because the
+   entries were assumed real, and "unitary" meant "orthogonal" from the first
+   line.
 
    The step most often skipped is the last one. Having found $c_2$ perpendicular
    to $c_1$, it is tempting to write down $(-\sin\theta,\cos\theta)$ and stop,
-   which quietly throws away the reflections that the question explicitly asks
-   for. Orthogonality fixes the line; only normalization fixes the length, and
-   it leaves a sign behind.
+   which throws away the reflections that the question asks for. Orthogonality
+   fixes only the line. Normalization fixes the length and leaves a sign
+   behind.
 
    </details>
 
@@ -240,15 +274,15 @@ notation; always check a source's convention before mixing formulas.
 
    Concretely, take $A = \mathrm{diag}(1,1,4)$. Both $(1,0,0)$ and
    $(1,1,0)/\sqrt2$ are eigenvectors with eigenvalue 1, and their overlap is
-   $1/\sqrt2 \ne 0$. Nothing is broken; they simply are not orthogonal.
+   $1/\sqrt2 \ne 0$. They are not orthogonal, and nothing is wrong with that.
 
-   What *is* guaranteed is weaker and still enough. The eigenvectors for
+   A weaker guarantee does hold, and it is enough. The eigenvectors for
    $\lambda = 1$ form a two-dimensional subspace, the eigenspace, and any
    orthonormal basis of that subspace consists of eigenvectors for the same
    eigenvalue. So an orthogonal pair can always be *chosen*, by running
    Gram-Schmidt inside the eigenspace, and the spectral theorem's promise of an
-   orthonormal eigenbasis survives. The choice just has to be made explicitly
-   rather than falling out of the theorem.
+   orthonormal eigenbasis survives. You do have to make that choice yourself,
+   because the theorem won't make it for you.
 
    The eigenvector for $\lambda = 4$ is in a different position. Its eigenvalue
    differs from 1, so the theorem applies with no caveat, and it is orthogonal
@@ -259,8 +293,8 @@ notation; always check a source's convention before mixing formulas.
    degenerate eigenvalue means the measurement outcome 1 does not determine the
    post-measurement state. The state collapses into the eigenspace, not onto a
    line, and pinning it down further requires a second observable that
-   distinguishes within that subspace. Degeneracy is the formal reason atoms
-   need more than one quantum number.
+   distinguishes within that subspace. Degeneracy is why atomic states need more
+   than one quantum number to label them.
 
    </details>
 
@@ -274,37 +308,37 @@ notation; always check a source's convention before mixing formulas.
    <summary>Answer</summary>
 
    $$
-   \dim(V\otimes W) = 2\times3 = 6, \qquad n+m-1 = 2+3-1 = 4.
+   \begin{aligned}
+   \dim(V\otimes W) &= 2\times3 = 6, \\
+   n+m-1 &= 2+3-1 = 4.
+   \end{aligned}
    $$
 
    The gap is 2.
 
-   The $-1$ in the parameter count is worth being able to justify. A simple
-   tensor is specified by a direction for $u$ and a direction for $v$, but the
-   pair $(u,v)$ and the pair $(2u,\ v/2)$ give the same product, so one scale
-   parameter is shared between the two factors and must not be counted twice.
-   That leaves $n + m - 1$.
+   Here is where the $-1$ comes from. A simple tensor is specified by a
+   direction for $u$ and a direction for $v$, but the pair $(u,v)$ and the pair
+   $(2u,\ v/2)$ give the same product, so one scale parameter is shared between
+   the two factors and must not be counted twice. That leaves $n + m - 1$.
 
    So the product states form a 4-parameter family sitting inside a
    6-dimensional space. They do not fill it, and the two dimensions they miss
    are where entanglement lives. In the strict sense, the simple tensors are a
    measure-zero subset: pick a vector in $V\otimes W$ at random and the
-   probability that it factors is zero. Entanglement is not an exotic special
-   case that has to be engineered, it is the generic situation, and product
-   states are the rarity.
+   probability that it factors is zero. In the space of states, entanglement
+   is the generic situation and product states are the rarity. (How easy a
+   given entangled state is to prepare and keep in a lab is a separate
+   question.)
 
-   The gap also grows with the dimensions, which is the real headline. At
+   The gap also grows with the dimensions. At
    $n=m=2$ it is $4-3=1$; at $n=m=3$, $9-5=4$; at $n=m=10$, $100-19=81$. A
    product grows faster than a sum, so the more room two systems have
    individually, the more overwhelmingly their joint states tend to be
    entangled.
 
-   One caution about the word "parameters": the counts above are complex
-   parameters before normalization and global phase are removed, and both
-   removals shave a small constant off each side. They do not change the
-   comparison, which is what the question turns on, but a count that disagrees
-   with these by one or two is probably measuring the physical state space
-   rather than the vector space.
+   The counts above are complex parameters before normalization and global phase
+   are removed. Removing them leaves $6-1=5$ for the joint states and
+   $(2-1)+(3-1)=3$ for the products, and the gap is still 2.
 
    </details>
 
@@ -336,42 +370,36 @@ notation; always check a source's convention before mixing formulas.
    average of the outcomes, so the midpoint can only be reached by weighting
    them equally. More generally, $\langle A\rangle$ divides the interval
    $[\lambda_{\min}, \lambda_{\max}]$ in the ratio of the two probabilities,
-   which is a useful sanity check on any two-outcome calculation.
+   which is a useful sanity check on any two-outcome calculation: it always
+   lies between the smallest and largest eigenvalues, so a result such as
+   $P(5) = 1.2$, or a negative probability, means something went wrong.
 
    Note what the question did *not* give you: $|\psi\rangle$ itself. It is not
-   needed, and it is not even determined by the data. Any state with
+   needed, and the data don't even determine it. Any state with
    $|\langle e_1|\psi\rangle|^2 = |\langle e_2|\psi\rangle|^2 = \tfrac12$ works,
    and there is a whole circle of them differing by the relative phase between
    the two components, all sharing this $\langle A\rangle$. An expectation value
-   is a single number extracted from a state; it cannot run backwards to recover
-   one.
-
-   The answer to reject is anything outside $[2,5]$, or a negative probability.
-   An expectation value always lies between the smallest and largest
-   eigenvalues, so if the algebra produces $P(5) = 1.2$ the arithmetic went
-   wrong before the physics did.
+   is one number taken from a state, and you can't recover the state from it.
 
    </details>
 
-5. Explain why the characteristic equation, completeness relation, and
-   Born rule are each, in their own way, consequences of requiring
-   *consistency* (probabilities summing to $1$, matrix elements
-   determining an operator fully) rather than being independent
-   assumptions bolted onto the theory.
+5. Explain how far the characteristic equation, completeness relation, and
+   Born rule each follow from requiring *consistency* (probabilities summing
+   to $1$, matrix elements determining an operator fully), and which of the
+   three remains an independent assumption.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The common thread is that each one is forced once you insist a
-   previously-made commitment be honoured everywhere, rather than being an extra
-   input.
+   The first two follow from definitions. The third has to be postulated,
+   though consistency leaves very little choice about its form.
 
    **The characteristic equation** is forced by the demand that an eigenvector
    be nonzero. $A|v\rangle = \lambda|v\rangle$ rearranges to
    $(A-\lambda I)|v\rangle = 0$, and asking for a nonzero solution is asking for
    $A - \lambda I$ to be non-invertible, which is exactly
-   $\det(A-\lambda I) = 0$. Nobody chose that polynomial; it is the
-   invertibility criterion applied to a demand already made.
+   $\det(A-\lambda I) = 0$. The polynomial is the invertibility criterion
+   applied to that demand.
 
    **The completeness relation** is forced by the demand that expanding a vector
    in a basis and reassembling it return the same vector.
@@ -383,38 +411,33 @@ notation; always check a source's convention before mixing formulas.
    elements determining an operator, the derivation of matrix multiplication,
    spectral decomposition, is that one identity inserted where it is convenient.
 
-   **The Born rule** is the one place where the argument is different in kind,
-   and it is worth being honest about that. Given that probabilities must be
+   **The Born rule** is different in kind, because it is a postulate. Given
+   that probabilities must be
    non-negative, sum to 1 across any orthonormal basis, and be unchanged by
    global phase, $|\langle e_i|\psi\rangle|^2$ is a natural candidate and is
    forced by normalization to have the right total, since
    $\sum_i|\langle e_i|\psi\rangle|^2 = \langle\psi|\psi\rangle = 1$. Gleason's
    theorem strengthens this to near-inevitability: in dimension three or higher,
-   the squared overlap is the *only* probability assignment consistent with
-   those requirements. But the link from mathematical object to observed
-   frequency is still a postulate; consistency narrows the field to one
-   candidate rather than deriving the candidate from nothing.
-
-   So the honest summary is that two of the three are theorems dressed as
-   definitions, and the third is a postulate that consistency leaves almost no
-   freedom in. The reason to see it this way is that it changes what you have to
-   remember: a formalism whose pieces are consequences of each other can be
-   reconstructed from a couple of commitments, whereas a list of independent
-   axioms can only be memorized.
+   every *noncontextual* assignment (one where a vector's probability does not
+   depend on which basis it is listed in) that is non-negative and sums to 1
+   has the form $\langle e_i|\rho|e_i\rangle$ for some density matrix $\rho$.
+   Requiring in addition that the outcome $|\psi\rangle$ be certain for the
+   state $|\psi\rangle$ forces $\rho = |\psi\rangle\langle\psi|$, which leaves
+   only the squared overlap. But the link from mathematical object to observed
+   frequency is still a postulate. Consistency narrows the field to one
+   candidate without deriving it from nothing.
 
    </details>
 
-6. Looking back across all eleven lessons: which single result would you
+6. Looking back across this course: which single result would you
    consider the most important prerequisite for everything that comes
    after it in this course? Defend your choice in two or three sentences.
 
    <details className="answer-reveal">
    <summary>A defensible answer</summary>
 
-   This one has no single correct answer, and it is not marked on which result
-   you name. It is marked on whether the defence actually traces dependencies,
-   so read the argument below as one worked example of the kind of case to make,
-   not as the answer.
+   There is no single correct answer here. A good defense traces dependencies,
+   and the argument below is one example of that kind of case.
 
    **The spectral theorem** is the strongest candidate. It is what lets a
    Hermitian operator be written $A = \sum_i \lambda_i|e_i\rangle\langle e_i|$,
@@ -423,8 +446,8 @@ notation; always check a source's convention before mixing formulas.
    are the projectors collapse acts by, and the Born rule has an orthonormal
    basis to compute overlaps against. Without it there is no guarantee that a
    general observable even *has* enough eigenvectors to span the space, and
-   expectation values, degeneracy, compatible observables and the whole
-   measurement chapter have nothing to stand on.
+   expectation values, degeneracy, compatible observables and the whole theory
+   of measurement have nothing to stand on.
 
    Two other choices are at least as defensible if the case is made properly.
    The **inner product with its conjugation** is more foundational in the strict
@@ -435,23 +458,17 @@ notation; always check a source's convention before mixing formulas.
    multiplication, in every basis change, and inside the spectral theorem
    itself.
 
-   What would *not* be a good answer is naming a result and then praising it in
-   the abstract. The question asks for a prerequisite, so the defence has to
-   name at least one specific later result that fails without it.
-
    </details>
 
 <PracticeLinks problems={practiceProblems} />
 
 <Callout type="note">
-**One honest note about what comes next.** This course kept its promise:
-everything in it was built from algebra, trigonometry and the three power
-series stated in Lesson 1, Complex Numbers for Physics, with no calculus
-assumed anywhere. That
-promise covers *this* course only. From **From Classical to Quantum**
-onward, single-variable calculus is assumed rather than taught, and there
-is no calculus lesson elsewhere in this curriculum to send you to. What
-is actually used is narrow and standard: derivatives $\frac{d}{dt}$ and
+**Calculus from here on.** Everything in this course was built from algebra,
+trigonometry and the three power series stated in Complex Numbers for
+Physics, with no calculus assumed anywhere. That holds for *this* course
+only. From **From Classical to Quantum** onward, single-variable calculus is
+assumed rather than taught, and there is no calculus lesson elsewhere in this
+curriculum. What it uses is narrow and standard: derivatives $\frac{d}{dt}$ and
 $\frac{d}{dx}$ (and partial derivatives once wavefunctions of $x$ and $t$
 appear), definite integrals as the continuous version of the sums used
 here, the exponential's defining property that
@@ -460,29 +477,12 @@ expansion with big-$O$ remainder ($f(\varepsilon)=f(0)+f'(0)\varepsilon+O(\varep
 The first lesson that needs any of it is **Time Evolution and the
 Schrödinger Equation**, which uses the last two. If those are unfamiliar,
 any introductory single-variable calculus text covers all of them well
-before its midpoint, and none of the material below the Quantum
-Mechanics track's Wave Mechanics course needs more than that.
+before its midpoint, and nothing in the Quantum Mechanics track before its
+Wave Mechanics course needs more than that.
 </Callout>
 
 ## Summary
 
-- No new mathematics. This lesson exercises the ten lessons before it in
-  combination.
-- The recap table above is worth returning to as a reference throughout
-  the rest of the Quantum Mechanics track.
-- The recurring theme across every derivation in this course:
-  consistency requirements (norms staying $1$, matrix elements
-  determining an operator, probabilities summing to $1$) are what force
-  the structure. Nothing here was arbitrary.
-
-## Two directions this toolkit opens
-
-<NextDiscovery>
-**Mathematical Foundations for Quantum Mechanics** is complete. Two
-directions wait on this toolkit, not one: **From Classical to Quantum**
-takes this same linear algebra and builds the postulates, dynamics, and
-physical predictions of quantum theory on top of it, while the **Quantum
-Computing** track spends its entire first course applying it to qubits,
-gates, and circuits. State vectors, entanglement, measurement: all of it
-downstream of a lesson already sitting in the table above.
-</NextDiscovery>
+- A real symmetric matrix with $M^2=I$ is unitary.
+- A Hermitian matrix's eigenvectors for different eigenvalues are orthogonal.
+- A tensor product of normalized states is normalized.

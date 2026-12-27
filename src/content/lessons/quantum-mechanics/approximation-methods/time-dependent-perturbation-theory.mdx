@@ -1,36 +1,17 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { firstOrderTransitionProbability, exactTwoLevelTransitionProbability } from "@/lib/quantum/approximationMethods";
 import { LazyRabiExplorer } from "@/components/simulators/rabi-explorer/LazyRabiExplorer";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { PhaseDrift, TransitionCurves } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/approximation-methods/time-dependent-perturbation-theory"
 );
 
-export const omegaFi = 1;
-export const tValues = Array(60).fill(0).map((_, i) => (i / 59) * 3);
-export const couplingStrengths = [0.01, 0.05, 0.1, 0.2, 0.3, 0.5];
-
-export const transitionCurveFrames = couplingStrengths.map((V) => ({
-  paramLabel: `V = ${V}`,
-  series: [
-    {
-      label: "Perturbative (1st order)",
-      color: "accent",
-      points: tValues.map((t) => ({ x: t, y: firstOrderTransitionProbability(V, omegaFi, t) })),
-    },
-    {
-      label: "Exact (RK4)",
-      color: "brand",
-      points: tValues.map((t) => ({ x: t, y: exactTwoLevelTransitionProbability(0, 1, V, t, 300) })),
-    },
-  ],
-}));
-
 export const lessonMeta = {
   title: "Time-Dependent Perturbation Theory",
   description:
-    "First-order time-dependent perturbation theory gives a closed-form transition probability for a suddenly-switched-on coupling, verified against a direct 2-level Runge-Kutta integration: nearly exact for weak coupling, and dramatically wrong, predicting the wrong long-time probability entirely, once the coupling gets strong.",
+    "The chance of a transition when a weak coupling is switched on, and how it fails when the coupling is strong.",
   course: "approximation-methods",
   module: "time-dependent-perturbation-theory",
   order: 1,
@@ -38,45 +19,32 @@ export const lessonMeta = {
   estimatedMinutes: 25,
   prerequisites: ["quantum-mechanics/approximation-methods/the-wkb-approximation"],
   objectives: [
-    "State the first-order transition probability formula for a constant perturbation switched on at t=0",
-    "Explain physically what each factor (Vfi, ωfi, t) controls in the resulting probability",
+    "State the first-order transition probability formula for a constant perturbation switched on at $t=0$",
+    "Explain physically what each factor ($V_{fi}$, $\\omega_{fi}$, $t$) controls in the resulting probability",
     "Identify, from a direct numerical comparison, the regime where first-order perturbation theory breaks down",
   ],
   related: [
     {
       slug: "quantum-hardware/control-and-readout/control-electronics",
-      note: "This lesson's exact two-level Rabi solution (the RK4-verified 'exact' curve, not the perturbative one) is reused directly there to compute real microwave pulse durations for single-qubit gates.",
+      note: "Uses the exact two-level Rabi solution, not the first-order formula, to compute microwave pulse durations for single-qubit gates.",
     },
   ],
 };
 
-<LessonHook eyebrow="A question a stationary state cannot answer">
-Every previous lesson in this course asked what the corrected energy is. This one asks something a stationary state cannot answer: switch on a coupling between two states at t=0, and what is the probability of finding the system in the other one later?
+<LessonHook>
+A system sits in state $|i\rangle$. At $t=0$ a perturbation $V$ switches on, coupling it to a nearby state $|f\rangle$. What is the probability of finding it in $|f\rangle$ at time $t$?
 </LessonHook>
 
-## Switch on a coupling and wait
+## The transition problem
 
-A system sits in state $|i\rangle$. At $t=0$ a perturbation $V$ switches
-on, coupling it to a nearby state $|f\rangle$. What is the probability of
-finding it in $|f\rangle$ at time $t$?
+The same question is behind every spectral line, every laser and every
+gate pulse applied to a real qubit. Correcting an energy cannot answer it,
+because energies say what the levels are, not how a system moves between
+them. The leading-order answer is a short formula, and an exact solution
+shows how far it can be pushed before it starts reporting probabilities
+greater than one.
 
-This is the question behind every spectral line, every laser, and every
-gate pulse applied to a real qubit, and it cannot be answered by
-correcting an energy: energies say what the levels are, not how a system
-moves between them. What follows is the leading-order answer, together
-with an honest measurement of how far it can be pushed before it starts
-reporting probabilities greater than one.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/b/ba/II_Rabi.jpg"
-  alt="Portrait photograph of physicist Isidor Isaac Rabi, taken in 1944"
-  caption="Isidor Isaac Rabi, photographed in 1944. The oscillation this lesson's exact two-level solution produces carries his name: he showed in the 1930s that a driven two-level system cycles between its states rather than settling into one, which is the behaviour the perturbative formula below fails to see."
-  credit="Nobel Foundation"
-  creditUrl="https://commons.wikimedia.org/wiki/File:II_Rabi.jpg"
-  license="Public domain"
-/>
-
-## The first-order probability, and an exact check
+## First-order transition probability and the exact solution
 
 ### The first-order transition probability
 
@@ -85,47 +53,63 @@ $|f\rangle$ (matrix element $V_{fi}$), separated by
 $\omega_{fi}=(E_f-E_i)/\hbar$, first-order time-dependent perturbation
 theory gives:
 
+<LabeledEquation labels={[
+  { term: "t-tdpt-height", symbol: "4|V|²/ħ²ω²", text: "how high it can reach", narrow: "the ceiling", side: "above" },
+  { term: "t-tdpt-osc", symbol: "sin²(ωt/2)", text: "rises and falls in time", narrow: "oscillation", side: "below" },
+]}>
+
 $$
-P_{i\to f}(t) = \frac{4|V_{fi}|^2}{\hbar^2\omega_{fi}^2}\sin^2\!\left(\frac{\omega_{fi}t}{2}\right)
+P_{i\to f}(t) = \term{t-tdpt-height}{\frac{4|V_{fi}|^2}{\hbar^2\omega_{fi}^2}}\term{t-tdpt-osc}{\sin^2\!(\tfrac{\omega_{fi}t}{2})}
 $$
 
-This is derived by integrating $i\hbar\dot c_f=V_{fi}e^{i\omega_{fi}t}$ to
-first order in $V$, starting from $c_f(0)=0,c_i(0)=1$ (a standard,
-if lengthy, integration this lesson states without re-deriving step
-by step). Two limits worth noting: as $\omega_{fi}\to0$ (degenerate
-levels), the formula's $\sin^2$ ratio limit gives
-$P_{i\to f}(t)\to|V_{fi}|^2t^2/\hbar^2$ (quadratic growth); for
+</LabeledEquation>
+
+It comes from integrating $i\hbar\dot c_f=V_{fi}e^{i\omega_{fi}t}$ to
+first order in $V$, starting from $c_f(0)=0,c_i(0)=1$, a standard if
+lengthy integration. There are two cases. As $\omega_{fi}\to0$ (degenerate
+levels), the limit of the $\sin^2$ ratio gives
+$P_{i\to f}(t)\to|V_{fi}|^2t^2/\hbar^2$, which grows quadratically. For
 $\omega_{fi}\neq0$, $P_{i\to f}(t)$ oscillates, bounded by
 $4|V_{fi}|^2/\hbar^2\omega_{fi}^2$.
 
 ### An exact comparison
 
-Because this is only a two-level system, the *exact* (non-perturbative)
-answer is also directly computable: numerically integrate
+With only two levels, the *exact* (non-perturbative) answer can also be
+computed: numerically integrate
 $i\hbar\dot{\vec c}=H\vec c$ with
 $H=\begin{pmatrix}E_i&V\\V&E_f\end{pmatrix}$ via fourth-order
-Runge-Kutta, a general-purpose small-step ODE method that knows nothing
-about perturbation theory. It makes no assumption that $V$ is small,
-which is what makes it a usable check instead of a restatement: the two
-calculations can disagree, and where they do is informative.
+Runge-Kutta, a general-purpose small-step ODE method. It makes no
+assumption that $V$ is small, so it can disagree with the formula, and
+where it does, you can see the approximation failing.
 
 ## Reading the formula factor by factor
 
-Read the formula factor by factor. $|V_{fi}|^2$ sets the overall
-strength: with no coupling there is no transition, whatever else is true.
-The $\sin^2(\omega_{fi}t/2)$ makes the probability oscillate rather than
-climb toward a plateau, so a system can cross to $|f\rangle$ and then
-cross back. That is required by <Term id="unitary-operator">unitary</Term> evolution, not an oddity: nothing
+$|V_{fi}|^2$ sets the overall strength: with no coupling there is no
+transition, whatever else is true. The $\sin^2(\omega_{fi}t/2)$ makes the
+probability oscillate instead of climbing toward a plateau, so a system can
+cross to $|f\rangle$ and then cross back.
+<Term id="unitary-operator">Unitary</Term> evolution requires this: nothing
 is lost, so nothing accumulates.
 
-The $1/\omega_{fi}^2$ out front is the piece worth dwelling on. It says
+The $1/\omega_{fi}^2$ out front says
 the transition is easiest between levels that are close in energy, and it
 is why the formula's ceiling $4|V_{fi}|^2/\hbar^2\omega_{fi}^2$ blows up
-as the levels approach degeneracy. A ceiling that exceeds $1$ is not a
-prediction; it is the approximation reporting that it has left its
-domain, and the worked example below walks straight into that.
+as the levels approach degeneracy. A ceiling above $1$ means the
+approximation has left its range of validity, and the strongest coupling in
+the worked example below sits right at that edge.
 
-## Weak coupling against strong, side by side
+<PredictBeforeReveal
+  question="With $\hbar=\omega_{fi}=1$ and coupling $V=0.5$, the first-order probability peaks at exactly 1. Does the exact probability climb as high?"
+  options={[
+    { label: "Yes: it reaches 1 too, at a different time", value: "both-one" },
+    { label: "No: it overshoots the first-order peak", value: "over" },
+    { label: "No: it tops out at only 1/2", value: "half" },
+  ]}
+  correctValue="half"
+  explanation="Unitarity would allow the exact curve to reach 1, but it never gets there. The exact two-level solution peaks at $4V^2/(\omega_{fi}^2 + 4V^2)$, which at $V = 0.5$ and $\omega_{fi} = 1$ is exactly 1/2. It reaches that at $t \approx 2.22$ and falls back to 0.363 by $t = 3$, while the perturbative curve is still climbing at $t = 3$, where it reads 0.995. The difference is in the denominator: the level splitting $\omega_{fi}$ is a detuning, and a detuned two-level system never transfers its full population however hard it is driven. First order drops the $4V^2$ from that denominator, so it has no way to represent the limit."
+/>
+
+## Weak and strong coupling compared
 
 **Compare perturbative and exact transition probabilities for weak vs.
 strong coupling ($E_i=0,E_f=1,\hbar=1$).**
@@ -141,92 +125,73 @@ At $V=0.01$ the two agree to four decimal places. At $V=0.5$ and $t=3$
 the perturbative formula predicts $0.995$, a near-certain transition,
 while the exact calculation returns $0.363$.
 
-The disagreement is not a matter of accuracy. The exact system is
+The exact system is
 <Term id="rabi-oscillation">Rabi-oscillating</Term>: its transition probability rises, falls back, and
-repeats. The first-order formula captures the first rise and then keeps
-extrapolating it, so the further past the first peak you ask, the more
-confidently wrong the answer becomes. Longer times do not average the
-error out; they compound it.
+repeats. The oscillation is named for Isidor Isaac Rabi, who showed in the
+1930s that a driven two-level system cycles between its states instead of
+settling into one. The first-order formula repeats too, but with the wrong
+height and the wrong period, so the two curves drift out of step. The gap
+swings with their relative phase instead of growing steadily, and waiting
+longer does not average it out.
 
-Watching both curves over time, at several coupling strengths, makes the
-breakdown visible directly rather than only from the table's four rows.
-The strongest frame is the one to think about first. With
-$\hbar=\omega_{fi}=1$ the perturbative ceiling $4|V_{fi}|^2$ comes out to
-exactly $1$ at $V=0.5$, which is also the hard cap unitarity puts on the
-exact answer, so on that frame the two calculations are at least allowed
-to agree.
+Plotting both curves over time, at several coupling strengths, shows more
+of the breakdown than the table's four rows can. Start with the strongest.
+With $\hbar=\omega_{fi}=1$ the perturbative ceiling $4|V_{fi}|^2$ comes out
+to exactly $1$ at $V=0.5$, which is also the hard cap unitarity puts on the
+exact answer, so there the two calculations are at least allowed to agree.
 
-<PredictBeforeReveal
-  question="At V=0.5 the perturbative ceiling is exactly 1, and unitarity caps the exact probability at 1 as well. Do the two curves in fact climb to the same height?"
-  options={[
-    { label: "Yes: both reach 1, they just arrive there at different times", value: "both-one" },
-    { label: "No: the exact curve overshoots, peaking above the perturbative one", value: "over" },
-    { label: "No: the exact curve tops out at 1/2, half the perturbative ceiling", value: "half" },
-  ]}
-  correctValue="half"
-  explanation="Sharing a ceiling is not the same as reaching it. The exact two-level solution peaks at 4V²/(ωfi² + 4V²), which at V=0.5 and ωfi=1 is exactly 1/2, and it gets there at t≈2.22 before turning back down to 0.363 by t=3. The perturbative curve is still climbing at t=3, where it reads 0.995. The denominator is the whole difference: the level splitting ωfi is a detuning, and a detuned two-level system never transfers its full population however hard it is driven. First order drops that term entirely, so it has no way to represent the limit."
-/>
-
-<ParametricCurve
-  frames={transitionCurveFrames}
-  sliderLabel="Coupling strength V"
-  referenceLines={[{ y: 1, label: "P = 1 (unitarity bound)" }]}
-  ariaLabel="Perturbative and exact transition probability against time from 0 to 3, with a slider for coupling strength V from 0.01 to 0.5 and a dashed reference line at P = 1. At V = 0.01 the two curves are indistinguishable, both rising to 0.0004. As V grows they part company: at V = 0.1 the perturbative curve reaches 0.0398 against the exact 0.0384; at V = 0.5 the perturbative curve is still climbing at t = 3, where it reads 0.995, while the exact curve has already peaked at 0.5 near t = 2.2 and fallen back to 0.363."
-/>
+<TransitionCurves />
 
 Increase $V$ from $0.01$ toward $0.5$. At weak coupling the two curves
-lie on top of one another. Past roughly $V\approx0.1$ the perturbative
-curve climbs through the exact curve's first peak and keeps going, while
-the exact curve turns over and comes back down, then repeats: the Rabi
-oscillation. The last frame stops just short of the dashed line, at
-$0.995$; hold $V=0.5$ and the perturbative curve rises to touch it exactly
-at $t=\pi$, and nudge $V$ any higher and it reports a probability above
-$1$. The arithmetic is
-not wrong. The formula is telling you it has been asked something outside
-its range, which is the most useful thing a leading-order approximation
-can do.
+lie on top of one another. Past roughly $V\approx0.1$ they part: the
+perturbative curve peaks higher, while the exact curve reaches its lower
+peak sooner and comes back down, which is the Rabi oscillation. At $V=0.5$
+and $t=3$ the formula reads $0.995$, just short of the dashed line, and it
+touches the line exactly at $t=\pi$. Push $V$ any higher and it reports a
+probability above $1$. The arithmetic is not wrong. The formula has been
+used outside its range, and a probability above $1$ is how you can tell.
 
-Notice where they first separate. It is not at some fixed time but at
-the exact curve's first turning point, which arrives sooner as $V$ grows.
-That is the practical statement of the validity condition
-$|V_{fi}|\ll\hbar|\omega_{fi}|$: first order is trustworthy for as long as
-the system has not yet had time to come back.
+The curves separate gradually, with no single moment where it happens, and
+sooner for stronger coupling. At $V=0.5$ the
+perturbative curve is already $22\%$ too high at $t=1.5$, well before the
+exact curve turns over at $t\approx2.22$. At short enough times,
+$|V_{fi}|t\ll\hbar$, the two agree at any coupling. Keeping them together
+for longer takes $|V_{fi}|\ll\hbar|\omega_{fi}|$, which keeps the heights
+matched, and even then the exact curve oscillates slightly faster, so the
+two slowly drift out of step. At weak coupling that drift takes many
+periods to show:
 
-The frames above sample a handful of coupling strengths at one fixed
-level splitting, $\omega_{fi}=1$, and that splitting is a detuning: how
-far the two levels sit from degeneracy. It is the term in
-$4V^2/(\omega_{fi}^2+4V^2)$ that holds the exact curve below $1$, and the
-one first order throws away. Nothing in the frames lets you vary it. The
-explorer below
-runs the identical exact two-level engine (`exactTwoLevelTrajectory`, the
-same underlying solver behind `exactTwoLevelTransitionProbability` used
-throughout this lesson) with the detuning made adjustable, a parameter
-the static frames hold fixed, and draws the corresponding Bloch-sphere
-trajectory live.
+<PhaseDrift />
 
-<InteractiveSection title="Watch the exact curve actually oscillate" description="Set the detuning to 1 to reproduce the frames above, then increase the coupling strength V and watch the population curve trace the same exact Rabi oscillation, with the Bloch vector sweeping and returning rather than just climbing off a static frame. Now drag the detuning down to zero: the ceiling rises to a full 1, because at zero detuning the two levels are degenerate and even a weak coupling eventually moves the whole population across. That ceiling, 4V²/(Δ²+4V²), is the unitarity-respecting behavior the perturbative curve above cannot reproduce at any detuning.">
+Every curve above uses the same level splitting, $\omega_{fi}=1$. That
+splitting is a detuning, meaning how far the two levels sit from
+degeneracy. It is the term in $4V^2/(\omega_{fi}^2+4V^2)$ that holds the
+exact curve below $1$, and first order throws it away. In the explorer
+below you can vary it, watching the same exact two-level solution and its
+Bloch-sphere trajectory drawn live.
+
+<InteractiveSection title="Watch the exact curve oscillate" description="Set the detuning to 1 to match the level splitting of the curves above. The coupling $\Omega$ here is the $V$ of those curves, so at 0.2, 0.3 or 0.5 the exact curve is the same one, followed to $t = 10$. Raise the coupling and watch the Rabi oscillation, with the Bloch vector sweeping and returning. Now drag the detuning down to zero: the ceiling rises to a full 1, because at zero detuning the two levels are degenerate and even a weak coupling eventually moves the whole population across. The perturbative curve above cannot reproduce that ceiling, $4V^2/(\Delta^2+4V^2)$, at any detuning.">
   <LazyRabiExplorer />
 </InteractiveSection>
 
-## Where a factor of 2.7 appears
+## When first order fails
 
-<Callout type="warning">
+<Callout type="mistake">
 **Trusting the perturbative formula for strong coupling or long times.**
 The worked example's $V=0.5$ case shows a factor-of-2.7 disagreement.
 First-order perturbation theory is a leading-order approximation, valid
 specifically when $|V_{fi}|\ll\hbar|\omega_{fi}|$ (weak coupling relative
-to the energy splitting). Universal accuracy was never on offer.
+to the energy splitting).
 </Callout>
 
-<Callout type="warning">
-**Interpreting $P_{i\to f}(t)$ growing past its perturbative bound as
+<Callout type="mistake">
+**Interpreting a perturbative $P_{i\to f}(t)$ above $1$ as
 physical.** The exact probability is always $\leq1$ by unitarity, no
-matter how strong $V$ is; if a perturbative estimate exceeds what's
-physically sensible, that's itself a signal the perturbative
-approximation has broken down, and should be read that way.
+matter how strong $V$ is, so a perturbative estimate above that tells you
+the approximation has broken down.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. In the limit $\omega_{fi}\to0$ (degenerate $E_i,E_f$), what happens to
    $P_{i\to f}(t)$ as $t$ grows? Does it stay bounded, or grow without
@@ -235,21 +200,24 @@ approximation has broken down, and should be read that way.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   It grows without limit, as $t^2$, and it is flatly inconsistent with
-   $P\le1$ past a certain time. That inconsistency is a fact about the
-   approximation, not about the physics.
+   It grows without limit, as $t^2$, so past a certain time it breaks
+   $P\le1$. The fault is in the approximation, not the physics.
 
    Taking $\omega_{fi}\to0$ with $\sin^2(x)\to x^2$ for small argument:
 
    $$
-   P_{i\to f}(t) = \frac{4|V_{fi}|^2}{\hbar^2\omega_{fi}^2}\sin^2\!\left(\frac{\omega_{fi}t}{2}\right) \longrightarrow \frac{4|V_{fi}|^2}{\hbar^2\omega_{fi}^2}\cdot\frac{\omega_{fi}^2t^2}{4} = \frac{|V_{fi}|^2t^2}{\hbar^2}
+   \begin{aligned}
+   P_{i\to f}(t) &= \frac{4|V_{fi}|^2}{\hbar^2\omega_{fi}^2}\sin^2\!\left(\frac{\omega_{fi}t}{2}\right) \\
+   &\longrightarrow \frac{4|V_{fi}|^2}{\hbar^2\omega_{fi}^2}\cdot\frac{\omega_{fi}^2t^2}{4} \\
+   &= \frac{|V_{fi}|^2t^2}{\hbar^2}
+   \end{aligned}
    $$
 
-   which passes $1$ at $t=\hbar/|V_{fi}|$ and keeps climbing. A probability
-   of $4$ is not a prediction anyone should carry away.
+   which passes $1$ at $t=\hbar/|V_{fi}|$ and keeps climbing, so that later
+   it reports a probability of $4$.
 
-   What actually happens is available in closed form, because at zero
-   detuning the exact two-level solution is the resonant Rabi formula:
+   The exact answer has a closed form here, because at zero detuning the
+   two-level solution is the resonant Rabi formula:
 
    $$
    P^{\text{exact}}_{i\to f}(t) = \sin^2\!\left(\frac{|V_{fi}|t}{\hbar}\right)
@@ -257,16 +225,21 @@ approximation has broken down, and should be read that way.
 
    which oscillates between $0$ and $1$ forever. Expanding it for small
    argument gives $|V_{fi}|^2t^2/\hbar^2$, the perturbative answer exactly.
-   So first order is not wrong; it is the leading term of the truth, and
-   it stays good as long as the argument of that sine is small.
+   So first order is the leading term of the exact answer, and it stays
+   good as long as the argument of that sine is small.
 
-   The lesson to extract is about which parameter has to be small. It is
-   not $|V_{fi}|$ on its own. It is the dimensionless combination
-   $|V_{fi}|t/\hbar$, so *any* coupling, however weak, eventually breaks
-   the formula if you wait long enough. Time-dependent perturbation theory
-   is a short-time approximation, and the practical test is the one the
-   formula fails here: if it reports $P$ approaching $1$, it has already
-   stopped being trustworthy, because its own validity required $P\ll1$.
+   How small is small enough therefore depends on time. At
+   resonance the quantity that must be small is not $|V_{fi}|$ on its own
+   but the dimensionless combination $|V_{fi}|t/\hbar$, so *any* coupling,
+   however weak, eventually breaks the formula if you wait long enough.
+   Away from resonance a weak coupling,
+   $|V_{fi}|\ll\hbar|\omega_{fi}|$, lasts far longer than
+   $\hbar/|V_{fi}|$: the height of the oscillation stays right, and what
+   eventually spoils the formula is a slow drift in phase, of order
+   $|V_{fi}|^2t/(\hbar^2\omega_{fi})$. Keeping $|V_{fi}|t/\hbar$ small is
+   safe at any splitting. In practice, if the formula reports $P$
+   approaching $1$, it has already stopped being trustworthy, because its
+   own derivation assumed $P\ll1$.
 
    </details>
 
@@ -281,8 +254,8 @@ approximation has broken down, and should be read that way.
    read $0.00\%$, $0.04\%$, $3.7\%$ and $174\%$ error, so the $5\%$ line
    falls between the $V=0.1$ and $V=0.5$ rows, much nearer the first.
 
-   The rows do better than bracket the answer, though, because they reveal
-   the parameter that controls it. Compare the two ceilings. First order
+   The rows also show which parameter controls the error. Compare the two
+   ceilings. First order
    caps out at $4V^2/\omega_{fi}^2$; the exact solution caps out at
    $4V^2/(\omega_{fi}^2+4V^2)$. Their ratio is
 
@@ -295,20 +268,22 @@ approximation has broken down, and should be read that way.
    report. Setting $4V^2/\omega_{fi}^2=0.05$ puts the $5\%$ threshold at
    $V\approx0.11$.
 
-   The $V=0.5$ row does not follow the rule, and the discrepancy is
-   informative rather than a failure of the estimate. The ratio formula
-   compares peak heights; at $V=0.5$ and $t=3$ the exact curve has already
+   The $V=0.5$ row does not follow the rule, because the ratio formula
+   compares only peak heights. At $V=0.5$ and $t=3$ the exact curve has already
    passed its peak and fallen back to $0.363$ while the perturbative curve
    is still climbing toward $0.995$. So a second error has appeared on top
    of the amplitude error: the perturbative curve has the wrong *period*
    as well as the wrong height, and once the two are out of step the
    disagreement depends on when you look.
 
-   That is the honest way to state the validity condition. Not "$V$ small"
-   but $|V_{fi}|\ll\hbar|\omega_{fi}|$ *and* a time short enough that the
-   exact system has not yet turned around. Once it has, the error stops
-   being a percentage and becomes a matter of comparing two curves that no
-   longer have anything to do with each other.
+   So the validity condition has two parts, $|V_{fi}|\ll\hbar|\omega_{fi}|$
+   *and* a time short enough that the frequency error has not accumulated. The exact solution oscillates at
+   $\sqrt{\omega_{fi}^2+4|V_{fi}|^2/\hbar^2}$ rather than $\omega_{fi}$,
+   so the curves slip out of step by a phase of roughly
+   $|V_{fi}|^2t/(\hbar^2\omega_{fi})$, which has to stay much less than
+   $1$. Turning around is not what breaks the formula: at $V=0.01$ the two
+   still agree to $0.1\%$ at $t=10$, after the exact curve has turned
+   around three times.
 
    </details>
 
@@ -324,18 +299,16 @@ approximation has broken down, and should be read that way.
    reaches $|f\rangle$ came out of $|i\rangle$ and is still available to
    come back. Nothing about the coupling distinguishes the two directions.
 
-   The stronger version of the argument does not even need the count to be
-   two. For a closed system with a time-independent $H$ and finitely many
+   A stronger version of the argument works for more than two states. For a
+   closed system with a time-independent $H$ and finitely many
    levels, every amplitude is a finite sum $\sum_k a_k e^{-iE_kt/\hbar}$
    of pure phases. A finite sum of phases cannot settle down: it is
    quasi-periodic and returns arbitrarily close to its starting value,
-   again and again. Monotone approach to a limit is simply not among the
-   behaviours available. Here, with exactly two eigenvalues, the return is
-   not merely approximate but exactly periodic, which is the Rabi
-   oscillation the numerical curve shows.
+   again and again. It cannot approach a limit monotonically. Here, with
+   exactly two eigenvalues, the return is not just approximate but exactly
+   periodic, which is the Rabi oscillation the numerical curve shows.
 
-   The point that makes this worth understanding rather than reciting is
-   that real atoms *do* decay monotonically, and that is not a violation.
+   Real atoms *do* decay monotonically, though, and that breaks no rule.
    An excited atom in free space empties into a continuum of photon modes,
    with infinitely many final states rather than one. Each individual mode
    would still like to give the population back, but they return it at
@@ -345,14 +318,14 @@ approximation has broken down, and should be read that way.
    transition *rate*, linear rather than oscillating growth, obtained by
    summing this same $\sin^2$ formula over a dense band of final states.
 
-   So the correct statement is that irreversibility comes from the size of
-   the final-state space, never from the dynamics being non-unitary. Two
-   levels oscillate. A continuum decays. Both evolve unitarily.
+   So irreversibility comes from the size of the final-state space, never
+   from the dynamics being non-unitary. Two levels oscillate and a
+   continuum decays, and both evolve unitarily.
 
    </details>
 
-4. Why does this lesson use direct Runge-Kutta integration as the
-   "exact" check, rather than another perturbative formula at a higher
+4. Why check the formula with direct Runge-Kutta integration as the
+   "exact" answer, instead of with a perturbative formula at a higher
    order?
 
    <details className="answer-reveal">
@@ -367,31 +340,68 @@ approximation has broken down, and should be read that way.
    the same starting point, and still inherits whatever goes wrong when
    the expansion parameter stops being small. It would give a different
    number, and no way to tell whether the difference was progress. Worse,
-   the perturbation series is generally asymptotic rather than convergent,
-   so past a certain order the terms start growing again and "higher
-   order" is not reliably "more accurate."
+   although the series for this two-level problem does converge at every
+   $V$ and $t$, its early partial sums swing well away from the answer
+   when $|V|t/\hbar$ is large, so "higher order" is not reliably "more
+   accurate."
 
    Runge-Kutta assumes nothing about $V$. It integrates
    $i\hbar\dot{\vec c}=H\vec c$ as written, and its error comes from a
    completely different source: the finite step size, which can be shrunk
    until the answer stops moving, with no reference to how large $V$ is.
-   Two methods whose errors have unrelated causes can disagree
-   informatively. Two methods sharing an error source can only agree
-   uninformatively.
+   When two methods' errors have unrelated causes, a disagreement between
+   them tells you something. When they share an error source, their
+   agreement tells you little.
 
-   The choice is affordable here for a specific reason worth noticing.
-   The system is two-dimensional, so "just solve it" costs almost nothing.
-   That is exactly the situation where a validity check should be built,
-   and it is why this lesson's example is a system nobody needs
-   perturbation theory for: calibrating a tool against a known answer
-   requires a known answer. The finding then transfers to the systems
-   where the exact route is unavailable and the first-order formula is all
-   there is.
+   It is also cheap here, because the system is two-dimensional and solving
+   it outright costs almost nothing. That makes it a good place to test the
+   approximation, since you can only calibrate a tool against an answer you
+   know. What you learn carries over to systems where the exact route is
+   unavailable and the first-order formula is all there is.
 
-   As a further check, this particular problem also has a closed-form
-   solution, the Rabi formula with its $4V^2/(\omega_{fi}^2+4V^2)$ ceiling,
-   so the numerical integration is itself verifiable rather than being
-   trusted on reputation.
+   This problem also has a closed-form solution, the Rabi formula with its
+   $4V^2/(\omega_{fi}^2+4V^2)$ ceiling, so the numerical integration can
+   itself be checked.
+
+   </details>
+
+5. A particle is in the ground state of an infinite well on $0<x<L$. The right
+   wall suddenly jumps to $x=2L$. Is the particle now in a stationary state of
+   the new well, and which new energy is it most likely to have?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   It is not in a stationary state. The jump is too quick for the wavefunction
+   to move, so it is still $\psi=\sqrt{2/L}\,\sin(\pi x/L)$ on the left half and
+   zero on the right. The new eigenstates are
+   $\phi_n(x)=\sqrt{1/L}\,\sin(n\pi x/2L)$, and the old state is a sum of them
+   with coefficients $c_n=\int_0^L\phi_n\psi\,dx$:
+
+   $$
+   c_1=\frac{4\sqrt2}{3\pi},\qquad c_2=\frac{1}{\sqrt2}
+   $$
+
+   The lowest new energy has probability $32/9\pi^2\approx0.36$ and the second
+   has $0.50$, which makes the second the most likely. It equals the old ground
+   state energy. The other $0.14$ is spread over odd $n\ge3$.
+
+   From then on these probabilities stay fixed while $|\Psi|^2$ keeps changing.
+   The particle never settles into the new ground state or any other single
+   level.
+
+   </details>
+
+6. The coupling $V$ is switched off suddenly at time $T$. What happens to
+   $P_{i\to f}$ afterwards? Does the system drift back to $|i\rangle$?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   It stays at the value it had at $T$. With $V$ gone, $H=H_0$, and
+   $|i\rangle$ and $|f\rangle$ are its eigenstates, so each amplitude only turns
+   in phase and nothing pulls the system back. Other observables can still
+   oscillate, because the relative phase between the two keeps turning.
 
    </details>
 
@@ -402,20 +412,11 @@ approximation has broken down, and should be read that way.
 - First-order time-dependent perturbation theory gives
   $P_{i\to f}(t)=\dfrac{4|V_{fi}|^2}{\hbar^2\omega_{fi}^2}\sin^2(\omega_{fi}t/2)$
   for a constant perturbation switched on at $t=0$.
-- Checked directly against exact 2-level Runge-Kutta integration: nearly
-  exact for weak coupling, badly wrong (off by a factor of $\sim2.7$ in
-  this course's worked example) for strong coupling and long times.
-- A perturbative ceiling above $P=1$ is the formula flagging its own
-  failure, which makes it a usable diagnostic instead of a hidden trap.
-- First order is reliable until the exact solution reaches its first
-  turning point, and that arrives sooner as the coupling grows.
-
-## A different kind of complication entirely
-
-<NextDiscovery>
-This closes **Approximation Methods**. The next course, **Identical
-Particles & Many-Body Systems**, tackles a completely different kind of
-complication: not an approximation to a single particle's Hamiltonian,
-but the fundamental indistinguishability of multiple identical
-particles.
-</NextDiscovery>
+- Against exact 2-level Runge-Kutta integration it is nearly exact for
+  weak coupling and badly wrong (off by a factor of $\sim2.7$ in the worked
+  example above) for strong coupling and long times.
+- A perturbative ceiling above $P=1$ means the formula has failed, and you
+  can see that without knowing the exact answer.
+- First order is reliable while $|V_{fi}|t/\hbar$ is small. When
+  $|V_{fi}|\ll\hbar|\omega_{fi}|$ it lasts much longer, until a slow phase
+  drift from the exact oscillation builds up.

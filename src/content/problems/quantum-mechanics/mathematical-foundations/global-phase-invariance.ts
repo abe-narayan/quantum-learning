@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const globalPhaseInvariance: ConceptualProblem = {
   meta: {
     slug: "global-phase-invariance",
-    title: "Why Global Phase Doesn't Affect Probabilities",
+    title: "Global Phase and Measurement Probabilities",
     course: "mathematical-foundations",
     lesson: "quantum-mechanics/mathematical-foundations/probability-and-quantum-states",
     difficulty: "intermediate",
@@ -22,27 +22,41 @@ export const globalPhaseInvariance: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["modulus squared", "magnitude squared", "absolute value squared", "squared magnitude", "squared modulus", "square of the modulus", "square of the magnitude", "amplitude squared", "born rule"],
+        phrases: ["modulus squared", "magnitude squared", "absolute value squared", "squared magnitude", "squared modulus", "square of the modulus", "square of the magnitude", "amplitude squared", "squared amplitude", "squared absolute value", "square of the absolute value", "norm squared", "squared norm", "born rule"],
         missingFeedback:
           "Say what a measurement probability is actually computed from. The answer turns entirely on what operation stands between an amplitude and a probability.",
       },
       {
-        phrases: ["modulus 1", "magnitude 1", "modulus of 1", "phase cancels", "cancels out", "doesn't affect the magnitude", "unit modulus"],
+        phrases: ["modulus 1", "magnitude 1", "modulus of 1", "phase cancels", "cancels out", "doesn't affect the magnitude", "unit modulus", "unit magnitude", "absolute value 1", "absolute value one", "magnitude one", "modulus one", "norm 1", "multiplied by its conjugate", "times its conjugate", "drops out", "disappears", "|e^{i\\alpha}|=1"],
         missingFeedback:
           "You have the operation. Now say what size the added factor has, and what that operation does to it.",
       },
     ],
+    // The chains that show the phase leaving the squared magnitude. Each part is
+    // a run of the chain itself, so a sentence that only names both ends of it
+    // does not count.
+    symbolicProofs: [
+      ["|e^{i\\alpha}|^2|<", ">|^2=|<"],
+      ["|e^{i\\alpha}|^2 |<", ">|^2=|<"],
+      ["|e^{i\\alpha}|^2=1", ">|^2=|<"],
+      ["|e^{i\\alpha}c|^2=|c|^2"],
+      ["|e^{i\\alpha} c|^2=|c|^2"],
+      ["|e^{i\\alpha}|^2|c|^2=|c|^2"],
+      ["|e^{i\\alpha}|^2 |c|^2=|c|^2"],
+    ],
     incorrectFeedback:
-      "You said the phase is 'unphysical' or 'a convention', which is the conclusion. Do it in two steps instead: write the formula a probability is computed from, then track what the factor e^{iα} does to each ingredient of that formula.",
-    partialFeedback: "One half is there. The other half is a single number: work out what |e^{iα}| equals, and then what happens to it under the operation the formula applies.",
+      "Calling the phase 'unphysical' or 'a convention' states the conclusion without showing it. Show it in two steps: write the formula a probability is computed from, then track what the factor $e^{i\\alpha}$ does to each ingredient of that formula.",
+    partialFeedback: "One half is there. The other half is a single number: work out what $|e^{i\\alpha}|$ equals, and then what happens to it under the operation the formula applies.",
     modelAnswers: [
       "Probabilities come from the modulus squared of an amplitude, and the added factor has modulus 1 for any real alpha. So it cancels out when you take the squared modulus, leaving every probability exactly as it was.",
       "The Born rule uses the squared magnitude, and multiplying by something of unit modulus doesn't affect the magnitude at all. The phase cancels against its own conjugate, so nothing observable changes.",
+      "P = |⟨x|e^{iα}ψ⟩|² = |e^{iα}|²|⟨x|ψ⟩|² = |⟨x|ψ⟩|²",
+      "|e^{iα}c|² = |c|²",
     ],
   },
   hints: [
     { text: "Write down the formula that turns a state and a measurement outcome into a probability. It is the only such formula in the course." },
-    { text: "Substituting e^{iα}|ψ⟩ pulls the same factor out of every inner product in that formula. Do the substitution and see where the factor ends up." },
+    { text: "Substituting $e^{i\\alpha}|\\psi\\rangle$ pulls the same factor out of every inner product in that formula. Do the substitution and see where the factor ends up." },
     { text: "The factor is now sitting inside the operation the formula applies at the end. Evaluate what that operation does to a number of unit length." },
   ],
   solution: {
@@ -53,10 +67,10 @@ export const globalPhaseInvariance: ConceptualProblem = {
       },
       {
         description: "Squaring the magnitude removes the phase entirely, since $|e^{i\\alpha}|=1$.",
-        latex: "P(\\lambda_i) = |e^{i\\alpha}\\langle e_i|\\psi\\rangle|^2 = |e^{i\\alpha}|^2|\\langle e_i|\\psi\\rangle|^2 = |\\langle e_i|\\psi\\rangle|^2",
+        latex: "\\begin{aligned} P(\\lambda_i) &= |e^{i\\alpha}\\langle e_i|\\psi\\rangle|^2 \\\\ &= |e^{i\\alpha}|^2|\\langle e_i|\\psi\\rangle|^2 \\\\ &= |\\langle e_i|\\psi\\rangle|^2 \\end{aligned}",
       },
     ],
-    finalAnswer: "Every probability is unchanged, because $|e^{i\\alpha}|=1$ for any real $\\alpha$.",
+    finalAnswer: "Each probability is a modulus squared, and $|e^{i\\alpha}|=1$ for any real $\\alpha$, so every probability is unchanged.",
   },
   explanation: {
     correctIdea: "Global phase is invisible to the Born rule because probabilities depend only on squared magnitudes.",

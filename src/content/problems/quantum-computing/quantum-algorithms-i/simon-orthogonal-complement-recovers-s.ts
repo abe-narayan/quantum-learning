@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
   meta: {
     slug: "simon-orthogonal-complement-recovers-s",
-    title: "Why n-1 Constraints Pin Down s Uniquely",
+    title: "What Survives After n−1 Independent Measurements",
     course: "quantum-algorithms-i",
     lesson: "quantum-computing/quantum-algorithms-i/simons-algorithm",
     difficulty: "advanced",
@@ -16,13 +16,13 @@ export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
     type: "conceptual",
     prompt:
       "Once you've collected $n-1$ linearly independent nonzero measured $z_i$'s, describe in words (no need for full Gaussian elimination) why their orthogonal complement in $\\mathbb{F}_2^n$ contains exactly one nonzero vector, and why that vector must be $s$.",
-    placeholder: "Each z_i cuts the space of candidate s's down by one dimension...",
+    placeholder: "Think about what each measured zᵢ says about s, then count how many candidates are left...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["n-1 independent constraints", "n-1 linearly independent equations", "independent constraint", "independent equation", "linearly independent", "each constraint cuts the dimension", "cuts the dimension", "reduces the dimension", "removes one dimension", "n unknowns", "n bits of freedom", "dimension count"],
+        phrases: ["n-1 independent constraints", "n-1 linearly independent equations", "independent constraint", "independent equation", "linearly independent", "each constraint cuts the dimension", "cuts the dimension", "reduces the dimension", "removes one dimension", "n unknowns", "n bits of freedom", "dimension count", "n-1 equations", "n minus 1", "rank n-1", "rank of n-1", "linearly independent"],
         missingFeedback:
           "Count. Say how many unknowns s has, how many usable measurement equations you collected, and what each one does to the space of candidates.",
       },
@@ -40,10 +40,16 @@ export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
           "orthogonal complement has dimension one",
           "two vectors",
           "two elements",
+          "2 elements",
+          "null space has dimension",
+          "kernel has dimension",
+          "nullity",
+          "unique nonzero",
+          "only one solution besides",
           "zero vector and",
         ],
         missingFeedback:
-          "You have the constraint tally and the reason the string you want qualifies. What is still missing is the size of the surviving set: work out its dimension over F₂ and then say how many elements a space of that size holds.",
+          "Next comes the size of the surviving set: work out its dimension over $F_2$ and then say how many elements a space of that size holds.",
       },
       {
         phrases: [
@@ -63,11 +69,11 @@ export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
           "hidden string is",
         ],
         missingFeedback:
-          "You know one nonzero vector survives, but not that it is the one you want. Add the step the algorithm's own derivation supplies: what does every measured z obey with respect to the hidden string, and what does that put the hidden string inside?",
+          "One nonzero vector survives; the remaining step is to show it is the one you want. The algorithm's own derivation supplies it: what does every measured z obey with respect to the hidden string, and what does that put the hidden string inside?",
       },
     ],
     incorrectFeedback:
-      "You described the algorithm's output without arguing about the solution set. Three separate things need saying: how much room n−1 good measurements leave in an n-bit string, how many nonzero vectors a space with that much room holds, and why the hidden string has to be one of them.",
+      "Describing the algorithm's output is not an argument about the solution set. Three separate things need saying: how much room $n-1$ good measurements leave in an $n$-bit string, how many nonzero vectors a space with that much room holds, and why the hidden string has to be one of them.",
     partialFeedback:
       "One or more of the three parts is missing. Check each: the amount of room left, the number of nonzero vectors that leaves, and the reason the hidden string has to be one of them.",
     modelAnswers: [
@@ -89,15 +95,15 @@ export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
       { description: "Every measured $z_i$ satisfies $z_i\\cdot s=0$ by the algorithm's own derivation (that's why it was measured at all), so the true hidden $s$ is guaranteed to be a solution. Only one nonzero solution exists in total, so that solution is $s$ itself." },
     ],
     finalAnswer:
-      "n−1 independent constraints leave a 1-dimensional solution space (2 vectors: zero and one nonzero vector), and since s always satisfies every constraint by construction, that unique nonzero vector must be s.",
+      "$n-1$ independent constraints leave a 1-dimensional solution space (2 vectors: zero and one nonzero vector), and since $s$ always satisfies every constraint by construction, that unique nonzero vector must be $s$.",
   },
   explanation: {
     correctIdea:
-      "Linear algebra over F₂ turns 'enough independent measurement outcomes' into 'exactly one nonzero candidate left,' and the derivation guarantees that candidate is the true hidden string.",
+      "Linear algebra over $F_2$ turns 'enough independent measurement outcomes' into 'exactly one nonzero candidate left,' and the derivation guarantees that candidate is the true hidden string.",
     whyCorrect:
-      "This is the same dimension-counting argument used throughout linear algebra, specialized to F₂, combined with the earlier derivation that z·s=0 always holds for the true s.",
+      "This is the same dimension-counting argument used throughout linear algebra, specialized to $F_2$, combined with the earlier derivation that $z\\cdot s = 0$ always holds for the true $s$.",
     whyWrong: [
-      "Assuming more than one nonzero vector could remain ignores the dimension count: exactly n−1 independent constraints on n unknowns always leaves a 1-dimensional (2-element) solution space, no more.",
+      "Assuming more than one nonzero vector could remain ignores the dimension count: exactly $n-1$ independent constraints on $n$ unknowns always leaves a 1-dimensional (2-element) solution space, no more.",
     ],
   },
 };

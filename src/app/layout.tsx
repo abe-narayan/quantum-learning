@@ -1,105 +1,84 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Fraunces } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Barlow } from "next/font/google";
+import localFont from "next/font/local";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { QuantumField } from "@/components/field/QuantumField";
-import { getLessonMeta } from "@/lib/content/lessons";
-import { START_LEARNING_SLUG } from "@/lib/nav";
+import { KeepHistoryState } from "@/components/layout/KeepHistoryState";
+import { accountsEnabled } from "@/lib/accounts/config";
 import {
   BASE_URL,
-  PROBLEM_COUNT,
   SITE_DESCRIPTION,
   SITE_NAME,
   buildOrganizationSchema,
   buildWebSiteSchema,
 } from "@/lib/structuredData";
+import { ScrollStops } from "@/lib/math/ScrollStops";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  // globals.css declares a closer stand-in: the one generated here sets this
+  // site's prose 1.4% wide, enough to rewrap a question when Barlow arrives.
+  adjustFontFallback: false,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// STIX Two Text, cut to Latin, Greek and common marks from the full OFL
+// release: Google's own subsets leave out daggers and Greek-in-math.
+const stix = localFont({
+  variable: "--font-stix",
+  src: [
+    { path: "./fonts/STIXTwoText.woff2", style: "normal", weight: "400 700" },
+    { path: "./fonts/STIXTwoText-Italic.woff2", style: "italic", weight: "400 700" },
+  ],
+  adjustFontFallback: "Times New Roman",
 });
 
-// Display face for the loudest headings only (lesson h1, page-header h1,
-// section-moment h2s inside lesson prose) — Geist Sans stays the body/UI
-// face everywhere else. Variable, so the whole weight range comes from one
-// file instead of several static cuts.
-//
-// `axes: ["opsz"]`, not `["opsz", "SOFT", "WONK"]`. Every axis requested here
-// is a dimension of design space Google Fonts has to keep in the served
-// file, and the three were not costing the same thing. Measured, latin
-// subset, straight from the Google Fonts CSS2 API:
-//
-//   opsz + SOFT + WONK + wght   121.0 KB   (what shipped)
-//   opsz + SOFT + wght          120.8 KB
-//   opsz + WONK + wght           67.5 KB
-//   opsz + wght                  67.3 KB
-//   wght alone                   36.6 KB
-//
-// SOFT alone was 53.5 KB of the file — 44% of the total — and WONK was
-// 200 bytes. Neither is reachable: an axis that is not `opsz` can only be
-// driven by an explicit `font-variation-settings`, and nothing in this
-// codebase writes one (§7 of globals.css styles the display voice with
-// `font-family`, `font-weight` and `font-size` only; the 35 `font-display`
-// call sites use `font-medium` and `font-semibold` and nothing else). Both
-// therefore rendered at their default instance — SOFT 0, WONK 0 — which is
-// exactly what the file without them is instanced to. Byte-identical
-// rendering, 53.7 KB smaller.
-//
-// `opsz` stays, and is load-bearing rather than decorative: `font-optical-
-// sizing: auto` is the CSS *initial* value, so a font exposing `opsz` has it
-// driven automatically by `font-size` with no CSS asking for it. This site
-// sets display type from 14px (the Start here cards in
-// GlossaryStartHere.tsx) to `clamp(3.75rem, 13vw, 9.5rem)` — up to 152px on
-// the Apex hero — which is most of Fraunces' 9–144 optical range. Dropping
-// it would flatten every large heading onto the 14pt drawing and save a
-// further 30.7 KB by visibly changing the design. It is the one axis
-// something actually varies.
-//
-// `preload: false` because `font-display: swap` (which next/font sets)
-// already paints every heading immediately in the fallback, so the preload
-// does not bring the largest text on screen any sooner — it only shortens
-// the window before the swap, while competing at high priority with the
-// resource that *does* decide LCP. That trade is worth making for the body
-// and metadata faces above, whose swap restyles the whole page; it is not
-// worth 67 KB on all 821 routes for one h1 and a handful of h2s. The swap
-// is free of layout shift either way: `adjustFontFallback` defaults on and
-// does emit the metric overrides — verified in the built CSS,
-// `@font-face{font-family:Fraunces Fallback;src:local(Times New Roman);
-// ascent-override:84.71%;descent-override:22.09%;line-gap-override:0.0%;
-// size-adjust:115.45%}`.
-//
-// Net: 173 KB of high-priority font preload on every route becomes 52.4 KB.
-const fraunces = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-  axes: ["opsz"],
+// STIX Two Text once more, for Greek and primes only, so it can stand before
+// Barlow in --sans. Barlow has no Greek, and the Arial fallback generated for it
+// would otherwise catch those letters first. Its prime stands far from the letter.
+// Files of its own (fonts/subsets.py), so the text font is not fetched twice.
+const stixGreek = localFont({
+  variable: "--font-stix-greek",
+  src: [
+    { path: "./fonts/STIXTwoText-Greek.woff2", style: "normal", weight: "400 700" },
+    { path: "./fonts/STIXTwoText-GreekItalic.woff2", style: "italic", weight: "400 700" },
+  ],
+  adjustFontFallback: false,
+  preload: false,
+  declarations: [{ prop: "unicode-range", value: "U+0370-03FF, U+2032-2034" }],
+});
+
+// STIX Two Math, which draws every formula (fonts/sqmath.py builds the file).
+// Not preloaded here: many pages have no formula. Those that do ask for it
+// early with components/ui/PreloadMathFont.
+const mathFont = localFont({
+  variable: "--font-math",
+  src: "./fonts/SQMath.woff2",
+  adjustFontFallback: false,
   preload: false,
 });
 
-// The tab title and the search-result snippet are the first sentences anyone
-// reads about this site, usually before they have seen a single page of it, so
-// they carry the whole "what is this, who is it for, why should I care" load.
-// The description names the three things a visitor can actually do here and the
-// range they span, rather than describing the site as a platform: "219 lessons
-// and 14 simulators" tells someone what they are getting, "an interactive
-// platform" tells them nothing.
-//
-// It is now *imported* from `SITE_DESCRIPTION` rather than kept in step with
-// it by hand. It carries a problem count, and a count that has to be retyped
-// in four files is a count that is wrong: this one said 549 against a real
-// corpus of 556 that grew twice in a day. `SITE_DESCRIPTION` derives that
-// figure from the generated problem-meta array, so the search snippet, the
-// JSON-LD and the web-app manifest cannot drift apart or fall behind the
-// corpus. See the note on `PROBLEM_COUNT` in src/lib/structuredData.ts for why
-// counting there is free of the build-memory cost the full registry carries.
+// The operators and brackets STIX Two Text does not have (\u27E9, \u2202,
+// \u221A, \u2297 and so on), for text: a small cut of the math font
+// (fonts/subsets.py), and only those.
+const stixSymbols = localFont({
+  variable: "--font-stix-symbols",
+  src: "./fonts/SQSymbols.woff2",
+  adjustFontFallback: false,
+  preload: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+2102, U+210F, U+2115, U+211D, U+2124, U+2190-2199, U+21A6, U+21D0-21D4, U+2200-2211, U+2213, U+2217-22EF, U+2308-230B, U+27E8-27EB, U+2713",
+    },
+  ],
+});
+
 const title = {
-  default: "StudyQuantum: Quantum Mechanics and Quantum Computing from Scratch",
+  default: "StudyQuantum: a free quantum mechanics and computing course",
   template: "%s · StudyQuantum",
 };
 const description = SITE_DESCRIPTION;
@@ -133,6 +112,15 @@ export const metadata: Metadata = {
   },
 };
 
+// The browser chrome around the page: the page color of whichever scheme the
+// device asks for. themeStore.ts puts the reader's own choice ahead of these.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#E2E8EB" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C1626" },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   // Site-wide JSON-LD: who publishes this site (Organization) and what this
   // site is (WebSite). Per-page structured data (LearningResource, Course,
@@ -142,124 +130,49 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      // globals.css smooth-scrolls <html>; this tells Next to switch that off
+      // while it changes route.
+      data-scroll-behavior="smooth"
+      className={`${barlow.variable} ${stix.variable} ${mathFont.variable} ${stixSymbols.variable} ${stixGreek.variable}`}
       suppressHydrationWarning
     >
       <head>
-        {/* No-flash theme script: runs synchronously during HTML parsing,
-            before first paint, so a returning visitor's explicit light/dark
-            choice (ThemeToggle, src/components/layout/ThemeToggle.tsx)
-            applies immediately instead of flashing the OS-default theme
-            first. "system" is written as its own attribute value, not encoded
-            as the absence of one: globals.css §4 gates the light palette on
-            `:root[data-theme="system"]` inside `prefers-color-scheme: light`,
-            so an unset attribute means dark, full stop. That is the site's
-            dark-first default and what a first-time visitor gets whatever
-            their OS is set to (globals.css §"Three selectors drive the
-            theme"). This comment used to claim the opposite, that an unset
-            attribute let `prefers-color-scheme` drive; it described the
-            selector the stylesheet had before the dark-first decision landed.
-            suppressHydrationWarning
-            above tells React to accept the DOM attribute this sets rather
-            than treat it as a mismatch. Keep this in sync with the storage
-            key/values ThemeToggle reads and writes.
-
-            The rename to StudyQuantum moved the key from `quantumlearn:theme`
-            to `studyquantum:theme`. This script is the single place the
-            forward-copy happens, and it happens here rather than in
-            ThemeToggle because it has to run before first paint anyway: a
-            returning visitor who chose light must not see one dark frame
-            while React boots. Read the new key; only if it is absent, read
-            the old one, use it, and copy it forward once so every later read
-            (this script, ThemeToggle, global-error.tsx) finds the new key. The
-            old key is left in place rather than removed: deleting it buys
-            nothing, and keeping it means a rollback to the previous build
-            still finds the reader's choice.
-
-            The whole body is inside one try/catch because `localStorage`
-            itself throws (not just its methods) when a browser is set to
-            block site data, and an uncaught throw in a synchronous head
-            script is a blank page. The inner try/catch around `setItem`
-            covers the quota/read-only case separately, so a failed copy
-            still leaves the theme applied for this page view. With nothing
-            stored at all, no attribute is written and globals.css's
-            dark-first default renders, which is the correct first-visit
-            page. */}
+        {/* Applies the reader's own light or dark choice before first paint.
+            With no choice stored, no attribute is set and globals.css follows
+            the device. The old key is from before the site was renamed.
+            `localStorage` itself can throw, hence the try. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              '(function(){try{var k="studyquantum:theme",t=localStorage.getItem(k);if(t===null){var o=localStorage.getItem("quantumlearn:theme");if(o!==null){t=o;try{localStorage.setItem(k,o)}catch(e){}}}if(t==="light"||t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()',
+              '(function(){try{var k="studyquantum:theme",t=localStorage.getItem(k)||localStorage.getItem("quantumlearn:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()',
           }}
         />
-        {/* Scroll-reveal safety net. `[data-reveal]` starts at `opacity: 0`
-            in globals.css and is revealed by an IntersectionObserver
-            (src/components/motion/Reveal.tsx). With scripting disabled that
-            observer never runs, and every revealed section would be
-            permanently invisible — the worst possible failure mode for a
-            site whose content is the point. This is the one case a
-            `<noscript>` style block is the right tool: it applies only when
-            scripting is off, costs nothing otherwise, and needs no
-            JS-detection class on <html> that could itself be wrong.
-            (The reduced-motion and print cases are handled in globals.css;
-            the JS-enabled-but-hydration-failed case is handled by Reveal's
-            own `revealAfterMs` timer.) */}
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
-        {/* The two hosts the lesson figures load from, and the only two
-            `img-src` allows (next.config.ts): of 141 external figures in 141
-            lessons, 138 come from `upload.wikimedia.org` and three from
-            `www.nist.gov`. Two components load them, not one: 133
-            `ExternalFigure` (130 Wikimedia, 3 NIST) and 8 `AnnotatedFigure`
-            (all Wikimedia), which renders the same plain `<img>`. Nothing on this
-            origin resolved either name before, so the first figure a reader
-            scrolled to paid a cold DNS lookup plus TCP plus TLS before a byte
-            of image arrived — on a connection where the document, the CSS and
-            the fonts had all been served from `self` already.
-
-            `dns-prefetch`, not `preconnect`. Preconnect would open a TCP and
-            TLS connection on all 823 routes, including the ~680 that load no
-            external figure at all, to save a handshake on the 133 that do. A
-            DNS hint is a resolver query the browser is free to drop, costs
-            nothing on a route that never uses it, and covers the part of the
-            delay that is pure latency. */}
-        <link rel="dns-prefetch" href="https://upload.wikimedia.org" />
-        <link rel="dns-prefetch" href="https://www.nist.gov" />
+        {/* The bar is on screen before React can answer it, and a press on
+            Menu or Search in that time was lost. The last one is kept here and
+            Navbar presses it once it can. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'addEventListener("click",window.sqEarly=function(e){var b=e.target.closest&&e.target.closest("header button[aria-expanded]");if(b)window.sqPressed=b},true)',
+          }}
+        />
+        {/* Written here and not in `metadata.alternates`: a page that sets its
+            own canonical URL replaces that whole object. */}
+        <link rel="alternate" type="application/rss+xml" title="StudyQuantum changes" href="/feed.xml" />
       </head>
-      <body className="flex min-h-full flex-col font-sans">
+      <body className="flex min-h-dvh flex-col">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
         />
-        {/* `ring-pillar`, not `ring-brand`: the site's one focus treatment is
-            the pillar channel (globals.css `:focus-visible`, and
-            INTERACTIVE_CLASSES in Navbar/Footer/Button), so a keyboard user in
-            Hardware sees amber here as they do on every other control. This
-            was the last element still ringing in `--brand`, which made the
-            first focusable thing on every page the one that did not match.
-            `focus:` rather than `focus-visible:` is deliberate and stays: this
-            link is only ever reached by keyboard, and it must appear when it
-            is. */}
+        {/* Above the nav (z-50), or the nav paints over it when focused. */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-brand-foreground focus:outline-none focus:ring-2 focus:ring-pillar focus:ring-offset-2 focus:ring-offset-background"
+          className="btn sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-60 focus:px-5 focus:py-4"
         >
           Skip to content
         </a>
-        {/* The drawer's "First lesson · N min" reassurance needs the real
-            authored length of the lesson `START_LEARNING_HREF` opens, and
-            `Navbar` is a Client Component — so the registry lookup happens
-            here, on the server, and only the number crosses the boundary.
-            `getLessonMeta` is a synchronous registry lookup (plain data, no
-            MDX import), so this layout stays non-async. */}
-        {/* `problemCount` travels the same way and for the same reason: the
-            only derivation of it counts the generated problem-meta array,
-            which no client bundle may reach, so the number crosses the
-            boundary rather than the module that knows it. */}
-        <Navbar
-          startLessonMinutes={getLessonMeta(START_LEARNING_SLUG)?.estimatedMinutes}
-          problemCount={PROBLEM_COUNT}
-        />
+        <Navbar accounts={accountsEnabled()} />
         {/* `tabIndex={-1}` is what makes the skip link above actually skip.
             A fragment link to a non-focusable element only moves the scroll
             position and sets the sequential-focus starting point; browsers
@@ -285,21 +198,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
-        {/* The persistent background environment. Sits behind everything at a
-            negative z-index, renders nothing before hydration, and nothing at
-            all under reduced motion or on a data-saver connection — the page
-            never depends on it for color or legibility (see
-            src/components/field/QuantumField.tsx).
-
-            Rendered *last*, after the footer, even though it paints first.
-            Both of its DOM nodes are `position: fixed`, so source order costs
-            it nothing visually — but it also emits an `sr-only` paragraph
-            describing what the animation depicts, and mounted above the
-            Navbar that paragraph was the first thing a screen-reader user
-            heard on every page of the site, ahead of the navigation: two
-            sentences about wave packets before you can find out where you
-            are. The description is worth having and worth having last. */}
-        <QuantumField />
+        <ScrollStops />
+        <KeepHistoryState />
       </body>
     </html>
   );

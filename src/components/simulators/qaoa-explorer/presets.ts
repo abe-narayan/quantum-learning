@@ -5,44 +5,44 @@ export type QaoaGraphPreset = {
   label: string;
   n: number;
   edges: Edge[];
-  positions: { x: number; y: number }[];
+  /** Where each vertex is drawn: across the graph, and how far from the cut line, both as shares. */
+  places: [across: number, away: number][];
+  /** Contour levels in edges cut. |E|/2 is left out because it runs along both axes. */
+  levels: number[];
 };
 
-/**
- * A small handful of graphs, matched exactly to the ones the QAOA lessons
- * already work through by hand (single edge, triangle) plus one new one
- * (4-cycle) big enough to make brute force start to feel like the thing
- * that won't scale, small enough (2^4=16 states) to still check instantly.
- */
+/** The graphs the Max-Cut lessons use (one edge, a triangle) and the square from their practice questions. */
 export const QAOA_GRAPH_PRESETS: QaoaGraphPreset[] = [
   {
     id: "single-edge",
-    label: "Single edge (2 nodes)",
+    label: "Edge",
     n: 2,
     edges: [[0, 1]],
-    positions: [
-      { x: 0.25, y: 0.5 },
-      { x: 0.75, y: 0.5 },
+    places: [
+      [0.2, 0.25],
+      [0.8, 0.25],
     ],
+    levels: [0.1, 0.3, 0.7, 0.9],
   },
   {
     id: "triangle",
-    label: "Triangle (3 nodes)",
+    label: "Triangle",
     n: 3,
     edges: [
       [0, 1],
       [1, 2],
       [0, 2],
     ],
-    positions: [
-      { x: 0.5, y: 0.1 },
-      { x: 0.15, y: 0.9 },
-      { x: 0.85, y: 0.9 },
+    places: [
+      [0.5, 0.38],
+      [0.12, 0.15],
+      [0.88, 0.15],
     ],
+    levels: [0.5, 1, 1.75, 1.9],
   },
   {
     id: "square",
-    label: "4-cycle (4 nodes)",
+    label: "Square",
     n: 4,
     edges: [
       [0, 1],
@@ -50,11 +50,13 @@ export const QAOA_GRAPH_PRESETS: QaoaGraphPreset[] = [
       [2, 3],
       [3, 0],
     ],
-    positions: [
-      { x: 0.15, y: 0.15 },
-      { x: 0.85, y: 0.15 },
-      { x: 0.85, y: 0.85 },
-      { x: 0.15, y: 0.85 },
+    places: [
+      // 1 and 3 share a column at different heights, so no cut makes the sides cross.
+      [0.04, 0.24],
+      [0.5, 0.41],
+      [0.96, 0.24],
+      [0.5, 0.12],
     ],
+    levels: [1.25, 1.75, 2.25, 2.75],
   },
 ];

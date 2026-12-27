@@ -19,7 +19,7 @@ export const molecularSimulationElectronConfigurationCount: NumericProblem = {
     title: "Counting Electron Configurations in a Small Active Space",
     course: "simulation-and-compilation-frontiers",
     lesson: "apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 8,
     problemType: "numeric",
     tags: ["electronic-structure", "second-quantization", "combinatorics", "hilbert-space-scaling"],
@@ -44,11 +44,11 @@ export const molecularSimulationElectronConfigurationCount: NumericProblem = {
       {
         value: 1024,
         feedback:
-          "1024 = 2^10 counts every occupation pattern, including those with the wrong number of electrons. The question fixes the particle number at 5.",
+          "$1024 = 2^{10}$ counts every occupation pattern, including those with the wrong number of electrons. The question fixes the particle number at 5.",
       },
       {
         value: 210,
-        feedback: "210 is C(10,4). One more orbital has to be occupied to reach 5 electrons.",
+        feedback: "210 is $C(10,4)$. One more orbital has to be occupied to reach 5 electrons.",
       },
     ],
   },

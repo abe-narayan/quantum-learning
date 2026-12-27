@@ -28,13 +28,13 @@ export const tensorNetworksNotStrictlyBetter: ConceptualProblem = {
       {
         phrases: ["unknown entanglement", "generic state", "no advantage", "simpler"],
         missingFeedback:
-          "You have the condition. Now say what happens when it fails, and why the plainer method wins there.",
+          "The condition is half of it. The other half is what happens when it fails, and why the plainer method wins there.",
       },
     ],
     incorrectFeedback: "The claim treats a specialised tool as a general upgrade. Say what condition a tensor network needs before it pays off, then ask what happens when you cannot establish that condition in advance. The answer should end with a recommendation about which method to reach for in that situation, and why.",
-    partialFeedback: "Good. Now be explicit that state-vector simulation remains preferable when the entanglement structure is unknown or high.",
+    partialFeedback: "The answer should also be explicit that state-vector simulation remains preferable when the entanglement structure is unknown or high.",
     modelAnswers: [
-      "Tensor networks trade generality for efficiency: they only help when the state has limited entanglement. If the entanglement is unknown, or the state is generic, there is no advantage at all, and state-vector simulation is simpler and just as efficient, which makes it the better choice rather than the more basic one.",
+      "Tensor networks trade generality for efficiency: they only help when the state has limited entanglement. If the entanglement is unknown, or the state is generic, there is no advantage to count on, and state-vector simulation is simpler and, for a generic state, at least as efficient, which makes it the better choice rather than the more basic one.",
       "Their advantage is conditional, not universal. For a generic state you get no advantage, and the state vector is simpler to reason about and to implement.",
     ],
   },
@@ -46,10 +46,10 @@ export const tensorNetworksNotStrictlyBetter: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Tensor networks trade generality for efficiency. They only provide an advantage when the state's entanglement is known, or strongly expected, to be limited." },
-      { description: "For a generic state, a circuit designed to generate entanglement, or one whose entanglement structure is not known in advance, tensor networks offer no real efficiency advantage." },
-      { description: "In that situation, state-vector simulation is both simpler to implement and reason about, and no less efficient than a tensor-network attempt would be, which makes it the better choice rather than merely the default one." },
+      { description: "For a generic state, or a circuit designed to generate entanglement, tensor networks offer no efficiency advantage. When the entanglement structure is not known in advance, no advantage can be counted on." },
+      { description: "For a generic state, state-vector simulation is both simpler to implement and reason about, and more economical than an exact tensor-network representation. When the entanglement is unknown, it is the safe choice rather than merely the default one." },
     ],
-    finalAnswer: "Tensor networks only help under limited entanglement. For generic or unknown-entanglement states, state-vector simulation is simpler and equally efficient, which makes it the better choice, not merely the more basic one.",
+    finalAnswer: "Tensor networks only help under limited entanglement. For generic states the state vector is smaller as well as simpler, and when the entanglement is unknown it is the safe choice, not merely the more basic one.",
   },
   explanation: {
     correctIdea: "This resists the natural but wrong assumption that a more sophisticated tool is always preferable, grounding the choice in the actual conditional nature of tensor networks' advantage.",

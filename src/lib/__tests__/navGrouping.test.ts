@@ -26,13 +26,13 @@ import {
  * `REFERENCE_NAV_ITEMS`. Those two are derived from `NAV_ITEMS` by href, so a
  * *renamed* route fails loudly at module load (`navItem` throws). What nothing
  * catches is a route **added** to `NAV_ITEMS` and put in neither group: it
- * would still be in the footer, still in the sitemap, still in the mobile
- * drawer — and simply absent from the desktop header, on every page, with no
- * error anywhere. That is the exact shape of failure this codebase keeps
+ * would still be in the footer and still in the sitemap, and simply absent
+ * from the header and the compact menu, on every page, with no error
+ * anywhere. That is the exact shape of failure this codebase keeps
  * finding after it ships, so it is pinned here.
  *
  * Reads Navbar.tsx as source rather than rendering it: the component is a
- * client component that subscribes to the field store and `usePathname`, and
+ * client component that subscribes to `usePathname`, and
  * the questions below ("is this array rendered anywhere in the bar") are
  * answerable from the text without standing a React tree up.
  */
@@ -66,14 +66,12 @@ describe("the desktop bar's grouping of NAV_ITEMS", () => {
   });
 
   it("renders both groups and both dropdowns in the header", () => {
+    // The compact menu renders the same three groups, so covering NAV_ITEMS
+    // with them (above) covers it too.
     for (const symbol of [
       "PRIMARY_NAV_ITEMS",
       "REFERENCE_NAV_ITEMS",
       "TRACK_NAV_ITEMS",
-      // The drawer still lists NAV_ITEMS flat: the desktop grouping exists
-      // because of a width budget a drawer does not have, and a disclosure
-      // inside a disclosure is the wrong shape on a phone.
-      "NAV_ITEMS",
     ]) {
       expect(NAVBAR, `Navbar no longer renders ${symbol}`).toContain(symbol);
     }
@@ -112,6 +110,10 @@ describe("nav labels name their destinations", () => {
 
   const normalise = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+  // The one decided exception: the nav word is "Learn" and the page is headed
+  // "Courses". Both sides are pinned, so renaming either one alone still fails.
+  const DECIDED: Record<string, [label: string, title: string]> = { "/learn": ["Learn", "Courses"] };
+
   it("matches each label against the title of the page it opens", () => {
     // The failure this catches is "Map": the label was a truncation of the
     // destination's own name ("Concept Map"), not a synonym for it, and a
@@ -123,6 +125,8 @@ describe("nav labels name their destinations", () => {
     for (const item of [...NAV_ITEMS, ...TRACK_NAV_ITEMS]) {
       const label = normalise(item.label);
       const title = normalise(pageTitle(item.href));
+      const decided = DECIDED[item.href];
+      if (decided && item.label === decided[0] && pageTitle(item.href) === decided[1]) continue;
       if (!title.includes(label) && !label.includes(title)) {
         mismatched.push(`${item.href}: nav says "${item.label}", page says "${pageTitle(item.href)}"`);
       }

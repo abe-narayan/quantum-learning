@@ -6,7 +6,7 @@ export const decodingDefectPairForABoundaryQubit: MultipleChoiceProblem = {
     title: "Which Defect Pair Does a Boundary-Column Error Flip?",
     course: "fault-tolerance-frontiers",
     lesson: "apex/fault-tolerance-frontiers/decoding-surface-codes",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 5,
     problemType: "multiple-choice",
     tags: ["surface-codes", "decoding", "minimum-weight-perfect-matching"],
@@ -15,7 +15,7 @@ export const decodingDefectPairForABoundaryQubit: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "In the lesson's 3×3-vertex patch, qubit V02 is the vertical edge in the rightmost column, connecting vertex N02 (top-right corner) to vertex N12 (right-boundary, middle row). A lone X error strikes only V02. Which vertex (Z-type) stabilizers does this flip?",
+      "In the 3×3-vertex lattice from Decoding Surface Codes (12 edge qubits, one Z-type stabilizer at each vertex), qubit V02 is the vertical edge in the rightmost column, connecting vertex N02 (top-right corner) to vertex N12 (right-boundary, middle row). A lone X error strikes only V02. Which vertex (Z-type) stabilizers does this flip?",
     options: [
       { id: "a", text: "N02 and N12, the two vertices at the ends of the edge V02 sits on" },
       { id: "b", text: "N01 and N11, the endpoints of the vertical edge in the column to the left" },

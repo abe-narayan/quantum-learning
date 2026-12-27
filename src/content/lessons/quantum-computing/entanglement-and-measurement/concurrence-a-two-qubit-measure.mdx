@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { InteractiveSection } from "@/components/mdx/InteractiveSection";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { DeterminantGrid } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const shannonTerm = (x) => (x >= 1e-12 ? -x * Math.log2(x) : 0);
 
@@ -9,24 +9,19 @@ export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure"
 );
 
-export const concurrenceIdentityThetas = Array.from({ length: 17 }, (_, i) => (i / 16) * (Math.PI / 2));
+export const purityCurve = Array.from({ length: 41 }, (_, i) => ({ x: i / 40, y: 1 - (i / 40) ** 2 / 2 }));
 
-export const concurrenceIdentityFrames = concurrenceIdentityThetas.map((theta) => {
-  const concurrence = Math.abs(Math.sin(2 * theta));
-  const reducedPurity = Math.cos(theta) ** 4 + Math.sin(theta) ** 4;
-  const fromIdentity = Math.sqrt(2 * (1 - reducedPurity));
-  const degrees = Math.round((theta * 180) / Math.PI);
+export const concurrencePurityFrames = Array.from({ length: 19 }, (_, i) => {
+  const degrees = i * 5;
+  const a = Math.cos((degrees * Math.PI) / 180);
+  const d = Math.sin((degrees * Math.PI) / 180);
+  const concurrence = 2 * Math.abs(a * d);
+  const reducedPurity = a ** 4 + d ** 4;
   return {
-    paramLabel: `θ = ${degrees}°`,
-    bars: [
-      { label: "C(θ) = 2|ad−bc|", value: concurrence, caption: concurrence.toFixed(3) },
-      { label: "Tr(ρ_A²)", value: reducedPurity, caption: reducedPurity.toFixed(3) },
-      {
-        label: "√(2(1−Tr(ρ_A²)))",
-        value: fromIdentity,
-        caption: fromIdentity.toFixed(3),
-        highlight: true,
-      },
+    paramLabel: `θ = ${degrees}°, C = ${concurrence.toFixed(3)}, purity = ${reducedPurity.toFixed(3)}`,
+    series: [
+      { label: "1 − C²/2", points: purityCurve },
+      { label: "", mode: "points", points: [{ x: concurrence, y: reducedPurity }] },
     ],
   };
 });
@@ -34,7 +29,7 @@ export const concurrenceIdentityFrames = concurrenceIdentityThetas.map((theta) =
 export const lessonMeta = {
   title: "Concurrence: A Two-Qubit Entanglement Measure",
   description:
-    "A second, independently-computed entanglement measure for pure 2-qubit states, built directly from amplitudes rather than eigenvalues: proven to agree exactly with entanglement entropy on which states are entangled, and derived from machinery this platform already had.",
+    "Measuring the entanglement of a pure two-qubit state straight from its four amplitudes.",
   course: "entanglement-and-measurement",
   module: "concurrence-a-two-qubit-measure",
   order: 1,
@@ -44,15 +39,15 @@ export const lessonMeta = {
   objectives: [
     "Define concurrence for a pure 2-qubit state directly from its amplitudes",
     "Prove concurrence's exact algebraic relationship to reduced-state purity",
-    "State precisely why the general mixed-state Wootters concurrence formula is out of scope here",
+    "Say why the mixed-state Wootters concurrence takes a harder calculation",
   ],
 };
 
-<LessonHook eyebrow="The measure already in the codebase">
-A function in this platform's code already computes an entanglement measure. It was written long before this lesson, for what looks like an unrelated purpose. Finding it, and proving why it works, is the subject here.
+<LessonHook eyebrow="One determinant, one entanglement measure">
+For a pure two-qubit state $a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$, the number $2|ad-bc|$ is 0 for every product state and 1 for every Bell state.
 </LessonHook>
 
-## An eigenvalue calculation, and an alternative to it
+## Why a second measure of entanglement?
 
 Entanglement entropy needed an eigenvalue calculation. That is a small
 computation for a $2\times2$ reduced state, but it is a different kind of
@@ -61,112 +56,126 @@ cheaply.
 
 **Concurrence** answers the same question (how entangled is this pure
 2-qubit state?) with a formula built from the four amplitudes and no
-diagonalization at all. Having two independent routes to one physical
-quantity is worth more than it might sound: when they agree, as they will
-below, the agreement is evidence that "how entangled is this state" is a
-well-posed question rather than an artifact of one definition.
+diagonalization at all.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Fluxonium_Qubit.png"
-  alt="Electron micrograph of a superconducting fluxonium qubit circuit with Josephson junctions"
-  caption="A superconducting fluxonium qubit under an electron microscope. Concurrence is computed from amplitudes on paper; two of these, coupled, are what those amplitudes describe."
-  credit="Cottet, N., Xiong, H., Nguyen, L.B. et al."
-  creditUrl="https://commons.wikimedia.org/wiki/File:Fluxonium_Qubit.png"
-  license="CC BY-SA 4.0"
-/>
+## Concurrence and reduced purity
 
-## A determinant of amplitudes, and what it equals
-
-### The formula, and where it already lives
+### The concurrence formula
 
 For $|\psi\rangle=a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$
 (normalized), **concurrence** is defined as
 
+<LabeledEquation labels={[
+  { term: "t-conc-ad", symbol: "ad", text: "one diagonal of the amplitudes", narrow: "one diagonal", side: "above" },
+  { term: "t-conc-bc", symbol: "bc", text: "the other diagonal", side: "below" },
+]}>
+
 $$
-C(|\psi\rangle) = 2|ad-bc|
+C(|\psi\rangle) = 2|\term{t-conc-ad}{ad}-\term{t-conc-bc}{bc}|
 $$
 
-`testSeparability` already computes
-`determinantMagnitude`$=|ad-bc|$ to test whether $|\psi\rangle$ factors
-into a product state, which is the criterion Lesson 5 derived from
-coefficient matching: the *same* quantity, used there as a yes/no
-separability test. Concurrence is nothing more than twice that same
-number, kept as a graded quantity instead of thresholded into a boolean.
-`concurrenceOfPureState` in `entanglement.ts` is a two-line function that
-calls `testSeparability` and doubles its determinant: not a
-coincidence of implementation convenience, but a direct reuse of an
-identity that was already proven true.
+</LabeledEquation>
+
+By matching coefficients,
+[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed)
+showed that $|\psi\rangle$ factors into a product state if and only if
+$ad-bc=0$, and used that as a yes/no separability test. Concurrence keeps
+the size of the *same* number as a graded quantity: take the determinant
+$ad-bc$ and double its modulus. Write the amplitudes as a $2\times2$ grid,
+one row for each value of the first qubit and one column for each value of
+the second, and $ad$ and $bc$ are its two diagonals.
+
+<DeterminantGrid />
 
 ### Exact relationship to purity
 
-Lesson 5 proved $1-\text{Tr}(\rho_A^2)=2|ad-bc|^2$ for any normalized
+[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) proved $1-\text{Tr}(\rho_A^2)=2|ad-bc|^2$ for any normalized
 2-qubit pure state. Substituting $C=2|ad-bc|$, i.e.
 $|ad-bc|=C/2$:
 
 $$
-1-\text{Tr}(\rho_A^2) = 2\left(\frac{C}{2}\right)^2 = \frac{C^2}{2}
-\qquad\Longleftrightarrow\qquad
+\begin{gathered}
+1-\text{Tr}(\rho_A^2) = 2\left(\frac{C}{2}\right)^2 = \frac{C^2}{2} \\
+\Longleftrightarrow \\
 C = \sqrt{2\big(1-\text{Tr}(\rho_A^2)\big)}
+\end{gathered}
 $$
 
 Concurrence and reduced <Term id="von-neumann-entropy-purity">purity</Term> are not just qualitatively related:
-they determine each other exactly, by this formula. Both are 0 together
-(product states) and both reach their respective maxima together (Bell
-states: $C=1$, $\text{Tr}(\rho_A^2)=0.5$).
+they determine each other exactly, by this formula. They move in opposite
+directions: product states have $C=0$ and $\text{Tr}(\rho_A^2)=1$, and Bell
+states have the maximum $C=1$ and the minimum
+$\text{Tr}(\rho_A^2)=0.5$.
 
-The identity above was derived algebraically, but it's worth watching it
-hold numerically, for a family where $C$ and $\text{Tr}(\rho_A^2)$ are
-computed two independent ways. For
-$|\psi(\theta)\rangle=\cos\theta|00\rangle+\sin\theta|11\rangle$, the
-left-most bar below comes straight from $C=2|ad-bc|$, the middle bar
-from the reduced density matrix's trace, and the right bar from plugging
-that same trace into the identity's right-hand side, with no reference to
-$C$ anywhere. Watch the right bar track the left one as $\theta$ sweeps.
+The identity is a single curve, purity $=1-C^2/2$, running from a product
+state at $(0,1)$ to a Bell state at $(1,\,0.5)$. You can watch it hold on
+the family
+$|\psi(\theta)\rangle=\cos\theta|00\rangle+\sin\theta|11\rangle$. The dot
+below takes $C=2|ad-bc|$ from the amplitudes and the purity from the reduced
+state, computed separately, and it stays on the curve for every $\theta$.
 
-<InteractiveSection title="The identity, checked at every θ" description="Step θ from 0 to 90°. C(θ) (left bar) is computed directly from the amplitudes; √(2(1−Tr(ρ_A²))) (right bar) is computed from the reduced state's purity with no reference to C. Step across the full range and compare the two bars at each θ. The boxed identity above claims something specific about that comparison, and this is where the claim gets tested rather than asserted.">
-  <BarChartExplorer
-    frames={concurrenceIdentityFrames}
-    sliderLabel="θ"
-    ariaLabel="Concurrence, reduced purity, and the identity's right-hand side as theta sweeps from 0 to 90 degrees, with the identity bar matching concurrence at every step"
-    maxValue={1}
-  />
-</InteractiveSection>
+<ParametricCurve
+  frames={concurrencePurityFrames}
+  sliderLabel="Angle θ"
+  xAxisLabel="concurrence C"
+  yAxisLabel="purity of qubit A"
+  ariaLabel="Reduced purity against concurrence. The curve 1 minus C squared over 2 falls from 1 at C equals 0 to 0.5 at C equals 1, and a dot for the state at the chosen angle theta sits on it."
+  caption="The dot goes out to a Bell state at θ = 45° and comes back to a product state at 90°."
+/>
 
 ### Range and the partially-entangled family
 
-$C$ ranges from $0$ (product state) to $1$ (Bell state, the maximum a
-normalized state allows, matching Lesson 5's proof that $|ad-bc|\leq0.5$).
+$C$ ranges from $0$ (product state) to $1$ (Bell state), the maximum a
+normalized state allows, because
+$|ad-bc|\leq|a||d|+|b||c|\leq\tfrac12\left(|a|^2+|b|^2+|c|^2+|d|^2\right)=\tfrac12$.
 For $|\psi(\theta)\rangle=\cos\theta|00\rangle+\sin\theta|11\rangle$
-($b=c=0$): $C(\theta)=2|\cos\theta\sin\theta|=|\sin2\theta|$, computed
-directly and checked against the engine for several values of $\theta$,
-including the general formula that covers everything between the endpoints.
+($b=c=0$): $C(\theta)=2|\cos\theta\sin\theta|=|\sin2\theta|$.
 
-### Concurrence set against entanglement entropy
+### How does concurrence compare with entanglement entropy?
 
-Both $C(\theta)=|\sin2\theta|$ and $E(\theta)$ (Lesson 7's entanglement
-entropy for the same family) are 0 at $\theta=0$ and reach their maximum
-at $\theta=\pi/4$, and both are verified to be zero or nonzero together
-for every state tested. $C$ is built from amplitudes with no logarithm
-anywhere; $E$ is a Shannon entropy, built from $\cos^2\theta,\sin^2\theta$
-through $-p\log_2p$ terms. Two different functions, then, sharing two
-fixed points. The interesting question is how they leave those points.
+Both $C(\theta)=|\sin2\theta|$ and $E(\theta)$ (the entanglement
+entropy of the same family from [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)) are 0 at $\theta=0$ and reach their maximum
+at $\theta=\pi/4$, and both vanish only for product states. $C$ is built from amplitudes with no logarithm,
+while $E$ is a Shannon entropy built from $\cos^2\theta,\sin^2\theta$
+through $-p\log_2p$ terms. So two different functions agree at those two
+points, and the question is how they leave them.
 
 <PredictBeforeReveal
-  question="Near θ=0, where |ψ(θ)⟩ is barely entangled, one of C(θ) and E(θ) climbs away from zero much faster than the other. Which, and why?"
+  question="Near $\theta = 0$, where $|\psi(\theta)\rangle$ is barely entangled, one of $C(\theta)$ and $E(\theta)$ climbs away from zero much faster than the other. Which, and why?"
   options={[
-    { label: "C rises faster: it grows like 2θ, while E's slope at θ=0 is zero", value: "c-faster" },
+    { label: "C rises faster", value: "c-faster" },
     { label: "E rises faster, because entropy involves a logarithm and logarithms change fastest near zero", value: "e-faster" },
-    { label: "They rise at the same rate, since both are pinned to 0 at θ=0 and to their maximum at θ=π/4", value: "same-rate" },
-    { label: "Neither rises appreciably near θ=0; the two separate only close to the peak", value: "neither" },
+    { label: "They rise at the same rate, since both are pinned to 0 at $\\theta = 0$ and to their maximum at $\\theta = \\pi/4$", value: "same-rate" },
+    { label: "Neither rises appreciably near $\\theta = 0$; the two separate only close to the peak", value: "neither" },
   ]}
   correctValue="c-faster"
-  explanation="C(θ)=sin2θ has derivative 2cos2θ, which is 2 at θ=0: a straight climb from the very first increment of entanglement. E(θ) has derivative −sin2θ·log₂(tan²θ), and although the logarithm does diverge, sin2θ goes to zero faster, so the product goes to zero: E leaves the origin flat and only catches up near π/4. Concretely, at θ=0.3 concurrence is already 0.565 while the entropy is 0.428. The logarithm intuition points the right way about E's shape and the wrong way about its slope."
+  explanation="$C(\theta)=\sin2\theta$ has derivative $2\cos2\theta$, which is 2 at $\theta = 0$: a straight climb from the very first increment of entanglement. $E(\theta)$ has derivative $-\sin2\theta\cdot\log_2(\tan^2\theta)$, and although the logarithm does diverge, $\sin2\theta$ goes to zero faster, so the product goes to zero: $E$ leaves the origin flat and only catches up near $\pi/4$. At $\theta = 0.3$ concurrence is already 0.565 while the entropy is 0.428. So the guess that a logarithm must make $E$ climb fast has the slope at zero backwards."
 />
 
 They agree on *which* states are entangled, and on the direction of
 "more" vs. "less," without being numerically equal at intermediate
-$\theta$. Plotted together, the gap between them is visible directly,
-not just asserted:
+$\theta$.
+
+### Pure two-qubit states only
+
+$C=2|ad-bc|$ is the pure-state concurrence formula for exactly two
+qubits; it is not the general definition. The <Term id="mixed-state-concurrence">Wootters concurrence</Term> for
+a general *mixed* two-qubit state requires the eigenvalues of the
+$4\times4$ matrix $\rho(\sigma_y\otimes\sigma_y)\rho^*(\sigma_y\otimes\sigma_y)$,
+where $\rho^*$ is the entrywise complex conjugate in the computational
+basis. That matrix is not Hermitian, although its eigenvalues turn out to be
+real and non-negative, and finding them is a harder calculation than the one
+determinant above.
+
+## Do concurrence and entropy always agree?
+
+Yes: they always agree on which of two pure two-qubit states is more
+entangled. One route diagonalizes a <Term id="partial-trace">reduced density matrix</Term> and the
+other takes a determinant of amplitudes, and their curves have different
+shapes, but for these states each measure is a function of the other. So
+their agreement checks the algebra and adds no second physical fact.
+
+The plot below shows the two curves and the gap between them.
 
 <ParametricCurve
   frames={[
@@ -174,62 +183,28 @@ not just asserted:
       paramLabel: "",
       series: [
         {
-          label: "Concurrence C(θ) = |sin 2θ|",
-          color: "brand",
+          label: "concurrence C",
           points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: Math.abs(Math.sin(2 * (i / 40) * (Math.PI / 2))) }))
         },
         {
-          label: "Entanglement entropy E(θ)",
-          color: "accent",
+          label: "entropy E",
+          role: "reference",
           points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: shannonTerm(Math.cos((i / 40) * (Math.PI / 2)) ** 2) + shannonTerm(Math.sin((i / 40) * (Math.PI / 2)) ** 2) }))
         }
       ]
     }
   ]}
-  xAxisLabel="theta (radians)"
+  xAxisLabel="θ (radians)"
   yAxisLabel="Concurrence C, and entropy E in bits"
-  ariaLabel="Concurrence and entanglement entropy plotted together as functions of theta from 0 to pi/2"
+  ariaLabel="Concurrence and entanglement entropy plotted together as functions of theta from 0 to pi/2. Both rise from 0 to 1 at pi/4 and fall back to 0, with concurrence above entropy everywhere in between."
+  caption="C and E for cos θ|00⟩ + sin θ|11⟩. C has no unit and E is in bits; both happen to run from 0 to 1."
 />
 
-Both curves start at 0, both reach their maximum at $\theta=\pi/4$, and
-both come back to 0 together at $\theta=\pi/2$, where the state is the
-product state $|11\rangle$ again. They vanish at exactly the same two
-values of $\theta$ and nowhere else, which is the agreement predicted
-above. Between those points they separate. $C(\theta)$, built from a sine, rises
-faster near $\theta=0$ than $E(\theta)$, built from a logarithm, because
-$E$'s slope vanishes there and it stays flat before catching up. Two
-different functions, agreeing on the two things this course needs: zero
-versus nonzero, and which of two states is more entangled.
+Both curves start at 0, peak at $\theta=\pi/4$ and come back to 0 at
+$\theta=\pi/2$, where the state is the product state $|11\rangle$. Those are
+the only two zeros either one has.
 
-### Scope: pure two-qubit states only
-
-$C=2|ad-bc|$ is the pure-state concurrence formula for exactly two
-qubits; it is not the general definition. The <Term id="mixed-state-concurrence">Wootters concurrence</Term> for
-a general *mixed* two-qubit state requires the eigenvalues of the
-non-Hermitian matrix product $\rho(\sigma_y\otimes\sigma_y)\rho^*(\sigma_y\otimes\sigma_y)$,
-a substantially harder numerical problem (eigenvalues of a non-Hermitian
-matrix, which don't even have to be real) that this platform's
-$2\times2$-Hermitian-only eigensolver cannot handle and does not attempt.
-`concurrenceOfPureState` is named and scoped accordingly; it is not a
-drop-in replacement for the general formula, and this course does not
-claim it is.
-
-## Two roads to a consistent verdict
-
-Two structurally different roads, diagonalizing a <Term id="partial-trace">reduced density
-matrix</Term> or evaluating a determinant of amplitudes, arrive at consistent
-conclusions about how entangled a state is. The curves plotted earlier
-make that agreement concrete rather than asserted: both start at zero,
-both peak at the same $\theta$, and neither ever contradicts the other
-about which of two states is more entangled, even while tracing visibly
-different shapes along the way.
-
-That agreement is itself informative: it means "how entangled is this
-state" is a well-posed physical question with an answer robust to which
-valid measure you use to ask it, at least for the pure 2-qubit states
-this course covers.
-
-## The same concurrence, computed two ways
+## Example: concurrence at θ = 0.3
 
 **Compute the concurrence of $|\psi(0.3)\rangle=\cos(0.3)|00\rangle+\sin(0.3)|11\rangle$
 two ways: directly from the determinant, and from the $|\sin2\theta|$
@@ -239,30 +214,24 @@ Directly: $a=\cos(0.3)\approx0.9553$, $d=\sin(0.3)\approx0.2955$,
 $b=c=0$, so $|ad-bc|=|ad|\approx0.2823$, giving $C\approx0.5646$.
 
 Via the shortcut: $|\sin(2\times0.3)|=|\sin(0.6)|\approx0.5646$, the same
-value, as the derivation guarantees for every $\theta$, not just this
-one. $\theta=0.3$ sits well left of the peak on the curve plotted
-earlier, consistent with both derivations landing on a value clearly
-below concurrence's maximum of 1.
+value, as it must be for every $\theta$.
 
-## This formula has no mixed-state input
+<Callout type="mistake">
+**Expecting $C(\theta)$ and $E(\theta)$ to be numerically equal.** They
+agree at $0$ and at the maximum, and on ordering, but differ in between. At
+$\theta=0.3$, $C\approx0.565$, while $E(0.3)\approx0.428$ bits.
+</Callout>
 
-<Callout type="warning">
+## Mixed inputs
+
+<Callout type="mistake">
 **Using $C=2|ad-bc|$ on a mixed 2-qubit density matrix.** This formula
 requires a pure state's amplitudes $a,b,c,d$ directly; it has no
 well-defined input for a mixed $\rho_{AB}$. The general mixed-state
-Wootters concurrence is a different, more involved formula this platform
-does not implement (see the Scope note above).
+Wootters concurrence is a different, more involved formula.
 </Callout>
 
-<Callout type="warning">
-**Expecting $C(\theta)$ and $E(\theta)$ to be numerically equal.** They
-agree on the two endpoints ($0$ and maximal) and on ordering, but are
-different functions in between: check the worked example's
-$\theta=0.3$: $C\approx0.565$, while $E(0.3)$ (Lesson 7's entropy
-formula) comes out to a different number.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. Compute the concurrence of $|\Psi^-\rangle=\frac{1}{\sqrt2}(|01\rangle-|10\rangle)$
    directly from $a,b,c,d$. Then say what $C$ would be if that minus sign
@@ -275,10 +244,14 @@ formula) comes out to a different number.
    Read off $a=0$, $b=\tfrac{1}{\sqrt2}$, $c=-\tfrac{1}{\sqrt2}$, $d=0$:
 
    $$
-   C = 2|ad-bc| = 2\left|0 - \left(\tfrac{1}{\sqrt2}\right)\left(-\tfrac{1}{\sqrt2}\right)\right| = 2\left(\tfrac12\right) = 1
+   \begin{aligned}
+   C &= 2|ad-bc| \\
+   &= 2\left|0 - \left(\tfrac{1}{\sqrt2}\right)\left(-\tfrac{1}{\sqrt2}\right)\right| \\
+   &= 2\left(\tfrac12\right) = 1
+   \end{aligned}
    $$
 
-   Maximal, and `concurrenceOfPureState` returns $1.0000000000000002$.
+   That is the maximum.
 
    With a plus sign, $|\Psi^+\rangle$ has $b=c=\tfrac{1}{\sqrt2}$ and
    $ad-bc = -\tfrac12$, whose magnitude is again $\tfrac12$, so $C=1$
@@ -288,25 +261,25 @@ formula) comes out to a different number.
    The comparison isolates what $C$ can and cannot see. It responds only to
    the *magnitude* of a single determinant built from the four amplitudes,
    so any change that leaves $|ad-bc|$ alone is invisible to it: the sign
-   here, and more generally any relative phase, since multiplying $b$ by
-   $e^{i\varphi}$ multiplies $ad-bc$'s components without changing the
-   magnitude in the two-term case. That is the right behaviour, because the
+   here, and more generally any phase gate on a single qubit, which
+   multiplies $ad-bc$ by a unit-modulus number. That is the right behavior, because the
    four Bell states are interconvertible by single-qubit gates and
    single-qubit gates cannot change how entangled a pair is. A measure that
    scored $|\Psi^+\rangle$ and $|\Psi^-\rangle$ differently would be
    measuring the wrong thing.
 
    What $C$ does see is the balance between the two diagonals of the
-   amplitude array. Change $b$ to $0.9$ and $c$ to $-\sqrt{0.19}$ and the
-   determinant magnitude falls to $0.392$, giving $C=0.785$.
+   amplitude array. Change $b$ to $0.9$ and $c$ to
+   $-\sqrt{0.19}$ and the determinant magnitude falls to $0.392$, giving
+   $C=0.785$.
 
-   The wrong turn is placing $|\Psi^-\rangle$'s amplitudes in the $a,d$
-   slots because the state looks symmetric. The slot order is
+   Do not put the amplitudes of $|\Psi^-\rangle$ in the $a$ and $d$ slots.
+   The slot order is
    $|00\rangle,|01\rangle,|10\rangle,|11\rangle$, and this state occupies
-   the middle two. Here the mistake happens to give the same magnitude,
-   which is why it survives to bite on a state like
+   the middle two. Here the slip happens to give the same magnitude, so it
+   goes unnoticed until a state like
    $\tfrac{1}{\sqrt2}(|00\rangle+|01\rangle)$, where the correct answer is
-   $C=0$ and the swapped one is not.
+   $C=0$ and the same slip gives $C=1$.
 
    </details>
 
@@ -325,7 +298,7 @@ formula) comes out to a different number.
    \text{Tr}(\rho_A^2) = 1 - \frac{0.6^2}{2} = 1 - 0.18 = 0.82 .
    $$
 
-   Comfortably between the pure-state value $1$ and the Bell-state floor
+   That lies between the pure-state value $1$ and the Bell-state floor
    $0.5$: partially entangled, and correspondingly partially mixed.
 
    Inverting, $C = \sqrt{2\left(1-\text{Tr}(\rho_A^2)\right)}$, so purity
@@ -333,17 +306,16 @@ formula) comes out to a different number.
    $C=0.6$ state, and consistently so: higher purity means a reduced state
    closer to pure, which means less has been lost to the correlation.
 
-   The pairing is worth reading as a single dial. As entanglement runs from
+   The two numbers work like one dial. As entanglement runs from
    none to maximal, $C$ climbs $0 \to 1$ while purity falls $1 \to 0.5$,
-   and the identity pins them to each other exactly, with no state
-   anywhere in between escaping the relation. So for a two-qubit pure
-   state, "how entangled" and "how mixed is either half" are one quantity
-   with two names, and which one to compute is purely a matter of
+   and every two-qubit pure state obeys the identity linking them. So for
+   such a state, "how entangled" and "how mixed is either half" are one
+   quantity with two names, and which one to compute is a matter of
    convenience: $C$ from four amplitudes with no diagonalization, purity
    from a partial trace and a matrix square.
 
-   The wrong turn is dropping the factor of $2$ and writing
-   $\text{Tr}(\rho_A^2) = 1-C^2 = 0.64$. That value is below the $0.5$ floor
+   Dropping the factor of $2$ and writing
+   $\text{Tr}(\rho_A^2) = 1-C^2 = 0.64$ is wrong. That value is below the $0.5$ floor
    as soon as $C$ passes $\tfrac{1}{\sqrt2}$, which is the fastest way to
    notice the error: any formula that lets a single qubit's purity fall
    under $0.5$ has a coefficient wrong. Checking the endpoint $C=1$ against
@@ -352,7 +324,7 @@ formula) comes out to a different number.
 
    </details>
 
-3. Compute $E(0.3)$ (entanglement entropy, from Lesson 7's formula, using
+3. Compute $E(0.3)$ (entanglement entropy, from the formula in [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states), using
    $\cos^2(0.3)\approx0.9127,\sin^2(0.3)\approx0.0873$) and compare it
    numerically to $C(0.3)\approx0.5646$ from the worked example, confirming
    they're close but not equal.
@@ -364,14 +336,15 @@ formula) comes out to a different number.
    so its entropy is the Shannon entropy of that pair:
 
    $$
-   E(0.3) = -0.9127\log_2 0.9127 - 0.0873\log_2 0.0873 = 0.1203 + 0.3072 = 0.4275 \text{ bits}
+   \begin{aligned}
+   E(0.3) &= -0.9127\log_2 0.9127 \\
+   &\quad {}- 0.0873\log_2 0.0873 \\
+   &= 0.1203 + 0.3072 \\
+   &= 0.4275 \text{ bits}
+   \end{aligned}
    $$
 
-   The engine returns $0.4275017710560216$ for $E$ and
-   $0.5646424733950353$ for $C$, the latter matching $\sin(0.6)$ to the
-   last digit, as $C(\theta)=|\sin 2\theta|$ predicts.
-
-   Close, and not equal, and the gap is the interesting part. Both are $0$
+   The two are close but not equal. Both are $0$
    at $\theta=0$ and both reach their maximum of $1$ at $\theta=\pi/4$, so
    they agree at the endpoints and are forced to agree on the *ordering* of
    states in this family: whenever one says a state is more entangled, so
@@ -381,17 +354,14 @@ formula) comes out to a different number.
 
    Near $\theta=0$ they separate fastest. $C \approx 2\theta$ climbs with
    slope $2$, while $E$ leaves the origin with zero slope, since its
-   leading behaviour is $\varepsilon\log_2(1/\varepsilon)$ in the small
+   leading behavior is $\varepsilon\log_2(1/\varepsilon)$ in the small
    weight $\varepsilon=\sin^2\theta \approx \theta^2$. At $\theta=0.3$ that
    already shows: $C$ has covered $56\%$ of its range and $E$ only $43\%$.
 
-   Neither is wrong, and that is the honest conclusion. "How entangled is
-   this state" has a well-posed *ordering* but no unique numerical scale,
-   the way temperature has a well-posed ordering readable in Celsius or
-   Fahrenheit. $E$ is the one to quote when the answer must be in bits and
-   comparable to a channel capacity; $C$ is the one to compute when you
-   have amplitudes and no eigensolver. The wrong turn is treating a
-   disagreement between them as evidence that one is miscalibrated.
+   Neither is wrong. "How entangled is this state" has a well-posed
+   *ordering* but no unique numerical scale. $E$ is the one to quote when the
+   answer must be in bits and comparable to a channel capacity; $C$ is the
+   one to compute when you have amplitudes and no eigenvalue calculation.
 
    </details>
 
@@ -411,12 +381,9 @@ formula) comes out to a different number.
    1 - \text{Tr}(\rho_A^2) = \frac{C^2}{2} = \frac12 \quad\Longrightarrow\quad \text{Tr}(\rho_A^2) = 0.5
    $$
 
-   Exactly $0.5$, for every state with $C=1$, with no family of nearly
-   maximal states sitting just above it. And $0.5$ is the minimum a single
-   qubit's purity can reach, so the reduced state is not merely very mixed
-   but at the floor, which for a $2\times2$ density matrix means
-   eigenvalues $(\tfrac12,\tfrac12)$ and therefore $\rho_A = I/2$ exactly:
-   the maximally mixed state, with no freedom left in it.
+   That is the minimum a single qubit's purity can reach, and for a
+   $2\times2$ density matrix it means eigenvalues $(\tfrac12,\tfrac12)$ and
+   therefore $\rho_A = I/2$ exactly: the maximally mixed state.
 
    The matching claim for entropy follows immediately, since the
    eigenvalues are now pinned: $E = -2\left(\tfrac12\log_2\tfrac12\right) = 1$
@@ -424,20 +391,16 @@ formula) comes out to a different number.
    So the three statements "$C=1$", "$\rho_A=I/2$" and "$E=1$ bit" are
    equivalent for a two-qubit pure state, each forcing the other two.
 
-   Why the exactness is worth insisting on: it is what makes "maximally
-   entangled" a sharp class rather than a vague region. Any state achieving
+   Because the equality is exact, "maximally
+   entangled" is a sharp class and not a vague region. Any state achieving
    $C=1$ has both halves in precisely $I/2$, which is what teleportation
    and superdense coding need, and it is why those protocols are exact
    rather than approximate. Drop $C$ to $0.99$ and the purity is $0.51$,
    close but no longer the floor, and the protocols degrade measurably.
 
-   The wrong turn is arguing from an inequality: $C\leq1$ implies
-   $\text{Tr}(\rho_A^2)\geq0.5$, so $C=1$ makes the purity "as low as
-   possible", and inferring that it is near $0.5$ rather than equal to it.
-   The identity does the work an inequality cannot. It is also worth
-   noticing what the identity does *not* claim, namely anything at all
-   about a mixed global state, where $\rho_A=I/2$ is perfectly compatible
-   with zero entanglement, as the previous lesson's $I/4$ case shows.
+   All of this is about a pure two-qubit state. For a mixed global state,
+   $\rho_A=I/2$ is perfectly compatible with zero entanglement, as the $I/4$
+   case in [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states) shows.
 
    </details>
 
@@ -446,38 +409,16 @@ formula) comes out to a different number.
 ## Summary
 
 - $C(|\psi\rangle)=2|ad-bc|$ is exactly twice the determinant magnitude
-  `testSeparability` already computes: a direct reuse, with no
-  reimplementation.
+  that already decides whether a pure state is a product state.
 - $C$ and reduced purity satisfy the exact identity
-  $C=\sqrt{2(1-\text{Tr}(\rho_A^2))}$, tying the two measures together
-  precisely.
+  $C=\sqrt{2(1-\text{Tr}(\rho_A^2))}$, which ties the two together.
 - $C$ ranges from 0 (product states) to 1 (Bell states), agreeing with
   entanglement entropy on which states are entangled without being
   numerically identical to it.
 - This is the pure two-qubit formula specifically; the general
-  mixed-state Wootters concurrence needs non-Hermitian eigenvalues this
-  platform does not compute.
+  mixed-state Wootters concurrence needs the eigenvalues of a
+  non-Hermitian matrix.
 
-## Two measures worth remembering together
-
-<NextDiscovery>
-The `testSeparability`/`concurrenceOfPureState` connection is a good
-one to remember: two entanglement measures that look unrelated on
-paper, one from eigenvalues, one from a determinant of amplitudes, turn
-out to be exactly interconvertible, and the platform had already written
-half the code for the second measure while building the first. This
-subject has more hidden connections like it than a first pass through
-the material would suggest.
-
-Up next, [Unitary Evolution and Measurement of Density Matrices](/lessons/quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices)
-extends the density-matrix formalism past static description, to how
-$\rho$ changes under gates and what happens to it during measurement.
-Before reading it, try predicting whether concurrence stays well-defined
-after a unitary gate is applied to just one qubit of the pair; the next
-lesson's machinery will let you check.
-
-The general mixed-state Wootters concurrence this lesson names and
-declines to implement is built and computed, on a state that is mixed at
-the global level, in [Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement),
-which closes the gap this lesson leaves open.
-</NextDiscovery>
+The general mixed-state Wootters concurrence is built, and computed on a state
+that is mixed at the global level, in
+[Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement).

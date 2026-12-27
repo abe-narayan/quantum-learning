@@ -41,7 +41,7 @@ export const phaseFlipCodeCorrectsZError: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "This is the dual construction the phase-flip code lesson verified for all three qubit positions.",
   },
   hints: [
-    { text: "The phase-flip code is the bit-flip code conjugated by H^⊗3." },
+    { text: "The phase-flip code is the bit-flip code conjugated by $H^{\\otimes 3}$." },
     { text: "The bit-flip code corrects any single-qubit X error exactly." },
     { text: "So the phase-flip code should correct any single-qubit Z error exactly, by the same conjugation." },
   ],
@@ -51,7 +51,7 @@ export const phaseFlipCodeCorrectsZError: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "The H-conjugation is exact, so the phase-flip code inherits the bit-flip code's exact correction guarantee for its own error type.",
-    whyCorrect: `Confirmed directly: the maximum amplitude difference is ${maxDiff.toExponential(2)}, no larger than floating-point rounding.`,
+    whyCorrect: `Confirmed directly: the maximum amplitude difference is $${maxDiff.toExponential(2).replace(/e(.+)/, "\\times 10^{$1}")}$, no larger than floating-point rounding.`,
     whyWrong: [
       { optionId: "b", text: "Understates the precision. The H-conjugation and the underlying bit-flip correction are both exact, so no residual error is left behind." },
       { optionId: "c", text: "Backwards on error type. The phase-flip code is built to correct Z errors; the bit-flip code is the one blind to them." },

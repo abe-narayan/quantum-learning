@@ -1,60 +1,23 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { UncertaintyEllipse } from "@/components/visualizations/UncertaintyEllipse";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { StateVector } from "@/lib/quantum/state";
-import { PAULI_X, PAULI_Y } from "@/lib/quantum/gates";
-import { uncertainty, commutatorExpectation } from "@/lib/quantum/observables";
-import { Complex } from "@/lib/quantum/complex";
+import { SpinOutcomes, UncertaintyFloor } from "@/components/visualizations/lazy";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty"
 );
 
-export const uncertaintyStateAt = (thetaDeg) =>
-  new StateVector([
-    new Complex(Math.cos((thetaDeg * Math.PI) / 180)),
-    new Complex(Math.sin((thetaDeg * Math.PI) / 180)),
-  ]);
-
-export const uncertaintyFrame = (thetaDeg) => ({
-  paramLabel: `|ψ⟩ = cos(${thetaDeg}°)|0⟩ + sin(${thetaDeg}°)|1⟩`,
-  bars: [
-    {
-      label: "ΔX·ΔY",
-      value: uncertainty(uncertaintyStateAt(thetaDeg), PAULI_X) * uncertainty(uncertaintyStateAt(thetaDeg), PAULI_Y),
-      highlight: thetaDeg === 0,
-    },
-    {
-      label: "½|⟨[X,Y]⟩|",
-      value: 0.5 * commutatorExpectation(uncertaintyStateAt(thetaDeg), PAULI_X, PAULI_Y).magnitude(),
-    },
-  ],
-});
-
-export const uncertaintyFrames = Array.from({ length: 19 }, (_, i) => uncertaintyFrame(i * 5));
-
-export const ellipseFrames = Array.from({ length: 19 }, (_, i) => {
-  const thetaDeg = i * 5;
-  const state = uncertaintyStateAt(thetaDeg);
-  return {
-    paramLabel: `θ = ${thetaDeg}°`,
-    deltaX: uncertainty(state, PAULI_X),
-    deltaP: uncertainty(state, PAULI_Y),
-  };
-});
-
-export const ellipseCenter = { x: 0, y: 0 };
-
 export const lessonMeta = {
   title: "Expectation Values and Uncertainty",
   description:
-    "A full derivation of the generalized uncertainty relation ΔA·ΔB ≥ ½|⟨[A,B]⟩| from Cauchy-Schwarz: the precise, general reason two observables can fail to both be definite at once.",
+    "Averages, spreads, and a proof that ΔA ΔB is at least half the size of the average commutator.",
   course: "classical-to-quantum",
   module: "expectation-values-and-uncertainty",
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 30,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics"],
   objectives: [
     "Compute the expectation value and uncertainty (standard deviation) of an observable in a given state",
@@ -64,39 +27,27 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="The microscope story was never the proof">
-  Heisenberg's own 1927 argument for the <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term> was a
-  thought experiment about a microscope disturbing a particle. It is not
-  a proof, and it is not the reason the principle holds.
+  In 1927 Heisenberg argued for the <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>, a trade-off
+  between $\Delta x$ and $\Delta p$, with a thought experiment. A gamma-ray
+  microscope that uses short enough wavelengths to pin down a particle's
+  position necessarily kicks its momentum around.
 </LessonHook>
 
-## Vivid, memorable, and not a derivation
+## Why Heisenberg's microscope is not a proof
 
-Heisenberg's original 1927 argument for $\Delta x\,\Delta p\ge\hbar/2$
-used a thought experiment: a gamma-ray microscope that necessarily kicks
-a particle's momentum around when you use short enough wavelengths to
-pin down its position. It is a vivid picture, and it is not a proof. It
-says nothing about why a similar bound should hold for other pairs of
-observables, and it never produces the factor of $\tfrac12$; the number
-just has to be put in by hand.
+The microscope is a vivid picture, but it isn't a proof, and it isn't the
+reason the principle holds. It says nothing about why a similar bound
+should hold for other pairs of observables, and it never produces the
+factor of $\tfrac12$; the number has to be put in by hand.
 
-The Postulates lesson already established the piece this lesson needs:
-a state generally doesn't give one definite value for an <Term id="observable">observable</Term>,
-only a probability distribution over outcomes, and that distribution has
-a spread. This lesson makes "how much spread" quantitative, then finds
-the condition under which two observables are forced into a *trade-off*
-between their spreads. The uncertainty principle comes out the far end as
-a theorem with a proof, not a story about disturbing what you measure.
+As the Postulates lesson showed, a state generally doesn't give one
+definite value for an <Term id="observable">observable</Term>, only a
+probability distribution over outcomes, and that distribution has a
+spread. Once you can say how big the spread is, you can ask when two
+observables are forced into a *trade-off* between their spreads. The
+answer is a theorem, and its proof involves no disturbance at all.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Bundesarchiv_Bild183-R57262%2C_Werner_Heisenberg_crop.jpg"
-  alt="Portrait photograph of Werner Heisenberg, taken around 1933"
-  caption="Werner Heisenberg, photographed around 1933. He stated the trade-off in 1927 and argued for it with a microscope thought experiment; the proof this lesson gives, from the Cauchy-Schwarz inequality, came later and is the reason the bound is believed."
-  credit="Bundesarchiv, Bild 183-R57262 / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild183-R57262,_Werner_Heisenberg_crop.jpg"
-  license="CC BY-SA 3.0 DE"
-/>
-
-## Average and spread, as any laboratory would
+## What do expectation value and uncertainty measure?
 
 If you measured the same observable on many identically-prepared copies
 of the same state, you would get a distribution of outcomes with some
@@ -108,10 +59,9 @@ What makes it more than ordinary statistics is that some *pairs* of
 observables cannot both have small spread in the same state. Nothing in
 classical statistics forbids two quantities from both being sharp at
 once, so if quantum mechanics forbids it, the prohibition has to come
-from somewhere specific in the formalism. Finding that place is the work
-of this lesson.
+from somewhere specific in the formalism.
 
-## Cauchy-Schwarz, applied to two observables
+## Deriving the general uncertainty relation
 
 ### Expectation value and uncertainty, formally
 
@@ -128,6 +78,14 @@ statistics, since $P(\lambda_i)$ from the <Term id="born-rule">Born rule</Term> 
 distribution in the usual sense. The **uncertainty** is
 $\Delta A = \sqrt{\operatorname{Var}(A)}$, the standard deviation of
 measurement outcomes.
+
+Take $Z$ on the state $\cos\theta|0\rangle+\sin\theta|1\rangle$. A
+measurement gives $+1$ <Sym name="up" /> with probability $\cos^2\theta$ or
+$-1$ <Sym name="down" /> with probability $\sin^2\theta$, so
+$\langle Z\rangle=\cos2\theta$ and $\Delta Z=\lvert\sin2\theta\rvert$. Move
+the state from $|0\rangle$ to $|1\rangle$ and watch both change.
+
+<SpinOutcomes />
 
 ### Setting up the derivation
 
@@ -150,14 +108,14 @@ $\langle g|g\rangle=\operatorname{Var}(B)$.
 ### Applying Cauchy-Schwarz
 
 <PredictBeforeReveal
-  question="Does a lower bound like ΔA·ΔB ≥ (something) hold for any two Hermitian observables A and B, or is it special to position and momentum?"
+  question="The bound we are about to derive will be set by the commutator of $A$ and $B$. Take two fixed Hermitian operators with $[A,B] \ne 0$. Is the lower bound on $\Delta A\cdot\Delta B$ the same in every state?"
   options={[
-    { label: "Special to position and momentum only", value: "position-momentum-only" },
-    { label: "Holds generally, for any Hermitian A and B", value: "general" },
-    { label: "Only holds for operators with the same units", value: "units" },
+    { label: "Yes, it depends only on A and B", value: "same" },
+    { label: "No, it also depends on the state", value: "state" },
+    { label: "Yes, it is always $\\hbar/2$", value: "hbar" },
   ]}
-  correctValue="general"
-  explanation="It holds generally, for any two Hermitian observables, with the bound set by their commutator ⟨[A,B]⟩. Position-momentum is just the most famous special case, [x,p]=iħ. The derivation below never assumes anything about A and B beyond Hermiticity."
+  correctValue="state"
+  explanation="The bound is $\tfrac12|\langle [A,B]\rangle|$, an expectation value, so it depends on the state. It is state-independent only when $[A,B]$ is a number times the identity, as for $[x,p] = i\hbar$, which is where $\hbar/2$ comes from. The derivation below assumes nothing about $A$ and $B$ beyond Hermiticity, so it covers every pair, not only position and momentum."
 />
 
 By the <Term id="cauchy-schwarz-inequality">Cauchy-Schwarz</Term> inequality (Inner Products lesson):
@@ -171,17 +129,24 @@ Now examine $\langle f|g\rangle = \langle\psi|\tilde A\tilde B|\psi\rangle$ more
 <DerivationSteps>
   <DerivationStep annotation="Split the operator product into its symmetric and antisymmetric parts. This is an algebraic identity true for any two operators; nothing physical has been assumed yet.">
 $$
-\tilde A\tilde B = \tfrac12(\tilde A\tilde B+\tilde B\tilde A) + \tfrac12(\tilde A\tilde B-\tilde B\tilde A) = \tfrac12\{\tilde A,\tilde B\} + \tfrac12[\tilde A,\tilde B]
+\begin{aligned}
+\tilde A\tilde B &= \tfrac12(\tilde A\tilde B+\tilde B\tilde A) + \tfrac12(\tilde A\tilde B-\tilde B\tilde A) \\
+&= \tfrac12\{\tilde A,\tilde B\} + \tfrac12[\tilde A,\tilde B]
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Check the two halves separately. Using (MN)† = N†M† and Ã† = Ã, B̃† = B̃: the anticommutator's adjoint is (ÃB̃ + B̃Ã)† = B̃Ã + ÃB̃, which is the anticommutator back, so it is Hermitian and its expectation value is real. The commutator's adjoint is (ÃB̃ − B̃Ã)† = B̃Ã − ÃB̃, which is minus the commutator, so it is anti-Hermitian and its expectation value is purely imaginary. Same style of argument as the Hermitian Operators lesson, with one sign flipped.">
+  <DerivationStep annotation="Check the two halves separately. Using $(MN)^\dagger=N^\dagger M^\dagger$ and $\tilde A^\dagger=\tilde A$, $\tilde B^\dagger=\tilde B$: the anticommutator's adjoint is $(\tilde A\tilde B+\tilde B\tilde A)^\dagger=\tilde B\tilde A+\tilde A\tilde B$, which is the anticommutator back, so it is Hermitian and its expectation value is real. The commutator's adjoint is $(\tilde A\tilde B-\tilde B\tilde A)^\dagger=\tilde B\tilde A-\tilde A\tilde B$, which is minus the commutator, so it is anti-Hermitian and its expectation value is purely imaginary. Same style of argument as the Hermitian Operators lesson, with one sign flipped.">
 $$
 \langle f|g\rangle = \underbrace{\tfrac12\langle\{\tilde A,\tilde B\}\rangle}_{\text{real}} + \underbrace{\tfrac12\langle[\tilde A,\tilde B]\rangle}_{\text{purely imaginary}}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Squared magnitude of a real-plus-imaginary sum is the sum of the squares of each part; dropping the non-negative real-part-squared term only weakens the bound, never breaks it. The commutator can also lose its tildes at this point: Ã and B̃ differ from A and B by multiples of the identity, which commute with everything, so [Ã,B̃] = [A,B] exactly.">
+  <DerivationStep annotation="Squared magnitude of a real-plus-imaginary sum is the sum of the squares of each part; dropping the non-negative real-part-squared term only weakens the bound, never breaks it. The commutator can also lose its tildes at this point: $\tilde A$ and $\tilde B$ differ from $A$ and $B$ by multiples of the identity, which commute with everything, so $[\tilde A,\tilde B]=[A,B]$ exactly.">
 $$
-|\langle f|g\rangle|^2 = \left(\tfrac12\langle\{\tilde A,\tilde B\}\rangle\right)^2 + \left(\tfrac12\langle[\tilde A,\tilde B]\rangle/i\right)^2 \ge \left(\tfrac12|\langle[A,B]\rangle|\right)^2
+\begin{aligned}
+|\langle f|g\rangle|^2 &= \left(\tfrac12\langle\{\tilde A,\tilde B\}\rangle\right)^2 \\
+&\quad + \left(\tfrac12\langle[\tilde A,\tilde B]\rangle/i\right)^2 \\
+&\ge \left(\tfrac12|\langle[A,B]\rangle|\right)^2
+\end{aligned}
 $$
   </DerivationStep>
 </DerivationSteps>
@@ -194,7 +159,7 @@ $$
 \operatorname{Var}(A)\operatorname{Var}(B) \ge |\langle f|g\rangle|^2 \ge \left(\tfrac12|\langle[A,B]\rangle|\right)^2
 $$
   </DerivationStep>
-  <DerivationStep annotation="Take square roots. Every quantity here is non-negative, so the inequality survives in both directions.">
+  <DerivationStep annotation="Take square roots. Every quantity here is non-negative, so the order of the inequality is kept.">
 $$
 \Delta A\,\Delta B \ge \tfrac12\left|\langle[A,B]\rangle\right|
 $$
@@ -203,11 +168,10 @@ $$
 
 This is the **generalized uncertainty relation**, and it is a theorem:
 every step above is Cauchy-Schwarz plus the definitions of Hermitian and
-anti-Hermitian. No measurement disturbance was invoked, no experimental
-limitation, no physical argument beyond the postulates already in hand.
-Notice also where the $\tfrac12$ came from. It is the $\tfrac12$ in the
-symmetric/antisymmetric split of the first step, carried through
-untouched. Heisenberg's microscope could never have produced it.
+anti-Hermitian. It needed no measurement disturbance or experimental
+limitation, and no physical argument beyond the postulates. The $\tfrac12$
+comes from the symmetric/antisymmetric split in the first step and is
+carried through untouched.
 
 ### When is there no trade-off at all?
 
@@ -218,11 +182,10 @@ whenever the spectra are purely discrete, simultaneous eigenstates of both
 exist; with continuous spectra the eigenstates can fail to live in the
 Hilbert space at all, which
 [Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space)
-takes up properly). Uncertainty trade-offs are specifically a consequence
-of **non-commuting** observables, rather than a universal fact about all
-pairs.
+takes up properly). Uncertainty trade-offs come from **non-commuting**
+observables, so not every pair has one.
 
-## Substituting the canonical commutator in
+## The position-momentum uncertainty relation
 
 The familiar position-momentum uncertainty principle, $\Delta x\,\Delta p
 \ge \hbar/2$, is this relation with $[x,p]=i\hbar$ substituted in (the
@@ -230,10 +193,10 @@ commutator is introduced properly in the Position and Momentum lesson).
 Substituting gives $\Delta x\,\Delta p \ge \tfrac12|i\hbar| = \hbar/2$,
 with no further physics required.
 
-So the position-momentum bound is not about clumsy instruments. It is a
-structural fact about two operators that fail to commute, and it survives
-intact for perfect, idealized measurements made on separate copies of the
-state, where nothing is being disturbed at all.
+So clumsy instruments have nothing to do with the position-momentum bound.
+It comes from two operators failing to commute, and it holds even for
+perfect, idealized measurements on separate copies of the state, where
+nothing is being disturbed.
 
 ## Checking the bound for X and Y in the zero state
 
@@ -245,51 +208,29 @@ $\langle[X,Y]\rangle = 2i\langle Z\rangle = 2i$, so the right-hand side is
 $\tfrac12|2i| = 1$. For the left-hand side: $\langle X\rangle=0$,
 $\langle X^2\rangle=\langle I\rangle=1$ (since $X^2=I$), so
 $\operatorname{Var}(X)=1$, $\Delta X=1$; identically $\Delta Y=1$. So
-$\Delta X\,\Delta Y = 1 \ge 1$: the bound is **exactly saturated**, not
-merely satisfied. (This is expected: $|0\rangle$ is a special "minimum
-uncertainty" state for this pair, not a coincidence of the numbers
-chosen.)
+$\Delta X\,\Delta Y = 1 \ge 1$: the bound is **saturated**, with the two
+sides equal. A state that meets the bound like this is called a minimum
+uncertainty state for the pair.
 
 <PredictBeforeReveal
-  question="As θ increases from 0° toward 45° (moving |ψ⟩ from |0⟩ toward |+⟩), what happens to the product ΔX·ΔY?"
+  question="As $\theta$ increases from 0° toward 45° (moving $|\psi\rangle$ from $|0\rangle$ toward $|+\rangle$), what happens to the product $\Delta X\cdot\Delta Y$?"
   options={[
-    { label: "It stays fixed at 1, same as at θ = 0°", value: "fixed" },
+    { label: "It stays fixed at 1, same as at $\\theta = 0^{\\circ}$", value: "fixed" },
     { label: "It increases past 1", value: "increases" },
     { label: "It drops all the way to 0", value: "zero" },
   ]}
   correctValue="zero"
-  explanation="At θ = 45°, |ψ⟩ = |+⟩ is an eigenstate of X, so ΔX = 0 exactly, killing the product no matter what ΔY does. The bound ½|⟨[X,Y]⟩| = |⟨Z⟩| drops to 0 alongside it, because |+⟩ sits on the equator where ⟨Z⟩ = 0. The relation is not merely satisfied here; both sides are zero, so the trade-off is absent for this state rather than small."
+  explanation="At $\theta = 45^{\circ}$, $|\psi\rangle = |+\rangle$ is an eigenstate of $X$, so $\Delta X = 0$ and the product vanishes whatever $\Delta Y$ is. The bound $\tfrac12|\langle [X,Y]\rangle| = |\langle Z\rangle|$ drops to 0 alongside it, because $|+\rangle$ sits on the equator where $\langle Z\rangle = 0$. Both sides are zero, so for this state there is no trade-off at all."
 />
 
-<InteractiveSection title="Slide θ, and compare the product against the bound" description="|ψ(θ)⟩ = cos θ|0⟩ + sin θ|1⟩ carries the state from |0⟩ (θ = 0°, the worked example) through |+⟩ (θ = 45°, practice question 2). Both ΔX·ΔY and the bound ½|⟨[X,Y]⟩| are recomputed by the platform's expectation-value and commutator functions rather than typed in by hand. Compare the two bars at several θ, including θ = 45°, and decide from that whether this pair merely satisfies the inequality along this path or saturates it.">
-  <BarChartExplorer
-    frames={uncertaintyFrames}
-    sliderLabel="θ (degrees)"
-    ariaLabel="Delta X times Delta Y and the uncertainty relation's bound, both recomputed live from the real state vector and Pauli operators as theta varies from 0 to 90 degrees, on a fixed vertical scale running from 0 to 1 so both bars are seen shrinking together to zero at theta equals 45 degrees"
-    maxValue={1}
-  />
-</InteractiveSection>
+The states $\cos\theta|0\rangle+\sin\theta|1\rangle$ meet the bound at every
+$\theta$, which is not true of every state. Give $|1\rangle$ a relative phase,
+$\cos\theta|0\rangle+e^{i\varphi}\sin\theta|1\rangle$, and the figure below
+compares the two sides for any $\theta$ and $\varphi$.
 
-X and Y are themselves a pair of Cartesian axes (the equatorial plane of
-the Bloch sphere), so the same $\Delta X,\Delta Y$ pair drawn above as bar
-heights has a geometric reading: an ellipse with those two semi-axes. It
-is drawn centered at the origin, which shows the *shape* of the trade-off
-rather than tracking $\langle X\rangle,\langle Y\rangle$ (those do drift
-as $|\psi(\theta)\rangle$ rotates):
+<UncertaintyFloor />
 
-<InteractiveSection title="Same trade-off, drawn as a region instead of two bars" description="The ellipse's semi-axes ΔX and ΔY are the same values plotted above for |ψ(θ)⟩. The dot marks (0, 0), a fixed reference origin, not ⟨X⟩ and ⟨Y⟩, which drift with θ as noted above. Step θ across the full range and watch the ellipse's shape rather than its position: somewhere in there it is a circle, and somewhere else it loses a dimension entirely. Find both, and match each against what the bar chart above was doing at that same θ.">
-  <UncertaintyEllipse
-    frames={ellipseFrames}
-    center={ellipseCenter}
-    xLabel="X"
-    pLabel="Y"
-    centerLabel="(0, 0), reference origin"
-    sliderLabel="θ (degrees)"
-    ariaLabel="Uncertainty ellipse with semi-axes Delta X and Delta Y for the Pauli X and Y operators, centered at the origin, morphing from a circle at theta = 0 degrees to a degenerate vertical segment at theta = 45 degrees and back to a circle at theta = 90 degrees"
-  />
-</InteractiveSection>
-
-## Nothing in the derivation disturbs anything
+## Is uncertainty caused by measurement disturbance?
 
 <Callout type="mistake">
 **Describing uncertainty as "measuring one property disturbs the other."**
@@ -297,18 +238,20 @@ The derivation above never mentions a measurement disturbing anything.
 Both $\Delta A$ and $\Delta B$ are properties of one state and two
 operators, and each can be estimated on its own fresh batch of identical
 copies, with no measurement of the other observable happening anywhere.
+(Separate inequalities do bound how much a measurement disturbs a system;
+they are not this one.)
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming every pair of observables has a nontrivial trade-off.**
 Commuting observables ($[A,B]=0$) have no uncertainty relation forcing
 any trade-off at all.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. For $A=Z, B=X$ (so $[Z,X]=2iY$, by antisymmetry of the commutator
-   applied to the relation used in the worked example), in state
+1. For $A=Z, B=X$ (so $[Z,X]=2iY$, the cyclic partner of the
+   $[X,Y]=2iZ$ used in the worked example), in state
    $|0\rangle$: find $\langle[Z,X]\rangle$ and the right-hand side bound.
 
    <details className="answer-reveal">
@@ -323,8 +266,8 @@ any trade-off at all.
    [Z,X] = 2iY = \begin{pmatrix}0&2\\-2&0\end{pmatrix}
    $$
 
-   But the bound is not built from the commutator, it is built from the
-   commutator's *expectation value in the given state*, and
+   But the bound uses the commutator's *expectation value in the given
+   state*, and
 
    $$
    \langle[Z,X]\rangle = 2i\langle Y\rangle_{|0\rangle} = 2i\cdot 0 = 0
@@ -334,27 +277,18 @@ any trade-off at all.
    $\langle X\rangle = \langle Y\rangle = 0$. The bound is
    $\tfrac12|0| = 0$.
 
-   That is the result to sit with, because it looks like a contradiction
-   and is not. $Z$ and $X$ do not commute, yet in this particular state
+   This looks like a contradiction, but it isn't. $Z$ and $X$ do not commute, yet in this particular state
    the uncertainty relation imposes no trade-off whatsoever. Check the
    left-hand side to see why nothing is broken: $|0\rangle$ is an
    eigenstate of $Z$, so $\Delta Z = 0$, while $\Delta X = 1$. The
    product is $0$, and $0 \ge 0$ holds, saturated.
 
-   The wrong turn here is extremely common and worth naming precisely. It
-   is reading $\Delta A\,\Delta B \ge \tfrac12|\langle[A,B]\rangle|$ as
-   though the right-hand side were a property of the pair $(A,B)$, so
-   that non-commuting operators always carry a nonzero floor. It is a
-   property of the pair *and the state*. Position and momentum are the
-   exception that creates the habit: $[\hat x,\hat p] = i\hbar$ is a
-   number times the identity, so its expectation value is the same in
-   every state and the floor never drops. For $Z$ and $X$ it drops to
-   zero at both poles, which the bar-chart explorer above shows happening
-   as $\theta$ moves.
-
-   Question 4 explains the zero from the other direction: whenever a
-   state makes one observable definite, it forces
-   $\langle[A,B]\rangle=0$ for *every* $B$.
+   The right-hand side depends on the state as well as on the pair. For $Z$
+   and $X$ it is $|\langle Y\rangle|$, which vanishes at both poles. For $X$
+   and $Y$ it is $|\langle Z\rangle|$, which vanishes on the equator.
+   Position and momentum are different, because $[\hat x,\hat p] = i\hbar$ is
+   a number times the identity and the bound $\hbar/2$ is the same in every
+   state.
 
    </details>
 
@@ -388,21 +322,21 @@ any trade-off at all.
 
    The relation holds, and it holds with equality.
 
-   The point of the question is what does *not* happen. A student who has
+   Notice what does *not* happen. A student who has
    absorbed the slogan "non-commuting observables cannot both be sharp"
    expects a contradiction here: $X$ is perfectly sharp, $Z$ and $X$ do
    not commute, so surely something must forbid this. Nothing does. What
-   the theorem actually forbids is both sides being sharp while
-   $\langle[A,B]\rangle$ is nonzero, and the moment $\Delta X$ hits zero
-   the right-hand side is dragged to zero with it. The two events are not
-   a coincidence; question 4 shows one implies the other.
+   the theorem forbids is either observable being sharp while
+   $\langle[A,B]\rangle$ is nonzero, and as soon as $\Delta X$ hits zero
+   the right-hand side goes to zero with it. That is no coincidence:
+   question 4 shows one implies the other.
 
    Notice also that $\Delta Z = 1$ is the largest it can be for a Pauli
    operator, whose outcomes are $\pm1$. Making $X$ perfectly definite has
-   pushed $Z$ to maximal spread. So the trade-off is real and visible in
-   the numbers, even though the inequality is not what enforces it here.
-   The inequality is a floor, and a floor of zero simply stops
-   constraining; the actual behaviour comes from the states themselves.
+   pushed $Z$ to maximal spread. So the trade-off shows in the numbers,
+   even though the inequality is not what enforces it here. The inequality
+   is a floor, and a floor of zero stops constraining anything; the
+   behavior comes from the states themselves.
 
    </details>
 
@@ -413,18 +347,17 @@ any trade-off at all.
    <summary>Answer</summary>
 
    Strictly, it says only that nothing forbids it. The derivation gives
-   permission, not existence.
+   permission, and existence needs a separate argument.
 
    Set $[A,B]=0$ in the result and the right-hand side is zero, so the
    inequality reads $\Delta A\,\Delta B\ge0$. That is true of any two
    non-negative numbers and rules nothing out. In particular it no longer
    rules out $\Delta A = \Delta B = 0$, which is what a simultaneous
-   eigenstate would mean. Removing an obstruction is not the same as
-   producing the thing the obstruction was blocking, and the derivation
-   does exactly the first.
+   eigenstate would mean. Removing an obstacle is different from producing
+   what it blocked, and the derivation only removes the obstacle.
 
    Existence is a separate theorem, and it comes with a hypothesis worth
-   keeping. The lesson states it above: in finite dimensions, or whenever
+   keeping, stated above: in finite dimensions, or whenever
    the spectra are purely discrete, two commuting Hermitian operators do
    admit a common eigenbasis. With continuous spectra the argument can
    fail in a specific way, because the would-be eigenvectors need not be
@@ -441,11 +374,6 @@ any trade-off at all.
    $A=Z$ and $B=Z$, which certainly commute; the state $|+\rangle$ is an
    eigenstate of neither, and $\Delta Z = 1$ in it. The relation is
    satisfied, $1\cdot1\ge0$, with nothing sharp anywhere.
-
-   So the honest summary is three-layered. Commuting kills the forced
-   trade-off; a separate theorem, under stated hypotheses, supplies a
-   basis of simultaneous eigenstates; and being in one of them is a fact
-   about your particular state, not about the operators.
 
    </details>
 
@@ -486,13 +414,13 @@ any trade-off at all.
    $\langle[A,B]\rangle = 0$. Since $B$ was arbitrary, this holds for
    every observable at once.
 
-   It is worth taking this route rather than the shortcut of putting
+   Take this route rather than the shortcut of putting
    $\Delta A = 0$ into $\Delta A\,\Delta B \ge
    \tfrac12|\langle[A,B]\rangle|$ and reading off $0 \ge
    \tfrac12|\langle[A,B]\rangle|$. That shortcut does give the right
-   answer here, but it multiplies $\Delta A$ by $\Delta B$ and so quietly
+   answer here, but it multiplies $\Delta A$ by $\Delta B$ and so
    assumes $\Delta B$ is finite, which for an unbounded operator on an
-   infinite-dimensional space is exactly the kind of assumption that
+   infinite-dimensional space is just the kind of assumption that
    fails. Going back to $\langle f|g\rangle$ never forms that product.
 
    This is also the general fact behind questions 1 and 2. In $|0\rangle$,
@@ -503,11 +431,18 @@ any trade-off at all.
 
    The reading to resist is "so a definite value for $A$ makes $A$ commute
    with everything." It does not. $[Z,X]=2iY$ is a nonzero operator
-   whatever state you are in. What collapses is its expectation value in
-   this one state, and move to a state on the equator and the same
-   commutator's expectation value comes back.
+   whatever state you are in. What vanishes is its expectation value in
+   this one state. Move to $\tfrac{1}{\sqrt2}(|0\rangle+i|1\rangle)$, where
+   $\langle Y\rangle = 1$, and $\langle[Z,X]\rangle = 2i$.
 
    </details>
+
+<ChallengePrompt prompt="The worked example computed the bound for A=X, B=Y in the state |0⟩. Redo it for |1⟩. Does the bound come out the same, or different?">
+  $\langle[X,Y]\rangle=2i\langle Z\rangle$ still holds, and only
+  $\langle Z\rangle$ changes sign between $|0\rangle$ and $|1\rangle$.
+  Does a sign change reach the bound, given the absolute value sitting
+  around it?
+</ChallengePrompt>
 
 <PracticeLinks problems={practiceProblems} />
 
@@ -519,20 +454,5 @@ any trade-off at all.
 - $\Delta A\,\Delta B \ge \tfrac12|\langle[A,B]\rangle|$, derived from
   Cauchy-Schwarz applied to the shifted operators $\tilde A,\tilde B$.
 - The bound is exactly zero (no trade-off) whenever $[A,B]=0$.
-- This is a structural theorem about non-commuting Hermitian operators,
-  not a story about measurement disturbance.
-
-## Does a sign change reach the bound?
-
-<ChallengePrompt prompt="The worked example computed the bound for A=X, B=Y in the state |0⟩. Redo it for |1⟩. Does the bound come out the same, or different?">
-  $\langle[X,Y]\rangle=2i\langle Z\rangle$ still holds, and only
-  $\langle Z\rangle$ changes sign between $|0\rangle$ and $|1\rangle$.
-  Does a sign change reach the bound, given the absolute value sitting
-  around it?
-</ChallengePrompt>
-
-<NextDiscovery>
-  [Time Evolution and the Schrödinger Equation](/lessons/quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation) uses
-  Postulate 4 to pin down what $U(t)$ actually is, and works a two-level
-  example end to end with the platform's own quantum engine.
-</NextDiscovery>
+- It is a theorem about non-commuting Hermitian operators, and measurement
+  disturbance plays no part in it.

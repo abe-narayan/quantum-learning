@@ -11,7 +11,6 @@ import {
   DISTANT_UPSTREAM_LESSONS,
   authoredLessonSlugs,
   chainLessonCount,
-  directPrerequisites,
   lessonPrerequisiteChain,
   prerequisiteChain,
 } from "@/components/apex/readiness";
@@ -108,11 +107,7 @@ describe("one traversal, two surfaces", () => {
     expect(first.href).toMatch(/^\/(courses|lessons)\//);
   });
 
-  it("still resolves the direct prerequisites /apex lists", () => {
-    // Guards the extraction: adding the lesson-level entry point must not
-    // change what the track pages compute.
-    const apexCourses = COURSES.filter((course) => course.pillar === "apex");
-    expect(directPrerequisites(apexCourses, LESSON_METAS).length).toBeGreaterThan(0);
+  it("counts a course's authored lessons", () => {
     expect(authoredLessonSlugs("qubits-and-quantum-states", LESSON_METAS).length).toBe(10);
   });
 });
@@ -249,29 +244,24 @@ describe("the sentence a reader actually gets", () => {
 
   it("says only what the graph says before hydration", () => {
     expect(prose({ hydrated: false })).toBe(
-      "The prerequisite graph puts 110 lessons across 13 courses before this one. " +
-        "The first is Qubits & Quantum States, in Computing. " +
-        "Read on regardless if you have this background from elsewhere. None of it is locked."
+      "110 lessons across 13 courses come before this one, starting with Qubits & Quantum States."
     );
   });
 
-  it("names the standing start once the store is known to be empty", () => {
-    expect(prose()).toBe(
-      "No completed lessons are recorded in this browser, so this reads as a standing start. " +
-        "The prerequisite graph puts 110 lessons across 13 courses before this one. " +
-        "The first is Qubits & Quantum States, in Computing. " +
-        "Read on regardless if you have this background from elsewhere. None of it is locked."
-    );
+  it("tells a new reader nothing about what they have not read", () => {
+    expect(prose()).toBe(prose({ hydrated: false }));
   });
 
   it("counts down, and re-points, for a reader partway in", () => {
     const completed = new Set(chain[0].lessonSlugs);
     expect(prose({ completed })).toBe(
-      "The prerequisite graph puts 110 lessons across 13 courses before this one, " +
-        "and 100 of them are still unread. " +
-        "The earliest one still open is Quantum Gates & Circuits, in Computing. " +
-        "Read on regardless if you have this background from elsewhere. None of it is locked."
+      "100 of the 110 lessons before this one are still unread, " +
+        "the earliest of them in Quantum Gates & Circuits."
     );
+  });
+
+  it("counts nothing as unread for a reader whose progress is all elsewhere", () => {
+    expect(prose({ completed: new Set(["not/an/upstream-lesson"]) })).toBe(prose());
   });
 
   it("never scolds, never gates, and always offers a link out", () => {
@@ -283,8 +273,6 @@ describe("the sentence a reader actually gets", () => {
           startHere: chain[readout!.startHereIndex],
         })
       );
-      expect(markup).toContain("None of it is locked.");
-      expect(markup).toContain("Read on regardless");
       expect(markup).toContain('href="/courses/');
       // No em dashes anywhere in reader-facing copy on this site.
       expect(markup).not.toContain("—");

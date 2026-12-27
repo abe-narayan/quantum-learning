@@ -7,6 +7,7 @@ import { StateVector } from "@/lib/quantum/state";
 import { Complex } from "@/lib/quantum/complex";
 import { rotationZ } from "@/lib/quantum/gates";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
+import { EnvironmentCircuit } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators"
@@ -20,14 +21,14 @@ export const sumDP = K0_DP.dagger().mul(K0_DP).add(K1_DP.dagger().mul(K1_DP));
 export const krausCheckPreset = (label, K0, K1, sum) => ({
   label,
   panels: [
-    { label: "K0", cells: matrixToCells(K0) },
-    { label: "K1", cells: matrixToCells(K1) },
-    { label: "K0†K0 + K1†K1", cells: matrixToCells(sum), highlightDiagonal: true },
+    { label: "$K_0$", cells: matrixToCells(K0) },
+    { label: "$K_1$", cells: matrixToCells(K1) },
+    { label: "$K_0^\\dagger K_0 + K_1^\\dagger K_1$", cells: matrixToCells(sum), highlightDiagonal: true },
   ],
 });
 export const krausCheckPresets = [
-  krausCheckPreset("Amplitude damping (γ=0.3)", K0_AD, K1_AD, sumAD),
-  krausCheckPreset("Dephasing (λ=0.3)", K0_DP, K1_DP, sumDP),
+  krausCheckPreset("Amplitude damping ($\\gamma = 0.3$)", K0_AD, K1_AD, sumAD),
+  krausCheckPreset("Dephasing ($\\lambda = 0.3$)", K0_DP, K1_DP, sumDP),
 ];
 
 export const plusState = new StateVector([new Complex(Math.SQRT1_2), new Complex(Math.SQRT1_2)]);
@@ -55,18 +56,16 @@ export const purityCurveFrames = [
     paramLabel: "Starting from |+⟩, one channel application per step",
     series: [
       {
-        label: "Unitary rotation (closed system)",
-        color: "muted",
+        label: "unitary (closed system)",
+        role: "reference",
         points: stepCounts.map((n) => ({ x: n, y: unitaryPurityAt(n) })),
       },
       {
-        label: "Amplitude damping, γ = 0.1",
-        color: "brand",
+        label: "amplitude damping, γ = 0.1",
         points: stepCounts.map((n) => ({ x: n, y: purity(applyChannelRepeatedly(rhoPlus, weakDamping, n)) })),
       },
       {
-        label: "Dephasing, λ = 0.1",
-        color: "warning",
+        label: "dephasing, λ = 0.1",
         points: stepCounts.map((n) => ({ x: n, y: purity(applyChannelRepeatedly(rhoPlus, weakDephasing, n)) })),
       },
     ],
@@ -76,7 +75,7 @@ export const purityCurveFrames = [
 export const lessonMeta = {
   title: "Open Quantum Systems & Kraus Operators",
   description:
-    "Every evolution built so far, time evolution, unitary evolution and measurement of density matrices, was closed-system: no environment. Kraus operators, ρ→ΣₖKₖρKₖ†, extend this to open systems: non-unitary, trace-preserving, and the actual mathematical language of decoherence.",
+    "How to describe a system that exchanges information with its surroundings.",
   course: "advanced-quantum-mechanics",
   module: "open-quantum-systems-and-kraus-operators",
   order: 1,
@@ -100,71 +99,65 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Nobody has ever built an isolated system">
-A perfectly isolated system evolving unitarily forever is an idealization nobody has ever built in a lab. Every real system eventually interacts with something outside itself: stray photons, a measuring apparatus, thermal vibrations in the mounting hardware.
+<LessonHook>
+Stray photons, a measuring apparatus, thermal vibrations in the mounting hardware: sooner or later every real system interacts with something outside itself. Nobody has ever built a perfectly isolated one that evolves unitarily forever.
 </LessonHook>
 
-## The property that makes unitary evolution fatal here
+## Unitary evolution cannot change purity
 
-Entanglement, Mixed States & Bell Tests built density matrices and gave
-them a <Term id="unitary-operator">unitary evolution</Term> rule, $\rho\to U\rho U^\dagger$. That rule has a
-property which turns out to be fatal for describing anything real: it
-cannot change $\mathrm{Tr}(\rho^2)$. A state that starts pure stays pure
-for ever.
+Density matrices come from Entanglement, Mixed States & Bell Tests with a
+<Term id="unitary-operator">unitary evolution</Term> rule, $\rho\to U\rho U^\dagger$. That rule cannot
+change $\mathrm{Tr}(\rho^2)$, so a state that starts pure stays pure
+forever, and that rules it out for real systems.
 
-Real states do not. Left alone for long enough, every laboratory qubit
-decoheres, and its purity is measurably lower afterwards than before. So
-the rule is not merely incomplete; applied to an open system it is
-wrong, and the correction is the subject of this lesson.
+Real states don't behave that way. Leave a superposition in any laboratory
+qubit and it decoheres, and the state stops being pure, at least for a
+while. For an open system the rule is wrong.
 
-The plot below is the whole problem in one picture. All three curves
-start from $|+\rangle$ and apply one step of evolution at a time: a
-unitary rotation, an amplitude-damping channel, and a dephasing channel.
+All three curves below start from $|+\rangle$ and apply one step of
+evolution at a time: a unitary rotation, an amplitude-damping channel, and a
+dephasing channel.
 
 <ParametricCurve
   frames={purityCurveFrames}
+  xAxisLabel="evolution steps n"
+  yAxisLabel="purity Tr(ρ²)"
   ariaLabel="Purity, trace of rho squared, plotted against the number of evolution steps from 0 to 40, starting from the pure state plus. The unitary curve is flat at 1 throughout. The dephasing curve falls steadily from 1 and levels off at 0.5. The amplitude damping curve dips from 1 to a shallow minimum of about 0.875 at step 7, then rises back toward 1, reaching about 0.99 by step 40."
 />
 
-The unitary curve does not move, as promised. The dephasing curve falls
-from $1$ to $0.5$, the maximally mixed value for a qubit, and stays
-there. The amplitude-damping curve does something the other two do not:
-it falls, bottoms out at step $7$ around $0.875$, and climbs back toward
-$1$. Nothing
-in this lesson's machinery forbids that, and the reason it happens is
-worth working out before reading on.
+The unitary curve stays at $1$. The dephasing curve falls from $1$ to
+$0.5$, the maximally mixed value for a qubit, and stays there. The
+amplitude-damping curve falls, bottoms out at step $7$ around $0.875$, and
+climbs back toward $1$, which an open system is allowed to do.
 
-## Past unitary evolution, and the one constraint left
+## Kraus operators and trace preservation
 
 ### Why unitary evolution alone isn't enough
 
-$\rho\to U\rho U^\dagger$ preserves <Term id="von-neumann-entropy-purity">purity</Term> exactly, and the one-line proof is
-worth having: $\mathrm{Tr}\big((U\rho U^\dagger)^2\big) = \mathrm{Tr}(U\rho
+$\rho\to U\rho U^\dagger$ preserves <Term id="von-neumann-entropy-purity">purity</Term>, by a one-line proof: $\mathrm{Tr}\big((U\rho U^\dagger)^2\big) = \mathrm{Tr}(U\rho
 U^\dagger U\rho U^\dagger) = \mathrm{Tr}(U\rho^2U^\dagger) =
 \mathrm{Tr}(\rho^2)$, using $U^\dagger U=I$ once and the cyclic property
 of the trace once.
 
-No choice of $U$ escapes that. So if purity drops in the laboratory, the
-system's evolution is not being generated by any unitary acting on the
-system alone. The resolution is not to abandon unitarity: the system plus
-its environment does evolve unitarily. It is that discarding the
-environment, by tracing it out, leaves behind a map on the system that
-need not be unitary at all.
+Every $U$ does this, so if purity drops in the laboratory, no unitary acting
+on the system alone is generating its evolution. Unitarity itself survives,
+because the system plus its environment does evolve unitarily. But
+discarding the environment, by tracing it out, leaves behind a map on the
+system that need not be unitary at all.
 
-Amplitude damping models a qubit losing energy to a cold environment, so
-its destination is not much of a mystery: it ends up in $|0\rangle$,
-which is pure, and that is the $1$ the curve climbs back to. The dip on
-the way there is the part worth stopping for.
+Amplitude damping models a qubit losing energy to a cold environment, so it
+ends up in $|0\rangle$, which is pure. That is the $1$ the curve climbs back
+to, and the dip on the way needs explaining.
 
 <PredictBeforeReveal
-  question="If amplitude damping starts at the pure state |+⟩ and ends at the pure state |0⟩, why does purity sag to 0.875 around step 7 instead of holding at 1 the whole way?"
+  question="If amplitude damping starts at the pure state $|+\rangle$ and ends at the pure state $|0\rangle$, why does purity sag to 0.875 around step 7 instead of holding at 1 the whole way?"
   options={[
-    { label: "Partway through it is a real mixture: decayed, and not yet", value: "mixture" },
+    { label: "Partway through, it is a mixture of decayed and not yet decayed", value: "mixture" },
     { label: "Its phase has to be destroyed before any energy can be lost", value: "phase" },
     { label: "The channel briefly stops being trace-preserving there", value: "broken" },
   ]}
   correctValue="mixture"
-  explanation="Both endpoints are pure states. What sits between them is not: after a few steps the qubit is part decayed and part not, nobody is tracking which, and that is what a mixed state is. Once decay is close to certain the ambiguity is gone and purity climbs back. Notice what this does not mean. Purity returning to 1 undoes nothing; the |+⟩ phase information is destroyed either way, so purity loss is a symptom of decoherence rather than a definition of it."
+  explanation="Both endpoints are pure, but the states between them aren't. After a few steps the qubit is part decayed and part not, nobody is tracking which, and that is a mixed state. Once decay is close to certain the ambiguity is gone and purity climbs back. The return to 1 undoes nothing, because the $|+\rangle$ phase information is destroyed either way. Purity loss is a symptom of decoherence, not its definition."
 />
 
 ### The Kraus operator sum representation
@@ -176,71 +169,110 @@ $$
 \rho \to \mathcal E(\rho) = \sum_k K_k\,\rho\,K_k^\dagger
 $$
 
-for some set of **<Term id="kraus-operators-cptp-maps">Kraus operators</Term>** $\{K_k\}$ satisfying $\sum_kK_k^\dagger
-K_k=I$, the **trace-preservation condition**, which guarantees
-$\mathrm{Tr}(\mathcal E(\rho))=\mathrm{Tr}(\rho)$ so that total
-probability stays $1$.
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$\rho$</dt>
+<dd>is the system's density matrix before the step, and $\mathcal E(\rho)$ is the one after it,</dd>
+<dt>$\{K_k\}$</dt>
+<dd>are the **<Term id="kraus-operators-cptp-maps">Kraus operators</Term>**, matrices that act on the system alone and satisfy the **trace-preservation condition** $\sum_kK_k^\dagger K_k=I$. It guarantees $\mathrm{Tr}(\mathcal E(\rho))=\mathrm{Tr}(\rho)$, so that total probability stays $1$.</dd>
+</dl>
+</div>
 
 A single unitary is the one-operator case, $K_0=U$, where the condition
-reduces to $U^\dagger U=I$ and is satisfied automatically. So the Kraus
-form contains unitary evolution rather than competing with it, and the
-interesting channels are the ones needing two or more operators. Purity
-can only change when there is more than one term in the sum, which is
-visible directly in the formula: with one term the map is a similarity
-transformation, and with several it is a mixture.
+reduces to $U^\dagger U=I$ and is satisfied automatically. So unitary
+evolution is contained in the Kraus form, and the interesting channels are
+the ones needing two or more operators. Purity can only change when there is
+more than one term in the sum, which you can see in the formula: with one
+term the map is a similarity transformation, and with several it is a
+mixture.
 
-### Verified directly against the trace-preservation condition
+### Checking trace preservation
 
-This platform's `isTracePreserving` checks $\sum_kK_k^\dagger K_k=I$ entry
-by entry. It confirms both channels this course builds, amplitude damping
-and dephasing, and it also rejects a deliberately broken example: a
-single Kraus operator scaled by $2$, whose sum comes out $4I$. That
-second test matters more than the first, because a check that only ever
-returns `true` proves nothing.
+The condition $\sum_kK_k^\dagger K_k=I$ can be checked entry by entry.
+It holds for amplitude damping and dephasing, and it fails for a single
+Kraus operator scaled by $2$, whose sum comes out $4I$.
 
-The condition has a geometric consequence you can watch. A qubit's Bloch
-vector has length $\sqrt{x^2+y^2+z^2}$, and a length above $1$ would not
-be a density matrix at all. Amplitude damping starting from $|+\rangle$
-drags the vector from the equator up to the north pole, and along the way
-the length dips below $1$ and comes back: $0.866$ at its shallowest,
-around step $7$, the same place purity bottomed out.
+Together, the Kraus form and this condition have a geometric consequence
+you can watch. Amplitude damping starting from $|+\rangle$ drags the
+qubit's Bloch vector from the equator up to the north pole.
 
 <PredictBeforeReveal
-  question="On that trip from the equator to the north pole, does the Bloch vector ever poke outside the sphere?"
+  question="On the way from the equator to the north pole, does the Bloch vector ever poke outside the sphere?"
   options={[
-    { label: "It can't be determined without picking a specific γ", value: "depends" },
+    { label: "It can't be determined without picking a specific $\\gamma$", value: "depends" },
     { label: "It briefly leaves near the middle of the decay, then returns", value: "leaves" },
     { label: "No, it stays inside or on the sphere the whole time", value: "inside" },
   ]}
   correctValue="inside"
-  explanation="It never leaves, for any γ. The trace-preservation condition ∑K†K=I is what guarantees it: every intermediate ρ is a legitimate density matrix, so its Bloch vector has length at most 1 at every step, even as purity falls. A set of matrices failing that condition would produce vectors outside the sphere, which is to say states whose total probability is not 1."
+  explanation="It never leaves, for any $\gamma$. The Kraus form $\sum K\rho K^{\dagger}$ keeps $\rho$ positive and the condition $\sum K^{\dagger} K = I$ keeps its trace at 1, so every intermediate $\rho$ is a legitimate density matrix and its Bloch vector has length at most 1 at every step, even as purity falls. A set of matrices failing the condition would let the total probability drift away from 1."
 />
 
 <InteractiveSection
   title="Shrink the Bloch vector without leaving the sphere"
-  description="Pick amplitude damping, start from |+⟩, and step forward. Watch where the Bloch vector heads, and whether it ever leaves the sphere on the way. Trace preservation makes a commitment about one of those two things, and only one, even as purity drops."
+  description="With amplitude damping selected and the start at $|+\rangle$, set $\gamma$ to 0.10 and step forward. Watch where the Bloch vector heads and how long it is on the way. Where it heads depends on which channel you chose."
 >
   <LazyNoiseExplorer />
 </InteractiveSection>
 
-## Each operator is one thing the environment might have done
+The vector has length $\sqrt{x^2+y^2+z^2}$. The Kraus form keeps
+$\mathcal E(\rho)$ positive and the condition keeps its trace at $1$, so the
+output is still a density matrix, and for a density matrix that length is at
+most $1$. Along the way it dips below $1$ and comes back: $0.866$ at its
+shortest, around step $7$ when $\gamma=0.1$, the same place purity bottomed
+out.
 
-Each $K_k$ stands for one thing the environment could have done. For
-amplitude damping, $K_1$ is "a photon was emitted" and $K_0$ is "no
-photon was emitted"; nothing measures which, and no record is kept. The
-sum $\sum_kK_k\rho K_k^\dagger$ is the system's state averaged over the
-branches, weighted by their amplitudes.
+## What does each Kraus operator mean physically?
 
-That averaging is the whole source of purity change. A single branch
-would be a unitary-like map and would preserve purity; a mixture over
-branches nobody tracked is exactly what a mixed state is.
+In the usual way of writing a channel, each $K_k$ stands for one thing the
+environment could have done. For amplitude damping, $K_1$ is "a photon
+was emitted" and $K_0$ is "no photon was emitted"; nothing measures
+which, and no record is kept.
 
-On hardware this is not a metaphor. A superconducting qubit couples to
-its control lines and to phonons in the substrate; a trapped ion couples
-to stray electric-field noise. In both cases the environment records
-which branch occurred and the experimenter cannot read it, which is why
-the $T_1$ and $T_2$ decay curves measured routinely on every processor
-are these channels in another notation.
+Both come out of one unitary. Give the environment a single qubit $E$,
+starting in $|0\rangle$, and let a joint unitary $U$ act as
+
+$$
+\begin{aligned}
+U\,|0\rangle|0\rangle_E &= |0\rangle|0\rangle_E \\
+U\,|1\rangle|0\rangle_E &= \sqrt{1-\gamma}\,|1\rangle|0\rangle_E \\
+&\quad + \sqrt{\gamma}\,|0\rangle|1\rangle_E
+\end{aligned}
+$$
+
+<EnvironmentCircuit />
+
+Each state the environment can end in picks out one operator,
+$K_k={}_E\langle k|\,U\,|0\rangle_E$. For $k=0$ the excitation stays with
+amplitude $\sqrt{1-\gamma}$, and for $k=1$ it has left the qubit, which drops
+from $|1\rangle$ to $|0\rangle$ with amplitude $\sqrt\gamma$. These are the
+$K_0$ and $K_1$ written out below.
+
+The sum $\sum_kK_k\rho K_k^\dagger$ is the system's state averaged over the
+branches, each weighted by its probability.
+
+Purity is lost in that averaging. A single branch, renormalized, would keep
+a pure state pure, while a mixture over branches nobody tracked is a mixed
+state.
+
+On hardware the environment is physical. A superconducting qubit couples
+to its control lines and to phonons in the substrate; a trapped ion's
+internal levels are shifted by fluctuating magnetic fields, while stray
+electric-field noise heats its motion. In both cases the environment does
+something to the qubit that the experimenter does not record, and the $T_1$ and $T_2$ decay curves measured routinely on every
+processor are these channels in another notation. The choice of $K_k$ is not
+unique, though: a channel can be written with different sets of operators
+(see practice question 4).
+
+Two graduate-level lessons build directly on the Kraus operators.
+[Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi)
+proves the Kraus representation theorem stated above, via the
+Choi-Jamiolkowski isomorphism, and gets amplitude damping's $K_0,K_1$ from a
+matrix eigendecomposition alone.
+[The Lindblad Master Equation](/lessons/quantum-mastery/quantum-information-theory/the-lindblad-master-equation)
+derives the continuous-time differential equation underneath these discrete
+channels and proves that it reproduces the amplitude-damping channel exactly,
+not approximately.
 
 ## Checking amplitude damping is trace-preserving
 
@@ -255,41 +287,36 @@ $$
 K_0^\dagger K_0 + K_1^\dagger K_1 = \begin{pmatrix}1&0\\0&1\end{pmatrix} = I
 $$
 
-This holds for every $\gamma\in[0,1]$, confirmed directly by this
-platform's `isTracePreserving(amplitudeDampingChannel(gamma))`, which
-returns `true` across the full range.
+This holds for every $\gamma\in[0,1]$.
 
-The same identity, seen rather than derived. Each preset below shows
-$K_0$, $K_1$, and $K_0^\dagger K_0+K_1^\dagger K_1$ for a channel the
-platform computes numerically, with the sum's diagonal highlighted. Note
-how different the two channels' individual operators are, and how
-identical their sums come out.
+The grids below show $K_0$, $K_1$ and $K_0^\dagger K_0+K_1^\dagger K_1$ for
+each channel at strength $0.3$, with the sum's diagonal highlighted. The two
+channels have quite different operators, and their sums come out identical.
 
 <MatrixGridExplorer
   presets={krausCheckPresets}
+  basis={["0", "1"]}
   ariaLabel="Kraus operators K0, K1, and their completeness sum K0-dagger K0 plus K1-dagger K1, for amplitude damping and dephasing at strength 0.3"
 />
 
 ## Not every set of matrices is a channel
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming any set of matrices can serve as Kraus operators.** The
-trace-preservation condition $\sum_kK_k^\dagger K_k=I$ is a real
-constraint. An arbitrarily chosen matrix set (like a single operator
-scaled by 2, this lesson's counter-example) generally fails it and does
-not describe a physical channel.
+trace-preservation condition $\sum_kK_k^\dagger K_k=I$ is a constraint. An
+arbitrarily chosen set of matrices, such as a single operator scaled by 2,
+generally fails it and does not describe a physical channel.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking open-system evolution "violates" quantum mechanics' unitarity
 postulate.** It doesn't. The *full* system-plus-environment evolves
-unitarily; the Kraus representation is exactly what that global unitary
+unitarily, and the Kraus representation is what that global unitary
 evolution looks like once the environment's degrees of freedom are
-traced out (not tracked). Nothing about quantum mechanics' foundations
-is being bent.
+traced out (not tracked).
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Show that a single unitary $K_0=U$ automatically satisfies the
    trace-preservation condition.
@@ -303,18 +330,16 @@ is being bent.
    \sum_k K_k^\dagger K_k = K_0^\dagger K_0 = U^\dagger U = I
    $$
 
-   which is the definition of unitarity. Nothing further to check.
+   which is the definition of unitarity.
 
-   The reason this is worth doing rather than assuming is that it settles
-   the relationship between the two frameworks. The Kraus form is not a
-   rival to unitary evolution or a correction applied on top of it. It is
-   a generalization that contains it as the one-operator case, so nothing
-   proved earlier about closed systems is at risk here.
+   So the Kraus form is a generalization of unitary evolution, with unitary
+   evolution as its one-operator case, and everything proved earlier about
+   closed systems still holds.
 
-   It also isolates where non-unitary behaviour can come from. With a
-   single term the map is $\rho\to K\rho K^\dagger$, a similarity
-   transformation that cannot change purity. Everything interesting about
-   channels lives in the sum having two or more terms.
+   It also shows where non-unitary behavior can come from. With a single term
+   the map is $\rho\to K\rho K^\dagger$, a similarity transformation that
+   cannot change purity. A channel does something new only when the sum has
+   two or more terms.
 
    </details>
 
@@ -328,7 +353,10 @@ is being bent.
    and the trace's cyclic property carries the rest:
 
    $$
-   \mathrm{Tr}\big((U\rho U^\dagger)^2\big) = \mathrm{Tr}(U\rho \underbrace{U^\dagger U}_{I}\rho U^\dagger) = \mathrm{Tr}(U\rho^2U^\dagger) = \mathrm{Tr}(\rho^2)
+   \begin{aligned}
+   \mathrm{Tr}\big((U\rho U^\dagger)^2\big) &= \mathrm{Tr}(U\rho \underbrace{U^\dagger U}_{I}\rho U^\dagger) \\
+   &= \mathrm{Tr}(U\rho^2U^\dagger) = \mathrm{Tr}(\rho^2)
+   \end{aligned}
    $$
 
    With several Kraus operators there is nothing to cancel. Squaring
@@ -336,8 +364,7 @@ is being bent.
    $K_j\rho K_j^\dagger K_k\rho K_k^\dagger$ with $j\ne k$, and no
    identity collapses them.
 
-   The physical account is the one worth carrying. Unitarity is not being
-   abandoned: the system together with its environment evolves under a
+   Unitarity is not being abandoned: the system together with its environment evolves under a
    single unitary and the *joint* purity is preserved exactly. What the
    channel does is trace out the environment, discarding the correlations
    the interaction built between the two. Purity of the whole is
@@ -345,29 +372,29 @@ is being bent.
    into entanglement with something you are no longer describing.
 
    One correction to a common overstatement. A channel does not always
-   *reduce* purity. Amplitude damping is the counterexample plotted at the
-   top of this lesson: it drags every state toward $|0\rangle$, which is
-   pure, so purity ends up back near $1$. Channels that can never decrease
-   entropy are the unital ones, those satisfying
-   $\sum_kK_kK_k^\dagger=I$ as well, which is true of dephasing and false
-   of amplitude damping. Purity is preserved under unitaries and merely
-   unconstrained under channels.
+   *reduce* purity. Amplitude damping is the counterexample plotted above: it
+   drags every state toward $|0\rangle$, which is pure, so purity ends up
+   back near $1$. Channels that can never decrease entropy are the unital
+   ones, those satisfying $\sum_kK_kK_k^\dagger=I$ as well, which is true of
+   dephasing and false of amplitude damping. Unitaries preserve purity; a
+   general channel can move it either way.
 
    </details>
 
-3. Verify by direct matrix multiplication that the dephasing channel's
-   $K_0,K_1$ (given in this course's engine) satisfy
+3. The dephasing channel has $K_0=\sqrt{1-\lambda/2}\,I$ and
+   $K_1=\sqrt{\lambda/2}\,Z$. Verify by direct matrix multiplication that
    $K_0^\dagger K_0+K_1^\dagger K_1=I$ for $\lambda=0.4$.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The engine's dephasing operators are
-   $K_0=\sqrt{1-\lambda/2}\,I$ and $K_1=\sqrt{\lambda/2}\,Z$. At
-   $\lambda=0.4$ that is $\sqrt{0.8}$ and $\sqrt{0.2}$:
+   At $\lambda=0.4$ the two prefactors are $\sqrt{0.8}$ and $\sqrt{0.2}$:
 
    $$
-   K_0 = \begin{pmatrix}\sqrt{0.8}&0\\0&\sqrt{0.8}\end{pmatrix}, \qquad K_1 = \begin{pmatrix}\sqrt{0.2}&0\\0&-\sqrt{0.2}\end{pmatrix}
+   \begin{aligned}
+   K_0 &= \begin{pmatrix}\sqrt{0.8}&0\\0&\sqrt{0.8}\end{pmatrix} \\
+   K_1 &= \begin{pmatrix}\sqrt{0.2}&0\\0&-\sqrt{0.2}\end{pmatrix}
+   \end{aligned}
    $$
 
    Both are real and diagonal, so the dagger is the transpose and each
@@ -375,21 +402,23 @@ is being bent.
    squares away:
 
    $$
-   K_0^\dagger K_0 = \begin{pmatrix}0.8&0\\0&0.8\end{pmatrix}, \qquad K_1^\dagger K_1 = \begin{pmatrix}0.2&0\\0&0.2\end{pmatrix}, \qquad \text{sum} = \begin{pmatrix}1&0\\0&1\end{pmatrix} = I
+   \begin{aligned}
+   K_0^\dagger K_0 &= \begin{pmatrix}0.8&0\\0&0.8\end{pmatrix} \\
+   K_1^\dagger K_1 &= \begin{pmatrix}0.2&0\\0&0.2\end{pmatrix} \\
+   \text{sum} &= \begin{pmatrix}1&0\\0&1\end{pmatrix} = I
+   \end{aligned}
    $$
 
-   The general statement is cleaner than the numbers. Since $I^2=Z^2=I$,
-   the sum is $(1-\lambda/2)I+(\lambda/2)I=I$ for every
-   $\lambda\in[0,1]$, so $0.4$ is not a special case and the check is
-   really about the identity $Z^2=I$.
+   In general, since $I^2=Z^2=I$, the sum is
+   $(1-\lambda/2)I+(\lambda/2)I=I$ for every $\lambda\in[0,1]$, so $0.4$ is
+   not a special case and the check comes down to the identity $Z^2=I$.
 
-   Notice that the sign the calculation discards is the entire physical
-   content of the channel. $K_1$ applies $Z$, flipping the phase of
-   $|1\rangle$ relative to $|0\rangle$, and it is that random phase flip
-   applied with probability $\lambda/2$ that destroys the off-diagonal
-   elements of $\rho$. Trace preservation is blind to it, which is exactly
-   why passing the trace-preservation test tells you a channel is legal
-   and nothing about what it does.
+   The sign that the calculation throws away is the physical content of the
+   channel. $K_1$ applies $Z$, flipping the phase of $|1\rangle$ relative to
+   $|0\rangle$, and that random phase flip, applied with probability
+   $\lambda/2$, destroys the off-diagonal elements of $\rho$. Trace
+   preservation cannot see it, so passing the test tells you a channel is
+   legal and nothing about what it does.
 
    </details>
 
@@ -411,23 +440,24 @@ is being bent.
    single branch, renormalized:
 
    $$
-   \rho \to \frac{K_k\rho K_k^\dagger}{\mathrm{Tr}\!\left(K_k\rho K_k^\dagger\right)} \quad\text{with probability } \mathrm{Tr}\!\left(K_k\rho K_k^\dagger\right)
+   \begin{aligned}
+   &\rho \to \frac{K_k\rho K_k^\dagger}{\mathrm{Tr}\!\left(K_k\rho K_k^\dagger\right)} \\
+   &\quad\text{with probability } \mathrm{Tr}\!\left(K_k\rho K_k^\dagger\right)
+   \end{aligned}
    $$
 
-   and that map preserves purity, being a single-operator map. The
+   and that map keeps a pure state pure, being a single-operator map. The
    unconditional state is those branches weighted by their probabilities,
    which is what $\sum_kK_k\rho K_k^\dagger$ is: the probability factors
    cancel against the renormalizations and leave the plain sum. Purity
-   falls because averaging over unread branches is precisely what makes a
-   state mixed.
+   falls because averaging over unread branches makes a state mixed.
 
    Picking just one term would be asserting a fact you do not have. It
    would predict a pure state where the laboratory measures a mixed one,
    and it would get the $T_1$ and $T_2$ curves wrong on every real device.
 
-   There is a caveat that keeps this from being taken too literally, and
-   it is the most interesting thing in this lesson. The Kraus
-   decomposition of a channel is not unique. Any set
+   Don't take this too literally, though. The Kraus decomposition of a
+   channel is not unique. Any set
    $K'_j=\sum_k u_{jk}K_k$ with $u$ unitary gives the identical map on
    every $\rho$, so the same physical channel can be told as "emitted or
    not emitted" or as a completely different pair of alternatives. The
@@ -444,7 +474,7 @@ is being bent.
 ## Summary
 
 - Open (environment-coupled) systems cannot, in general, evolve purely
-  unitarily: real purity loss requires going beyond
+  unitarily: purity loss requires going beyond
   $\rho\to U\rho U^\dagger$.
 - The Kraus representation $\rho\to\sum_kK_k\rho K_k^\dagger$, subject to
   $\sum_kK_k^\dagger K_k=I$, is the general framework, a strict
@@ -452,23 +482,5 @@ is being bent.
 - Purity falling is a symptom of decoherence, not a definition of it:
   amplitude damping destroys a superposition while returning the qubit
   to a pure state.
-- This platform's `isTracePreserving` verifies the condition directly,
-  confirmed for amplitude damping and dephasing and rejected for a
-  deliberately invalid counter-example.
-
-## Watching coherence decay
-
-<NextDiscovery>
-[Decoherence & the Quantum-to-Classical Transition](/lessons/quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition) uses
-these exact channels to watch coherence decay numerically, and asks what
-that decay means physically.
-
-Two graduate-level lessons build directly on the Kraus operators
-introduced here. [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi)
-proves the Kraus representation theorem this lesson only states, via the
-Choi-Jamiolkowski isomorphism, and reconstructs amplitude damping's own
-$K_0,K_1$ from nothing but a matrix eigendecomposition. [The Lindblad Master Equation](/lessons/quantum-mastery/quantum-information-theory/the-lindblad-master-equation)
-builds the continuous-time differential equation underneath these
-discrete channels, explicitly deferred here, and proves it reproduces
-this platform's amplitude-damping channel exactly, not approximately.
-</NextDiscovery>
+- The trace-preservation condition holds for amplitude damping and dephasing
+  and fails for an operator scaled by 2.

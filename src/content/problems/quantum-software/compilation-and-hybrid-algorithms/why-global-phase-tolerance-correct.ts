@@ -14,7 +14,7 @@ export const whyGlobalPhaseToleranceCorrect: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain why matricesEqualUpToGlobalPhase is the physically correct way to verify a gate decomposition, rather than a looser approximation of 'true' equality.",
+    prompt: "Explain why checking a gate decomposition up to a global phase is the physically correct test, rather than a looser approximation of 'true' equality.",
     placeholder: "Global phase is unobservable because...",
   },
   answer: {
@@ -28,10 +28,10 @@ export const whyGlobalPhaseToleranceCorrect: ConceptualProblem = {
       {
         phrases: ["same physical gate", "identical physical gate", "physically identical", "identical gate", "same gate", "correct decomposition"],
         missingFeedback:
-          "You have the physics. Now say what follows about two matrices that differ only by that factor, and therefore why the looser-looking check is actually the right one.",
+          "Say what follows about two matrices that differ only by that factor, and therefore why the looser-looking check is actually the right one.",
       },
     ],
-    incorrectFeedback: "Two claims, and the second is the one usually skipped. First, say why an overall factor of e^{iφ} on a state can never show up in any experiment, and point at the step in the probability rule where it disappears. Second, draw the consequence for the checker: if two matrices differ only by that factor, they are the same object as far as the machine is concerned, so tolerating it is not a relaxation of the test but the right test.",
+    incorrectFeedback: "Two claims, and the second is the one usually skipped. First, say why an overall factor of $e^{i\\phi}$ on a state can never show up in any experiment, and point at the step in the probability rule where it disappears. Second, draw the consequence for the checker: if two matrices differ only by that factor, they are the same object as far as the machine is concerned, so tolerating it is not a relaxation of the test but the right test.",
     partialFeedback: "Good. Now draw the consequence: a decomposition that agrees up to that factor is fully right, not an approximation, so a checker insisting on literal matrix agreement would be rejecting good answers.",
     modelAnswers: [
       "Global phase is unobservable: it cancels in probabilities, so no measurement can detect it. Two matrices differing only by an overall phase therefore implement the identical physical gate, so checking equality up to phase is the physically correct test rather than a loosened one.",
@@ -39,21 +39,22 @@ export const whyGlobalPhaseToleranceCorrect: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Mathematical Foundations established that multiplying an entire state vector by e^{iφ} changes nothing observable, since probabilities involve |amplitude|², where the phase cancels." },
+    { text: "Mathematical Foundations established that multiplying an entire state vector by $e^{i\\phi}$ changes nothing observable, since probabilities involve $|\\text{amplitude}|^2$, where the phase cancels." },
     { text: "Two gate matrices differing only by a global phase factor produce identical measurement statistics on every possible input state." },
     { text: "So requiring exact matrix equality, with no phase tolerance, would incorrectly reject decompositions that are physically correct." },
   ],
   solution: {
     steps: [
-      { description: "A global phase e^{iφ} multiplying an entire state vector is unobservable. Any measurement probability involves |amplitude|², and the phase factor cancels out completely (Mathematical Foundations)." },
+      { description: "A global phase $e^{i\\phi}$ multiplying an entire state vector is unobservable. Any measurement probability involves $|\\text{amplitude}|^2$, and the phase factor cancels out completely (Mathematical Foundations)." },
       { description: "Two gate matrices differing only by such a phase produce identical measurement outcomes for every possible input, so they implement the same physical gate." },
-      { description: "Checking equality up to global phase is therefore the physically correct equivalence for verifying a decomposition, not a loosened or approximate check. Requiring exact matrix equality would incorrectly reject genuinely correct decompositions." },
+      { description: "Checking equality up to global phase is therefore the physically correct equivalence for verifying a decomposition, not a loosened or approximate check. Requiring exact matrix equality would incorrectly reject correct decompositions." },
+      { description: "One caveat: this holds for a gate used as written. If the gate is later controlled, the phase multiplies only the control's $|1\\rangle$ branch, becomes a relative phase, and is observable, so a decomposition that will be controlled must keep its global phase." },
     ],
-    finalAnswer: "Global phase is unobservable in any measurement, so two matrices differing only by phase implement the identical physical gate. Checking equality up to phase is the physically correct verification, not an approximation.",
+    finalAnswer: "Global phase is unobservable in any measurement, so two matrices differing only by phase implement the identical physical gate. Checking equality up to phase is the physically correct verification, not an approximation (as long as the gate is not later controlled, which turns its phase into a relative phase).",
   },
   explanation: {
     correctIdea: "This connects a practical compilation-verification tool back to a foundational physics fact, global phase invariance, showing why the engineering choice is correct rather than merely convenient.",
-    whyCorrect: "Probabilities come from |amplitude|², where an overall e^{iφ} cancels against its own conjugate. Two matrices differing only by that factor therefore agree on every outcome of every experiment, so tolerating it is the exact equivalence and demanding literal equality would reject correct work.",
+    whyCorrect: "Probabilities come from $|\\text{amplitude}|^2$, where an overall $e^{i\\phi}$ cancels against its own conjugate. Two matrices differing only by that factor therefore agree on every outcome of every experiment, so tolerating it is the exact equivalence and demanding literal equality would reject correct work.",
     whyWrong: ["Treating phase tolerance as a looser or less strict check misunderstands that it is the more precise physical equivalence, excluding only unobservable differences."],
   },
 };

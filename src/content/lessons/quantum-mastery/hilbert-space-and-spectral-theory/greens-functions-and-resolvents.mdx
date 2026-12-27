@@ -2,6 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
 import { infiniteSquareWellEnergyLevel } from "@/lib/quantum/potentials";
+import { ResolventPlane } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents"
@@ -14,19 +15,29 @@ export const wellGreenFunction = (E, xLess, xGreater, a) => {
   const B = -2 / (k * sin2ka);
   return B * Math.sin(k * (xLess + a)) * Math.sin(k * (a - xGreater));
 };
-export const greenClamp = (v) => Math.max(-30, Math.min(30, v));
-export const greenEValues = Array(500).fill(0).map((_, i) => 0.15 + (i / 499) * 7.85);
+export const greenEValues = Array(1000).fill(0).map((_, i) => 0.15 + (i / 999) * 7.85);
 export const wellE1 = infiniteSquareWellEnergyLevel(1, 2 * wellHalfWidth);
 export const wellE2 = infiniteSquareWellEnergyLevel(2, 2 * wellHalfWidth);
+export const greenLimit = 6;
+export const greenValues = greenEValues.map((E) => wellGreenFunction(E, -0.2, 0.3, wellHalfWidth));
 export const greenCurveFrames = [
   {
     paramLabel: "",
     series: [
       {
-        label: `G_well(0.3,−0.2;E), clamped to ±30, with poles at E1=${wellE1.toFixed(4)} and E2=${wellE2.toFixed(4)}`,
-        color: "brand",
-        points: greenEValues.map((E) => ({ x: E, y: greenClamp(wellGreenFunction(E, -0.2, 0.3, wellHalfWidth)) })),
+        label: "G(0.3, −0.2; E)",
+        points: greenEValues.flatMap((E, i) => {
+          const v = greenValues[i];
+          const inside = Math.abs(v) <= greenLimit;
+          const beside = [greenValues[i - 1], greenValues[i + 1]].some((w) => Math.abs(w) <= greenLimit);
+          return [
+            ...([wellE1, wellE2].some((pole) => greenEValues[i - 1] < pole && pole < E) ? [{ x: E, y: NaN }] : []),
+            { x: E, y: inside ? v : beside ? Math.sign(v) * greenLimit : NaN },
+          ];
+        }),
       },
+      { label: "E₁", role: "marker", points: [{ x: wellE1, y: 0 }] },
+      { label: "E₂", role: "marker", points: [{ x: wellE2, y: 0 }] },
     ],
   },
 ];
@@ -56,15 +67,20 @@ export const greenSpectralSum = Array(greenSpectralTermCount)
 export const greenRelativeGap =
   Math.abs(greenClosedForm - greenSpectralSum) / Math.abs(greenClosedForm);
 
+export function scientific(value) {
+  const [mantissa, exponent] = value.toExponential(1).split("e");
+  const raised = [...exponent].map((c) => (c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c] ?? "")).join("");
+  return `${mantissa}\u00a0×\u00a010${raised}`;
+}
+
 export const lorentzianKernel = (x, eps) => eps / (x * x + eps * eps);
-export const lorentzXValues = Array(241).fill(0).map((_, i) => -4 + (i / 240) * 8);
+export const lorentzXValues = Array(801).fill(0).map((_, i) => -4 + (i / 800) * 8);
 export const lorentzEpsValues = [1, 0.3, 0.1, 0.03];
 export const lorentzFrames = lorentzEpsValues.map((eps) => ({
   paramLabel: `ε = ${eps}`,
   series: [
     {
       label: "ε/(x²+ε²)",
-      color: "brand",
       points: lorentzXValues.map((x) => ({ x, y: lorentzianKernel(x, eps) })),
     },
   ],
@@ -73,18 +89,18 @@ export const lorentzFrames = lorentzEpsValues.map((eps) => ({
 export const lessonMeta = {
   title: "Green's Functions and Resolvents",
   description:
-    "The resolvent (E−H)⁻¹ packages every bound state and every scattering state of a Hamiltonian into one analytic object: its poles are exactly the bound-state energies, and its branch cut is exactly the continuous spectrum, derived and verified against the already-known infinite-well and free-particle eigenvalues.",
+    "One function of energy whose poles are the bound states and whose branch cut is the continuous spectrum.",
   course: "hilbert-space-and-spectral-theory",
   module: "greens-functions-and-resolvents",
   order: 4,
   difficulty: "master",
-  estimatedMinutes: 32,
+  estimatedMinutes: 35,
   prerequisites: [
     "quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators",
     "quantum-mechanics/one-dimensional-systems/the-finite-square-well-setting-up-the-equation",
   ],
   objectives: [
-    "Derive the resolvent R(E)=(E−H)⁻¹=Σₙ Pₙ/(E−Eₙ) directly from the spectral theorem and identify its poles as bound-state energies",
+    "Derive the resolvent $R(E) = (E-H)^{-1} = \\Sigma_n P_n/(E-E_n)$ directly from the spectral theorem and identify its poles as bound-state energies",
     "Construct the free-particle and infinite-square-well Green's functions in closed form from a jump condition, and verify the well's poles reproduce the exact known energy levels",
     "Apply the Sokhotski–Plemelj imaginary-part identity and connect it to why the continuous spectrum shows up as a branch cut rather than isolated poles",
   ],
@@ -96,62 +112,47 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="One function, every bound state">
-  A single analytic function of energy secretly contains a
-  Hamiltonian's whole spectrum, solvable in closed form or not: its
-  poles sit exactly at the bound-state energies, and a branch cut
-  marks where the scattering continuum begins.
+<LessonHook>
+  Solving the Finite Well Numerically had to bisect, because
+  $k\tan(ka)=\kappa$ has no closed-form solution. Yet every bound-state
+  energy of *any* Hamiltonian, solvable or not, is encoded in one analytic
+  function of a complex variable $E$, its
+  <Term id="greens-functions-resolvents">resolvent</Term>.
+  Bound states show up as its poles and scattering states as a branch cut,
+  so "solve this transcendental equation" turns into "find where this
+  function blows up."
 </LessonHook>
 
-## Bisection, and Why It Was Necessary
-
-Solving the Finite Well Numerically needed bisection because
-$k\tan(ka)=\kappa$ has no closed-form solution. That's true for a
-single well, but it hides something more useful: every bound-state
-energy of *any* Hamiltonian, solvable or not, is simultaneously encoded
-in one analytic function of a complex variable $E$, its
-<Term id="greens-functions-resolvents">resolvent</Term>.
-Bound states show up as poles, scattering states as a branch cut: one
-object, derived once here, replacing "solve this specific transcendental
-equation" with "find where this specific function blows up."
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/ea/Green%27s_Mill_-_geograph.org.uk_-_3972145.jpg"
-  alt="Green's Mill, the restored windmill in Sneinton, Nottingham"
-  caption="George Green ran this working windmill and taught himself, almost entirely alone, the mathematics behind the Green's functions and resolvents this lesson derives, before ever attending university. No authenticated portrait of Green himself survives; this mill is the closest surviving physical trace of him."
-  credit="John M / Geograph Britain and Ireland, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Green's_Mill_-_geograph.org.uk_-_3972145.jpg"
-  license="CC BY-SA 2.0"
-/>
-
-## Resonance as a Pole
+## The resolvent as a response function
 
 A driven classical oscillator's response amplitude goes like
-$1/(\omega^2-\omega_0^2)$: it diverges exactly at resonance,
-$\omega=\omega_0$. The resolvent $R(E)=(E-H)^{-1}$ is the exact quantum
+$1/(\omega^2-\omega_0^2)$, which diverges at resonance,
+$\omega=\omega_0$. The resolvent $R(E)=(E-H)^{-1}$ is the quantum
 analogue of that response function, with $H$'s eigenvalues playing the
-role of resonant frequencies: $R(E)$ "blows up" precisely when $E$ hits
-the spectrum of $H$, for the same algebraic reason a denominator vanishes
-at resonance. The analogy has a limit worth flagging early: for a
-discrete eigenvalue the blow-up is a pole, and for a continuous spectral
-value it is not, which is what the branch-cut section below is about.
+role of resonant frequencies: $R(E)$ "blows up" when $E$ hits the spectrum
+of $H$, for the same algebraic reason a denominator vanishes at
+resonance. The analogy stops there: for a discrete eigenvalue the blow-up
+is a pole, and for a value in a continuous spectrum it isn't.
 
-## Poles, Branch Cuts, and Sokhotski-Plemelj
+## Poles, branch cuts and Sokhotski-Plemelj
 
 ### The resolvent, derived from the spectral theorem
 
-For a self-adjoint $H$ with discrete spectrum $H=\sum_nE_nP_n$ (the last
-two lessons' spectral theorem), define $R(E)\equiv(E-H)^{-1}$ for $E$
+For a self-adjoint $H$ with discrete spectrum $H=\sum_nE_nP_n$ (the spectral
+theorem of [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)), define $R(E)\equiv(E-H)^{-1}$ for $E$
 not an eigenvalue. **Claim:** $R(E)=\sum_n\dfrac{P_n}{E-E_n}$. Verify
 directly by multiplying:
 
 $$
-(E-H)\sum_n\frac{P_n}{E-E_n}=\sum_n(E-E_n)\frac{P_n}{E-E_n}=\sum_nP_n=I
+\begin{aligned}
+(E-H)\sum_n\frac{P_n}{E-E_n}&=\sum_n(E-E_n)\frac{P_n}{E-E_n}\\
+&=\sum_nP_n=I
+\end{aligned}
 $$
 
 (using $HP_n=E_nP_n$ and completeness $\sum_nP_n=I$), which verifies that
 the formula really is the inverse. One hypothesis
-rides along silently: $E$ must lie in the resolvent set. For $E$ on the
+rides along: $E$ must lie in the resolvent set. For $E$ on the
 spectrum a denominator vanishes and $R(E)$ fails to be a bounded
 operator, which is why the resolvent set is defined by boundedness of the
 inverse rather than by invertibility alone.
@@ -160,28 +161,26 @@ inverse rather than by invertibility alone.
 
 $R(E)=\sum_n P_n/(E-E_n)$ has an isolated pole at every discrete
 eigenvalue $E=E_n$, with residue exactly $P_n$, the projector onto that
-eigenspace. This is the precise sense in which "the resolvent's poles
-are the bound-state energies": not an analogy, but a direct algebraic
-consequence of the spectral decomposition, readable off the formula
-above by inspection.
+eigenspace. So "the resolvent's poles are the bound-state energies"
+follows directly from the spectral decomposition: you can read it off the
+formula above.
 
-For a matrix this is the end of the story. In finite dimensions
+For a matrix this is all there is. In finite dimensions
 $R(E)=\mathrm{adj}(E-H)/\det(E-H)$ is a rational function of $E$ whose
 only singularities are the finitely many roots of the characteristic
 polynomial, all of them poles. A matrix resolvent can never have a branch
-cut, because a rational function has none. Everything in the next section
-is a phenomenon that exists only once the spectrum stops being a finite
-list.
+cut, because a rational function has none. A cut can appear only once the
+spectrum stops being a finite list.
 
 ### Branch cuts $\leftrightarrow$ continuous spectrum, via Sokhotski–Plemelj
 
 For a continuous spectrum, the sum becomes the spectral-theorem integral
-$R(E)=\int dE'\,dE(E')/(E-E')$ (schematically, using the PVM from two
-lessons ago), and the integrand's singularity is no longer isolated: it
+$R(E)=\int dE(E')/(E-E')$ (schematically, using the PVM of
+[The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)), and the integrand's singularity is no longer isolated: it
 sweeps continuously along the whole continuous spectrum. Approaching a
 point $E'$ *on* that continuum from just above versus just below the
-real axis gives *different* limits, which is exactly what a branch cut
-means. The identity behind that statement is worth deriving in full:
+real axis gives *different* limits, which is what a branch cut means. It
+rests on this identity:
 
 $$
 \mathrm{Im}\left[\frac{1}{x-i\varepsilon}\right]=\mathrm{Im}\left[\frac{x+i\varepsilon}{x^2+\varepsilon^2}\right]=\frac{\varepsilon}{x^2+\varepsilon^2}
@@ -189,47 +188,50 @@ $$
 
 As $\varepsilon\to0$ this Lorentzian concentrates ever more sharply at
 $x=0$: its peak height $1/\varepsilon\to\infty$ and its width
-$\sim\varepsilon\to0$. Whether that concentration is the same
-delta-sequence structure as the last lesson's Dirichlet kernel turns
-entirely on what happens to the area underneath:
+$\sim\varepsilon\to0$. Whether this is a delta-sequence, like the
+Dirichlet kernel of
+[Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space),
+depends on what happens to the area underneath:
 
 <PredictBeforeReveal
-  question="As ε shrinks toward 0 in ε/(x²+ε²), the peak at x=0 climbs toward 1/ε. What happens to the total area under the curve over that same limit?"
+  question="As $\varepsilon$ shrinks toward 0 in $\varepsilon/(x^2+\varepsilon^2)$, the peak at $x = 0$ climbs toward $1/\varepsilon$. What happens to the total area under the curve over that same limit?"
   options={[
     { label: "It climbs too, tracking the peak", value: "climbs" },
     { label: "It falls toward 0, tracking the width", value: "falls" },
-    { label: "It stays exactly π for every ε>0", value: "fixed" },
+    { label: "It stays exactly $\\pi$ for every $\\varepsilon > 0$", value: "fixed" },
   ]}
   correctValue="fixed"
-  explanation="The antiderivative computation just below gives exactly π for every ε>0. That is not a limiting value but an exact one at each finite ε. Only the curve's shape sharpens as ε→0; the fixed area is what turns ε/(x²+ε²) into πδ(x), the same delta-sequence mechanism as the Dirichlet kernel one lesson ago, now driving the Sokhotski–Plemelj relation."
+  explanation="The antiderivative computation just below gives exactly $\pi$ for every $\varepsilon > 0$. That is not a limiting value but an exact one at each finite $\varepsilon$. Only the curve's shape sharpens as $\varepsilon\to 0$; the fixed area is what turns $\varepsilon/(x^2+\varepsilon^2)$ into $\pi\delta(x)$, the same delta-sequence mechanism as the Dirichlet kernel of Continuous Spectra and Rigged Hilbert Space, now driving the Sokhotski–Plemelj relation."
 />
 
 Integrating over all $x$, using the antiderivative $\frac{d}{dx}
-\arctan(x/\varepsilon)=\varepsilon/(x^2+\varepsilon^2)$ (a direct check
-by differentiating), settles it:
+\arctan(x/\varepsilon)=\varepsilon/(x^2+\varepsilon^2)$ (check it by
+differentiating):
 
 $$
-\int_{-\infty}^{\infty}\frac{\varepsilon}{x^2+\varepsilon^2}\,dx=\Big[\arctan(x/\varepsilon)\Big]_{-\infty}^{\infty}=\frac\pi2-\left(-\frac\pi2\right)=\pi
+\begin{aligned}
+\int_{-\infty}^{\infty}\frac{\varepsilon}{x^2+\varepsilon^2}\,dx&=\Big[\arctan(x/\varepsilon)\Big]_{-\infty}^{\infty}\\
+&=\frac\pi2-\left(-\frac\pi2\right)=\pi
+\end{aligned}
 $$
 
-**exactly $\pi$, for every $\varepsilon>0$**: fixed area, rising peak,
-narrowing width, the same delta-sequence structure as the Dirichlet
-kernel, now for a Lorentzian instead of a sinc.
+The area is **exactly $\pi$, for every $\varepsilon>0$**. A fixed area, a
+rising peak and a narrowing width make this a delta-sequence like the
+Dirichlet kernel, with a Lorentzian in place of the sinc. In the figure,
+as $\varepsilon$ drops from $1$ to $0.03$, the peak at $x=0$ climbs toward
+$1/\varepsilon$ and the width shrinks while the area stays at $\pi$, so
+$\varepsilon/(x^2+\varepsilon^2)\to\pi\delta(x)$.
 
 <ParametricCurve
   frames={lorentzFrames}
-  xAxisLabel="x"
+  xAxisLabel="position x, natural units"
   yAxisLabel="ε/(x²+ε²)"
   sliderLabel="Regularization ε"
+  initialFrame={2}
   ariaLabel="The Lorentzian epsilon over x squared plus epsilon squared, sharpening into a delta spike at x=0 as epsilon shrinks from 1 to 0.03"
 />
 
-The plotted curve shows this happening: as $\varepsilon$ shrinks from $1$
-down to $0.03$, the peak at $x=0$ climbs toward $1/\varepsilon$ and the
-width collapses, while the area underneath never moves off $\pi$. So
-$\varepsilon/(x^2+\varepsilon^2)\to\pi\delta(x)$.
-
-<TheoremBox title="Sokhotski–Plemelj relation" provenance="derived">
+<TheoremBox title="Sokhotski–Plemelj relation" provenance="partly">
 
 For every test function $\varphi\in\mathcal S(\mathbb R)$,
 
@@ -239,21 +241,25 @@ $$
 
 written compactly as
 $\lim_{\varepsilon\to0^+}(x-i\varepsilon)^{-1}=\mathcal P(1/x)+i\pi\delta(x)$.
+</TheoremBox>
 
-The **sense of the limit** is the part worth pinning down: this is an
-equality of *distributions*, in the $\Phi,\Phi'$ pairing of the previous
-lesson, not a pointwise limit of functions. Pointwise, the left side has
+Read the limit as an equality of *distributions*, in the $\Phi,\Phi'$
+pairing of
+[Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space), and not as a pointwise limit of functions. Pointwise, the left side has
 no limit at $x=0$ at all. The imaginary half is derived above from an
 integral that equals $\pi$ at every finite $\varepsilon$; the principal-value
 real half is cited (a separate distributional argument, standard in any
 treatment of tempered distributions).
 
-</TheoremBox>
-
 The consequence for the resolvent: its imaginary part, evaluated right on
 the continuous spectrum, is $\pi$ times a density of states, since the
-$\delta$ contributes weight at every point of the continuum, never at
-isolated points. That is why the continuous spectrum reads as a branch
+$\delta$ spreads weight across every point of the continuum. (At an
+isolated bound-state energy the same identity gives a single $\delta$
+spike instead.) The sign depends on the side of approach: with
+$(E-i0)$, the limit used in the identity above, $\mathrm{Im}\,R=+\pi\rho(E)$,
+and with $(E+i0)$, the retarded choice used for the Green's functions
+below, $\mathrm{Im}\,R=-\pi\rho(E)$, where $\rho$ is the density of
+states. That is why the continuous spectrum reads as a branch
 cut on the real axis rather than a set of poles. The limiting value
 differs depending on which side of the axis you approach from, and a
 function with two different boundary values across a line has a cut
@@ -278,12 +284,22 @@ $Ae^{ik|x-x'|}$ gives $G_0'(x'^+)=iAk$, $G_0'(x'^-)=-iAk$, so
 $2iAk=2\Rightarrow A=1/(ik)=-i/k$:
 
 $$
-\boxed{\;G_0(x,x';E)=-\frac{i}{k}\,e^{ik|x-x'|}, \qquad k=\sqrt{2E}\;}
+\boxed{\begin{gathered}
+G_0(x,x';E)=-\frac{i}{k}\,e^{ik|x-x'|},\\
+k=\sqrt{2E}
+\end{gathered}}
 $$
 
-The jump condition, not a table of integrals, is what fixed $A$.
+Add an attractive delta well $V(x)=-g\,\delta(x)$ and both kinds of
+singularity appear at once. At the origin, with complex energy $z$ and
+$\mathrm{Im}\sqrt z>0$, the resolvent is
+$G(0,0;z)=-i/(\sqrt{2z}-ig)$. It has one pole, at $z=-g^2/2$, the energy of
+the bound state, and a cut along $z\ge0$, where $\mathrm{Im}\,G$ changes sign
+as you cross.
 
-### The infinite-well Green's function, derived and verified against the known spectrum
+<ResolventPlane />
+
+### The infinite-well Green's function
 
 Same method, Dirichlet boundary conditions $G(\pm a,x')=0$ instead of
 outgoing waves at infinity. Build $G(x,x';E)=B\sin\big(k(x_<+a)\big)
@@ -295,86 +311,78 @@ of the two building-block solutions works out to $-k\sin(2ka)$
 $x=0$), giving the jump condition $-Bk\sin(2ka)=2$, so:
 
 $$
-\boxed{\;G_{\text{well}}(x,x';E)=-\frac{2}{k\sin(2ka)}\sin\big(k(x_<+a)\big)\sin\big(k(a-x_>)\big), \qquad k=\sqrt{2E}\;}
+\boxed{\begin{gathered}
+G_{\text{well}}(x,x';E)=\\
+-\frac{2\sin\big(k(x_<+a)\big)\sin\big(k(a-x_>)\big)}{k\sin(2ka)},\\
+k=\sqrt{2E}
+\end{gathered}}
 $$
 
-**This has poles exactly where $\sin(2ka)=0$, i.e. $2ka=n\pi$, i.e.
-$E=n^2\pi^2/(8a^2)$**: compare directly to the infinite well's already-known
-closed-form spectrum, `infiniteSquareWellEnergyLevel(n, 2a)` $=n^2\pi^2/(2(2a)^2)=n^2\pi^2/(8a^2)$
-**exactly the same formula**, an independent derivation reproducing a
-result this platform already had, not a new assumption. For $a=1$,
-computed by `infiniteSquareWellEnergyLevel`: $E_1=$ {wellE1.toFixed(4)},
+**The poles sit where $\sin(2ka)=0$**, that is $2ka=n\pi$, or
+$E=n^2\pi^2/(8a^2)$. That is the infinite well's closed-form spectrum for
+full width $2a$, $E_n=n^2\pi^2/(2(2a)^2)=n^2\pi^2/(8a^2)$, reached here by
+an independent derivation. For $a=1$: $E_1=$ {wellE1.toFixed(4)},
 $E_2=$ {wellE2.toFixed(4)}.
 
 <ParametricCurve
   frames={greenCurveFrames}
-  xAxisLabel="energy E"
-  yAxisLabel="G(0.3, −0.2; E), clamped"
-  ariaLabel="The infinite well Green's function at fixed x=0.3, x'=-0.2, plotted against energy E, clamped near its poles, showing sharp divergences exactly at the known bound-state energies E1 and E2"
+  xAxisLabel="energy E, natural units"
+  yAxisLabel="G(0.3, −0.2; E)"
+  caption="The well with a = 1. Near each pole, on the lines E₁ = 1.234 and E₂ = 4.935, the curve is cut off at ±6."
+  ariaLabel="The infinite well Green's function at fixed x=0.3, x'=-0.2, plotted against energy E. It is small between the poles. Near the bound-state energies E1 and E2, marked by vertical lines, it is cut off at 6 and minus 6"
 />
 
-The plotted $G_{\text{well}}(0.3,-0.2;E)$ is clamped to $\pm30$ so the
-plot stays legible, and the clamp is what makes the figure worth reading.
-Away from the poles this function is small: over the sampled range its
-magnitude never exceeds $1.3$ anywhere in $(2,4)$, and never exceeds
-$0.23$ above $E=6$. Only $5$ of the $500$ sampled energies exceed $30$ in
-magnitude, and they sit in two tight clusters around $E\approx1.234$ and
-$E\approx4.935$. So the picture is a flat baseline with two isolated
-walls, and those walls stand exactly on $E_1$ and $E_2$ as computed by
-`infiniteSquareWellEnergyLevel`. Nothing appears between them or beyond
-them, which is the right answer: the next pole is at
-$E_3=9\pi^2/8\approx11.10$, outside the plotted range.
+Away from the poles the function is small: its magnitude is at most about
+$1.3$ on $(2,4)$ and stays below $0.23$ above $E=6$. It grows large only near
+$E\approx1.234$ and $E\approx4.935$, on $E_1$ and $E_2$. Nothing appears
+between them or beyond them, as it should, since the next pole,
+$E_3=9\pi^2/8\approx11.10$, is outside the plotted range.
 
-## Turning a Search Into an Analytic Structure
+## Finding bound states from poles
 
-The resolvent turns "find the bound states" (a hard problem in general;
-Solving the Finite Well Numerically needed bisection because
-no closed form exists) into "find the poles of one specific function of
-a complex variable", the *same* kind of question regardless of how
-complicated the potential is, even when the eigenvalues themselves have
-no closed form. This is why resolvent and Green's-function methods
+The resolvent turns "find the bound states", hard in general, into "find
+the poles of one function of a complex variable". That is the same kind of
+question however complicated the potential is, even when the eigenvalues
+have no closed form. It is why resolvent and Green's-function methods
 dominate more advanced treatments (scattering theory, quantum field
-theory): they reformulate spectral problems as complex-analysis
-problems, trading "solve a transcendental equation" for "locate a
-singularity," a different and often more tractable kind of
-question.
+theory): they recast spectral problems as problems in complex analysis, so
+that you locate a singularity instead of solving a transcendental
+equation.
 
-## The Infinite Well's Green Function, Two Ways
+## Checking the infinite-well Green's function against the eigenfunction sum
 
-**Check the closed form against the eigenfunction expansion
-$G(x,x';E)=\sum_n\psi_n(x)\psi_n(x')/(E-E_n)$, which is derived from the
-spectral theorem rather than from the jump condition, and so is an
-independent route to the same object.**
+The eigenfunction expansion
+$G(x,x';E)=\sum_n\psi_n(x)\psi_n(x')/(E-E_n)$ comes from the spectral
+theorem and uses no jump condition, so it is an independent check on the
+closed form.
 
 Take $a=1$, $E=$ {greenTestEnergy} (strictly between
 $E_1\approx$ {wellE1.toFixed(4)} and $E_2\approx$ {wellE2.toFixed(4)}, so
 no pole is nearby), $x=$ {greenTestX}, $x'=$ {greenTestXPrime}. The boxed
 closed form gives $G_{\text{well}}=$ {greenClosedForm.toFixed(5)}. The
-spectral sum, run at module scope over the first
-{greenSpectralTermCount} terms with energies from this platform's
-`infiniteSquareWellEnergyLevel` and the well's normalized
-eigenfunctions, gives {greenSpectralSum.toFixed(5)}: the same to every
-decimal shown, with a relative gap of {greenRelativeGap.toExponential(1)}.
+spectral sum over the first
+{greenSpectralTermCount} terms, with the exact well energies and the well's
+normalized eigenfunctions, gives {greenSpectralSum.toFixed(5)}: the same to every
+decimal shown, with a relative gap of {scientific(greenRelativeGap)}.
 
-The residual is the truncation, not an error in either derivation. The
-terms fall off like $1/n^2$, so a $200$-term partial sum still carries a
-tail of that order, and the two numbers converge as more terms are kept.
-What matters is that a boundary-value ODE solve and a spectral sum over
-independently-known eigenfunctions, sharing no step of their derivations,
-land on the same value.
+The leftover difference comes from stopping the sum. The terms fall off
+like $1/n^2$, so a $200$-term partial sum still carries a tail of that
+order, and the two numbers converge as more terms are kept. A
+boundary-value ODE solve and a spectral sum over independently known
+eigenfunctions, with no step in common, land on the same value.
 
-## Expecting Poles Where There Is a Cut
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Expecting the resolvent to have poles anywhere in the continuum, the
 same way it does for bound states.** It doesn't: the continuous
 spectrum shows up as a *branch cut* (a discontinuity in the limiting
 value approached from above vs. below the real axis, via
-Sokhotski–Plemelj), never as an isolated pole. Only actual point
-eigenvalues, isolated from the rest of the spectrum, produce poles.
+Sokhotski–Plemelj), never as an isolated pole. Only point eigenvalues,
+isolated from the rest of the spectrum, produce poles.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting that $G(x,x';E)$'s pole locations don't depend on $x,x'$ at
 all.** The poles come entirely from where the *denominator*
 ($k\sin(2ka)$, or $(E-E_n)$ in the spectral sum) vanishes, a property
@@ -383,7 +391,7 @@ of the operator $H$ alone. Changing $x,x'$ changes the *residue*
 points) but never *where* the poles are.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify directly, by substitution, that $G_0(x,x';E)=-\frac{i}{k}
    e^{ik|x-x'|}$ satisfies $G_0''+k^2G_0=0$ for $x\ne x'$.
@@ -407,11 +415,10 @@ points) but never *where* the poles are.
    $ik\,e^{ik(x-x')}+k^2\left(-\tfrac{i}{k}\right)e^{ik(x-x')}=0$; for
    $x<x'$ every $k$ flips sign and the same cancellation happens.
 
-   The step $s^2=1$ is the whole point of the absolute value, and it is
-   worth naming rather than passing over. The homogeneous equation is
+   The step $s^2=1$ is what the absolute value is for. The homogeneous equation is
    blind to the sign: $e^{+ik(x-x')}$ and $e^{-ik(x-x')}$ both solve it,
    and gluing one to each side produces something the equation still
-   cannot distinguish from either. What the equation *can* see is the
+   cannot distinguish from either. The difference shows up in the
    derivative at the seam. Since $G_0'=s\,e^{ik|x-x'|}$, the one-sided
    limits are $+1$ and $-1$, so
 
@@ -419,33 +426,20 @@ points) but never *where* the poles are.
    G_0'(x'^+)-G_0'(x'^-)=1-(-1)=2,
    $$
 
-   exactly the jump condition that fixed $A=-i/k$ in the first place. The
-   same kink that is invisible to the equation for $x\ne x'$ is precisely
-   what manufactures the delta at $x=x'$. Verification and construction
-   are two halves of one fact.
+   exactly the jump condition that fixed $A=-i/k$ in the first place. So
+   the kink that the equation can't see for $x\ne x'$ is what produces the
+   delta at $x=x'$.
 
-   Notice also that $-i/k$ never entered the check. It could not: the
-   equation is linear and homogeneous, so it accepts any constant
-   multiple, and the constant was pinned by the jump condition and by
-   nothing else. A student who reports having "verified the
-   normalization" has verified something the homogeneous equation is
-   incapable of testing.
-
-   The wrong turn is differentiating $|x-x'|$ all the way through and
-   producing a delta term, since $\frac{d}{dx}|x-x'|=s$ and
-   $\frac{ds}{dx}=2\delta(x-x')$, then reporting that the identity fails
-   by $2\delta$. Nothing failed. That delta is exactly the term the
-   question excluded by saying $x\ne x'$, and it is the source term of
-   the full equation $G_0''+k^2G_0=2\delta(x-x')$. A second wrong turn is
-   deciding that the absolute value makes $G_0$ non-differentiable and
-   therefore unverifiable. It is analytic on each open side; the single
-   bad point is the one point removed from consideration.
+   The constant $-i/k$ never entered the check. The equation is linear and
+   homogeneous, so it accepts any multiple, and only the jump condition
+   fixed the constant. A check like this one can't test the
+   normalization.
 
    </details>
 
 2. For the infinite well with $a=2$ (not $a=1$), at what energy does the
-   *first* pole of $G_{\text{well}}$ occur? Compare to
-   `infiniteSquareWellEnergyLevel(1, 4)`.
+   *first* pole of $G_{\text{well}}$ occur? Compare to the closed-form
+   level of a well of full width $4$.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -458,28 +452,15 @@ points) but never *where* the poles are.
    $$
 
    The general form $E=n^2\pi^2/(8a^2)$ gives the same thing at $n=1,a=2$.
-   The engine call agrees to every digit: `infiniteSquareWellEnergyLevel(1, 4)`
-   evaluates $\pi^2/(2\cdot1\cdot4^2)=\pi^2/32=0.30842513753404244$, and
-   the closed form returns $0.30842513753404244$ as well.
+   The closed form for full width $4$ agrees to every digit:
+   $\pi^2/(2\cdot1\cdot4^2)=\pi^2/32=0.30842513753404244$.
 
    The comparison to $a=1$ is the useful sanity check. There
    $E_1=\pi^2/8=1.2337005501$, exactly four times larger. Doubling the
    half-width quarters the energy, which is the $1/a^2$ in the formula
-   showing up as a clean factor of $4$ rather than as something to take on
-   trust.
+   showing up as a factor of $4$.
 
-   The wrong turn is calling `infiniteSquareWellEnergyLevel(2, ...)` or,
-   far more commonly, `infiniteSquareWellEnergyLevel(1, 2)`: passing the
-   half-width where the function wants the full width. It returns
-   $1.2337005501361697$, four times too big, and it is seductive because
-   the lesson's own formula is written in terms of $a$ while the engine's
-   signature is written in terms of `width`. The lesson spells the
-   translation out as `infiniteSquareWellEnergyLevel(n, 2a)`, and the
-   factor-of-four discrepancy is the symptom to recognize: an energy off
-   by exactly $4$ in a well problem is almost always a half-width fed in
-   as a width.
-
-   A second thing worth checking, because it looks like a pole and is
+   A further check, on something that looks like a pole and is
    not: $\sin(2ka)$ also vanishes at $k=0$, that is at $E=0$. Expand the
    Green's function there. The numerator
    $\sin(k(x_<+a))\sin(k(a-x_>))$ vanishes like $k^2$ while the
@@ -488,17 +469,22 @@ points) but never *where* the poles are.
    $x=0.3$, $x'=-0.2$, the closed form returns $-1.53025$ at $k=10^{-2}$
    and $-1.53000$ at $k=10^{-5}$, converging on the predicted $-1.53$.
    $E=0$ is a removable singularity, not a pole, and it has to be: $n=0$
-   would mean $\psi\propto\sin(0)=0$, which is not a state. The formula
-   knows on its own that the ground state is $n=1$.
+   would mean $\psi\propto\sin(0)=0$, which is not a state. So the formula
+   itself puts the ground state at $n=1$.
 
    </details>
-3. Explain in one or two sentences why $\mathrm{Im}[1/(x-i\varepsilon)]=
-   \varepsilon/(x^2+\varepsilon^2)$ integrating to exactly $\pi$ for
-   *every* $\varepsilon>0$ (not just in some limit) is what makes it a
-   delta-sequence, not merely "approximately" one.
+3. $\mathrm{Im}[1/(x-i\varepsilon)]=\varepsilon/(x^2+\varepsilon^2)$
+   integrates to exactly $\pi$ for *every* $\varepsilon>0$. Explain in one
+   or two sentences what that exactness buys in showing that the family is
+   a delta-sequence, and whether it is necessary.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
+
+   The exactness settles the family's total weight before the limit is ever
+   taken, so only the shape is left to change. It is a convenience rather
+   than a requirement: a family whose mass only tends to $\pi$ would still
+   work, but not one whose mass has a different limit, or none.
 
    Because a delta-sequence has to get two independent things right, and
    an exact mass settles one of them before the limit is ever taken. The
@@ -506,58 +492,46 @@ points) but never *where* the poles are.
    carry a fixed total weight, so that the limit has a definite
    normalization rather than one that depends on how the limit was
    approached. Here $\int\varepsilon/(x^2+\varepsilon^2)dx=\pi$ holds
-   identically in $\varepsilon$, so the weight is decided in advance and
+   identically in $\varepsilon$, because substituting
+   $x=\varepsilon\tan\theta$ turns it into $\int_{-\pi/2}^{\pi/2}d\theta$
+   with $\varepsilon$ canceled, so the weight is decided in advance and
    only the shape is left to change.
 
-   One precision, since the lesson is careful about it and the question's
-   wording is loose: $\varepsilon/(x^2+\varepsilon^2)$ is a delta-sequence
+   To be precise, $\varepsilon/(x^2+\varepsilon^2)$ is a delta-sequence
    only after dividing by $\pi$. As written it converges to $\pi\delta(x)$,
-   and that is exactly where the $\pi$ in
-   $\mathcal P(1/x)+i\pi\delta(x)$ comes from. The factor is not
-   cosmetic; it propagates into every density of states read off
+   and that is where the $\pi$ in $\mathcal P(1/x)+i\pi\delta(x)$ comes
+   from. The factor propagates into every density of states read off
    $\mathrm{Im}\,R(E)$.
 
-   Where the exactness does concrete work is in the interchange of limit
-   and integral. Split a test function around the origin:
+   The exactness helps when you swap limit and integral. Split a test
+   function around the origin:
 
    $$
-   \int\frac{\varepsilon\,\varphi(x)}{x^2+\varepsilon^2}dx=\pi\varphi(0)+\int\frac{\varepsilon\big[\varphi(x)-\varphi(0)\big]}{x^2+\varepsilon^2}dx .
+   \begin{aligned}
+   \int\frac{\varepsilon\,\varphi(x)}{x^2+\varepsilon^2}dx&=\pi\varphi(0)\\
+   &\quad+\int\frac{\varepsilon\big[\varphi(x)-\varphi(0)\big]}{x^2+\varepsilon^2}dx .
+   \end{aligned}
    $$
 
-   The first term is pulled out using the exact mass, with no error
-   attached to it whatsoever. The second vanishes because
+   The first term is pulled out using the exact mass, with no error. The second vanishes because
    $\varphi(x)-\varphi(0)=O(|x|)$ near the origin cancels one power of
-   $x$, leaving something of size $\varepsilon\ln(1/\varepsilon)$: on
-   $|x|\le1$ the bound $\varepsilon\ln\!\big((1+\varepsilon^2)/\varepsilon^2\big)$
-   is $0.46$, $0.092$, $0.014$ at $\varepsilon=0.1,0.01,0.001$. Had the
-   mass only been *approximately* $\pi$, the first term would carry an
-   unknown error multiplying $\varphi(0)$, and the estimate would be
-   circular: you would be trying to prove the limit while assuming a
-   bound on the very quantity in question.
+   $x$, leaving at most something of size $\varepsilon\ln(1/\varepsilon)$: if
+   $|\varphi(x)-\varphi(0)|\le|x|$, the part with
+   $|x|\le1$ is bounded by $\varepsilon\ln\!\big((1+\varepsilon^2)/\varepsilon^2\big)$,
+   which is $0.46$, $0.092$, $0.014$ at $\varepsilon=0.1,0.01,0.001$. The
+   exactness is a convenience rather than a requirement: a family whose
+   mass $M(\varepsilon)$ only tends to $\pi$ would leave
+   $M(\varepsilon)\varphi(0)$ as the first term, which still tends to
+   $\pi\varphi(0)$. What the conclusion cannot survive is a mass with a
+   different limit, or with none.
 
-   Substituting $x=\varepsilon\tan\theta$ turns the mass integral into
-   $\int_{-\pi/2}^{\pi/2}d\theta$ with $\varepsilon$ cancelling
-   identically, and dense quadrature in $\theta$ returns $3.141592654$ at
-   $\varepsilon=1$, $0.1$, $0.03$ and $10^{-6}$ alike: nine digits,
-   unchanged across six orders of magnitude.
-
-   The wrong turn is the height-times-width argument: the peak is
-   $1/\varepsilon$ and the width is about $\varepsilon$, the product is
-   order one, so it must be a delta. That reasoning gets the shape right
-   and the constant wrong, and the constant is the entire content here.
-   Peak times full width at half maximum is $(1/\varepsilon)(2\varepsilon)=2$
-   exactly, and peak times half-width is $1$; neither is $\pi$. Trusting
-   the heuristic drops the $\pi$ from Sokhotski-Plemelj and from every
-   density of states derived through it.
-
-   A second wrong turn is integrating the pointwise limit. At any fixed
+   The limit has to be taken in that pairing. At any fixed
    $x\ne0$, $\varepsilon/(x^2+\varepsilon^2)\to0$ as $\varepsilon\to0$, so
    the pointwise limit is the zero function almost everywhere and its
-   integral is $0$, not $\pi$. The two orders of operation genuinely
-   disagree, and the exact mass is what tells you which order is the
-   definition: the limit is taken in the pairing against a test function,
-   never inside it. That is the same lesson the Dirichlet kernel taught
-   one lesson ago, with a Lorentzian in place of a sinc.
+   integral is $0$, not $\pi$. The two orders of operation
+   disagree, and the definition picks one: the limit is taken in the
+   pairing against a test function, never inside it. That is the same point the Dirichlet kernel made in
+   [Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space), with a Lorentzian in place of a sinc.
 
    </details>
 
@@ -576,17 +550,6 @@ points) but never *where* the poles are.
   $G_{\text{well}}(x,x';E)=-\frac{2}{k\sin(2ka)}\sin(k(x_<+a))\sin(k(a-x_>))$
   (infinite well), both derived from a jump condition across $x=x'$.
 - The well's Green's function poles land exactly on
-  `infiniteSquareWellEnergyLevel`'s already-known spectrum, and its
+  the already-known infinite-well spectrum, and its
   closed form agrees with an independent eigenfunction-expansion sum to
   $5$-$6$ significant figures using 200 terms: two different derivations, same number.
-
-## The Same Machinery on a Weighted Interval
-
-<NextDiscovery>
-  [Sturm-Liouville Theory](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory)
-  names the structure the infinite well's $-y''=\lambda y$ and the
-  hydrogen radial equation share, and proves why every
-  "boundary-matching" eigenvalue problem of that shape arrives with real
-  eigenvalues and a complete orthogonal eigenbasis, with no case-by-case
-  checking required.
-</NextDiscovery>

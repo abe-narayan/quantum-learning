@@ -1,12 +1,12 @@
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
-import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { LazyDensityMatrixExplorer } from "@/components/simulators/density-matrix-explorer/LazyDensityMatrixExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { MatrixGrid } from "@/components/visualizations/MatrixGrid";
-import { pureStateDensityMatrix, convexCombination, purity } from "@/lib/quantum/densityMatrix";
+import { pureStateDensityMatrix, convexCombination } from "@/lib/quantum/densityMatrix";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states"
@@ -15,7 +15,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Pure States and Mixed States",
   description:
-    "What a density matrix can express that a state vector cannot: classical uncertainty about which quantum state you have, and why |+⟩ and a 50/50 mix of |0⟩,|1⟩ give identical computational-basis statistics but are provably different states.",
+    "The difference between |+⟩ and a coin flip between |0⟩ and |1⟩, which one measurement basis can't show.",
   course: "entanglement-and-measurement",
   module: "pure-states-and-mixed-states",
   order: 1,
@@ -25,7 +25,7 @@ export const lessonMeta = {
   objectives: [
     "Construct a mixed-state density matrix as a probability-weighted sum of pure-state density matrices",
     "Distinguish a classical mixture from a quantum superposition using an explicit worked example",
-    "Use Tr(ρ²) to detect the difference between two states with identical diagonal entries",
+    "Use $\\operatorname{Tr}(\\rho^2)$ to detect the difference between two states with identical diagonal entries",
   ],
 };
 
@@ -38,35 +38,33 @@ export const rhoMix = convexCombination([
   { probability: 0.5, density: pureStateDensityMatrix(zeroState) },
   { probability: 0.5, density: pureStateDensityMatrix(oneState) },
 ]);
-export const purityPlus = purity(rhoPlus);
-export const purityMix = purity(rhoMix);
 
-<LessonHook eyebrow="Decoration, or something a ket cannot say">
-The last lesson's ρ=|ψ⟩⟨ψ| agreed with |ψ⟩ on every prediction. That raises the natural next question: is ρ just decoration, or can it express something |ψ⟩ cannot? It can.
+<LessonHook eyebrow="Something a ket cannot say">
+A technician flips a coin, prepares a qubit as $|0\rangle$ on heads and
+$|1\rangle$ on tails, and hands it to you without saying which. How do you
+write down what you know about it?
 </LessonHook>
 
-## A coin flip, and a qubit handed over
+## A qubit prepared by a coin flip
 
-Lesson 1 built $\rho=|\psi\rangle\langle\psi|$ from a single known state
-vector.
-
-Now suppose a technician flips a coin and prepares a qubit as $|0\rangle$
-on heads and $|1\rangle$ on tails, then hands it to you without saying
-which. This is not a superposition. A definite pure state was prepared;
-you were not told which one.
+[From State Vectors to Density Matrices](/lessons/quantum-computing/entanglement-and-measurement/from-state-vectors-to-density-matrices) built
+$\rho=|\psi\rangle\langle\psi|$ from a single known state vector, and it
+agreed with $|\psi\rangle$ on every prediction. The coin-flip qubit is
+different. It is not in a superposition. A definite pure state was prepared,
+and you were not told which one.
 
 There is no ket for this situation. It is not
 $\alpha|0\rangle+\beta|1\rangle$ for any $\alpha,\beta$, because that
-expression *is* a superposition, a specific quantum state, rather than a
-description of ignorance about which state you hold. The state-vector
-formalism has no way to write it down.
+expression *is* a superposition, a specific quantum state, and says nothing
+about your ignorance of which state you hold. The state-vector formalism has
+no way to write it down.
 
-The <Term id="density-matrices">density matrix</Term> does, and the payoff is larger than this toy example
-suggests. A few lessons from now, one qubit of an entangled pair will turn
-out to need exactly this kind of description, with nobody flipping any
-coins.
+The <Term id="density-matrices">density matrix</Term> can. One qubit of an
+entangled pair needs the same kind of description, and there nobody flips any
+coins ([Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states)
+shows why).
 
-## Building a mixture, then telling it from a superposition
+## Mixtures and superpositions
 
 ### Building a mixture
 
@@ -75,9 +73,16 @@ If a system is prepared in state $|\psi_i\rangle$ with probability $p_i$
 preparation, not quantum superposition), its density matrix is the
 probability-weighted sum of each possibility's own density matrix:
 
+<LabeledEquation labels={[
+  { term: "t-mix-p", symbol: "pᵢ", text: "chance it was prepared", narrow: "chance", side: "above" },
+  { term: "t-mix-rho", symbol: "|ψᵢ⟩⟨ψᵢ|", text: "density matrix of that state", narrow: "that state's ρ", side: "below" },
+]}>
+
 $$
-\rho = \sum_i p_i |\psi_i\rangle\langle\psi_i|
+\rho = \sum_i \term{t-mix-p}{p_i}\, \term{t-mix-rho}{|\psi_i\rangle\langle\psi_i|}
 $$
+
+</LabeledEquation>
 
 This is called a **convex combination** of the pure states'
 density matrices (convex: weights nonnegative and summing to 1, the
@@ -89,116 +94,138 @@ $$
 $$
 
 $$
-\text{Tr}(\rho) = \sum_i p_i\,\text{Tr}(|\psi_i\rangle\langle\psi_i|) = \sum_i p_i \cdot 1 = \sum_i p_i = 1
+\begin{aligned}
+\text{Tr}(\rho) &= \sum_i p_i\,\text{Tr}(|\psi_i\rangle\langle\psi_i|) \\
+&= \sum_i p_i \cdot 1 = \sum_i p_i = 1
+\end{aligned}
 $$
 
-Hermitian, trace 1: the same two properties every pure-state $\rho$ has,
-now shown to survive mixing (a third property, positivity, also survives
-mixing, since a sum of positive-semidefinite matrices is
-positive-semidefinite, but proving that in general needs machinery this
-course doesn't build; the engine's `validateDensityMatrix` checks it
-directly for the 2×2 case this course uses).
+So Hermiticity and trace 1, which every pure-state $\rho$ has, survive
+mixing. Positivity, a third property, survives too. For any vector
+$|v\rangle$,
+$\langle v|\rho|v\rangle=\sum_ip_i|\langle v|\psi_i\rangle|^2\geq0$, a sum
+of nonnegative terms.
 
-### The classical mixture, computed
+### The 50/50 mixture of |0⟩ and |1⟩
 
 For the 50/50 mix of $|0\rangle$ and $|1\rangle$ described above:
 
 $$
-\rho_{\text{mix}} = \tfrac12|0\rangle\langle0| + \tfrac12|1\rangle\langle1|
-= \tfrac12\begin{pmatrix}1&0\\0&0\end{pmatrix} + \tfrac12\begin{pmatrix}0&0\\0&1\end{pmatrix}
-= \begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}
+\begin{aligned}
+\rho_{\text{mix}} &= \tfrac12|0\rangle\langle0| + \tfrac12|1\rangle\langle1| \\
+&= \tfrac12\begin{pmatrix}1&0\\0&0\end{pmatrix} + \tfrac12\begin{pmatrix}0&0\\0&1\end{pmatrix} \\
+&= \begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}
+\end{aligned}
 $$
 
 This is $I/2$ itself: the **maximally mixed state**, the density
-matrix furthest from describing any single definite pure state. It says:
-"measured in the computational basis, 0 and 1 are equally likely" and
-nothing more.
+matrix furthest from describing any single definite pure state. It says that
+0 and 1 are equally likely, and the same goes for the two outcomes of every
+other basis.
 
-### The key comparison: ρ_mix vs. ρ_+
+### Comparing the mixture with |+⟩
 
-Now compare $\rho_{\text{mix}}$ to $\rho_{|+\rangle}$ from Lesson 1:
-
-<QuantumStateDisplay state={plusState} label="|+⟩ = (|0⟩+|1⟩)/√2" />
+Now compare $\rho_{\text{mix}}$ to $\rho_{|+\rangle}$ from [From State Vectors to Density Matrices](/lessons/quantum-computing/entanglement-and-measurement/from-state-vectors-to-density-matrices):
 
 $$
-\rho_{|+\rangle} = \begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}
-\qquad\text{vs.}\qquad
-\rho_{\text{mix}} = \begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}
+\begin{aligned}
+\rho_{|+\rangle} &= \begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix} \\
+\rho_{\text{mix}} &= \begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}
+\end{aligned}
 $$
 
-Both matrices below come from the engine, one through
-`pureStateDensityMatrix` and one through `convexCombination`. The
-highlighted diagonals are what a computational-basis measurement can see:
+The highlighted diagonals are what a computational-basis measurement can see:
 
 <MatrixGrid
   matrix={rhoPlus}
-  label="ρ for |+⟩ (a pure superposition)"
+  basis={["0", "1"]}
+  label="$\rho$ for $|{+}\rangle$ (a pure superposition)"
   compareTo={rhoMix}
-  compareLabel="ρ for the 50/50 classical mixture"
+  compareLabel="$\rho$ for the 50/50 classical mixture"
   highlightDiagonal
   ariaLabel="Two 2x2 density matrices side by side. Both have 0.5 on each diagonal entry. The pure state |+⟩ has 0.5 in both off-diagonal positions; the classical mixture has 0 in both."
 />
 
 **Identical diagonal entries.** Both predict $P(0)=P(1)=0.5$ in the
-computational basis. No number of computational-basis measurements tells
-them apart, because the statistics they generate are identical, not
-merely similar. But the **off-diagonal entries differ**: $0.5$
-for $|+\rangle$, $0$ for the mixture. Those off-diagonal terms
-are called **coherences**, and they carry real physical content: measure
-$X$ instead of $Z$. $|+\rangle$ is an <Term id="eigenvalue-eigenvector">eigenstate</Term> of $X$ with eigenvalue
-$+1$, so it gives $P(+)=1$ deterministically in the $X$ basis. The
-maximally mixed state gives $P(+)=P(-)=0.5$ in *every* basis, $X$
-included: no measurement basis distinguishes its two "halves." Switching
-to the $X$ basis and collecting a modest number of shots separates the
-two states, which the computational basis cannot do with any number of
-shots at all.
+computational basis, so no number of measurements there tells them apart.
+The **off-diagonal entries differ**, $0.5$ for $|+\rangle$ and $0$ for the
+mixture. These off-diagonal terms are called **coherences**, and you see
+their effect when you measure $X$ instead of $Z$. $|+\rangle$ is an
+<Term id="eigenvalue-eigenvector">eigenstate</Term> of $X$ with eigenvalue $+1$, so it gives
+$P(+)=1$ in the $X$ basis, every time. The maximally mixed state gives each
+of the two outcomes probability $0.5$ in *every* basis, $X$ included. A
+modest number of shots in the $X$ basis therefore separates the two states,
+which no number of shots in the computational basis can do.
 
-### Purity foreshadowed
+Now tilt the measurement axis from $Z$ toward $X$ by an angle $\alpha$. The
+chance of the $+$ result is $(1+\sin\alpha)/2$ for $|+\rangle$ and $1/2$ for
+the mixture, so the two come apart as the axis turns:
 
-One number captures this difference directly: $\text{Tr}(\rho^2)$.
+<ParametricCurve
+  frames={[
+    {
+      paramLabel: "",
+      series: [
+        { label: "|+⟩", points: Array.from({ length: 31 }, (_, i) => ({ x: (i / 30) * (Math.PI / 2), y: (1 + Math.sin((i / 30) * (Math.PI / 2))) / 2 })) },
+        { label: "50/50 mixture", points: [{ x: 0, y: 0.5 }, { x: Math.PI / 2, y: 0.5 }] },
+      ],
+    },
+  ]}
+  referenceLines={[{ y: 0, label: "" }]}
+  xAxisLabel="axis angle α from z (radians)"
+  yAxisLabel="Chance of the + result"
+  caption="At α = 0 the axis is z and no experiment along it separates the two states. At α = π/2 it is x, where one state always reads + and the other reads + half the time. The curves are exact; a finite run shows them only up to shot noise."
+  ariaLabel="Chance of the plus result against the axis angle from z to x. For the pure state plus it rises from 0.5 to 1. For the 50/50 mixture it stays at 0.5."
+/>
+
+### Purity, Tr(ρ²)
+
+The number $\text{Tr}(\rho^2)$ measures this difference.
 
 $$
 \text{Tr}(\rho_{|+\rangle}^2) = 1 \qquad \text{Tr}(\rho_{\text{mix}}^2) = 0.5
 $$
 
-$\text{Tr}(\rho^2)=1$ for every pure state and nothing else. Anything less
-signals a mixture, with $\text{Tr}(\rho^2)=1/d$ the
-minimum, reached only by the maximally mixed state. Both numbers above come
-from the engine's `purity` function, which returns {purityPlus.toFixed(2)}
-and {purityMix.toFixed(2)} for these two matrices, and they are checked as
-regression tests. The next section proves the pure-state claim for a single
-qubit; Lesson 6, Purity, Entropy and Information, handles the general
-$d$-dimensional case and the entropy that goes with it.
+It equals $1$ for every pure state and for nothing else. Anything less
+signals a mixture, down to a minimum of $1/d$ in dimension $d$, reached only
+by the maximally mixed state. The Bloch ball below gives the proof for a
+single qubit, and [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information)
+adds the entropy that goes with it.
 
-### The Bloch ball, derived
+### Mixed states inside the Bloch ball
 
-The explorer below, and several interactives later in this course,
-describe a mixed state as a point that pulls inward off the Bloch
-sphere's surface. That picture deserves a derivation, and a few lines of
-Pauli algebra deliver it. Write $\sigma_x,\sigma_y,\sigma_z$ for the
-gates this curriculum has been calling $X$, $Y$ and $Z$ (the $\sigma$
-notation is standard once they are being treated as observables rather
-than as gates). Together with the identity they span the 2×2 Hermitian
+A mixed state can be drawn as a point pulled inward from the surface of the
+Bloch sphere, which is how the explorer below shows it. A few lines of Pauli
+algebra show why. Write $\sigma_x,\sigma_y,\sigma_z$ for the gates called
+$X$, $Y$ and $Z$ so far (the $\sigma$ notation is standard when they are
+treated as observables and not as gates). Together with the identity they span the 2×2 Hermitian
 matrices with real coefficients, so every qubit density matrix can be
 written in that basis:
 
 <DerivationSteps>
-  <DerivationStep annotation="Any 2×2 Hermitian matrix is a real combination of I and the three Pauli matrices. Fixing the I coefficient at 1/2 (forced by the trace, next step) leaves three real numbers: the Bloch vector r = (r_x, r_y, r_z).">
+  <DerivationStep annotation="Any $2\times2$ Hermitian matrix is a real combination of $I$ and the three Pauli matrices. Fixing the $I$ coefficient at $1/2$ (forced by the trace, next step) leaves three real numbers: the Bloch vector $\vec r=(r_x,r_y,r_z)$.">
 $$
-\rho = \tfrac12\left(I + r_x\sigma_x + r_y\sigma_y + r_z\sigma_z\right) = \tfrac12\left(I + \vec r\cdot\vec\sigma\right)
+\begin{aligned}
+\rho &= \tfrac12\left(I + r_x\sigma_x + r_y\sigma_y + r_z\sigma_z\right) \\
+&= \tfrac12\left(I + \vec r\cdot\vec\sigma\right)
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Each Pauli matrix is traceless, so the trace condition costs nothing: it holds automatically for every r.">
+  <DerivationStep annotation="Each Pauli matrix is traceless, so the trace condition holds automatically for every $\vec r$.">
 $$
 \operatorname{Tr}(\rho) = \tfrac12\left(\operatorname{Tr} I + \textstyle\sum_i r_i\operatorname{Tr}\sigma_i\right) = \tfrac12(2+0) = 1
 $$
   </DerivationStep>
-  <DerivationStep annotation="Use Tr(sigma_i sigma_j) = 2 delta_ij: distinct Paulis multiply to a traceless matrix, and each Pauli squares to I. So r is not an abstract label; each component is a measurable expectation value.">
+  <DerivationStep annotation="Use $\operatorname{Tr}(\sigma_i\sigma_j)=2\delta_{ij}$: distinct Paulis multiply to a traceless matrix, and each Pauli squares to $I$. So each component of $\vec r$ is a measurable expectation value.">
 $$
-\langle\sigma_i\rangle = \operatorname{Tr}(\rho\,\sigma_i) = \tfrac12\operatorname{Tr}\sigma_i + \tfrac12\textstyle\sum_j r_j\operatorname{Tr}(\sigma_j\sigma_i) = \tfrac12(2r_i) = r_i
+\begin{aligned}
+\langle\sigma_i\rangle &= \operatorname{Tr}(\rho\,\sigma_i) \\
+&= \tfrac12\operatorname{Tr}\sigma_i + \tfrac12\textstyle\sum_j r_j\operatorname{Tr}(\sigma_j\sigma_i) \\
+&= \tfrac12(2r_i) = r_i
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Square the expansion. The anticommutation relation sigma_i sigma_j + sigma_j sigma_i = 2 delta_ij I kills every cross term, leaving (r·sigma)² = |r|² I.">
+  <DerivationStep annotation="Square the expansion. The anticommutation relation $\sigma_i\sigma_j+\sigma_j\sigma_i=2\delta_{ij}I$ cancels every cross term, leaving $(\vec r\cdot\vec\sigma)^2=|\vec r|^2I$.">
 $$
 \rho^2 = \tfrac14\left(I + 2\,\vec r\cdot\vec\sigma + |\vec r|^2 I\right)
 $$
@@ -215,42 +242,42 @@ forces $|\vec r|=1$: pure states sit on the sphere's surface.
 $\operatorname{Tr}(\rho^2)<1$ forces $|\vec r|<1$: every mixed state
 lives strictly inside the ball. Both examples above check out.
 $\rho_{|+\rangle}$ has $\vec r=(1,0,0)$, on the surface, while
-$\rho_{\text{mix}}=I/2$ has $\vec r=0$, dead center, giving
-$\operatorname{Tr}(\rho^2)=(1+0)/2=0.5$ as computed. Positivity is what
-closes the ball. Since $(\vec r\cdot\vec\sigma)^2=|\vec r|^2I$, the
+$\rho_{\text{mix}}=I/2$ has $\vec r=0$, at the center, giving
+$\operatorname{Tr}(\rho^2)=(1+0)/2=0.5$ as computed. Positivity rules out
+everything outside the ball. Since $(\vec r\cdot\vec\sigma)^2=|\vec r|^2I$, the
 operator $\vec r\cdot\vec\sigma$ has eigenvalues $\pm|\vec r|$, so
 $\rho=\tfrac12(I+\vec r\cdot\vec\sigma)$ has eigenvalues
 $(1\pm|\vec r|)/2$. Those are nonnegative only when $|\vec r|\leq1$, so a
 point outside the unit ball is not a state at all.
 
-## Two words that do not mean the same thing
+## Superposition versus mixture
 
-A quantum superposition and a classical mixture are not two words for the
-same idea. $|+\rangle$ is one definite quantum state, in which "0 or 1"
-has no fixed answer until measured, and <Term id="phase-interference">interference</Term> (the X
-measurement above) is fully available. $\rho_{\text{mix}}$ describes a
-qubit that *is* $|0\rangle$ or *is* $|1\rangle$ the whole time, with you
-not knowing which, and no measurement in any basis shows interference,
-because there is none to show. The density matrix is the first tool this
-course has built that can tell these two situations apart.
+$|+\rangle$ is one definite quantum state. In it, "0 or 1" has no fixed
+answer until you measure, and <Term id="phase-interference">interference</Term> is fully available,
+as the $X$ measurement above shows. In the coin-flip preparation behind
+$\rho_{\text{mix}}$, the qubit *is* $|0\rangle$ or *is* $|1\rangle$ the
+whole time, and you don't know which. No measurement in any basis shows
+interference, because there is none to show. The matrix records the
+statistics and not that story. What it can do is tell $|+\rangle$ and the
+mixture apart.
 
 <PredictBeforeReveal
-  question="You know the 50/50 mixture of |0⟩,|1⟩ sits at the center of the Bloch ball. Someone now prepares a 50/50 mixture of |+⟩,|−⟩ instead. Where does that second mixture's point land?"
+  question="You know the 50/50 mixture of $|0\rangle$,$|1\rangle$ sits at the center of the Bloch ball. Someone now prepares a 50/50 mixture of $|+\rangle$,$|-\rangle$ instead. Where does that second mixture's point land?"
   options={[
     { label: "On the X axis, halfway out, since it was mixed along X", value: "x-axis" },
-    { label: "On the surface, since |+⟩ and |−⟩ are both pure states", value: "surface" },
+    { label: "On the surface, since $|+\\rangle$ and $|-\\rangle$ are both pure states", value: "surface" },
     { label: "Also dead center, the same point as the first mixture", value: "center" },
-    { label: "On the X axis, at a position set by the phase convention for |−⟩", value: "phase" },
+    { label: "On the X axis, at a position set by the phase convention for $|-\\rangle$", value: "phase" },
   ]}
   correctValue="center"
-  explanation="Both mixtures compute to ρ=I/2, the same matrix, so both land at the same point: dead center. The Bloch vectors of |+⟩ and |−⟩ are (1,0,0) and (−1,0,0), and averaging them with equal weight gives the zero vector, just as averaging |0⟩'s (0,0,1) with |1⟩'s (0,0,−1) does. As the worked example shows, this holds for any orthogonal pair mixed 50/50, in any basis. The maximally mixed state has no memory of which basis produced it."
+  explanation="Both mixtures compute to $\rho = I/2$, the same matrix, so both land at the same point: dead center. The Bloch vectors of $|+\rangle$ and $|-\rangle$ are (1,0,0) and (−1,0,0), and averaging them with equal weight gives the zero vector, just as averaging $|0\rangle$'s (0,0,1) with $|1\rangle$'s (0,0,−1) does. This holds for any orthogonal pair mixed 50/50, in any basis. The maximally mixed state has no memory of which basis produced it."
 />
 
-<InteractiveSection title="Two different mixtures, one center point" description="Try the two 50/50 presets below (mixing |0⟩,|1⟩, then mixing |+⟩,|−⟩) and watch the Bloch-sphere point land on the same spot both times, dead center: ρ=I/2. Then drag the weight slider away from 0.5 on either preset and watch the point move smoothly off-center, back toward the surface; purity and entropy update live as it does.">
+<InteractiveSection title="Compare two 50/50 mixtures" description="Try the two 50/50 presets below (mixing $|0\rangle$,$|1\rangle$, then mixing $|+\rangle$,$|-\rangle$) and compare where the Bloch-sphere point lands each time. Then drag the weight slider away from 0.5 on either preset and watch the point move smoothly off-center, back toward the surface; purity and entropy update live as it does.">
   <LazyDensityMatrixExplorer />
 </InteractiveSection>
 
-## Mixing plus and minus, and what comes out
+## Example: a 50/50 mix of |+⟩ and |−⟩
 
 **A qubit is prepared as $|+\rangle$ with probability 0.5 and $|-\rangle$
 with probability 0.5. Find $\rho$, and identify what familiar state it
@@ -259,37 +286,31 @@ equals.**
 $|+\rangle\langle+|=\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}$,
 $|-\rangle\langle-|=\begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}$.
 Averaging: $\rho=\tfrac12\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}+\tfrac12\begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}=I/2$.
-A 50/50 mixture of $|+\rangle,|-\rangle$ is *also* the maximally mixed
-state: the same $\rho$ as a 50/50 mixture of $|0\rangle,|1\rangle$. This
-is a physical fact, not a coincidence of notation. $I/2$ has no memory of
-*which* basis it was "mixed in," because it is featureless in every basis
-at once. There is no experiment
-that can tell a $\{|0\rangle,|1\rangle\}$-prepared maximally mixed qubit
-from a $\{|+\rangle,|-\rangle\}$-prepared one: they are the same
-physical state.
+So this preparation gives the same $\rho$ as the coin flip between
+$|0\rangle$ and $|1\rangle$, and no experiment on the qubit can tell the two
+apart. The off-diagonal entries $+0.5$ and $-0.5$ have canceled.
 
-## A mixture is not a weighted sum of kets
+## Can you add kets to make a mixture?
 
-<Callout type="warning">
+<Callout type="mistake">
 **Writing a mixture as a weighted sum of kets, such as
 $\tfrac12|0\rangle+\tfrac12|1\rangle$ for the 50/50 mix.** That
-expression is not even a normalized state, and if you fix the
-normalization you get $|+\rangle$, which is the *other* state in this
-lesson's comparison. A superposition $\alpha|0\rangle+\beta|1\rangle$
-is one specific pure ket. It has its own density matrix
-$|\psi\rangle\langle\psi|$, generally with nonzero coherence terms. A
-mixture is a probability-weighted sum of *entire density matrices*, not
-a sum of kets: there is no ket for $\rho_{\text{mix}}$ at all.
+expression is not even a normalized state, and if you normalize it you get
+$|+\rangle$, the *other* state in the comparison above. A superposition
+$\alpha|0\rangle+\beta|1\rangle$ is one pure ket with its own density matrix
+$|\psi\rangle\langle\psi|$, generally with nonzero coherence terms. A mixture
+is a probability-weighted sum of *entire density matrices*. There is no ket
+for $\rho_{\text{mix}}$ at all.
 </Callout>
 
-<Callout type="note">
-**Assuming equal diagonal entries means equal states.** As shown above,
+<Callout type="mistake">
+**Assuming equal diagonal entries means equal states.**
 $\rho_{|+\rangle}$ and $\rho_{\text{mix}}$ share every diagonal entry but
-are entirely different physical states, distinguishable by measuring in
+are different physical states, distinguishable by measuring in
 a different basis (or, equivalently, by their different <Term id="von-neumann-entropy-purity">purity</Term>).
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. A qubit is $|0\rangle$ with probability 0.8 and $|1\rangle$ with
    probability 0.2. Write down $\rho$.
@@ -303,22 +324,22 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
    \rho = 0.8\begin{pmatrix}1&0\\0&0\end{pmatrix} + 0.2\begin{pmatrix}0&0\\0&1\end{pmatrix} = \begin{pmatrix}0.8&0\\0&0.2\end{pmatrix}
    $$
 
-   The engine's `convexCombination` returns exactly this. Trace is
-   $0.8+0.2=1$, as the general proof in the lesson requires, and the matrix
-   is diagonal, so trivially Hermitian.
+   Trace is $0.8+0.2=1$, as the general proof requires, and the matrix is
+   diagonal, so trivially Hermitian.
 
-   The zeros off the diagonal are the content here. They say this qubit has
-   no coherence between $|0\rangle$ and $|1\rangle$: the technician's coin
+   The zeros off the diagonal say this qubit has no coherence between
+   $|0\rangle$ and $|1\rangle$: the technician's coin
    landed one way or the other, and there is no phase relationship between
    two branches because there are not two branches, only two possibilities
    one of which is the case. Compare the superposition
    $\sqrt{0.8}|0\rangle+\sqrt{0.2}|1\rangle$, which has the same diagonal
-   and off-diagonal entries $\sqrt{0.16}=0.4$. Identical
-   computational-basis statistics, different states, and the difference
-   shows up the moment you measure in the $X$ basis.
+   entries ($0.8$ and $0.2$) but off-diagonal entries of $\sqrt{0.16}=0.4$
+   where the mixture has $0$. The two have
+   identical computational-basis statistics and are still different states,
+   which you can see by measuring in the $X$ basis.
 
-   The wrong turn is writing $0.8|0\rangle+0.2|1\rangle$ and calling it the
-   state. That vector is not normalized, and normalizing it gives
+   Writing $0.8|0\rangle+0.2|1\rangle$ and calling it the state is a
+   mistake. That vector is not normalized, and normalizing it gives
    $\sqrt{0.8}|0\rangle+\sqrt{0.2}|1\rangle$, which is the superposition,
    the other object in this comparison. Probabilities weight density
    matrices; amplitudes weight kets, and the two weightings are not the same
@@ -341,9 +362,8 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
    \text{Tr}(\rho^2) = 0.64 + 0.04 = 0.68 .
    $$
 
-   Strictly between $0.5$ and $1$, so the state is mixed but not maximally
-   mixed: partial ignorance, not total. The engine's `purity` returns
-   $0.68$.
+   That is strictly between $0.5$ and $1$, so the state is mixed but not
+   maximally mixed. Your ignorance is partial.
 
    The Bloch vector comes from the three Pauli expectation values.
    $\langle X\rangle = \text{Tr}(\rho X) = 0$ and $\langle Y\rangle = 0$,
@@ -352,15 +372,15 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
    $\vec r = (0,0,0.6)$, pointing along $+z$ toward $|0\rangle$ but stopping
    well short of the surface.
 
-   The identity checks out on the nose: $(1+0.6^2)/2 = (1+0.36)/2 = 0.68$.
+   The identity gives the same number: $(1+0.6^2)/2 = (1+0.36)/2 = 0.68$.
    Read it the other way and it says the purity alone fixes $|\vec r|$,
-   here $|\vec r| = \sqrt{2(0.68)-1} = 0.6$, which happens to be exactly the
-   probability gap $0.8-0.2$. That is not a coincidence for a
-   $Z$-basis mixture: $|\vec r|$ is the imbalance between the two
-   probabilities, and it goes to $0$ precisely when they are equal.
+   here $|\vec r| = \sqrt{2(0.68)-1} = 0.6$, which is the probability gap
+   $0.8-0.2$. For a $Z$-basis mixture that is general: $|\vec r|$ is the
+   imbalance between the two probabilities, and it goes to $0$ exactly when
+   they are equal.
 
-   The wrong turn is computing $\text{Tr}(\rho)^2 = 1$ instead of
-   $\text{Tr}(\rho^2)$. Squaring the trace gives $1$ for every density
+   Computing $\text{Tr}(\rho)^2 = 1$ instead of $\text{Tr}(\rho^2)$ is a
+   mistake. Squaring the trace gives $1$ for every density
    matrix, pure or mixed, so it can never distinguish anything. The
    ordering matters: square the matrix first, then trace.
 
@@ -381,30 +401,34 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
    Combine the two matrices with weights $p$ and $1-p$:
 
    $$
-   \rho(p) = p\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix} + (1-p)\begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix} = \begin{pmatrix}0.5 & p-0.5\\ p-0.5 & 0.5\end{pmatrix}
+   \begin{aligned}
+   \rho(p) &= p\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix} \\
+   &\quad+ (1-p)\begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix} \\
+   &= \begin{pmatrix}0.5 & p-0.5\\ p-0.5 & 0.5\end{pmatrix}
+   \end{aligned}
    $$
 
-   The diagonal is $0.5$ for every $p$, which is worth pausing on: no
+   The diagonal is $0.5$ for every $p$: no
    mixture of $|+\rangle$ and $|-\rangle$ has any $Z$-basis preference at
    all, since neither ingredient does. All the $p$-dependence sits in the
-   coherence $p-\tfrac12$, which vanishes exactly at $p=\tfrac12$ and
-   nowhere else. The engine confirms the whole family:
-   $p = 0, 0.25, 0.5, 0.75, 1$ give off-diagonals
-   $-0.5, -0.25, 0, 0.25, 0.5$ and purities $1, 0.625, 0.5, 0.625, 1$.
+   coherence $p-\tfrac12$, which vanishes at $p=\tfrac12$ and nowhere else.
+   At $p = 0, 0.25, 0.5, 0.75, 1$ the off-diagonals are
+   $-0.5, -0.25, 0, 0.25, 0.5$ and the purities $1, 0.625, 0.5, 0.625, 1$.
 
    The Bloch vector is $\vec r = (2p-1, 0, 0)$: the expectation
    $\langle X\rangle = 2(p-\tfrac12) = 2p-1$, with $\langle Y\rangle$ and
    $\langle Z\rangle$ both zero. So the state slides along the $x$-axis
    from $|-\rangle$ at $(-1,0,0)$ through the center at $p=\tfrac12$ to
    $|+\rangle$ at $(1,0,0)$, and the purity identity gives
-   $\text{Tr}(\rho^2) = (1+(2p-1)^2)/2$, matching all five engine values.
+   $\text{Tr}(\rho^2) = (1+(2p-1)^2)/2$, matching all five values.
 
    The trap is answering "every $p$", reasoning that any mixture of two
    orthogonal states has lost the phase information and must be maximally
-   mixed. Mixing does not destroy coherence; it averages it. At $p=0.75$
-   the mixture is still $75\%$ $|+\rangle$, and a measurement in the $X$
+   mixed. Mixing averages the coherence: at $p=0.75$ the off-diagonal
+   entry is $0.25$ instead of $0.5$, and the mixture is still $75\%$
+   $|+\rangle$, so a measurement in the $X$
    basis returns $+$ three times in four, which $I/2$ would never do. Only
-   the perfectly balanced average cancels the two contributions exactly.
+   the equal-weight average cancels the two contributions.
 
    </details>
 
@@ -421,17 +445,14 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
    outcome probability $\text{Tr}(\rho P)$ for a projector $P$, and both
    formulas take $\rho$ as their only input. Feed the same matrix in and
    the same numbers come out, for every observable and every basis, with no
-   exception to look for.
+   exceptions.
 
-   The question's phrasing is worth sharpening, because the truth is
-   stronger than "no single measurement in one fixed basis". No sequence of
-   measurements in any set of bases, on any number of identically prepared
-   copies, distinguishes them either. Restricting to one basis would leave
-   the door open, since $\rho_{|+\rangle}$ and $I/2$ agree in the $Z$ basis
-   and are told apart by the $X$ basis, so a one-basis limitation would be
-   a weak claim. The claim here is that two preparations giving the same
-   $\rho$ agree in *all* bases at once, and no amount of statistics on
-   either side helps.
+   The claim is stronger than "no single measurement in one fixed basis".
+   No sequence of measurements in any set of bases, on any number of
+   identically prepared copies, distinguishes them. Two preparations giving
+   the same $\rho$ agree in *all* bases at once, so no amount of statistics
+   helps. (Contrast $\rho_{|+\rangle}$ and $I/2$, which agree in the $Z$
+   basis but are told apart in the $X$ basis: they have different $\rho$.)
 
    Concretely, $I/2$ arises from mixing $|0\rangle,|1\rangle$ equally, from
    mixing $|+\rangle,|-\rangle$ equally, from mixing $|{+i}\rangle,|{-i}\rangle$
@@ -443,10 +464,11 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
    The reasoning to avoid is "you cannot tell because you would need to
    know which state each individual qubit is really in, and measurement
    disturbs it". That treats the answer as an epistemic limitation and
-   predicts, wrongly, that a gentler probe might succeed. The lesson's
-   result is not about the limits of measurement. It is that the question
-   has no answer to find: the ensemble story is not part of the physics,
-   and $\rho$ is the whole of the physical description.
+   predicts, wrongly, that a gentler probe might succeed. The result doesn't
+   come from any weakness in the measurement. No experiment can find the
+   answer, and
+   in the standard operational reading $\rho$ is the whole description of
+   the state.
 
    </details>
 
@@ -457,8 +479,9 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
 - A classical mixture's density matrix is $\rho=\sum_ip_i|\psi_i\rangle\langle\psi_i|$:
   a probability-weighted sum of pure-state density matrices, not a
   weighted sum of kets.
-- Hermiticity and trace 1 survive mixing by linearity; positivity does
-  too (verified directly by the engine for the 2×2 case).
+- Hermiticity and trace 1 survive mixing by linearity, and so does
+  positivity, since $\langle v|\rho|v\rangle$ is a probability-weighted sum
+  of nonnegative terms.
 - $|+\rangle$ and a 50/50 mixture of $|0\rangle,|1\rangle$ share every
   computational-basis prediction but differ in their off-diagonal
   coherence terms and in $\text{Tr}(\rho^2)$: different
@@ -466,12 +489,3 @@ a different basis (or, equivalently, by their different <Term id="von-neumann-en
 - The maximally mixed state $I/2$ results from mixing *any* orthogonal
   pair with equal weight, in any basis: it has no memory of which basis
   produced it.
-
-## Generalizing past fifty-fifty
-
-<NextDiscovery>
-[Convex Combinations and Physical Mixtures](/lessons/quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures) generalizes
-today's 50/50 examples to arbitrary probability weights and arbitrary
-numbers of components, and pins down which matrices can arise
-this way.
-</NextDiscovery>

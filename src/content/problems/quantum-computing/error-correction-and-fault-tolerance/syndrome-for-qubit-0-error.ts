@@ -20,7 +20,7 @@ export const syndromeForQubit0Error: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "For an X error on qubit 0 of the encoded state α|000⟩+β|111⟩, what syndrome (s₁,s₂) results?",
+    prompt: "For an X error on qubit 0 of the encoded state $\\alpha|000\\rangle +\\beta|111\\rangle$, what syndrome $(s_1,s_2)$ results?",
     options: [
       { id: "a", text: "(1,0)" },
       { id: "b", text: "(0,0)" },
@@ -36,20 +36,20 @@ export const syndromeForQubit0Error: MultipleChoiceProblem = {
       c: "(1,1) is the qubit-1 error signature, not qubit 0's.",
       d: "(0,1) is the qubit-2 error signature, not qubit 0's.",
     },
-    defaultIncorrectFeedback: "After the error, check whether qubits 0,1 agree (s₁) and whether qubits 1,2 agree (s₂).",
+    defaultIncorrectFeedback: "After the error, check whether qubits 0,1 agree $(s_1)$ and whether qubits 1,2 agree $(s_2)$.",
   },
   hints: [
-    { text: "After X on qubit 0: |000⟩→|100⟩, |111⟩→|011⟩." },
-    { text: "s₁ checks qubits 0,1 agreement: they now disagree in both terms." },
-    { text: "s₂ checks qubits 1,2 agreement: they still agree in both terms." },
+    { text: "After X on qubit 0: $|000\\rangle\\to|100\\rangle$, $|111\\rangle\\to|011\\rangle$." },
+    { text: "$s_1$ checks qubits 0,1 agreement: they now disagree in both terms." },
+    { text: "$s_2$ checks qubits 1,2 agreement: they still agree in both terms." },
   ],
   solution: {
-    steps: [{ description: "Qubits 0,1 now disagree (s₁=1); qubits 1,2 still agree (s₂=0), giving syndrome (1,0)." }],
+    steps: [{ description: "Qubits 0,1 now disagree $(s_1 = 1)$; qubits 1,2 still agree $(s_2 = 0)$, giving syndrome (1,0)." }],
     finalAnswer: `(${result.syndrome[0]},${result.syndrome[1]})`,
   },
   explanation: {
     correctIdea: "The syndrome directly encodes which parities the error disturbed.",
-    whyCorrect: "Matches the syndrome the engine's extraction routine returns for this error.",
+    whyCorrect: "After the error the two terms are $|100\\rangle$ and $|011\\rangle$. In both of them qubits 0 and 1 differ while qubits 1 and 2 agree, and only the first check fires.",
     whyWrong: [
       { optionId: "b", text: "Reports no error at all, but qubits 0 and 1 no longer agree." },
       { optionId: "c", text: "The signature of an error on qubit 1, which sits in both parity checks and so trips both." },

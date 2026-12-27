@@ -19,7 +19,7 @@ export const qaoaApproximationRatio: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For the triangle graph at γ≈0.6, β≈0.3, compute the approximation ratio: QAOA's expected cut size divided by the true maximum cut (2).",
+    prompt: "For the triangle graph with one QAOA layer at $\\gamma = 0.6$, $\\beta = 0.3$ (cost unitary $e^{-i\\gamma C}$ with $C=\\sum(1-Z_iZ_j)/2$ over the edges, mixer $e^{-i\\beta\\sum X_i}$, starting from the uniform superposition), compute the approximation ratio: the expected cut size divided by the true maximum cut (2).",
     inputHint: "as a decimal close to 1",
   },
   answer: {
@@ -33,12 +33,12 @@ export const qaoaApproximationRatio: NumericProblem = {
         tolerance: 0.05,
         feedback: "That is the expected cut size itself. The approximation ratio divides it by the true maximum cut, which the prompt gives as 2.",
       },
-      { value: 0.75, feedback: "0.75 is the ratio of the untouched uniform superposition's baseline cut, |E|/2 = 1.5, against the maximum of 2. The QAOA layer at these tuned angles does considerably better." },
+      { value: 0.75, feedback: "0.75 is the ratio of the untouched uniform superposition's baseline cut, $|E|/2 = 1.5$, against the maximum of 2. The QAOA layer at these tuned angles does considerably better." },
     ],
   },
   hints: [
     { text: "An approximation ratio compares what the algorithm achieves with the best possible, so it needs two numbers: QAOA's expected cut size at these angles, and the triangle's true maximum cut." },
-    { text: "The triangle's maximum cut is 2: with three mutually adjacent nodes, any two-colouring must leave one edge with both ends the same colour." },
+    { text: "The triangle's maximum cut is 2: with three mutually adjacent nodes, any two-coloring must leave one edge with both ends the same color." },
     { text: "Divide the expected cut size by that maximum. These angles came from a grid search, so expect a number just under 1 rather than well below it." },
   ],
   solution: {
@@ -47,7 +47,7 @@ export const qaoaApproximationRatio: NumericProblem = {
   },
   explanation: {
     correctIdea: "The approximation ratio is the standard way to measure how close a heuristic optimization algorithm gets to the true optimum.",
-    whyCorrect: "This matches the engine's own direct computation of both the achieved and true optimal cut sizes.",
+    whyCorrect: "This matches an independent state-vector calculation: expected cut 1.99905, true maximum 2.",
     whyWrong: ["A ratio noticeably below 1 would mean the chosen angles are far from optimal, and these came from a grid search."],
   },
 };

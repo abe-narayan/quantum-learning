@@ -94,7 +94,8 @@ describe("conceptual corpus — framing negation cannot assert what it denies", 
    * Every ceiling in this file is `accepted.length <= N`, and an empty corpus
    * satisfies all of them. This is what stops the whole adversarial suite from
    * passing vacuously if `PROBLEMS` ever stops loading or the conceptual
-   * discriminant is renamed. A floor, not the count: see `CLAUDE.md`.
+   * discriminant is renamed. A floor, not the count: the exact total is
+   * derived in code, never typed.
    */
   it("has a corpus worth attacking", () => {
     expect(conceptualProblems.length).toBeGreaterThanOrEqual(150);

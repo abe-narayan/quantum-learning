@@ -1,9 +1,10 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
-import { VectorDiagram } from "@/components/visualizations/VectorDiagram";
+import { VectorDiagram, VectorDiagramExplorer } from "@/components/visualizations/lazy";
 import { Matrix } from "@/lib/quantum/matrix";
 import { Complex } from "@/lib/quantum/complex";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { Figure } from "@/components/figure/Figure";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/eigenvalues-and-eigenvectors"
@@ -27,15 +28,15 @@ export const eigenSweepU = (angleDeg) => ({
 export const eigenSweepFrame = (angleDeg) => ({
   paramLabel: `u at ${angleDeg}°`,
   vectors: [
-    { label: "u", x: eigenSweepU(angleDeg).x, y: eigenSweepU(angleDeg).y, color: "muted" },
-    { label: "Au", x: eigenDemoA(eigenSweepU(angleDeg).x, eigenSweepU(angleDeg).y).x, y: eigenDemoA(eigenSweepU(angleDeg).x, eigenSweepU(angleDeg).y).y, color: "brand" }
+    { label: "u", x: eigenSweepU(angleDeg).x, y: eigenSweepU(angleDeg).y, role: "part", length: true },
+    { label: "Au", x: eigenDemoA(eigenSweepU(angleDeg).x, eigenSweepU(angleDeg).y).x, y: eigenDemoA(eigenSweepU(angleDeg).x, eigenSweepU(angleDeg).y).y, length: true }
   ]
 });
 
 export const lessonMeta = {
   title: "Eigenvalues and Eigenvectors",
   description:
-    "The vectors an operator only rescales, not rotates: the characteristic equation, worked eigenvalue problems for the Pauli matrices, and the trace/determinant shortcuts.",
+    "The vectors an operator only rescales, and how to find them for the Pauli matrices.",
   course: "mathematical-foundations",
   module: "eigenvalues-and-eigenvectors",
   order: 1,
@@ -44,53 +45,50 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/mathematical-foundations/linear-operators"],
   objectives: [
     "Derive and use the characteristic equation to find eigenvalues",
-    "Find eigenvectors for a given eigenvalue and verify Av = λv directly",
+    "Find eigenvectors for a given eigenvalue and verify $Av = \\lambda v$ directly",
     "Use the trace/determinant shortcut to check eigenvalue calculations",
-    "Diagonalize a 2x2 operator and read its action off the eigenbasis",
+    "Diagonalize a $2\\times2$ operator and read its action off the eigenbasis",
   ],
 };
 
 <LessonHook eyebrow="What the readout hardware actually reports">
-  On a real quantum computer, the bit a measurement reports back is not an
-  abstraction. It is a statement of which eigenvalue the readout hardware
-  found.
+  When a quantum computer reports a bit, it is reporting which eigenstate
+  of the measured observable the qubit was found in.
 </LessonHook>
 
-## The few vectors that keep their direction
+## What is an eigenvector?
 
 Most vectors, hit with an operator, come out pointing in some new
 direction. A special few come out pointing the *same* direction, only
-stretched or shrunk. Those are an operator's **<Term id="eigenvalue-eigenvector">eigenvectors</Term>**, and they
-carry most of the physical content of the theory: for the operators
-representing physical observables, the eigenvectors are the states with a
-definite, predictable value of that <Term id="observable">observable</Term>, and nothing else is.
+stretched or shrunk. Those are an operator's **<Term id="eigenvalue-eigenvector">eigenvectors</Term>**. For an
+operator that represents a physical observable, they are the only states with
+a definite, predictable value of that <Term id="observable">observable</Term>.
 
-## Axes that only get stretched
+## Eigenvectors in the plane
 
 Picture an operator as a transformation of the plane. Most directions get
 tilted somewhere else, but there are usually a couple of special axes that
 only get stretched along themselves. Those axes are the eigenvectors; the
 stretch factor along each is its eigenvalue.
 
-Using the matrix $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ from this
-lesson's own Worked Example below: the ordinary vector $e_1=(1,0)$ comes
-out tilted, landing at $(2,1)$, pointing somewhere else entirely. But
+Take $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, the matrix of the worked
+example below. The ordinary vector $e_1=(1,0)$ comes out tilted, landing at $(2,1)$, pointing somewhere else entirely. But
 $v=(1,1)$ comes out at $(3,3)$, exactly $3v$, still on the same line
 through the origin, just three times as long.
 
-<VectorDiagram
-  vectors={[
-    { label: "e₁", x: 1, y: 0, color: "muted" },
-    { label: "Ae₁", x: eigenDemoA(1, 0).x, y: eigenDemoA(1, 0).y, color: "brand" },
-    { label: "v", x: 1, y: 1, color: "accent" },
-    { label: "Av = 3v", x: eigenDemoA(1, 1).x, y: eigenDemoA(1, 1).y, color: "accent", dashed: true }
-  ]}
-  ariaLabel="Vector diagram showing an ordinary vector e1 tilted by the operator A, versus the eigenvector v which only stretches to 3v along the same line"
-/>
-
-$e_1$'s image points somewhere new; $v$'s image stays on $v$'s own line.
-That's the whole picture: eigenvectors are the directions an operator
-treats as an axis of pure scaling, nothing else.
+<Figure caption="A tilts e₁ off its own line. It leaves v on its line: Av is three copies of v laid end to end.">
+  <VectorDiagram
+    vectors={[
+      { label: "e₁", x: 1, y: 0, role: "part" },
+      { label: "Ae₁", x: eigenDemoA(1, 0).x, y: eigenDemoA(1, 0).y },
+      { label: "v", x: 1, y: 1 },
+      { label: "", x: 2, y: 2, from: { x: 1, y: 1 }, role: "part" },
+      { label: "Av = 3v", x: eigenDemoA(1, 1).x, y: eigenDemoA(1, 1).y, from: { x: 2, y: 2 }, role: "part" }
+    ]}
+    axes={{ x: "x", y: "y" }}
+    ariaLabel="The vector e1 along the x axis and its image Ae1 tilted up to the point (2, 1). The vector v pointing to (1, 1) and its image Av, on the same diagonal line, reaching (3, 3) as three copies of v laid end to end"
+  />
+</Figure>
 
 <PredictBeforeReveal
   question="Sweep a unit vector u all the way around the circle (360°). At how many angles will Au land back on the same line as u (pointing the same way or the opposite way)?"
@@ -101,29 +99,40 @@ treats as an axis of pure scaling, nothing else.
     { label: "4", value: "4" },
   ]}
   correctValue="4"
-  explanation="Four. A has two eigenvector lines, along (1,1) and (1,−1), and each line crosses the unit circle twice (once in each direction), for four angles total out of the full sweep. Everywhere else, Au tilts off u's line. That matches this lesson's own Worked Example below, which finds eigenvalue 3 along (1,1) and eigenvalue 1 along (1,−1)."
+  explanation="Four. A has two eigenvector lines, along (1,1) and (1,−1), and each line crosses the unit circle twice (once in each direction), for four angles total out of the full sweep. Everywhere else, Au tilts off u's line. The worked example below confirms it, with eigenvalue 3 along (1,1) and eigenvalue 1 along (1,−1)."
 />
 
-<InteractiveSection title="Find the eigenvectors by eye" description="A unit vector u sweeps through every direction; Au (its image under A) is drawn alongside it. For most angles Au points somewhere else entirely. Find the two angles where Au snaps back onto the same line as u. Those are A's eigenvector directions, and you can check your answer against this lesson's own worked example.">
+<InteractiveSection title="Find the eigenvectors by eye" description="A unit vector u sweeps through every direction, and its image Au is drawn with it. For most angles Au points somewhere else. Find every angle where Au comes back onto the same line as u, and see which lines through the origin those angles make. Then check them against the worked example below.">
   <VectorDiagramExplorer
     frames={Array.from({ length: 24 }, (_, i) => eigenSweepFrame(i * 15))}
+    initialFrame={10}
     sliderLabel="Angle of u"
+    axes={{ x: "x", y: "y" }}
+    unitCircle
+    drag="u"
     ariaLabel="A unit vector u sweeping through every angle alongside its image Au under the operator A, showing most directions get tilted except two special eigenvector directions"
   />
 </InteractiveSection>
 
-## The characteristic equation, and diagonalization
+## Finding eigenvalues and eigenvectors
 
 ### Definition
 
 $|v\rangle\ne0$ is an **eigenvector** of $A$ with **eigenvalue** $\lambda$
 if:
 
+<LabeledEquation labels={[
+  { term: "t-ev-l", symbol: "λ", text: "eigenvalue: the stretch factor", narrow: "eigenvalue", side: "above" },
+  { term: "t-ev-v", symbol: "|v⟩", text: "eigenvector, never zero", narrow: "eigenvector", side: "below" },
+]}>
+
 $$
-A|v\rangle = \lambda|v\rangle
+A|v\rangle = \term{t-ev-l}{\lambda}\,\term{t-ev-v}{|v\rangle}
 $$
 
-The requirement $v\ne0$ matters: $A\cdot0=\lambda\cdot0$ is true for
+</LabeledEquation>
+
+We require $v\ne0$ because $A\cdot0=\lambda\cdot0$ is true for
 *every* $\lambda$ and tells you nothing.
 
 ### The characteristic equation
@@ -140,28 +149,30 @@ $$
 This is the **characteristic equation**, a polynomial in $\lambda$ whose
 roots are exactly $A$'s eigenvalues.
 
-### The $2\times2$ case, worked in general
+### The general $2\times2$ case
 
 For $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$:
 
 $$
-\det(A-\lambda I) = \det\begin{pmatrix}a-\lambda&b\\c&d-\lambda\end{pmatrix} = (a-\lambda)(d-\lambda)-bc = \lambda^2 - (a+d)\lambda + (ad-bc)
+\begin{aligned}
+\det(A-\lambda I) &= \det\begin{pmatrix}a-\lambda&b\\c&d-\lambda\end{pmatrix} \\
+&= (a-\lambda)(d-\lambda)-bc \\
+&= \lambda^2 - (a+d)\lambda + (ad-bc)
+\end{aligned}
 $$
 
-Two useful facts fall out immediately: $a+d = \operatorname{tr}(A)$ (the
-**trace**, sum of diagonal entries) and $ad-bc=\det(A)$. So for any
-$2\times2$ matrix:
+Here $a+d = \operatorname{tr}(A)$ (the **trace**, sum of diagonal entries)
+and $ad-bc=\det(A)$, so for any $2\times2$ matrix:
 
 $$
 \lambda^2 - \operatorname{tr}(A)\,\lambda + \det(A) = 0
 $$
 
-By Vieta's formulas for a quadratic, this immediately gives two useful
-shortcuts without solving for the eigenvalues individually: **the sum of
-the eigenvalues equals the trace, and their product equals the
-determinant.**
+By Vieta's formulas for a quadratic, this gives two shortcuts that don't
+need the eigenvalues one at a time: **the sum of the eigenvalues equals the
+trace, and their product equals the determinant.**
 
-### Worked: Pauli-$X$
+### Example: Pauli-$X$
 
 For $X=\begin{pmatrix}0&1\\1&0\end{pmatrix}$: $\operatorname{tr}(X)=0$,
 $\det(X)=0\cdot0-1\cdot1=-1$, so $\lambda^2-1=0 \Rightarrow
@@ -169,8 +180,8 @@ $\det(X)=0\cdot0-1\cdot1=-1$, so $\lambda^2-1=0 \Rightarrow
 
 **Eigenvector for $\lambda=1$:** solve $(X-I)v=0$:
 $\begin{pmatrix}-1&1\\1&-1\end{pmatrix}\begin{pmatrix}v_1\\v_2\end{pmatrix}=0
-\Rightarrow v_1=v_2$. Normalizing, $v = \frac{1}{\sqrt2}(1,1)$, this is
-$|+\rangle$ from the Quantum Computing track, if you've seen it.
+\Rightarrow v_1=v_2$. Normalizing gives $v = \frac{1}{\sqrt2}(1,1)$, which
+is $|+\rangle$ from the Quantum Computing track, if you've seen it.
 
 **Eigenvector for $\lambda=-1$:** solve $(X+I)v=0 \Rightarrow v_1=-v_2$,
 giving $v=\frac{1}{\sqrt2}(1,-1) = |-\rangle$.
@@ -184,54 +195,54 @@ confirmed).
 ### Diagonalization
 
 If $A$ has a full <Term id="basis">basis</Term> of eigenvectors $\{|v_i\rangle\}$ with eigenvalues
-$\{\lambda_i\}$, then in that basis $A$'s matrix is diagonal: the
-off-diagonal entries $\langle v_i|A|v_j\rangle$ for $i\ne j$ vanish,
-because $A|v_j\rangle=\lambda_j|v_j\rangle$ is proportional to
-$|v_j\rangle$, which is orthogonal to $\langle v_i|$ when the eigenbasis
-happens to be <Term id="orthonormal-basis">orthonormal</Term>. Not every operator has enough eigenvectors to
+$\{\lambda_i\}$, then in that basis $A$'s matrix is diagonal:
+$A|v_j\rangle=\lambda_j|v_j\rangle$ has no component along any other basis
+vector, so column $j$ holds $\lambda_j$ in row $j$ and zeros elsewhere. When
+the eigenbasis is also <Term id="orthonormal-basis">orthonormal</Term>, those
+entries are $\langle v_i|A|v_j\rangle$, and the change of basis is the
+$P^\dagger AP$ used below. Not every operator has enough eigenvectors to
 diagonalize this way; the Hermitian Operators lesson shows that an
 important class always does.
 
-Concretely, for this lesson's $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$,
+For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ from above,
 build $P$ whose columns are the two normalized eigenvectors
 $\frac{1}{\sqrt2}(1,1)$ and $\frac{1}{\sqrt2}(1,-1)$. Then $P^\dagger AP$
 is what $A$ looks like to an observer using the eigenbasis as coordinates:
 
 <MatrixGrid
   matrix={eigenA}
-  label="A in the standard basis"
+  basis={["0", "1"]}
+  compareBasis={["+", "−"]}
+  label="$A$ in the standard basis"
   compareTo={eigenDiagonal}
-  compareLabel="P†AP: A in its own eigenbasis"
+  compareLabel="$P^\dagger AP$: $A$ in its own eigenbasis"
   highlightDiagonal
   ariaLabel="Two two-by-two matrices side by side. On the left, A in the standard basis, with 2 on both diagonal entries and 1 in both off-diagonal entries. On the right, the same operator written in its eigenbasis: 3 and 1 on the diagonal and zeros off it."
 />
 
 The off-diagonal $1$s are gone, and the numbers left on the diagonal are
-the eigenvalues $3$ and $1$ found in the Worked Example below. Nothing was
+the eigenvalues $3$ and $1$ found in the worked example below. Nothing was
 done to the operator: only the coordinate system changed. Applying a
 diagonal matrix means multiplying each coordinate by its own number and
 never mixing coordinates, which is why finding an eigenbasis is usually
 the first move when an operator has to be applied repeatedly, exponentiated,
 or evolved in time.
 
-## The states where the outcome is certain
+## Eigenvalues as measurement outcomes
 
 For an operator representing a physical observable, eigenvalues are the
 only values that observable can ever be measured to have, and its
 eigenvectors are the states in which the outcome is certain rather than
-probabilistic. The full justification for this (and why eigenvalues of
-*physical* observables always come out real) is the Hermitian Operators
-lesson; this lesson builds the pure linear-algebra machinery first.
+probabilistic. The Hermitian Operators lesson justifies this in full,
+including why eigenvalues of *physical* observables always come out real.
 
-This isn't only textbook language. On an actual superconducting or
-trapped-ion quantum computer, the kind IBM, Google, and IonQ operate, a
-measurement is physically a readout process that projects the qubit onto
-the eigenbasis of whatever observable is being measured, and the signal
-that comes back, the bit reported as $0$ or $1$, is a label for which
-eigenvalue was found. The eigenvalue equation on this page is the equation
-real readout hardware is built to resolve.
+On a superconducting or trapped-ion quantum computer, readout is a physical
+process (a microwave response or scattered light, depending on the
+hardware) that distinguishes the two eigenstates of the measured observable,
+normally $Z$. The bit reported as $0$ or $1$ is a label for which
+eigenvalue, $+1$ or $-1$, was found.
 
-## Both eigenvalues and both eigenvectors of a 2x2
+## Worked example: a 2×2 matrix
 
 **Find the eigenvalues and eigenvectors of $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$.**
 
@@ -250,21 +261,21 @@ $\frac{1}{\sqrt2}(1,1)$.
 Check: eigenvalues sum to $1+3=4=\operatorname{tr}(A)$ ✓, and multiply to
 $1\cdot3=3=\det(A)$ ✓.
 
-## Zero is never an eigenvector
+## Common mistakes
 
-<Callout type="warning">
-**Accepting $v=0$ as an eigenvector.** The eigenvalue equation is trivially
+<Callout type="mistake">
+Accepting $v=0$ as an eigenvector. The eigenvalue equation is trivially
 true for the zero vector regardless of $\lambda$; it carries no
 information and is excluded by definition.
 </Callout>
 
 <Callout type="warning">
-**Sign errors in the characteristic polynomial.** Double-check with the
+Watch for sign errors in the characteristic polynomial. Double-check with the
 trace/determinant shortcut: if your two eigenvalues don't sum to the
 trace, you've made an arithmetic error somewhere.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Find the eigenvalues of Pauli-$Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix}$
    using the trace/determinant shortcut.
@@ -278,23 +289,29 @@ trace, you've made an arithmetic error somewhere.
    $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$. Here
 
    $$
-   \operatorname{tr}Y = 0 + 0 = 0, \qquad \det Y = (0)(0) - (-i)(i) = 0 - 1 = -1,
+   \begin{aligned}
+   \operatorname{tr}Y &= 0 + 0 = 0, \\
+   \det Y &= (0)(0) - (-i)(i) = 0 - 1 = -1,
+   \end{aligned}
    $$
 
    so the equation is $\lambda^2 - 1 = 0$ and $\lambda = \pm1$.
 
-   The determinant is where this goes wrong. $(-i)(i) = -i^2 = +1$, so
+   The determinant is the easy place to slip. $(-i)(i) = -i^2 = +1$, so
    subtracting it gives $\det Y = -1$, not $+1$. Getting $\det Y = +1$ produces
    $\lambda^2+1=0$ and the eigenvalues $\pm i$, which should be rejected on
    sight: $Y$ is Hermitian ($Y^\dagger = Y$, since transposing swaps $-i$ and
    $i$ and conjugating swaps them back), and a Hermitian operator's eigenvalues
-   are real. That is the value of the shortcut, not the arithmetic saving but
-   the two independent checks it hands you.
+   are real. The shortcut is worth more for the two independent checks it
+   gives you (trace and determinant) than for the arithmetic it saves.
 
-   The result is also physics rather than algebra. $Y$ represents a spin
+   The result has a physical meaning too. $Y$ represents a spin
    measurement along the $y$-axis, and $\pm1$ are the only two outcomes such a
-   measurement can produce. All three Pauli matrices share this spectrum,
-   which is the formal statement of "two spots, whichever axis you choose".
+   measurement can produce. All three Pauli matrices share this spectrum. So
+   does spin along any other axis, a unit vector $(n_x,n_y,n_z)$, which is
+   represented by $n_xX+n_yY+n_zZ$: its trace is $0$ and its determinant is
+   $-1$. That is why a spin-1/2 measurement along any axis gives one of exactly
+   two outcomes.
 
    </details>
 
@@ -308,15 +325,18 @@ trace, you've made an arithmetic error somewhere.
    Solve $Yv = v$ with $v = (a,b)^\mathsf{T}$:
 
    $$
-   \begin{pmatrix}0&-i\\i&0\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix} = \begin{pmatrix}-ib\\ia\end{pmatrix} \overset{!}{=} \begin{pmatrix}a\\b\end{pmatrix}.
+   \begin{aligned}
+   \begin{pmatrix}0&-i\\i&0\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix} &= \begin{pmatrix}-ib\\ia\end{pmatrix} \\
+   &\overset{!}{=} \begin{pmatrix}a\\b\end{pmatrix}.
+   \end{aligned}
    $$
 
    The first row gives $a = -ib$. The second row gives $b = ia$, which is the
    same equation rearranged (multiply the first by $i$), not new information.
-   That redundancy is expected and is a sign the calculation is right: the
-   whole point of $\lambda$ being an eigenvalue is that $Y - \lambda I$ is
+   That redundancy is expected and is a sign the calculation is right: for
+   $\lambda$ to be an eigenvalue, $Y - \lambda I$ has to be
    singular, so its two rows must be proportional. If both rows had given
-   genuinely independent conditions, the only solution would be $v=0$ and
+   independent conditions, the only solution would be $v=0$ and
    $\lambda$ would not have been an eigenvalue.
 
    Choosing $a = 1$ gives $b = i$, so $v = (1, i)^\mathsf{T}$, normalized to
@@ -324,7 +344,7 @@ trace, you've made an arithmetic error somewhere.
    $Y(1,i)^\mathsf{T} = (-i\cdot i,\ i\cdot 1)^\mathsf{T} = (1, i)^\mathsf{T} \checkmark$.
 
    An eigenvector is only ever determined up to a scalar, so
-   $(-i, 1)^\mathsf{T}$ is the same answer wearing a factor of $-i$; both
+   $(-i, 1)^\mathsf{T}$ is the same answer multiplied by $-i$; both
    describe one line through the origin, and after normalization both describe
    one physical state. Marking one "wrong" because it differs by a phase is a
    misreading of what the equation asks for.
@@ -348,16 +368,15 @@ trace, you've made an arithmetic error somewhere.
 
    The characteristic polynomial agrees, of course:
    $\det(A-\lambda I) = (3-\lambda)(5-\lambda) = 0$, already factored, which is
-   the algebraic shadow of the same fact.
+   the same fact in algebra.
 
-   This is worth stating as a general principle because it runs in both
-   directions. Reading eigenvalues off a diagonal matrix is trivial, and the
-   spectral theorem's promise is that a Hermitian operator can *always* be
+   Reading eigenvalues off a diagonal matrix takes no work, and the
+   spectral theorem promises that a Hermitian operator can *always* be
    brought to this form by choosing the right orthonormal basis. Diagonalizing
-   is not a computational trick; it is the search for the basis in which an
-   operator is as simple as this one already is.
+   is the search for the basis in which an operator is as simple as this one
+   already is.
 
-   One boundary worth marking: it holds for triangular matrices too, where the
+   It works for triangular matrices too, where the
    eigenvalues are still the diagonal entries even though the basis vectors are
    no longer all eigenvectors. It does *not* hold for a general matrix, and
    reading the diagonal of, say, $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ would
@@ -379,8 +398,7 @@ trace, you've made an arithmetic error somewhere.
    $\lambda^2 - (\operatorname{tr}A)\lambda + \det A$ identifies the trace with
    the sum of the eigenvalues and the determinant with their product.
 
-   Notice how little the question had to tell you. The matrix's entries are
-   never given, and they are not needed: trace and determinant are basis
+   The matrix's entries are never given, and they are not needed, because trace and determinant are basis
    independent, so they constrain the spectrum no matter what basis the matrix
    happened to be written in. As a by-product, $\det A = 2 \times 4 = 8$, also
    determined without seeing a single entry.
@@ -404,15 +422,9 @@ trace, you've made an arithmetic error somewhere.
 - Pauli-$X$ has eigenvalues $\pm1$ with eigenvectors $|+\rangle,|-\rangle$.
 - A full eigenbasis diagonalizes an operator's matrix.
 
-## The determinant half of the shortcut
+## Exercise: using the determinant
 
 <ChallengePrompt prompt="A 2×2 matrix has determinant 10 and one eigenvalue is 5. What is the other eigenvalue, and what is the matrix's trace?">
-  Eigenvalues multiply to the determinant: the same shortcut derived
-  above, using its determinant half rather than its trace half.
+  Use the other half of the shortcut derived above: the eigenvalues multiply
+  to the determinant.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators) proves eigenvalues are always real
-  and eigenvectors from different eigenvalues are always orthogonal, for
-  the specific class of operators representing physical observables.
-</NextDiscovery>

@@ -1,12 +1,6 @@
-import { Complex } from "@/lib/quantum/complex";
-import { tensorProduct, exchangeParticles } from "@/lib/quantum/identicalParticles";
 import type { NumericProblem } from "@/lib/problems/types";
 
-const e0 = [new Complex(1), new Complex(0), new Complex(0)];
-const e1 = [new Complex(0), new Complex(1), new Complex(0)];
-const product = tensorProduct(e0, e1);
-const swapped = exchangeParticles(product, 3, 3);
-const value = Math.sqrt(product.reduce((sum, c, i) => sum + c.sub(swapped[i]).magnitudeSquared(), 0));
+const value = Math.SQRT2;
 
 export const productStateNotEigenstate: NumericProblem = {
   meta: {
@@ -22,32 +16,32 @@ export const productStateNotEigenstate: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For the plain product |0⟩⊗|1⟩ (a 3-state single-particle basis), compute the distance ‖ψ − P₁₂ψ‖ between the state and its own exchange. Is this 0 (an eigenstate) or nonzero?",
+    prompt: "For the plain product $|0\\rangle\\otimes|1\\rangle$ (a 3-state single-particle basis), compute the distance $\\Vert\\psi  - P_{12}\\psi\\Vert$ between the state and its own exchange. A +1 eigenstate would give 0 and a −1 eigenstate would give 2.",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "P₁₂|0⟩⊗|1⟩ = |1⟩⊗|0⟩, a different basis vector from |0⟩⊗|1⟩. Compute the norm of their difference.",
+    incorrectFeedback: "$P_{12}|0\\rangle\\otimes|1\\rangle = |1\\rangle\\otimes|0\\rangle$, a different basis vector from $|0\\rangle\\otimes|1\\rangle$. Compute the norm of their difference.",
     nearMisses: [
       { value: 0, feedback: "Zero would mean the exchange left the state alone, making it an eigenstate. Swapping the two particles here produces a different basis vector entirely." },
-      { value: 2, feedback: "2 is the squared distance. The norm takes the square root of the sum of squared components." },
-      { value: 1, feedback: "Each of the two vectors contributes a component of magnitude 1 in a different slot, so the squared distance is 1² + 1², not 1." },
+      { value: 2, feedback: "2 is the squared distance, $1^{2} + 1^{2}$. The norm is its square root." },
+      { value: 1, feedback: "1 is the norm of $\\psi$ itself. The difference $\\psi  - P_{12}\\psi$ has two nonzero components, each of magnitude 1, so it is longer than either vector alone." },
     ],
   },
   hints: [
-    { text: "|0⟩⊗|1⟩ has a 1 in the '(particle1=0, particle2=1)' slot; its exchange has a 1 in the '(particle1=1, particle2=0)' slot instead." },
+    { text: "$|0\\rangle\\otimes|1\\rangle$ has a 1 in the '(particle1=0, particle2=1)' slot; its exchange has a 1 in the '(particle1=1, particle2=0)' slot instead." },
     { text: "These are two different standard basis vectors, orthogonal to each other." },
-    { text: "The distance between two orthonormal vectors is √2." },
+    { text: "The difference of the two vectors has a component of magnitude 1 in each of two slots. Add the squares of its components, then take the square root." },
   ],
   solution: {
-    steps: [{ description: "|0⟩⊗|1⟩ and P₁₂(|0⟩⊗|1⟩)=|1⟩⊗|0⟩ are orthogonal unit vectors, so ‖ψ−P₁₂ψ‖=√(1²+1²)=√2≈1.414." }],
-    finalAnswer: "√2 ≈ 1.414",
+    steps: [{ description: "$|0\\rangle\\otimes|1\\rangle$ and $P_{12}(|0\\rangle\\otimes|1\\rangle) = |1\\rangle\\otimes|0\\rangle$ are orthogonal unit vectors, so $\\Vert\\psi -P_{12}\\psi\\Vert = \\sqrt{1^{2}+1^{2}} = \\sqrt{2} \\approx 1.414$." }],
+    finalAnswer: "$\\sqrt{2} \\approx 1.414$",
   },
   explanation: {
-    correctIdea: "A nonzero distance confirms the product state is NOT an exchange eigenstate, the lesson's central claim, checked numerically rather than asserted.",
-    whyCorrect: "Matches exchangeParticles applied to tensorProduct(e0,e1) in the engine.",
-    whyWrong: ["A result of 0 here would mean the product state IS an eigenstate, contradicting the lesson's worked example. It would indicate either e0=e1 or a real bug."],
+    correctIdea: "A distance of $\\sqrt{2}$ is neither the 0 of a +1 eigenstate nor the 2 of a −1 eigenstate, so the product state is not an exchange eigenstate.",
+    whyCorrect: "Exchanging the two labels sends $|0\\rangle\\otimes|1\\rangle$ to the orthogonal vector $|1\\rangle\\otimes|0\\rangle$, so the difference has norm $\\sqrt{2}$.",
+    whyWrong: ["A result of 0 here would mean the product state is an eigenstate, contradicting the lesson's worked example. It would mean the two single-particle states were the same."],
   },
 };

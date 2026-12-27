@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Badge } from "@/components/ui/Badge";
+import { Figure } from "@/components/figure/Figure";
 import { Button } from "@/components/ui/Button";
 import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 import { buildTunnelingTrajectory, TOTAL_FRAMES } from "./tunnelingTrajectory";
 import { TunnelingIntroCanvas } from "./TunnelingIntroCanvas";
 
-/** Milliseconds between displayed frames during autoplay — 90 frames at this rate is a ~4s pass, long enough to read as the packet actually crossing the barrier, short enough to stay a brief companion rather than a looping background animation (same "brief, not a loop" framing as WavefunctionHeroExplorer's AUTOPLAY_FRAME_LIMIT comment). */
+/** Milliseconds between displayed frames during autoplay — 90 frames at this rate is a ~4s pass, long enough to read as the packet actually crossing the barrier, short enough to stay a brief companion rather than a looping background animation. */
 const FRAME_INTERVAL_MS = 45;
 
 function describeFrame(transmittedFraction: number, reflectedFraction: number, frameIndex: number): string {
@@ -15,7 +15,7 @@ function describeFrame(transmittedFraction: number, reflectedFraction: number, f
   const reflectedPct = Math.round(reflectedFraction * 100);
 
   if (frameIndex >= TOTAL_FRAMES) {
-    return `Wavefunction packet has finished interacting with the barrier: about ${transmittedPct}% of the probability transmitted through to the far side, ${reflectedPct}% reflected back, a nonzero fraction on the classically forbidden side's far edge.`;
+    return `The packet has finished with the barrier. About ${transmittedPct}% of the probability got through to the far side and ${reflectedPct}% was reflected, although the barrier is taller than the packet's average energy.`;
   }
   if (transmittedFraction > 0.002) {
     return "Wavefunction packet partially transmitted through the barrier; interaction with the classically forbidden region is in progress.";
@@ -38,7 +38,7 @@ function describeFrame(transmittedFraction: number, reflectedFraction: number, f
  * "here is a tool to explore."
  *
  * Deliberately much lighter than the full explorer: no sliders, no
- * preset picker, no comparison panel — just the one scenario, autoplayed
+ * preset picker, no comparison panel. The one scenario, autoplayed
  * once, with a Replay button for a second look.
  */
 export function TunnelingIntroVisual() {
@@ -77,59 +77,44 @@ export function TunnelingIntroVisual() {
   const hasFinished = frameIndex >= TOTAL_FRAMES;
 
   return (
-    <div className="not-prose panel p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <Badge tone="brand">What we&rsquo;re watching</Badge>
-        {prefersReducedMotion ? (
-          <Badge tone="neutral">Reduced motion: showing the settled outcome</Badge>
-        ) : (
-          // `aria-disabled` rather than the native `disabled` prop. This is the
-          // one and only control in the figure, and it disables itself *as the
-          // direct result of being pressed*: handleReplay sets `isPlaying` true
-          // and `frameIndex` 0, which is precisely the `isPlaying && !hasFinished`
-          // condition that greyed it out. A natively-disabled button stops being
-          // focusable while it currently holds focus, so a keyboard reader who
-          // pressed Replay had focus dropped to <body> by their own keystroke —
-          // and then spent the four-second playback with no focus at all, their
-          // next Tab restarting from the top of the page rather than continuing
-          // past the figure. `aria-disabled` announces the same "dimmed,
-          // unavailable" state while keeping the button focusable, so focus is
-          // still on Replay when the run finishes and it becomes live again.
-          // The handler no-ops while a pass is in flight, and
-          // `aria-disabled:pointer-events-none` reproduces the dead-to-the-mouse
-          // behaviour `disabled` gave.
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              if (isPlaying && !hasFinished) return;
-              handleReplay();
-            }}
-            aria-disabled={isPlaying && !hasFinished}
-            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-          >
-            Replay
-          </Button>
-        )}
-      </div>
-
-      <div className="overflow-hidden panel-inset p-3">
-        <TunnelingIntroCanvas
-          grid={trajectory.grid}
-          frame={frame}
-          maxDensity={trajectory.maxDensity}
-          barrierLeftEdge={trajectory.barrierLeftEdge}
-          barrierRightEdge={trajectory.barrierRightEdge}
-          barrierHeight={trajectory.barrierHeight}
-          ariaLabel={ariaLabel}
-        />
-      </div>
-
-      <p className="mt-3 text-xs text-muted-foreground">
-        {prefersReducedMotion
-          ? "This is the exact result of a real split-operator time evolution run to completion, not a video. It is the same physics the interactive Explorer below computes live."
-          : "A real numerical simulation (an actual split-operator time evolution, precomputed once and played back) using the same engine as the interactive Explorer below, not a scripted animation."}
-      </p>
-    </div>
+    <Figure
+      panel
+      className="not-prose"
+      caption={
+        <>
+          A Gaussian wave packet meets a barrier taller than its average energy. The curve is{" "}
+          <span className="whitespace-nowrap">
+            |<i>ψ</i>(<i>x</i>)|<sup>2</sup>
+          </span>
+          , computed step by step from the Schrödinger equation. Less than 5% of what gets through comes from energies
+          above the barrier. The barrier&rsquo;s height is drawn on its own scale.
+        </>
+      }
+    >
+      <TunnelingIntroCanvas
+        grid={trajectory.grid}
+        frame={frame}
+        maxDensity={trajectory.maxDensity}
+        barrierLeftEdge={trajectory.barrierLeftEdge}
+        barrierRightEdge={trajectory.barrierRightEdge}
+        barrierHeight={trajectory.barrierHeight}
+        ariaLabel={ariaLabel}
+      />
+      {!prefersReducedMotion && (
+        // `aria-disabled`, not `disabled`: pressing Replay is what disables it,
+        // and a natively disabled button would drop the keyboard focus it holds.
+        <Button
+          variant="secondary"
+          onClick={() => {
+            if (isPlaying && !hasFinished) return;
+            handleReplay();
+          }}
+          aria-disabled={isPlaying && !hasFinished}
+          className="mt-3 aria-disabled:pointer-events-none aria-disabled:opacity-50"
+        >
+          Replay
+        </Button>
+      )}
+    </Figure>
   );
 }

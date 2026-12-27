@@ -1,90 +1,89 @@
 "use client";
 
 import { useState } from "react";
-import { VectorDiagram } from "./VectorDiagram";
-import { FrameSlider } from "./FrameSlider";
+import { Figure } from "@/components/figure/Figure";
+import { Slider } from "@/components/figure/controls";
+import { boundsOf, nearestFrame, PlaneCanvas, type PlaneOptions } from "./VectorDiagram";
 import type { VectorFrame } from "./VectorDiagramExplorer";
 
 type Panel = {
-  /** Short caption shown above this panel, e.g. "Unitary: H (Hadamard)". */
+  /** Heading above this panel, e.g. "Unitary: H (Hadamard)". */
   label: string;
   frames: VectorFrame[];
   ariaLabel: string;
 };
 
-function boundsFor(frames: VectorFrame[]) {
-  const xs = [0];
-  const ys = [0];
-  for (const f of frames) {
-    for (const v of f.vectors) {
-      const from = v.from ?? { x: 0, y: 0 };
-      xs.push(from.x, v.x);
-      ys.push(from.y, v.y);
-    }
-  }
-  return {
-    minX: Math.min(...xs),
-    maxX: Math.max(...xs),
-    minY: Math.min(...ys),
-    maxY: Math.max(...ys),
-  };
-}
-
 /**
- * Two `VectorDiagram` panels driven by one shared slider/frame index, for
- * lessons that ask the reader to compare two vector sweeps side by side at
- * matching parameter values — e.g. the same rotating unit vector under a
- * unitary vs. a non-unitary operator. `VectorDiagramExplorer` gives each
- * panel its own independent slider, which is right for a single diagram but
- * defeats a direct side-by-side comparison (dragging one panel doesn't move
- * the other, so the two are rarely shown at the same parameter value). This
- * component keeps both panels on one shared index instead: dragging the
- * single slider below moves both diagrams together. Each panel still gets
- * its own bounding box via `VectorDiagram`'s `bounds` prop, since the two
- * panels' vectors can have very different scales.
+ * Two planes driven by one slider, for comparing two sweeps at matching
+ * parameter values. Both use the same scale, so their lengths compare by eye.
  */
 export function VectorDiagramExplorerPair({
   panels,
-  sliderLabel = "",
-  showGrid = true,
-  height = 300,
-}: {
+  sliderLabel = "Parameter",
+  drag,
+  ...plane
+}: PlaneOptions & {
   panels: readonly [Panel, Panel];
   sliderLabel?: string;
-  showGrid?: boolean;
-  height?: number;
+  /** Label of a vector the reader can turn in either panel. */
+  drag?: string;
 }) {
-  const [index, setIndex] = useState(0);
-  const frameCount = Math.min(panels[0].frames.length, panels[1].frames.length);
-  const clampedIndex = Math.min(index, frameCount - 1);
-  const bounds = panels.map((p) => boundsFor(p.frames));
-  const currentFrames = panels.map((p) => p.frames[Math.min(clampedIndex, p.frames.length - 1)]);
+  const [chosen, setIndex] = useState(0);
+  const index = Math.min(chosen, panels[0].frames.length - 1);
+  const frame = panels[0].frames[index];
+  const bounds = boundsOf(
+    panels.flatMap((p) => p.frames.flatMap((f) => f.vectors)),
+    plane.unitCircle,
+  );
 
   return (
-    <div className="not-prose space-y-3">
-      <div className="grid gap-6 sm:grid-cols-2">
-        {panels.map((p, i) => (
-          <div key={p.label} className="space-y-2">
-            <p className="tech-label">{p.label}</p>
-            <VectorDiagram
-              vectors={currentFrames[i].vectors}
-              ariaLabel={p.ariaLabel}
-              showGrid={showGrid}
-              height={height}
-              bounds={bounds[i]}
-            />
-          </div>
-        ))}
+    <Figure panel className="not-prose">
+      {/* Side by side only where each circle stays large enough to drag on. */}
+      <div className="@container">
+        <div className="grid gap-6 @min-[53.75rem]:grid-cols-2">
+          {panels.map((p) => (
+            <div key={p.label} className="min-w-0">
+              <p className="mb-2 font-sans font-semibold">{p.label}</p>
+              <PlaneCanvas
+                {...plane}
+                vectors={p.frames[Math.min(index, p.frames.length - 1)].vectors}
+                ariaLabel={p.ariaLabel}
+                bounds={bounds}
+                widths={[350, 440]}
+                ground="panel"
+                turn={
+                  drag
+                    ? {
+                        of: drag,
+                        panel: p.label,
+                        index,
+                        count: p.frames.length,
+                        text: frame.paramLabel,
+                        onIndex: setIndex,
+                        onAngle: (angle) => setIndex(nearestFrame(p.frames, drag, angle)),
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          ))}
+        </div>
       </div>
-      {frameCount > 1 && (
-        <FrameSlider
-          label={sliderLabel}
-          valueLabel={currentFrames[0].paramLabel}
-          index={clampedIndex}
-          max={frameCount - 1}
-          onChange={setIndex}
-        />
+      {panels[0].frames.length > 1 && (
+        <div className="mt-4">
+          <Slider
+            label={sliderLabel}
+            value={index}
+            min={0}
+            max={panels[0].frames.length - 1}
+            step={1}
+            format={() => frame.paramLabel}
+            reserve={panels[0].frames.map((f) => f.paramLabel)}
+            ends={false}
+            onChange={setIndex}
+          />
+        </div>
       )}
-    </div>
+    </Figure>
   );
 }

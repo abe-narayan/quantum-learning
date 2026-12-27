@@ -17,8 +17,8 @@ import { LESSON_METAS } from "../lessonMeta.generated";
  * It was hand-kept until 2026-08-30, under a source comment asking the next
  * person to re-derive it with grep whenever the corpus moved. The corpus moved
  * and the sentence did not: the page shipped "213 of the 219 lessons" against
- * a corpus of 218. That is the same class of defect CLAUDE.md records for the
- * hand-typed problem total, and the same fix applies, which is to derive it.
+ * a corpus of 218. A hand-typed problem total has gone wrong the same way, and
+ * the same fix applies, which is to derive it.
  *
  * `scripts/generate-lesson-registry.mjs` now counts it on the pass that
  * already reads every lesson source. This test is the thing that makes the

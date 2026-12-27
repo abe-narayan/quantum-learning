@@ -33,17 +33,17 @@ export const sameOrbitalOppositeSpinAllowed: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "Exclusion forbids two electrons sharing the exact same complete single-particle state: same spatial orbital and same spin.",
   },
   hints: [
-    { text: "Exclusion is violated only when both the spatial orbital AND the spin are identical." },
-    { text: "One configuration puts both electrons in 1s with both spins up: same orbital, same spin." },
+    { text: "Exclusion is violated only when both the spatial orbital and the spin are identical." },
+    { text: "One configuration puts both electrons in 1s with both spins up." },
     { text: "Every other option differs in either orbital or spin." },
   ],
   solution: {
-    steps: [{ description: "Only the both-in-1s, both-spin-up configuration puts two electrons in the identical complete single-particle state (same orbital, same spin). That is the a=b case where antisymmetrize throws." }],
+    steps: [{ description: "Only the both-in-1s, both-spin-up configuration puts two electrons in the identical complete single-particle state (same orbital, same spin). That is the $a = b$ case, where the antisymmetric combination is the zero vector." }],
     finalAnswer: "Both electrons in 1s, both spin-up",
   },
   explanation: {
-    correctIdea: "This directly tests the 'complete single-particle state includes spin' point from the lesson's Common Mistakes section.",
-    whyCorrect: "Matches the antisymmetrize(a,a) throw condition, with a being 'the (1s, spin-up) single-particle state' for both electrons.",
+    correctIdea: "A complete single-particle state includes spin, and the question turns on that.",
+    whyCorrect: "This is the $a = b$ case, with a being the (1s, spin-up) single-particle state for both electrons, where the antisymmetric combination vanishes.",
     whyWrong: [
       { optionId: "b", text: "Same spatial orbital, but opposite spins make these two different complete single-particle states, so this is allowed." },
       { optionId: "c", text: "Different spatial orbitals (1s versus 2s) already make these different single-particle states, whatever the spins." },

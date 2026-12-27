@@ -1,6 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { ScatteringStandingWave } from "@/components/visualizations/ScatteringStandingWave";
+import { ScatteringStandingWave, StepWaves } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/one-dimensional-systems/scattering-off-a-step-potential"
@@ -20,7 +21,8 @@ export const stepDensityAt = (x, ratio) =>
 export const stepWaveXValues = Array.from({ length: 221 }, (_, i) => -4 + (i / 220) * 5.5);
 export const stepWaveRatios = [1.08, 1.2, 1.5, 2, 3, 4.5, 6];
 export const stepWaveFrames = stepWaveRatios.map((ratio) => ({
-  paramLabel: `E/V0 = ${ratio.toFixed(2)}`,
+  paramLabel: `E/V₀ = ${ratio.toFixed(2)}`,
+  energy: ratio * stepHeight,
   xValues: stepWaveXValues,
   potential: stepWaveXValues.map(stepPotentialAt),
   density: stepWaveXValues.map((x) => stepDensityAt(x, ratio)),
@@ -30,7 +32,7 @@ export const stepWaveFrames = stepWaveRatios.map((ratio) => ({
 export const lessonMeta = {
   title: "Scattering Off a Step Potential",
   description:
-    "A particle with more than enough energy to classically cross a step still partially reflects, quantum mechanically. Derived in closed form from plane-wave boundary matching, with probability conservation checked algebraically.",
+    "Why a particle with enough energy to clear a step is sometimes reflected anyway.",
   course: "one-dimensional-systems",
   module: "scattering-off-a-step-potential",
   order: 1,
@@ -39,45 +41,43 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/wave-mechanics/free-particle-wave-packets"],
   objectives: [
     "Set up and solve the boundary-matching equations for a particle scattering off a potential step with E > step height",
-    "Derive closed-form reflection and transmission probabilities and verify R + T = 1 algebraically",
+    "Derive closed-form reflection and transmission probabilities and verify $R + T = 1$ algebraically",
     "Explain why quantum scattering off a step differs qualitatively from the classical prediction",
   ],
 };
 
 <LessonHook eyebrow="Enough energy, and it still bounces back">
-  Give a quantum particle more than enough energy to clear a step and it
-  still, some of the time, bounces back. No amount of extra energy
-  removes the effect; it only shrinks it.
+  Fire particles with energy $E=10$ at a potential step of height $V_0=4$
+  (natural units), two and a half times the energy needed to get over it,
+  and about $1.6\%$ of the beam still bounces back. More energy shrinks the
+  reflection but never removes it.
 </LessonHook>
 
-## Classically certain, quantum mechanically not
+## Classical and quantum predictions at a step
 
-A ball rolling toward a downhill (or gentle uphill, as long as it has
-enough energy) step always makes it across, classically, with
-certainty. A quantum particle does not: some of its probability always
-reflects, no matter how much energy it has above the step. This lesson
-derives exactly how much, from nothing but plane waves and boundary
-matching, and this time the result is fully closed-form; no numerics
-needed.
+A ball rolling toward a downhill step, or a gentle uphill one it has the
+energy to climb, always makes it across. A quantum particle does not. Some
+of its probability always reflects, however far above the step its energy
+is. The reflected fraction comes out in closed form from plane waves and
+boundary matching, with no numerics needed.
 
-The result is not a curiosity confined to textbook potentials. Wherever a
-material's conduction-band edge jumps at an interface, an electron
-crossing it meets a step of exactly this kind, and the reflection derived
-below is a standard ingredient in modelling carrier injection across a
-semiconductor heterojunction.
+Steps like this turn up outside textbooks too. Where a material's
+conduction-band edge jumps at an interface, an electron crossing it meets
+a step of this kind. Real heterojunction models add a position-dependent
+effective mass, which changes the matching condition, but the reflection
+comes from the same mismatch.
 
-## Working with plane waves on purpose
+## Why scattering uses plane waves
 
-The Free-Particle Wave Packets lesson built <Term id="normalization">normalizable</Term> wave packets
-from superpositions of plane waves; scattering problems instead work
-directly with individual plane waves (idealized, not normalizable on
-their own, but the standard and cleanest tool for describing a steady
-beam of particles). A step in $V(x)$ changes the particle's wavenumber
+Free-Particle Wave Packets built <Term id="normalization">normalizable</Term> wave packets out of plane
+waves. Scattering problems work with single plane waves instead. One on
+its own can't be normalized, but it is the standard and cleanest way to
+describe a steady beam of particles. A step in $V(x)$ changes the particle's wavenumber
 abruptly, and just like light partially reflecting at any interface
 where its speed changes (a glass-air boundary, for instance), a matter
 wave partially reflects wherever its wavenumber changes discontinuously.
 
-## Matching at the step, then counting flux
+## Boundary matching and probability current
 
 ### Setting up the two regions
 
@@ -89,7 +89,10 @@ real, smaller wavenumber since $E>V_0$). The general stationary-state
 solutions:
 
 $$
-\psi_1(x) = e^{ik_1x} + r\,e^{-ik_1x} \quad(x<0), \qquad \psi_2(x) = t\,e^{ik_2x} \quad(x\ge0)
+\begin{aligned}
+\psi_1(x) &= e^{ik_1x} + r\,e^{-ik_1x} \quad(x<0) \\
+\psi_2(x) &= t\,e^{ik_2x} \quad(x\ge0)
+\end{aligned}
 $$
 
 Here $e^{ik_1x}$ is an incident wave (<Term id="amplitude">amplitude</Term> 1, normalized this way by
@@ -97,27 +100,39 @@ convention), $r\,e^{-ik_1x}$ a reflected wave (amplitude $r$), and
 $t\,e^{ik_2x}$ a transmitted wave (amplitude $t$). There's no left-moving
 wave in region 2, since nothing is incident from the right.
 
+Here are the three waves one at a time, for $E=6$ and $V_0=4$. Their sizes
+come from the matching conditions solved next. The wavelength is longer past
+the step, where $k_2<k_1$.
+
+<StepWaves />
+
 ### Matching at $x=0$
 
 Continuity of $\psi$ and $\psi'$ at $x=0$ gives two equations.
 
 <DerivationSteps>
-  <DerivationStep annotation="Continuity of ψ at x=0: both pieces must agree at the boundary.">
+  <DerivationStep annotation="Continuity of $\psi$ at $x=0$: both pieces must agree at the boundary.">
 $$
 1+r = t
 $$
   </DerivationStep>
-  <DerivationStep annotation="Continuity of ψ′ at x=0: differentiate each region's plane waves and match, cancelling the shared factor of i.">
+  <DerivationStep annotation="Continuity of $\psi'$ at $x=0$: differentiate each region's plane waves and match, canceling the shared factor of $i$.">
 $$
-ik_1(1-r) = ik_2t \;\Longrightarrow\; k_1(1-r)=k_2t
-$$
-  </DerivationStep>
-  <DerivationStep annotation="Substitute t=1+r from the first equation into the second, then collect terms in r.">
-$$
-k_1-k_1r = k_2(1+r) = k_2+k_2r \;\Longrightarrow\; k_1-k_2 = r(k_1+k_2)
+\begin{aligned}
+ik_1(1-r) &= ik_2t \\
+\Longrightarrow\; k_1(1-r) &= k_2t
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Solve for r, then recover t from t=1+r.">
+  <DerivationStep annotation="Substitute $t=1+r$ from the first equation into the second, then collect terms in $r$.">
+$$
+\begin{aligned}
+k_1-k_1r &= k_2(1+r) = k_2+k_2r \\
+\Longrightarrow\; k_1-k_2 &= r(k_1+k_2)
+\end{aligned}
+$$
+  </DerivationStep>
+  <DerivationStep annotation="Solve for $r$, then recover $t$ from $t=1+r$.">
 $$
 r = \frac{k_1-k_2}{k_1+k_2}, \qquad t = \frac{2k_1}{k_1+k_2}
 $$
@@ -132,17 +147,20 @@ speeds. The right bookkeeping quantity is the **probability current**
 $j$, and it comes from asking how $|\psi|^2$ can change in time at all:
 
 <DerivationSteps>
-  <DerivationStep annotation="Differentiate the probability density and substitute the time-dependent Schrödinger equation for each factor. The V terms cancel because V is real.">
+  <DerivationStep annotation="Differentiate the probability density and substitute the time-dependent Schrödinger equation for each factor. The $V$ terms cancel because $V$ is real.">
     $$
-    \frac{\partial|\psi|^2}{\partial t} = \psi^*\frac{\partial\psi}{\partial t} + \psi\frac{\partial\psi^*}{\partial t} = \frac{i\hbar}{2m}\left(\psi^*\frac{\partial^2\psi}{\partial x^2} - \psi\frac{\partial^2\psi^*}{\partial x^2}\right)
+    \begin{aligned}
+    \frac{\partial|\psi|^2}{\partial t} &= \psi^*\frac{\partial\psi}{\partial t} + \psi\frac{\partial\psi^*}{\partial t} \\
+    &= \frac{i\hbar}{2m}\left(\psi^*\frac{\partial^2\psi}{\partial x^2} - \psi\frac{\partial^2\psi^*}{\partial x^2}\right)
+    \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="The bracket is a total x-derivative, so the density obeys a continuity equation: probability drains out of a region only by flowing through its edges, at rate j.">
+  <DerivationStep annotation="The bracket is a total $x$-derivative, so the density obeys a continuity equation: probability drains out of a region only by flowing through its edges, at rate $j$.">
     $$
     \frac{\partial|\psi|^2}{\partial t} = -\frac{\partial j}{\partial x}, \qquad j \equiv \frac{\hbar}{m}\,\mathrm{Im}\!\left(\psi^*\frac{\partial\psi}{\partial x}\right)
     $$
   </DerivationStep>
-  <DerivationStep annotation="Evaluate j for a single plane wave ψ = Ae^(ikx): the derivative pulls down ik, and Im(ik|A|²) = k|A|². Flux is amplitude-squared times speed, with ħk/m playing the role of velocity.">
+  <DerivationStep annotation="Evaluate $j$ for a single plane wave $\psi=Ae^{ikx}$: the derivative pulls down $ik$, and $\operatorname{Im}(ik|A|^2)=k|A|^2$. Flux is amplitude-squared times speed, with $\hbar k/m$ playing the role of velocity.">
     $$
     j = \frac{\hbar k}{m}|A|^2
     $$
@@ -158,69 +176,92 @@ the source, and the transmitted wave carries
 $j_{\text{tr}}=\hbar k_2|t|^2/m$. Reflection and transmission
 probabilities are ratios of currents, not of amplitudes:
 
+<LabeledEquation labels={[
+  { term: "t-step-r", symbol: "|r|²", text: "reflected share of the current", narrow: "reflected\nshare", side: "above" },
+  { term: "t-step-speed", symbol: "k₂/k₁", text: "ratio of the speeds on the two sides", narrow: "speed\nratio", side: "below" },
+]}>
+
 $$
-R = \frac{|j_{\text{ref}}|}{j_{\text{inc}}} = |r|^2, \qquad T = \frac{j_{\text{tr}}}{j_{\text{inc}}} = \frac{k_2}{k_1}|t|^2
+\begin{aligned}
+R &= \frac{|j_{\text{ref}}|}{j_{\text{inc}}} = \term{t-step-r}{|r|^2} \\[6pt]
+T &= \frac{j_{\text{tr}}}{j_{\text{inc}}} = \term{t-step-speed}{\frac{k_2}{k_1}}|t|^2
+\end{aligned}
 $$
 
-The factor $k_2/k_1$ is not a convention. The transmitted wave moves
-slower ($k_2<k_1$), so equal amplitude-squared would carry less
-probability per unit time, and the current ratio corrects for it.
+</LabeledEquation>
+
+The factor $k_2/k_1$ is there because the transmitted wave moves slower
+($k_2<k_1$). Equal amplitude-squared would carry less probability per
+unit time, and the current ratio corrects for it.
 Substituting $r$ and $t$ from the boundary matching:
 
 $$
-R = \left(\frac{k_1-k_2}{k_1+k_2}\right)^{\!2}, \qquad T = \frac{k_2}{k_1}|t|^2 = \frac{4k_1k_2}{(k_1+k_2)^2}
+\begin{aligned}
+R &= \left(\frac{k_1-k_2}{k_1+k_2}\right)^{\!2} \\[4pt]
+T &= \frac{k_2}{k_1}|t|^2 = \frac{4k_1k_2}{(k_1+k_2)^2}
+\end{aligned}
 $$
 
 **Verify $R+T=1$ directly** (probability conservation, the same
 requirement checked throughout Wave Mechanics):
 
 $$
-R+T = \frac{(k_1-k_2)^2+4k_1k_2}{(k_1+k_2)^2} = \frac{k_1^2+2k_1k_2+k_2^2}{(k_1+k_2)^2} = \frac{(k_1+k_2)^2}{(k_1+k_2)^2} = 1 \;\checkmark
+\begin{aligned}
+R+T &= \frac{(k_1-k_2)^2+4k_1k_2}{(k_1+k_2)^2} \\
+&= \frac{k_1^2+2k_1k_2+k_2^2}{(k_1+k_2)^2} \\
+&= \frac{(k_1+k_2)^2}{(k_1+k_2)^2} = 1 \;\checkmark
+\end{aligned}
 $$
 
-using $(k_1-k_2)^2+4k_1k_2=k_1^2-2k_1k_2+k_2^2+4k_1k_2=k_1^2+2k_1k_2+k_2^2=(k_1+k_2)^2$,
-an algebraic identity, not an assumption.
+The middle step uses an algebraic identity, not an assumption:
 
-Plotted against the energy ratio $E/V_0$, the shape of this falloff is
-worth seeing directly:
+$$
+\begin{aligned}
+&(k_1-k_2)^2+4k_1k_2 \\
+&\quad= k_1^2-2k_1k_2+k_2^2+4k_1k_2 \\
+&\quad= k_1^2+2k_1k_2+k_2^2 \\
+&\quad= (k_1+k_2)^2
+\end{aligned}
+$$
 
 <PredictBeforeReveal
-  question="As the incident energy E climbs far above the step height V0, what happens to the reflection probability R?"
+  question="As the incident energy $E$ climbs far above the step height $V_0$, what happens to the reflection probability $R$?"
   options={[
-    { label: "R approaches 0 but never quite reaches it", value: "asymptotic" },
-    { label: "R drops smoothly to exactly 0 at some finite E", value: "zero" },
-    { label: "R levels off at some fixed nonzero value", value: "plateau" },
-    { label: "R starts increasing again once E is large enough", value: "increases" },
+    { label: "$R$ approaches $0$ but never quite reaches it", value: "asymptotic" },
+    { label: "$R$ drops smoothly to exactly $0$ at some finite $E$", value: "zero" },
+    { label: "$R$ levels off at some fixed nonzero value", value: "plateau" },
+    { label: "$R$ starts increasing again once $E$ is large enough", value: "increases" },
   ]}
   correctValue="asymptotic"
-  explanation="R = [(k1−k2)/(k1+k2)]² is zero only when k1 = k2, which requires V0 = 0 (no step at all). For any actual step, k1 ≠ k2 at every finite energy, so R stays strictly positive. It just gets small as E/V0 grows, since k2 → k1 in that limit. The curve below shows this directly: it approaches the axis but never touches it."
+  explanation="$R = [(k_1-k_2)/(k_1+k_2)]^2$ is zero only when $k_1 = k_2$, which requires $V_0 = 0$ (no step at all). For any actual step, $k_1 \neq k_2$ at every finite energy, so $R$ stays strictly positive. It just gets small as $E/V_0$ grows, since $k_2 \to k_1$ in that limit. The curve below shows this directly: it approaches the axis but never touches it."
 />
 
 <ParametricCurve
   frames={[
     {
-      paramLabel: `V0 = ${stepHeight}`,
+      paramLabel: `V₀ = ${stepHeight}`,
       series: [
         {
           label: "R = r²",
-          color: "brand",
-          points: Array.from({ length: 100 }, (_, i) => ({
-            x: 1.05 + (i / 99) * (6 - 1.05),
-            y: stepReflection(1.05 + (i / 99) * (6 - 1.05))
+          points: Array.from({ length: 160 }, (_, i) => ({
+            x: 1.05 + (i / 159) ** 2 * (6 - 1.05),
+            y: stepReflection(1.05 + (i / 159) ** 2 * (6 - 1.05))
           }))
         }
       ]
     }
   ]}
+  xTicks={[1.05, 2, 3, 4, 5, 6]}
+  xAxisLabel="energy ratio E/V₀"
+  yAxisLabel="reflection probability R"
   ariaLabel="Reflection probability R against the energy ratio E/V0, from 1.05 up to 6, at a fixed step height V0 = 4. The curve starts high at 0.41, drops very steeply through the first unit, is down to 0.029 by E/V0 = 2, and reaches 0.0021 by E/V0 = 6. Over the right-hand half it is visually flat against the axis, but it is still positive there and never crosses it."
+  caption="Reflection probability for a step of height V₀ = 4, from E/V₀ = 1.05 to 6. The curve falls steeply just above the step and stays above zero all the way to the right."
 />
 
-$R$ drops fast as $E/V_0$ grows past 1, but the curve only approaches the
-axis asymptotically. It never touches $R=0$ at any finite energy, which
-is the $R>0$ claim of the next section drawn rather than argued.
+$R$ drops fast as $E/V_0$ grows past 1, and never touches zero.
 
-That curve is the *aggregate* reflection probability; the actual
-mechanism producing it is a standing-wave ripple in $|\psi(x)|^2$ for
+That curve is the overall reflection probability. What it looks like in
+space is a standing-wave ripple in $|\psi(x)|^2$ for
 $x<0$, from $\psi_1=e^{ik_1x}+r\,e^{-ik_1x}$ interfering with itself,
 meeting a flat, uniform $|t|^2$ for $x\ge0$ where only the single
 transmitted wave $t\,e^{ik_2x}$ survives:
@@ -228,40 +269,41 @@ transmitted wave $t\,e^{ik_2x}$ survives:
 <ScatteringStandingWave
   frames={stepWaveFrames}
   sliderLabel="Energy ratio"
+  heightLabel={`V₀ = ${stepHeight}`}
+  caption={<>The probability density |<i>ψ</i>(<i>x</i>)|² above the step and the energy <i>E</i> below it. The incident wave has amplitude 1, so a density of 1 is that wave alone. The step is perfectly sharp.</>}
   ariaLabel="Probability density |psi(x)|² over the step potential, x from -4 to 1.5, as the energy ratio E/V0 is stepped from 1.08 up to 6. Left of x=0 the density is a regular ripple; right of it, a flat horizontal line. At E/V0 = 1.08 the ripple is deep, swinging between 0.18 and 2.47, and the flat right-hand level sits at 2.47. By E/V0 = 6 the ripple has almost vanished, running between 0.91 and 1.09 with the flat level at 1.09. In every frame the ripple's peak value and the flat transmitted level are the same number, and the two sides meet without a jump at x = 0."
 />
 
 Near $E/V_0=1$ the ripple amplitude is largest (large $r$, strong
 interference); as $E/V_0$ grows the ripples shrink toward the flat
-$|t|^2\to1$ line, the spatial picture of $R\to0$ only asymptotically.
+$|t|^2\to1$ line.
 
-One detail in that picture is not decoration. The ripple's crests reach
-exactly the height of the flat transmitted line, in every frame, because
-$t=1+r$ makes $(1+r)^2$ and $|t|^2$ the same number. That is continuity of
-$\psi$ at $x=0$, the first boundary condition of the derivation, showing
-up as a geometric fact about the plot.
+In every frame the ripple's crests reach the same height as the flat
+transmitted line, because $t=1+r$ makes $(1+r)^2$ and $|t|^2$ the same
+number. That is continuity of $\psi$ at $x=0$, the first boundary
+condition of the derivation, visible on the plot.
 
-## However small the step, some reflection survives
+## Can the reflection ever vanish?
 
-$R=0$ only in the trivial case $k_1=k_2$ (no step at all, $V_0=0$).
+Only in the trivial case $k_1=k_2$, with no step at all ($V_0=0$).
 Otherwise $R>0$ always: however small the step, however large the
-particle's energy above it, *some* reflection survives. This is directly
-analogous to a light wave partially reflecting at any interface between
-media with different refractive indices, however similar those indices
-are. The underlying situation is identical in both cases: a wave equation
-whose coefficient jumps discontinuously, and a wave that cannot cross the
-jump without leaving part of itself behind.
+particle's energy above it, *some* reflection survives, just as light
+partially reflects at any interface between media of different refractive
+index, however similar the indices are.
 
 ## R and T for a step of height four
 
-**For $E=10$, $V_0=4$ (natural units), find $R$ and $T$.**
+**Example.** For $E=10$, $V_0=4$ (natural units), find $R$ and $T$.
 
 $$
 k_1=\sqrt{20}\approx4.4721, \qquad k_2=\sqrt{12}\approx3.4641
 $$
 
 $$
-R = \left(\frac{4.4721-3.4641}{4.4721+3.4641}\right)^{\!2} \approx (0.1270)^2 \approx 0.01613
+\begin{aligned}
+R &= \left(\frac{4.4721-3.4641}{4.4721+3.4641}\right)^{\!2} \\
+&\approx (0.1270)^2 \approx 0.01613
+\end{aligned}
 $$
 
 $$
@@ -269,26 +311,23 @@ T = 1-R \approx 0.98387
 $$
 
 So even with the particle's energy $2.5\times$ the step height, about
-$1.6\%$ of an incident beam still reflects: small, but never zero. The
-engine's `stepPotentialScattering` function computes these same
-numbers, and its test suite confirms $R+T=1$.
+$1.6\%$ of an incident beam still reflects.
 
-## Flux is what is conserved, not amplitude squared
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the $k_2/k_1$ factor in $T$.** Probability flux, not
 amplitude-squared alone, is what must be conserved. $|t|^2$ alone
 doesn't equal the transmission probability unless $k_1=k_2$.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Expecting classical behavior to reappear for large $E$.** $R\to0$ only
-in the limit $E\to\infty$ (where $k_2\to k_1$), never exactly at any
-finite energy. The reflection persists at every finite energy; it isn't
-a small-energy artifact that a fast enough particle escapes.
+in the limit $E\to\infty$ (where $k_2\to k_1$). At every finite energy the
+reflection persists, so no particle is fast enough to escape it.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $E=8$, $V_0=2$, compute $k_1,k_2,R,T$ and confirm $R+T=1$. Then
    show that $R$ depends only on the ratio $E/V_0$, not on $E$ and $V_0$
@@ -298,26 +337,37 @@ a small-energy artifact that a fast enough particle escapes.
    <summary>Answer</summary>
 
    $$
-   k_1=\sqrt{2(8)}=4, \qquad k_2=\sqrt{2(8-2)}=\sqrt{12}\approx3.4641
+   \begin{aligned}
+   k_1 &= \sqrt{2(8)}=4 \\
+   k_2 &= \sqrt{2(8-2)}=\sqrt{12}\approx3.4641
+   \end{aligned}
    $$
 
    $$
-   R = \left(\frac{4-3.4641}{4+3.4641}\right)^{\!2} = (0.071797)^2 \approx 0.0051548
+   \begin{aligned}
+   R &= \left(\frac{4-3.4641}{4+3.4641}\right)^{\!2} \\
+   &= (0.071797)^2 \approx 0.0051548
+   \end{aligned}
    $$
 
    $$
-   T = \frac{4k_1k_2}{(k_1+k_2)^2} \approx 0.9948452, \qquad R+T = 1.0000000 \;\checkmark
+   \begin{aligned}
+   T &= \frac{4k_1k_2}{(k_1+k_2)^2} \approx 0.9948452 \\
+   R+T &= 1.0000000 \;\checkmark
+   \end{aligned}
    $$
 
-   matching the engine's `stepPotentialScattering(8, 2)` to eight decimal
-   places. Just under $0.52\%$ of the beam reflects off a step it carries
-   four times the energy to clear.
+   Just under $0.52\%$ of the beam reflects off a step it carries four
+   times the energy to clear.
 
    **Why only the ratio matters.** Divide numerator and denominator of $R$
    by $k_1$ and the absolute scale drops out:
 
    $$
-   R = \left(\frac{1-k_2/k_1}{1+k_2/k_1}\right)^{\!2}, \qquad \frac{k_2}{k_1} = \sqrt{\frac{2(E-V_0)}{2E}} = \sqrt{1-\frac{V_0}{E}}
+   \begin{aligned}
+   R &= \left(\frac{1-k_2/k_1}{1+k_2/k_1}\right)^{\!2} \\
+   \frac{k_2}{k_1} &= \sqrt{\frac{2(E-V_0)}{2E}} = \sqrt{1-\frac{V_0}{E}}
+   \end{aligned}
    $$
 
    Everything on the right depends on $E$ and $V_0$ only through $V_0/E$.
@@ -325,27 +375,27 @@ a small-energy artifact that a fast enough particle escapes.
    representative of the whole family with $E/V_0=4$.
 
    **Two others with the same $R$.** $(E,V_0)=(4,1)$ and $(40,10)$. The
-   engine returns $R=0.00515478$ for all three, with completely different
+   numerical value is $R=0.00515478$ for all three, with completely different
    wavenumbers: $k_1$ runs $2.828$, $4.000$, $8.944$ across them. Only
    their *ratio* $k_2/k_1=\sqrt{3}/2$ is shared, and that is what $R$
    sees.
 
-   The lesson worth taking is that there is no absolute energy scale in
-   this problem. Nothing in the setup supplies a length or a mass to
-   compare $E$ against, so the answer cannot depend on $E$ alone; the only
-   dimensionless combination available is $E/V_0$, and the reflection has
-   to be a function of it. That is also why the lesson's plot of $R$ can
-   be drawn once, against $E/V_0$, and be correct for every step height at
-   once.
+   There is no absolute energy scale in
+   this problem. A sharp step supplies no length, and $\hbar$ and the
+   particle's mass alone cannot make an energy, so the only thing to
+   compare $E$ against is $V_0$. The one dimensionless combination
+   available is $E/V_0$, and the reflection has to be a function of it.
+   That is also why one plot of $R$ against $E/V_0$ is correct for every
+   step height.
 
-   The predictable slip is comparing $R$ across problems by comparing
-   energies. A particle with $E=40$ is not more likely to cross than one
+   Don't compare $R$ across problems by comparing energies. A particle with
+   $E=40$ is not more likely to cross than one
    with $E=8$; it depends entirely on what it is crossing.
 
    </details>
 
-2. Show that $R\to0$ as $V_0\to0$ directly from the boxed formula (not by
-   re-deriving from scratch).
+2. Show that $R\to0$ as $V_0\to0$ directly from the formula for $R$ (not
+   by re-deriving from scratch).
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -366,25 +416,27 @@ a small-energy artifact that a fast enough particle escapes.
    reflects. The formula reproduces that, which is a sanity check the
    derivation had to pass.
 
-   It is worth seeing *how fast* it goes, because the rate is the
-   interesting part. Expanding for small $V_0/E$:
+   How *fast* does it go to zero? Expanding for small $V_0/E$:
 
    $$
-   \frac{k_2}{k_1}=\sqrt{1-\frac{V_0}{E}} \approx 1-\frac{V_0}{2E} \quad\Longrightarrow\quad R \approx \left(\frac{V_0/2E}{2}\right)^{\!2} = \frac{V_0^2}{16E^2}
+   \begin{aligned}
+   \frac{k_2}{k_1} &= \sqrt{1-\frac{V_0}{E}} \approx 1-\frac{V_0}{2E} \\
+   \Longrightarrow\quad R &\approx \left(\frac{V_0/2E}{2}\right)^{\!2} = \frac{V_0^2}{16E^2}
+   \end{aligned}
    $$
 
-   quadratic in the step height. A step ten times smaller reflects a
-   hundred times less, which is why a gentle potential gradient is nearly
-   invisible to a fast particle and why the curve in the plot above hugs
-   the axis so tightly at large $E/V_0$.
+   quadratic in the step height. A step ten times smaller reflects about a
+   hundred times less, which is why a step small compared with $E$ is
+   nearly invisible and why the curve in the plot above hugs the axis so
+   tightly at large $E/V_0$. A gentle potential gradient barely reflects
+   for a different reason: it changes little over one wavelength, and that
+   suppresses reflection even when the total rise is large.
 
-   The distinction the question is guarding is between a limit and a
-   value. $R\to0$ *as* $V_0\to0$ does not say $R=0$ for small $V_0$. At
-   any nonzero step height, however tiny, $k_1\ne k_2$ strictly and $R>0$
-   strictly. The lesson's warning makes the same point at the other end of
-   the range: $R\to0$ as $E\to\infty$ too, and never actually arrives
-   there either. Reflection off a discontinuity is a wave phenomenon that
-   scales down smoothly and never switches off.
+   Keep a limit and a value apart. $R\to0$ *as* $V_0\to0$ does not say
+   $R=0$ for small $V_0$. At any nonzero step height, however tiny,
+   $k_1\ne k_2$ strictly and $R>0$ strictly. The warning about large $E$
+   above makes the same point at the other end of the range: $R\to0$ as
+   $E\to\infty$ too, and never gets there either.
 
    </details>
 
@@ -399,16 +451,17 @@ a small-energy artifact that a fast enough particle escapes.
 
    Because $t$ is an *amplitude*, and no conservation law bounds an
    amplitude. What is bounded is the probability current ratio
-   $T=(k_2/k_1)|t|^2$, and the factor $k_2/k_1<1$ is exactly what pulls
-   the oversized amplitude back below one.
+   $T=(k_2/k_1)|t|^2$, and the factor $k_2/k_1<1$ pulls the oversized
+   amplitude back below one.
 
-   The physical picture is the same as a wave slowing down. Past the step
-   the particle moves more slowly, $k_2<k_1$, so the same flow of
-   probability per unit time has to be carried by a *taller* wave: fewer
-   arrivals per second at each crest, so more amplitude per crest. Water
-   waves piling up as they run into shallows do the same thing, and so
-   does light entering a slower medium. Nothing is being created; the
-   bookkeeping quantity is flux, not height.
+   The height itself is set by continuity: $t=1+r$, and $r>0$ when
+   $k_2<k_1$. Flux allows this, because past the step the particle moves
+   more slowly, and a slow wave can be *tall* while carrying little
+   probability per unit time. Water waves running over a sudden shelf into
+   shallows grow taller in the same way. Light obeys the same amplitude
+   formula, and it exceeds one when light passes into a *faster* medium,
+   glass to air, where the wavenumber drops as $k_2$ does here. Nothing is
+   being created, because the quantity that has to balance is the flux.
 
    Check it on the worked example. At $E=10$, $V_0=4$, $t\approx1.1270$ so
    $|t|^2\approx1.2701$, comfortably over one, while
@@ -424,18 +477,36 @@ a small-energy artifact that a fast enough particle escapes.
    $t=2/(1+k_2/k_1)$ and note $k_2/k_1\in(0,1)$ for an over-the-step
    problem, so $t\in(1,2)$. It approaches $2$ as $k_2/k_1\to0$, that is as
    $E\to V_0^+$: a particle with only just enough energy to clear the
-   step. The engine bears it out: at $E=2.0001$, $V_0=2$, it returns
-   $t\approx1.98596$.
+   step. For example, at $E=2.0001$, $V_0=2$, $t\approx1.98596$.
 
-   That endpoint is worth reading carefully, because it is the most
-   counter-intuitive corner of the problem. As $t$ climbs toward its
+   Something odd happens at that endpoint. As $t$ climbs toward its
    maximum of $2$, the transmission $T$ falls toward *zero* and $R$ climbs
-   toward $1$: in the same limit, $R\to0.9721$ at $E=2.0001$. The
+   toward $1$. At $E=2.0001$ it is already $R\approx0.9721$. The
    transmitted wave is at its tallest exactly where almost nothing gets
    through, because $k_2\to0$ means it is barely moving. A tall,
-   near-stationary wave carries almost no current. Reading the amplitude
-   as a probability would give precisely the wrong answer about this
-   limit, which is why the current factor is in the formula.
+   near-stationary wave carries almost no current. Read the amplitude as a
+   probability and you get this limit backwards, which is why the current
+   factor is in the formula.
+
+   </details>
+
+4. Turn the worked example around. Particles of energy $E=10$ start on the high
+   side, where $V=4$, and meet the drop to $V=0$. Find $R$.
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The incoming wavenumber is now $\sqrt{12}$ and the outgoing one is
+   $\sqrt{20}$:
+
+   $$
+   R=\left(\frac{\sqrt{12}-\sqrt{20}}{\sqrt{12}+\sqrt{20}}\right)^{\!2}\approx0.0161
+   $$
+
+   This is the same as going up, because swapping $k_1$ and $k_2$ only changes a
+   sign inside the square. A drop reflects as much as a rise between the same
+   two levels at the same total energy, although a ball rolling over a drop
+   never turns back.
 
    </details>
 
@@ -447,21 +518,13 @@ a small-energy artifact that a fast enough particle escapes.
   $r=(k_1-k_2)/(k_1+k_2)$, $t=2k_1/(k_1+k_2)$.
 - $R=r^2$ and $T=(k_2/k_1)t^2$ satisfy $R+T=1$ exactly, an algebraic
   identity.
-- Quantum particles partially reflect off *any* potential step, however
+- Quantum particles partially reflect off a finite potential step, however
   much energy they have above it. The effect shrinks with energy but
   never vanishes.
 
-## Taking the transmitted wavenumber to zero
+## What happens as E approaches the step height?
 
-<ChallengePrompt prompt="The plot above showed R→0 only asymptotically as E/V0→∞, never reaching zero. What happens to R in the OPPOSITE limit, as E approaches V0 from above (just barely enough energy to classically cross)?">
-  Take $k_2=\sqrt{2(E-V_0)}$ to zero in the boxed $R$ formula, with $k_1$
+<ChallengePrompt prompt="The plot above showed R→0 only asymptotically as E/V₀→∞, never reaching zero. What happens to R in the opposite limit, as E approaches V₀ from above (just barely enough energy to classically cross)?">
+  Take $k_2=\sqrt{2(E-V_0)}$ to zero in the formula for $R$, with $k_1$
   fixed at $\sqrt{2V_0}$. No new derivation is needed, only the limit.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Resonant Transmission Through a Barrier](/lessons/quantum-mechanics/one-dimensional-systems/resonant-transmission-through-a-barrier) extends this
-  two-region result to a full barrier, where the two interfaces interfere
-  with each other and produce something a single step cannot: energies at
-  which the barrier becomes perfectly transparent, transmitting every
-  incident particle.
-</NextDiscovery>

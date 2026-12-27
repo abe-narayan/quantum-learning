@@ -7,8 +7,9 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyCircuitBuilder } from "@/components/simulators/circuit-builder/LazyCircuitBuilder";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { CircuitDiagramExplorer } from "@/components/visualizations/CircuitDiagramExplorer";
-import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
+import { CircuitStateStepper } from "@/components/visualizations/CircuitStateStepper";
+import { TeleportSetup } from "@/components/visualizations/lazy";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/quantum-teleportation"
@@ -17,12 +18,13 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Quantum Teleportation",
   description:
-    "The full 3-qubit protocol, derived term by term: how an unknown qubit state moves from Alice to Bob without ever being measured directly.",
+    "How an unknown state moves from Alice to Bob with one Bell pair and two classical bits.",
   course: "quantum-gates-and-circuits",
   module: "quantum-teleportation",
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 35,
+  symbols: ["up", "down", "gate"],
   prerequisites: [
     "quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem",
     "quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
@@ -48,87 +50,80 @@ export const bobUncorrected = secondMeasurement.collapsed;
 export const bobAfterX = applySingleQubitGate(bobUncorrected, PAULI_X, 2);
 export const bobFinal = applySingleQubitGate(bobAfterX, PAULI_Z, 2);
 
-export const fullProtocolInstructions = [
+export const teleportColumns = [
   { gate: "H", targets: [1] },
   { gate: "CNOT", targets: [1, 2] },
   { gate: "CNOT", targets: [0, 1] },
   { gate: "H", targets: [0] },
   { gate: "MEASURE", targets: [0] },
   { gate: "MEASURE", targets: [1] },
-  { gate: "X", targets: [2] },
-  { gate: "Z", targets: [2] },
+  { gate: "X", targets: [2], if: 1 },
+  { gate: "Z", targets: [2], if: 0 },
 ];
 
-export const protocolStepLabels = [
-  "Step 1 of 8: prepare the shared pair (H on qubit 1)",
-  "Step 2 of 8: prepare the shared pair (CNOT(1,2))",
-  "Step 3 of 8: Alice entangles her qubits (CNOT(0,1))",
-  "Step 4 of 8: Alice entangles her qubits (H on qubit 0)",
-  "Step 5 of 8: Alice measures qubit 0, producing classical bit m₀",
-  "Step 6 of 8: Alice measures qubit 1, producing classical bit m₁",
-  "Step 7 of 8: Bob applies X to qubit 2, but only if m₁ = 1",
-  "Step 8 of 8: Bob applies Z to qubit 2, but only if m₀ = 1",
+export const teleportStart = messageState.tensor(StateVector.zero(2));
+
+export const teleportStates = [
+  teleportStart,
+  applySingleQubitGate(teleportStart, HADAMARD, 1),
+  initial,
+  afterEntangle,
+  afterHadamard,
+  firstMeasurement.collapsed,
+  secondMeasurement.collapsed,
+  bobAfterX,
+  bobFinal,
 ];
 
-export const protocolStepAriaLabels = [
-  "Step 1: H applied to qubit 1, the first gate of the Bell-pair preparation",
-  "Step 2: CNOT with qubit 1 as control and qubit 2 as target, completing the Bell-pair preparation",
-  "Step 3: CNOT with qubit 0 (Alice's message) as control and qubit 1 as target, entangling the message with Alice's half of the pair",
-  "Step 4: H applied to qubit 0, completing Alice's entangling operation before measurement",
-  "Step 5: qubit 0 is measured, producing Alice's first classical bit m0",
-  "Step 6: qubit 1 is measured, producing Alice's second classical bit m1",
-  "Step 7: X is applied to Bob's qubit 2, conditioned on m1 equaling 1",
-  "Step 8: Z is applied to Bob's qubit 2, conditioned on m0 equaling 1, completing the protocol",
+export const teleportStepNames = [
+  "Input state",
+  "H on qubit 1 starts the shared pair",
+  "CNOT from qubit 1 to qubit 2 completes the pair",
+  "Alice’s CNOT from qubit 0 to qubit 1",
+  "Alice’s H on qubit 0",
+  `Alice measures qubit 0 and reads ${firstMeasurement.outcome}`,
+  `Alice measures qubit 1 and reads ${secondMeasurement.outcome}`,
+  "Bob applies X, because m₁ = 1",
+  "Bob applies Z, because m₀ = 1. His qubit is now |ψ⟩",
 ];
-
-export const protocolFrames = fullProtocolInstructions.map((_, i) => ({
-  paramLabel: protocolStepLabels[i],
-  numQubits: 3,
-  instructions: fullProtocolInstructions,
-  highlightColumn: i,
-  ariaLabel: protocolStepAriaLabels[i],
-}));
 
 <LessonHook eyebrow="Moving a state, not copying it">
-Alice can put Bob in possession of a qubit in exactly the state she started with, without that qubit traveling between them, without either of them learning its amplitudes, and without violating no-cloning.
+Alice has a qubit in a state she doesn't know, and she wants Bob, far away, to end up with a qubit in that same state. She can manage it without sending him the qubit, without either of them ever learning its amplitudes, and without violating no-cloning.
 </LessonHook>
 
-## Not a trick, an approximation, or a loophole
+## What teleportation does
 
-Moving a qubit's state to Bob without the qubit traveling, and without
-anyone learning its amplitudes, sounds like it has to be a trick, an
-approximation, or a loophole in no-cloning. It is none of those. The
-protocol is exact, it uses only tools already in this course, and its whole
-cost is one pre-shared <Term id="entanglement">entangled pair</Term> plus two classical bits over an
-ordinary channel.
+That sounds like it has to be a trick, an approximation, or a loophole in
+no-cloning. It is none of those. The protocol is exact, it uses only tools
+already in this course, and its whole cost is one pre-shared <Term id="entanglement">entangled pair</Term>
+plus two classical bits over an ordinary channel.
 
-The derivation below is the longest in this course, and worth doing in
-full. Every step is algebra you have already done; what is new is the
-regrouping in the middle, where Bob's qubit turns out to have been holding
-the message all along.
+All the algebra is familiar. The one new move is a regrouping in the middle,
+after which each of Bob's four possible states turns out to be the message
+or a fixed transformation of it.
 
 <ExternalFigure
-  src="https://www.nist.gov/sites/default/files/images/public_affairs/releases/nist_teleportation_iontrap-1.jpg"
+  src="/images/photos/ion-trap-used-for-teleportation.webp"
+  width={216}
+  height={154}
   alt="Close-up photograph of a gold-electrode ion trap deposited onto an alumina chip, the physical device inside which NIST's 2004 atomic-state teleportation took place"
-  caption="The ion trap NIST used for its 2004 demonstration of teleporting an atomic qubit's state; the trap area is the horizontal opening near the centre. This protocol has been run, not only derived."
+  caption="The ion trap NIST used for its 2004 demonstration of teleporting an atomic qubit's state; the trap area is the horizontal opening near the center. This protocol has been run, not only derived."
+  title="Ion trap used for teleportation"
   credit="NIST"
   creditUrl="https://www.nist.gov/news-events/news/2004/06/nist-demonstrates-teleportation-atomic-states-quantum-computing"
   license="Public domain (U.S. federal government work)"
 />
 
-## Measurement gives one bit; the state has two numbers
+## Why can't Alice measure the qubit and report it?
 
-Alice has a qubit in an unknown state and wants Bob, far away, to end up
-holding a qubit in that same state. She can't just measure her qubit and
-describe the result to Bob: measurement only reveals one classical bit
-about it (<Term id="wavefunction-collapse">collapsing</Term> the rest), nowhere near enough to reconstruct
-$\alpha,\beta$ exactly. <Term id="no-cloning-theorem">Cloning</Term> is ruled out. What's left is stranger and
-more powerful: entangle her unknown qubit with a shared resource, measure
-*that*, and let the entanglement itself carry the necessary information
-to Bob's qubit, up to a small, fully-known correction Alice tells him
-how to apply.
+Measuring her qubit reveals only one classical bit about it (<Term id="wavefunction-collapse">collapsing</Term> the
+rest), nowhere near enough to reconstruct $\alpha,\beta$ exactly, and
+<Term id="no-cloning-theorem">cloning</Term> is ruled out. Instead she entangles her unknown qubit with a shared
+resource, measures *that*, and lets the entanglement carry the necessary
+information to Bob's qubit, up to a small, fully known correction that she
+tells him how to apply.
 
-## Four branches, and which one Alice is in
+## The protocol, term by term
 
 ### The setup
 
@@ -136,12 +131,19 @@ Three qubits. Qubit 0 is Alice's **message** qubit, in the unknown state
 she wants to send: $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$. Qubits 1
 and 2 are a <Term id="bell-states">Bell pair</Term> prepared in advance and shared between them: Alice
 holds qubit 1, Bob holds qubit 2, and they may be arbitrarily far apart
-by this point.
+by this point. Before anything happens, the three qubits are held like this.
 
-<QuantumStateDisplay state={messageState} label="The message to teleport, |ψ⟩" />
+<TeleportSetup />
+
+<QuantumStateDisplay state={messageState} label="The message to teleport" />
 
 $$
-|\psi\rangle\otimes|\Phi^+\rangle = (\alpha|0\rangle+\beta|1\rangle)\otimes\frac{|00\rangle+|11\rangle}{\sqrt2} = \frac{\alpha|000\rangle+\alpha|011\rangle+\beta|100\rangle+\beta|111\rangle}{\sqrt2}
+\begin{aligned}
+&|\psi\rangle\otimes|\Phi^+\rangle \\
+&\quad= (\alpha|0\rangle+\beta|1\rangle)\otimes\frac{|00\rangle+|11\rangle}{\sqrt2} \\
+&\quad= \tfrac1{\sqrt2}\big(\alpha|000\rangle+\alpha|011\rangle \\
+&\qquad\qquad {}+\beta|100\rangle+\beta|111\rangle\big)
+\end{aligned}
 $$
 
 ### Alice entangles her two qubits
@@ -149,7 +151,7 @@ $$
 Alice applies $\text{CNOT}(0,1)$, her message qubit as control, her half
 of the Bell pair as target, to the full 3-qubit state:
 
-<QuantumStateDisplay state={afterEntangle} label="After CNOT(0,1)" />
+<QuantumStateDisplay state={afterEntangle} name="$|\Psi\rangle$" label="After CNOT(0,1)" />
 
 Tracking each term: $\alpha|000\rangle$ and $\alpha|011\rangle$ have
 control (qubit 0) equal to 0, so they're untouched; $\beta|100\rangle$
@@ -161,15 +163,20 @@ $$
 
 ### Alice applies Hadamard to her message qubit
 
-<QuantumStateDisplay state={afterHadamard} label="After H on qubit 0" />
-
 $H$ sends a $|0\rangle$ on qubit 0 to $\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$
 and a $|1\rangle$ on qubit 0 to $\frac{1}{\sqrt2}(|0\rangle-|1\rangle)$.
 Applying that to all four terms above, before any regrouping:
 
 $$
-\frac12\Big[\,\alpha(|000\rangle+|100\rangle) + \alpha(|011\rangle+|111\rangle) + \beta(|010\rangle-|110\rangle) + \beta(|001\rangle-|101\rangle)\,\Big]
+\begin{aligned}
+\tfrac12\Big[\,&\alpha(|000\rangle+|100\rangle) \\
+{}+{}&\alpha(|011\rangle+|111\rangle) \\
+{}+{}&\beta(|010\rangle-|110\rangle) \\
+{}+{}&\beta(|001\rangle-|101\rangle)\,\Big]
+\end{aligned}
 $$
+
+<QuantumStateDisplay state={afterHadamard} name="$|\Psi\rangle$" label="After H on qubit 0, with $\alpha=0.6$ and $\beta=0.8i$" />
 
 Now collect these eight terms by Alice's two qubits (0 and 1, the first
 two labels), leaving Bob's qubit (the last label) as whatever's attached
@@ -180,131 +187,130 @@ pair picks up $\beta|0\rangle$ (from $|010\rangle$) and $\alpha|1\rangle$
 (from $|011\rangle$); and so on for $|10\rangle$ and $|11\rangle$. Doing
 this for all eight terms produces:
 
+<EquationReveal terms={[
+  { id: "alice", symbol: "$|00\\rangle,\\ldots,|11\\rangle$", gloss: "Alice’s two qubits, qubit 0 first, and so the two bits $m_0m_1$ that she will read," },
+  { id: "bob", symbol: "$(\\ldots)$", gloss: "Bob’s qubit in that branch, a state built from the same $\\alpha$ and $\\beta$," },
+  { id: "half", symbol: "$1/2$", gloss: "the amplitude in front of every branch, so each one happens with probability $1/4$." },
+]}>
+
 $$
-\frac12\Big[\,|00\rangle\otimes(\alpha|0\rangle+\beta|1\rangle) + |01\rangle\otimes(\beta|0\rangle+\alpha|1\rangle) + |10\rangle\otimes(\alpha|0\rangle-\beta|1\rangle) + |11\rangle\otimes(-\beta|0\rangle+\alpha|1\rangle)\,\Big]
+\begin{aligned}
+\tfrac12\Big[\,&|00\rangle\otimes(\alpha|0\rangle+\beta|1\rangle) \\
+{}+{}&|01\rangle\otimes(\beta|0\rangle+\alpha|1\rangle) \\
+{}+{}&|10\rangle\otimes(\alpha|0\rangle-\beta|1\rangle) \\
+{}+{}&|11\rangle\otimes(-\beta|0\rangle+\alpha|1\rangle)\,\Big]
+\end{aligned}
 $$
 
-Look closely: **Bob's qubit (the last factor) is $|\psi\rangle$ itself,
-or a simple, fixed transformation of it, in every single branch**, and
-which branch Alice is in is exactly what her two measurement outcomes
-will tell her.
+</EquationReveal>
 
-<InsightBlock>
-Bob's qubit is |ψ⟩ itself, or a fixed transformation of it, in every branch. Which branch Alice is in is exactly what her two measurement outcomes tell her.
-</InsightBlock>
+In every branch, **Bob's qubit (the last factor) is $|\psi\rangle$ itself or
+a simple, fixed transformation of it**, and Alice's two measurement outcomes
+will tell her which branch she is in.
 
-<InteractiveSection title="Build the pre-measurement circuit yourself" description="Build the pre-measurement part of this exact protocol yourself, in 3-qubit mode: H on qubit 1 and CNOT(1,2) to prepare the shared Bell pair, then CNOT(0,1) and H on qubit 0, the two steps just derived above. The builder always starts from |000⟩ and has no gate that prepares an arbitrary α, β, so what you get is the α=1, β=0 case of the four-branch formula: |000⟩, |011⟩, |100⟩ and |111⟩ at magnitude 0.5 each, and the other four amplitudes zero because every β term has vanished. Read Bob's qubit off each branch in turn and check it against the formula, which predicts |0⟩, |1⟩, |0⟩, |1⟩ once α=1 and β=0 are substituted in.">
+<InteractiveSection title="Build the pre-measurement circuit yourself" description="Build the part of the protocol that comes before the measurements. Set Qubits to 3, press Clear circuit, then add H on qubit 1 and CNOT(1,2) to prepare the shared Bell pair, then CNOT(0,1) and H on qubit 0, the two steps derived above. The builder always starts from $|000\rangle$ and has no gate that prepares an arbitrary $\alpha$, $\beta$, so what you get is the $\alpha = 1$, $\beta = 0$ case of the four-branch formula: $|000\rangle$, $|011\rangle$, $|100\rangle$ and $|111\rangle$ at magnitude 0.5 each, and the other four amplitudes zero because every $\beta$ term has vanished. Read Bob's qubit off each branch in turn and check it against the formula, which predicts $|0\rangle$, $|1\rangle$, $|0\rangle$, $|1\rangle$ once $\alpha = 1$ and $\beta = 0$ are substituted in. To see a case with both amplitudes nonzero, choose Teleport: H, T and H first put a message on q0 that reads 0 with probability 85%, and then the same four gates follow.">
   <LazyCircuitBuilder />
 </InteractiveSection>
 
 ### Alice measures her two qubits
 
-<QuantumStateDisplay state={firstMeasurement.collapsed} label={`Qubit 0 measured → outcome ${firstMeasurement.outcome}`} />
-<QuantumStateDisplay state={secondMeasurement.collapsed} label={`Qubit 1 measured → outcome ${secondMeasurement.outcome}`} />
+<QuantumStateDisplay state={firstMeasurement.collapsed} name="$|\Psi\rangle$" label={`Qubit 0 measured → outcome ${firstMeasurement.outcome}`} />
+<QuantumStateDisplay state={secondMeasurement.collapsed} name="$|\Psi\rangle$" label={`Qubit 1 measured → outcome ${secondMeasurement.outcome}`} />
 
-Each of Alice's two measurements is exactly 50/50, **regardless of
-$\alpha,\beta$**. That has to be true: if her outcome statistics depended
-on the message, Bob could learn something about $|\psi\rangle$ just from
-knowing *how* Alice's measurements were distributed, without even
-receiving her result, which would break no-signaling. They don't depend
-on it, so nothing leaks that way.
+Each of Alice's two measurements reads 0 <Sym name="up" /> or 1 <Sym name="down" />,
+and each is exactly 50/50, **regardless of $\alpha,\beta$**. All four
+branches carry weight $\tfrac14$, so her raw outcomes say nothing about
+the message. The message is in Bob's qubit, and her two bits tell him only
+which correction to apply.
 
 Here is the whole protocol as one circuit, start to finish: the Bell-pair
 preparation on qubits 1 and 2, Alice's entangling $\text{CNOT}$ and
 Hadamard, her two measurements, and Bob's classical-conditioned
-correction. Step through it column by column below. Each step names which
-classical bit, if any, has to come out a particular way before that gate
-fires.
+correction. Step through it one gate at a time below, and the gate you are on
+is marked in yellow <Sym name="gate" />. Bob's $X$ acts only if $m_1=1$, and
+his $Z$ only if $m_0=1$.
 
-<InteractiveSection title="Step through the full protocol" description="Move the slider one column at a time, from Bell-pair preparation through Alice's measurements to Bob's correction. The last two columns are the ones worth watching closely: X only fires if m1 = 1, and Z only fires if m0 = 1, so which of them actually run depends on which of the four branches Alice landed in.">
-  <CircuitDiagramExplorer frames={protocolFrames} sliderLabel="Step" />
+<InteractiveSection title="Step through the full protocol" description="Shown for the message $\alpha = 0.6$, $\beta = 0.8i$ and the outcome $m_0 = 1$, $m_1 = 1$. In each ket the digits are the wires from top to bottom. A gate on a double line acts only when its bit is 1.">
+  <CircuitStateStepper
+    instructions={teleportColumns}
+    states={teleportStates}
+    names={teleportStepNames}
+    wires={[{ in: "|ψ⟩", out: "m₀" }, { in: "|0⟩", out: "m₁" }, { in: "|0⟩", out: "|ψ⟩" }]}
+    owners={[{ name: "Alice", from: 0, to: 1 }, { name: "Bob", from: 2, to: 2 }]}
+    stages={[
+      { name: "shared pair", from: 0, to: 2 },
+      { name: "Alice entangles", from: 2, to: 4 },
+      { name: "Alice measures", from: 4, to: 6 },
+      { name: "Bob corrects", from: 6, to: 8 },
+    ]}
+    outcomes={{ 0: firstMeasurement.outcome, 1: secondMeasurement.outcome }}
+    ariaLabel="The teleportation protocol, stepped one gate at a time."
+  />
 </InteractiveSection>
-
-The last two gates, $X$ and $Z$ on qubit 2, are drawn as if always applied.
-The step labels spell out the truth: which of them fire depends on Alice's
-two classical bits, per the table below.
 
 ### Bob applies a correction
 
 Reading off the four-branch formula above, Bob's qubit sits in one of
 four states depending on Alice's outcomes $(m_0,m_1)$:
 
-| Alice's outcome | Bob's qubit | Correction |
+| Alice's outcome $m_0m_1$ | Bob's qubit | Correction |
 |---|---|---|
 | $00$ | $\alpha\vert0\rangle+\beta\vert1\rangle$ | none |
 | $01$ | $\beta\vert0\rangle+\alpha\vert1\rangle = X\vert\psi\rangle$ | apply $X$ |
 | $10$ | $\alpha\vert0\rangle-\beta\vert1\rangle = Z\vert\psi\rangle$ | apply $Z$ |
 | $11$ | $-\beta\vert0\rangle+\alpha\vert1\rangle = XZ\vert\psi\rangle$ | apply $X$, then $Z$ |
 
-The same four rows, drawn as the branching process they are: two
-measurements, each 50/50, and a correction fixed by which of the four
-branches they land in.
-
-<MeasurementTree
-  root={{
-    label: "Alice measures q0, q1",
-    children: [
-      { label: "00 → no correction", probability: 0.25 },
-      { label: "01 → apply X", probability: 0.25 },
-      { label: "10 → apply Z", probability: 0.25 },
-      { label: "11 → apply X, then Z", probability: 0.25 },
-    ],
-  }}
-  ariaLabel="Alice's two-bit measurement outcome tree: four equally-likely branches (00, 01, 10, 11), each requiring a different fixed correction on Bob's qubit"
-/>
-
 <PredictBeforeReveal
-  question="Bob is holding his half of the pair. Alice has measured and sent her two bits, but they have not arrived yet. What can Bob learn about |ψ⟩ from his own qubit in the meantime?"
+  question="Bob is holding his half of the pair. Alice has measured and sent her two bits, but they have not arrived yet. What can Bob learn about $|\psi\rangle$ from his own qubit in the meantime?"
   options={[
-    { label: "Its measurement probabilities, though not the relative phase between α and β", value: "probs" },
-    { label: "α exactly, but nothing about β", value: "alpha" },
+    { label: "Its measurement probabilities, though not the relative phase between $\\alpha$ and $\\beta$", value: "probs" },
+    { label: "$\\alpha$ exactly, but nothing about $\\beta$", value: "alpha" },
     { label: "Nothing: all four rows of the table are still equally likely to be his", value: "nothing" },
     { label: "Everything but a global phase, since each correction only relabels basis states", value: "almost" },
   ]}
   correctValue="nothing"
-  explanation="Nothing. Whatever α and β were, Bob's qubit is equally likely to be |ψ⟩, X|ψ⟩, Z|ψ⟩ or XZ|ψ⟩, and any measurement he makes on that even mixture of four comes out 50/50 for every |ψ⟩ Alice could have started with. So there is no experiment he can run that distinguishes one message from another until the bits arrive. The two classical bits are not paperwork that tidies the answer up afterwards; they are the whole of what Bob was missing, which is why teleportation cannot outrun a classical message."
+  explanation="Nothing. Whatever $\alpha$ and $\beta$ were, Bob's qubit is equally likely to be $|\psi\rangle$, $X|\psi\rangle$, $Z|\psi\rangle$ or $XZ|\psi\rangle$, and any measurement he makes on that even mixture of four comes out 50/50 for every $|\psi\rangle$ Alice could have started with. So there is no experiment he can run that distinguishes one message from another until the bits arrive. The two classical bits are all that Bob was missing, which is why teleportation cannot outrun a classical message."
 />
 
 Alice sends her two classical bits to Bob (at ordinary, light-speed-limited
-communication speed, nothing here is instantaneous). Bob applies the
-matching correction:
+communication speed; nothing here is instantaneous). Bob applies the
+matching correction.
 
-<QuantumStateDisplay state={bobUncorrected} label="All three qubits after both measurements; Bob's is the last label" showProbabilities={false} />
-<QuantumStateDisplay state={bobAfterX} label="After Bob applies X to qubit 2" showProbabilities={false} />
-<QuantumStateDisplay state={bobFinal} label="After Bob applies Z to qubit 2: qubit 2 is |ψ⟩ exactly" showProbabilities={false} />
+<QuantumStateDisplay state={bobUncorrected} name="$|\Psi\rangle$" label="All three qubits after both measurements; Bob's is the last label" showProbabilities={false} />
+<QuantumStateDisplay state={bobAfterX} name="$|\Psi\rangle$" label="After Bob applies X to qubit 2" showProbabilities={false} />
+<QuantumStateDisplay state={bobFinal} name="$|\Psi\rangle$" label="After Bob applies $Z$ to qubit 2: qubit 2 is $|\psi\rangle$ exactly" showProbabilities={false} />
 
 For the branch shown here (outcome $11$), Bob applies $X$ then $Z$ and
-recovers $\alpha|0\rangle+\beta|1\rangle$ exactly, the *original*
-$\alpha=0.6$, $\beta=0.8i$, with no approximation. This holds for every
-one of the four branches: the correction table above is exact, not
-probabilistic.
+recovers $\alpha|0\rangle+\beta|1\rangle$ exactly, with the *original*
+$\alpha=0.6$, $\beta=0.8i$. The other three branches work the same way,
+because the correction table above is exact, not probabilistic.
 
-## Exactly one copy exists at any moment
+## No-cloning and no-signaling
 
-Nothing here violates no-cloning: Alice's message qubit is *destroyed* by
-her measurements (its amplitudes are gone the moment she measures);
-exactly one copy of $|\psi\rangle$ exists at any time, first on Alice's
-qubit, later on Bob's, never both simultaneously. Nothing violates
-no-signaling either: without Alice's two classical bits, Bob's qubit
-(averaged over the four equally-likely branches he doesn't yet know
-which of) carries no usable information about $\psi$ at all. The
-classical message is doing indispensable work, at ordinary speed.
+Teleportation doesn't violate no-cloning. Alice's message qubit is
+*destroyed* by her measurements (its amplitudes are gone the moment she
+measures), so there is never a moment with two copies of $|\psi\rangle$. It
+starts on Alice's qubit and ends on Bob's. It doesn't violate no-signaling
+either. Without Alice's two classical bits, Bob's qubit (averaged over the
+four equally likely branches he can't yet tell apart) carries no usable
+information about $\psi$ at all. He needs the classical message, and that
+travels at ordinary speed.
 
-## Faster than light, and other things this is not
+## Is it faster than light? Is it a copy?
 
 <Callout type="mistake">
-**"Teleportation sends information faster than light."** It doesn't.
-Bob cannot reconstruct $|\psi\rangle$ until Alice's classical bits
-arrive, and those travel no faster than any other classical signal.
+**"Teleportation sends information faster than light."** Bob cannot
+reconstruct $|\psi\rangle$ until Alice's classical bits arrive, and those
+travel no faster than any other classical signal.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **"Teleportation clones the state, now there are two."** There is
 exactly one $|\psi\rangle$ at any time. Alice's message qubit is
-consumed by her measurement; it does not survive alongside Bob's copy.
+consumed by her measurement; it does not survive next to Bob's.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify the $01$ row of the correction table: show that
    $X(\beta|0\rangle+\alpha|1\rangle)$ recovers $\alpha|0\rangle+\beta|1\rangle$.
@@ -316,28 +322,31 @@ consumed by her measurement; it does not survive alongside Bob's copy.
    their original slots:
 
    $$
-   X\begin{pmatrix}\beta\\\alpha\end{pmatrix} = \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}\beta\\\alpha\end{pmatrix} = \begin{pmatrix}\alpha\\\beta\end{pmatrix} = \alpha|0\rangle+\beta|1\rangle = |\psi\rangle \checkmark
+   \begin{aligned}
+   X\begin{pmatrix}\beta\\\alpha\end{pmatrix}
+   &= \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}\beta\\\alpha\end{pmatrix}
+   = \begin{pmatrix}\alpha\\\beta\end{pmatrix} \\
+   &= \alpha|0\rangle+\beta|1\rangle = |\psi\rangle \checkmark
+   \end{aligned}
    $$
 
    Checked on the lesson's concrete message, $\alpha = 0.6$ and
    $\beta = 0.8i$: Bob's qubit in this branch is
    $0.8i\,|0\rangle + 0.6\,|1\rangle$, and applying $X$ returns
-   $0.6\,|0\rangle + 0.8i\,|1\rangle$, the original, which the engine
-   confirms exactly rather than to within a tolerance.
+   $0.6\,|0\rangle + 0.8i\,|1\rangle$, the original.
 
-   The reason the correction is a single fixed gate is worth saying out
-   loud, because it is the whole trick. Bob's qubit in this branch is
+   Here is why a single fixed gate is enough. Bob's qubit in this branch is
    $X|\psi\rangle$, and $X^2 = I$, so $X$ is its own undo. The same holds
    for $Z$ in the $10$ branch. Bob does not need to know $\alpha$ or
    $\beta$ to apply $X$; nobody in the protocol ever learns them, which is
    what keeps no-cloning intact.
 
-   The wrong turn is checking the correction only on probabilities. In this
+   The mistake is to check the correction only on probabilities. In this
    branch $|\psi\rangle$ has $P(1) = 0.64$ and Bob's uncorrected qubit has
-   $P(1) = 0.36$, so probabilities do flag the error here. Try the same
-   check on the $10$ branch and it fails silently: $Z|\psi\rangle$ has
-   exactly the same probabilities as $|\psi\rangle$, and only the relative
-   phase differs. Teleportation has to move the phase too, so the
+   $P(1) = 0.36$, so probabilities do flag the error here. The same check on
+   the $10$ branch passes without flagging anything, because $Z|\psi\rangle$
+   has exactly the same probabilities as $|\psi\rangle$, and only the
+   relative phase differs. Teleportation has to move the phase too, so the
    verification has to be at the level of amplitudes.
 
    </details>
@@ -360,24 +369,21 @@ consumed by her measurement; it does not survive alongside Bob's copy.
    Z\begin{pmatrix}\alpha\\-\beta\end{pmatrix} = \begin{pmatrix}\alpha\\\beta\end{pmatrix} = |\psi\rangle \checkmark
    $$
 
-   With the lesson's numbers, the engine collapses the full three-qubit
-   state on Alice's outcome $(1,1)$ and leaves Bob holding
+   With the lesson's numbers, collapsing the full three-qubit state on Alice's outcome $(1,1)$ leaves Bob holding
    $-0.8i\,|0\rangle + 0.6\,|1\rangle$; after $X$ then $Z$ on qubit 2 it
    returns $0.6\,|0\rangle + 0.8i\,|1\rangle$, the original message
    exactly.
 
-   The order is the part that actually needs verifying, and it is the part
-   students get wrong. Bob is holding $XZ|\psi\rangle$, so the undo is
+   Check the order, because this is where students slip. Bob is holding $XZ|\psi\rangle$, so the undo is
    $(XZ)^{-1} = Z^{-1}X^{-1} = ZX$: apply $X$ first, then $Z$. Doing it the
    other way, $Z$ then $X$, computes $XZ(XZ|\psi\rangle)$, and since
-   $XZ = -ZX$ that equals $-XXZZ|\psi\rangle = -|\psi\rangle$. In this one
-   case the damage is only a global phase, so Bob would in fact still be
-   fine, which is exactly what makes the habit dangerous: it works here and
-   fails as soon as the same reflex is applied where the leftover phase is
-   relative rather than global, for instance inside a controlled operation
-   or on one branch of a larger superposition. Inverting a product reverses
-   the order, and it is worth getting right where the cost of being wrong
-   is invisible.
+   $XZ = -ZX$ that equals $-XXZZ|\psi\rangle = -|\psi\rangle$. In this case
+   the damage is only a global phase, so Bob would still be fine. That is
+   what makes the habit risky, because it works here and then fails where the
+   leftover phase is relative instead of global, for instance inside a
+   controlled operation or on one branch of a larger superposition. Inverting
+   a product reverses the order, so get it right here, where a mistake would
+   be invisible.
 
    </details>
 
@@ -394,35 +400,33 @@ consumed by her measurement; it does not survive alongside Bob's copy.
    Bob holds one of $|\psi\rangle$, $X|\psi\rangle$, $Z|\psi\rangle$,
    $XZ|\psi\rangle$, each with probability $\tfrac14$ and no way to tell
    which. Averaging those four possibilities gives his reduced description,
-   and the engine computes it directly by tracing Alice's two qubits out of
-   the full pre-measurement state:
+   the same one you get by tracing Alice's two qubits out of the full
+   pre-measurement state:
 
    $$
    \rho_{\text{Bob}} = \frac{1}{4}\sum_{P \in \{I, X, Z, XZ\}} P|\psi\rangle\langle\psi|P^\dagger = \frac{1}{2}I
    $$
 
    The maximally mixed state. Every measurement he can make returns $50/50$,
-   the Z basis and the X basis and every basis in between alike, and
-   crucially the answer $\tfrac12 I$ contains no $\alpha$ or $\beta$ at
-   all: the same matrix comes out for every possible message. So the loss
+   the Z basis and the X basis and every basis in between alike, and the
+   answer $\tfrac12 I$ contains no $\alpha$ or $\beta$ at all. The same
+   matrix comes out for every possible message. So the loss
    is total. Bob has not received a degraded or noisy version of
    $|\psi\rangle$; he has received a qubit statistically independent of it.
 
-   This is not a flaw in the protocol, it is the property that makes it
-   consistent. If Bob's qubit carried any trace of $\psi$ before the
-   classical bits arrived, Alice could modulate $\psi$ and signal to him
-   instantly. The two classical bits are not paperwork appended to a
-   transfer that has already happened. They are, quantitatively, the whole
-   of what Bob is missing, and they travel at ordinary speed.
+   That is no flaw in the protocol; it keeps the protocol consistent. If
+   Bob's qubit carried any trace of $\psi$ before the classical bits
+   arrived, Alice could modulate $\psi$ and signal to him instantly. The two
+   classical bits are all that Bob is missing, and they travel at ordinary
+   speed.
 
-   The wrong turn is answering "his qubit is in one of four states, so he
-   has a one-in-four chance of being right if he guesses no correction".
-   That is true and it is not an information channel. Guessing gives him
+   The mistake is to answer "his qubit is in one of four states, so he has a
+   one-in-four chance of being right if he guesses no correction". The
+   premise is true, but it gives him no information channel. Guessing gives him
    the right qubit a quarter of the time with no way to know which quarter,
    so his outcome statistics are exactly what they would be for any other
-   message, and averaged over the run he learns nothing. Also worth
-   avoiding: calling his qubit "a superposition of the four". It is not a
-   superposition, which would be a definite pure state with definite
+   message, and averaged over the run he learns nothing. Also avoid calling
+   his qubit "a superposition of the four". It is not a superposition, which would be a definite pure state with definite
    relative phases. It is a mixture, which is why the correct object is a
    density matrix and not a state vector.
 
@@ -442,7 +446,7 @@ consumed by her measurement; it does not survive alongside Bob's copy.
    the algebra. Alice's $\text{CNOT}(0,1)$ and $H$ act only on qubits 0 and
    1, so the three-qubit state stays a product with qubit 2 as a separate
    factor, and qubit 2 stays $|0\rangle$ throughout. Tracing out Alice's
-   two qubits, the engine returns $\rho_{\text{Bob}} = |0\rangle\langle0|$,
+   two qubits, the result is $\rho_{\text{Bob}} = |0\rangle\langle0|$,
    with no dependence on $\alpha$ or $\beta$ anywhere. Alice's measurement
    destroys the message, Bob's qubit is unchanged, and no correction chosen
    from any table can repair it, since a fixed single-qubit gate applied to
@@ -450,26 +454,25 @@ consumed by her measurement; it does not survive alongside Bob's copy.
    $|\psi\rangle$.
 
    Compare with the real protocol, where the same trace gives $\tfrac12 I$.
-   That difference is the entire point. $\tfrac12 I$ is what a state looks
-   like when it is entangled with something you cannot see, and it is the
-   raw material the two classical bits then convert into $|\psi\rangle$.
-   $|0\rangle\langle0|$ is a qubit that was never in the conversation.
+   That difference is what makes teleportation work. $\tfrac12 I$ is what a
+   state looks like when it is entangled with something you cannot see, and
+   the two classical bits then turn it into $|\psi\rangle$. A qubit left in
+   $|0\rangle\langle0|$ never had any link to Alice's.
 
-   The "pre-shared" part answers a natural follow-up: if a qubit can travel
-   from Alice to Bob to establish the pair, why not send the message qubit
-   itself? Because the two shipments happen at different times and under
-   different conditions. Entanglement can be distributed in advance, in
+   You might ask why, if a qubit can travel from Alice to Bob to set up the
+   pair, she doesn't send the message qubit itself. The two shipments happen
+   at different times and under different conditions. Entanglement can be distributed in advance, in
    bulk, at a convenient moment, and stored; the message may not exist yet,
    may be produced by a computation that has not run, or may need to move
    at a moment when no quantum channel is available. Teleportation converts
    a quantum channel used earlier into a quantum channel used now, paid for
-   with two classical bits. That is a scheduling win, not a bandwidth one.
+   with two classical bits. What you gain is freedom in timing, not bandwidth.
 
-   Two wrong turns are worth naming. The first is thinking any shared
+   Two mistakes are common. The first is thinking any shared
    randomness would do, a pair of correlated classical bits instead of a
    Bell pair. It would not: the four-branch regrouping in the derivation
-   depends on interference between amplitudes, which classical correlation
-   has none of. The second is imagining the Bell pair somehow carries
+   depends on interference between amplitudes, and classical correlation
+   has none. The second is imagining the Bell pair somehow carries
    $|\psi\rangle$ on its own. It cannot, since it was created before
    $|\psi\rangle$ was involved and is completely independent of it, which is
    why sending it in advance is legitimate.
@@ -484,21 +487,12 @@ consumed by her measurement; it does not survive alongside Bob's copy.
   to Bob's, using a shared Bell pair, one CNOT, one Hadamard, two
   measurements, and a correction chosen from a fixed 4-row table.
 - Alice's two measurement outcomes are always exactly 50/50 each,
-  independent of $\psi$, required for consistency with no-signaling.
+  independent of $\psi$, as no-signaling requires, so they reveal nothing
+  about it.
 - The protocol destroys the original (measurement collapses it),
   consistent with no-cloning; it requires two classical bits of
   communication, consistent with no faster-than-light signaling.
 
-## From correlating to arranging phases
-
-<NextDiscovery>
-[Interference in Quantum Circuits](/lessons/quantum-computing/quantum-gates-and-circuits/interference-in-quantum-circuits)
-shifts focus from "correlate and measure" to "arrange phases so specific
-outcomes reinforce or cancel," the mechanism every quantum algorithm in
-later courses relies on.
-
-This protocol is re-derived entirely in the density-matrix/channel
-formalism, including an exact, computed answer for what happens when the
-shared Bell pair is itself noisy rather than perfect, in
-[Rigorous Teleportation and Superdense Coding](/lessons/quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding).
-</NextDiscovery>
+[Rigorous Teleportation and Superdense Coding](/lessons/quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding)
+derives this protocol again with density matrices and channels, and works out
+what happens when the shared Bell pair is noisy.

@@ -24,7 +24,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Grover-Iterate Success Probability for θ=π/12, m=2",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/amplitude-estimation-without-phase-estimation",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -131,7 +131,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Block-Encoding Success Probability for |+⟩",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -184,7 +184,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "QSP Degree-1 Closed Form: Real Part of P(x)",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/quantum-signal-processing",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "numeric",
     "tags": [
@@ -200,7 +200,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "When a Degree-2 QSP Sequence Collapses to a Constant",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/quantum-signal-processing",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -217,7 +217,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Evaluating a QSVT Polynomial at a Singular Value",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/the-quantum-singular-value-transformation",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -271,7 +271,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Which Defect Pair Does a Boundary-Column Error Flip?",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/decoding-surface-codes",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "multiple-choice",
     "tags": [
@@ -306,7 +306,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Comparing Logical Error Rates Across Code Distances",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/decoding-surface-codes",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -342,7 +342,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Counting Merges in the Lattice-Surgery CNOT",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/lattice-surgery",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 4,
     "problemType": "numeric",
     "tags": [
@@ -378,7 +378,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Why No Transversal Gate Between Two Patches?",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/lattice-surgery",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "multiple-choice",
     "tags": [
@@ -396,7 +396,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "How Many 15-to-1 Distillation Rounds Reach a 10⁻¹⁰ Target?",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/magic-states-and-distillation",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -431,7 +431,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Code Distance for a Smaller Toy Circuit",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -467,7 +467,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Independent Stabilizer Generators at Distance 5",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/surface-codes-in-depth",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -484,7 +484,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Weight of the Shortest Boundary-to-Boundary String",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/surface-codes-in-depth",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -502,7 +502,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Two Levels of Concatenation Below Threshold",
     "course": "fault-tolerance-frontiers",
     "lesson": "apex/fault-tolerance-frontiers/the-threshold-theorem",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -648,7 +648,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Per-Term Precision for Local Hamiltonian Verification",
     "course": "quantum-complexity-theory",
     "lesson": "apex/quantum-complexity-theory/the-local-hamiltonian-problem",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -684,7 +684,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "QMA's Soundness Condition, Stated Precisely",
     "course": "quantum-complexity-theory",
     "lesson": "apex/quantum-complexity-theory/qma-and-quantum-verification",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "multiple-choice",
     "tags": [
@@ -702,7 +702,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Computing the Adversary Bound for N=64",
     "course": "quantum-complexity-theory",
     "lesson": "apex/quantum-complexity-theory/query-complexity-and-lower-bounds",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -792,10 +792,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "capstone-landscape-logical-qubits-from-a-physical-count",
-    "title": "What 1,121 Physical Qubits Actually Buys",
+    "title": "Logical Qubits in 1,121 Physical Qubits",
     "course": "research-methods-and-synthesis",
     "lesson": "apex/research-methods-and-synthesis/capstone-the-quantum-computing-landscape-today",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 9,
     "problemType": "numeric",
     "tags": [
@@ -925,7 +925,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Standard Error of an Estimated Probability from Shot Count",
     "course": "research-methods-and-synthesis",
     "lesson": "apex/research-methods-and-synthesis/reproducing-and-designing-experiments",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -979,7 +979,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Minimum Bond Dimension From an Area-Law Entropy Bound",
     "course": "simulation-and-compilation-frontiers",
     "lesson": "apex/simulation-and-compilation-frontiers/tensor-networks-and-matrix-product-states",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -1033,7 +1033,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Bond Dimension of a Maximally-Entangled Clifford Circuit",
     "course": "simulation-and-compilation-frontiers",
     "lesson": "apex/simulation-and-compilation-frontiers/when-classical-simulation-works",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -1105,7 +1105,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Counting Electron Configurations in a Small Active Space",
     "course": "simulation-and-compilation-frontiers",
     "lesson": "apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -1160,7 +1160,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "SWAP Overhead for a Different Set of Interactions",
     "course": "simulation-and-compilation-frontiers",
     "lesson": "apex/simulation-and-compilation-frontiers/noise-aware-compilation-and-resource-estimation",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -1178,7 +1178,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Entanglement Entropy and Bond Dimension for the W State",
     "course": "simulation-and-compilation-frontiers",
     "lesson": "apex/simulation-and-compilation-frontiers/tensor-networks-and-matrix-product-states",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -1212,7 +1212,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Checking the Partial Trace's Defining Requirement with X",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -1275,7 +1275,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "indistinguishable-ensembles",
-    "title": "Why No Experiment Reveals the Preparation Ensemble",
+    "title": "Telling Two Recipes for I/2 Apart",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures",
     "difficulty": "advanced",
@@ -1292,7 +1292,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "locality-assumption-nonlocal-hv",
-    "title": "Why Nonlocal Hidden-Variable Theories Escape Bell's Theorem",
+    "title": "Bob's Outcome Depending on Alice's Setting",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
     "difficulty": "advanced",
@@ -1308,7 +1308,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "max-concurrence-implies-maximally-mixed",
-    "title": "Why C=1 Forces the Reduced State to Be Maximally Mixed",
+    "title": "What C=1 Does to the Reduced Purity",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure",
     "difficulty": "advanced",
@@ -1328,7 +1328,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Proving U(I/2)U† = I/2 for Any Unitary U",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "conceptual",
     "tags": [
@@ -1406,10 +1406,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "phase-invariance-of-entanglement-measures",
-    "title": "A Relative Phase Doesn't Change Concurrence or Entropy",
+    "title": "Concurrence of a State with a Relative Phase",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/capstone-analyzing-quantum-correlations",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -1475,7 +1475,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Reduced Purity for |ad−bc|=0.48",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/capstone-analyzing-quantum-correlations",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -1492,7 +1492,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Reduced Purity from Concurrence",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -1505,7 +1505,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "same-axis-perfect-correlation",
-    "title": "E(a,a)=1 for Any Shared Measurement Axis",
+    "title": "Correlation When Both Parties Use the Same Axis",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/the-chsh-inequality",
     "difficulty": "intermediate",
@@ -1558,7 +1558,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "An Entry of a Three-Component Mixture",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -1574,7 +1574,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Entanglement Entropy of a Weakly Entangled State",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -1603,7 +1603,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-concurrence-needs-statevector",
-    "title": "Why concurrenceOfPureState Takes a StateVector, Not a Matrix",
+    "title": "Concurrence of a Mixed Two-Qubit State",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/capstone-analyzing-quantum-correlations",
     "difficulty": "advanced",
@@ -1636,7 +1636,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-proof-needs-two-qubits",
-    "title": "Why the Purity Identity Doesn't Extend to Three Qubits",
+    "title": "The Purity Identity Beyond Two Qubits",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed",
     "difficulty": "advanced",
@@ -1670,7 +1670,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-trace-out-everything-is-meaningless",
-    "title": "Why You Can't Trace Out Every Qubit",
+    "title": "Tracing Out Every Qubit",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states",
     "difficulty": "intermediate",
@@ -1689,7 +1689,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Applying X to a Biased Mixture",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 5,
     "problemType": "multiple-choice",
     "tags": [
@@ -1749,7 +1749,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "connecting-back-to-shors-algorithm",
-    "title": "Why Shor's Algorithm Specifically Needs Fault Tolerance",
+    "title": "Shor's Algorithm Versus VQE Under Noise",
     "course": "error-correction-and-fault-tolerance",
     "lesson": "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
     "difficulty": "intermediate",
@@ -1816,7 +1816,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "The Phase-Flip Code's Stabilizer Generators",
     "course": "error-correction-and-fault-tolerance",
     "lesson": "quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "conceptual",
     "tags": [
@@ -1875,7 +1875,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "threshold-qualitative-reasoning",
-    "title": "Explaining Why Above-Threshold Error Correction Backfires",
+    "title": "Above the Threshold Error Rate",
     "course": "error-correction-and-fault-tolerance",
     "lesson": "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
     "difficulty": "advanced",
@@ -1906,7 +1906,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "vertex-stabilizer-locality",
-    "title": "Why Vertex Stabilizers Stay 4-Local at Any Grid Size",
+    "title": "The Locality of a Surface-Code Vertex Stabilizer",
     "course": "error-correction-and-fault-tolerance",
     "lesson": "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction",
     "difficulty": "intermediate",
@@ -1937,7 +1937,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-measurement-would-collapse-superposition",
-    "title": "Why Direct Measurement Fails as an Error-Check Strategy",
+    "title": "Checking a Qubit by Measuring It",
     "course": "error-correction-and-fault-tolerance",
     "lesson": "quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different",
     "difficulty": "intermediate",
@@ -2015,7 +2015,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "dj-balanced-parity-function",
-    "title": "Deutsch-Jozsa on a Balanced Parity Function",
+    "title": "Deutsch-Jozsa on a Two-Bit Parity Function",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm",
     "difficulty": "intermediate",
@@ -2030,7 +2030,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "dj-constant-function-amplitude",
-    "title": "Deutsch-Jozsa on a Constant Function, n=3",
+    "title": "All-Zeros Probability in Deutsch-Jozsa, n=3",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm",
     "difficulty": "intermediate",
@@ -2124,7 +2124,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "phase-kickback-sign-for-f0",
-    "title": "Phase Kickback Sign When f(0)=1",
+    "title": "Sign Picked Up by |0⟩|−⟩ When f(0)=1",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/phase-kickback",
     "difficulty": "intermediate",
@@ -2215,7 +2215,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "query-complexity-vs-wall-clock",
-    "title": "Query Complexity Is Not the Same as Real-World Speed",
+    "title": "What the Query Count Leaves Out",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage",
     "difficulty": "intermediate",
@@ -2263,7 +2263,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "simon-orthogonal-complement-recovers-s",
-    "title": "Why n-1 Constraints Pin Down s Uniquely",
+    "title": "What Survives After n−1 Independent Measurements",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/simons-algorithm",
     "difficulty": "advanced",
@@ -2279,7 +2279,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "simon-why-zero-string-uninformative",
-    "title": "Why Measuring the All-Zeros String Teaches Nothing",
+    "title": "What to Do With the All-Zeros Outcome in Simon's Algorithm",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/simons-algorithm",
     "difficulty": "intermediate",
@@ -2311,7 +2311,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "three-qubit-uniform-superposition",
-    "title": "Probability of One Outcome in H^⊗3|000⟩",
+    "title": "Probability of One Outcome in H⊗H⊗H|000⟩",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/quantum-parallelism-and-the-oracle-model",
     "difficulty": "intermediate",
@@ -2357,7 +2357,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-phase-estimation-needs-known-eigenstate",
-    "title": "Why This Platform's phaseEstimation Requires a Known Eigenstate",
+    "title": "Why Phase Estimation Requires a Known Eigenstate",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/quantum-phase-estimation",
     "difficulty": "advanced",
@@ -2591,7 +2591,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "pigeonhole-odd-cycle-argument",
-    "title": "Generalizing the Triangle's Pigeonhole Argument to Any Odd Cycle",
+    "title": "A Parity Argument for Why No Odd Cycle Can Have Every Edge Cut",
     "course": "quantum-algorithms-ii",
     "lesson": "quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example",
     "difficulty": "advanced",
@@ -2685,7 +2685,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-controlled-modular-exp-not-built",
-    "title": "Why This Platform Builds the Period-Finding State Directly",
+    "title": "Why the Demonstration Builds the Period-Finding State Directly",
     "course": "quantum-algorithms-ii",
     "lesson": "quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit",
     "difficulty": "advanced",
@@ -2733,7 +2733,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "bb84-mismatch-equals-eve-probability",
-    "title": "Why Bob's Mismatch Probability Equals Eve's",
+    "title": "Bob's Mismatch Probability and Eve's",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
     "difficulty": "advanced",
@@ -2767,7 +2767,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "bb84-why-sampling-detects-eavesdropping",
-    "title": "Why a Public Sample Suffices to Detect Eve",
+    "title": "Detecting Eve With a Public Sample",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
     "difficulty": "intermediate",
@@ -2802,7 +2802,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "bell-state-separability",
-    "title": "Why the Bell State Isn't Separable",
+    "title": "Factoring the Bell State",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
     "difficulty": "intermediate",
@@ -2819,7 +2819,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "cnot-does-not-clone-superposition",
-    "title": "Why CNOT Isn't a Counterexample to No-Cloning",
+    "title": "CNOT Copying Bits and No-Cloning",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem",
     "difficulty": "beginner",
@@ -2952,7 +2952,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "ghz-correlation-without-signaling",
-    "title": "Why GHZ Correlation Isn't a Faster-Than-Light Signal",
+    "title": "GHZ Correlation and Signaling",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/building-quantum-circuits",
     "difficulty": "advanced",
@@ -3069,7 +3069,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "one-plus-vs-plus-one-tensor-order",
-    "title": "|1⟩ ⊗ |+⟩ Is Not |+⟩ ⊗ |1⟩",
+    "title": "|1⟩ ⊗ |+⟩ Next to |+⟩ ⊗ |1⟩",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/tensor-products",
     "difficulty": "beginner",
@@ -3169,7 +3169,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "superdense-entanglement-free-25-percent-explanation",
-    "title": "Why the Entanglement-Free Case Gives Exactly 0.25 Each",
+    "title": "Superdense Coding Without Entanglement",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/superdense-coding",
     "difficulty": "advanced",
@@ -3186,7 +3186,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "superdense-non-orthogonal-messages-consequence",
-    "title": "Why Alice's Four Encodings Must Be Orthogonal",
+    "title": "Non-Orthogonal Encodings in Superdense Coding",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/superdense-coding",
     "difficulty": "intermediate",
@@ -3321,7 +3321,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-alice-outcomes-are-always-fair",
-    "title": "Why Alice's Outcomes Must Be Independent of the Message",
+    "title": "Alice's Outcomes in Teleportation",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/quantum-teleportation",
     "difficulty": "advanced",
@@ -3354,7 +3354,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-clifford-alone-isnt-universal",
-    "title": "Why {H, S, CNOT} Can't Be Universal",
+    "title": "Is {H, S, CNOT} Universal?",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/universal-quantum-computation",
     "difficulty": "advanced",
@@ -3371,7 +3371,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-cnot-squared-is-identity",
-    "title": "Why CNOT² = I",
+    "title": "Applying CNOT Twice",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot",
     "difficulty": "beginner",
@@ -3387,7 +3387,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-testing-basis-states-isnt-enough",
-    "title": "Why a Device That Clones |0⟩ and |1⟩ Still Isn't a Cloner",
+    "title": "A Device That Clones |0⟩ and |1⟩",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem",
     "difficulty": "advanced",
@@ -3520,7 +3520,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "constructive-interference-amplitude-sum",
-    "title": "Adding Amplitudes That Reinforce",
+    "title": "Two Paths to the Same Outcome",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors",
     "difficulty": "intermediate",
@@ -3575,7 +3575,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "The HXH Identity",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/building-qubit-circuits",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "multiple-choice",
     "tags": [
@@ -3608,7 +3608,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "P(+) at a Relative Phase of 2π/3",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/global-and-relative-phase",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -3660,7 +3660,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Phase of 1 + i",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 4,
     "problemType": "numeric",
     "tags": [
@@ -3757,7 +3757,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "superposition-vs-classical-uncertainty",
-    "title": "Superposition Is Not Classical Uncertainty",
+    "title": "Qubit Versus an Unread Bit",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
     "difficulty": "beginner",
@@ -3774,7 +3774,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "theta-preserved-under-rz",
-    "title": "θ Preserved Under Rz",
+    "title": "Bloch θ After Rz(1.3) on |+⟩",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/single-qubit-rotations",
     "difficulty": "beginner",
@@ -3807,7 +3807,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-orthonormality-lets-terms-cancel",
-    "title": "Why Orthonormality Simplifies Inner Products",
+    "title": "Terms Dropping Out of an Expanded Inner Product",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/dirac-notation",
     "difficulty": "intermediate",
@@ -3824,7 +3824,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-repeated-measurement-fails",
-    "title": "Why You Can't Re-Measure the Same Qubit",
+    "title": "Measuring the Same Qubit Twice to Estimate P(0)",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/measurement-and-probability",
     "difficulty": "intermediate",
@@ -3840,7 +3840,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-rx-needs-full-turn-on-one",
-    "title": "Why Rx Needs a Full 2π Turn on |1⟩",
+    "title": "Rx(θ) Bringing |1⟩ Back to Its Start",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/single-qubit-rotations",
     "difficulty": "advanced",
@@ -3857,7 +3857,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-t-eight-returns-exactly",
-    "title": "Why T⁸ Returns a Qubit Exactly",
+    "title": "T Applied Eight Times to |1⟩",
     "course": "qubits-and-quantum-states",
     "lesson": "quantum-computing/qubits-and-quantum-states/quantum-gates",
     "difficulty": "advanced",
@@ -3953,7 +3953,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "miscalibration-percentage-error",
-    "title": "The Actual Ω When the Peak Is Found at 20ns Instead of 13.89ns",
+    "title": "The Actual Ω When the Peak Is Found at 20 ns Instead of 13.89 ns",
     "course": "control-and-readout",
     "lesson": "quantum-hardware/control-and-readout/calibration",
     "difficulty": "intermediate",
@@ -4031,7 +4031,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-4k-insufficient",
-    "title": "Why 4K Alone Isn't Cold Enough",
+    "title": "Why 4 K Alone Isn't Cold Enough",
     "course": "control-and-readout",
     "lesson": "quantum-hardware/control-and-readout/cryogenic-systems",
     "difficulty": "intermediate",
@@ -4109,7 +4109,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "crosstalk-vs-t1t2-distinction",
-    "title": "Crosstalk vs. T1/T2: A Structural Difference",
+    "title": "Crosstalk vs. T₁/T₂: A Structural Difference",
     "course": "noise-decoherence-and-scaling",
     "lesson": "quantum-hardware/noise-decoherence-and-scaling/crosstalk",
     "difficulty": "intermediate",
@@ -4125,7 +4125,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "gamma-for-100us-t1",
-    "title": "Per-Step Damping Probability for T1=100μs, dt=1μs",
+    "title": "Per-Step Damping Probability for T₁=100μs, dt=1μs",
     "course": "noise-decoherence-and-scaling",
     "lesson": "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence",
     "difficulty": "intermediate",
@@ -4155,7 +4155,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "max-t2-for-given-t1",
-    "title": "The Maximum Possible T2 for T1=80μs",
+    "title": "The Maximum Possible T₂ for T₁=80μs",
     "course": "noise-decoherence-and-scaling",
     "lesson": "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence",
     "difficulty": "beginner",
@@ -4185,7 +4185,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "nisq-meaning-check",
-    "title": "What Does NISQ Actually Describe?",
+    "title": "What Does NISQ Describe?",
     "course": "noise-decoherence-and-scaling",
     "lesson": "quantum-hardware/noise-decoherence-and-scaling/roadmaps-to-fault-tolerance",
     "difficulty": "beginner",
@@ -4200,7 +4200,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "noise-source-catalog-check",
-    "title": "Which Noise Source Is Modeled by dephasingChannel?",
+    "title": "Which Noise Source Causes Pure Dephasing?",
     "course": "noise-decoherence-and-scaling",
     "lesson": "quantum-hardware/noise-decoherence-and-scaling/sources-of-noise",
     "difficulty": "beginner",
@@ -4293,7 +4293,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "gate-time-vs-coherence-ratio",
-    "title": "What Actually Determines the Operation Budget?",
+    "title": "What Determines the Operation Budget?",
     "course": "physical-qubit-platforms",
     "lesson": "quantum-hardware/physical-qubit-platforms/superconducting-qubits",
     "difficulty": "beginner",
@@ -4308,7 +4308,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "hypothetical-device-gate-budget",
-    "title": "Gate Budget for a 500μs Coherence, 50ns Gate Device",
+    "title": "Gate Budget for a 500 μs Coherence, 50 ns Gate Device",
     "course": "physical-qubit-platforms",
     "lesson": "quantum-hardware/physical-qubit-platforms/capstone-comparing-qubit-platforms",
     "difficulty": "intermediate",
@@ -4323,7 +4323,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "ion-gate-budget-computation",
-    "title": "Gate Budget for a 2s Coherence, 20μs Gate Device",
+    "title": "Gate Budget for a 2 s Coherence, 200 μs Gate Device",
     "course": "physical-qubit-platforms",
     "lesson": "quantum-hardware/physical-qubit-platforms/trapped-ions",
     "difficulty": "intermediate",
@@ -4416,7 +4416,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "quantum-dot-particle-in-box-parallel",
-    "title": "The Quantum Dot Is a Real Particle-in-a-Box",
+    "title": "The Quantum Dot as a Particle-in-a-Box",
     "course": "physical-qubit-platforms",
     "lesson": "quantum-hardware/physical-qubit-platforms/spin-qubits",
     "difficulty": "intermediate",
@@ -4446,7 +4446,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "rydberg-blockade-mechanism",
-    "title": "What Does Rydberg Blockade Actually Do?",
+    "title": "What Does Rydberg Blockade Do?",
     "course": "physical-qubit-platforms",
     "lesson": "quantum-hardware/physical-qubit-platforms/neutral-atoms",
     "difficulty": "intermediate",
@@ -4971,7 +4971,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Average Teleportation Fidelity from Singlet Fraction",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "numeric",
     "tags": [
@@ -5016,10 +5016,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "combined-t2-from-two-processes",
-    "title": "Combined T2 from Amplitude Damping and Pure Dephasing",
+    "title": "Combined T₂ from Amplitude Damping and Pure Dephasing",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/the-lindblad-master-equation",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -5032,7 +5032,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "css-commutation-condition",
-    "title": "Why CSS Stabilizer Generators Require C2 Contained in C1",
+    "title": "Why CSS Stabilizer Generators Require C₂ Contained in C₁",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism",
     "difficulty": "master",
@@ -5116,7 +5116,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Steane Code Codespace Dimension from Generator Count",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 4,
     "problemType": "numeric",
     "tags": [
@@ -5145,10 +5145,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "trace-distance-at-half-damping",
-    "title": "Trace Distance for Amplitude Damping at gamma=0.5",
+    "title": "Trace Distance for Amplitude Damping at γ=0.5",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/trace-distance-and-fidelity",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -5164,7 +5164,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Werner-State Concurrence at p=0.5",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "numeric",
     "tags": [
@@ -5193,10 +5193,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "capacity-entanglement-breaking-threshold",
-    "title": "Where the Depolarizing Channel's Quantum Capacity Provably Hits Zero",
+    "title": "Where the Depolarizing Channel Becomes Entanglement-Breaking",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/capstone-what-can-be-sent-through-noise",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -5210,7 +5210,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "data-processing-locc-entanglement",
-    "title": "Why LOCC Can Never Increase Entanglement",
+    "title": "Why a Local Operation Cannot Raise Mutual Information",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality",
     "difficulty": "master",
@@ -5218,8 +5218,8 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "problemType": "conceptual",
     "tags": [
       "data-processing-inequality",
-      "locc",
-      "entanglement-monotone"
+      "local-operations",
+      "mutual-information"
     ],
     "prerequisites": [
       "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality"
@@ -5227,10 +5227,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "data-processing-mutual-information-at-lambda",
-    "title": "Mutual Information After Dephasing at lambda=0.6",
+    "title": "Mutual Information After Dephasing at λ=0.6",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -5264,7 +5264,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "The Holevo Quantity for a Non-Orthogonal Ensemble Through Noise",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/capstone-what-can-be-sent-through-noise",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -5278,10 +5278,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "mutual-information-classical-correlation",
-    "title": "Mutual Information of an Asymmetric Classically Correlated State",
+    "title": "Mutual Information of a Symmetric Classically Correlated State",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -5295,7 +5295,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "negative-conditional-entropy-explanation",
-    "title": "Why S(A|B) = -1 Bit for the Bell State Is Not a Paradox",
+    "title": "Why S(A|B) = −1 Bit for the Bell State Is Not a Paradox",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures",
     "difficulty": "master",
@@ -5331,7 +5331,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Probability the Environment Learns a Decay Occurred",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -5348,7 +5348,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "A Rotated Kraus Operator from Environment-Basis Freedom",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -5365,7 +5365,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "How Much Probability Sits in the Typical Set?",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/entanglement-distillation-and-typical-subspaces",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -5382,7 +5382,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Success Probability of Optimal Unambiguous Discrimination",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/povms-and-generalized-measurement",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -5416,7 +5416,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Spin-Orbit Splitting of the 3p Level",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "lesson": "quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -5515,7 +5515,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Where the Hard Sphere Reaches Half Its Unitarity Bound",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "lesson": "quantum-mastery/symmetry-scattering-and-semiclassical-methods/three-dimensional-scattering-and-the-s-matrix",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -5533,7 +5533,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Selection Rules Inside the Top Multiplet of j=1 ⊗ j=1",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "lesson": "quantum-mastery/symmetry-scattering-and-semiclassical-methods/clebsch-gordan-coefficients-and-the-wigner-eckart-theorem",
-    "difficulty": "master",
+    "difficulty": "advanced",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -5678,7 +5678,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "identifying-invalid-kraus-set",
-    "title": "Which Kraus Set Is NOT Trace-Preserving?",
+    "title": "Which Kraus Set Is Not Trace-Preserving?",
     "course": "advanced-quantum-mechanics",
     "lesson": "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
     "difficulty": "intermediate",
@@ -5836,7 +5836,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "jx-jy-commutator-j2",
-    "title": "Checking [Jx,Jy]=iJz for j=2",
+    "title": "The (0,0) Entry of [Jx,Jy] − iJz at j=2",
     "course": "angular-momentum-and-spin",
     "lesson": "quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations",
     "difficulty": "advanced",
@@ -5884,7 +5884,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "sequential-sg-joint-probability",
-    "title": "Joint Probability for a Different SG Sequence",
+    "title": "Joint Probability of One Z-X-Z Outcome Sequence",
     "course": "angular-momentum-and-spin",
     "lesson": "quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment",
     "difficulty": "intermediate",
@@ -5948,7 +5948,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "The Sign of [Ly,Lx]",
     "course": "angular-momentum-and-spin",
     "lesson": "quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 4,
     "problemType": "multiple-choice",
     "tags": [
@@ -5961,7 +5961,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-half-integer-l-excluded",
-    "title": "Why Half-Integer Orbital Angular Momentum Is Excluded",
+    "title": "Why m = 1/2 Fails for Orbital Angular Momentum",
     "course": "angular-momentum-and-spin",
     "lesson": "quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics",
     "difficulty": "advanced",
@@ -5993,7 +5993,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "y00-normalization-check",
-    "title": "Confirming Y₀⁰'s Normalization Numerically",
+    "title": "The Integral of |Y₀⁰|² Over the Sphere",
     "course": "angular-momentum-and-spin",
     "lesson": "quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics",
     "difficulty": "intermediate",
@@ -6192,7 +6192,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "basis-dependence-of-interference",
-    "title": "Why Interference Depends on the Measurement Basis",
+    "title": "A Relative Phase Seen in One Basis and Not Another",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/superposition-interference-and-phase",
     "difficulty": "intermediate",
@@ -6208,7 +6208,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "classical-oscillator-energy",
-    "title": "A Classical Observable Calculation",
+    "title": "Total Energy of a Particle at x=2, p=6",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/classical-states-and-observables",
     "difficulty": "beginner",
@@ -6256,7 +6256,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "commuting-observables-no-tradeoff",
-    "title": "Why Commuting Observables Have No Uncertainty Trade-off",
+    "title": "The Uncertainty Bound When [A,B] = 0",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty",
     "difficulty": "intermediate",
@@ -6304,7 +6304,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "fully-destructive-cross-basis",
-    "title": "Fully Destructive Interference in a Different Basis",
+    "title": "A Phase of π, Measured in the X Basis",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/superposition-interference-and-phase",
     "difficulty": "beginner",
@@ -6336,7 +6336,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "harmonic-oscillator-energy-level",
-    "title": "An Energy Level Calculation",
+    "title": "Energy of the n=3 Oscillator Level",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
     "difficulty": "beginner",
@@ -6447,7 +6447,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "quantum-interference-calculation",
-    "title": "A Quantum Interference Calculation",
+    "title": "Probability From Two Paths 120° Apart",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability",
     "difficulty": "intermediate",
@@ -6463,10 +6463,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "qubit-as-instance-of-postulates",
-    "title": "Synthesis: A Qubit as an Instance of the Postulates",
+    "title": "Synthesis: Does a Qubit Need Its Own Physics?",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "conceptual",
     "tags": [
@@ -6575,7 +6575,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-energy-is-conserved",
-    "title": "Why ⟨H⟩ Is Conserved for Any State",
+    "title": "The Energy Expectation Under Time Evolution",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/stationary-states",
     "difficulty": "intermediate",
@@ -6591,7 +6591,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-gates-are-unitary",
-    "title": "Synthesis: Why Every Quantum Gate Is Unitary",
+    "title": "Synthesis: What Constrains a Quantum Gate?",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
     "difficulty": "intermediate",
@@ -6625,7 +6625,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "antisymmetric-eigenvalue-check",
-    "title": "Confirming the -1 Eigenvalue Numerically",
+    "title": "Confirming the −1 Eigenvalue by Hand",
     "course": "identical-particles",
     "lesson": "quantum-mechanics/identical-particles/bosons-and-fermions",
     "difficulty": "intermediate",
@@ -6641,10 +6641,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "bosons-vs-fermions-clustering",
-    "title": "Why Bosons Can Cluster and Fermions Cannot",
+    "title": "Setting b = a: Bosons and Fermions in One State",
     "course": "identical-particles",
     "lesson": "quantum-mechanics/identical-particles/the-pauli-exclusion-principle",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "conceptual",
     "tags": [
@@ -6660,7 +6660,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "How Many 2p Electrons Does Oxygen Have?",
     "course": "identical-particles",
     "lesson": "quantum-mechanics/identical-particles/multi-electron-atoms-introduction",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 4,
     "problemType": "numeric",
     "tags": [
@@ -6795,7 +6795,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "zero-vector-is-exact",
-    "title": "The Vanishing Is Exact, Not Approximate",
+    "title": "The Norm of the Antisymmetrized State",
     "course": "identical-particles",
     "lesson": "quantum-mechanics/identical-particles/the-pauli-exclusion-principle",
     "difficulty": "beginner",
@@ -6890,7 +6890,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "eulers-identity",
-    "title": "Euler's Identity",
+    "title": "A Complex Exponential at θ = π",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/complex-numbers-for-physics",
     "difficulty": "beginner",
@@ -6938,7 +6938,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "global-phase-invariance",
-    "title": "Why Global Phase Doesn't Affect Probabilities",
+    "title": "Global Phase and Measurement Probabilities",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/probability-and-quantum-states",
     "difficulty": "intermediate",
@@ -7066,7 +7066,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "plus-minus-orthogonality",
-    "title": "Are |+⟩ and |−⟩ Orthogonal?",
+    "title": "The Overlap of |+⟩ and |−⟩",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality",
     "difficulty": "beginner",
@@ -7117,7 +7117,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Synthesis: Real, Symmetric, and Its Own Inverse",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "multiple-choice",
     "tags": [
@@ -7181,7 +7181,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-entanglement-is-generic",
-    "title": "Why Not Every Tensor-Product-Space Vector Factors",
+    "title": "Simple Products Inside a Tensor Product Space",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/tensor-products-and-composite-systems",
     "difficulty": "intermediate",
@@ -7345,7 +7345,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "what-is-actually-bounded",
-    "title": "Why the Transmission Amplitude Can Exceed 1",
+    "title": "A Transmission Amplitude Above 1",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/scattering-off-a-step-potential",
     "difficulty": "intermediate",
@@ -7361,7 +7361,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-finite-well-always-binds",
-    "title": "Why a Finite Well Always Has At Least One Bound State",
+    "title": "Can a 1D Well Be Too Shallow to Bind?",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/solving-the-finite-well-numerically",
     "difficulty": "advanced",
@@ -7376,7 +7376,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-no-closed-form-finite-well",
-    "title": "Why the Finite Well Has No Closed-Form Solution",
+    "title": "Solving the Finite Well's Condition for E",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/the-finite-square-well-setting-up-the-equation",
     "difficulty": "intermediate",
@@ -7392,7 +7392,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-reflection-always-positive",
-    "title": "Why R > 0 for Any Nonzero Step",
+    "title": "Can a Nonzero Step Ever Fail to Reflect?",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/scattering-off-a-step-potential",
     "difficulty": "intermediate",
@@ -7408,7 +7408,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-resonance-depends-on-k2l",
-    "title": "Why Resonance Depends Only on k2*L",
+    "title": "What Fixes Where the Resonances Sit",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/resonant-transmission-through-a-barrier",
     "difficulty": "advanced",
@@ -7425,7 +7425,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "bell-state-z0-measurement-probability",
-    "title": "Measuring Z_0 on a Bell State",
+    "title": "Measuring Z₀ on a Bell State",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/degeneracy-in-practice",
     "difficulty": "intermediate",
@@ -7554,7 +7554,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "stationary-state-infinite-timescale",
-    "title": "Why a Stationary State Has Infinite Delta t",
+    "title": "A Stationary State and the Energy-Time Bound",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/the-energy-time-uncertainty-relation",
     "difficulty": "advanced",
@@ -7570,7 +7570,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-not-a-strict-generalization",
-    "title": "Synthesis: The One Genuinely New Result",
+    "title": "Synthesis: The Result That Stands Apart",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     "difficulty": "advanced",
@@ -7685,7 +7685,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-different-factor-observables-commute",
-    "title": "Why X_0 and Z_1 Commute",
+    "title": "Why X₀ and Z₁ Commute",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/degeneracy-in-practice",
     "difficulty": "intermediate",
@@ -7754,7 +7754,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "An Entry of [X, Z]",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -7783,10 +7783,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "bohr-radius-agreement-meaning",
-    "title": "What the Bohr-Radius Agreement Does and Doesn't Mean",
+    "title": "The Bohr Radius in the 1s Radial Distribution",
     "course": "the-hydrogen-atom",
     "lesson": "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "conceptual",
     "tags": [
@@ -7830,7 +7830,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "lz-l2-commutator-numerically",
-    "title": "Checking [Lz, L²]=0 Numerically for j=1",
+    "title": "The [Lz, L²] Commutator Matrix for j=1",
     "course": "the-hydrogen-atom",
     "lesson": "quantum-mechanics/the-hydrogen-atom/central-potentials",
     "difficulty": "intermediate",
@@ -7894,7 +7894,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "s-states-have-no-centrifugal-barrier",
-    "title": "Why s States (l=0) Have No Centrifugal Barrier",
+    "title": "The Centrifugal Term at l=0 and the Nucleus",
     "course": "the-hydrogen-atom",
     "lesson": "quantum-mechanics/the-hydrogen-atom/the-radial-equation",
     "difficulty": "beginner",
@@ -7929,7 +7929,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "What Specifically Does Fine Structure Break?",
     "course": "the-hydrogen-atom",
     "lesson": "quantum-mechanics/the-hydrogen-atom/fine-structure-introduction",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "conceptual",
     "tags": [
@@ -7990,7 +7990,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "amplitude-density-vs-probability",
-    "title": "Why psi(x) Isn't a Probability",
+    "title": "What Kind of Quantity Is ψ(x)?",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/what-is-a-wavefunction",
     "difficulty": "intermediate",
@@ -8006,7 +8006,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "commutator-antisymmetry-position-momentum",
-    "title": "Why [p,x] = -[x,p]",
+    "title": "Swapping the Order in a Commutator",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/the-position-and-momentum-operators",
     "difficulty": "beginner",
@@ -8042,7 +8042,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Ehrenfest's Theorem for Momentum",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "conceptual",
     "tags": [
@@ -8267,7 +8267,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Synthesis: Beat Frequency of a Superposition",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -8281,7 +8281,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-continuum-vs-finite-mapping",
-    "title": "Synthesis: What's Genuinely New About Continuous Position",
+    "title": "Synthesis: What Is New About Continuous Position",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
     "difficulty": "advanced",
@@ -8297,7 +8297,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-stationary-density-constant",
-    "title": "Synthesis: Why Stationary States Don't Move",
+    "title": "Synthesis: Two Routes to Stationary Averages",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
     "difficulty": "advanced",
@@ -8413,7 +8413,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-norm-is-preserved",
-    "title": "Why Time Evolution Preserves Normalization",
+    "title": "Normalization Under Time Evolution",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/probability-density-and-normalization",
     "difficulty": "intermediate",
@@ -8430,7 +8430,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-p-hat-needs-i",
-    "title": "Why the Momentum Operator Needs a Factor of i",
+    "title": "The Factor of i in the Momentum Operator",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/the-position-and-momentum-operators",
     "difficulty": "intermediate",
@@ -8446,7 +8446,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-plane-wave-not-normalizable",
-    "title": "Why a Plane Wave Cannot Be Normalized",
+    "title": "A Plane Wave and the Normalization Integral",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/free-particle-wave-packets",
     "difficulty": "intermediate",
@@ -8462,7 +8462,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-symmetric-split-better",
-    "title": "Why the Split-Operator Method Uses a Symmetric Ordering",
+    "title": "Ordering the Split-Operator Steps",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states",
     "difficulty": "intermediate",
@@ -8496,7 +8496,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Correcting a Measured Distribution with a New Confusion Matrix",
     "course": "compilation-and-hybrid-algorithms",
     "lesson": "quantum-software/compilation-and-hybrid-algorithms/quantum-error-mitigation",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "numeric",
     "tags": [
@@ -8607,7 +8607,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Total CNOT-Equivalent Operations After Transpilation",
     "course": "compilation-and-hybrid-algorithms",
     "lesson": "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation",
-    "difficulty": "advanced",
+    "difficulty": "beginner",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -8619,7 +8619,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "total-swaps-500-iterations",
-    "title": "How Many VQE Iterations the Routing Overhead Survives",
+    "title": "How Many Ansatz Layers the Routing Overhead Survives",
     "course": "compilation-and-hybrid-algorithms",
     "lesson": "quantum-software/compilation-and-hybrid-algorithms/hybrid-workflows",
     "difficulty": "advanced",
@@ -8701,7 +8701,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Zero-Noise Extrapolation at p = 0.1",
     "course": "compilation-and-hybrid-algorithms",
     "lesson": "quantum-software/compilation-and-hybrid-algorithms/quantum-error-mitigation",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -8929,7 +8929,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "grover-poor-fit-for-tensor-networks",
-    "title": "Why Grover's Algorithm Doesn't Benefit From Tensor Networks",
+    "title": "How Entangled Is a Grover Search State?",
     "course": "simulating-quantum-systems",
     "lesson": "quantum-software/simulating-quantum-systems/tensor-network-methods",
     "difficulty": "advanced",
@@ -8993,7 +8993,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Does Purity Always Strictly Decrease Gate by Gate?",
     "course": "simulating-quantum-systems",
     "lesson": "quantum-software/simulating-quantum-systems/noise-simulation",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "conceptual",
     "tags": [

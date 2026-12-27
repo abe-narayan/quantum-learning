@@ -3,30 +3,26 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Static-analysis guard for the accessibility/theme/mobile audit pass over
- * layout, search, curriculum, problems, glossary, map, currentQuantum, the
- * pillar landing pages (mechanics/computing/hardware/software), learn/about,
- * the root error/not-found boundaries, and the five owned `ui/` primitives
- * (Button, Badge, Card, Container).
+ * Static-analysis guard for colors in layout, search, curriculum, problems,
+ * glossary, map, currentQuantum, the pillar landing pages
+ * (mechanics/computing/hardware/software), learn/about, the root
+ * error/not-found boundaries, and `ui/Button.tsx`.
  *
  * Every color in this app is supposed to flow through a design token
  * (`var(--foreground)`, `text-muted-foreground`, `bg-pillar-wash`, ...) so it
- * resolves correctly in both the dark (default) and light ("laboratory
- * notebook") themes. A literal hex/rgb value or a raw Tailwind palette class
+ * resolves correctly in both the light and dark themes. A literal hex/rgb
+ * value or a raw Tailwind palette class
  * (`text-slate-400`, `bg-zinc-900`) bypasses that system entirely and, by
  * construction, looks right in exactly one theme.
  *
  * This is the sibling of `ownedNoHardcodedColors.test.ts` (same directory),
- * which guards the *other* audit pass's directories (home/lessons/apex/
- * mastery/quantum + Section/Typography/Panel). That file's own comment notes
- * eight agents editing concurrently and deliberately scopes itself away from
- * everything this file covers — so this file exists to close that gap for
- * the surfaces actually owned here, rather than leaving them unchecked.
+ * which guards the other directories (home, lessons, apex, mastery, quantum).
+ * Each file lists what it covers.
  */
 
 const SRC_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
-/** Directories and files this audit pass owns. */
+/** Directories and files this test covers. */
 const OWNED_DIRS = [
   "src/components/layout",
   "src/components/search",
@@ -51,9 +47,6 @@ const OWNED_FILES = [
   "src/app/error.tsx",
   "src/app/global-error.tsx",
   "src/components/ui/Button.tsx",
-  "src/components/ui/Badge.tsx",
-  "src/components/ui/Card.tsx",
-  "src/components/ui/Container.tsx",
 ];
 
 function walk(dir: string): string[] {
@@ -111,7 +104,7 @@ const WHITE_BLACK_CLASS = new RegExp(`\\b(?:${UTILITY_ROOTS})-(?:white|black)(?:
 
 /** Hex color literal, 3/4/6/8 digits, e.g. `#0a0e17`, `#fff`. Excludes a `#`
  *  immediately preceded by `&` — an HTML numeric character reference like
- *  `&#8646;` (used for glyphs such as the "⇆" in CurrentQuantumCard) reads
+ *  `&#8646;` (used for glyphs such as "⇆") reads
  *  as `#8646` to a naive scan but isn't a color literal at all. */
 const HEX_LITERAL = /(?<!&)#[0-9a-fA-F]{3,8}\b/g;
 
@@ -138,9 +131,9 @@ const KNOWN_EXCEPTIONS: Record<string, string[]> = {
 };
 
 describe("audited files use design tokens, not hard-coded colors", () => {
-  it("found at least one owned .tsx file to scan", () => {
-    // A guard against the scan silently checking nothing if the ownership
-    // paths above ever drift from the real directory layout.
+  it("found at least one covered .tsx file to scan", () => {
+    // A guard against the scan silently checking nothing if the paths above
+    // ever drift from the real directory layout.
     expect(ownedFiles.length).toBeGreaterThan(10);
   });
 

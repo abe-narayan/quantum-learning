@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const whyPlaneWaveNotNormalizable: ConceptualProblem = {
   meta: {
     slug: "why-plane-wave-not-normalizable",
-    title: "Why a Plane Wave Cannot Be Normalized",
+    title: "A Plane Wave and the Normalization Integral",
     course: "wave-mechanics",
     lesson: "quantum-mechanics/wave-mechanics/free-particle-wave-packets",
     difficulty: "intermediate",
@@ -14,24 +14,24 @@ export const whyPlaneWaveNotNormalizable: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "In one or two sentences, explain why a single plane wave e^(ikx) cannot represent a physical particle state, using the normalization condition.",
+    prompt: "In one or two sentences, explain why a single plane wave $e^{ikx}$ cannot represent a physical particle state, using the normalization condition.",
     placeholder: "Explain why plane waves aren't normalizable...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["|e^(ikx)|^2 = 1", "constant", "modulus 1 everywhere", "never decays", "does not decay", "same everywhere"],
+        phrases: ["|e^(ikx)|^2 = 1", "constant", "modulus 1 everywhere", "never decays", "does not decay", "same everywhere", "uniform", "flat", "independent of x", "magnitude 1", "unit modulus"],
         missingFeedback:
           "Compute the probability density of a plane wave first. Say what it equals as a function of position.",
       },
       {
-        phrases: ["diverges", "integral over all space is infinite", "cannot be normalized"],
+        phrases: ["diverges", "integral over all space is infinite", "cannot be normalized", "blows up", "does not converge", "integral is infinite", "infinite norm", "not normalizable"],
         missingFeedback:
           "You have the density. Now integrate it over all space and say what you get, and what that means for normalizing the state.",
       },
     ],
-    incorrectFeedback: "You said a plane wave has definite momentum, or that it is 'not a real state'. Both are true and neither answers the question. Compute |e^(ikx)|^2 explicitly, then try to carry out the integral over all of x and say what stops you.",
+    incorrectFeedback: "A plane wave having definite momentum, or being 'not a real state', is true but does not answer the question. Compute $|e^{ikx}|^2$ explicitly, then try to carry out the integral over all of $x$ and say what stops you.",
     partialFeedback: "You have half of it. The other half is the arithmetic of the normalization condition itself: write the integral down with the value you just computed inserted, and evaluate it.",
     modelAnswers: [
       "The probability density of a plane wave is constant, the same everywhere and never decaying. Integrating a constant over all space diverges, so the normalization integral is infinite and no rescaling can fix it: it cannot be normalized.",
@@ -39,8 +39,8 @@ export const whyPlaneWaveNotNormalizable: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Normalization is a statement about the integral of |psi|^2 over the whole line, so begin by working out the integrand." },
-    { text: "e^(ikx) sits on the unit circle for every real x. Write its squared modulus as a function of x and notice that x has dropped out." },
+    { text: "Normalization is a statement about the integral of $|\\psi|^2$ over the whole line, so begin by working out the integrand." },
+    { text: "$e^{ikx}$ sits on the unit circle for every real $x$. Write its squared modulus as a function of $x$ and notice that $x$ has dropped out." },
     { text: "Now integrate that from minus infinity to plus infinity, and compare the result with what normalization demands." },
   ],
   solution: {

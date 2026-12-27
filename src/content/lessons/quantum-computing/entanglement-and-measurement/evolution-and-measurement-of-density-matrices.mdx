@@ -1,12 +1,14 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { InteractiveSection } from "@/components/mdx/InteractiveSection";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { BarChartExplorer, TurnAndMeasureFigure } from "@/components/visualizations/lazy";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { IDENTITY, PAULI_X, PAULI_Y, PAULI_Z, HADAMARD } from "@/lib/quantum/gates";
 import { outerProduct } from "@/lib/quantum/projectors";
 import { evolveDensityMatrix, densityMatrixMeasurementProbability } from "@/lib/quantum/densityMatrix";
+import { Sym } from "@/components/figure/Symbols";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices"
@@ -47,53 +49,46 @@ export const gateEvolutionFrames = gateEvolutionCases.map(({ name, gate }) => ({
 export const lessonMeta = {
   title: "Unitary Evolution and Measurement of Density Matrices",
   description:
-    "Gates and measurement, rebuilt for density matrices: ρ'=UρU† derived from the state-vector rule, the generalized Born rule and collapse formula derived the same way, and a mixed-state measurement worked out that a state vector alone could never express.",
+    "How gates and measurements act on a density matrix, derived from the rules for state vectors.",
   course: "entanglement-and-measurement",
   module: "evolution-and-measurement-of-density-matrices",
   order: 1,
   difficulty: "advanced",
   estimatedMinutes: 30,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure"],
   objectives: [
-    "Derive ρ'=UρU† from the state-vector evolution rule, and extend it to mixtures by linearity",
-    "Derive the generalized Born rule pᵢ=Tr(Pᵢρ) and the post-measurement collapse formula",
-    "Compute a measurement on a genuinely mixed state, with no state-vector equivalent available",
+    "Derive $\\rho ' = U\\rho U^{\\dagger}$ from the state-vector evolution rule, and extend it to mixtures by linearity",
+    "Derive the generalized Born rule $p_i = \\operatorname{Tr}(P_i\\rho)$ and the post-measurement collapse formula",
+    "Compute a measurement on a mixed state with no state-vector equivalent",
   ],
 };
 
 <LessonHook eyebrow="Measuring a state with no state vector">
-ρ can be evolved by a gate and measured, the way a state vector can, and with the same formulas. The difference shows up in one case a state vector cannot reach: measuring a state that has no state vector at all.
+A qubit prepared as $|0\rangle$ three quarters of the time and $|1\rangle$ one quarter of the time has no single state vector, only a density matrix. You can still send it through a gate, and you can still measure it.
 </LessonHook>
 
-## Fixed states are not enough
+## Gates and measurement for density matrices
 
-Every density-matrix tool built so far in this course has described a
-*fixed* state, sitting still. Real qubits get acted on by gates and
-measured, so the formalism needs both operations before it is usable.
+So far $\rho$ has only described a state sitting still. Qubits have gates
+applied to them and get measured, so we need both operations. Neither one
+takes a new postulate. Both come from the state-vector rules you already
+have, extended to mixtures by linearity, and collapse also needs Bayes'
+rule.
 
-Neither requires a new postulate. Both fall out of the state-vector rules
-you already have, extended to mixtures by linearity, and the derivations
-below are four lines each. The payoff is at the end, where the same
-formulas keep working on $I/2$, a state no ket describes.
+## Evolution, measurement and collapse
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Quantum_Computer_%283796519198%29.jpg"
-  alt="D-Wave superconducting quantum computer undergoing characterization testing"
-  caption="A real quantum processor undergoing characterization testing. Every gate and every measurement derived algebraically here (ρ'=UρU†, the generalized Born rule) is what happens physically inside a device like this."
-  credit="Steve Jurvetson"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Quantum_Computer_(3796519198).jpg"
-  license="CC BY 2.0"
-/>
-
-## Evolution and the Born rule, both by linearity
-
-### Unitary evolution: ρ' = UρU†
+### Unitary evolution of ρ
 
 For a pure state, $|\psi\rangle\to U|\psi\rangle$ under a gate $U$.
 Its density matrix transforms as:
 
 $$
-\rho' = (U|\psi\rangle)(U|\psi\rangle)^\dagger = U|\psi\rangle\langle\psi|U^\dagger = U\rho U^\dagger
+\begin{aligned}
+\rho' &= (U|\psi\rangle)(U|\psi\rangle)^\dagger \\
+&= U|\psi\rangle\langle\psi|U^\dagger \\
+&= U\rho U^\dagger
+\end{aligned}
 $$
 
 For a mixture $\rho=\sum_ip_i|\psi_i\rangle\langle\psi_i|$, every
@@ -102,39 +97,43 @@ linear in each $|\psi_i\rangle\langle\psi_i|\to U|\psi_i\rangle\langle\psi_i|U^\
 term:
 
 $$
-\rho' = \sum_i p_i\, U|\psi_i\rangle\langle\psi_i|U^\dagger = U\left(\sum_i p_i|\psi_i\rangle\langle\psi_i|\right)U^\dagger = U\rho U^\dagger
+\begin{aligned}
+\rho' &= \sum_i p_i\, U|\psi_i\rangle\langle\psi_i|U^\dagger \\
+&= U\left(\sum_i p_i|\psi_i\rangle\langle\psi_i|\right)U^\dagger \\
+&= U\rho U^\dagger
+\end{aligned}
 $$
 
-The same formula holds for *any* valid density matrix, mixed or pure:
-not a new postulate, but a direct consequence of every component obeying
-the ordinary Schrödinger-picture evolution rule. Trace is preserved
+The same formula holds for *any* valid density matrix, mixed or pure,
+because every component obeys the ordinary Schrödinger-picture evolution
+rule. Trace is preserved
 ($\text{Tr}(U\rho U^\dagger)=\text{Tr}(\rho U^\dagger U)=\text{Tr}(\rho)$
 by cyclic trace and $U^\dagger U=I$), and <Term id="hermitian-operator">Hermiticity</Term> is preserved
 directly ($(U\rho U^\dagger)^\dagger=U\rho^\dagger U^\dagger=U\rho U^\dagger$
-since $\rho^\dagger=\rho$), so $\rho'$ is guaranteed to still be a valid
-density matrix. `evolveDensityMatrix` implements exactly $U\rho U^\dagger$,
-and this module's tests confirm trace, Hermiticity, purity, *and*
-entropy are all unchanged by evolution under $X,Y,Z,H$: unitary
-evolution can rotate a mixture around, but it cannot make it more or
-less mixed.
+since $\rho^\dagger=\rho$). $U\rho U^\dagger$ also has the same eigenvalues
+as $\rho$, so $\rho'$ is still a valid density matrix with the same purity
+and entropy: unitary evolution can rotate a mixture around, but it cannot
+make it more or less mixed.
 
 ### The generalized Born rule
 
 For a projector $P$ onto some measurement outcome, the ordinary <Term id="born-rule">Born
-rule</Term> is $p=\langle\psi|P|\psi\rangle$. By the same trace trick as
-Lesson 1:
+rule</Term> is $p=\langle\psi|P|\psi\rangle$. By the same trace trick as in
+[From State Vectors to Density Matrices](/lessons/quantum-computing/entanglement-and-measurement/from-state-vectors-to-density-matrices):
 
 $$
-p = \langle\psi|P|\psi\rangle = \text{Tr}(P|\psi\rangle\langle\psi|) = \text{Tr}(P\rho) = \text{Tr}(\rho P)
+\begin{aligned}
+p &= \langle\psi|P|\psi\rangle \\
+&= \text{Tr}(P|\psi\rangle\langle\psi|) \\
+&= \text{Tr}(P\rho) = \text{Tr}(\rho P)
+\end{aligned}
 $$
 
 For a mixture, linearity again extends this immediately:
 $p=\sum_ip_i\langle\psi_i|P|\psi_i\rangle=\sum_ip_i\text{Tr}(P\rho_i)=\text{Tr}(P\rho)$
 using $\rho=\sum_ip_i\rho_i$. So $p=\text{Tr}(\rho P)$ is the *same*
-formula for pure and mixed states alike. `densityMatrixMeasurementProbability`
-implements exactly this, and agrees with the ordinary
-`StateVector`-based Born rule to numerical precision for every pure
-state tested (a direct regression test, not a one-off check).
+formula for pure and mixed states alike. For a pure state it is exactly
+the ordinary state-vector Born rule.
 
 ### Collapse
 
@@ -142,15 +141,39 @@ For a pure state, measuring outcome $P$ <Term id="wavefunction-collapse">collaps
 $|\psi\rangle\to\frac{P|\psi\rangle}{\sqrt p}$. Its density matrix:
 
 $$
-\rho_{\text{after}} = \frac{P|\psi\rangle\langle\psi|P^\dagger}{p} = \frac{P\rho P}{p}
+\rho_{\text{after}} = \frac{P|\psi\rangle\langle\psi|P^\dagger}{p}
 $$
 
-(using $P^\dagger=P$, since projectors are Hermitian, and $p=\text{Tr}(P\rho)$
-from above). `densityMatrixCollapse` implements exactly $P\rho P/p$, and
-for a pure state this reproduces the ordinary state-vector collapse
-exactly, checked directly in this module's tests.
+Projectors are Hermitian, $P^\dagger=P$, so this is
 
-### Measuring a genuinely mixed state
+<LabeledEquation labels={[
+  { term: "t-ev-keep", symbol: "PρP", text: "keep what agrees with the outcome", narrow: "keep what agrees", side: "above" },
+  { term: "t-ev-norm", symbol: "p", text: "divide so the trace is 1 again", narrow: "restore trace 1", side: "below" },
+]}>
+
+$$
+\rho_{\text{after}} = \frac{\term{t-ev-keep}{P\rho P}}{\term{t-ev-norm}{p}}
+$$
+
+</LabeledEquation>
+
+with $p=\text{Tr}(P\rho)$ from above. For a pure state this reproduces the
+ordinary state-vector collapse exactly.
+
+For a mixture, linearity alone is not enough, because dividing by $p$ is
+not a linear step. Say $|\psi_i\rangle$ was prepared with probability
+$p_i$ and gives this outcome with probability
+$q_i=\langle\psi_i|P|\psi_i\rangle$, so that $p=\sum_ip_iq_i$. Having
+seen the outcome, Bayes' rule changes the weight of component $i$ to
+$p_iq_i/p$. Average the collapsed states with those new weights:
+
+$$
+\rho_{\text{after}} = \sum_i \frac{p_iq_i}{p}\,\frac{P|\psi_i\rangle\langle\psi_i|P}{q_i} = \frac{P\rho P}{p}
+$$
+
+The $q_i$ cancel, and the same formula comes out.
+
+### Measuring a mixed state
 
 Here is the case with no state-vector equivalent at all. Take
 $\rho=I/2$, the maximally mixed qubit, and measure the computational
@@ -159,14 +182,14 @@ both numbers: the probability of outcome 0, and what the state becomes
 afterward.
 
 <PredictBeforeReveal
-  question="ρ=I/2 has no state vector at all: total ignorance about the qubit's basis state. What happens when you measure P₀=|0⟩⟨0|?"
+  question="$\rho = I/2$ has no state vector at all: total ignorance about the qubit's basis state. What happens when you measure $P_0 = |0\rangle\langle 0|$?"
   options={[
-    { label: "p₀ is undefined, since there is no |ψ⟩ to apply the Born rule to", value: "undefined" },
-    { label: "p₀=0.5, but the state stays mixed afterward, because no measurement can remove classical ignorance", value: "half-mixed" },
-    { label: "p₀=0.5, and the state collapses to the pure |0⟩⟨0|", value: "half-pure" },
+    { label: "$p_0$ is undefined, since there is no $|\\psi\\rangle$ to apply the Born rule to", value: "undefined" },
+    { label: "$p_0 = 0.5$, but the state stays mixed afterward, because no measurement can remove classical ignorance", value: "half-mixed" },
+    { label: "$p_0 = 0.5$, and the state collapses to the pure $|0\\rangle\\langle 0|$", value: "half-pure" },
   ]}
   correctValue="half-pure"
-  explanation="Both p=Tr(ρP) and the collapse formula ρ_after=PρP/p are defined for any valid density matrix, not only pure ones, which is the point of rederiving them through the trace trick above. p₀ comes out to 0.5, and the post-measurement state collapses all the way to the pure state |0⟩⟨0|, even though the state you began with had no state vector. Measurement can turn a mixed state pure; a unitary never can."
+  explanation="Both $p = \operatorname{Tr}(\rho P)$ and the collapse formula $\rho ' = P\rho P/p$, rederived through the trace trick above, are defined for any valid density matrix and not only pure ones. $p_0$ comes out to 0.5, and the post-measurement state collapses all the way to the pure state $|0\rangle\langle 0|$, even though the state you began with had no state vector. Measurement can turn a mixed state pure; a unitary on that qubit never can."
 />
 
 $$
@@ -180,43 +203,30 @@ $$
 $$
 
 So after outcome 0, the state collapses to the pure state
-$|0\rangle\langle0|$, and it does so with probability $0.5$. There is no
-$|\psi\rangle$ this calculation could have used instead. $I/2$ has no state
-vector, and yet its measurement statistics and its post-measurement state
-are both well-defined, and both match what intuition says: measuring a
-totally random qubit in the computational basis gives 0 or 1 on even odds,
-and afterward you know which one you got.
+$|0\rangle\langle0|$, and it does so with probability $0.5$. No
+$|\psi\rangle$ could have been used in this calculation, since $I/2$ has no
+state vector, and yet its measurement statistics and its post-measurement
+state are both well-defined. Both match intuition: measure a totally random
+qubit in the computational basis and you get 0 or 1 on even odds, and
+afterward you know which one you got.
 
-Laid out as two short pipelines, evolution and measurement are each a
-handful of steps, not a wall of algebra to re-derive every time:
+The two operations move a qubit's point in the Bloch ball in different ways.
+A gate turns it at a fixed distance from the center. A measurement of $Z$
+sends it to the pole that matches the outcome, outcome 0
+<Sym name="up" /> at the top or outcome 1 <Sym name="down" /> at the bottom,
+even from the center, where $\rho=I/2$.
 
-<PipelineDiagram
-  steps={[
-    { label: "ρ" },
-    { label: "apply U", detail: "ρ → UρU†" },
-    { label: "ρ′" },
-  ]}
-  ariaLabel="Unitary evolution pipeline: rho, apply U, rho prime"
-/>
+<TurnAndMeasureFigure />
 
-<PipelineDiagram
-  steps={[
-    { label: "ρ" },
-    { label: "measure P", detail: "p = Tr(Pρ)" },
-    { label: "collapse", detail: "ρ_after = PρP / p", highlight: true },
-  ]}
-  ariaLabel="Measurement pipeline: rho, measure P, collapse to PρP over p"
-/>
+The chart below takes $\rho=\begin{pmatrix}0.75&0\\0&0.25\end{pmatrix}$,
+the matrix from practice question 1, through five different gates,
+$\rho'=U\rho U^\dagger$, and then measures it with the generalized Born rule
+$p_0=\text{Tr}(P_0\rho')$.
 
-Practice Question 1 below asks what $X$ does to
-$\rho=\begin{pmatrix}0.75&0\\0&0.25\end{pmatrix}$; this is exactly that
-$\rho$, evolved by $\rho'=U\rho U^\dagger$ under five different gates and
-then measured with the generalized Born rule $p_0=\text{Tr}(P_0\rho')$,
-both computed live by this lesson's own `evolveDensityMatrix` and
-`densityMatrixMeasurementProbability` functions:
-
-<InteractiveSection title="Evolve, then measure, five different gates" description="The same mixed state ρ=diag(0.75,0.25) from the practice questions, evolved by ρ'=UρU† for each gate, then measured with p(0)=Tr(P₀ρ'). Z leaves the diagonal state alone; X and Y swap the 0.75/0.25 split; H produces something in between, since it mixes the basis instead of just permuting it.">
+<InteractiveSection title="Five gates, then a measurement" description="$\rho = \operatorname{diag}(0.75,0.25)$ is evolved by $\rho' = U\rho U^{\dagger}$ for each gate and then measured with $p(0) = \operatorname{Tr}(P_0\rho ')$. Z leaves the diagonal state alone, X and Y swap the 0.75/0.25 split, and H lands in between, because it mixes the basis states instead of swapping them.">
   <BarChartExplorer
+    xName="state measured"
+    yName="probability of outcome 0"
     frames={gateEvolutionFrames}
     sliderLabel="gate U"
     ariaLabel="Probability of measuring outcome 0 before and after evolving rho equals diagonal 0.75, 0.25 by each of the gates I, X, Y, Z, H"
@@ -224,42 +234,23 @@ both computed live by this lesson's own `evolveDensityMatrix` and
   />
 </InteractiveSection>
 
-## No new postulates were needed
-
-Gates and measurement extend to density matrices with no new physical
-postulates. Every formula here is an algebraic consequence of the ordinary
-state-vector rules, extended to mixtures by linearity. What is new is
-scope: the formulas apply to states like $I/2$, or one qubit of an
-entangled pair, that no state vector represents.
-
 ## Hadamard applied to the maximally mixed state
 
 **Apply the Hadamard gate to $\rho=I/2$, and explain the result.**
 
-$H(I/2)H^\dagger = \tfrac12HH^\dagger = \tfrac12HH^{-1}=\tfrac12I$
-(since $H$ is both Hermitian and unitary, $H^\dagger=H^{-1}=H$, so
-$HH^\dagger=I$). The maximally mixed state is unchanged by any unitary
-gate, not only by $H$. That makes physical sense. $I/2$ represents total
-ignorance about which of any orthonormal basis's two states the qubit is
-in, and rotating total ignorance leaves total ignorance, re-expressed in a
-basis that looks identical to $I/2$ anyway.
+$H(I/2)H^\dagger = \tfrac12HH^\dagger = \tfrac12I$, since $H$ is unitary.
+The gate has no visible effect: $I/2$ gives even odds in every basis, so
+turning the basis leaves nothing to see.
 
-## The dagger is what keeps rho Hermitian
+## Where does the dagger go?
 
-<Callout type="warning">
-**Forgetting the dagger in ρ'=UρU†.** It's $U\rho U^\dagger$, not
-$U\rho U$ or $U^\dagger\rho U$: the dagger on the right is what
-guarantees $\rho'$ stays Hermitian. Dropping or misplacing it produces a
-matrix that generally isn't even a valid density matrix.
-</Callout>
+It's $U\rho U^\dagger$. The dagger on the right is what guarantees $\rho'$
+stays Hermitian, and without it, $U\rho U$ generally isn't even a valid
+density matrix. Putting the dagger on the wrong side, $U^\dagger\rho U$,
+does give a valid density matrix, but it is the one the inverse gate
+$U^\dagger$ would produce.
 
-<Callout type="note">
-**Assuming Tr(ρP) needs ρ to come from a single ψ.** It does not. The
-derivation above shows $p=\text{Tr}(\rho P)$ holds for *any* valid density
-matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. Apply $X$ to $\rho=\begin{pmatrix}0.75&0\\0&0.25\end{pmatrix}$ using
    $\rho'=X\rho X^\dagger$, and interpret the result physically (Hint:
@@ -272,10 +263,13 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
    $X$ is its own adjoint, so $\rho' = X\rho X$:
 
    $$
-   X\rho X = \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0.75&0\\0&0.25\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} = \begin{pmatrix}0.25&0\\0&0.75\end{pmatrix}
+   \begin{aligned}
+   X\rho X &= \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0.75&0\\0&0.25\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} \\
+   &= \begin{pmatrix}0.25&0\\0&0.75\end{pmatrix}
+   \end{aligned}
    $$
 
-   `evolveDensityMatrix` returns exactly this. Physically, the ensemble was
+   Physically, the ensemble was
    "$|0\rangle$ three quarters of the time, $|1\rangle$ one quarter"; $X$
    turns every $|0\rangle$ into $|1\rangle$ and vice versa, so the new
    ensemble is "$|1\rangle$ three quarters, $|0\rangle$ one quarter". The
@@ -284,23 +278,22 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
    $(0,0,-0.5)$, a half turn about the $x$-axis.
 
    Purity and entropy are unchanged: $\text{Tr}(\rho^2)=0.5625+0.0625=0.625$
-   before and after, and the entropy is $0.8113$ bits both times, which the
-   engine confirms. That had to happen because a unitary conjugation
+   before and after, and the entropy is $0.8113$ bits both times. That had to happen because a unitary conjugation
    preserves eigenvalues. $X\rho X^\dagger$ is a similarity transformation,
    so its characteristic polynomial is the same as $\rho$'s, and every
    function of the eigenvalues alone, purity and entropy included, comes
    out identical.
 
    Read geometrically it is the same statement: a unitary rotates the Bloch
-   ball rigidly about its centre, so radii are preserved, and purity and
+   ball rigidly about its center, so radii are preserved, and purity and
    entropy both depend only on $|\vec r|$. A gate can point a state
    anywhere on its sphere of fixed radius and cannot move it to a different
    sphere.
 
-   The wrong turn is writing $\rho' = X\rho$ and stopping. That gives
+   Writing $\rho' = X\rho$ and stopping is a mistake. That gives
    $\begin{pmatrix}0&0.25\\0.75&0\end{pmatrix}$, which is not Hermitian,
-   has trace $0$, and is not a state at all. The sandwich is not decoration:
-   $\rho$ carries a ket *and* a bra, so a gate has to act on both sides,
+   has trace $0$, and is not a state at all. Both sides are needed because
+   $\rho$ carries a ket *and* a bra, so a gate has to act on both,
    $U$ on the ket and $U^\dagger$ on the bra.
 
    </details>
@@ -320,13 +313,14 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
    and the collapse rule gives
 
    $$
-   \rho_{\text{after}} = \frac{P_1\rho P_1}{p_1} = \frac{1}{0.25}\begin{pmatrix}0&0\\0&0.25\end{pmatrix} = \begin{pmatrix}0&0\\0&1\end{pmatrix} = |1\rangle\langle1| .
+   \begin{aligned}
+   \rho_{\text{after}} &= \frac{P_1\rho P_1}{p_1} \\
+   &= \frac{1}{0.25}\begin{pmatrix}0&0\\0&0.25\end{pmatrix} \\
+   &= \begin{pmatrix}0&0\\0&1\end{pmatrix} = |1\rangle\langle1| .
+   \end{aligned}
    $$
 
-   `densityMatrixMeasurementProbability` returns $0.25$ and
-   `densityMatrixCollapse` returns $\mathrm{diag}(0,1)$.
-
-   Two things happened at once and they are worth separating. The
+   Two things happened at once. The
    probability came straight off the diagonal, because $\rho$ is diagonal
    and $P_1$ picks out one entry; $0.25$ is exactly the classical
    probability the ensemble assigned to $|1\rangle$, as it must be for a
@@ -334,21 +328,21 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
    with purity $0.625$ and entropy $0.811$ bits, to pure, with purity $1$
    and entropy $0$.
 
-   That second part is the point worth carrying forward. The last question
-   showed that no gate can change a state's entropy. Measurement can, and
-   it did: this one destroyed $0.811$ bits of uncertainty. There is no
+   That second part is the one to carry forward. The last question
+   showed that no gate on this qubit can change its entropy. Measurement can,
+   and this one destroyed $0.811$ bits of uncertainty. There is no
    contradiction, because measurement is not a unitary. It selects a branch
    and renormalizes, which is exactly the operation a rigid rotation of the
    Bloch ball cannot perform.
 
-   The wrong turn is expecting a mixed state to stay mixed, on the
-   reasoning that classical ignorance cannot be removed by a quantum
-   measurement. It can, when the measurement asks the question the
-   ignorance was about. Ask a different question and it does not: question
-   3 measures $I/2$ in the $X$ basis and also lands on a pure state, while
-   measuring $\rho=\mathrm{diag}(0.75,0.25)$ in the $X$ basis leaves you
-   with $|+\rangle$ or $|-\rangle$, again pure, but having learned nothing
-   about the original bias.
+   Expecting a mixed state to stay mixed, on the reasoning that classical
+   ignorance cannot be removed by a quantum measurement, is a mistake. A
+   projective measurement of a qubit leaves a pure state whichever basis it
+   uses. What the basis decides is which question gets answered. If
+   $\rho=\mathrm{diag}(0.75,0.25)$ was built from $|0\rangle$ and
+   $|1\rangle$, a $Z$ measurement tells you which one was prepared. An $X$
+   measurement leaves you with $|+\rangle$ or $|-\rangle$ on even odds,
+   again pure, but having learned nothing about the original bias.
 
    </details>
 
@@ -361,11 +355,14 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
    Use the Born rule with $\rho=\tfrac12 I$ and pull the scalar out:
 
    $$
-   p_+ = \text{Tr}\left(\tfrac12 I \cdot P_+\right) = \tfrac12\text{Tr}(P_+) = \tfrac12 \cdot 1 = \tfrac12
+   \begin{aligned}
+   p_+ &= \text{Tr}\left(\tfrac12 I \cdot P_+\right) \\
+   &= \tfrac12\text{Tr}(P_+) = \tfrac12 \cdot 1 = \tfrac12
+   \end{aligned}
    $$
 
    using the fact that a projector onto a one-dimensional subspace has
-   trace $1$. The engine returns $0.5$. The same two lines give
+   trace $1$. The same two lines give
    $p_- = \tfrac12$, and the two sum to $1$ as they must.
 
    Notice how little the calculation used. It never mentioned $|+\rangle$,
@@ -375,18 +372,20 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
    every basis at once, which is what "maximally mixed" means and why no
    measurement can reveal which ensemble prepared it.
 
-   The collapse is the surprise. $P_+ (I/2) P_+ / p_+ = |+\rangle\langle+|$,
-   a pure state with entropy $0$, and the engine confirms it. So a
+   The collapse is more surprising. $P_+ (I/2) P_+ / p_+ = |+\rangle\langle+|$,
+   a pure state with entropy $0$. So a
    measurement on a completely featureless state still produces a
-   completely definite one. Nothing was learned about the past, since both
-   outcomes were equally likely whatever the preparation had been, and yet
-   the future is now fully determined. Measurement's two roles, extracting
-   information and preparing a state, come apart cleanly here: this one
-   does the second and none of the first.
+   completely definite one. The outcome says nothing about which ensemble
+   was used, since every recipe for $I/2$ gives these same odds (someone
+   who already knows the qubit came from an $X$-basis recipe does learn
+   which state was sent). Yet the future is now fully determined.
+   Measurement's two roles, extracting information and preparing a state,
+   come apart here: this one prepares a state while saying nothing about the
+   recipe.
 
-   The wrong turn is expecting $I/2$ to give $50/50$ in the $Z$ basis but
-   something else in $X$, by analogy with $\rho_{|+\rangle}$, which is
-   $50/50$ in $Z$ and certain in $X$. That analogy is exactly backwards.
+   Expecting $I/2$ to give $50/50$ in the $Z$ basis but something else in
+   $X$, by analogy with $\rho_{|+\rangle}$, which is $50/50$ in $Z$ and
+   certain in $X$, is a mistake. That analogy is backwards.
    The two states share a diagonal and differ in their coherences, and it
    is the coherences that make $|+\rangle$ certain in the $X$ basis. $I/2$
    has none, so it has no basis in which it is certain of anything.
@@ -396,7 +395,8 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
 4. Prove, in general, that $U(I/2)U^\dagger=I/2$ for *any* unitary $U$
    (not just $H$), using only $UU^\dagger=I$ and linearity of scalar
    multiplication over matrices. Then say what this implies about whether
-   any gate can lower a qubit's entropy, and name an operation that can.
+   any single-qubit gate can lower a qubit's entropy, and name an operation
+   that can.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -408,34 +408,28 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
    $$
 
    Three steps, none of which needs to know anything about $U$ beyond
-   $UU^\dagger=I$. The engine's check with $H$ is one instance; the proof
-   covers every gate at once, including gates nobody has built.
+   $UU^\dagger=I$. The check with $H$ above is one instance; the proof
+   covers every single-qubit gate at once, including gates nobody has built.
 
    $I/2$ is therefore a fixed point of every unitary. Geometrically it is
-   the centre of the Bloch ball, and a rotation about the centre leaves the
-   centre alone, which is the same fact without the algebra.
+   the center of the Bloch ball, and a rotation about the center leaves the
+   center alone, which is the same fact without the algebra.
 
-   The implication for entropy is a hard no. Unitary conjugation preserves
+   For entropy, then, the answer is no. Unitary conjugation preserves
    eigenvalues, so it preserves every function of them, entropy included:
-   $S(U\rho U^\dagger)=S(\rho)$ for every $\rho$ and every $U$. No gate,
-   and no circuit of gates however long, can lower a qubit's entropy by
-   even a fraction of a bit. A maximally mixed qubit stays maximally mixed
-   forever under any closed-system evolution.
+   $S(U\rho U^\dagger)=S(\rho)$ for every $\rho$ and every $U$ acting on
+   it. No single-qubit gate, and no sequence of them however long, can lower
+   a qubit's entropy by even a fraction of a bit. A maximally mixed qubit
+   that evolves unitarily on its own stays maximally mixed forever.
 
    Two operations can lower it, and both step outside "unitary on this
    qubit alone". Measurement does, as question 2 showed, taking $0.811$
    bits to $0$ by selecting a branch. And interaction with a second system
-   does: entangle the qubit with a fresh one and then discard the partner,
-   and the qubit's entropy changes freely, which is exactly how a
-   refrigerated qubit gets reset to $|0\rangle$ in real hardware. The
-   entropy has to go somewhere, and in both cases it goes into a system you
-   stopped tracking.
-
-   The wrong turn is verifying the claim for $X$, $Y$, $Z$ and $H$ and
-   calling it proved. Those are four matrices out of a continuum, and the
-   pattern they exhibit is real but their agreement is not an argument. The
-   three-line proof above is shorter than checking even one of them by
-   direct multiplication.
+   can: a qubit relaxing toward $|0\rangle$ in a cold environment, or a
+   hardware reset, passes its entropy to that system. A two-qubit gate is
+   such an interaction. A CNOT turns a Bell pair back into a product state,
+   taking each qubit from $1$ bit to $0$, while the pair as a whole keeps an
+   entropy of $0$.
 
    </details>
 
@@ -449,16 +443,7 @@ matrix, mixed or pure, which is what makes the $I/2$ example meaningful.
 - $p=\text{Tr}(\rho P)$ and $\rho_{\text{after}}=P\rho P/p$ are the
   density-matrix versions of the Born rule and collapse: the same
   formulas as the state-vector case, re-derived via the trace trick.
-- Both formulas apply to any valid density matrix, including genuinely
-  mixed states with no state-vector description at all.
+- Both formulas apply to any valid density matrix, including mixed
+  states with no state-vector description at all.
 - The maximally mixed state $I/2$ is invariant under every unitary gate:
   "total ignorance" cannot be rotated away.
-
-## Back to the question Bell states raised
-
-<NextDiscovery>
-[Bell's Theorem and Local Hidden Variables](/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables) returns to
-the question Bell States and Entanglement first raised (why entangled
-correlations can't be explained by any predetermined classical
-description) and proves it rigorously for the first time.
-</NextDiscovery>

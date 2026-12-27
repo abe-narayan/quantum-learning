@@ -2,24 +2,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Minimal CSS custom-property reader, shared by the design-token tests.
+ * Minimal CSS custom-property reader for the design-token tests, which assert
+ * against the real globals.css: a test that restates the expected values can
+ * only restate drift.
  *
- * Both `contrast.test.ts` and `pillars.test.ts` assert against the *real*
- * `src/app/globals.css` rather than a fixture — a test that restates the
- * expected values can only restate drift, not detect it. That means they need
- * to parse it, and parsing CSS with regex has exactly one trap that matters
- * here: **comments**.
- *
- * globals.css is heavily commented, and those comments legitimately quote
- * declaration syntax while explaining it (e.g. a note reading
- * "`--background: var(--depth-0)` on `:root` computes to..."). A naive
- * `--name: value;` scan matches inside that prose and then swallows
- * everything up to the next real semicolon — silently eating the genuine
- * declaration that follows it. That is not hypothetical: it made
- * `[data-pillar="apex"]`'s `--depth-0` disappear from the parse, which turned
- * a passing contrast assertion into a `TypeError` on undefined.
- *
- * So: strip comments first, always.
+ * Strip comments first, always. The stylesheet quotes declaration syntax in
+ * its comments, and a naive `--name: value;` scan matches inside that prose
+ * and swallows the real declaration after it.
  */
 
 const GLOBALS_CSS_PATH = path.resolve(import.meta.dirname, "../../../app/globals.css");

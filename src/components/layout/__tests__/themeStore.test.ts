@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -62,7 +64,35 @@ function stubWindow(localStorage: unknown) {
     },
   };
   vi.stubGlobal("window", fakeWindow);
+  const attributes = new Map<string, string>();
+  // The one element the store adds to <head>, the browser bar's colour.
+  let meta: { attributes: Map<string, string>; setAttribute(n: string, v: string): void; remove(): void } | null = null;
+  vi.stubGlobal("document", {
+    documentElement: {
+      setAttribute: (name: string, value: string) => attributes.set(name, value),
+      removeAttribute: (name: string) => attributes.delete(name),
+    },
+    querySelector: () => meta,
+    createElement: () => {
+      const own = new Map<string, string>();
+      return {
+        attributes: own,
+        setAttribute: (name: string, value: string) => void own.set(name, value),
+        remove: () => {
+          meta = null;
+        },
+      };
+    },
+    head: {
+      prepend: (element: NonNullable<typeof meta>) => {
+        meta = element;
+      },
+    },
+  });
   return {
+    barColor: () => meta?.attributes.get("content"),
+    /** What `<html data-theme>` holds; `undefined` is "follow the device". */
+    theme: () => attributes.get("data-theme"),
     /** Plays back an event the browser would only deliver to *another* tab. */
     dispatchStorage(event: StorageEventLike) {
       (handlers.get("storage") ?? []).forEach((handler) => handler(event));
@@ -80,10 +110,10 @@ describe("theme toggle when storage is unavailable", () => {
     stubWindow(makeBlockedLocalStorage());
     const { getThemeSnapshot, setTheme } = await import("../themeStore");
 
-    expect(getThemeSnapshot()).toBe("dark");
+    expect(getThemeSnapshot()).toBe("system");
     expect(() => setTheme("light")).not.toThrow();
-    // The regression this guards: the snapshot used to stay "dark" here, so
-    // the button was inert on every click for these readers.
+    // The regression this guards: the snapshot used to stay at the default
+    // here, so the control was inert on every click for these readers.
     expect(getThemeSnapshot()).toBe("light");
   });
 
@@ -98,28 +128,38 @@ describe("theme toggle when storage is unavailable", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps cycling, rather than sticking on the first pick", async () => {
+  it("keeps following later picks, rather than sticking on the first", async () => {
     stubWindow(makeBlockedLocalStorage());
-    const { getThemeSnapshot, nextTheme, setTheme } = await import("../themeStore");
+    const { getThemeSnapshot, setTheme } = await import("../themeStore");
 
-    const seen: string[] = [];
-    for (let i = 0; i < 3; i++) {
-      setTheme(nextTheme(getThemeSnapshot()));
-      seen.push(getThemeSnapshot());
+    for (const theme of ["light", "dark", "system"] as const) {
+      setTheme(theme);
+      expect(getThemeSnapshot()).toBe(theme);
     }
-    expect(seen).toEqual(["system", "light", "dark"]);
   });
 
-  it("lets the layout effect apply the theme, instead of deferring to <html>", async () => {
-    stubWindow(makeBlockedLocalStorage());
-    const { hasReaderChosenTheme, setTheme } = await import("../themeStore");
+  it("puts the choice on <html>, with no attribute for system", async () => {
+    const win = stubWindow(makeBlockedLocalStorage());
+    const { setTheme } = await import("../themeStore");
 
-    expect(hasReaderChosenTheme()).toBe(false);
     setTheme("light");
-    // False here would mean `ThemeToggle`'s layout effect keeps honouring
-    // whatever `data-theme` the no-flash script left on <html>, and the page
-    // would not visibly change even though the store did.
-    expect(hasReaderChosenTheme()).toBe(true);
+    expect(win.theme()).toBe("light");
+    setTheme("dark");
+    expect(win.theme()).toBe("dark");
+    setTheme("system");
+    expect(win.theme()).toBeUndefined();
+  });
+
+  it("colors the browser's bar to match, and hands it back to the device", async () => {
+    const win = stubWindow(makeBlockedLocalStorage());
+    const { setTheme } = await import("../themeStore");
+
+    setTheme("dark");
+    expect(win.barColor()).toBe("#0C1626");
+    setTheme("light");
+    expect(win.barColor()).toBe("#E2E8EB");
+    setTheme("system");
+    expect(win.barColor()).toBeUndefined();
   });
 });
 
@@ -200,20 +240,32 @@ describe("theme sync across tabs", () => {
     // `localStorage.clear()` in another tab dispatches an event with a null key.
     win.dispatchStorage({ key: null });
 
-    expect(getThemeSnapshot()).toBe("dark");
+    expect(getThemeSnapshot()).toBe("system");
+    expect(win.theme()).toBeUndefined();
   });
 
-  it("lets the receiving tab apply the change instead of deferring to <html>", async () => {
+  it("applies the other tab's choice to this page", async () => {
     const storage = makeFakeLocalStorage({ "studyquantum:theme": "dark" });
     const win = stubWindow(storage);
-    const { hasReaderChosenTheme, THEME_STORAGE_KEY } = await import("../themeStore");
+    const { THEME_STORAGE_KEY } = await import("../themeStore");
 
-    expect(hasReaderChosenTheme()).toBe(false);
     storage.data.set(THEME_STORAGE_KEY, "light");
     win.dispatchStorage({ key: THEME_STORAGE_KEY });
 
-    // Without this the other tab's change would update the icon and the
-    // aria-label but leave the page itself on the no-flash script's theme.
-    expect(hasReaderChosenTheme()).toBe(true);
+    expect(win.theme()).toBe("light");
+  });
+});
+
+describe("the no-flash scripts", () => {
+  it("are the same in the root layout and on the global error page", () => {
+    // The error page replaces the layout, so it carries its own copy. If the
+    // two drift, a crash shows a different theme from the site around it.
+    const script = (file: string) =>
+      readFileSync(path.resolve(import.meta.dirname, "../../../app", file), "utf8").match(
+        /'\(function\(\)\{.*\}\)\(\)'/
+      )?.[0];
+
+    expect(script("layout.tsx")).toContain("studyquantum:theme");
+    expect(script("global-error.tsx")).toBe(script("layout.tsx"));
   });
 });

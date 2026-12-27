@@ -1,122 +1,222 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Figure } from "@/components/figure/Figure";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { Label, StateDot, labelWidth, type Point } from "@/components/figure/marks";
+import { COLOR, STROKE } from "@/components/figure/spec";
+
 export type GraphNode = {
   id: string;
   label?: string;
-  /** Position in an arbitrary layout unit square (0-1 for both x and y); caller picks the layout. */
+  /** Position in a unit square (0 to 1 both ways); the caller picks the layout. */
   x: number;
   y: number;
-  /** Which side of the cut this node is on, e.g. from a real bitstring's bit value. */
+  /** The node's bit in a measured string, drawn as its half disc. */
   group?: 0 | 1;
+  /** A filled node, for one that passes a test the caption names. */
+  filled?: boolean;
+  /** A second name printed under the node, such as the physical qubit it sits on. */
+  site?: string;
 };
 
 export type GraphEdge = {
   from: string;
   to: string;
-  /** Whether this edge is cut by the current grouping (endpoints in different groups). */
+  /** The edge joins the two sides of a cut: it gets a short stroke across it. */
   cut?: boolean;
+  /** The edge under discussion: drawn heavy. */
+  heavy?: boolean;
+  /** Printed beside the middle of the edge. */
+  label?: string;
 };
 
-const WIDTH = 300;
-const HEIGHT = 260;
+const RADIUS = 15;
+/** Room around the unit square for labels outside the nodes. */
 const PAD = 34;
-const NODE_R = 16;
 
-const GROUP_FILL: Record<0 | 1, string> = {
-  0: "fill-brand",
-  1: "fill-accent",
-};
+const minus = (text: string) => text.replace(/^-/, "−");
 
-/** Text painted on top of a GROUP_FILL circle — each group's paired
- * `-foreground` token, the same convention Button.tsx uses for text on a
- * `--brand`/`--accent` background, rather than a hardcoded `fill-white`
- * that doesn't adapt to either color or theme. */
-const GROUP_TEXT_FILL: Record<0 | 1, string> = {
-  0: "fill-brand-foreground",
-  1: "fill-accent-foreground",
-};
+/* The angle for a label outside a node: clear of its edges, and away from the
+   middle of the graph where there is a choice. */
+function labelAngle(node: Point, neighbours: Point[], centre: Point) {
+  const angle = (to: Point) => Math.atan2(to[1] - node[1], to[0] - node[0]);
+  const gap = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  const outward = Math.atan2(node[1] - centre[1], node[0] - centre[0]);
+  let best = outward;
+  let score = -Infinity;
+  for (let step = 0; step < 8; step++) {
+    const a = (step * Math.PI) / 4;
+    const clear = Math.min(Math.PI, ...neighbours.map((n) => gap(a, angle(n))));
+    const value = Math.min(clear, Math.PI / 2) - 0.2 * gap(a, outward);
+    if (value > score) {
+      best = a;
+      score = value;
+    }
+  }
+  return best;
+}
+
+function draw(nodes: GraphNode[], edges: GraphEdge[], { width }: Frame) {
+  const line = nodes.every((n) => n.y === nodes[0].y);
+  const pad = line ? RADIUS + 4 : PAD;
+  const across = (n: GraphNode) => pad + n.x * (width - 2 * pad);
+  const xs = nodes.map(across).sort((a, b) => a - b);
+  const spacing = line ? Math.min(...xs.slice(1).map((x, i) => x - xs[i])) : Infinity;
+  const r = Math.min(RADIUS, spacing * 0.38);
+  const inside = r >= 14;
+  const widest = Math.max(...nodes.map((n) => labelWidth(n.label ?? n.id)));
+  /* In a crowded row, label every k-th node, counted from the middle. */
+  const every = inside ? 1 : Math.ceil((widest + 8) / spacing);
+  const middle = Math.floor((nodes.length - 1) / 2);
+
+  /* A row needs room above for edge labels, and below for names that do not fit
+     inside the nodes and for sites. */
+  const row = edges.some((e) => e.label) ? 40 : RADIUS + 3;
+  const sites = nodes.some((n) => n.site);
+  const under = (inside ? 0 : 26) + (sites ? 26 : 0);
+  /* A graph is as tall as its nodes reach, so no blank band separates it from
+     its caption. A site name under the lowest node needs a little more room. */
+  const ys = nodes.map((n) => n.y);
+  const top = Math.min(...ys);
+  const unit = width * 0.8 - 2 * pad;
+  const height = line
+    ? row + RADIUS + 3 + under
+    : Math.round((Math.max(...ys) - top) * unit + 2 * pad + (sites ? 14 : 4));
+  const points = new Map(
+    nodes.map((n): [string, Point] => [n.id, [across(n), line ? row : pad + (n.y - top) * unit]]),
+  );
+  const centre: Point = [width / 2, height / 2];
+
+  const edgeMarks = edges.map((edge, i) => {
+    const a = points.get(edge.from);
+    const b = points.get(edge.to);
+    if (!a || !b) return null;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ux = (b[0] - a[0]) / length;
+    const uy = (b[1] - a[1]) / length;
+    const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    // The normal that points up, so a label goes above its edge.
+    const flip = ux > 0 ? 1 : -1;
+    const nx = uy * flip;
+    const ny = -ux * flip;
+    return (
+      <g key={i} stroke={COLOR.ink}>
+        {/* Trimmed to the circles, which are not filled. */}
+        <line
+          x1={a[0] + ux * r}
+          y1={a[1] + uy * r}
+          x2={b[0] - ux * r}
+          y2={b[1] - uy * r}
+          strokeWidth={edge.heavy ? 5 : edge.cut ? STROKE.curve : STROKE.line}
+        />
+        {edge.cut && (
+          <line
+            x1={mid[0] - nx * 9}
+            y1={mid[1] - ny * 9}
+            x2={mid[0] + nx * 9}
+            y2={mid[1] + ny * 9}
+            strokeWidth={STROKE.curve}
+          />
+        )}
+        {edge.label && (
+          <g stroke="none">
+            <Label x={mid[0] + nx * 16} y={mid[1] + ny * 16 + 4} anchor="middle">
+              {edge.label}
+            </Label>
+          </g>
+        )}
+      </g>
+    );
+  });
+
+  const nodeMarks = nodes.map((node, i) => {
+    const p = points.get(node.id)!;
+    const name = minus(node.label ?? node.id);
+    let label: ReactNode = null;
+    if ((i - middle) % every === 0) {
+      if (node.group === undefined && inside) {
+        label = (
+          <Label x={p[0]} y={p[1] + 5.5} anchor="middle" color={node.filled ? COLOR.panel : undefined}>
+            {name}
+          </Label>
+        );
+      } else {
+        const neighbours = edges.flatMap((e) =>
+          e.from === node.id ? [points.get(e.to)!] : e.to === node.id ? [points.get(e.from)!] : [],
+        );
+        const a = line ? Math.PI / 2 : labelAngle(p, neighbours, centre);
+        const reach = r + 13;
+        label = (
+          <Label
+            x={p[0] + Math.cos(a) * reach}
+            y={p[1] + Math.sin(a) * reach + 5.5}
+            anchor={Math.cos(a) > 0.5 ? "start" : Math.cos(a) < -0.5 ? "end" : "middle"}
+          >
+            {name}
+          </Label>
+        );
+      }
+    }
+    return (
+      <g key={node.id}>
+        {node.group === undefined ? (
+          <circle
+            cx={p[0]}
+            cy={p[1]}
+            r={r}
+            fill={node.filled ? COLOR.ink : "none"}
+            stroke={COLOR.ink}
+            strokeWidth={STROKE.outline}
+          />
+        ) : (
+          <StateDot cx={p[0]} cy={p[1]} r={r} outcome={node.group} />
+        )}
+        {label}
+        {node.site && (
+          <Label x={p[0]} y={p[1] + r + (inside ? 23 : 50)} anchor="middle" muted>
+            {node.site}
+          </Label>
+        )}
+      </g>
+    );
+  });
+
+  return {
+    height,
+    content: (
+      <>
+        {edgeMarks}
+        {nodeMarks}
+      </>
+    ),
+  };
+}
 
 /**
- * A small node-and-edge graph diagram for combinatorial-optimization lessons
- * (Max-Cut/QAOA): nodes colored by which side of a cut they're on, edges
- * highlighted when they cross the cut. Node positions and groupings must
- * come from the caller (a real bitstring result, a chosen layout), not be
- * invented here — this component only renders.
+ * Nodes and edges: a Max-Cut split, a device's coupling graph, the line a walker
+ * moves on. Positions, bits and cuts come from the caller; this only draws them.
  */
 export function GraphDiagram({
   nodes,
   edges,
   ariaLabel,
+  caption,
 }: {
   nodes: GraphNode[];
   edges: GraphEdge[];
   ariaLabel: string;
+  caption?: ReactNode;
 }) {
-  const toSvg = (x: number, y: number) => ({
-    x: PAD + x * (WIDTH - 2 * PAD),
-    y: PAD + y * (HEIGHT - 2 * PAD),
-  });
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-
+  const line = nodes.every((n) => n.y === nodes[0].y);
   return (
-    // `tabIndex={0}`. `QAOAExplorer` documents the overflow from the other
-    // side: this component "renders a fixed 300px-wide SVG with no responsive
-    // className of its own — at a 320px viewport, after this instrument's own
-    // padding, the stage has less room than that". Same inside a lesson
-    // column. So this wrapper really scrolls, and an `overflow-x-auto` div is
-    // focusable by default only in Firefox: a keyboard-only reader could not
-    // reach the rightmost graph nodes, which in the Max-Cut figures is where
-    // the cut edges are. No `role`/`aria-label` here — the `<svg>` is already
-    // `role="img"` with the label, and naming the wrapper would announce the
-    // figure twice.
-    <div tabIndex={0} className="not-prose overflow-x-auto panel-inset p-4">
-      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={ariaLabel}>
-        {edges.map((e, i) => {
-          const a = byId.get(e.from);
-          const b = byId.get(e.to);
-          if (!a || !b) return null;
-          const pa = toSvg(a.x, a.y);
-          const pb = toSvg(b.x, b.y);
-          return (
-            <line
-              key={i}
-              x1={pa.x}
-              y1={pa.y}
-              x2={pb.x}
-              y2={pb.y}
-              strokeWidth={e.cut ? 3 : 1.5}
-              strokeDasharray={e.cut ? "6 4" : undefined}
-              // Uncut edges are not background: a Max-Cut figure is read by counting
-              // how many of the graph's edges the partition cuts, which requires
-              // seeing the uncut ones too. On `stroke-border` — the panel-edge token,
-              // 1.41:1 on `--surface-muted` — the denominator of that count was
-              // invisible and the figure degenerated into "some dashed teal lines".
-              // `stroke-axis` clears WCAG 2.1 SC 1.4.11's 3:1; cut edges stay louder
-              // still by colour, by dashing, and by twice the stroke width.
-              className={e.cut ? "stroke-accent" : "stroke-axis"}
-            />
-          );
-        })}
-        {nodes.map((n) => {
-          const p = toSvg(n.x, n.y);
-          return (
-            <g key={n.id}>
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={NODE_R}
-                className={n.group === undefined ? "fill-muted-foreground/60" : GROUP_FILL[n.group]}
-              />
-              <text
-                x={p.x}
-                y={p.y + 4}
-                textAnchor="middle"
-                className={`${n.group === undefined ? "fill-foreground" : GROUP_TEXT_FILL[n.group]} text-[11px] font-semibold`}
-              >
-                {n.label ?? n.id}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
+    <Figure className="not-prose" caption={caption}>
+      {/* 220 is for a column of three; a shared grid can be that narrow. */}
+      <FigureCanvas
+        label={ariaLabel}
+        widths={line ? [220, 350, 720] : [220, 340]}
+        draw={(frame) => draw(nodes, edges, frame)}
+      />
+    </Figure>
   );
 }

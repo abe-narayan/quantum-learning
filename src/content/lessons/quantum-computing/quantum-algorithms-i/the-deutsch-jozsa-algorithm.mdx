@@ -3,16 +3,16 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { StateVector } from "@/lib/quantum/state";
 import { applySingleQubitGate, HADAMARD } from "@/lib/quantum/gates";
 import { applyBitOracle, constantFunction, balancedFunction } from "@/lib/quantum/oracles";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { BarChartExplorer } from "@/components/visualizations/lazy";
+import { DeutschJozsaCircuit } from "@/components/visualizations/QueryCircuits";
 import { InteractiveSection } from "@/components/mdx/InteractiveSection";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { ExternalFigure } from "@/components/mdx/ExternalFigure";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm"
 );
 
-export const deutschJozsaP00 = (f) =>
+export const deutschJozsaState = (f) =>
   [
     (s) => applySingleQubitGate(s, HADAMARD, 0),
     (s) => applySingleQubitGate(s, HADAMARD, 1),
@@ -22,41 +22,41 @@ export const deutschJozsaP00 = (f) =>
     (s) => applySingleQubitGate(s, HADAMARD, 0),
     (s) => applySingleQubitGate(s, HADAMARD, 1),
     (s) => applySingleQubitGate(s, HADAMARD, 2),
-  ]
-    .reduce((s, step) => step(s), StateVector.basis(4, 1))
-    .probabilities()
-    .slice(0, 2)
-    .reduce((a, b) => a + b, 0);
+  ].reduce((s, step) => step(s), StateVector.basis(4, 1));
 
-export const p00Constant = deutschJozsaP00(constantFunction(1));
-export const p00Balanced = deutschJozsaP00(balancedFunction(3));
+export const deutschJozsaDistribution = (f) =>
+  ((probs) =>
+    Array.from({ length: 8 }, (_, z) =>
+      ((p) => (p < 1e-9 ? 0 : p))(probs[2 * z] + probs[2 * z + 1])
+    )
+  )(deutschJozsaState(f).probabilities());
+
+export const majority = (x) => ((x & 1) + ((x >> 1) & 1) + ((x >> 2) & 1) >= 2 ? 1 : 0);
 
 export const djOraclePresets = [
   { label: "constant, f(x) = 0", f: constantFunction(0) },
   { label: "constant, f(x) = 1", f: constantFunction(1) },
-  { label: "balanced, mask 001", f: balancedFunction(1) },
-  { label: "balanced, mask 010", f: balancedFunction(2) },
-  { label: "balanced, mask 011", f: balancedFunction(3) },
-  { label: "balanced, mask 100", f: balancedFunction(4) },
-  { label: "balanced, mask 101", f: balancedFunction(5) },
-  { label: "balanced, mask 110", f: balancedFunction(6) },
-  { label: "balanced, mask 111", f: balancedFunction(7) },
+  ...[1, 2, 3, 4, 5, 6, 7].map((mask) => ({
+    label: `balanced, parity mask ${mask.toString(2).padStart(3, "0")}`,
+    f: balancedFunction(mask),
+  })),
+  { label: "balanced, majority vote", f: majority },
 ];
 
-export const djOracleP00s = djOraclePresets.map((preset) => deutschJozsaP00(preset.f));
-
-export const djOracleFrames = djOraclePresets.map((preset, i) => ({
+export const djOracleFrames = djOraclePresets.map((preset) => ({
   paramLabel: preset.label,
-  bars: [
-    { label: "P(000)", value: djOracleP00s[i], highlight: true, caption: `${(djOracleP00s[i] * 100).toFixed(0)}%` },
-    { label: "P(other)", value: 1 - djOracleP00s[i], caption: `${((1 - djOracleP00s[i]) * 100).toFixed(0)}%` },
-  ],
+  bars: deutschJozsaDistribution(preset.f).map((value, z) => ({
+    label: `|${z.toString(2).padStart(3, "0")}⟩`,
+    value,
+    highlight: z === 0,
+    caption: z === 0 || value > 0 ? `${(value * 100).toFixed(0)}%` : "",
+  })),
 }));
 
 export const lessonMeta = {
   title: "The Deutsch-Jozsa Algorithm",
   description:
-    "One oracle query settles constant-vs-balanced with certainty, derived by tracking the amplitude on |0...0⟩ through two Hadamard layers and a phase-kickback oracle, then checked against the actual engine for a balanced and a constant function.",
+    "One oracle query decides whether a function is constant or balanced.",
   course: "quantum-algorithms-i",
   module: "the-deutsch-jozsa-algorithm",
   order: 1,
@@ -65,57 +65,49 @@ export const lessonMeta = {
   prerequisites: ["quantum-computing/quantum-algorithms-i/phase-kickback"],
   objectives: [
     "State the Deutsch-Jozsa promise problem and the classical query lower bound it beats",
-    "Derive the |0...0⟩-amplitude formula (1/N)Σₓ(−1)^f(x) after the full circuit",
-    "Prove this amplitude is exactly ±1 for constant f and exactly 0 for balanced f",
+    "Derive the $|0\\ldots0\\rangle$-amplitude formula $(1/2^n)\\sum_x(-1)^{f(x)}$ after the full circuit",
+    "Prove this amplitude is exactly $\\pm1$ for constant $f$ and exactly 0 for balanced $f$",
   ],
 };
 
 <LessonHook eyebrow="One query, always correct">
-Classically, distinguishing a constant function from a balanced one with certainty can take exponentially many queries in the worst case. Deutsch-Jozsa does it with a single query.
+Someone hands you a function of 20 bits and promises that it either returns the same bit for every input, or returns 0 for exactly half of the inputs and 1 for the other half. To be certain which, a classical computer may have to evaluate it 524,289 times. The Deutsch-Jozsa algorithm needs one query.
 </LessonHook>
 
-## Constant or balanced, and nothing in between
+## The Deutsch-Jozsa problem
 
-$f:\{0,1\}^n\to\{0,1\}$ is *promised* to be either constant (same output on
-every input) or balanced (exactly half 0, half 1), never anything in
-between. Classically, distinguishing these with certainty needs
-$2^{n-1}+1$ queries in the worst case: check that many inputs, and if
+$f:\{0,1\}^n\to\{0,1\}$ is *promised* to be one of two kinds: constant (same
+output on every input) or balanced (exactly half 0, half 1). Classically,
+telling them apart with certainty needs
+$2^{n-1}+1$ queries in the worst case: check $2^{n-1}$ inputs, and if
 they're all equal, it could still be balanced with the very next query
-breaking the pattern.
+breaking the pattern. That bound is for classical algorithms that must be
+certain; a randomized classical algorithm needs only $O(\log(1/\epsilon))$
+queries for error $\epsilon$, as Practice Question 3 below works out.
 
-That is what <Term id="deutsch-jozsa">Deutsch-Jozsa</Term> achieves: **one** query
-to $U_f$, using the phase-kickback trick from last lesson plus a second
-layer of Hadamards to turn phases back into a directly measurable answer.
+<Term id="deutsch-jozsa">Deutsch-Jozsa</Term> gets the answer with **one** query
+to $U_f$. It uses the trick from [Phase Kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback) and then a second
+layer of Hadamards, which turns the phases back into something you can measure.
 
-Before the derivation, it is worth pinning down what that one query is and
-is not going to hand you. The previous lesson queried $U_f$ on a
-superposition of all $2^n$ inputs and came away with one useless random
-sample. This lesson runs the same single query and comes away with a
-certain answer, so something has to have been given up in exchange.
+In [Quantum Parallelism and the Oracle Model](/lessons/quantum-computing/quantum-algorithms-i/quantum-parallelism-and-the-oracle-model), one query to $U_f$ on a
+superposition of all $2^n$ inputs gave only a useless random
+sample. Deutsch-Jozsa makes the same single query and ends with a
+certain answer.
 
 <PredictBeforeReveal
-  question="Deutsch-Jozsa queries U_f once, on a superposition of all 2ⁿ inputs. How many individual values f(x) can you read off from the run?"
+  question="Deutsch-Jozsa queries the oracle once, on a superposition of all $2^n$ inputs. How many individual values $f(x)$ can you read off from the run?"
   options={[
-    { label: "All 2ⁿ of them: that is what querying in superposition means", value: "all" },
+    { label: "All $2^n$ of them: that is what querying in superposition means", value: "all" },
     { label: "Half of them, the half the balanced promise fixes", value: "half" },
     { label: "One, the same as a single classical query", value: "one" },
     { label: "None at all", value: "none" },
   ]}
   correctValue="none"
-  explanation="None. The run ends in a single measurement of the input register, which returns one n-bit string, and the only thing that string is read for is whether it is all zeros. No f(x) is ever recovered, not even the one classical query's worth you could have had for free. That is the trade: the algorithm answers a global question about f and destroys every local fact about it on the way. It is also why the previous lesson's 'evaluate f on every input at once' was a dead end on its own, and why Deutsch-Jozsa is a demonstration of a mechanism rather than a useful tool."
-/>
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/0/04/David_Deutsch.jpg"
-  alt="David Deutsch, the physicist who first formulated the Deutsch-Jozsa problem and is often called a father of quantum computing"
-  caption="David Deutsch, who posed the single-qubit constant-versus-balanced question that the algorithm derived below generalizes."
-  credit="Simon Benjamin, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:David_Deutsch.jpg"
-  license="CC BY 3.0"
+  explanation="None. The run ends in a single measurement of the input register, which returns one $n$-bit string, and the only thing that string is read for is whether it is all zeros. No $f(x)$ is ever recovered, although a single classical query would at least have told you one of them. The algorithm answers a question about $f$ as a whole, and no fact about any particular input survives. This is also why evaluating $f$ on every input at once led nowhere by itself, and why Deutsch-Jozsa demonstrates a mechanism without being a useful tool."
 />
 
 <HistoricalMoment date="1985">
-David Deutsch's paper frames quantum computation around problems like this one and poses the single-qubit constant-versus-balanced question. Deutsch and Richard Jozsa extend it to n qubits in 1992, and that extension is the algorithm derived below.
+David Deutsch's paper frames quantum computation around problems like this one and poses the single-qubit constant-versus-balanced question. Deutsch and Richard Jozsa extend it to n qubits in 1992 with an algorithm that queries the oracle twice. The one-query circuit derived below is the refinement published by Cleve, Ekert, Macchiavello and Mosca in 1998.
 </HistoricalMoment>
 
 ## Tracking one amplitude through the whole circuit
@@ -124,31 +116,35 @@ David Deutsch's paper frames quantum computation around problems like this one a
 
 Prepare $n$ input qubits at $|0\rangle^{\otimes n}$ and one ancilla at
 $|1\rangle$. Apply $H$ to every qubit (input becomes the uniform
-superposition; ancilla $|1\rangle\to|-\rangle$). Apply $U_f$: by last
-lesson's identity, this multiplies each $|x\rangle$ by $(-1)^{f(x)}$ and
+superposition; ancilla $|1\rangle\to|-\rangle$). Apply $U_f$: by the phase
+kickback identity, this multiplies each $|x\rangle$ by $(-1)^{f(x)}$ and
 leaves the ancilla at $|-\rangle$, decoupled. Apply $H^{\otimes n}$ to the
 input register again. Measure the input register.
+
+<DeutschJozsaCircuit />
 
 ### Tracking the amplitude on |0...0⟩
 
 After phase kickback, the input register is
-$\frac{1}{\sqrt{2^n}}\sum_x(-1)^{f(x)}|x\rangle$. One identity unlocks the
-rest of the derivation: how $H^{\otimes n}$ acts on an arbitrary basis
-state $|x\rangle$. Build it up from the single-qubit rules you already
-know.
+$\frac{1}{\sqrt{2^n}}\sum_x(-1)^{f(x)}|x\rangle$. The rest of the derivation
+needs one identity, for how $H^{\otimes n}$ acts on an arbitrary basis
+state $|x\rangle$, and we can build it from the single-qubit rules.
 
 <DerivationSteps>
-  <DerivationStep annotation="Restate the n=1 case as one formula. H|0⟩ = (|0⟩+|1⟩)/√2 and H|1⟩ = (|0⟩−|1⟩)/√2; the minus sign appears only on the |1⟩ component of H|1⟩, that is, only when x = z = 1, which the exponent xz encodes.">
+  <DerivationStep annotation="Restate the $n=1$ case as one formula. $H|0\rangle=(|0\rangle+|1\rangle)/\sqrt2$ and $H|1\rangle=(|0\rangle-|1\rangle)/\sqrt2$; the minus sign appears only on the $|1\rangle$ component of $H|1\rangle$, that is, only when $x=z=1$, which the exponent $xz$ encodes.">
 $$
 H|x\rangle = \frac{1}{\sqrt{2}}\sum_{z\in\{0,1\}}(-1)^{xz}|z\rangle
 $$
   </DerivationStep>
-  <DerivationStep annotation="Work n=2 by tensoring the n=1 formula with itself. Multiplying the two sums multiplies the signs, so the exponents add: each two-bit output |z₁z₂⟩ picks up (−1) raised to x₁z₁ + x₂z₂.">
+  <DerivationStep annotation="Work $n=2$ by tensoring the $n=1$ formula with itself. Multiplying the two sums multiplies the signs, so the exponents add: each two-bit output $|z_1z_2\rangle$ picks up $(-1)$ raised to $x_1z_1+x_2z_2$.">
 $$
-H^{\otimes 2}|x_1x_2\rangle = \big(H|x_1\rangle\big)\otimes\big(H|x_2\rangle\big) = \frac{1}{2}\sum_{z_1,z_2}(-1)^{x_1z_1+x_2z_2}|z_1z_2\rangle
+\begin{aligned}
+H^{\otimes 2}|x_1x_2\rangle &= \big(H|x_1\rangle\big)\otimes\big(H|x_2\rangle\big) \\
+&= \frac{1}{2}\sum_{z_1,z_2}(-1)^{x_1z_1+x_2z_2}|z_1z_2\rangle
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="The same tensoring, n times: one factor of 1/√2 per qubit (multiplying to an overall 1/√(2ⁿ)) and one sign per bit position, accumulating to the bitwise dot product x·z = x₁z₁ + ⋯ + xₙzₙ mod 2. This general pattern is the Hadamard transform of a basis state.">
+  <DerivationStep annotation="The same tensoring, $n$ times: one factor of $1/\sqrt2$ per qubit (multiplying to an overall $1/\sqrt{2^n}$) and one sign per bit position, accumulating to the bitwise dot product $x\cdot z=x_1z_1+\cdots+x_nz_n$ mod 2. This general pattern is the Hadamard transform of a basis state.">
 $$
 H^{\otimes n}|x\rangle = \frac{1}{\sqrt{2^n}}\sum_z(-1)^{x\cdot z}|z\rangle
 $$
@@ -158,7 +154,10 @@ $$
 Applying this identity to every term of the post-kickback state:
 
 $$
-H^{\otimes n}\left(\frac{1}{\sqrt{2^n}}\sum_x(-1)^{f(x)}|x\rangle\right) = \frac{1}{2^n}\sum_x\sum_z(-1)^{f(x)}(-1)^{x\cdot z}|z\rangle
+\begin{aligned}
+&H^{\otimes n}\left(\frac{1}{\sqrt{2^n}}\sum_x(-1)^{f(x)}|x\rangle\right) \\
+&\quad= \frac{1}{2^n}\sum_x\sum_z(-1)^{f(x)}(-1)^{x\cdot z}|z\rangle
+\end{aligned}
 $$
 
 The amplitude on $|z=0\rangle$ specifically: since $x\cdot0=0$ for every
@@ -166,8 +165,8 @@ $x$, that factor is always $1$, leaving
 
 <EquationReveal
   terms={[
-    { id: "n", symbol: "2^n", gloss: "The number of possible n-bit inputs, and so the number of terms in the sum." },
-    { id: "sum", symbol: "Σ_x (-1)^f(x)", gloss: "A sum of +1s and -1s, one per input x, with sign set by f(x)." },
+    { id: "n", symbol: "$2^n$", gloss: "the number of possible $n$-bit inputs, and so the number of terms in the sum," },
+    { id: "sum", symbol: "$\\sum_x(-1)^{f(x)}$", gloss: "a sum of $+1$s and $-1$s, one per input $x$, with sign set by $f(x)$." },
   ]}
 >
 $$
@@ -175,64 +174,48 @@ $$
 $$
 </EquationReveal>
 
-### Constant vs. balanced, resolved
+### The amplitude in each case
 
 If $f$ is constant, every term $(-1)^{f(x)}$ is the same sign, so the sum
 is $\pm2^n$, giving amplitude $\pm1$, probability $|{\pm1}|^2=1$ of
 measuring $|0\rangle^{\otimes n}$, **with certainty**. If $f$ is balanced,
 half the terms are $+1$ and half are $-1$ by the promise itself, so
 the sum is exactly $0$: probability $0$ of measuring
-$|0\rangle^{\otimes n}$, **also with certainty**. There is no ambiguous
-middle case, because the promise ruled it out from the start. One
-measurement, one query, a definite answer either way:
+$|0\rangle^{\otimes n}$, **also with certainty**. The promise rules out any
+middle case, and one query followed by one measurement settles which kind
+$f$ is:
 
 $$
 \text{measure } |0\rangle^{\otimes n} \iff f \text{ is constant}
 $$
 
-Both cases are verified directly against the engine (`applyBitOracle` +
-`HADAMARD` composed as derived above): a balanced function built
-from `balancedFunction` gives $P(0^n)=0$; either constant function
-gives $P(0^n)=1$, to floating-point precision, not approximately.
-Running the full circuit for real, for both cases, makes the "no middle
-ground" claim visible rather than just asserted:
-
-<BarChart
-  bars={[
-    { label: "constant f", value: p00Constant, highlight: true },
-    { label: "balanced f", value: p00Balanced },
-  ]}
-  maxValue={1}
-  ariaLabel="Probability of measuring the all-zeros outcome, for a constant function versus a balanced function"
-/>
-
-One bar sits at 1, the other at 0, nothing in between,
-for the same reason the algebra above gives $\pm1$ or $0$.
-
-This holds for every constant or balanced function on $n=3$ inputs, not
-just the one pair shown above. Nine real oracles, run through the same
-circuit:
+The argument holds for every constant and every balanced function. Ten of them
+on $n=3$ are below, all run through the same circuit: the two constants, the
+seven parity masks $f(x)=x\cdot s$, and the majority vote of the three bits.
+The seven parities and the majority vote are eight of the 70 balanced
+functions. A parity function puts all the probability on its own mask $s$. The
+majority vote spreads it over four strings, $001$ among them, so reading $001$
+does not say which balanced function ran.
 
 <InteractiveSection
-  title="Nine oracles, one clean split at P(000)"
-  description="Step through nine real oracles on n=3 inputs, both constant functions and every balanced parity mask from 001 through 111, run through the same circuit on a 4-qubit register (3 inputs plus the phase-kickback ancilla): four Hadamards, applyBitOracle, three Hadamards on the input register, then read off P(000). Every constant oracle lands on 1, every balanced oracle lands on 0, no matter which mask defines it."
+  title="Ten oracles, one query each"
+  description="Simulated probabilities of every string the input register can read, for $n = 3$. Step through the oracles. Both constant functions put all the probability on 000, and none of the balanced ones puts any there."
 >
   <BarChartExplorer
+    xName="input register outcome"
+    yName="probability"
+    percent
     frames={djOracleFrames}
     sliderLabel="Oracle f"
-    ariaLabel="Probability of measuring the all-zeros outcome versus any other outcome, for nine different oracles: two constant functions and seven balanced parity functions on 3 input qubits"
+    ariaLabel="Probability of each of the eight input register outcomes for ten oracles on three bits: two constant functions, seven parity functions and the majority vote"
     maxValue={1}
   />
 </InteractiveSection>
 
-Every constant frame reads $P(000)=1$; every balanced frame, no
-matter which of the seven nonzero 3-bit masks defines it, reads
-$P(000)=0$. The promise, not the specific choice of $f$, is what
-forces this: each of these seven balanced masks defines a different
-function, yet all seven land on the identical amplitude-cancellation result
-the derivation predicted.
+The cancellation on $|000\rangle$ comes from the promise of equal numbers of 0s
+and 1s, whichever balanced $f$ was chosen.
 
-## Never querying an individual input
+## Why is one query enough?
 
 The classical lower bound is about *worst-case adversarial inputs*, and the
 quantum algorithm sidesteps it by never querying an individual input. It
@@ -240,13 +223,9 @@ queries the oracle once, in superposition, and lets <Term id="phase-interference
 $2^n$ branches decide: constructive for constant $f$, perfectly
 destructive for balanced $f$.
 
-The derivation also settles the question posed before it. Nowhere in the
-sum does any single $f(x)$ survive on its own: the algorithm reads the
-one number $\sum_x(-1)^{f(x)}$ and every individual value is spent
-producing it. That is the whole trade, and it is why the promise matters
-so much. A global question with a two-valued answer is the only kind this
-machinery can answer, which makes Deutsch-Jozsa a clean demonstration of a
-mechanism rather than a useful tool.
+The result of that interference is the sum $\sum_x(-1)^{f(x)}$. The algorithm
+reads this one number, and no single $f(x)$ survives in it on its own,
+because every individual value goes into producing it.
 
 ## Running it on the parity function
 
@@ -256,29 +235,26 @@ of the two input bits) for $n=2$. Confirm $P(00)=0$.**
 $f(00)=0,\,f(01)=1,\,f(10)=1,\,f(11)=0$, two 0s, two 1s: balanced, as
 the promise requires. Sum: $(-1)^0+(-1)^1+(-1)^1+(-1)^0 = 1-1-1+1=0$. Amplitude on
 $|00\rangle$ is $0/4=0$, so $P(00)=0$: measuring anything *but*
-$|00\rangle$ correctly reports "balanced." This is exactly
-`balancedFunction(0b11)` (parity against a fixed bitmask, here both input
-bits) as this course's engine builds it, and the $0$ result matches the
-engine's output.
+$|00\rangle$ correctly reports "balanced."
 
-## The promise is not optional
+## What happens without the promise?
 
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking Deutsch-Jozsa works for an arbitrary (non-promised) function.**
-It doesn't: a function that's neither constant nor balanced can land
+It doesn't. A function that's neither constant nor balanced can land
 anywhere between amplitude $-1$ and $1$ on $|0\rangle^{\otimes n}$, giving
 no reliable answer at all. The promise is what pins the two cases to
-$0$ and $\pm1$, with nothing in between.
+$0$ and $\pm1$.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the second layer of Hadamards.** Phase kickback alone leaves
 the answer sitting as a *phase*, which no measurement can read directly;
 the second $H^{\otimes n}$ is what converts that phase pattern back into a
 measurable probability difference.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the constant-vs-balanced amplitude sum for the constant-1
    function on $n=1$, and confirm $P(0)=1$.
@@ -291,32 +267,30 @@ measurable probability difference.
    $x\in\{0,1\}$, and $f$ is constant-$1$, so both terms are $(-1)^1=-1$:
 
    $$
-   \text{amplitude on }|0\rangle = \frac{1}{2}\big((-1)+(-1)\big) = \frac{-2}{2} = -1
+   \begin{aligned}
+   \text{amplitude on }|0\rangle &= \frac{1}{2}\big((-1)+(-1)\big) \\
+   &= \frac{-2}{2} = -1
+   \end{aligned}
    $$
 
-   $P(0) = |-1|^2 = 1$. Certainty, and the engine's full circuit returns
-   $1.0000000000000004$ for the probability that the input register reads
-   all zeros.
+   $P(0) = |-1|^2 = 1$: the input register reads all zeros with certainty.
 
-   The minus sign is the detail worth pausing on. The amplitude is $-1$,
-   not $+1$, so the final state is $-|0\rangle$ rather than $|0\rangle$.
-   Constant-$0$ gives $+1$ instead, and the two differ by a global phase
-   that no measurement can see. Both report $P(0)=1$, and the algorithm
-   answers "constant" without saying which constant, exactly as its promise
-   allows.
+   The minus sign is easy to miss. The amplitude is $-1$,
+   and the final state is $-|0\rangle$. Constant-$0$ gives $+1$, and the
+   two states differ by a global phase that no measurement can see. Both
+   report $P(0)=1$, and the algorithm answers "constant" without saying
+   which constant, which the problem never asks for.
 
-   The mechanism is that all $2^n$ terms in the sum are the same sign, so
-   they reinforce completely, and the normalization $1/2^n$ divides by
-   exactly the number of them. Constructive interference on
-   $|0\rangle^{\otimes n}$ means, by conservation of probability,
-   destructive interference everywhere else: all $2^n-1$ other amplitudes
-   must be zero, and they are.
+   All $2^n$ terms in the sum have the same sign and reinforce completely,
+   and the normalization $1/2^n$ divides by the number of them. Conservation
+   of probability then forces destructive interference everywhere else, so
+   all $2^n-1$ other amplitudes are zero.
 
-   The wrong turn is squaring the sum before dividing, or dividing by
-   $2^{n/2}$ out of habit from Hadamard normalizations. The factor is
-   $1/2^n$ because two layers of $H^{\otimes n}$ each contributed
-   $2^{-n/2}$. Getting it wrong gives an amplitude of magnitude $2^{n/2}$
-   and a probability above $1$, which is the fastest way to notice.
+   Don't square the sum before dividing, and don't divide by $2^{n/2}$ out of
+   habit from Hadamard normalizations. The factor is $1/2^n$ because two
+   layers of $H^{\otimes n}$ each contributed $2^{-n/2}$. Getting it wrong
+   gives an amplitude of magnitude $2^{n/2}$ and a probability above $1$,
+   which is the fastest way to notice.
 
    </details>
 
@@ -333,28 +307,24 @@ measurable probability difference.
    \frac{1}{2}\big((-1)^0 + (-1)^1\big) = \frac{1+(-1)}{2} = 0
    $$
 
-   so $P(0)=0$, and the engine confirms $0$ exactly. The measurement is
-   certain to return $|1\rangle$ rather than $|0\rangle$, and the algorithm
-   reports "balanced" with no possibility of error.
+   so $P(0)=0$. The measurement is certain to return $|1\rangle$, and the
+   algorithm reports "balanced" with no chance of error.
 
-   The two cancelling terms are the whole story. Balanced means the number
-   of $+1$s equals the number of $-1$s in $\sum_x(-1)^{f(x)}$, so the sum
-   is exactly zero, so the amplitude on the all-zeros string is exactly
-   zero. Not small, not usually zero: zero, by an exact count. That is why
-   the algorithm is certain rather than probabilistic, and why the promise
-   of *exactly* half is doing real work rather than being a convenience.
+   Balanced means there are as many $+1$s as $-1$s in $\sum_x(-1)^{f(x)}$.
+   The terms cancel, the sum is zero by an exact count, and the amplitude on
+   the all-zeros string is zero. That count is why the algorithm can be
+   certain, and why the promise has to say *exactly* half.
 
-   Note also that "balanced" is a global property no single query could
-   detect classically, whereas the quantum circuit reads it off the total
-   of $2^n$ signs in one shot. What it does not do is tell you *which*
-   balanced function $f$ is: the identity, the negation, and every other
-   balanced $f$ on one bit all give amplitude zero on $|0\rangle$.
+   Classically, no single query could detect "balanced", because it is a
+   property of all the outputs together. The quantum circuit reads it off the
+   total of $2^n$ signs in one shot. It doesn't tell you *which* balanced
+   function $f$ is: the identity and the negation, the only two balanced
+   functions on one bit, both give amplitude zero on $|0\rangle$.
 
-   The wrong turn is calling the identity function constant because it
-   "does nothing to its input". Constant refers to the *output*: $f$ is
-   constant when $f(x)$ is the same value for every $x$. The identity's
-   output changes with $x$, so it is as balanced as a function on one bit
-   can be.
+   The identity "does nothing to its input", but that doesn't make it
+   constant. Constant refers to the *output*, meaning $f(x)$ is the same value
+   for every $x$, and the identity's output changes with $x$. It is as
+   balanced as a function on one bit can be.
 
    </details>
 
@@ -372,25 +342,25 @@ measurable probability difference.
    $2^{n-1}$ ones on all the inputs you have not touched. Nothing you have
    observed separates the two, so you cannot yet answer with certainty.
 
-   One more query settles it, and it must. Query $2^{n-1}+1$ lands on an
+   One more query has to settle it. Query $2^{n-1}+1$ lands on an
    input outside the all-zeros block you have already seen. If it returns
    $1$, the function is not constant, so it is balanced. If it returns $0$,
    then $f$ has at least $2^{n-1}+1$ zeros, which is more than half of
-   $2^n$, so it cannot be balanced, so it is constant. Either answer is
+   $2^n$ and rules out balanced, leaving constant. Either answer is
    decisive, so $2^{n-1}+1$ suffices and $2^{n-1}$ does not.
 
-   Thinking of it as an adversary is what makes the bound feel inevitable
-   rather than pessimistic. Imagine an opponent who does not fix $f$ in
+   The bound is easier to believe with an adversary in mind.
+   Imagine an opponent who does not fix $f$ in
    advance but answers each query as it comes, always saying $0$ while a
    consistent balanced function and a consistent constant function both
    remain available. That opponent can keep it up for exactly $2^{n-1}$
-   queries and no longer. At $n=20$ this is $524{,}289$ queries against the
-   quantum algorithm's one.
+   queries and no longer. At $n=20$ certainty therefore costs $524{,}289$
+   queries against the quantum algorithm's one.
 
-   Two wrong turns are worth separating. The first is arguing that you need
+   There are two mistakes to separate. The first is arguing that you need
    to query *every* input, $2^n$ queries. You do not: seeing a majority of
    zeros already rules balanced out. The second, and the more important
-   one, is treating this bound as the honest classical cost of the problem.
+   one, is treating this bound as the classical cost of the problem.
    It is the cost of *certainty*. A classical algorithm that queries a
    dozen random inputs and answers "constant" if they all agree is wrong
    with probability under one in a thousand, and takes constant time
@@ -408,42 +378,40 @@ measurable probability difference.
    <details className="answer-reveal">
    <summary>A defensible answer</summary>
 
-   Marked on the case made, not on the verdict. Here is one position
-   argued in full, then the alternatives, then what does not count.
+   There is more than one good answer, and what counts is the argument.
 
-   A worked version: Deutsch-Jozsa is a first-rate demonstration and a
-   worthless tool, and both halves are worth saying. As a demonstration it
+   One position is that Deutsch-Jozsa is a first-rate demonstration and a
+   worthless tool. As a demonstration it
    is unimprovable, because the mechanism is visible in four lines of
    algebra: kick $f$ into a phase, interfere, and read a global property
-   off a single measurement. Nothing is asymptotic, nothing is
-   approximate, and the exact zero amplitude in the balanced case makes the
-   answer certain. As a tool it is useless twice over. The promise almost
+   off a single measurement. Nothing in it is asymptotic or
+   approximate, and the zero amplitude in the balanced case is exact, which
+   makes the answer certain. As a tool it fails twice. The promise almost
    never holds for a function anyone cares about, and even when it does, a
-   randomized classical algorithm answers correctly with probability
-   $1-2^{-k}$ after $k$ queries, so the exponential separation evaporates
-   the moment you accept a one-in-a-billion error rate.
+   randomized classical algorithm that answers "constant" when all $k$ queries agree
+   is right with probability at least $1-2^{1-k}$ on every promised input, so the exponential separation is gone
+   once you accept a one-in-a-billion error rate.
 
-   Equally defensible. You can argue that the promise's artificiality is
-   the *point* rather than a flaw, since a first proof of principle should
+   You could also argue that the artificial promise is
+   the *point*, since a first proof of principle should
    engineer the cleanest possible instance, the way Carnot's engine is
-   useless and indispensable. You can argue that its real value is
-   pedagogical and historical: it is the template, Hadamards then oracle
-   then Hadamards, that Simon's and Shor's algorithms scale up, and its
-   worth is measured by what it led to rather than by what it computes. You
-   can also take the harder line that "quantum advantage" should be
-   reserved for separations against randomized classical algorithms, in
-   which case Deutsch-Jozsa demonstrates nothing and Simon's algorithm is
-   the first real result.
+   useless and indispensable. Or you could say its value is pedagogical and
+   historical: Hadamards, then oracle, then Hadamards is the template
+   that Simon's and Shor's algorithms scale up, and you judge it by what it
+   led to more than by what it computes. A harder line is that "quantum
+   advantage" should be reserved for separations against randomized
+   classical algorithms, in which case Deutsch-Jozsa demonstrates nothing
+   and the first exponential result of that kind is Simon's algorithm.
 
-   What a bad answer looks like: "it proves quantum computers are
-   exponentially faster than classical ones", full stop. That is the claim
+   A bad answer stops at "it proves quantum computers are
+   exponentially faster than classical ones". That is the claim
    the question is testing, and it is wrong in two directions at once,
-   since the separation is only against deterministic classical algorithms
-   and only for this promise. Also insufficient is dismissing it as a toy
-   without saying what it demonstrates: the interference mechanism it
-   exhibits is real and is the same one every later algorithm uses.
-   Any answer needs to separate "the speedup is real for this problem"
-   from "this problem is worth solving", and hold both.
+   because the separation is only against deterministic classical algorithms
+   and only for this promise. Calling it a toy without saying what it
+   demonstrates isn't enough either, since its interference mechanism is the
+   same one every later algorithm uses. A good answer keeps "the speedup is
+   real for this problem" apart from "this problem is worth solving", and
+   says something about both.
 
    </details>
 
@@ -452,19 +420,10 @@ measurable probability difference.
 ## Summary
 
 - Deutsch-Jozsa distinguishes constant from balanced $f$ with one
-  oracle query, versus up to $2^{n-1}+1$ classically.
+  oracle query, versus up to $2^{n-1}+1$ for a deterministic classical
+  algorithm.
 - The amplitude on $|0\rangle^{\otimes n}$ after the full circuit is
   $\frac{1}{2^n}\sum_x(-1)^{f(x)}$, derived from $H^{\otimes n}$'s
-  general action, not asserted.
-- This amplitude is $\pm1$ (constant) or $0$ (balanced),
-  no ambiguous middle case, because the promise rules it out.
-- Both cases are checked directly against the engine, not just derived on
-  paper.
-
-## From one bit to a whole pattern
-
-<NextDiscovery>
-[The Quantum Fourier Transform](/lessons/quantum-computing/quantum-algorithms-i/the-quantum-fourier-transform) is the generalization of the
-$H^{\otimes n}$-based interference trick used here to a much richer family
-of algorithms: phase estimation, and eventually Shor's algorithm.
-</NextDiscovery>
+  general action.
+- This amplitude is $\pm1$ (constant) or $0$ (balanced), and the promise
+  rules out anything in between.

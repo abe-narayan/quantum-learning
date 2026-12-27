@@ -42,12 +42,18 @@ export const whyOneObservableMayNotSuffice: ConceptualProblem = {
           "which one",
           "leaves it open",
           "still unresolved",
+          "tell which",
+          "not unique",
+          "not uniquely",
+          "pin down",
+          "single out",
+          "does not identify",
         ],
         missingFeedback:
-          "You have identified the degeneracy. Draw the consequence: with the number in hand, list what you now know about the state and what you still do not, and say what would have to be measured next to close the gap.",
+          "The degeneracy has consequences to spell out: with the number in hand, list what you now know about the state and what you still do not, and say what would have to be measured next to close the gap.",
       },
     ],
-    incorrectFeedback: "You restated the definition of degeneracy without drawing a consequence. Take a concrete case: two basis vectors carrying equal eigenvalues, and a reader holding only the measured number. Say precisely what that reader is entitled to conclude, and what remains open.",
+    incorrectFeedback: "The definition of degeneracy is only a start: draw a consequence from it. Take a concrete case: two basis vectors carrying equal eigenvalues, and a reader holding only the measured number. Say precisely what that reader is entitled to conclude, and what remains open.",
     modelAnswers: [
       "A degenerate eigenvalue is shared by more than one basis state, so the number you measure only locates the state somewhere in that whole eigenspace. It cannot tell you which of those states you actually have.",
       "Several states carry the same eigenvalue, so the result is ambiguous: it does not tell you which one, only that you are somewhere inside the eigenspace they span.",
@@ -61,13 +67,13 @@ export const whyOneObservableMayNotSuffice: ConceptualProblem = {
   solution: {
     steps: [
       { description: "A degenerate eigenvalue has more than one eigenvector spanning its eigenspace." },
-      { description: "Knowing only that eigenvalue tells you the state lies *somewhere* in that eigenspace, but not which specific vector (or superposition) within it." },
+      { description: "Knowing only that eigenvalue tells you the state lies somewhere in that eigenspace, but not which specific vector (or superposition) within it." },
     ],
     finalAnswer: "A degenerate eigenvalue is shared by multiple states, so measuring it alone can't distinguish which of those states (or which combination) you actually have.",
   },
   explanation: {
     correctIdea: "A degenerate eigenvalue is shared by more than one basis state, so the measured number cannot tell you which of them the system is in. It locates the state somewhere inside that eigenspace and no further.",
-    whyCorrect: "The lesson's N=diag(1,1,2) is the smallest case that shows it: the first two basis vectors both return 1, so the number 1 on its own is compatible with either of them and with every superposition of the two.",
+    whyCorrect: "The lesson's $N = \\operatorname{diag}(1,1,2)$ is the smallest case that shows it: the first two basis vectors both return 1, so the number 1 on its own is compatible with either of them and with every superposition of the two.",
     whyWrong: ["Saying 'because the observable isn't Hermitian' is wrong: degeneracy has nothing to do with Hermiticity. Even a perfectly valid Hermitian observable can have repeated eigenvalues."],
   },
 };

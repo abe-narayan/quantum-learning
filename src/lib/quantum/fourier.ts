@@ -2,7 +2,7 @@ import { Complex } from "./complex";
 
 /**
  * A radix-2 Cooley-Tukey FFT/IFFT pair, hand-written rather than imported —
- * see docs/ARCHITECTURE.md's Wave Mechanics section for why: an iterative,
+ * see docs/ARCHITECTURE.md, section 6, for why: an iterative,
  * in-place, bit-reversal implementation (not a recursive one that slices
  * arrays at every level) so a real-time animation loop can call it hundreds
  * of times per second without allocation overhead dominating, while still
@@ -19,72 +19,103 @@ import { Complex } from "./complex";
  * both the dx/sqrt(2*pi) normalization and the centered-grid phase.
  */
 export function fft(input: readonly Complex[]): Complex[] {
-  assertPowerOfTwoLength(input.length, "fft");
-  return transform(input, -1);
+  const { re, im } = splitParts(input);
+  transformInPlace(re, im, -1);
+  return joinParts(re, im);
 }
 
 export function ifft(input: readonly Complex[]): Complex[] {
-  assertPowerOfTwoLength(input.length, "ifft");
-  const n = input.length;
-  return transform(input, 1).map((value) => value.scale(1 / n));
+  const { re, im } = splitParts(input);
+  transformInPlace(re, im, 1);
+  return joinParts(re, im, 1 / input.length);
 }
 
-function bitReversalPermute(input: readonly Complex[]): Complex[] {
-  const n = input.length;
-  const bits = Math.log2(n);
-  const output = new Array<Complex>(n);
-  for (let i = 0; i < n; i++) {
-    let reversed = 0;
-    for (let b = 0; b < bits; b++) {
-      if (i & (1 << b)) reversed |= 1 << (bits - 1 - b);
-    }
-    output[reversed] = input[i];
+/** The real and imaginary parts as two typed arrays, which the loops run on without allocating. */
+export function splitParts(values: readonly Complex[]): { re: Float64Array; im: Float64Array } {
+  const re = new Float64Array(values.length);
+  const im = new Float64Array(values.length);
+  for (let i = 0; i < values.length; i++) {
+    re[i] = values[i].re;
+    im[i] = values[i].im;
   }
-  return output;
+  return { re, im };
 }
 
-// Twiddle factors (unit-circle points) depend only on (transform size, sign,
-// level), never on the data — and this module's whole reason to exist is a
-// tight animation loop calling fft/ifft hundreds of times per second on the
-// same grid size, so caching them across calls (rather than recomputing
-// Math.cos/Math.sin afresh every time) is a real, measured win, not
-// speculative optimization.
-const twiddleCache = new Map<string, Complex[][]>();
+/** The inverse of `splitParts`, with every part multiplied by `scale`. */
+export function joinParts(re: Float64Array, im: Float64Array, scale = 1): Complex[] {
+  const values: Complex[] = [];
+  for (let i = 0; i < re.length; i++) values.push(new Complex(re[i] * scale, im[i] * scale));
+  return values;
+}
 
-function twiddlesFor(n: number, sign: 1 | -1): Complex[][] {
+// The bit-reversed order and the twiddle factors (unit-circle points) depend
+// only on the transform size and sign, never on the data, and an animation loop
+// repeats the same size many times a second, so both are computed once.
+type Plan = { reversed: Uint32Array; levels: { cos: Float64Array; sin: Float64Array }[] };
+
+const planCache = new Map<string, Plan>();
+
+function planFor(n: number, sign: 1 | -1): Plan {
   const key = `${n}:${sign}`;
-  const cached = twiddleCache.get(key);
+  const cached = planCache.get(key);
   if (cached) return cached;
 
-  const levels: Complex[][] = [];
-  for (let size = 2; size <= n; size *= 2) {
-    const half = size / 2;
-    const angleStep = (sign * 2 * Math.PI) / size;
-    levels.push(Array.from({ length: half }, (_, k) => Complex.fromPolar(1, angleStep * k)));
-  }
-  twiddleCache.set(key, levels);
-  return levels;
-}
-
-function transform(input: readonly Complex[], sign: 1 | -1): Complex[] {
-  const n = input.length;
-  const a = bitReversalPermute(input);
-  const twiddleLevels = twiddlesFor(n, sign);
-
-  let levelIndex = 0;
-  for (let size = 2; size <= n; size *= 2) {
-    const half = size / 2;
-    const twiddles = twiddleLevels[levelIndex++];
-    for (let start = 0; start < n; start += size) {
-      for (let k = 0; k < half; k++) {
-        const even = a[start + k];
-        const odd = a[start + k + half].mul(twiddles[k]);
-        a[start + k] = even.add(odd);
-        a[start + k + half] = even.sub(odd);
-      }
+  const bits = Math.log2(n);
+  const reversed = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    for (let b = 0; b < bits; b++) {
+      if (i & (1 << b)) reversed[i] |= 1 << (bits - 1 - b);
     }
   }
-  return a;
+  const levels: Plan["levels"] = [];
+  for (let size = 2; size <= n; size *= 2) {
+    const angleStep = (sign * 2 * Math.PI) / size;
+    levels.push({
+      cos: Float64Array.from({ length: size / 2 }, (_, k) => Math.cos(angleStep * k)),
+      sin: Float64Array.from({ length: size / 2 }, (_, k) => Math.sin(angleStep * k)),
+    });
+  }
+  const plan = { reversed, levels };
+  planCache.set(key, plan);
+  return plan;
+}
+
+/**
+ * The transform itself, in place and unnormalized: `sign` is -1 forward and 1
+ * back. `re` and `im` must have the same power-of-two length.
+ */
+export function transformInPlace(re: Float64Array, im: Float64Array, sign: 1 | -1): void {
+  const n = re.length;
+  assertPowerOfTwoLength(n, sign === -1 ? "fft" : "ifft");
+  const { reversed, levels } = planFor(n, sign);
+
+  for (let i = 0; i < n; i++) {
+    const j = reversed[i];
+    if (j <= i) continue;
+    const a = re[i];
+    const b = im[i];
+    re[i] = re[j];
+    im[i] = im[j];
+    re[j] = a;
+    im[j] = b;
+  }
+
+  let half = 1;
+  for (const { cos, sin } of levels) {
+    for (let start = 0; start < n; start += 2 * half) {
+      for (let k = 0; k < half; k++) {
+        const even = start + k;
+        const odd = even + half;
+        const oddRe = re[odd] * cos[k] - im[odd] * sin[k];
+        const oddIm = re[odd] * sin[k] + im[odd] * cos[k];
+        re[odd] = re[even] - oddRe;
+        im[odd] = im[even] - oddIm;
+        re[even] += oddRe;
+        im[even] += oddIm;
+      }
+    }
+    half *= 2;
+  }
 }
 
 function assertPowerOfTwoLength(n: number, fnName: string) {
@@ -114,8 +145,8 @@ export function momentumGrid(n: number, dx: number): { k: number[]; dk: number }
  * The (-1)^m alternating sign that converts between the raw, index-based
  * DFT and a transform referred to the *centered* position grid built by
  * `wavefunction.ts`'s `createGrid` (x_n = n*dx - L/2). It is its own
- * inverse, which is why both `positionToMomentum` and
- * `momentumToPosition` apply the identical helper.
+ * inverse, so `positionToMomentum` and `momentumToPosition` apply the same
+ * signs.
  *
  * Where it comes from: exp(-i*k_m*x_n) = exp(-i*k_m*n*dx) * exp(+i*k_m*L/2),
  * and the first factor is exactly the raw DFT kernel. The second factor is
@@ -153,7 +184,14 @@ function centeredGridSigns(values: readonly Complex[]): Complex[] {
  */
 export function positionToMomentum(amplitudes: readonly Complex[], dx: number): Complex[] {
   const scale = dx / Math.sqrt(2 * Math.PI);
-  return centeredGridSigns(fft(amplitudes)).map((value) => value.scale(scale));
+  const { re, im } = splitParts(amplitudes);
+  transformInPlace(re, im, -1);
+  // The signs of `centeredGridSigns`, applied before the Complex objects exist.
+  for (let m = 1; m < re.length; m += 2) {
+    re[m] *= -1;
+    im[m] *= -1;
+  }
+  return joinParts(re, im, scale);
 }
 
 /** Inverse of `positionToMomentum` — see there for the normalization and centered-grid conventions. */

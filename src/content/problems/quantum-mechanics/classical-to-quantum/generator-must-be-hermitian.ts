@@ -14,9 +14,9 @@ export const generatorMustBeHermitian: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "What property must the generator H of unitary time evolution U(t)=e^{-iHt/ℏ} have, and why?",
+    prompt: "What property must the generator $H$ of unitary time evolution $U(t)=e^{-iHt/\\hbar}$ have?",
     options: [
-      { id: "a", text: "Hermitian, because unitarity of U(t) requires it" },
+      { id: "a", text: "Hermitian, because unitarity of $U(t)$ requires it" },
       { id: "b", text: "Unitary, because it generates a unitary operator" },
       { id: "c", text: "Anti-Hermitian, to cancel the i in the exponent" },
       { id: "d", text: "Real-valued (as a matrix), to keep the equation simple" },
@@ -26,15 +26,15 @@ export const generatorMustBeHermitian: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "H itself is not unitary. H is what gets exponentiated (with a factor of i) to produce the unitary U(t).",
-      c: "It is the opposite: a Hermitian H combined with the factor of -i in the exponent is what produces a unitary U(t).",
+      b: "H itself is not unitary. H is what gets exponentiated (with a factor of i) to produce the unitary $U(t)$.",
+      c: "It is the opposite: a Hermitian H combined with the factor of -i in the exponent is what produces a unitary $U(t)$.",
       d: "H can have complex off-diagonal entries (like Pauli-Y) and still be perfectly valid, as long as it's Hermitian.",
     },
-    defaultIncorrectFeedback: "Expand U(dt)=I-iHdt/ℏ and impose U†U=I to first order. What condition on H falls out?",
+    defaultIncorrectFeedback: "Expand $U(dt) = I$-iHdt/$\\hbar$ and impose $U^{\\dagger} U = I$ to first order. What condition on H falls out?",
   },
   hints: [
-    { text: "The requirement on U is unitarity, U†U = I. Start there and work backwards to H." },
-    { text: "Take an infinitesimal step: U(dt) ≈ I − iH dt/ℏ, and write down its adjoint." },
+    { text: "The requirement on $U$ is unitarity, $U^{\\dagger} U = I$. Start there and work backwards to H." },
+    { text: "Take an infinitesimal step: $U(dt) \\approx I - iH\\,dt/\\hbar$, and write down its adjoint." },
     { text: "Multiply the two and keep terms to first order in dt. The dt terms must cancel, and that cancellation is a condition on H." },
   ],
   solution: {
@@ -42,11 +42,11 @@ export const generatorMustBeHermitian: MultipleChoiceProblem = {
       { description: "For an infinitesimal step, $U(dt)=I-iH\\,dt/\\hbar$ and $U^\\dagger(dt)=I+iH^\\dagger dt/\\hbar$." },
       { description: "Multiplying and keeping first order in $dt$ gives $U^\\dagger U = I + i(H^\\dagger - H)dt/\\hbar$. Unitarity demands this equal $I$, so $H^\\dagger = H$." },
     ],
-    finalAnswer: "H must be Hermitian, which is what unitarity of U(t) forces.",
+    finalAnswer: "H must be Hermitian, which is what unitarity of $U(t)$ forces.",
   },
   explanation: {
     correctIdea: "Hermiticity of the generator is not an extra assumption. It falls out of requiring the evolution it generates to be unitary.",
-    whyCorrect: "The first-order expansion of U†U = I leaves H† − H = 0 as its only surviving condition.",
+    whyCorrect: "The first-order expansion of $U^{\\dagger} U = I$ leaves $H^{\\dagger}  - H = 0$ as its only surviving condition.",
     whyWrong: [
       { optionId: "b", text: "Assigns U's property to H. H is what gets exponentiated; the exponential is the unitary one." },
       { optionId: "c", text: "Reverses the roles of the two factors. It is the −i in the exponent together with a Hermitian H that makes U unitary." },

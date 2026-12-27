@@ -1,33 +1,19 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { radial1s, radial2s, radial2p } from "@/lib/quantum/hydrogenAtom";
+import { RadialDistributions } from "@/components/visualizations/lazy";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { OrbitalDensityCloud } from "@/components/visualizations/OrbitalDensityCloud";
 import { OrbitalShapePlot } from "@/components/visualizations/OrbitalShapePlot";
+import { LazyHydrogenOrbitalExplorer } from "@/components/simulators/hydrogen-orbital-explorer/LazyHydrogenOrbitalExplorer";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers"
 );
 
-export const R_MAX = 15;
-export const R_STEPS = 120;
-export const rGrid = Array(R_STEPS + 1).fill(0).map((_, i) => (i / R_STEPS) * R_MAX);
-
-export const orbitalRadialDensities = [
-  ["1s", "r²|R₁ₛ(r)|²", radial1s],
-  ["2s", "r²|R₂ₛ(r)|²", radial2s],
-  ["2p", "r²|R₂ₚ(r)|²", radial2p],
-];
-
-export const radialDensityFrames = orbitalRadialDensities.map(([name, label, R]) => ({
-  paramLabel: name,
-  series: [{ label: label, color: "brand", points: rGrid.map((r) => ({ x: r, y: r * r * R(r) * R(r) })) }]
-}));
-
 export const lessonMeta = {
   title: "Orbitals & Quantum Numbers",
   description:
-    "Combining the verified radial1s/radial2s/radial2p functions with Angular Momentum & Spin's Yₗᵐ builds the actual full 3D wavefunctions ψₙₗₘ=Rₙₗ(r)Yₗᵐ(θ,φ), the real 'orbitals' behind chemistry's s/p/d shorthand.",
+    "The 1s, 2s and 2p states of hydrogen in three dimensions, built from their radial and angular parts.",
   course: "the-hydrogen-atom",
   module: "orbitals-and-quantum-numbers",
   order: 1,
@@ -36,42 +22,29 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels"],
   objectives: [
     "State the three quantum numbers (n, l, m) that label a hydrogen orbital and their allowed ranges",
-    "Assemble ψₙₗₘ(r,θ,φ)=Rₙₗ(r)Yₗᵐ(θ,φ) from the platform's already-verified radial and angular pieces",
+    "Assemble $\\psi_{nlm}(r,\\theta,\\varphi)=R_{nl}(r)\\,Y_l^m(\\theta,\\varphi)$ from the radial and angular pieces already derived",
     "Connect the most-probable-radius result to the classical Bohr model's radius, and explain what it does and doesn't mean",
   ],
 };
 
 <LessonHook eyebrow="Chemistry's word for what we already built">
-"Orbital" is chemistry's word for the object this course has been building all along: a specific ψₙₗₘ(r,θ,φ), fixed completely by three integers.
+What chemistry calls an orbital is a hydrogen wavefunction $\psi_{nlm}(r,\theta,\varphi)$, and three integers fix it completely. The two-lobed $2p_0$ shape in textbooks has $n=2$, $l=1$ and $m=0$.
 </LessonHook>
 
-## Assembly work, worth doing carefully
+## Radial functions times spherical harmonics
 
-Nothing new needs deriving here. This lesson is assembly work: multiply
-the previous lesson's radial functions by Angular Momentum & Spin's
-spherical harmonics and read off what the resulting
-<Term id="wavefunction">wavefunctions</Term> look like.
+Each orbital's <Term id="wavefunction">wavefunction</Term> is a product of two
+pieces. The angular factors are Angular Momentum & Spin's spherical harmonics,
+which came from commutation relations with no atom involved. The radial factors
+for 1s, 2s and 2p solve the Coulomb boundary-value problem in
+[Hydrogen Energy Levels](/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels)
+and are quoted here without derivation. Multiplied together they give the
+electron cloud that chemistry textbooks draw, and the labels $s$, $p$, $d$ turn
+out to be values of $l$.
 
-Assembly is worth a lesson of its own because the pieces have been apart
-for a long time. The angular factors were settled two courses ago from
-commutation relations, with no atom in sight; the radial factors came out
-of a Coulomb boundary-value problem last lesson, with no angles in sight.
-Neither half is a picture of anything. Multiplied together, they are the
-electron cloud that every chemistry textbook draws, and the labels $s$,
-$p$, $d$ stop being nomenclature and become values of $l$.
+## The quantum numbers $n$, $l$, $m$ and the wavefunction
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/8/83/Hydrogen_discharge_tube.jpg"
-  alt="A glowing pink-magenta hydrogen gas discharge tube"
-  caption="Real hydrogen gas glowing under electrical discharge: every photon here is emitted by an electron falling from one (n,l,m) orbital, assembled below, to another, the physical process behind the discrete spectral lines quantum numbers explain."
-  credit="Wikimedia Commons / Alchemist-hp"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Hydrogen_discharge_tube.jpg"
-  license="Free Art License"
-/>
-
-## Three integers, and the function they fix
-
-### The three quantum numbers
+### Allowed values and names
 
 $$
 \psi_{nlm}(r,\theta,\varphi) = R_{nl}(r)\, Y_l^m(\theta,\varphi)
@@ -83,15 +56,55 @@ $$
 
 Every allowed $(n,l,m)$ triple names one orbital. "2p" means $n=2,l=1$
 (with $m=-1,0,1$ giving three degenerate 2p orbitals); "1s" means
-$n=1,l=0,m=0$, the only orbital allowed at $n=1$.
+$n=1,l=0,m=0$, the only orbital allowed at $n=1$. When an atom drops from one
+$n$ to a lower one it gives off the energy difference as light, and you can see
+that light in a hydrogen discharge tube.
 
-### Assembling ψ from already-verified pieces
+<ExternalFigure
+  src="/images/photos/hydrogen-discharge-tube.webp"
+  width={1280}
+  height={427}
+  alt="A long glass tube glowing against black, pink-violet in the narrow middle and blue toward the two ends"
+  caption="Hydrogen glowing in a discharge tube. Its spectral lines are light given off as electrons fall between energy levels labeled by the principal quantum number n."
+  title="Hydrogen discharge tube"
+  credit="Alchemist-hp / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Hydrogen_discharge_tube.jpg"
+  license="Free Art License"
+  licenseUrl="https://artlibre.org/licence/lal/en/"
+  changes="resized"
+/>
 
-This platform never had to derive a new radial-times-angular product
-formula: it's already built, in two separately-verified pieces:
-`radial1s`/`radial2s`/`radial2p` (verified <Term id="normalization">normalized</Term>, previous lessons)
-and `sphericalHarmonic({l,m},θ,φ)` (verified normalized and orthogonal,
-Angular Momentum & Spin). The full 3D <Term id="probability-density">probability density</Term> is:
+The three radial functions this lesson uses, with $r$ measured in Bohr
+radii ($a_0=1$), are
+
+$$
+\begin{aligned}
+R_{10}(r) &= 2\,e^{-r} \\
+R_{20}(r) &= \frac{1}{2\sqrt2}\,(2-r)\,e^{-r/2} \\
+R_{21}(r) &= \frac{1}{2\sqrt6}\,r\,e^{-r/2}
+\end{aligned}
+$$
+
+where the first subscript is $n$ and the second is $l$.
+
+<PredictBeforeReveal
+  question="Think of the radial distributions of the 1s, 2s and 2p states. Which of the three has a node, a radius where the probability touches zero and then rises again?"
+  options={[
+    { label: "None of them", value: "none" },
+    { label: "1s", value: "1s" },
+    { label: "2s", value: "2s" },
+    { label: "2p", value: "2p" },
+  ]}
+  correctValue="2s"
+  explanation="2s. The $(2-r)$ factor in $R_{20}$ changes sign at $r = 2$, so the distribution touches the axis there and climbs again, splitting 2s into two humps. Neither 1s nor 2p has such a factor, and each rises to a single peak and falls. In the plot further down only 2s comes back to the axis."
+/>
+
+### Assembling $\psi$ from two normalized pieces
+
+The radial functions for 1s, 2s and 2p
+are <Term id="normalization">normalized</Term> (for 1s, $R_{10}=2e^{-r}$ gives
+$\int_0^\infty 4r^2e^{-2r}\,dr=1$ in atomic units) and the spherical harmonics are normalized and orthogonal
+(Angular Momentum & Spin). The 3D <Term id="probability-density">probability density</Term> is their product:
 
 $$
 |\psi_{nlm}(r,\theta,\varphi)|^2 = |R_{nl}(r)|^2\,|Y_l^m(\theta,\varphi)|^2
@@ -100,92 +113,77 @@ $$
 Because that is a product of two independently normalized pieces, the
 combined 3D integral
 $\int|\psi_{nlm}|^2\,r^2\sin\theta\,dr\,d\theta\,d\varphi$ comes out to
-$1$ with no new normalization work: each factor already integrates to $1$
-over its own variables.
+$1$, since each factor already integrates to $1$ over its own variables.
 
-Both factors so far were only ever shown separately. Here is the actual
-product, $|R_{nl}(r)|^2|Y_l^m(\theta,\varphi)|^2$, plotted as a
-cross-section through the $(r,\theta)$ half-plane, the standard textbook
-electron-cloud picture, for the three $m=0$ states 1s, 2s, and 2p$_0$:
+Draw the product $|R_{nl}(r)|^2|Y_l^m(\theta,\varphi)|^2$ on a flat slice
+through the nucleus that contains the $z$ axis and you get the textbook
+electron-cloud picture. Here it is for the three $m=0$ states 1s, 2s and
+2p$_0$:
 
-<OrbitalDensityCloud ariaLabel="Cross-sections of the full probability density |R(r)|²|Y(θ,φ)|² through a half-plane containing the vertical z axis, for 1s, 2s and 2p-zero. The 1s cloud is a single round blob, densest at the centre and fading smoothly outward, with no direction preferred. The 2s cloud is also round and directionless but larger, and it is split by a spherical gap where the density falls to zero, an inner core inside a thicker outer shell. The 2p-zero cloud is the one that is not round: two lobes stacked above and below the origin along z, separated by a plane through the equator where the density is exactly zero." />
+<OrbitalDensityCloud ariaLabel="Cross-sections of the full probability density |R(r)|²|Y(θ,φ)|² on a flat slice through the nucleus containing the vertical z axis, for 1s, 2s and 2p-zero. The 1s cloud is a single round blob, densest at the centre and fading smoothly outward, with no direction preferred. The 2s cloud is also round and directionless but larger, and it is split by a spherical gap where the density falls to zero, an inner core inside a thicker outer shell. The 2p-zero cloud is the one that is not round: two lobes stacked above and below the origin along z, separated by a plane through the equator where the density is exactly zero." />
 
 ### The 1s orbital's radial shape
 
-The previous course's `mostProbableRadius1s()` function directly
-maximizes $r^2|R_{10}(r)|^2$ (not $|R_{10}(r)|^2$ alone: the $r^2$
-comes from the spherical volume element, and it matters: the *density*
-$|R_{10}|^2$ is largest at $r=0$, but the *probability of finding the
-electron in a thin shell at radius r* is largest away from the origin,
-weighted by the shell's growing surface area $4\pi r^2$). The verified
-result is $r=1$, in units where the Bohr radius $a_0=1$: numerically the
+The most probable radius comes from maximizing $r^2|R_{10}(r)|^2$, where the
+$r^2$ comes from the spherical volume element. The *density* $|R_{10}|^2$ alone
+is largest at $r=0$, but the *probability of finding the electron in a thin
+shell at radius $r$* is largest away from the origin, because the shell's
+surface area $4\pi r^2$ grows with $r$. The result is $r=1$, in units where the Bohr radius $a_0=1$: numerically the
 Bohr model's ground-state radius, reached by maximizing a probability
 density rather than by assuming a circular orbit.
 
-The three radial functions look distinctly different once plotted, not
-just algebraically different:
+Plotted, the three radial distributions look quite different.
 
-<PredictBeforeReveal
-  question="Which of the three radial distributions, 1s, 2s, or 2p, shows a node (a radius where the probability touches zero, then rises again)?"
-  options={[
-    { label: "None of them: all three are node-free", value: "none" },
-    { label: "1s", value: "1s" },
-    { label: "2s", value: "2s" },
-    { label: "2p", value: "2p" },
-  ]}
-  correctValue="2s"
-  explanation="2s. The (2−r) factor in radial2s changes sign at r=2, so the distribution touches the axis there and climbs again, splitting 2s into two humps. Neither 1s nor 2p has such a factor, and each rises to a single peak and falls. Slide through the three below and watch only 2s reach the axis."
-/>
-
-<ParametricCurve
-  frames={radialDensityFrames}
-  sliderLabel="Orbital"
-  ariaLabel="The radial distribution r² |R(r)|² against r from 0 to 15, one frame per orbital, all three sharing one vertical axis. 1s rises to a single sharp peak of 0.54 at r=1 and decays to nothing by about r=5. 2p rises much more slowly to a single broad peak of 0.20 at r=4, barely a third of 1s's height, with almost no weight inside r=1. 2s is the odd one: a small hump of 0.05 near r=0.76, then a return to exactly zero at r=2, then a second, larger hump of 0.19 out at r=5.2."
-/>
+<RadialDistributions />
 
 Compare 1s and 2p directly: 1s peaks once, close to the origin (at $r=1$,
 computed above); 2p peaks once too, but farther out and only a third as
-tall, since the $r$ in `radial2p`'s explicit $r\,e^{-r/2}$ makes the
+tall, since the factor of $r$ in $R_{21}\propto r\,e^{-r/2}$ makes the
 plotted $r^2|R|^2$ start off as $r^4$ near the origin rather than $r^2$,
 pushing its weight away from the nucleus in a way 1s's is not.
 
-2s shows something neither does: a **node**, a radius where the
-distribution touches zero before rising again, from the $(2-r)$ factor in
-`radial2s` changing sign at $r=2$. It leaves 2s with two humps, a small
-one inside the node and a larger one outside. The count generalizes:
-$R_{nl}$ has $n-l-1$ radial nodes, which gives $0$ for 1s, $0$ for 2p,
-and $1$ for 2s, and is the reason 2s and 2p sit at the same energy while
-looking nothing alike.
+2s has a **node**, a radius where the distribution touches zero before rising
+again, because the $(2-r)$ factor in $R_{20}$ changes sign at $r=2$. It
+leaves 2s with two humps, a small one inside the node and a larger one
+outside. In general $R_{nl}$ has $n-l-1$ radial nodes, which gives $0$ for
+1s, $0$ for 2p, and $1$ for 2s. 2s and 2p have different node counts and the
+same energy, a degeneracy Hydrogen Energy Levels traced to the exact $1/r$
+form of the potential.
 
 ## Why s orbitals are round and p orbitals point
 
 The 1s and 2s orbitals ($l=0$) are spherically symmetric: $Y_0^0$ is a
 constant, so all angular dependence vanishes, and the "shape" is purely
-radial. The 2p orbitals ($l=1$) point in specific directions, following
-$Y_1^{-1},Y_1^0,Y_1^1$'s angular dependence, and it is that
-directionality that sets molecular bond geometry in chemistry (an
-application well beyond this course's scope). The angular part
+radial. The 2p orbitals ($l=1$) are not round. The $m=0$ state has two
+lobes along $z$, while each complex $m=\pm1$ state is a ring around $z$;
+sums and differences of that pair give the real $p_x$ and $p_y$ orbitals
+of chemistry, which point along $x$ and $y$. The directions of $p_x$, $p_y$
+and $p_z$ underlie bond geometry in chemistry. The angular part
 alone, independent of which radial function it's paired with, looks like
 this:
 
-<OrbitalShapePlot ariaLabel="A polar cross-section of the angular density |Y_l^m|² for a chosen (l, m), with nine choices from l=0 up to l=2. At l=0, the s case, it is a plain circle: the same in every direction, which is why an s orbital has no shape to point. At l=1, the p case, m=0 gives two lobes stacked along the vertical z axis with a pinch to zero across the equator, while m=±1 lays the same pair of lobes flat in the equatorial plane instead. At l=2, the d case, m=0 gives two long z lobes plus a small equatorial ring, m=±1 gives four lobes tilted between the axes, and m=±2 gives a single flattened equatorial disc." />
+<OrbitalShapePlot ariaLabel="A polar cross-section of the angular density |Yₗᵐ|² for every l from 0 to 2 and every m. At l=0, the s case, it is a plain circle: the same in every direction, which is why an s orbital has no shape to point. At l=1, the p case, m=0 gives two lobes stacked along the vertical z axis with a pinch to zero across the equator, while m=±1 lays the same pair of lobes flat in the equatorial plane instead; spun about the z axis in three dimensions, that pair is a ring. At l=2, the d case, m=0 gives two long z lobes plus a small equatorial ring, m=±1 gives four lobes tilted between the axes, and m=±2 gives two flattened equatorial lobes pinched to zero along z, a flat ring in three dimensions." />
 
-## Normalization, from two already-normalized factors
+## Normalization of the 1s wavefunction
 
-**Confirm that $\psi_{100}$ (the 1s orbital) is properly normalized,
-using the fact that both factors are independently normalized.**
+Because both factors are normalized on their own, $\psi_{100}$ (the 1s orbital)
+is normalized too:
 
 $$
-\int|\psi_{100}|^2\,r^2\sin\theta\,dr\,d\theta\,d\varphi = \left(\int|R_{10}(r)|^2r^2\,dr\right)\left(\int|Y_0^0(\theta,\varphi)|^2\sin\theta\,d\theta\,d\varphi\right) = (1)(1) = 1
+\begin{aligned}
+&\int|\psi_{100}|^2\,r^2\sin\theta\,dr\,d\theta\,d\varphi \\
+&\quad= \int|R_{10}(r)|^2r^2\,dr \\
+&\qquad\times\int|Y_0^0(\theta,\varphi)|^2\sin\theta\,d\theta\,d\varphi \\
+&\quad= (1)(1) = 1
+\end{aligned}
 $$
 
-using `radialNormSquared(radial1s)`$\approx1$ (verified, previous
-lesson) and `sphericalHarmonicNormSquared({l:0,m:0})`$\approx1$
-(verified, Angular Momentum & Spin), no new integral needed.
+The radial integral is $1$ (the 1s integral above) and so is the angular one
+(checked in Angular Momentum & Spin).
 
 ## Radial density against radial distribution
 
-<Callout type="note">
+<Callout type="mistake">
 **Confusing $|R_{nl}(r)|^2$ (radial probability density) with $r^2|R_{nl}(r)|^2$
 (radial distribution, probability per unit r).** The 1s density
 $|R_{10}(r)|^2$ peaks at $r=0$; only the $r^2$-weighted version
@@ -202,7 +200,13 @@ the hydrogen ground state has a nonzero probability of being measured at
 continuous distribution, not a trajectory.
 </Callout>
 
-## Practice Questions
+## The orbitals up to $n=3$ in three dimensions
+
+Pick any of the fourteen real orbitals with $n \le 3$ and drag the cloud to turn it. Switch between orbitals and count the radial nodes, where the radial distribution $r^2|R_{nl}(r)|^2$ falls to zero, and the angular nodes. The sign of $\psi$ flips across every node. A probability is never negative, but when two orbitals overlap, the signs decide whether they add or cancel.
+
+<LazyHydrogenOrbitalExplorer initialOrbitalId="2pz" />
+
+## Practice questions
 
 1. List all $(n,l,m)$ triples for $n=3$, grouped by $l$, and state the
    chemistry shorthand name (3s, 3p, 3d) for each group.
@@ -215,19 +219,19 @@ continuous distribution, not a trajectory.
    | $l$ | $(n,l,m)$ triples | Name | Count |
    |---|---|---|---|
    | $0$ | $(3,0,0)$ | 3s | 1 |
-   | $1$ | $(3,1,-1),(3,1,0),(3,1,+1)$ | 3p | 3 |
-   | $2$ | $(3,2,-2),(3,2,-1),(3,2,0),(3,2,+1),(3,2,+2)$ | 3d | 5 |
+   | $1$ | $(3,1,-1)$, $(3,1,0)$, $(3,1,+1)$ | 3p | 3 |
+   | $2$ | $(3,2,-2)$, $(3,2,-1)$, $(3,2,0)$, $(3,2,+1)$, $(3,2,+2)$ | 3d | 5 |
 
    Nine in total, which is $n^2$ at $n=3$, and $18$ once spin is counted.
    All nine sit at $E_3=-1.51\text{ eV}$ in pure hydrogen.
 
-   Note the constraint $l\le n-1$ is doing real work here: there is no
-   "3f." The reason is in the last lesson's derivation, where $n$ was
+   There is no "3f," because $l\le n-1$. The reason is in the derivation in
+   Hydrogen Energy Levels, where $n$ was
    *defined* as $j_{\max}+l+1$ with $j_{\max}\ge0$ counting the terms of
    the terminating polynomial, so $l$ can never reach $n$. Equivalently,
-   $n-l-1$ is the number of radial nodes and cannot be negative. The rule
-   is not a separate postulate; it is the series-termination condition
-   restated.
+   $n-l-1$ is the number of radial nodes and cannot be negative. So the
+   rule is the series-termination condition restated, with no separate
+   postulate.
 
    </details>
 
@@ -245,7 +249,10 @@ continuous distribution, not a trajectory.
    Take the densities apart:
 
    $$
-   |\psi_{1s}|^2 = |R_{10}(r)|^2\cdot\frac{1}{4\pi}, \qquad |\psi_{2p_0}|^2 = |R_{21}(r)|^2\cdot\frac{3}{4\pi}\cos^2\theta
+   \begin{gathered}
+   |\psi_{1s}|^2 = |R_{10}(r)|^2\cdot\frac{1}{4\pi}, \\
+   |\psi_{2p_0}|^2 = |R_{21}(r)|^2\cdot\frac{3}{4\pi}\cos^2\theta
+   \end{gathered}
    $$
 
    The first depends on $r$ alone, so every direction from the nucleus
@@ -253,9 +260,8 @@ continuous distribution, not a trajectory.
    along $\pm z$ and vanishes at $\theta=\pi/2$, producing the two lobes
    and the nodal plane through the equator.
 
-   The step worth making explicit is that the radial factor is
-   *incapable* of breaking spherical symmetry, whatever it looks like.
-   $R_{nl}(r)$ is a function of distance only, by construction. $2s$ has a
+   The radial factor *can't* break spherical symmetry, whatever it looks
+   like. $R_{nl}(r)$ is a function of distance only, by construction. $2s$ has a
    node, two humps and a shape nothing like $1s$'s, and it is still
    perfectly spherical, because a node in $r$ is a spherical shell. So
    the question "is this orbital round" is answered by $l$ alone, and
@@ -284,7 +290,11 @@ continuous distribution, not a trajectory.
    Written out, with $d^3r=r^2\,dr\,\sin\theta\,d\theta\,d\varphi$:
 
    $$
-   \int|R_{nl}|^2|Y_l^m|^2\,d^3r = \left(\int_0^\infty |R_{nl}(r)|^2r^2\,dr\right)\left(\int|Y_l^m|^2\,d\Omega\right) = (1)(1) = 1
+   \begin{aligned}
+   &\int|R_{nl}|^2|Y_l^m|^2\,d^3r \\
+   &\quad= \left(\int_0^\infty |R_{nl}(r)|^2r^2\,dr\right)\left(\int|Y_l^m|^2\,d\Omega\right) \\
+   &\quad= (1)(1) = 1
+   \end{aligned}
    $$
 
    Two conditions make that split legal, and both happen to hold here
@@ -297,40 +307,39 @@ continuous distribution, not a trajectory.
 
    The $r^2$ has to travel with the radial factor, and that is the part
    people drop. It belongs to the volume element rather than to the
-   wavefunction, which is why the platform's `radialNormSquared` includes
+   wavefunction, which is why the radial normalization integral includes
    it and why the radial distribution plotted above is $r^2|R|^2$ rather
    than $|R|^2$.
 
    </details>
 
 4. Is the most-probable-radius result ($r=1$ for 1s) evidence that the
-   Bohr model was secretly correct about orbits? Explain what it does
+   Bohr model was correct about orbits? Explain what it does
    and doesn't establish.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    No. It establishes that the two treatments agree on a length scale, and
-   nothing whatever about orbits.
+   says nothing about orbits.
 
-   What the agreement does mean is worth stating fairly, because it is not
-   empty. Both descriptions produce the same characteristic size for the
+   The agreement still means something. Both descriptions produce the same characteristic size for the
    ground state, and that size is not a fitted parameter in either one. It
-   is also, on reflection, not much of a coincidence: $a_0=4\pi\epsilon_0
-   \hbar^2/me^2$ is the only length that can be assembled from the
-   constants in the problem, so any correct account of hydrogen has to
+   is also not much of a coincidence: $a_0=4\pi\epsilon_0
+   \hbar^2/me^2$ is the only length that can be assembled from $\hbar$,
+   $m$ and $e^2/4\pi\epsilon_0$, the constants of a non-relativistic
+   problem, so any correct account of hydrogen has to
    land on it up to a factor of order one.
 
-   What it does not establish is a trajectory, and the clearest way to see
-   that is to notice where the two models flatly contradict each other
-   rather than merely differ in emphasis. Bohr's $n=1$ orbit has orbital
+   It doesn't establish a trajectory, and on angular momentum the two
+   models flatly contradict each other. Bohr's $n=1$ orbit has orbital
    angular momentum $|\vec L|=\hbar$, by construction: quantized circular
    motion was the whole postulate. The true $1s$ state has $l=0$, so
    $\vec L^{\,2}=0$ and every component of angular momentum is zero. The
    real ground state has no orbital motion at all. Bohr got the right
    energy from a picture whose central quantity has the wrong value.
 
-   Two more things the number hides. The distribution is broad: $r=a_0$ is
+   The number also hides two things. The distribution is broad: $r=a_0$ is
    its mode, while its mean is $\langle r\rangle=\tfrac32a_0$, and the
    probability of finding the electron at any $r>0$ is nonzero. A single
    radius is a summary statistic of a spread-out cloud, not a location.
@@ -343,7 +352,7 @@ continuous distribution, not a trajectory.
    selection rules, and fails outright for helium. The Schrödinger
    treatment gives all of them. Agreement on one length is what you should
    expect from a wrong model that got the scale right, not evidence that
-   it was secretly correct.
+   it was correct.
 
    </details>
 
@@ -354,17 +363,8 @@ continuous distribution, not a trajectory.
 - Three quantum numbers $(n,l,m)$ label every hydrogen orbital; $n$
   sets energy, $l$ sets $\vec L^{\,2}$, $m$ sets $L_z$.
 - $\psi_{nlm}=R_{nl}(r)Y_l^m(\theta,\varphi)$ assembles directly from
-  this course's verified radial functions and Angular Momentum & Spin's
-  verified spherical harmonics; normalization comes for free.
-- The 1s state's most probable radius, found by direct numerical
-  maximization, equals the Bohr radius: a checkable numerical agreement
-  between the full quantum treatment and the older Bohr model, reached by
-  two unrelated arguments.
-
-## The corrections this model leaves out
-
-<NextDiscovery>
-[Fine Structure (Introduction)](/lessons/quantum-mechanics/the-hydrogen-atom/fine-structure-introduction) is a conceptual closer previewing
-the small corrections (relativistic and spin-orbit effects) this
-course's non-relativistic treatment leaves out.
-</NextDiscovery>
+  this course's radial functions and Angular Momentum & Spin's
+  spherical harmonics, and its normalization follows from the two factors.
+- The 1s state's most probable radius, found by maximizing $r^2|R_{10}|^2$,
+  equals the Bohr radius: the full quantum treatment and the older Bohr
+  model agree on the length scale, though not on orbits.

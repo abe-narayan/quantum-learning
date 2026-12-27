@@ -1,5 +1,7 @@
+import { formatPower } from "@/components/figure/scale";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { CodeDistanceSteps } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm"
@@ -23,7 +25,6 @@ export const errorRatio = physicalErrorRate / thresholdErrorRate;
 
 export const minCodeDistanceRaw = 2 * (Math.log(perGateBudget) / Math.log(errorRatio)) - 1;
 export const codeDistance = smallestOddAtLeast(minCodeDistanceRaw);
-export const achievedLogicalErrorRate = Math.pow(errorRatio, (codeDistance + 1) / 2);
 
 export const rawMagicStateErrorRate = physicalErrorRate;
 export const distillationInputStatesPerRound = 15;
@@ -73,7 +74,7 @@ export const resourceBars = [
 export const lessonMeta = {
   title: "Capstone: Resource Estimation for a Real Algorithm",
   description:
-    "Chains this course's code-distance scaling law, magic-state distillation cost, and lattice-surgery overhead into one complete, explicitly-caveated physical-qubit estimate for a small toy circuit, then names which parts of that pipeline are the same methodology real published estimates use.",
+    "From code distance, magic states and lattice surgery to a physical-qubit count for one small circuit.",
   course: "fault-tolerance-frontiers",
   module: "capstone-resource-estimation-for-a-real-algorithm",
   order: 6,
@@ -83,50 +84,50 @@ export const lessonMeta = {
   objectives: [
     "Combine every ingredient of this course, code distance/logical error rate, magic-state distillation cost, and lattice-surgery gate overhead, into one complete physical-resource estimate for a small, concrete toy algorithm",
     "Show explicitly how the required code distance depends on the algorithm's total gate count and target overall success probability",
-    "State honestly which parts of a real resource estimate (like those published for Shor's algorithm factoring cryptographically-relevant numbers) are well-established methodology versus which numbers are sensitive to architecture-specific assumptions",
-    "Work out what fraction of the final qubit count the magic-state factories claim, and why that share, not the data patches, is what a serious estimate argues about",
+    "State which parts of a real resource estimate (like those published for Shor's algorithm factoring cryptographically-relevant numbers) are well-established methodology versus which numbers are sensitive to architecture-specific assumptions",
+    "Work out what fraction of the final qubit count the magic-state factory claims in this toy estimate, and what sets that share",
   ],
   related: [
     {
       slug: "apex/fault-tolerance-frontiers/magic-states-and-distillation",
-      note: "This capstone reuses that lesson's 15-to-1 distillation output-error formula p_out = 35 p_in³ directly, and the arithmetic below turns its 'the factory dominates the qubit count' finding into an exactly computed share rather than a qualitative echo.",
+      note: "This capstone reuses that lesson's 15-to-1 distillation output-error formula $p_{\\text{out}} = 35\\,p_{\\text{in}}^3$ directly, and computes how much of the machine a factory takes for one toy circuit.",
+    },
+    {
+      slug: "quantum-mastery/advanced-algorithms-and-complexity/capstone-what-scale-actually-requires",
+      note: "A synthesis of the three walls (noise, depth, readout) that this lesson's counted estimate puts numbers on for one algorithm.",
     },
   ],
 };
 
-<LessonHook eyebrow="Where the whole course becomes one number">
-  Code distance, distillation cost, lattice-surgery overhead: every
-  ingredient this course built chains into one number, which is how many
-  physical qubits a real fault-tolerant algorithm actually costs.
+<LessonHook>
+  How many physical qubits does it take to run a circuit of 100 T gates
+  and 500 two-qubit Clifford gates so that the whole thing succeeds at
+  least 99% of the time? Code distance, distillation cost and
+  lattice-surgery overhead all go into the answer.
 </LessonHook>
 
-## Five Lessons, One Number
+## Estimating the qubits an algorithm needs
 
-Five lessons, one running argument: **Surface Codes in Depth** gave the
-2D lattice and its logical $X$/$Z$ operators, **Decoding Surface Codes**
-gave the exponential-in-distance suppression law that makes a bigger
-lattice actually pay for itself below threshold, **Lattice Surgery** gave
-the real mechanism for a logical two-qubit gate, **Magic States and
-Distillation** gave the unavoidable, non-Clifford cost of a universal
-gate set, and **The Threshold Theorem** proved that all of this composes
-into an arbitrarily low logical error rate, provided the physical error
-rate sits below $p_{\mathrm{th}}$. Every one of those lessons ended with
-a number, and none of them ended with *the* number. Each was an answer to
-one question about the machine, and a hardware programme has to answer
-all five at once before it can say what a given algorithm costs. This
-capstone chains those numbers together, for one small, fully computable
-toy circuit, into a single physical qubit count, and is explicit about
-every assumption that number depends on.
+Each of the earlier lessons in this course answers one question about the
+machine. **Surface Codes in Depth** gave the 2D lattice and its logical
+$X$/$Z$ operators, **Decoding Surface Codes** gave the
+exponential-in-distance suppression law that makes a bigger lattice pay
+for itself below threshold, **Lattice Surgery** gave the mechanism for a
+logical two-qubit gate, **Magic States and Distillation** gave the
+unavoidable, non-Clifford cost of a universal gate set, and **The
+Threshold Theorem** proved that all of this composes into an arbitrarily
+low logical error rate, provided the physical error rate sits below
+$p_{\mathrm{th}}$. A hardware program has to answer all five at once
+before it can say what a given algorithm costs.
 
-**The toy algorithm** (stated as a given, illustrative example, not a
-real published algorithm's actual gate count): a circuit requiring
-$N_T = 100$ T gates and $N_2 = 500$ two-qubit Clifford gates, which must
-complete with overall success probability at least $99\%$. Nothing about
-$100$ and $500$ is derived from any real compiled circuit; they're
-chosen purely to be small enough to compute by hand while still
-exercising every step this course built.
+**The toy algorithm** is a circuit requiring $N_T = 100$ T gates and
+$N_2 = 500$ two-qubit Clifford gates, which must complete with overall
+success probability at least $99\%$. The two counts are made up for
+illustration and come from no published or compiled circuit. They are
+small enough to work through by hand and still use every step the course
+built.
 
-## The Four-Step Pipeline
+## The four-step pipeline
 
 ### Step 1: the per-gate logical error budget
 
@@ -135,7 +136,10 @@ succeeds. A union bound turns that into a budget: if $p_L$ is each
 gate's logical error probability,
 
 $$
-P(\text{any gate fails}) \;\le\; \sum_{i=1}^{N_T+N_2} p_{L,i} \;\le\; (N_T+N_2)\, p_L,
+\begin{aligned}
+P(\text{any gate fails}) \;&\le\; \sum_{i=1}^{N_T+N_2} p_{L,i} \\
+&\le\; (N_T+N_2)\, p_L,
+\end{aligned}
 $$
 
 using the same $p_L$ for every gate as a simplifying (and conservative)
@@ -146,14 +150,11 @@ $$
 p_{L}^{\text{target}} \;\approx\; \frac{0.01}{N_T + N_2}.
 $$
 
-For this toy circuit, $N_T + N_2 = 100 + 500 = 600$
-(`toyTotalGates`), so
+For this toy circuit, $N_T + N_2 = 100 + 500 = 600$, so
 
 $$
 p_L^{\text{target}} = \frac{0.01}{600} \approx 1.667\times 10^{-5}.
 $$
-
-That is `perGateBudget` computed directly above: **{perGateBudget.toExponential(3)}**.
 
 ### Step 2: solving for the code distance
 
@@ -162,11 +163,10 @@ $p_L \sim A\,(p/p_{\mathrm{th}})^{(d+1)/2}$ for a physical error rate $p$
 comfortably below threshold $p_{\mathrm{th}}$, where $A$ is a roughly
 constant prefactor.
 
-**Everything below takes $A=1$**, which is a choice worth naming rather
-than absorbing silently. It is the conservative end: $A=1$ makes the
-predicted $p_L$ larger and so pushes the required distance up. Decoding
-Surface Codes itself plots the same law at $A=0.1$, and the comparison
-after the derivation shows what that alternative costs.
+**Everything below takes $A=1$.** This is the conservative end, because
+$A=1$ makes the predicted $p_L$ larger and so pushes the required
+distance up. Decoding Surface Codes plots the same law at $A=0.1$, and
+the note after the derivation reruns the estimate with that value.
 
 Take the threshold value
 that lesson established, $p_{\mathrm{th}} = 1\%$, and operate at a
@@ -177,36 +177,45 @@ the Step 1 target and solving for $d$:
 <DerivationSteps>
   <DerivationStep annotation="Set the scaling law, with the prefactor A fixed at 1 as named above, equal to the Step 1 target and take the log of both sides.">
     $$
-    \left(\frac{p}{p_{\mathrm{th}}}\right)^{(d+1)/2} \le p_L^{\text{target}}
-    \quad\Longrightarrow\quad
-    \frac{d+1}{2}\ln\!\left(\frac{p}{p_{\mathrm{th}}}\right) \le \ln p_L^{\text{target}}.
+    \begin{aligned}
+    &\left(\frac{p}{p_{\mathrm{th}}}\right)^{(d+1)/2} \le p_L^{\text{target}} \\
+    &\Longrightarrow\quad \frac{d+1}{2}\ln\!\left(\frac{p}{p_{\mathrm{th}}}\right) \le \ln p_L^{\text{target}}.
+    \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="ln(p/p_th) = ln(0.1) is negative, so dividing by it flips the inequality direction.">
+  <DerivationStep annotation="$\ln(p/p_{th})=\ln(0.1)$ is negative, so dividing by it flips the inequality direction.">
     $$
-    \frac{d+1}{2} \ge \frac{\ln p_L^{\text{target}}}{\ln(p/p_{\mathrm{th}})}
-    \quad\Longrightarrow\quad
-    d \ge 2\,\frac{\ln p_L^{\text{target}}}{\ln(p/p_{\mathrm{th}})} - 1.
+    \begin{aligned}
+    &\frac{d+1}{2} \ge \frac{\ln p_L^{\text{target}}}{\ln(p/p_{\mathrm{th}})} \\
+    &\Longrightarrow\quad d \ge 2\,\frac{\ln p_L^{\text{target}}}{\ln(p/p_{\mathrm{th}})} - 1.
+    \end{aligned}
     $$
   </DerivationStep>
 </DerivationSteps>
 
 Plugging in $p_L^{\text{target}} \approx 1.667\times10^{-5}$ and
-$p/p_{\mathrm{th}} = 0.1$: `minCodeDistanceRaw` evaluates to
-**{minCodeDistanceRaw.toFixed(3)}**. Surface-code distance must be an
-odd integer (Surface Codes in Depth's convention, so the decoder's
-majority vote never ties), so the smallest admissible distance is the
-smallest odd integer at or above that raw value:
+$p/p_{\mathrm{th}} = 0.1$: the raw distance evaluates to
+**{minCodeDistanceRaw.toFixed(3)}**. This course takes the distance to
+be odd, because a distance-$d$ code is guaranteed to correct
+$\lfloor (d-1)/2 \rfloor$ errors and so an even distance corrects no
+more than the odd distance below it. The smallest admissible distance is
+therefore the smallest odd integer at or above that raw value:
 
 $$
 d = 9.
 $$
 
-Checking the achieved rate against the target confirms the rounding was
-necessary and sufficient: at $d=9$, $(0.1)^{(9+1)/2} = 10^{-5}$
-(`achievedLogicalErrorRate` = **{achievedLogicalErrorRate.toExponential(3)}**),
-just under the {perGateBudget.toExponential(3)} target, while $d=7$
-would give $(0.1)^{4} = 10^{-4}$, an order of magnitude *over* budget.
+At $d=9$ the rate is $(0.1)^{(9+1)/2} = 10^{-5}$, just under the target,
+while $d=7$ would give $(0.1)^{4} = 10^{-4}$, six times *over* budget.
+The required distance climbs in steps as the circuit gets longer:
+
+<CodeDistanceSteps />
+
+This comparison reads the scaling law's $p_L$ as the error of one logical
+gate, which is a second simplification. Such laws are usually quoted per
+round of syndrome measurement, and a lattice-surgery gate lasts about $d$
+rounds. Read that way with $A=1$, $d=9$ gives about $9\times10^{-5}$ per
+gate, over budget, and the distance would have to be $11$.
 
 <Callout type="warning">
 **That whole result rests on $A=1$.** Rerun the same two lines with the
@@ -219,9 +228,7 @@ becomes $p_L^{\text{target}}/A$, the raw requirement drops to
 about
 {(100 * (1 - prefactorAltTotalPhysicalQubits / totalPhysicalQubits)).toFixed(0)}%
 less machine, from a single constant that nobody in this chain measured.
-Everything downstream, Steps 3 and 4 included, inherits the $A=1$ choice.
-This is exactly the kind of assumption "Where an Estimate Goes Wrong"
-below is about, named here rather than buried.
+Steps 3 and 4 inherit the $A=1$ choice.
 </Callout>
 
 ### Step 3: magic-state cost
@@ -234,79 +241,81 @@ $$
 p_{\text{out}} \approx 35\, p_{\text{in}}^3.
 $$
 
-That formula is reused as derived there; what's new here is
-applying it to this lesson's own $N_T$ and target budget rather than
-that lesson's worked numbers. Taking the raw injected magic-state error
-to be comparable to the operating physical error rate, $p_{\text{in}} =
-p = 0.001$:
+Take the raw injected magic-state error to be comparable to the operating
+physical error rate, $p_{\text{in}} = p = 0.001$:
 
 $$
-p_{\text{out}} = 35\,(0.001)^3 = 3.5\times10^{-8},
+p_{\text{out}} = 35\,(0.001)^3 = 3.5\times10^{-8}.
 $$
 
-which is `distillationOutputError` = **{distillationOutputError.toExponential(2)}**
-above. That single round already sits **{magicStateHeadroom.toFixed(0)}×**
-below the per-gate target of {perGateBudget.toExponential(3)}
-(`magicStateHeadroom`), so **one level of 15-to-1 distillation is
-sufficient** for this toy algorithm's $N_T = 100$ T gates. No second
-distillation level is needed, unlike a circuit whose T-count or error
-budget demanded far more suppression.
+That single round already sits **{magicStateHeadroom.toFixed(0)}×**
+below the per-gate target, so **one level of 15-to-1 distillation is
+sufficient** for the $N_T = 100$ T gates here. A circuit whose T-count or
+error budget demanded far more suppression would need a second level.
 
-Each of the $15$ input patches for that one factory round is modeled
-here, as a simplifying and conservative choice, at the same distance
-$d=9$ as the main computation (a real design can often run the factory
-at a smaller distance, since the cubic suppression already does most of
-the work; this toy estimate skips that optimization so the
-qubit-counting formula in Step 4 stays a single, reusable expression).
+That margin counts only the errors carried in by the noisy input states:
+$35\,p_{\text{in}}^3$ assumes the factory's own Clifford operations are
+perfect. At distance $9$ the scaling law of Step 2 gives them logical
+errors of order $10^{-5}$, far above $3.5\times10^{-8}$. What the factory
+actually delivers is therefore limited by its code distance, not by
+distillation, and that error has to fit inside the same per-gate budget.
+
+As a simplifying and conservative choice, each of the $15$ input patches
+of that factory round gets the same distance $d=9$ as the main
+computation. Real designs run parts of a factory at smaller distances,
+because errors on the qubits the protocol checks are caught by the
+distillation itself, and leaving that out keeps Step 4 to a single
+expression.
 
 ### Step 4: total physical qubit count
 
+This step adds the compute register's physical qubits to the magic-state
+factory's, for one distillation round, all at the same code distance.
+
 <PredictBeforeReveal
-  question="This step totals up the compute register's qubits (6 logical patches, each holding both its data and ancilla qubits) and the magic-state factory's qubits (15 more patches for one distillation round), all at the same code distance. Before computing exact numbers: roughly what fraction of the total physical qubit count will the magic-state factory alone account for?"
+  question="What share of the total qubits is the factory?"
   options={[
     { label: "About 25%", value: "25" },
     { label: "About 50%", value: "50" },
     { label: "About 70% or more", value: "70" },
   ]}
   correctValue="70"
-  explanation="The factory alone comes out to 5/7 ≈ 71.4% of the total, computed below. The share is driven purely by patch count (15 factory patches vs. 6 compute patches, at the same per-patch qubit cost), which is why Magic States and Distillation flagged the factory as the dominant resource cost of a real fault-tolerant architecture, not just a plausible-sounding claim."
+  explanation="The factory alone comes to 5/7 ≈ 71.4% of the total. The share is set by patch count (15 factory patches against 6 compute patches, each costing the same), which makes it a property of this toy's choices: with more than 15 logical qubits, the compute register would be the larger of the two."
 />
 
 A distance-$d$ rotated surface-code patch holds $d^2$ data qubits and
 $d^2-1$ ancilla (syndrome-measurement) qubits, using the more
 qubit-efficient rotated-code convention Surface Codes in Depth
 discussed but didn't build in full (that lesson constructed the
-unrotated lattice instead). At $d=9$: `dataQubitsPerPatch` =
-**{dataQubitsPerPatch}**, `ancillaQubitsPerPatch` =
-**{ancillaQubitsPerPatch}**, so one logical patch costs
-`qubitsPerLogicalPatch` = **{qubitsPerLogicalPatch}** physical qubits.
+unrotated lattice instead). At $d=9$: **{dataQubitsPerPatch}** data qubits and
+**{ancillaQubitsPerPatch}** ancilla qubits, so one logical patch costs
+**{qubitsPerLogicalPatch}** physical qubits.
 
-Assume the toy algorithm needs `logicalQubitCount` = **{logicalQubitCount}**
-logical qubits (a small, stated assumption, well within this course's
-scope). The compute register then costs:
+Assume the toy algorithm needs **{logicalQubitCount}** logical qubits.
+The compute register then costs:
 
 $$
-\text{data} = 6 \times 81 = 486, \qquad \text{ancilla} = 6\times 80 = 480,
+\begin{aligned}
+\text{data} &= 6 \times 81 = 486, \\
+\text{ancilla} &= 6\times 80 = 480.
+\end{aligned}
 $$
 
-`totalDataQubits` = **{totalDataQubits}**, `totalAncillaQubits` =
-**{totalAncillaQubits}**. The magic-state factory needs $15$ patches at
-the same distance:
+The magic-state factory needs $15$ patches at the same distance:
 
 $$
-\text{factory} = 15 \times 161 = 2415,
+\text{factory} = 15 \times 161 = 2415.
 $$
 
-`factoryQubits` = **{factoryQubits}**. Summing all three:
+Summing all three:
 
 $$
-N_{\text{physical}} = 486 + 480 + 2415 = 3381,
+N_{\text{physical}} = 486 + 480 + 2415 = 3381.
 $$
 
-`totalPhysicalQubits` = **{totalPhysicalQubits}**. The factory alone is
-`factoryShareOfTotal` = **{(factoryShareOfTotal * 100).toFixed(1)}%** of
-the total, and that share is not a coincidence of these particular
-numbers. Because both the compute register's qubit cost ($6$ patches)
+The factory alone is **{(factoryShareOfTotal * 100).toFixed(1)}%** of that
+total, and the share does not depend on these particular numbers.
+Because both the compute register's qubit cost ($6$ patches)
 and the factory's qubit cost ($15$ patches) scale with the *same*
 per-patch factor $2d^2-1$, the ratio collapses to
 $15/(15+6) = 5/7 \approx 71.4\%$ **for any code distance**, as long as
@@ -314,160 +323,151 @@ the factory and the compute patches share that distance. Doubling $d$
 would more than triple the total qubit count without changing this
 ratio at all.
 
-## What Generalizes, and What Was Just This Circuit
+## Comparison with published resource estimates
 
 <InsightBlock>
-  The four-step pipeline, not any single number it outputs, is the real
-  takeaway: a target success probability plus a compiled gate count
-  determines a code distance, a distillation depth, and a qubit total:
-  the same structure a real published estimate uses, just at larger
-  scale.
+  A target success probability and a compiled gate count determine a code
+  distance, a distillation depth and a qubit total. Published estimates
+  use the same structure at larger scale.
 </InsightBlock>
 
 <Callout type="note">
-**This is how real resource estimates actually get built, not a simplified stand-in for it.** Published
-estimates for algorithmically significant problems, including the
-widely cited estimates for factoring cryptographically-relevant RSA
-moduli with Shor's algorithm, follow these same four steps:
-(1) a union-bound (or tighter) error budget from the compiled circuit's
-total gate count and a target success probability, (2) the same
-threshold-theorem scaling law solved for the minimum code distance,
-(3) the same distillation error-suppression arithmetic scaled to
-however many T gates the real circuit needs, (4) the same
-data-plus-ancilla-plus-factory qubit sum. That methodology is not a
-simplification unique to this toy example. It is the real pipeline.
+**This is the skeleton of a real resource estimate, not the whole of
+one.** Published estimates for algorithmically significant problems,
+including the estimates for factoring cryptographically-relevant RSA
+moduli with Shor's algorithm, contain these four steps: (1) an error
+budget from the compiled circuit's gate count and a target success
+probability, (2) a suppression law solved for the code distance,
+(3) distillation error arithmetic scaled to however many T or Toffoli
+gates the real circuit needs, (4) a physical-qubit sum. Around that
+skeleton they add routing space, factory throughput, layout and
+techniques this toy does not contain.
 </Callout>
 
-What real papers do differently is scale, not method. A
-cryptographically relevant factoring circuit needs billions of
-Toffoli/T operations rather than $100$, and the headline number is
-sobering: the standard published estimate for factoring a 2048-bit RSA
-modulus lands at roughly **20 million physical qubits running for
-about 8 hours**. Set that against this lesson's toy total of
-{totalPhysicalQubits} physical qubits. The real workload costs nearly
-four orders of magnitude more qubits, produced by the same four-step
-pipeline with real inputs, and at the same assumed $10^{-3}$ physical
-error rate this lesson's Step 2 chose as its operating point.
+A cryptographically relevant factoring circuit needs billions of Toffoli
+gates rather than $100$ T gates. For factoring a 2048-bit RSA modulus,
+Gidney and Ekerå's 2019 estimate was roughly **20 million physical qubits
+running for about 8 hours**. Gidney's 2025 estimate, under the same
+hardware assumptions, is **less than a million physical qubits running
+for less than a week**. Compare that with the toy total of
+{totalPhysicalQubits} physical qubits. Even the newer figure is a few
+hundred times more, at the same assumed $10^{-3}$ physical error rate as
+Step 2, and it gets there with denser storage for idle logical qubits and
+magic-state cultivation, which this pipeline does not model.
 
-<ResearchConnection title="Factoring RSA-2048: 20 million qubits, 8 hours" source="Gidney & Ekerå, Quantum 5, 433 (2021)" url="https://arxiv.org/abs/1905.09749">
-  Under concrete superconducting-hardware assumptions (a planar grid
-  with nearest-neighbor connectivity, physical gate error rate
-  $10^{-3}$, a 1 µs surface-code cycle), Gidney and Ekerå estimate
-  factoring a 2048-bit RSA integer at about 20 million physical qubits
-  for about 8 hours. That was itself a roughly hundredfold spacetime
-  improvement over earlier comparable estimates, which is why this
-  paper's numbers, not its predecessors', are the ones to quote.
+<ResearchConnection title="Factoring RSA-2048: from 20 million qubits to under a million" source="Gidney, arXiv:2505.15917 (2025)" url="https://arxiv.org/abs/2505.15917" more={[{ source: "Gidney & Ekerå, Quantum 5, 433 (2021)", url: "https://arxiv.org/abs/1905.09749" }]}>
+  Both estimates assume a planar grid of qubits with nearest-neighbor
+  connectivity, physical gate error rate $10^{-3}$ and a 1 µs
+  surface-code cycle. The construction of Gidney and Ekerå, first posted
+  in 2019, needs about
+  20 million physical qubits for about 8 hours. The 2025 one needs less
+  than a million for less than a week. Quote any such number with its
+  date, because these estimates move quickly.
 </ResearchConnection>
 
 <Callout type="warning">
-**A qubit count is half a resource estimate.** Every number in this
-lesson is a *space* figure, and space alone cannot be compared between
+**A qubit count is half a resource estimate.** Every number above is a
+*space* figure, and space alone cannot be compared between
 two proposals. A design using twice the qubits for a tenth of the time
 is usually the better design, which is why the field quotes **spacetime
 volume** (physical qubits × surface-code rounds) rather than qubit count.
-This toy estimate's own time cost is visible in the choices it made: one
-factory serving 100 T gates has to run 100 sequential distillation
+The toy has a time cost too: one factory serving 100 T gates has to run 100 sequential distillation
 rounds, and each logical two-qubit gate costs on the order of $d=9$
 surface-code cycles of lattice surgery. Two designs with the same 3381
 qubits can differ by an order of magnitude in runtime, and nothing in
-Step 4 would tell them apart. Gidney and Ekerå's estimate above is quoted
-as "20 million qubits **for 8 hours**" for exactly this reason: the
-second half of that phrase is not decoration.
+Step 4 would tell them apart. The estimates above are quoted as "20
+million qubits **for 8 hours**" and "under a million **for under a
+week**" for this reason.
 </Callout>
 
-Real estimates also model complications this toy example
-deliberately dropped: **qubit connectivity and routing overhead** (real
-hardware isn't an idealized fully-connected lattice; moving logical
-information costs extra ancilla and time), **T-gate parallelization
-limits** (this lesson assumed one factory reused sequentially $100$
-times; a real circuit with a much larger T-count needs many factories
+Real estimates also model complications the toy leaves out: **qubit
+connectivity and routing overhead** (real hardware isn't an idealized
+fully-connected lattice; moving logical information costs extra ancilla
+and time), **T-gate parallelization limits** (the toy reuses one factory
+sequentially $100$ times; a real circuit with a much larger T-count needs many factories
 running in parallel to keep up with the rate gates are consumed, which
 multiplies the factory qubit cost, not just the runtime), and **decoder
 speed constraints** (the classical decoder must keep up with the syndrome
 extraction rate in real time, or the whole computation stalls). None of
 those complications changes the four-step *structure* derived above.
 They change the *inputs* to Step 1 (gate count), Step 2 (achievable $p$),
-and Step 3 (parallel factory count). A reader should take away the
-structure of a real estimate, not treat any specific published qubit
-count as a universal constant.
+and Step 3 (parallel factory count). A published qubit count depends on
+those inputs and is no universal constant.
 
-## The Full Estimate, End to End
+## The estimate in one table
 
-Putting all four steps together end to end, for this toy circuit:
+All four steps for the toy circuit:
 
 | Step | Quantity | Value |
 |---|---|---|
 | 1 | Total gates $N_T+N_2$ | {toyTotalGates} |
-| 1 | Per-gate error budget $p_L^{\text{target}}$ | {perGateBudget.toExponential(3)} |
+| 1 | Per-gate error budget $p_L^{\text{target}}$ | {formatPower(perGateBudget, 4)} |
 | 2 | Operating point $p/p_{\mathrm{th}}$ | {errorRatio} |
 | 2 | Minimum code distance $d$ | {codeDistance} |
-| 3 | Distillation output error $p_{\text{out}}$ | {distillationOutputError.toExponential(2)} |
+| 3 | Distillation output error $p_{\text{out}}$ | {formatPower(distillationOutputError, 2)} |
 | 3 | Headroom over target | {magicStateHeadroom.toFixed(0)}× |
 | 4 | Data + ancilla qubits ({logicalQubitCount} logical qubits) | {computeQubits} |
 | 4 | Factory qubits | {factoryQubits} |
 | 4 | **Total physical qubits** | **{totalPhysicalQubits}** |
 
-A natural follow-up question this same pipeline answers immediately:
-*what if the physical error rate could be pushed an order of magnitude
+*What if the physical error rate could be pushed an order of magnitude
 lower*, to $p = p_{\mathrm{th}}/100 = 0.0001$ instead of
-$p_{\mathrm{th}}/10$? Re-running Step 2 with `altErrorRatio` = 0.01
-gives `altMinCodeDistanceRaw` = **{altMinCodeDistanceRaw.toFixed(3)}**,
+$p_{\mathrm{th}}/10$? Re-running Step 2 gives a raw distance of **{altMinCodeDistanceRaw.toFixed(3)}**,
 so the smallest admissible distance drops to
-`altCodeDistance` = **{altCodeDistance}**: from $d=9$ to $d=5$. Re-running
-Step 4 at that smaller distance gives `altTotalPhysicalQubits` =
-**{altTotalPhysicalQubits}**, roughly a **third** of the original
+**{altCodeDistance}**: from $d=9$ to $d=5$. Re-running
+Step 4 at that smaller distance gives
+**{altTotalPhysicalQubits}** qubits, roughly a **third** of the original
 {totalPhysicalQubits}-qubit estimate, even though the *ratio* the
-factory occupies stays at `altFactoryShareOfTotal` =
+factory occupies stays at
 **{(altFactoryShareOfTotal * 100).toFixed(1)}%**, the same $5/7$ as
 before, because that ratio depends only on the $15$-to-$6$ patch count,
-not on $d$. One order of magnitude of hardware error-rate improvement
-here is worth roughly a factor of three in total physical qubits, at
-fixed factory-share overhead: the kind of quantitative,
-checkable tradeoff this course's derivations, not intuition, can
-produce.
+not on $d$. Here one order of magnitude of improvement in the hardware
+error rate is worth roughly a factor of three in total physical qubits,
+at the same factory share.
 
 <BarChart
+  xName="part of the machine"
+  yName="physical qubits"
   bars={resourceBars}
   maxValue={totalPhysicalQubits}
   ariaLabel={`Physical qubit breakdown for the toy resource estimate, all three bars drawn against a fixed scale whose full height is the ${totalPhysicalQubits}-qubit total: ${totalDataQubits} data qubits, ${totalAncillaQubits} ancilla qubits, and ${factoryQubits} magic-state factory qubits, so the factory bar fills about ${(factoryShareOfTotal * 100).toFixed(1)} percent of the axis while the other two together fill the rest`}
 />
 
-Because the axis runs to the full {totalPhysicalQubits}-qubit total, each
-bar's height reads directly as its share, and the factory bar takes about
-five-sevenths of it. That is the same finding the Magic States and
-Distillation lesson already flagged as the single most expensive part of
-a real fault-tolerant architecture: even a toy circuit needing only $100$
-T gates spends most of its physical qubits manufacturing the states those
-gates consume, not running the logical computation itself.
+The axis stops at the {totalPhysicalQubits}-qubit total, so each bar's
+height is its share, and the factory takes about five-sevenths. That is a
+fact about this toy: it comes from giving $15$ factory patches to a
+computation that has only $6$ logical qubits. With over a thousand logical qubits and
+more compact factories the share is far smaller. In
+[Gidney's 2025 RSA-2048 layout](https://arxiv.org/abs/2505.15917), six
+factories take about a tenth of the physical qubits.
 
-## Where an Estimate Goes Wrong
+## Common mistakes in resource estimates
 
-<Callout type="warning">
-**Applying the per-gate budget to the whole circuit's error, not each
-gate's.** The union bound in Step 1 gives a *per-gate* target
+<Callout type="mistake">
+**Giving each gate the whole circuit's error budget.** The union
+bound in Step 1 gives a *per-gate* target
 $p_L^{\text{target}} \approx 0.01/(N_T+N_2)$, not a single global
 $0.01$ applied once. Using $p_L = 0.01$ directly in Step 2's scaling law
 would drastically undershoot the actual code distance this circuit
 needs, since $600$ gates each contribute their own failure chance.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating the {totalPhysicalQubits}-qubit total, or any other specific
-number in this lesson, as "the" cost of fault tolerance.** Every number
-in this worked example is downstream of stated toy choices: $N_T=100$,
+number above, as "the" cost of fault tolerance.** Every number in the
+worked example is downstream of stated toy choices: $N_T=100$,
 $N_2=500$, $6$ logical qubits, $p = p_{\mathrm{th}}/10$, one factory
 reused sequentially. Change any one of those (as the alternate-scenario
 calculation above does for $p$) and the total changes, sometimes by a
-large factor. What's stable across such changes is the four-step
-*method*, not any individual output number, which is the point What
-Generalizes, and What Was Just This Circuit makes about published
-estimates too.
+large factor. What stays the same across such changes is the four-step
+*method*, while the individual numbers move, and the same holds for
+published estimates.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. This lesson chose $6$ logical qubits and got a factory share of
-   exactly $5/7 \approx 71.4\%$. If the toy algorithm instead needed
+1. With $6$ logical qubits the factory share came out at exactly
+   $5/7 \approx 71.4\%$. If the toy algorithm instead needed
    $9$ logical qubits (with $d=9$ and the same single-round, $15$-input
    factory unchanged), what would the new factory share of the total be?
    Use the same $15/(15+L)$ relationship derived in Step 4.
@@ -477,41 +477,37 @@ estimates too.
 
    $15/(15+9) = 15/24 = 62.5\%$.
 
-   Confirming it against the qubit counts rather than the ratio alone,
-   since the ratio is only trustworthy if the per-patch cost really is
-   common to both terms. At $d=9$ a patch costs
+   Check it against the qubit counts, because the ratio holds only if the
+   per-patch cost is common to both terms. At $d=9$ a patch costs
    {qubitsPerLogicalPatch} qubits, so nine compute patches cost
    $9\times81=729$ data plus $9\times80=720$ ancilla, the factory still
    costs {factoryQubits}, and the total is $729+720+2415=3864$. Then
    $2415/3864 = 0.625$ exactly.
 
-   Read the direction carefully, because it is easy to take as good news.
-   The factory's share fell from $71.4\%$ to $62.5\%$, but the factory
-   did not get any cheaper: it costs the same {factoryQubits} qubits it
-   always did. The share fell only because the denominator grew. The
-   machine got $14\%$ bigger and the factory's absolute cost did not
-   move. Nothing was saved.
+   This can look like good news and is not. The factory's share fell from
+   $71.4\%$ to $62.5\%$, but the factory did not get any cheaper: it costs
+   the same {factoryQubits} qubits it always did. The share fell only
+   because the denominator grew. The machine got $14\%$ bigger while the
+   factory's absolute cost stayed where it was.
 
    The share drops below half only when $15/(15+L) < 0.5$, that is when
    $L>15$, so the compute register has to outnumber the factory's input
    patches before the factory stops being the largest single line item.
-   That is the quantitative version of the claim Magic States and
-   Distillation made qualitatively.
+   Real algorithms need far more than $15$ logical qubits, so this is a
+   statement about small registers.
 
-   **The caveat that matters most, and it undercuts the whole
-   calculation.** This model has exactly one factory, reused
+   **The main caveat undercuts this calculation.** This model has exactly
+   one factory, reused
    sequentially, and it counts qubits without counting time. A machine
    with $9$ logical qubits instead of $6$ is a machine running a bigger
    algorithm, with more T gates, needing magic states faster. A single
    sequential factory delivers one state per round of distillation
    regardless, so it becomes a throughput bottleneck, and a real design
    answers that by building *more factories in parallel*, which pushes
-   the factory share back up rather than down. Read as written, the
-   $15/(15+L)$ formula says the factory dilutes as the algorithm grows.
-   Read with time in the picture, it says the opposite. That is exactly
-   the kind of assumption Where an Estimate Goes Wrong is about, and it
-   is why published estimates argue about factory count and factory
-   throughput rather than about data patches.
+   the factory share back up. The $15/(15+L)$ formula on its own says the
+   factory dilutes as the algorithm grows, and with time counted it says
+   the opposite. That is why published estimates give factory count and
+   factory throughput as much attention as the data patches.
 
    </details>
 
@@ -531,25 +527,26 @@ estimates too.
    which is three times *larger* (looser) than the $600$-gate circuit's
    $1.667\times10^{-5}$, the ratio $600/200$ exactly.
 
-   The direction is what the union bound is for. A fixed total failure
+   The union bound explains the direction. A fixed total failure
    allowance of $1\%$ has to be shared out among the gates, and fewer
    gates means each one's slice is bigger. A short circuit is allowed
    sloppier gates for the same end-to-end reliability, and a long one is
    not. Nothing about the hardware changed between the two cases; only
    how many chances it gets to fail.
 
-   **Now push it one step further than the question asks, because the
-   result is not what the arithmetic suggests.** Feed the looser budget
-   through Step 2:
+   **Now carry the looser budget through Step 2.**
 
    $$
-   d \ge 2\,\frac{\ln(5\times10^{-5})}{\ln(0.1)} - 1 = 2(4.301) - 1 = 7.60,
+   \begin{aligned}
+   d &\ge 2\,\frac{\ln(5\times10^{-5})}{\ln(0.1)} - 1 \\
+   &= 2(4.301) - 1 = 7.60,
+   \end{aligned}
    $$
 
-   and the smallest odd integer at or above $7.60$ is $9$. **The same
-   distance as before.** A three-fold relaxation of the error budget buys
-   no reduction in code distance at all, and therefore not one qubit of
-   savings anywhere in the estimate.
+   and the smallest odd integer at or above $7.60$ is $9$, **the same
+   distance as before.** A three-fold relaxation of the error budget gives
+   no reduction in code distance, and so saves no qubits anywhere in the
+   estimate.
 
    The reason is that $d$ depends on the *logarithm* of the budget, and
    it is quantized to odd integers. Each step of $2$ in $d$ multiplies
@@ -559,12 +556,13 @@ estimates too.
    to loosen to $10^{-4}$, which needs $N_T+N_2 \le 100$: a six-fold
    shorter circuit, not a three-fold one.
 
-   That is worth carrying into any resource estimate you read or write.
-   Gate counts have to move by an order of magnitude before the code
-   distance notices, which cuts both ways. A compiler optimization that
-   shaves $30\%$ off a T-count is often free in qubits, so it is not
-   where a design gets smaller, while a factor-of-ten reduction changes
-   the machine.
+   Carry this into any resource estimate you read or write. The code
+   distance moves in steps, and many changes in gate count leave it alone:
+   here any total from $101$ to $1000$ gates gives $d=9$. Near
+   an edge a modest change is enough, since $1001$ gates would need
+   $d=11$. A compiler optimization that shaves $30\%$ off a T-count often
+   saves no qubits at all, while a factor-of-ten reduction in total gate
+   count always lowers $d$ by a step at these parameters.
 
    </details>
 
@@ -582,14 +580,14 @@ estimates too.
    not. One round delivers
    $p_{\text{out}} = 35(10^{-3})^3 = 3.5\times10^{-8}$ whatever the
    circuit does, while the budget $0.01/(N_T+N_2)$ shrinks in proportion
-   to the circuit's length. Enough gates and the budget walks under the
+   to the circuit's length. With enough gates the budget drops below the
    fixed number.
 
    Here the budget is $1.667\times10^{-5}$ and one round lands
    {magicStateHeadroom.toFixed(0)} times below it, so a second round
    would be spending qubits on accuracy nobody asked for.
 
-   Locate the crossover exactly. One round suffices while
+   To find the crossover, note that one round suffices while
 
    $$
    \frac{0.01}{N} > 3.5\times10^{-8} \quad\Longleftrightarrow\quad N < 2.9\times10^{5},
@@ -607,27 +605,25 @@ estimates too.
    short of.** Its 15 inputs are themselves round-1 outputs, so you can
    either build $15\times15=225$ patches and run both rounds in
    parallel, or keep the single 15-patch factory and run it 16 times in
-   sequence. This lesson's model chose sequential reuse, so the second
-   round shows up as a $16\times$ slowdown in magic-state throughput
-   rather than as extra qubits. For a circuit with $10^6$ T gates, each
-   of which must wait for a state, that is likely the harder of the two
+   sequence. Reuse is not free in space either, because finished
+   first-round states have to wait in protected patches until all $15$
+   exist. With the toy's sequential reuse, the second round shows up as a $16\times$ slowdown in magic-state throughput plus about
+   $15$ storage patches. For a circuit with $10^6$ T gates, each of which
+   must wait for a state, the slowdown is likely the harder of the two
    costs.
 
-   **The cheaper lever, worth naming because it is the one a real design
-   reaches for first.** The cubic law means input quality is worth three
+   **A real design reaches for a cheaper lever first.** The cubic law means input quality is worth three
    times as much as it looks: improving $p_{\text{in}}$ from $10^{-3}$ to
    $10^{-4}$ takes one round's output from $3.5\times10^{-8}$ to
-   $3.5\times10^{-11}$, clearing the $10^6$-gate budget with a thousand
-   times the margin and no second round at all. So the question "do I
-   need another distillation level" is usually really the question "can I
-   inject a cleaner raw state," which is answered by the injection
-   protocol and the patch distance rather than by the factory.
+   $3.5\times10^{-11}$, clearing the $10^6$-gate budget of about
+   $10^{-8}$ with a margin of about $290$ and no second round at all. The
+   question "do I need another distillation level" is therefore usually the
+   question "can I inject a cleaner raw state," which is answered by the
+   injection protocol and the patch distance rather than by the factory.
 
-   **The wrong turn** is treating "one round was enough" as a property of
-   the 15-to-1 protocol. It is a property of this circuit's length. The
-   protocol has no idea how many T gates it is being asked to serve; the
-   number of rounds is decided entirely by the budget the union bound
-   handed down in Step 1.
+   "One round was enough" is a property of this circuit's length, not of
+   the 15-to-1 protocol. The budget that the union bound handed down in
+   Step 1 sets the number of rounds.
 
    </details>
 
@@ -644,32 +640,21 @@ estimates too.
   distillation rounds are needed to supply enough T gates at that
   budget, (4) data, ancilla, and factory qubit counts at that distance
   sum to a total.
-- For this lesson's toy circuit ($N_T=100$, $N_2=500$, $99\%$ overall
+- For the toy circuit ($N_T=100$, $N_2=500$, $99\%$ overall
   success, $6$ logical qubits, $p=p_{\mathrm{th}}/10$): a per-gate
   budget of $1.667\times10^{-5}$ requires code distance $d=9$, one
   round of $15$-to-$1$ distillation suffices with $476\times$ headroom,
   and the total physical-qubit estimate is $3381$, of which the
   magic-state factory alone is $2415$ qubits: $71.4\%$, exactly
   $5/7$, of the total.
-- That factory-dominated ratio, and the four-step method that produced
-  it, is the same methodology real published resource estimates use.
-  Gidney and Ekerå's RSA-2048 estimate lands at about 20 million
-  physical qubits for about 8 hours; what differs at real scale is the
-  size of the inputs and additional engineering complications (routing,
-  parallelization, decoder throughput) this toy example deliberately
-  set aside, not the underlying structure of the calculation.
+- The factory-dominated ratio belongs to this small toy. The four-step
+  skeleton that produced it is what real published estimates are built
+  on: Gidney and Ekerå's 2019 RSA-2048 estimate was about 20 million
+  physical qubits for about 8 hours, and Gidney's 2025 one is under a
+  million for under a week. At real scale the inputs are far larger, and
+  routing, parallelization, decoder throughput and techniques this toy
+  leaves out change the numbers substantially.
 
-## Every Number Here Had a Choice Behind It
-
-<NextDiscovery>
-  Every number in this capstone came from a chosen toy circuit and a
-  chosen set of simplifying assumptions, stated explicitly at each step.
-  The next, and final, skill this track builds is knowing how to read a
-  *real* resource-estimation paper critically: which of its numbers rest
-  on the same solid methodology derived here, and which rest on
-  architecture-specific assumptions worth questioning. That's
-  where [How to Read a Quantum Computing
-  Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
-  picks up.
-</NextDiscovery>
-
+[How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
+turns to published resource estimates, and asks which of their numbers rest on
+the methods derived here and which on assumptions about one architecture.

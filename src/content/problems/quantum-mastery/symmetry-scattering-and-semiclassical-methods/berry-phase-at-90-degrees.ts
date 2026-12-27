@@ -18,30 +18,30 @@ export const berryPhaseAt90Degrees: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A spin-1/2's field direction traces a cone of half-angle θ=90° (sweeping exactly along the equator of directions). Using γ=−π(1−cosθ), compute the Berry phase γ in radians.",
+      "A spin-1/2 stays aligned with a slowly rotating field (the spin-up-along-the-field instantaneous eigenstate). The field direction goes once counterclockwise around a cone of half-angle $\\theta = 90^{\\circ}$, which is the equator of directions. Using $\\gamma = -\\pi(1-\\cos\\theta)$, compute the Berry phase $\\gamma$ in radians, giving the value the formula returns, sign included.",
     inputHint: "in radians, as a decimal",
   },
   answer: {
     type: "numeric",
     value: gamma,
     tolerance: 0.01,
-    incorrectFeedback: "cos(90°)=0, so the solid angle is the full hemisphere's Ω=2π, and γ=−Ω/2.",
+    incorrectFeedback: "$\\cos(90^{\\circ}) = 0$, so the solid angle is the full hemisphere's $\\Omega = 2\\pi$, and $\\gamma = -\\Omega/2$.",
     nearMisses: [
-      { value: Math.PI, tolerance: 0.01, feedback: "The magnitude is right but the sign is not. The formula carries a minus sign, so the phase is −π." },
-      { value: -2 * Math.PI, tolerance: 0.01, feedback: "−2π is the full solid angle, not half of it. The Berry phase for spin-1/2 is −Ω/2." },
+      { value: Math.PI, tolerance: 0.01, feedback: "As physical phases $+\\pi$ and $-\\pi$ are the same, since a phase is defined modulo $2\\pi$. This question asks for the value the formula gives, and it carries a minus sign: $-\\pi$." },
+      { value: -2 * Math.PI, tolerance: 0.01, feedback: "$-2\\pi$ uses the whole enclosed solid angle $\\Omega$, not half of it. The Berry phase for spin-1/2 is $-\\Omega/2$." },
       { value: 0, feedback: "A vanishing Berry phase corresponds to a degenerate loop enclosing no solid angle. Sweeping the equator encloses a whole hemisphere." },
     ],
   },
   hints: [
-    { text: "cos(90°)=0, so the enclosed solid angle is Ω=2π(1−0)=2π, a full hemisphere of field directions." },
-    { text: "The Berry phase for a spin-1/2 is minus half the enclosed solid angle. Apply that to the Ω you just found, and keep the sign." },
+    { text: "$\\cos(90^{\\circ}) = 0$, so the enclosed solid angle is $\\Omega = 2\\pi(1-0) = 2\\pi$, a full hemisphere of field directions." },
+    { text: "The Berry phase for a spin-1/2 is minus half the enclosed solid angle. Apply that to the $\\Omega$ you just found, and keep the sign." },
   ],
   solution: {
-    steps: [{ description: "Ω=2π(1−cos90°)=2π(1−0)=2π. γ=−Ω/2=−π≈−3.1416." }],
-    finalAnswer: "≈−3.1416 rad (−π)",
+    steps: [{ description: "$\\Omega = 2\\pi(1-\\cos 90^{\\circ}) = 2\\pi(1-0) = 2\\pi$. $\\gamma = -\\Omega/2 = -\\pi \\approx -3.1416$." }],
+    finalAnswer: "≈−3.1416 rad $(-\\pi)$",
   },
   explanation: {
-    correctIdea: "θ=90° is exactly the hemisphere case: the loop encloses half the sphere of field directions, and the Berry phase is minus half of that hemisphere's solid angle.",
-    whyCorrect: "The phase is minus half the solid angle the field direction encloses. An equatorial sweep encloses a hemisphere, 2π steradians, so γ = −π. The lesson's numerical loop integral lands on the same value at this angle, which is what makes the closed form trustworthy.",
+    correctIdea: "$\\theta = 90^{\\circ}$ is exactly the hemisphere case: the loop encloses half the sphere of field directions, and the Berry phase is minus half of that hemisphere's solid angle.",
+    whyCorrect: "The phase is minus half the solid angle the field direction encloses. An equatorial sweep encloses a hemisphere, $2\\pi$ steradians, so $\\gamma = -\\pi$. A step-by-step numerical loop sum at this angle gives the same value.",
   },
 };

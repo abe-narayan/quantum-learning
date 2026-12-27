@@ -1,5 +1,7 @@
 import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { ThreeArrowSum } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Complex } from "@/lib/quantum/complex";
@@ -26,13 +28,12 @@ export const phaseSweepFrames = [
     paramLabel: `|ψ₁| = |ψ₂| = ${SWEEP_MAGNITUDE}, θ swept over one full turn`,
     series: [
       {
-        label: "|ψ₁ + ψ₂|² (amplitudes added first)",
-        color: "brand",
+        label: "|ψ₁ + ψ₂|²",
         points: sweepPairs.map(({ theta, a, b }) => ({ x: theta, y: interferenceProbability(a, b) })),
       },
       {
-        label: "|ψ₁|² + |ψ₂|² (probabilities added)",
-        color: "muted",
+        label: "|ψ₁|² + |ψ₂|²",
+        role: "reference",
         points: sweepPairs.map(({ theta, a, b }) => ({ x: theta, y: classicalSumProbability(a, b) })),
       },
     ],
@@ -52,7 +53,7 @@ export const REAL_OPPOSITE_SIGN = interferenceProbability(
 export const lessonMeta = {
   title: "Why Complex Amplitudes?",
   description:
-    "Signed real numbers can only ever interfere fully constructively or fully destructively. Why the continuum of partial interference seen in experiment specifically requires a complex phase.",
+    "Why interference that is only partly constructive needs a complex phase.",
   course: "classical-to-quantum",
   module: "why-complex-amplitudes",
   order: 1,
@@ -67,55 +68,59 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="A sign bit is not enough">
-  A signed real number can only ever fully agree or fully cancel. The
-  double-slit pattern dims smoothly, not in one jump, so whatever an
-  <Term id="amplitude">amplitude</Term> is, a sign alone cannot be enough.
+  Move across a double-slit screen and the pattern dims smoothly from bright
+  to dark. Two signed real numbers of fixed size can only fully agree or fully
+  cancel, so whatever an <Term id="amplitude">amplitude</Term> is, a sign alone
+  can't be enough.
 </LessonHook>
 
-## Signed reals add and cancel too
+## Can real amplitudes interfere?
 
-The last lesson showed amplitudes have to add before squaring. It didn't
-explain why those amplitudes need to be *complex* specifically. Signed
-real numbers can also add constructively ($(+1)+(+1)=2$) or destructively
-($(+1)+(-1)=0$). This lesson makes that question precise, and answers it.
+[From Classical to Quantum Probability](/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability) showed amplitudes have to add before squaring. It didn't
+explain why those amplitudes need to be *complex*. Signed
+real numbers can also add constructively, as in $(+1)+(+1)=2$, or
+destructively, as in $(+1)+(-1)=0$.
 
-## One bit of direction, and no in-between
+## What a sign can and cannot do
 
 A signed real number carries one bit of "direction" information: its
-sign. Two same-signed amplitudes always reinforce fully; two
-opposite-signed amplitudes always cancel fully (if equal in magnitude).
-There's no in-between. But the actual double-slit fringe pattern varies
+sign. Two same-signed amplitudes always reinforce fully, and two
+opposite-signed amplitudes always cancel fully (if equal in magnitude),
+with nothing in between. But the double-slit fringe pattern varies
 *continuously* as you move across the screen: fully bright at the center,
-smoothly dimming through every intermediate brightness, down to fully
-dark, then smoothly brightening again. A quantity with only two possible
-"directions" cannot produce a smooth continuum of outcomes. Something with
-a continuously adjustable direction can, and that is what a complex
-number's phase gives you.
+dimming through every intermediate brightness down to fully dark, then
+brightening again. Two possible "directions" can't produce a smooth
+continuum of outcomes. A direction you can adjust continuously can, and a
+complex number's phase is such a direction.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/0/08/Newton_rings.jpg"
-  alt="Concentric bright and dark rings centred on the point where a curved glass surface touches a flat one, the rings crowding closer together the further out they sit"
-  caption="Newton's rings: as the gap between two glass surfaces grows smoothly outward from the center, the interference sweeps through every intermediate brightness. That smooth sweep is the continuous knob a fixed-sign real amplitude cannot supply."
+  src="/images/photos/newton-rings.webp"
+  width={1280}
+  height={854}
+  alt="Concentric bright and dark rings centred on the point where two very slightly convex glass surfaces touch, the rings crowding closer together the further out they sit"
+  caption="Newton's rings. The gap between two glass surfaces grows smoothly outward from where they touch, so the phase between the waves reflected off them changes smoothly too, and the brightness of each color passes through every value between bright and dark. A sign, which has only two settings, cannot do that."
+  title="Newton rings"
   credit="Ulfbastel / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Newton_rings.jpg"
   license="Public domain"
+  changes="resized"
 />
 
-## The knob a sign cannot supply
+## Partial interference needs a phase
 
-Before formalizing the intuition above, pin down a prediction about the
-algebra itself.
+Take the last lesson's table (quantum prediction 1.0, 0.5, 0.0 at $\theta=0,\pi/2,\pi$)
+and keep sweeping $\theta$ through a full turn, with both magnitudes held at $0.5$.
 
 <PredictBeforeReveal
-  question="Two real signed amplitudes ψ1, ψ2 combine as (ψ1+ψ2)². By choosing signs and magnitudes alone, can you sweep their interference continuously from fully constructive through 'no effect' to fully destructive, using one continuous knob that leaves |ψ1| and |ψ2| unchanged?"
+  question="Over one full turn of $\theta$, how many times does the quantum prediction $|\psi_1+\psi_2|^2$ equal the classical value $0.5$?"
   options={[
-    { label: "Yes, freely tunable to any value", value: "yes" },
-    { label: "No, only two outcomes are reachable", value: "no" },
-    { label: "Only if |ψ1| = |ψ2|", value: "equal-only" },
-    { label: "Only at specific magnitude ratios", value: "ratio" },
+    { label: "Never", value: "zero" },
+    { label: "Once, at $\\theta = \\pi/2$", value: "once" },
+    { label: "Twice", value: "twice" },
+    { label: "At every $\\theta$", value: "always" },
   ]}
-  correctValue="no"
-  explanation="No such knob exists for real amplitudes. The cross term 2ψ1ψ2 has a fixed sign for any fixed pair of real numbers. You can change its size, but flipping a sign jumps straight from fully constructive to fully destructive with nothing in between. The derivation below makes that precise, and it is why a complex phase, which supplies the continuous knob directly, is necessary rather than a bookkeeping convenience."
+  correctValue="twice"
+  explanation="The quantum curve falls from $1.0$ at $\theta = 0$ to $0$ at $\theta = \pi$, crossing $0.5$ at $\theta = \pi/2$, then climbs back to $1.0$ at $\theta = 2\pi$, crossing $0.5$ again at $\theta = 3\pi/2$. The derivation below shows why: the cross term is proportional to $\cos\theta$, which has two zeros per turn."
 />
 
 ### Real amplitudes can't produce partial interference
@@ -133,53 +138,72 @@ numbers. You can dial its *magnitude* by changing $\psi_1$ or $\psi_2$,
 but not smoothly sweep it from "fully constructive" through "no effect"
 to "fully destructive" using a *single* continuously-adjustable
 parameter that leaves the individual probabilities $\psi_1^2,\psi_2^2$
-unchanged. The observed fringe pattern demands exactly that:
+unchanged. The observed fringe pattern demands that:
 a single knob, position on the screen, that continuously retunes the
 interference from bright to dark while the two paths' individual
 intensities stay essentially fixed.
 
-### The complex phase supplies that missing knob
+### How a complex phase produces partial interference
 
 Write $\psi_2 = |\psi_2|e^{i\theta}$ (polar form, from the Complex
 Numbers lesson), and take $\psi_1$ real and positive for simplicity (a
 complex $\psi_1$ only shifts where $\theta$ is measured from, not the
-shape of the argument). The cross term from the last lesson's expansion
+shape of the argument). The cross term from that lesson's expansion
 is $\psi_1^*\psi_2+\psi_2^*\psi_1 = 2\,\mathrm{Re}(\psi_1^*\psi_2) =
 2\psi_1|\psi_2|\cos\theta$, using $\mathrm{Re}(e^{i\theta})=\cos\theta$
-directly from Euler's formula. The cross term is therefore proportional
+directly from Euler's formula. So the combined probability splits into two
+parts:
+
+<LabeledEquation labels={[
+  { term: "t-wca-classical", symbol: "|ψ₁|² + |ψ₂|²", text: "classical sum, fixed", side: "above" },
+  { term: "t-wca-cross", symbol: "2|ψ₁||ψ₂| cos θ", text: "interference, set by the phase θ", narrow: "set by θ", side: "below" },
+]}>
+
+$$
+\begin{aligned}
+&|\psi_1+\psi_2|^2 = \term{t-wca-classical}{|\psi_1|^2+|\psi_2|^2}\\
+&\qquad{}+\term{t-wca-cross}{2|\psi_1||\psi_2|\cos\theta}
+\end{aligned}
+$$
+
+</LabeledEquation>
+
+The cross term is therefore proportional
 to $\cos\theta$, which sweeps through every value in $[-1,1]$ as $\theta$
 turns once around the circle. That is the constructive-to-destructive
 continuum the experiment shows, driven by one real parameter that leaves
 $|\psi_1|$ and $|\psi_2|$ untouched. Polar form and Euler's formula,
 built for their own sake in the Complex Numbers lesson,
-turn out to be physically indispensable: the phase $\theta$ *is* the
-knob nature turns.
+turn out to be what the physics needs: across the screen, it's the phase
+$\theta$ that changes.
 
-The plot below is the whole argument in one picture. The brand curve is
-$|\psi_1+\psi_2|^2$ as $\theta$ runs once around the circle, with both
-magnitudes pinned at $0.5$ the entire time. The flat grey line is the
-classical prediction $|\psi_1|^2+|\psi_2|^2$, which cannot move because
-nothing about the magnitudes changed. The two dashed lines mark the only
-two heights signed real amplitudes can produce: $1.0$ when the signs
-match, $0$ when they oppose. Everything the curve passes through between
-those dashed lines is territory reals cannot reach, and it is where most
-of a real fringe pattern lives.
+Below, the solid curve is $|\psi_1+\psi_2|^2$ as $\theta$ runs once around
+the circle, with both magnitudes held at $0.5$ the whole time. The flat line
+in long dashes is the classical prediction $|\psi_1|^2+|\psi_2|^2$, which
+can't move because nothing about the magnitudes changed. The finely dashed
+line at $1$ and the axis at $0$ mark the only two heights signed real
+amplitudes can produce: $1$ when the signs match, $0$ when they oppose. Real
+amplitudes can't reach anything the curve passes through between those two
+heights, and that is where most of a fringe pattern lives.
 
 <ParametricCurve
   frames={phaseSweepFrames}
+  xAxisLabel="relative phase θ (radians)"
+  yAxisLabel="combined probability"
   referenceLines={[
     { y: REAL_SAME_SIGN, label: "reals, same sign" },
-    { y: REAL_OPPOSITE_SIGN, label: "reals, opposite sign" },
+    { y: REAL_OPPOSITE_SIGN, label: "opposite sign" },
   ]}
-  ariaLabel="Combined probability of two equal-magnitude amplitudes plotted against their relative phase theta over one full turn. The quantum curve is a cosine rising from 0 at theta equals pi to a maximum of 1 at theta equals 0 and 2 pi, crossing the flat classical line at 0.5 when theta is pi over 2 and 3 pi over 2. Dashed reference lines at 1 and 0 mark the only two values signed real amplitudes can produce."
+  ariaLabel="Combined probability of two equal-magnitude amplitudes plotted against their relative phase theta over one full turn. The quantum curve is a cosine rising from 0 at theta equals pi to a maximum of 1 at theta equals 0 and 2 pi, crossing the flat classical line at 0.5 when theta is pi over 2 and 3 pi over 2. A dashed reference line at 1 and the axis at 0 mark the only two values signed real amplitudes can produce."
+  caption="The combined probability of two amplitudes of size 0.5 against their relative phase, computed from the formula. In a real double slit the position on the screen sets θ, and the two sizes are only approximately constant across it."
 />
 
 Notice where the curve crosses the flat line: at $\theta=\pi/2$ and
 $\theta=3\pi/2$. The first of those is the $\theta=\pi/2$ row of the
-previous lesson's table, the one place quantum and classical agreed
+table in From Classical to Quantum Probability, the one place quantum and classical agreed
 there; the second is its mirror image on the far side of the turn, which
-a three-row table had no way to show. Seeing the whole sweep makes clear
-that agreement happens at two isolated crossings, not over a region.
+a three-row table had no way to show. Over the whole turn, the two rules
+agree only at those two isolated crossings.
 
 ### Where the phase physically comes from
 
@@ -188,35 +212,36 @@ comes from the difference in distance each path travels to reach a given
 point on the screen. A longer path accumulates more phase, in direct
 analogy to how a wave's phase advances with distance traveled. This is
 the same idea de Broglie's matter-wave picture and the Schrödinger
-equation (a later lesson in this course) make precise; for now, the
-important point is structural: *some* continuously-variable phase is
-required by the data, and complex numbers are the minimal, natural
-mathematical object that has such a phase built in.
+equation (a later lesson in this course) make precise. What the data
+require is *some* continuously-variable phase, and complex numbers are the
+minimal, natural mathematical object that has such a phase. (A pair of real
+numbers with a rotation rule would carry a phase too; a complex number is
+that pair with the rule already built in.)
 
 ## Could a real vector space fake it?
 
-<Callout type="note">
-A deeper question, could a real (but higher-dimensional) <Term id="vector-space">vector space</Term>
-somehow reproduce every quantum prediction, without ever invoking complex
-numbers explicitly, turns out to be subtler than it looks, and wasn't
-fully settled until very recently. Experiments completed in the 2020s,
-building on a theoretical argument that "real quantum mechanics" predicts
-different results from ordinary complex quantum mechanics in certain
-multi-particle entangled scenarios (specifically, independent sources
-feeding a shared network), ruled out that specific class of real-vector-space
-theories directly. That argument needs entanglement machinery well beyond
-this lesson, so it isn't derived here. The question does have a genuine,
-experimentally-tested answer for the scenarios tried, not just a
-mathematical convenience.
-</Callout>
+A deeper question is whether a real (but higher-dimensional)
+<Term id="vector-space">vector space</Term> could reproduce every quantum prediction
+without ever invoking complex numbers explicitly. The answer is subtle.
+Experiments completed in the 2020s, building on a theoretical argument that
+"real quantum mechanics" predicts different results from ordinary complex
+quantum mechanics in certain multi-particle entangled scenarios (specifically,
+independent sources feeding a shared network), ruled out that specific class of
+real-vector-space theories directly: those that combine independent systems
+with the usual tensor-product rule.
 
-## Turn the phase and watch the fringe slide
+Real formulations that use a different combination rule reproduce the same
+predictions. The argument rests on entanglement between several particles,
+which takes more machinery than you have so far. For the scenarios tried, the
+answer comes from experiment, not from mathematical convenience.
 
-<InteractiveSection title="Phase alone, then phase between two" description={`Try the explorer below to build direct intuition: with a single amplitude, notice that rotating the phase slider (magnitude held fixed) never changes the probability readout. Phase alone carries no probability information for a lone amplitude. Switch to two-amplitude mode and watch the relative phase between α and β sweep the combined probability continuously between the "quantum" and "classical" values, the exact continuum this lesson just derived the necessity of.`}>
+## Explore amplitude and phase
+
+<InteractiveSection title="Phase alone, then phase between two" description="Start with one amplitude and turn the phase slider with the magnitude held fixed. The probability never changes, because the phase of a lone amplitude carries no probability information. Then choose Two and turn the relative phase between $\alpha$ and $\beta$: the quantum bar $|\alpha+\beta|^2$ runs continuously from 2 down to 0 (with $|\alpha|$ left at 0.71), crossing the classical bar's fixed 1 at $\pm 90^\circ$. The bars are relative weights and not probabilities, since $\alpha$ and $\beta$ have not been rescaled after combining. That is the continuum the fringe pattern calls for.">
   <LazyComplexAmplitudeExplorer />
 </InteractiveSection>
 
-## Three paths, all carrying the same sign
+## Worked example: three real amplitudes
 
 **Three paths contribute equal-magnitude real amplitudes
 $\psi_1=\psi_2=\psi_3=0.4$. What is $(\psi_1+\psi_2+\psi_3)^2$, and why
@@ -229,20 +254,28 @@ reinforces that particular pair; e.g. $\psi_1=0.4,\psi_2=-0.4$ cancels
 those two completely regardless of $\psi_3$. There is no assignment of
 signs that makes, say, the $\psi_1$-$\psi_2$ pair interfere at 30% of
 maximum while the $\psi_1$-$\psi_3$ pair interferes at 70%. Signs are a
-2-valued choice per amplitude, but the experiment needs a continuous
-value per *pair*. Complex phases, one continuously-adjustable angle per
-amplitude, supply exactly that: $\theta_1-\theta_2$ and $\theta_1-\theta_3$
-can be tuned independently to any relative interference strength at all.
+2-valued choice per amplitude, but the experiment needs continuously
+adjustable relative settings. Complex phases, one continuously-adjustable
+angle per amplitude, supply them: $\theta_1-\theta_2$ and $\theta_1-\theta_3$
+can be tuned independently to any relative interference strength at all,
+and the third pair's angle, $\theta_2-\theta_3$, then follows from those two.
 
-## A minus sign is one phase out of a continuum
+The three amplitudes are drawn below as arrows added head to tail, and the
+squared length of the sum is the relative intensity at that point. These
+amplitudes aren't normalized, so 1.44 is not a probability. Set the two sign
+patterns first, then turn the arrows to angles that no sign can name.
 
-<Callout type="warning">
+<ThreeArrowSum />
+
+## Common mistakes about phase
+
+<Callout type="mistake">
 **Treating "negative amplitude" and "complex phase" as the same idea.** A
 negative sign is one special case of a complex phase ($\theta=\pi$), not
 a substitute for the whole continuum $\theta\in[0,2\pi)$ provides.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming phase is directly <Term id="observable">observable</Term>, the way position is.** A single
 amplitude's phase changes nothing about *its own* probability
 ($|\psi|^2$ doesn't depend on $\theta$). Phase only becomes physically
@@ -250,7 +283,7 @@ meaningful *relative* to another amplitude it's added to, as the explorer
 above demonstrates directly.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For real amplitudes $\psi_1=0.5,\psi_2=-0.5$, compute
    $(\psi_1+\psi_2)^2$. Is any value strictly between full constructive
@@ -269,14 +302,14 @@ above demonstrates directly.
    (0.5+0.5)^2 = 1, \qquad (0.5-0.5)^2 = 0
    $$
 
-   Those are the two dashed reference lines on the plot above. Every
-   height between them, which is most of a real fringe pattern, is
+   Those are the two marked heights on the plot above, the dashed line at
+   $1$ and the axis at $0$. Every height between them, which is most of a fringe pattern, is
    unreachable by any choice of sign.
 
-   The reason is structural rather than arithmetic. Expanding gives
-   $\psi_1^2+\psi_2^2+2\psi_1\psi_2$, and the sign flip changes only the
-   third term, from $+0.5$ to $-0.5$. There is no third option, because
-   there is no third sign. Nothing continuous is being varied.
+   You can see why by expanding the square, which gives
+   $\psi_1^2+\psi_2^2+2\psi_1\psi_2$. Flipping the sign changes only the
+   third term, from $+0.5$ to $-0.5$, and there is no third sign, so there
+   is no third value. Nothing continuous is being varied.
 
    The tempting objection is that you could reach intermediate values by
    changing the *magnitude* of $\psi_2$ instead, and that is true but
@@ -286,9 +319,9 @@ above demonstrates directly.
    path's own brightness changed. The fringe pattern in the experiment
    does not work that way. Sweep across the screen and each slit's
    individual intensity stays essentially constant while the combined
-   brightness runs through every value. That is the knob the sign cannot
-   supply, and the magnitude cannot supply it either without violating the
-   condition that $|\psi_1|$ and $|\psi_2|$ hold still.
+   brightness runs through every value. A sign can't do that, and changing
+   a magnitude can't either without breaking the condition that $|\psi_1|$
+   and $|\psi_2|$ hold still.
 
    </details>
 
@@ -306,7 +339,10 @@ above demonstrates directly.
    The interference term derived above is
 
    $$
-   \psi_1^*\psi_2+\psi_2^*\psi_1 = 2|\psi_1||\psi_2|\cos\theta = 2(0.5)(0.5)\cos\theta = 0.5\cos\theta
+   \begin{aligned}
+   \psi_1^*\psi_2+\psi_2^*\psi_1 &= 2|\psi_1||\psi_2|\cos\theta \\
+   &= 2(0.5)(0.5)\cos\theta = 0.5\cos\theta
+   \end{aligned}
    $$
 
    With both magnitudes fixed and nonzero, the term vanishes exactly where
@@ -316,27 +352,24 @@ above demonstrates directly.
    $0.25+0.25=0.5$, matching the classical
    $|\psi_1|^2+|\psi_2|^2 = 0.25+0.25 = 0.5$.
 
-   The count is worth thinking about, because each of the three wrong
+   Each of the three wrong
    counts corresponds to a different misreading.
 
    Not zero, because $\cos\theta$ is continuous and runs from $+1$ to
    $-1$, so it cannot get from the fully constructive end to the fully
-   destructive end without passing through zero. Agreement between the
-   quantum and classical rules is forced somewhere, not accidental.
+   destructive end without passing through zero. The quantum and classical
+   rules are forced to agree somewhere.
 
    Not one, because $\cos\theta$ crosses zero twice per turn, once on the
-   way down and once on the way back up. This is the point the previous
-   lesson's three-row table could not show, and it is why the parametric
-   plot above sweeps a full $2\pi$ rather than stopping at $\pi$: the
-   second crossing is the mirror image of the first, and a table that
-   stops halfway makes the agreement look like an endpoint rather than a
-   crossing.
+   way down and once on the way back up. The previous lesson's three-row
+   table stopped at $\pi$, halfway round, so it showed only the first
+   crossing. The second, at $3\pi/2$, is the mirror image of the first.
 
-   Not infinite, because $\cos\theta$ is not identically zero. It would
-   be identically zero only if $|\psi_1|$ or $|\psi_2|$ were zero, that
+   Not infinite, because the interference term is not identically zero. It
+   would be identically zero only if $|\psi_1|$ or $|\psi_2|$ were zero, that
    is, if one of the two paths were closed. With both open, agreement is
    confined to two isolated angles out of a continuum, and everywhere else
-   the quantum prediction and the classical one are genuinely different
+   the quantum prediction and the classical one are different
    numbers.
 
    </details>
@@ -359,7 +392,7 @@ above demonstrates directly.
    Both factorizations separate "how big" from "which direction," and in
    both cases turning the direction knob leaves the magnitude alone, so
    $|\psi_1|^2$ and $|\psi_2|^2$ hold still either way. The two-element
-   set is simply a very small subset of the circle: $\{+1,-1\}$ is the
+   set is a very small subset of the circle: $\{+1,-1\}$ is the
    pair of points $\theta = 0$ and $\theta = \pi$.
 
    Now feed each into the cross term. For real amplitudes it is
@@ -367,8 +400,8 @@ above demonstrates directly.
    complex ones it is $2|\psi_1||\psi_2|\cos\theta$, and as $\theta$ turns
    once around the circle $\cos\theta$ sweeps continuously through every
    value in $[-1,1]$, hitting the two real cases at the two ends and
-   filling in everything between them. The complex version does not
-   replace the real one; it interpolates it.
+   filling in everything between them. So the complex version keeps the
+   two real cases and interpolates between them.
 
    The experiment is what forces the larger set. Moving across the screen
    changes the path-length difference smoothly, so whatever the direction
@@ -379,14 +412,12 @@ above demonstrates directly.
    settings, and the unit circle is the smallest and most natural object
    that supplies them.
 
-   The wrong turn worth naming is treating a minus sign as "the same idea
-   as a phase, just written more simply." It is not a simplification, it
-   is one point of the circle. Any argument that only ever needs full
+   A minus sign is not "the same idea as a phase, just written more
+   simply". It is one point of the circle. Any argument that only ever needs full
    reinforcement and full cancellation can indeed get by with signs, which
    is why the real-number picture survives for so long in introductory
-   wave optics. The moment partial interference at fixed intensities has
-   to be accounted for, the two-element set runs out of values and there
-   is nothing to fall back on.
+   wave optics. Once partial interference at fixed intensities has to be
+   accounted for, two signs aren't enough.
 
    </details>
 
@@ -400,24 +431,19 @@ above demonstrates directly.
 - Experimentally, interference varies continuously, requiring a
   continuously-adjustable parameter (a phase) that leaves the individual
   probabilities unchanged.
-- A complex number's polar-form phase $\theta$ is exactly that parameter;
+- A complex number's polar-form phase $\theta$ is that parameter;
   the cross term in $\lvert\psi_1+\psi_2\rvert^2$ depends on $\theta$
   continuously via $\cos\theta$.
-- Whether a real (but higher-dimensional) alternative could work is a
-  genuine, now experimentally settled question. Complex amplitudes are
-  confirmed necessary, not merely convenient.
+- Whether a real (but higher-dimensional) alternative could work has been
+  tested experimentally, and 2020s experiments ruled out one specific
+  class of real-vector-space theories.
 
-## The same sum, done with Euler's formula
+## Challenge: three complex amplitudes
 
-<ChallengePrompt prompt="The worked example used three equal, all-real amplitudes and found only 'fully constructive' was reachable by flipping signs. Now try genuinely complex ones: ψ1=0.4, ψ2=0.4e^(iπ/3), ψ3=0.4e^(i2π/3). Does this land at fully constructive, fully destructive, or somewhere in between?">
+<ChallengePrompt prompt="The worked example used three equal, all-real amplitudes, where flipping signs only ever gives 1.44 (all signs equal) or 0.16 (one sign different). Now give the second and third a phase. Does the sum land at fully constructive, fully destructive, or somewhere in between?">
+  Take $\psi_1=0.4$, $\psi_2=0.4\,e^{i\pi/3}$ and $\psi_3=0.4\,e^{2\pi i/3}$.
   Add the three complex numbers directly (Euler's formula for each), then
-  square the magnitude of the sum. Same recipe as the two-amplitude
-  cross-term calculation, with a third term along for the ride.
+  square the magnitude of the sum. It's the same recipe as the two-amplitude
+  cross-term calculation, with a third term. To check your number, turn the
+  second arrow of the worked example's figure to 60° and the third to 120°.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [The Postulates of Quantum Mechanics](/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics) states the full,
-  formal framework, states, observables, measurement, and dynamics, that
-  the last three lessons' physical arguments and the Mathematical
-  Foundations course's linear algebra together justify.
-</NextDiscovery>

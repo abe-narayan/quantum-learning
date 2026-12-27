@@ -1,99 +1,52 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { ActionEllipses, PhaseClocks } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/symmetry-scattering-and-semiclassical-methods/capstone-symmetry-and-the-classical-limit"
 );
 
-export const omega0 = 1;
-export const coneTheta = Math.PI / 3;
-
-export function dynamicalPhaseMagnitude(loopDuration) {
-  return (omega0 * loopDuration) / 2;
-}
-
-export function berryPhaseMagnitude(theta) {
-  return Math.PI * (1 - Math.cos(theta));
-}
-
-export const fixedGeometricPhase = berryPhaseMagnitude(coneTheta);
-
-export const phaseComparisonFrames = [
-  {
-    paramLabel: "Dynamical phase (unbounded) vs. geometric phase (fixed), θ=60°",
-    series: [
-      {
-        label: "|dynamical phase| = ω₀T/2",
-        color: "brand",
-        points: Array.from({ length: 100 }, (_, i) => {
-          const T = 1 + (i / 99) * (40 - 1);
-          return { x: T, y: dynamicalPhaseMagnitude(T) };
-        }),
-      },
-      {
-        label: "|Berry phase| = π(1−cosθ) (constant)",
-        color: "accent",
-        points: [
-          { x: 1, y: fixedGeometricPhase },
-          { x: 40, y: fixedGeometricPhase },
-        ],
-      },
-    ],
-  },
-];
-
 export const lessonMeta = {
   title: "Capstone: Symmetry and the Classical Limit",
   description:
-    "Berry phase, the adiabatic theorem, and WKB are three convergent routes to the same place: the classical/geometric structure hiding inside quantum phase. This capstone makes it explicit, computing both kinds of phase for the same slowly traversed loop and letting the loop's duration settle which is path and which is clock.",
+    "Berry phase, the adiabatic theorem and WKB compared on one slowly traversed loop.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "capstone-symmetry-and-the-classical-limit",
   order: 1,
   difficulty: "master",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: [
     "quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase",
     "quantum-mechanics/approximation-methods/the-wkb-approximation",
   ],
   objectives: [
-    "Explain why WKB's action phase and the adiabatic theorem's dynamical phase both diverge in their respective classical limits, while a geometric residue (quantized action, Berry phase) survives",
+    "Explain why WKB's action phase and the adiabatic theorem's dynamical phase both diverge in their respective classical limits, while a finite geometric piece (the turning-point Maslov phase, the Berry phase) survives",
     "State the connection between WKB's Bohr-Sommerfeld quantization and classical adiabatic invariance of the action variable",
-    "Identify Berry phase's classical shadow (the Hannay angle) as the same geometric idea appearing one level down, in classical mechanics itself",
+    "Identify the Hannay angle as the classical counterpart of Berry's phase, the same geometric idea in classical mechanics",
   ],
 };
 
 <LessonHook eyebrow="One split, two disguises">
-  A quantum phase always splits into a part that blows up in the
-  classical limit, carrying no new information, and a part that stays
-  exactly finite, purely geometric, and survives as a real physical
-  effect. <Term id="wkb-approximation">WKB and the adiabatic theorem turn out to be</Term> the same split in
-  disguise.
+  Carry a spin once round a cone of half-angle $60°$ in a slowly turning
+  field and it picks up two phases. One grows with every second the trip
+  takes. The other settles at a magnitude of $\pi/2$ as you go slower. The <Term id="wkb-approximation">WKB
+  approximation</Term> splits its phase the same way, into a part that grows
+  without bound as $\hbar\to0$ and a part fixed by geometry.
 </LessonHook>
 
-## Three Lessons That Turn Out to Be One
+## WKB, the adiabatic theorem and Berry phase
 
-Three lessons, seemingly about different things: The WKB Approximation
-turned a rapidly-oscillating quantum phase into a classical trajectory.
-The Adiabatic Theorem and Berry Phase showed a slowly-driven quantum state
-tracking its instantaneous eigenstate, picking up a geometric phase along
-the way. Neither, on its own, looks like it's about *symmetry* in the way
-Clebsch-Gordan and Wigner-Eckart obviously are. But both are instances of
-exactly the same underlying phenomenon: the divergent part, in either
-case, is physically nothing more than oscillations piling up faster and
-faster. This capstone makes that convergence explicit.
+The WKB Approximation turned a rapidly oscillating quantum phase into a
+classical trajectory. The Adiabatic Theorem and Berry Phase showed a slowly
+driven quantum state tracking its instantaneous eigenstate and picking up a
+geometric phase along the way. Neither is about *symmetry* in the way
+Clebsch-Gordan and Wigner-Eckart obviously are. What links them is the
+phase. In both, part of it grows without bound, and that part is nothing
+more than oscillations piling up faster and faster.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/a/a7/A._Sommerfeld_LCCN2014715010.jpg"
-  alt="Portrait photograph of German theoretical physicist Arnold Sommerfeld, circa 1920-1925"
-  caption="Arnold Sommerfeld, whose Bohr-Sommerfeld quantization condition and namesake WKB approximation are the direct bridge this lesson uses between a quantized quantum action integral and its classical, adiabatically-invariant counterpart."
-  credit="Bain News Service, via Library of Congress / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:A._Sommerfeld_LCCN2014715010.jpg"
-  license="Public domain"
-/>
+## Dynamical and geometric phases
 
-## Two Kinds of Phase, Two Kinds of Limit
-
-### Which phase grows without bound, and which does not
+### Which phase grows with the loop duration?
 
 WKB's quantization condition, $\int_{x_1}^{x_2}p(x)\,dx=(n+\tfrac12)\pi\hbar$,
 says the classical action integral (in units of $\hbar$) is quantized. As
@@ -104,114 +57,120 @@ accumulating an unbounded number of oscillations, the sense in
 which "the wave nature stops mattering for gross features" and a sharp
 classical trajectory emerges.
 
-The adiabatic theorem's dynamical phase, $\theta_n(t)=-\frac1\hbar\int_0^t
-E_n(t')\,dt'$, behaves identically: the *slower* a loop is traversed
-(deeper into the regime where the adiabatic theorem itself is valid), the
-larger $\theta_n$ grows, unboundedly. But the Berry (geometric) phase
-$\gamma_n$ derived alongside it does **not** grow with the loop's
-duration at all; it depends only on the path's shape in parameter space.
-This is the same split WKB exhibits: an unbounded, "counts how much
-classical time/action has passed" piece, and a bounded, purely geometric
-residue.
-
 <PredictBeforeReveal
-  question="Take the same θ=60° loop from the adiabatic-theorem lesson and stretch the loop duration T out longer and longer, always staying adiabatic. What happens to the dynamical phase θ_n versus the Berry phase γ?"
+  question="Take the same $\theta = 60^{\circ}$ loop from the adiabatic-theorem lesson and stretch the loop duration T out longer and longer, always staying adiabatic. What happens to the dynamical phase $\theta_n$ versus the Berry phase $\gamma$?"
   options={[
     { label: "Both grow without bound as T grows", value: "both-grow" },
-    { label: "θ_n grows without bound; γ stays fixed at π/2 no matter how large T gets", value: "split" },
+    { label: "$\\theta_n$ grows without bound; $\\gamma$ stays fixed at $-\\pi/2$ no matter how large T gets", value: "split" },
     { label: "Both stay fixed, since the loop's shape never changes", value: "both-fixed" },
   ]}
   correctValue="split"
-  explanation="θ_n=−(1/ħ)∫E_n dt keeps accumulating for as long as the loop takes, so a longer T means a strictly larger dynamical phase, with no upper bound. γ, being a line integral over the path alone, never sees T at all; it sits at exactly π/2 for this θ regardless of duration, the same split the plot below makes numerically explicit."
+  explanation="$\theta_n = -(1/\hbar)\int E_n\,dt$ keeps accumulating for as long as the loop takes, so a longer T means a strictly larger dynamical phase, with no upper bound. $\gamma$, being a line integral over the path alone, never sees T at all; it is $-\pi/2$ for this $\theta$ for every duration slow enough to be adiabatic. The plot below shows both."
 />
 
-<InteractiveSection
-  title="Watch one grow, one stay fixed"
-  description="Both curves use The Adiabatic Theorem and Berry Phase's own θ=60° example (ω₀=ħ=1). The dynamical phase (brand) grows linearly as the loop is traversed more slowly, the same divergence WKB's action phase exhibits as ħ→0. The Berry phase (accent) sits at a fixed π/2 for every duration shown, because it depends only on the loop's shape and never on how long that loop takes. One caveat about that flat line: it is the strict adiabatic value π(1−cosθ). At finite T the true phase carries non-adiabatic corrections of order 1/T, so the line is exact only in the limit the rest of the plot is walking toward, and it becomes a better approximation as you move right."
->
-  <ParametricCurve
-    frames={phaseComparisonFrames}
-    xAxisLabel="loop duration T"
-    yAxisLabel="|phase| (rad)"
-    ariaLabel="Dynamical phase magnitude growing linearly with loop duration, compared to a constant Berry phase magnitude of pi over 2, for cone half angle 60 degrees"
-  />
-</InteractiveSection>
+The adiabatic theorem's dynamical phase, $\theta_n(t)=-\frac1\hbar\int_0^t
+E_n(t')\,dt'$, behaves the same way as the WKB phase: the *slower* a loop is
+traversed (deeper into the regime where the adiabatic theorem itself is
+valid), the larger $\theta_n$ grows, unboundedly. But the Berry (geometric)
+phase $\gamma_n$ derived alongside it does **not** grow with the loop's
+duration at all; it depends only on the path's shape in parameter space.
+WKB has a comparable split. Its phase $\frac1\hbar\int p\,dx$ grows
+without bound as $\hbar\to0$, while the extra $\pi/2$ of phase picked up
+at each smooth turning point (the Maslov phase, behind the $\tfrac12$ in
+$n+\tfrac12$) does not depend on $\hbar$ at all. Each setting has an
+unbounded piece that counts how much classical action or time has passed,
+and a bounded piece that does not.
 
-### The classical shadow: adiabatic invariance and the Hannay angle
+For the spin in a field turning round a cone, the two phases look like this
+(with $\omega_0=\hbar=1$). The dynamical phase grows linearly as the loop is
+traversed more slowly, the same divergence as WKB's action phase when
+$\hbar\to0$. The Berry phase settles at a magnitude of $\pi/2$ that depends
+only on the loop's shape. The dashed level is the strict adiabatic magnitude
+$\pi(1-\cos\theta)$; at finite $T$ the true phase carries corrections of
+order $1/T$, and it approaches the level as you move right.
 
-WKB's quantization condition is not a purely quantum invention: it is the
-direct descendant of a **classical** fact, that the action
-variable $I=\frac1{2\pi}\oint p\,dx$ is an **adiabatic invariant**,
-staying constant under a slowly-varying classical Hamiltonian (a
-classical theorem, cited here from Hamiltonian mechanics and not from
-quantum theory). Old quantum theory's Bohr-Sommerfeld
-rule simply quantized this classical invariant in units of $\hbar$; WKB
-derives the *same* condition properly, as the leading semiclassical
-approximation to the true Schrödinger equation, matching what
-The WKB Approximation built.
+<PhaseClocks />
 
-Berry phase has an equally direct classical shadow: **Hannay's angle**,
-a purely classical geometric phase shift picked up by the *angle*
-variable conjugate to $I$, when the same slow, closed loop in parameter
-space is traversed classically instead of quantum mechanically (cited
-here as the classical analogue, well beyond this course's scope to
-derive, but the existence of a classical counterpart is itself the
-point: Berry phase is not an artifact of quantization but a geometric
-fact about slowly-varied systems that quantum mechanics inherits rather
-than invents).
+### Classical counterparts: adiabatic invariance and the Hannay angle
 
-## Where the Classical Shadow Falls
+WKB's quantization condition, due to Wentzel, Kramers and Brillouin,
+descends from a **classical** fact: the action variable $I=\frac1{2\pi}\oint p\,dx$ is an **adiabatic invariant**,
+staying constant under a slowly-varying classical Hamiltonian (a theorem of
+Hamiltonian mechanics, cited). Old quantum theory's Bohr-Sommerfeld
+rule, named for Niels Bohr and Arnold Sommerfeld, quantized this classical
+invariant in whole units,
+$\oint p\,dx=2\pi\hbar n$; WKB derives the corrected condition,
+$\oint p\,dx=2\pi\hbar(n+\tfrac12)$ for two smooth turning points, as the
+leading semiclassical approximation to the true Schrödinger equation,
+matching what The WKB Approximation built.
 
-Three lessons, one convergent picture: **WKB** shows a classical
-trajectory crystallizing out of a rapidly-oscillating quantum phase as
-$\hbar\to0$. **The adiabatic theorem** shows a quantum state tracking a
-classical-like path through parameter space as changes slow down. **Berry
-phase** shows that even in that classical-tracking limit, a stubbornly
-geometric, non-classical-looking quantity survives, and turns out to have
-its own classical shadow anyway (Hannay's angle), closing the loop
-between "quantum phase" and "classical geometry" completely. Symmetry
-enters at the foundation of all three: WKB's quantization condition
-counts states via a symmetry of the classical phase space (Liouville's
-theorem, area preservation under Hamiltonian flow, cited); Berry's phase
-is literally defined by parallel transport around a loop, a statement
-about the *geometry* (symmetry of parallel transport) of the space of
-quantum states themselves.
+For the harmonic oscillator the orbits in the $(x,p)$ plane are ellipses, and
+the quantum condition picks out those that enclose an area
+$(n+\tfrac12)\,2\pi\hbar$. Change the frequency slowly and each ellipse keeps
+its area while its shape changes, which is what adiabatic invariance of $I$
+says.
 
-## Racing a Geometric Phase Against a Dynamical One
+<ActionEllipses ariaLabel="Four nested ellipses in the position and momentum plane, the orbits of the oscillator levels n equals 0 to 3, with the n equals 2 orbit shaded. A slider changes the frequency, which narrows the ellipses and makes them taller without changing their areas." />
 
-**At what loop duration $T$ does the dynamical phase from the plot above
-first reach a full $2\pi$, and how does this compare to the fixed
-geometric phase at that same $T$?**
+Berry phase has a classical counterpart too: **Hannay's angle**, a geometric
+shift picked up by the *angle* variable conjugate to $I$ when the same slow,
+closed loop in parameter space is traversed classically. Deriving it is well
+beyond this course, so it is cited. Its existence shows that Berry's phase
+is no artifact of quantization: it is a geometric fact about slowly varied
+systems that quantum mechanics inherits.
+
+## How the three results are connected
+
+**WKB** shows a classical trajectory emerging from a rapidly oscillating
+quantum phase as $\hbar\to0$. **The adiabatic theorem** shows a quantum state
+tracking a classical-like path through parameter space as changes slow down.
+**Berry phase** is a geometric, non-classical-looking quantity that survives
+even in that limit, and it has its own classical counterpart, Hannay's
+angle. What the three share is geometry more than symmetry: WKB's quantization condition
+fixes the area an orbit encloses in phase space (an area that Hamiltonian
+flow preserves, by Liouville's theorem, cited), the adiabatic theorem
+keeps the state on its instantaneous eigenstate as the parameters move,
+and Berry's phase is what parallel transport of that state around a closed
+loop leaves behind.
+
+## Worked example: when the dynamical phase reaches 2π
+
+How long must the loop take before the dynamical phase from the plot above
+reaches a full $2\pi$, and how does that compare with the geometric phase at
+the same $T$?
 
 $\theta_{\rm dyn}(T)=\omega_0T/2=2\pi\Rightarrow T=4\pi/\omega_0\approx12.566$
-(natural units, $\omega_0=1$). At that duration, the geometric phase is
-still exactly $\pi/2$, unchanged from its value at $T=1$. So by then the
-dynamical phase has run a full turn around the circle while the geometric
-phase has managed a quarter turn: a ratio of **four**, and still climbing,
-since only one of the two depends on $T$ at all. At $T=40$, the right
-edge of the plot, the ratio is $20/(\pi/2)\approx12.7$.
+(natural units, $\omega_0=1$). At that duration, the adiabatic formula for
+the geometric phase still has magnitude $\pi/2$, as it does at every $T$.
+So by then the dynamical phase has run a full turn around the circle while
+the adiabatic geometric phase is a quarter turn: a ratio of **four**, and
+still climbing, since only one of the two formulas contains $T$. Read this
+as a comparison of the two formulas. At $T=4\pi$ the field turns at
+$\omega=\omega_0/2$, which is not slow, and the geometric phase the cyclic
+state picks up there has a magnitude of only about $0.77$ rad. At $T=40$,
+the right edge of the plot, the ratio of the formulas is
+$20/(\pi/2)\approx12.7$.
 
-## Treating the Geometric Residue as Bookkeeping
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking Berry phase is a purely quantum phenomenon with no classical
-meaning.** Hannay's angle is its direct classical shadow, in the action-
-angle formalism; the quantum and classical pictures aren't in tension,
-they're two levels of the same geometric statement about slowly-varied
-systems.
+meaning.** Hannay's angle is its classical counterpart, in the action-angle
+formalism. The two are the same geometric statement about slowly varied
+systems, at two levels.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating WKB's semiclassical limit and the adiabatic theorem's slow-driving
 limit as unrelated approximation schemes that happen to share the word
 "classical."** Both are the same kind of limit: a phase built from
 integrating something (momentum in space, for WKB; energy in time, for the
-adiabatic theorem) diverges, while a geometric residue built from a closed
-loop or quantized action survives, exactly the pattern this capstone's
-plot makes explicit.
+adiabatic theorem) diverges, while a finite geometric piece (the
+turning-point phase for WKB, the Berry phase of a closed loop) survives.
+The plot above shows this for the adiabatic case.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the same $\omega_0=1$ convention, find the loop duration $T$ at
    which the dynamical phase equals $10\pi$.
@@ -222,37 +181,35 @@ plot makes explicit.
    $T=20\pi\approx62.832$.
 
    $$
-   \theta_{\rm dyn}(T)=\frac{\omega_0T}{2}=10\pi \;\Longrightarrow\; T=\frac{20\pi}{\omega_0}=20\pi\approx62.832.
+   \begin{aligned}
+   \theta_{\rm dyn}(T)&=\frac{\omega_0T}{2}=10\pi \\
+   \Longrightarrow\; T&=\frac{20\pi}{\omega_0}=20\pi\approx62.832.
+   \end{aligned}
    $$
 
-   Two observations make this more than arithmetic. First, that duration
-   sits well off the right edge of the plot, which stops at $T=40$.
-   Extrapolating is legitimate here only because $\theta_{\rm dyn}$ is
-   exactly linear in $T$ with no saturation anywhere, which is precisely
-   the "unbounded" claim the capstone is making: there is no $T$ at which
-   the dynamical phase stops growing.
+   That duration is well past the right edge of the plot, which stops at
+   $T=40$. Extrapolating is legitimate only because $\theta_{\rm dyn}$ is
+   linear in $T$ with no saturation: there is no $T$ at which the dynamical
+   phase stops growing.
 
-   Second, compare the two phases at that duration. The geometric phase is
-   still $\pi/2$, its value at every $T$, so the ratio is
-   $10\pi/(\pi/2)=20$. At $T=4\pi$ the same ratio was $4$; at $T=40$ it was
-   about $12.7$. The ratio grows linearly and without limit, which is the
-   quantitative form of "one of these depends on the clock and the other
-   does not."
+   Now compare the two phases at that duration. The adiabatic
+   geometric phase still has magnitude $\pi/2$, as at every $T$, so the
+   ratio is $10\pi/(\pi/2)=20$. At $T=4\pi$ the same ratio was $4$; at $T=40$ it was
+   about $12.7$. The ratio grows linearly and without limit.
 
-   Worth being precise about what $\theta_{\rm dyn}=10\pi$ means
-   physically: $e^{i10\pi}=1$, so the dynamical phase has come back to
+   Physically, $e^{i10\pi}=1$, so the dynamical phase has come back to
    where it started, having wound five full times. A single measurement at
    that instant cannot tell $10\pi$ from $0$. This is why the
    dynamical phase carries no geometric information and why real
-   geometric-phase experiments go to the trouble of cancelling it rather
+   geometric-phase experiments go to the trouble of canceling it rather
    than measuring it: its value is enormous, it depends on details of
    timing no experiment controls to that precision, and modulo $2\pi$ it is
    effectively a random number.
 
    </details>
 
-2. Explain in your own words why the Berry phase curve in the plot above
-   is exactly flat, using the path-dependence (not time-dependence)
+2. Explain in your own words why the adiabatic Berry phase line in the plot
+   above is flat, using the path-dependence (not time-dependence)
    argument from The Adiabatic Theorem and Berry Phase.
 
    <details className="answer-reveal">
@@ -262,12 +219,14 @@ plot makes explicit.
    the chain rule has been applied, so the loop's duration has nothing to
    attach to.
 
-   Follow the cancellation explicitly. The adiabatic derivation produced
+   Here is the cancellation. The adiabatic derivation produced
 
    $$
-   \gamma_n=i\int_0^T\langle n(t)|\dot n(t)\rangle\,dt
-   =i\int_0^T\langle n|\nabla_R n\rangle\cdot\frac{d\vec R}{dt}\,dt
-   =i\oint_{\mathcal C}\langle n|\nabla_R n\rangle\cdot d\vec R,
+   \begin{aligned}
+   \gamma_n&=i\int_0^T\langle n(t)|\dot n(t)\rangle\,dt \\
+   &=i\int_0^T\langle n|\nabla_R n\rangle\cdot\frac{d\vec R}{dt}\,dt \\
+   &=i\oint_{\mathcal C}\langle n|\nabla_R n\rangle\cdot d\vec R,
+   \end{aligned}
    $$
 
    where $\mathcal C$ is the closed curve the control parameters trace. The
@@ -282,30 +241,26 @@ plot makes explicit.
    survives, and the integral simply accumulates for as long as the loop
    takes. That is the whole difference between the two curves in the plot.
 
-   Two qualifications keep this from being over-claimed. The invariance is
+   Two qualifications apply. The invariance is
    under *orientation-preserving* reparametrization only: traverse the same
    loop backwards and $\gamma$ changes sign, since $d\vec R$ reverses. And
    the flat line in the plot is the strict adiabatic value. At finite $T$
    the true phase carries non-adiabatic corrections of order $1/T$ (from
    the inter-level terms the derivation dropped), so the line is exact only
    in the limit the horizontal axis is walking toward and becomes a better
-   approximation as $T$ grows. The plot's honest reading is therefore not
-   "geometric phase is constant" but "geometric phase converges to a
-   constant while dynamical phase diverges", which is a stronger statement
-   about their difference, not a weaker one.
+   approximation as $T$ grows. So read the plot as "the geometric phase
+   converges to a constant while the dynamical phase diverges".
 
    </details>
 
-3. WKB's quantization condition and the classical adiabatic invariance of
-   $I=\frac1{2\pi}\oint p\,dx$ are described here as "the same statement,"
-   one classical and one quantized. What specifically gets added going
-   from the classical statement to the WKB one?
+3. WKB's quantization condition is a quantized form of the classical
+   adiabatic invariance of $I=\frac1{2\pi}\oint p\,dx$. What specifically
+   gets added going from the classical statement to the WKB one?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Three things get added, and the third is the one that makes the pairing
-   more than an analogy.
+   Three things get added.
 
    **A discrete set of allowed values.** Classically, $I$ is a real number
    and every value is available; a pendulum can swing at any amplitude.
@@ -316,22 +271,21 @@ plot makes explicit.
    a phase-space area of exactly $2\pi\hbar$, which is where the
    semiclassical density of states comes from.
 
-   **The half-integer offset, which is not classical at all.** The $\tfrac12$
+   **The half-integer offset.** The $\tfrac12$
    in $\int p\,dx=(n+\tfrac12)\pi\hbar$ has no counterpart in $I$. It is
    the Maslov index: the WKB connection formulas cost the wave a phase of
    $\pi/2$ at each of the two classical turning points, where the naive
    semiclassical form breaks down and has to be matched through an Airy
    function. Old quantum theory's Bohr-Sommerfeld rule quantized the
    classical invariant without it and got the harmonic oscillator's zero
-   point wrong; WKB derives it, which is the concrete sense in which WKB is
-   a derivation rather than a postulate.
+   point wrong. WKB derives the offset, where the old rule was a postulate.
 
    **Control of the error.** Classical adiabatic invariance is a theorem
    about exact dynamics under slow driving. WKB is an asymptotic
-   approximation to the Schrödinger equation, exact only as $\hbar\to0$,
-   with corrections that are small when the de Broglie wavelength varies
-   slowly compared to itself and that fail outright near turning points.
-   They are statements of different logical type about the same integral.
+   approximation to the Schrödinger equation, exact only as $\hbar\to0$.
+   It is accurate where the de Broglie wavelength changes little over one
+   wavelength, and it fails outright near turning points.
+   One is a theorem and the other an approximation, about the same integral.
 
    The reason the pairing is not a coincidence is Ehrenfest's, and it runs
    the other direction. A quantity can be consistently quantized under slow
@@ -340,9 +294,7 @@ plot makes explicit.
    an integer that cannot change continuously. So classical adiabatic
    invariance of $I$ is exactly what makes the *quantum* adiabatic theorem
    consistent in the semiclassical regime: the quantum number is stuck
-   because the classical action it quantizes is stuck. That is the link
-   this capstone is pointing at, with the two lessons standing on opposite
-   sides of it.
+   because the classical action it quantizes is stuck.
 
    </details>
 
@@ -354,12 +306,26 @@ plot makes explicit.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
+   In WKB, the unbounded phase is the action phase
+   $\frac1\hbar\int p(x)\,dx$, and the fixed geometric one is the Maslov
+   phase, $\pi/2$ at each of the two smooth turning points.
+
+   For a general slow loop, the unbounded phase is the dynamical phase
+   $\theta_n$, and the fixed geometric one is the Berry phase $\gamma_n$.
+
+   For the spin in a rotating field, the unbounded phase is
+   $\theta_{\rm dyn}=\omega_0T/2$, and the fixed geometric one is
+   $\gamma=-\tfrac12\Omega$, minus half the solid angle the field direction
+   traces out.
+
    **WKB.** The unbounded piece is the action phase
    $\frac1\hbar\int p(x)\,dx$, which grows without limit as $\hbar\to0$ at
    fixed classical orbit, piling up oscillations no experiment resolves.
-   The fixed geometric piece is the quantized enclosed phase-space area
-   $\oint p\,dx=2\pi\hbar(n+\tfrac12)$: a property of the closed orbit as a
-   curve, unchanged by where you start on it or how fast you go around.
+   The fixed geometric piece is the Maslov phase, $\pi/2$ at each of the
+   two smooth turning points: it counts how the closed orbit turns in
+   phase space and does not depend on $\hbar$, on the orbit's size or on
+   how fast it is run. (The enclosed area $\oint p\,dx$ is geometric too,
+   but divided by $\hbar$ it is the unbounded phase itself.)
 
    **The adiabatic theorem, general slow loop.** The unbounded piece is
    the dynamical phase $\theta_n=-\frac1\hbar\int_0^TE_n(t)\,dt$, growing
@@ -369,22 +335,20 @@ plot makes explicit.
    nothing else.
 
    **Spin-$\tfrac12$ in a rotating field.** The unbounded piece is
-   $\theta=\omega_0T/2$, half the Larmor frequency times however long the
-   loop took, which is the brand curve in the plot above. The fixed
+   $\theta_{\rm dyn}=\omega_0T/2$, half the Larmor frequency times however long the
+   loop took, which is the upper curve in the plot above. The fixed
    geometric piece is $\gamma=-\tfrac12\Omega=-\pi(1-\cos\theta)$, minus
    half the solid angle the field direction traces out, which is $-\pi/2$
    for the $\theta=60°$ cone used throughout.
 
-   One clarification the phrasing invites. "Fixed" always means fixed with
+   One clarification: "fixed" always means fixed with
    respect to the limit being taken, not constant in general. The Berry
    phase moves the moment you change the loop's shape, as the whole
-   $\gamma$-versus-$\theta$ sweep in the previous lesson shows, and the WKB
-   action changes with the orbit. What none of them does is depend on the
+   $\gamma$-versus-$\theta$ sweep in [The Adiabatic Theorem and Berry Phase](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase) shows, and the Maslov
+   phase changes if a smooth turning point is replaced by a hard wall. What none of them does is depend on the
    thing that is being sent to a limit, which is $\hbar$ in the first case
-   and $T$ in the other two. That is the shared structure the capstone is
-   naming: in each pair, one quantity counts how much of the limit
-   parameter has been spent and the other records the geometry that
-   survives spending it.
+   and $T$ in the other two. In each pair, one quantity grows with the limit
+   and the other records the geometry that survives it.
 
    </details>
 
@@ -393,26 +357,13 @@ plot makes explicit.
 ## Summary
 
 - WKB's action phase and the adiabatic theorem's dynamical phase both
-  diverge in their respective classical/slow limits; a geometric residue
-  (quantized action for WKB, Berry phase for the adiabatic theorem)
-  stays exactly fixed, the same split appearing in both settings.
+  diverge in their respective classical/slow limits; a finite geometric
+  piece (the turning-point Maslov phase for WKB, the Berry phase for the
+  adiabatic theorem) does not move, the same split appearing in both
+  settings.
 - WKB's Bohr-Sommerfeld condition is the quantization of a
   classical adiabatic invariant, $I=\frac1{2\pi}\oint p\,dx$; Berry's
-  phase has an equally real classical shadow, Hannay's angle.
-- Computed directly for this course's own spin-$\tfrac12$ example: the
-  dynamical phase grows without bound as the loop slows down, while the
-  Berry phase sits at a fixed $\pi/2$ throughout, a concrete instance of
-  the general pattern this capstone unifies.
-
-## What Closes With This Course
-
-<NextDiscovery>
-  This closes **Symmetry, Scattering & Semiclassical Methods**, and with
-  it the Quantum Mastery track's mathematical-physics thread that began
-  in Hilbert Space & Spectral Theory. Between them the two courses take
-  five results the core curriculum was honest about citing rather than
-  proving (degenerate perturbation theory, general angular-momentum
-  coupling, geometric phase, squeezed light, three-dimensional
-  scattering) and derive each one, with the hypotheses stated and the
-  numbers checked against this platform's own engine.
-</NextDiscovery>
+  phase has a classical counterpart, Hannay's angle.
+- For the spin-$\tfrac12$ example, the dynamical phase grows without bound
+  as the loop slows down, while the adiabatic Berry phase keeps magnitude
+  $\pi/2$ throughout.

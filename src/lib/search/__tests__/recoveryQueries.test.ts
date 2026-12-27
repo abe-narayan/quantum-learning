@@ -3,6 +3,7 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { prepareSearchEntries, tokenizeQuery, matchScore, matchesAllTokens } from "../match";
+import { unpackIndex, type PackedIndex } from "../pack";
 import { rankResults } from "../rank";
 import type { SearchEntry } from "../types";
 
@@ -33,7 +34,7 @@ import type { SearchEntry } from "../types";
 
 const INDEX_PATH = path.join(process.cwd(), "public/search-index.json");
 const RAW = readFileSync(INDEX_PATH);
-const ENTRIES = JSON.parse(RAW.toString("utf8")) as SearchEntry[];
+const ENTRIES = unpackIndex(JSON.parse(RAW.toString("utf8")) as PackedIndex);
 const INDEX = prepareSearchEntries(ENTRIES);
 
 /** The first result the overlay would render — group order, then row order. */
@@ -110,6 +111,12 @@ const RECOVERY_QUERIES: Array<{ query: string; lessons: string[] }> = [
     ],
   },
   {
+    // A title holding both words ("A Two-Qubit Entanglement Measure") used to
+    // beat the lesson whose description says what was asked.
+    query: "how do I measure a qubit",
+    lessons: ["/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability"],
+  },
+  {
     // Worked before this change, but only by luck — that exact phrase happens
     // to sit in one lesson's description. Pinned so the luck becomes a
     // guarantee.
@@ -142,13 +149,15 @@ const PINNED_QUERIES: Array<[query: string, firstResult: string]> = [
   ["bell state", "term: Bell States"],
   ["CHSH", "term: CHSH Inequality"],
   ["VQE", "lesson: VQE: A Worked Toy Example"],
-  ["Shor", "term: Shor's Algorithm"],
-  ["Grover", "term: Grover's Algorithm"],
+  ["Shor", "term: Shor’s Algorithm"],
+  ["Grover", "term: Grover’s Algorithm"],
   ["superposition", "term: Superposition"],
   ["decoherence", "term: Decoherence"],
   ["Schrodinger", "term: Schrödinger Equation"],
   ["measurement", "term: Measurement"],
-  ["hardware", "lesson: Simulators vs. Real Hardware"],
+  // The track, which is what the nav calls "Hardware". Until 2026-12-27 a lesson
+  // that has the word in its title came first.
+  ["hardware", "track: Quantum Hardware"],
   ["what is a qubit", "lesson: What Is a Qubit?"],
   ["bra-ket", "term: Dirac Notation (Bra-Ket)"],
   ["bra", "term: Dirac Notation (Bra-Ket)"],
@@ -157,7 +166,9 @@ const PINNED_QUERIES: Array<[query: string, firstResult: string]> = [
   ["error correction", "term: Quantum Error Correction"],
   ["QEC", "term: Quantum Error Correction"],
   ["QFT", "term: Quantum Fourier Transform"],
-  ["|0>", "problem: What Kind of Object Is |0⟩⟨1|?"],
+  // What the symbol is. Until 2026-12-27 an exercise that has it in its title
+  // came first, and the page that defines it was missing.
+  ["|0>", "lesson: Dirac Notation"],
 ];
 
 describe("the queries that already worked still work", () => {
@@ -287,10 +298,10 @@ describe("a body match never outranks a match on what an entry calls itself", ()
 
   it("keeps a lesson found only by its body below the lesson the query names", () => {
     // The concrete case, so a failure reads as a mistake rather than a number.
-    // "Complex Numbers for Physics" holds "power series" in a heading and a
-    // bolded term; nothing in the index has it in a title. The moment some
-    // lesson *is* titled that, it must come first.
-    const tokens = tokenizeQuery("power series");
+    // "Complex Numbers for Physics" answers "factorial" from its body alone:
+    // the lesson writes `n!`. The moment some lesson *is* titled that, it must
+    // come first.
+    const tokens = tokenizeQuery("factorial");
     const body = INDEX.find(
       (candidate) =>
         candidate.entry.href ===
@@ -301,7 +312,7 @@ describe("a body match never outranks a match on what an entry calls itself", ()
     expect(matchScore(body!, tokens)).toBe(4);
 
     const titled = prepareSearchEntries([
-      { type: "lesson", title: "Power Series", description: "Unrelated.", href: "/lessons/x" },
+      { type: "lesson", title: "Factorial", description: "Unrelated.", href: "/lessons/x" },
     ])[0];
     expect(matchScore(titled, tokens)).toBeLessThan(matchScore(body!, tokens));
   });
@@ -339,6 +350,33 @@ const SPELLING_QUERIES: Array<[query: string, firstResult: string]> = [
   ["no cloning", "term: No-Cloning Theorem"],
 ];
 
+describe("notation and punctuation as a keyboard writes them", () => {
+  it.each([
+    ["Z_0", "Z₀"],
+    ["what\u2019s a qubit", "what is a qubit"],
+  ])("%s finds what %s finds", (typed, written) => {
+    const found = (query: string) =>
+      rankResults(INDEX, query).groups.flatMap((group) => group.matches.map((match) => match.entry.href));
+    expect(found(written).length).toBeGreaterThan(0);
+    // The question form strips its stem and lists more, in another order.
+    expect(found(typed).length).toBeGreaterThan(0);
+    expect(found(typed)).toContain(found(written)[0]);
+  });
+});
+
+/** The corpus writes subscripts, a keyboard writes the digit. */
+describe("a subscript typed as a digit", () => {
+  it.each([
+    ["C1", "C₁"],
+    ["K0", "K₀"],
+  ])("%s finds what %s finds", (typed, written) => {
+    const hrefs = (query: string) =>
+      rankResults(INDEX, query).groups.flatMap((group) => group.matches.map((match) => match.entry.href));
+    expect(hrefs(written).length, `nothing in the index holds ${written}`).toBeGreaterThan(0);
+    expect(hrefs(typed)).toEqual(hrefs(written));
+  });
+});
+
 describe("one term, however the reader spells it", () => {
   it.each(SPELLING_QUERIES)("%s leads with %s", (query, expected) => {
     const first = topResult(query);
@@ -353,6 +391,40 @@ describe("one term, however the reader spells it", () => {
       (entry) => `${entry.type}: ${entry.title}`,
     );
     expect(dashed, "these titles use a dash no keyboard produces").toEqual([]);
+  });
+});
+
+describe("pages and Current Quantum are in the index", () => {
+  it.each([
+    ["review", "page: Review"],
+    ["concept map", "page: Concept map"],
+    ["about", "page: About"],
+  ])("%s leads with %s", (query, expected) => {
+    const first = topResult(query);
+    expect(first ? `${first.type}: ${first.title}` : "—").toBe(expected);
+  });
+
+  it("finds the Willow entry under Current Quantum", () => {
+    // By name only: the headline is editable prose.
+    const first = topResult("willow");
+    expect(first?.type).toBe("current");
+    expect(first?.title).toContain("Willow");
+  });
+
+  it("answers a how-do-I question by its subject, and says which words it used", () => {
+    const ranked = rankResults(INDEX, "how do I measure a qubit");
+    expect(ranked.interpretedAs).toBe("measure qubit");
+    // The lesson that answers is the first row on the page, ahead of every
+    // glossary definition that mentions measuring a qubit in passing.
+    expect(ranked.groups[0]?.type).toBe("lesson");
+    expect(ranked.groups[0]?.matches[0].entry.href).toBe(
+      "/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability",
+    );
+  });
+
+  it("never shows TeX source in a result row", () => {
+    const source = ENTRIES.filter((entry) => /[$\\]/.test(entry.title + entry.description));
+    expect(source.map((entry) => entry.href)).toEqual([]);
   });
 });
 

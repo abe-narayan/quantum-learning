@@ -31,23 +31,23 @@ export const measuringP1OnBiasedMixture: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.005,
-    incorrectFeedback: "For a diagonal ρ, Tr(ρP₁) just picks out ρ's (1,1) diagonal entry.",
+    incorrectFeedback: "For a diagonal $\\rho$, $\\operatorname{Tr}(\\rho P_1)$ just picks out $\\rho$'s (1,1) diagonal entry.",
     nearMisses: [
-      { value: 0.75, feedback: "0.75 is p₀, the weight on |0⟩. P₁ projects onto |1⟩, so it reads the other diagonal entry." },
+      { value: 0.75, feedback: "0.75 is $p_0$, the weight on $|0\\rangle$. $P_1$ projects onto $|1\\rangle$, so it reads the other diagonal entry." },
     ],
   },
   hints: [
-    { text: "P₁ projects onto |1⟩, so it is diag(0,1)." },
-    { text: "ρP₁ zeroes out ρ's first row/column contribution, leaving only the (1,1) entry." },
-    { text: "Tr(ρP₁) = ρ's own (1,1) entry, directly." },
+    { text: "$P_1$ projects onto $|1\\rangle$, so it is diag(0,1)." },
+    { text: "$\\rho P_1$ zeroes out $\\rho$'s first row/column contribution, leaving only the (1,1) entry." },
+    { text: "$\\operatorname{Tr}(\\rho P_1) = \\rho$'s own (1,1) entry, directly." },
   ],
   solution: {
-    steps: [{ description: "For diagonal ρ and P₁=diag(0,1), Tr(ρP₁) is exactly ρ's (1,1) entry, 0.25." }],
-    finalAnswer: "p₁ = 0.25",
+    steps: [{ description: "For diagonal $\\rho$ and $P_1 = \\operatorname{diag}(0,1)$, $\\operatorname{Tr}(\\rho P_1)$ is exactly $\\rho$'s (1,1) entry, 0.25." }],
+    finalAnswer: "$p_1 = 0.25$",
   },
   explanation: {
     correctIdea: "Measuring a diagonal density matrix in the same basis it's diagonal in just reads off the corresponding diagonal entry.",
-    whyCorrect: "This matches the intuitive reading of ρ=diag(0.75,0.25) as '75% chance of 0, 25% chance of 1.'",
-    whyWrong: ["Answering 0.75 confuses P₀'s probability with P₁'s."],
+    whyCorrect: "This matches the intuitive reading of $\\rho = \\operatorname{diag}(0.75,0.25)$ as '75% chance of 0, 25% chance of 1.'",
+    whyWrong: ["Answering 0.75 confuses $P_0$'s probability with $P_1$'s."],
   },
 };

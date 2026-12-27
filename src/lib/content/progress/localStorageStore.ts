@@ -1,6 +1,5 @@
+import { LESSON_PREFIX as STORAGE_KEY_PREFIX, recordStudyDay } from "@/lib/learning/streak";
 import { EMPTY_LESSON_PROGRESS, type LessonProgress, type LessonProgressStore } from "./types";
-
-const STORAGE_KEY_PREFIX = "studyquantum:lesson-progress:";
 
 /**
  * The pre-rename prefix. Every lesson a reader had finished before the
@@ -78,11 +77,14 @@ function parseProgress(raw: string | null): LessonProgress {
     // Guard against a corrupted or previous-schema record whose fields
     // don't match this shape — e.g. `completed: "false"` (a truthy string)
     // would otherwise count as a completed lesson everywhere `completed`
-    // is read as a boolean.
-    return {
-      completed: typeof parsed.completed === "boolean" ? parsed.completed : EMPTY_LESSON_PROGRESS.completed,
-      completedAt: typeof parsed.completedAt === "number" ? parsed.completedAt : EMPTY_LESSON_PROGRESS.completedAt,
-    };
+    // is read as a boolean. A record with any bad field is dropped whole
+    // rather than patched: keeping `completed: true` beside a discarded
+    // `completedAt` would count the lesson done with no date, and a
+    // non-finite `completedAt` would reach the weekly activity count.
+    const validCompletedAt =
+      parsed.completedAt === null || (typeof parsed.completedAt === "number" && Number.isFinite(parsed.completedAt));
+    if (typeof parsed.completed !== "boolean" || !validCompletedAt) return EMPTY_LESSON_PROGRESS;
+    return { completed: parsed.completed, completedAt: parsed.completedAt };
   } catch {
     return EMPTY_LESSON_PROGRESS;
   }
@@ -153,6 +155,7 @@ class LocalStorageLessonProgressStore implements LessonProgressStore {
   setCompleted(slug: string, completed: boolean): LessonProgress {
     const next: LessonProgress = { completed, completedAt: completed ? Date.now() : null };
     writeToStorage(slug, next);
+    if (next.completedAt !== null) recordStudyDay(next.completedAt);
     invalidateCompletedLessonSlugsCache();
     return next;
   }
@@ -202,6 +205,26 @@ export function invalidateCompletedLessonSlugsCache() {
   completedSlugsCache = null;
 }
 
+/** Every stored lesson record, keyed by slug, for the activity derivations in
+ *  src/lib/learning/ that need `completedAt` rather than just membership.
+ *  Empty during SSR or when storage is blocked. */
+export function getAllLessonProgress(): Map<string, LessonProgress> {
+  const all = new Map<string, LessonProgress>();
+  if (typeof window === "undefined") return all;
+  ensureLegacyKeysMigrated();
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (!key || !key.startsWith(STORAGE_KEY_PREFIX)) continue;
+      const slug = key.slice(STORAGE_KEY_PREFIX.length);
+      all.set(slug, readFromStorage(slug));
+    }
+  } catch {
+    // Storage blocked: same outcome as a first-time visitor.
+  }
+  return all;
+}
+
 /** Enumerates every completed lesson slug — used for aggregate per-course progress. */
 export function getAllCompletedLessonSlugs(): Set<string> {
   if (completedSlugsCache) return completedSlugsCache;
@@ -225,9 +248,7 @@ export function getAllCompletedLessonSlugs(): Set<string> {
     // function IS `useCompletedLessonSlugs`'s `getSnapshot`. Returning a
     // fresh `new Set()` here meant every call produced a snapshot React's
     // `Object.is` check read as changed, so every component reading lesson
-    // progress — `PrerequisiteReadout` (every lesson AND every problem
-    // page), `CourseTimeline`, `ProblemsCatalog`, `ConceptMapExplorer`,
-    // `ContinueLearning` — re-rendered forever and the tab hung with
+    // progress re-rendered forever and the tab hung with
     // "Maximum update depth exceeded". Caching the failure the same way
     // `readFromStorage` already caches its own makes the unavailable case
     // stable instead of fatal; a later successful write still calls

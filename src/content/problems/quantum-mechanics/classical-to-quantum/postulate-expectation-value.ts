@@ -22,11 +22,11 @@ export const postulateExpectationValue: NumericProblem = {
     type: "numeric",
     value: -0.5,
     tolerance: 0.01,
-    incorrectFeedback: "⟨A⟩ = (+1)·P(+1) + (-1)·P(-1). You need both probabilities, weighted by their eigenvalues.",
+    incorrectFeedback: "$\\langle A\\rangle = (+1)\\cdot P(+1) +(-1)\\cdot P(-1)$. You need both probabilities, weighted by their eigenvalues.",
     nearMisses: [
       { value: 0, feedback: "0 is the unweighted average of +1 and −1. The two outcomes are not equally likely here: −1 carries three times the weight." },
       { value: 0.5, feedback: "The sign is inverted. The larger probability, 0.75, sits on the −1 eigenvalue, so the average leans negative." },
-      { value: -1, feedback: "−1 would mean the state is the |e₋⟩ eigenstate. A quarter of the weight still sits on +1, which pulls the average up from −1." },
+      { value: -1, feedback: "−1 would mean the state is the $|e_{-}\\rangle$ eigenstate. A quarter of the weight still sits on +1, which pulls the average up from −1." },
     ],
   },
   hints: [

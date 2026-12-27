@@ -15,14 +15,14 @@ export const interferenceWithoutEntanglement: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "The lesson's main derivation stays a product state throughout, yet still shows genuine interference. Recall the Bell-states lesson's calculation of $(H\\otimes H)|\\Phi^+\\rangle$. What did that calculation show, and how does its result qualitatively differ from this lesson's \"concentrate onto one outcome\" result?",
+      "The lesson's main circuit applies $H$ to both qubits of $|00\\rangle$, then a phase gate, then $H$ on both again, and the state stays a product state throughout, yet it still shows interference. Recall the Bell-states lesson's calculation of $(H\\otimes H)|\\Phi^+\\rangle$. What did that calculation show, and how does its result qualitatively differ from this lesson's \"concentrate onto one outcome\" result?",
     placeholder: "(H⊗H) applied to the Bell state...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["bell state", "entangled", "phi+", "φ+"],
+        phrases: ["bell state", "bell pair", "entangled", "phi+", "φ+"],
         missingFeedback:
           "You have described this lesson's result. The question also asks you to recall the earlier calculation; name the state it was performed on.",
         anchors: {
@@ -30,18 +30,18 @@ export const interferenceWithoutEntanglement: ConceptualProblem = {
         },
       },
       {
-        phrases: ["unchanged", "same state", "itself", "returns"],
+        phrases: ["unchanged", "same state", "itself", "returns", "stays the same", "stayed the same", "identical", "invariant", "gives back", "reproduces"],
         missingFeedback:
-          "You have named the earlier calculation's starting point. Now say what came out the other side of it, which is the whole point of the comparison.",
+          "Say what came out the other side of the earlier calculation, which is what the comparison is about.",
       },
       {
-        phrases: ["concentrate", "single outcome", "one outcome", "certain"],
+        phrases: ["concentrate", "single outcome", "one outcome", "certain", "single result", "one result", "definite outcome", "deterministic"],
         missingFeedback:
           "You have the earlier result. Now contrast it with this lesson's: say what this derivation's interference does to the spread over possible results.",
       },
     ],
     incorrectFeedback:
-      "You said both circuits 'show interference', which the question grants. Name the two end results as vectors: what the earlier lesson's calculation produced, and where this lesson's circuit lands. Then contrast them.",
+      "The question already grants that both circuits show interference. Name the two end results as vectors: what the earlier lesson's calculation produced, and where this lesson's circuit lands. Then contrast them.",
     partialFeedback: "Name both results and contrast them explicitly.",
     modelAnswers: [
       "Applying H to both qubits of the Bell state gives back the same entangled state, unchanged. In this lesson the product state's phases instead concentrate everything onto one outcome, which you then get with certainty. Both are interference, but the starting states are structurally different.",

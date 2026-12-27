@@ -1,219 +1,172 @@
-/*
- * SIZING, RECOMPUTED FROM THE REAL BOX
- * ------------------------------------
- * This SVG renders `w-full` inside `panel-inset p-4`, so on a 320px phone its
- * real box is 320 - 32 (Container `px-4`) = 288, less 2 x (16px padding + 1px
- * border) = **254px**, and one viewBox unit paints at 254/460 = 0.5522px. The
- * previous pass raised labels to 11-13 units against a "~256px" column and
- * called them fixed; 13 x 0.5522 = 7.18px, still under the ~9px legibility
- * floor. 17 units is the first size that clears it (9.39px), and this figure
- * is entirely labels: the instrument names ARE the content.
- *
- * At 17 units monospace advance is ~10.2 units per character. Two hard
- * constraints follow, and every string below is counted against them rather
- * than eyeballed, because SVG clips a viewBox overrun silently:
- *
- *   1. A box label must fit its box: `label` and `sub` <= (w / 10.2) chars.
- *   2. A label left-anchored at the fridge wall must END before the drive
- *      line at x = 175, or the line paints through the middle of it. That is
- *      (175 - 38) / 10.2 = 13 characters, which is why the zone labels below
- *      are bare temperatures. The stage NAMES they used to carry
- *      ("still -> cold plate -> mixing chamber (~15 mK)", 44 characters) are
- *      what DilutionRefrigeratorDiagram draws in full, as the docstring says;
- *      the qubit box's own sub-label still names the mixing chamber.
- */
+"use client";
 
-const WIDTH = 460;
-const HEIGHT = 560;
+import { Figure } from "@/components/figure/Figure";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { ArrowHead, Label } from "@/components/figure/marks";
+import { COLOR, STROKE } from "@/components/figure/spec";
+import { Capacitor, Meander } from "./DispersiveReadoutDiagram";
 
-const FRIDGE_TOP = 130;
-const FRIDGE_BOTTOM = 500;
-const FRIDGE_LEFT = 30;
-const FRIDGE_RIGHT = 430;
+const wire = { fill: "none", stroke: COLOR.ink, strokeWidth: STROKE.outline } as const;
+/* Instruments are yellow with their outline. */
+const part = { fill: COLOR.apparatus, stroke: COLOR.edge, strokeWidth: STROKE.outline } as const;
 
-const DRIVE_X = 175;
-// Aligned with the amp/Digitizer box column (both centered at x=390) so the
-// readout line's arrowhead actually terminates inside the "amp" box instead
-// of in the empty space to its left.
-const READOUT_X = 390;
-
-/** Bottom edge of the room-temperature amp box; where the readout line terminates. */
-const AMP_BOX_BOTTOM = 122;
-
-/**
- * Top of the qubit-chip box, and where both signal lines terminate. Set so the
- * box's 44-unit height (it needs two 17-unit lines now, up from 30) ends exactly
- * on FRIDGE_BOTTOM: the chip has to sit INSIDE the fridge wall, and growing the
- * box downward from its old y = 470 would have pushed it 14 units through the
- * bottom of the very thing that makes it cold.
- */
-const QUBIT_BOX_TOP = FRIDGE_BOTTOM - 44;
-
-// Same cold stages DilutionRefrigeratorDiagram shows in full, simplified to
-// three zones here since what matters for the signal path is that each one
-// gets its own attenuator on the way down.
-const ZONES = [
-  { yTop: FRIDGE_TOP, yBottom: 240, label: "77 K" },
-  { yTop: 240, yBottom: 350, label: "~4 K" },
-  { yTop: 350, yBottom: FRIDGE_BOTTOM, label: "~15 mK" },
+/* The temperature stages that carry something in these lines, top to bottom. */
+const STAGES = [
+  { top: 0, temp: "300 K", name: "room temperature", labelY: 118 },
+  { top: 150, temp: "4 K", name: "pulse-tube stage" },
+  { top: 250, temp: "0.1 K", name: "cold plate" },
+  { top: 340, temp: "15 mK", name: "mixing chamber" },
 ];
 
-function Box({ x, y, w, h, label, sub }: { x: number; y: number; w: number; h: number; label: string; sub?: string }) {
+function Box({ x, y, lines }: { x: number; y: number; lines: string[] }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={6} className="fill-surface stroke-brand" strokeWidth={1.5} />
-      {/* Both lines at 17 units (9.39px), up from 12 and 11 (6.63px and 6.07px).
-          The sub-label stays subordinate by weight, colour and monospace rather
-          than by size, because at this scale a size step down lands under the
-          floor. Boxes carrying a sub-label are 44 units tall so that a 17-unit
-          baseline at h/2 - 4 and a second at h/2 + 14 both keep their cap heights
-          and descenders inside the rectangle. */}
-      <text x={x + w / 2} y={y + h / 2 + (sub ? -4 : 6)} textAnchor="middle" fontSize={17} className="fill-foreground font-semibold">
-        {label}
-      </text>
-      {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" fontSize={17} className="fill-muted-foreground font-mono">
-          {sub}
-        </text>
-      )}
+      <rect x={x - 49} y={y} width={98} height={48} {...part} />
+      {lines.map((line, i) => (
+        <Label key={line} x={x} y={y + (lines.length === 1 ? 29 : 20 + i * 20)} anchor="middle" color={COLOR.edge}>
+          {line}
+        </Label>
+      ))}
     </g>
   );
 }
 
-/** A small resistor-style zigzag marking a coax attenuator at a cooling stage. */
-function Attenuator({ x, y, color }: { x: number; y: number; color: "brand" | "accent" }) {
-  const stroke = color === "brand" ? "stroke-brand" : "stroke-accent";
+/** A resistor in a box: it weakens whatever passes. */
+function Attenuator({ x, y }: { x: number; y: number }) {
   return (
-    <path
-      d={`M${x},${y - 10} L${x + 6},${y - 6} L${x - 6},${y - 2} L${x + 6},${y + 2} L${x - 6},${y + 6} L${x},${y + 10}`}
-      fill="none"
-      className={stroke}
-      strokeWidth={1.5}
-    />
+    <g>
+      <rect x={x - 10} y={y - 15} width={20} height={30} {...part} />
+      <path d={`M${x} ${y - 12}l5 3-10 5 10 5-10 5 10 5-5 1`} fill="none" stroke={COLOR.edge} strokeWidth={1.4} />
+    </g>
   );
 }
 
-/** A small triangle marking an amplifier along the readout chain. */
-function Amp({ x, y }: { x: number; y: number }) {
-  return <path d={`M${x - 7},${y - 7} L${x - 7},${y + 7} L${x + 7},${y} Z`} className="fill-accent" />;
+/** A triangle pointing the way the signal goes (here, up). */
+function Amplifier({ x, y }: { x: number; y: number }) {
+  return <path d={`M${x} ${y - 16}L${x + 16} ${y + 12}H${x - 16}Z`} {...part} strokeLinejoin="round" />;
 }
 
-/**
- * The full drive/readout signal chain, physically: a room-temperature
- * arbitrary waveform generator up-converted to a microwave tone, sent down
- * through the fridge's cooling stages (attenuated at each one, reusing the
- * same stage boundaries DilutionRefrigeratorDiagram draws in full) to the
- * qubit, and the reflected readout tone carried back up through an
- * amplifier chain to a room-temperature digitizer.
- */
-export function ControlSignalChainDiagram({ ariaLabel }: { ariaLabel: string }) {
+/** A one-way valve for microwaves. */
+function Isolator({ x, y }: { x: number; y: number }) {
   return (
-    <div className="not-prose overflow-x-auto panel-inset p-4">
-      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label={ariaLabel}>
-        {/* Room-temperature drive electronics. The IQ mixer box widened 130 -> 150
-            because "up-conversion" is 13 characters = 133 units at 17 and no longer
-            fit the old width; it still ends at x = 285, clear of the Digitizer at
-            x = 340. */}
-        <Box x={20} y={16} w={80} h={40} label="AWG" />
-        <line x1={100} y1={36} x2={135} y2={36} className="stroke-brand" strokeWidth={1.5} />
-        <Box x={135} y={16} w={150} h={44} label="IQ mixer" sub="up-conversion" />
+    <g>
+      <circle cx={x} cy={y} r={15} {...part} />
+      <path d={`M${x} ${y + 9}V${y - 8}M${x - 5} ${y - 3}L${x} ${y - 9}L${x + 5} ${y - 3}`} fill="none" stroke={COLOR.edge} strokeWidth={STROKE.outline} />
+    </g>
+  );
+}
 
-        {/* Room-temperature readout electronics. */}
-        <Box x={340} y={16} w={100} h={40} label="Digitizer" />
-        <line x1={READOUT_X} y1={78} x2={READOUT_X} y2={56} className="stroke-accent" strokeWidth={1.5} markerEnd="url(#chain-up-arrow)" />
-        <Box x={340} y={78} w={100} h={44} label="amp" sub="room temp" />
+function draw({ width, narrow }: Frame) {
+  // The drive line, the probe line and the line back.
+  const drive = narrow ? 52 : 210;
+  const probe = narrow ? 154 : 360;
+  const back = narrow ? 290 : 540;
+  const resonator = Math.round((probe + back) / 2);
+  const feed = 462;
+  const qubit = 560;
 
-        {/* fridge outline */}
-        {/* The fridge wall and the stage boundaries are not chrome: which side of
-            the wall a component sits on is what makes it cold, and *where each
-            attenuator falls relative to a boundary* is the entire claim of the
-            figure ("each cooling stage gets its own attenuator on the way down").
-            Both were `stroke-border`, the panel-edge token at 1.41:1 on
-            `--surface-muted`, so the reference the attenuators are read against
-            failed WCAG 2.1 SC 1.4.11's 3:1 floor. `stroke-axis` is the chart
-            channel. */}
-        <rect
-          x={FRIDGE_LEFT}
-          y={FRIDGE_TOP}
-          width={FRIDGE_RIGHT - FRIDGE_LEFT}
-          height={FRIDGE_BOTTOM - FRIDGE_TOP}
-          rx={10}
-          className="fill-none stroke-axis"
-          strokeWidth={1.5}
-        />
-        {/* Split onto two short lines at x = 20. As one line ("300 K (room temp)
-            enters here") it ran 38..334 at 17 units, and the drive line descends
-            through x = 175 in exactly that band, painting a 2px stroke through the
-            middle of the sentence. Two lines of <= 9 characters each end at x = 112,
-            well left of the drive line, and sit above the fridge wall at y = 130. */}
-        <text x={20} y={100} fontSize={17} className="fill-muted-foreground font-mono">
-          300 K
-        </text>
-        <text x={20} y={122} fontSize={17} className="fill-muted-foreground font-mono">
-          room temp
-        </text>
-        {ZONES.map((z, i) => (
-          <g key={i}>
-            {i > 0 && <line x1={FRIDGE_LEFT} y1={z.yTop} x2={FRIDGE_RIGHT} y2={z.yTop} className="stroke-axis" strokeWidth={1} strokeDasharray="3 3" />}
-            {/* 10 -> 17 units (6.07px -> 9.39px). Baseline offset +16 -> +22 so the
-                taller cap height still clears the dashed boundary above it. */}
-            <text x={FRIDGE_LEFT + 8} y={z.yTop + 22} fontSize={17} className="fill-muted-foreground font-mono">
-              {z.label}
+  return {
+    height: 620,
+    content: (
+      <>
+        {STAGES.map((stage, i) => (
+          <g key={stage.temp}>
+            {i > 0 && <line x1={0} y1={stage.top} x2={width} y2={stage.top} stroke={COLOR.ink} strokeWidth={STROKE.line} opacity={0.35} />}
+            <text x={0} y={stage.labelY ?? stage.top + 22} fontWeight={600}>
+              {stage.temp}
             </text>
+            {!narrow && (
+              <Label x={0} y={(stage.labelY ?? stage.top + 22) + 22} muted>
+                {stage.name}
+              </Label>
+            )}
           </g>
         ))}
 
-        {/* drive line: room temp down to the qubit, attenuated at each stage */}
-        <line x1={DRIVE_X} y1={60} x2={DRIVE_X} y2={QUBIT_BOX_TOP} className="stroke-brand" strokeWidth={2} markerEnd="url(#chain-down-arrow)" />
-        <Attenuator x={DRIVE_X} y={195} color="brand" />
-        <Attenuator x={DRIVE_X} y={295} color="brand" />
-        <Attenuator x={DRIVE_X} y={425} color="brand" />
-        {/* Right-anchored at x = 161 so it ends 14 units short of the drive line: 5
-            characters = 51 units at 17, so 110..161, clear of the "77 K" zone label
-            which ends at x = 79. */}
-        <text x={DRIVE_X - 14} y={201} textAnchor="end" fontSize={17} className="fill-muted-foreground font-mono">
-          atten
-        </text>
+        {/* The chip, then the lines, then the instruments on them. */}
+        <rect x={drive + 26} y={440} width={back + (narrow ? 34 : 60) - drive - 26} height={158} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.line} />
+        <Label x={drive + 34} y={462} muted>
+          chip
+        </Label>
 
-        {/* Readout line: from the qubit back up through the amp chain. It now
-            terminates at the amp box's BOTTOM edge (y = 122) rather than its top: it
-            was drawn to y = 78, so a 2px accent line ran straight through the "amp /
-            room temp" label and out the top of the box it was supposed to enter. */}
-        <line
-          x1={READOUT_X}
-          y1={470}
-          x2={READOUT_X}
-          y2={AMP_BOX_BOTTOM}
-          className="stroke-accent"
-          strokeWidth={2}
-          markerEnd="url(#chain-up-arrow)"
-        />
-        <Amp x={READOUT_X} y={295} />
-        {/* Left of the readout line: 10 characters = 102 units at 17, right-anchored
-            at 376 so it spans 274..376. Right-anchored at the viewBox edge instead it
-            would have needed room past x = 402 and run off the 460-unit box. The gap
-            between the drive line (x=175) and the readout line (x=390) is empty at
-            this height, so the label lives there. */}
-        <text x={READOUT_X - 14} y={301} textAnchor="end" fontSize={17} className="fill-muted-foreground font-mono">
-          HEMT (4 K)
-        </text>
+        <path d={`M${drive} 56V${qubit}H${resonator - 42}M${resonator - 34} ${qubit}H${resonator - 18}`} {...wire} />
+        <Capacitor x={resonator - 38} y={qubit} flat />
+        <path d={`M${probe} 56V${feed}H${back}V56`} {...wire} />
+        <path d={`M${resonator} ${feed}v8`} {...wire} />
+        <Capacitor x={resonator} y={feed + 12} />
+        <path d={`M${resonator} ${feed + 16}v6`} {...wire} />
+        <Meander x={resonator} top={feed + 22} />
+        <path d={`M${resonator} ${feed + 70}v6M${resonator} ${feed + 84}V${qubit - 18}`} {...wire} />
+        <Capacitor x={resonator} y={feed + 80} />
+        <circle cx={resonator} cy={qubit} r={18} fill={COLOR.ground} stroke={COLOR.ink} strokeWidth={STROKE.outline} />
+        <Label x={resonator + 26} y={qubit + 6}>
+          qubit
+        </Label>
+        <Label x={resonator - 26} y={feed + 52} anchor="end">
+          resonator
+        </Label>
 
-        {/* Qubit at the mixing chamber, where both lines terminate. 44 units tall to
-            hold two 17-unit lines; "mixing chamber, ~15 mK" is 22 characters = 224
-            units, inside the 255-unit box. */}
-        <Box x={DRIVE_X - 20} y={QUBIT_BOX_TOP} w={READOUT_X - DRIVE_X + 40} h={44} label="qubit chip" sub="mixing chamber, ~15 mK" />
+        {[drive, probe].map((x) => (
+          <g key={x}>
+            <ArrowHead from={[x, 60]} tip={[x, 124]} />
+            <ArrowHead from={[x, 60]} tip={[x, 418]} />
+            <Attenuator x={x} y={200} />
+            <Attenuator x={x} y={296} />
+            <Attenuator x={x} y={390} />
+          </g>
+        ))}
+        <ArrowHead from={[back, 450]} tip={[back, 418]} />
+        <ArrowHead from={[back, 250]} tip={[back, 236]} />
+        <ArrowHead from={[back, 90]} tip={[back, 66]} />
+        <Isolator x={back} y={386} />
+        <Amplifier x={back} y={202} />
+        <Amplifier x={back} y={112} />
 
-        <defs>
-          {/* both markers point along +x by construction; orient="auto" rotates
-              each to match its own line's actual direction of travel */}
-          <marker id="chain-down-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" className="fill-brand" />
-          </marker>
-          <marker id="chain-up-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" className="fill-accent" />
-          </marker>
-        </defs>
-      </svg>
-    </div>
+        <Box x={drive} y={8} lines={["AWG and", "mixer"]} />
+        <Box x={probe} y={8} lines={["probe tone", "source"]} />
+        <Box x={back} y={8} lines={["digitizer"]} />
+
+        <Label x={drive + 8} y={84}>
+          drive
+        </Label>
+        <Label x={probe + 8} y={84}>
+          probe
+        </Label>
+        <Label x={back - 8} y={84} anchor="end">
+          {narrow ? "return" : "signal back"}
+        </Label>
+        <Label x={drive + (narrow ? 8 : 16)} y={narrow ? 236 : 205}>
+          attenuator
+        </Label>
+        <Label x={back - 24} y={116} anchor="end">
+          amplifier
+        </Label>
+        <Label x={back - 24} y={206} anchor="end">
+          HEMT amp
+        </Label>
+        <Label x={back - 24} y={382} anchor="end">
+          isolator,
+        </Label>
+        <Label x={back - 24} y={402} anchor="end">
+          one way
+        </Label>
+      </>
+    ),
+  };
+}
+
+/**
+ * The drive and readout lines from the room-temperature electronics down to the
+ * chip and back, at the stage each part sits on.
+ */
+export function ControlSignalChainDiagram() {
+  return (
+    <Figure caption="Pulses go down the left line to the qubit. The probe tone goes down the middle line, passes the readout resonator, and what comes back goes up the right line through a one-way isolator and two amplifiers, the first of them a low-noise HEMT (high-electron-mobility transistor) at 4 K. Schematic: stages with no part shown here (50 K and the still) are left out, and real lines carry more filters and isolators.">
+      <FigureCanvas
+        widths={[350, 640]}
+        label="Three lines through a fridge, warmest at the top. The drive line runs from an arbitrary waveform generator and mixer through attenuators at 4 K, the cold plate and the mixing chamber to the qubit. The probe line runs from a source through the same kinds of attenuator to the chip's feedline. The signal comes back from the feedline up through an isolator at the mixing chamber, a HEMT amplifier at 4 K and a room-temperature amplifier to a digitizer. On the chip, the readout resonator sits between the feedline and the qubit."
+        draw={draw}
+      />
+    </Figure>
   );
 }

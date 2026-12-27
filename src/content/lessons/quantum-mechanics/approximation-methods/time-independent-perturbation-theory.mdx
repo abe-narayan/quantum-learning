@@ -2,6 +2,9 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { firstOrderEnergyCorrection, firstOrderStateCorrection, secondOrderEnergyCorrection } from "@/lib/quantum/approximationMethods";
 import { harmonicOscillatorEnergyLevels, positionOperator } from "@/lib/quantum/harmonicOscillator";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { EnergyCorrectionLadder } from "@/components/visualizations/lazy";
+import { groundState1D } from "@/components/visualizations/groundState1D";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/approximation-methods/time-independent-perturbation-theory"
@@ -16,24 +19,9 @@ export const petE0 = petH0diag[0];
 export const petE1 = petE0 + firstOrderEnergyCorrection(petH0diag, petHprime, 0);
 export const petE2 = petE1 + secondOrderEnergyCorrection(petH0diag, petHprime, 0);
 
-export const petLambdaValues = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1];
-
 export const petFirstOrderForLambda = (lambda) => firstOrderEnergyCorrection(petH0diag, petX4.scale(lambda), 0);
 export const petSecondOrderForLambda = (lambda) => secondOrderEnergyCorrection(petH0diag, petX4.scale(lambda), 0);
-
-export const petBarsForLambda = (lambda) => [
-  { label: "E₀⁽¹⁾", value: petFirstOrderForLambda(lambda), caption: petFirstOrderForLambda(lambda).toFixed(4) },
-  { label: "E₀⁽²⁾", value: petSecondOrderForLambda(lambda), highlight: true, caption: petSecondOrderForLambda(lambda).toFixed(4) }
-];
-
-export const petMaxAbsCorrection = Math.max(
-  ...petLambdaValues.flatMap((lambda) => [Math.abs(petFirstOrderForLambda(lambda)), Math.abs(petSecondOrderForLambda(lambda))])
-);
-
-export const petLambdaFrames = petLambdaValues.map((lambda) => ({
-  paramLabel: `λ = ${lambda}`,
-  bars: petBarsForLambda(lambda)
-}));
+export const petExactForLambda = (lambda, spacing) => groundState1D((x) => 0.5 * x * x + lambda * x ** 4, 7, spacing).energy;
 
 export const petStateCorrectionCoeffs = firstOrderStateCorrection(petH0diag, petHprime, 0);
 export const petStateCorrectionBars = petStateCorrectionCoeffs.slice(1).map((c, index) => {
@@ -46,26 +34,21 @@ export const petStateCorrectionBars = petStateCorrectionCoeffs.slice(1).map((c, 
   };
 });
 
-export const petStateCorrectionFrames = [
-  { paramLabel: "λ = 0.01", bars: petStateCorrectionBars }
-];
 
 export const petMaxStateCoefficient = Math.max(...petStateCorrectionBars.map((bar) => bar.value));
 
-export const petCurveLambdas = Array.from({ length: 51 }, (_, i) => (i / 50) * 0.12);
+export const petCurveLambdas = Array.from({ length: 25 }, (_, i) => (i / 24) * 0.12);
 
 export const petOrderCurveFrames = [
   {
     paramLabel: "Ground-state energy of H₀ + λx⁴ (ħ = m = ω = 1), by order in λ",
     series: [
       {
-        label: "E₀⁽⁰⁾ (unperturbed)",
-        color: "muted",
-        points: petCurveLambdas.map((lambda) => ({ x: lambda, y: petE0 })),
+        label: "exact",
+        points: petCurveLambdas.map((lambda) => ({ x: lambda, y: petExactForLambda(lambda, 0.004) })),
       },
       {
         label: "through first order",
-        color: "brand",
         points: petCurveLambdas.map((lambda) => ({
           x: lambda,
           y: petE0 + petFirstOrderForLambda(lambda),
@@ -73,7 +56,6 @@ export const petOrderCurveFrames = [
       },
       {
         label: "through second order",
-        color: "warning",
         points: petCurveLambdas.map((lambda) => ({
           x: lambda,
           y: petE0 + petFirstOrderForLambda(lambda) + petSecondOrderForLambda(lambda),
@@ -86,7 +68,7 @@ export const petOrderCurveFrames = [
 export const lessonMeta = {
   title: "Time-Independent Perturbation Theory",
   description:
-    "For a Hamiltonian H=H₀+H′ with H′ small, the corrected energies and states can be built order by order from H₀'s own eigenbasis, verified here against an exactly-known result: the quartic anharmonic oscillator's ground-state shift, λ⟨0|x⁴|0⟩=3λ/4.",
+    "Correcting energies and states order by order when a small term is added to a Hamiltonian you can solve.",
   course: "approximation-methods",
   module: "time-independent-perturbation-theory",
   order: 1,
@@ -95,55 +77,51 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/the-hydrogen-atom/fine-structure-introduction"],
   objectives: [
     "State the first- and second-order energy correction formulas and the first-order state correction formula",
-    "Explain why the perturbation matrix H′ must be expressed in H₀'s eigenbasis for these formulas to apply directly",
+    "Explain why the perturbation matrix $H'$ must be expressed in $H_0$'s eigenbasis for these formulas to apply directly",
     "Apply first-order perturbation theory to the quartic anharmonic oscillator and check it against an exact closed-form matrix element",
   ],
 };
 
-<LessonHook eyebrow="Nudge a solvable system and solvability dies">
-Exactly solvable quantum systems are rare, and nudging one destroys its solvability outright. Perturbation theory asks a smaller question instead: if the easy version is fully understood, can the almost-easy version be reached by correcting it, one order at a time?
+<LessonHook>
+Put hydrogen in a stray electric field, add a little anharmonicity to the harmonic oscillator, or give the atom a second electron, and the exact solution you knew is gone. Can you still get the answer by correcting the solved problem, one order at a time?
 </LessonHook>
 
-## A list of solved systems short enough to write out
+## Which systems can be solved exactly?
 
 The list of quantum systems with closed-form solutions is short enough to
 write out: the free particle, the infinite well, the <Term id="quantum-harmonic-oscillator">harmonic
 oscillator</Term>, hydrogen, and a handful of relatives. Everything of physical
-interest is somewhere off that list.
+interest is somewhere off that list, and nudging a system that is on it
+usually destroys its solvability.
 
-And the list is fragile. Add a stray electric field to hydrogen, a
-whisper of anharmonicity to the oscillator, a second electron to the
-atom, and the closed form is gone. Not harder to find; gone.
-
-Perturbation theory declines to start over. If $H=H_0+H'$ with $H_0$
+Perturbation theory keeps what is already solved. If $H=H_0+H'$ with $H_0$
 solved and $H'$ small, it builds the answer as a series of corrections to
-$H_0$'s known energies and states, each order requiring nothing but
-matrix elements of $H'$ between states you already have. What "small"
-has to mean is the question the end of this lesson takes seriously.
+$H_0$'s known energies and states, and each order needs only matrix
+elements of $H'$ between states you already have.
 
 The method is usually called Rayleigh-Schrödinger perturbation theory:
 Schrödinger set it out in his 1926 papers, and Lord Rayleigh had worked
 the analogous problem for coupled classical oscillators decades earlier.
 The algebra transferred to quantum mechanics essentially unchanged.
 
-## Fixed reference points, and a small push
+## The idea behind perturbation theory
 
 Treat $H_0$'s eigenstates as fixed reference points you already
 understand completely, and $H'$ as a small push away from each one. To
-first order, a state doesn't move at all: it just picks up an energy
-shift equal to how much $H'$ pushes back against itself in its own
-direction, $\langle n|H'|n\rangle$, no mixing with any other state
-required. Real mixing only shows up at second order, where every other
-state $m$ contributes a tug proportional to how strongly $H'$ couples $n$
-to $m$, and inversely to how far apart their unperturbed energies sit:
+first order the energy shift needs only the diagonal element
+$\langle n|H'|n\rangle$, the part of $H'|n\rangle$ that points back along
+$|n\rangle$. The state itself already mixes with other states
+at first order, and that mixing is what feeds the second-order energy:
+every other state $m$ contributes a tug proportional to the square of how strongly
+$H'$ couples $n$ to $m$, and inversely to how far apart their unperturbed energies sit:
 close, easily-perturbed neighbors matter far more than distant ones.
 
-## Corrections, order by order
+## First- and second-order correction formulas
 
 ### Setup: H₀'s eigenbasis
 
-Let $H_0|n^{(0)}\rangle=E_n^{(0)}|n^{(0)}\rangle$ be already solved (this
-course's harmonic oscillator, or hydrogen, are natural choices for
+Let $H_0|n^{(0)}\rangle=E_n^{(0)}|n^{(0)}\rangle$ be already solved (the
+harmonic oscillator and hydrogen are natural choices for
 $H_0$). Writing $H'$ as a matrix *in this same eigenbasis*, so that
 $H'_{mn}=\langle m^{(0)}|H'|n^{(0)}\rangle$, is the essential setup step
 every formula below assumes.
@@ -154,30 +132,36 @@ $$
 E_n^{(1)} = \langle n^{(0)}|H'|n^{(0)}\rangle = H'_{nn}
 $$
 
-This is the diagonal entry of $H'$ in the $H_0$ eigenbasis, and nothing
-else: no sum to evaluate, no other states consulted. The formula follows
+This is just the diagonal entry of $H'$ in the $H_0$ eigenbasis, with no
+sum to evaluate and no other state to look at. The formula follows
 from expanding $(H_0+H')|\psi_n\rangle=E_n|\psi_n\rangle$ in powers of
 $H'$ and collecting the first-order terms, but using it needs none of
 that.
 
-It is worth pausing on how cheap that is. To first order, the energy
+To first order, then, the energy
 shift of a state is the average of the perturbation over the state you
 already had. The state's own change does not enter, because the piece of
 the state that moves is orthogonal to the piece you are averaging over.
 
 ### Second-order energy correction
 
+<LabeledEquation labels={[
+  { term: "t-pt-mix", symbol: "|H′ₘₙ|²", text: "strength of the coupling between n and m", narrow: "coupling of\nn and m", side: "above" },
+  { term: "t-pt-gap", symbol: "Eₙ − Eₘ", text: "gap between unperturbed levels", narrow: "level gap", side: "below" },
+]}>
+
 $$
-E_n^{(2)} = \sum_{m\neq n} \frac{|H'_{mn}|^2}{E_n^{(0)}-E_m^{(0)}}
+E_n^{(2)} = \sum_{m\neq n} \frac{\term{t-pt-mix}{|H'_{mn}|^2}}{\term{t-pt-gap}{E_n^{(0)}-E_m^{(0)}}}
 $$
+
+</LabeledEquation>
 
 Every *other* state $m$ contributes here, weighted by how strongly $H'$
 couples $n$ to $m$ ($|H'_{mn}|^2$) and how close their unperturbed
 energies are (a small energy gap in the denominator makes a close-lying
 state contribute disproportionately). This formula assumes $E_n^{(0)}$
-is non-degenerate. That's a real restriction, not fine print: degenerate
-perturbation theory needs an extra diagonalization step this course
-doesn't cover.
+is non-degenerate, which is a serious restriction: degenerate
+perturbation theory needs an extra diagonalization step first.
 
 ### First-order state correction
 
@@ -185,7 +169,7 @@ $$
 |n^{(1)}\rangle = \sum_{m\neq n} \frac{H'_{mn}}{E_n^{(0)}-E_m^{(0)}}\,|m^{(0)}\rangle
 $$
 
-The perturbed state "mixes in" other unperturbed eigenstates here, with
+The perturbed state "mixes in" other unperturbed eigenstates, with
 coefficients built from the same matrix elements and energy gaps as
 above. By convention, the $|n^{(0)}\rangle$ component of this correction
 is taken to be exactly 0, fixing the overall <Term id="normalization">normalization</Term> freedom at
@@ -195,51 +179,56 @@ For the quartic anharmonic oscillator's ground state, this sum is mostly
 empty. $x^4$ obeys a selection rule: it only connects states at most four
 levels apart and never connects states of opposite parity, so
 $H'=\lambda x^4$ only couples $|0^{(0)}\rangle$ to $|2^{(0)}\rangle$ and
-$|4^{(0)}\rangle$ among the 8 states in this course's truncated <Term id="basis">basis</Term>.
-`firstOrderStateCorrection(H0diag, Hprime, 0)`, computed here from the
-exact same $H_0$ and $H'=\lambda x^4$ matrices as the worked example
-above, makes that concrete: every coefficient $c_m$ for odd $m$, and for
-$m=6$, comes back exactly 0.
+$|4^{(0)}\rangle$ among the states in the truncated <Term id="basis">basis</Term> used here.
+Computed from the $8$-state matrices, every coefficient $c_m$ with odd
+$m$, and also $c_6$, comes out exactly 0.
 
 Only $|2^{(0)}\rangle$ and $|4^{(0)}\rangle$ can mix in at all, and
-$|c_2|$ is the larger of the two: the $1/(E_0^{(0)}-E_m^{(0)})$ weight
-alone says so, since $|4^{(0)}\rangle$ sits twice as far away. What that
-weight does not settle is by how much.
+$|c_2|$ is the larger of the two. The weight $1/(E_0^{(0)}-E_m^{(0)})$
+already favors it, since $|4^{(0)}\rangle$ sits twice as far away, but
+that weight does not say how much larger it is.
 
 <PredictBeforeReveal
-  question="The energy gaps alone would make |c₂| exactly twice |c₄|. What is the actual ratio |c₂|/|c₄|?"
+  question="The energy gaps alone would make $|c_2|$ exactly twice $|c_4|$. What is the actual ratio $|c_2|/|c_4|$?"
   options={[
     { label: "About 1.2: the matrix elements pull the other way", value: "less" },
-    { label: "Exactly 2: the gaps really are the whole story here", value: "two" },
+    { label: "Exactly 2: the gaps alone set the ratio", value: "two" },
     { label: "About 3.5: the matrix elements pull the same way", value: "more" },
   ]}
   correctValue="more"
-  explanation="The ratio is 2√3 ≈ 3.46. Half of it is the energy gaps, 4 against 2. The rest is the matrix element itself: ⟨2|x⁴|0⟩ = 3√2/2 ≈ 2.121 while ⟨4|x⁴|0⟩ = √6/2 ≈ 1.225, so x⁴ already prefers the nearer transition before any denominator is applied. The two effects compound."
+  explanation="The ratio is $2\sqrt{3} \approx 3.46$. The factor of 2 is the energy gaps, 4 against 2. The factor of $\sqrt{3}$ is the matrix element itself: $\langle 2|x^4|0\rangle = 3\sqrt{2}/2 \approx 2.121$ while $\langle 4|x^4|0\rangle = \sqrt{6}/2 \approx 1.225$, so $x^4$ already prefers the nearer transition before any denominator is applied. The two effects compound."
 />
 
-<BarChartExplorer
-  frames={petStateCorrectionFrames}
+Both surviving coefficients are small compared with the unperturbed state's
+own coefficient of $1$, which is what makes the series trustworthy here: the
+perturbed ground state is still overwhelmingly the unperturbed one.
+
+<BarChart
+  xName="unperturbed state"
+  yName="size of the coefficient |cₘ|"
+  bars={petStateCorrectionBars}
   maxValue={petMaxStateCoefficient}
-  ariaLabel="Magnitude of the first-order state correction mixing coefficient |c_m| for each basis state m=1 through 7 mixed into the perturbed ground state, at lambda=0.01. Only two bars are off the axis: |c_2| at 0.0106 and |c_4| at 0.0031. The odd-m bars and |c_6| are all exactly zero."
+  ariaLabel="Magnitude of the first-order state correction mixing coefficient |cₘ| for each basis state m=1 through 7 mixed into the perturbed ground state, at lambda=0.01. Only two bars are off the axis: |c₂| at 0.0106 and |c₄| at 0.0031. The odd-m bars and |c₆| are all exactly zero."
 />
 
 Only $|c_2|\approx0.0106$ and $|c_4|\approx0.0031$ survive, a ratio of
-$2\sqrt3$. Both are small compared with the unperturbed state's own
-coefficient of $1$, which is what makes the series trustworthy here: the
-perturbed ground state is still overwhelmingly the unperturbed one.
+$2\sqrt3$.
 
-## How to tell whether small was small enough
+## When can perturbation theory be trusted?
 
-Perturbation theory is only as good as "$H'$ small" turns out to be, and
-that assumption is easy to accept when nothing is available to check it
-against. The worked example below is chosen because something is: the
-quartic oscillator's first-order shift has a closed-form value that can
-be derived without any perturbation theory at all.
+Perturbation theory is only as good as the assumption that $H'$ is small,
+and nothing in the formulas tests it. The matrix elements can be checked,
+though. For the quartic oscillator below, the first-order shift is the
+average of $H'$ in the unperturbed ground state, and ladder operators give
+it in closed form without building any matrix. If the two agree, the
+matrix elements are right. Whether $\lambda$ is small enough is a separate
+question, which the curves further down address.
 
-The same machinery is what Hydrogen's fine-structure treatment was
-quietly using. Relativistic kinetic corrections and spin-orbit coupling
-were both handled there as a small $H'$ on top of the solved Coulomb
-$H_0$, and $E_n^{(1)}=H'_{nn}$ is the statement that licensed it.
+A hydrogen fine-structure calculation builds on the same machinery:
+relativistic kinetic corrections and spin-orbit coupling are both small
+$H'$ on top of the solved Coulomb $H_0$. Hydrogen's levels are
+degenerate, so the formulas above do not apply directly; the degenerate
+version is what that calculation needs.
 
 ## The quartic oscillator's first-order shift
 
@@ -247,98 +236,90 @@ $H_0$, and $E_n^{(1)}=H'_{nn}$ is the statement that licensed it.
 ordinary harmonic oscillator, $m=\omega=\hbar=1$). Find the first-order
 ground-state energy shift.**
 
-The matrix element $\langle0|x^4|0\rangle$ can be had in two lines from
-the Harmonic Oscillator's ladder operators, with no perturbation theory
-anywhere in it. With $x=\tfrac1{\sqrt2}(a+a^\dagger)$ and $a|0\rangle=0$,
+The harmonic oscillator's ladder operators give the matrix element
+$\langle0|x^4|0\rangle$ in two lines, with no perturbation theory. With $x=\tfrac1{\sqrt2}(a+a^\dagger)$ and $a|0\rangle=0$,
 
 $$
-x^2|0\rangle = \tfrac12\left(a^2+aa^\dagger+a^\dagger a+a^{\dagger2}\right)|0\rangle = \tfrac12|0\rangle + \tfrac{1}{\sqrt2}|2\rangle
+\begin{aligned}
+x^2|0\rangle &= \tfrac12\left(a^2+aa^\dagger+a^\dagger a+a^{\dagger2}\right)|0\rangle \\
+&= \tfrac12|0\rangle + \tfrac{1}{\sqrt2}|2\rangle
+\end{aligned}
 $$
 
 and since $x^2$ is Hermitian, $\langle0|x^4|0\rangle$ is just the squared
 norm of that vector: $\left(\tfrac12\right)^2+\left(\tfrac1{\sqrt2}\right)^2=\tfrac14+\tfrac12=\tfrac34$,
-exactly. That is a fact about $H_0$'s own ground state alone. So:
+exactly. Only $H_0$'s ground state went into this, so:
 
 $$
 E_0^{(1)} = \lambda\langle0|x^4|0\rangle = \frac{3\lambda}{4}
 $$
 
-Two routes, one answer. The platform builds the $x^4$ matrix from
-`positionOperator` (itself assembled from `annihilationOperator` and
-`creationOperator`) and reads off `firstOrderEnergyCorrection(H0diag,
-Hprime, 0)`, giving $0.0075$ at $\lambda=0.01$. The closed form gives
-$\tfrac34(0.01)=0.0075$. Neither calculation knows about the other.
+The matrix route agrees. Building the $x^4$ matrix from the ladder
+operators in an 8-state truncated basis and reading off its ground-state
+diagonal element gives $0.0075$ at $\lambda=0.01$, and the closed form
+gives $\tfrac34(0.01)=0.0075$. The two calculations are independent.
 
-The corrections stack in order, each one a smaller nudge than the last:
-adding `secondOrderEnergyCorrection(H0diag, Hprime, 0)` on top gives the
-full second-order-corrected energy directly below, computed from the same
-$8$-state truncated basis and the same $H'=\lambda x^4$ matrix, not a
-separate calculation.
+Adding the second-order correction, from the same $8$-state basis and the
+same $H'=\lambda x^4$, gives the energy through second order. Diagonalizing
+the full Hamiltonian numerically gives the exact value to compare with,
+$0.507256$:
 
-<EnergyLevelDiagram
-  levels={[
-    { label: "E₀ (unperturbed)", energy: petE0 },
-    { label: "E₀+E₀⁽¹⁾", energy: petE1 },
-    { label: "E₀+E₀⁽¹⁾+E₀⁽²⁾", energy: petE2, highlight: true }
-  ]}
-  ariaLabel="Ground state energy of the quartic anharmonic oscillator, unperturbed, then with the first-order correction added, then with the second-order correction added"
+<EnergyCorrectionLadder
+  unperturbed={petE0}
+  first={petE1}
+  second={petE2}
+  exact={petExactForLambda(petLambda, 0.002)}
+  ariaLabel="Ground-state energy of the quartic oscillator at lambda = 0.01 on a broken energy axis. From the unperturbed 0.5000, the first-order correction goes up 0.007500 to 0.507500, and the second-order correction comes down 0.000263 to just below the exact value 0.507256. The second-order result misses the exact value by about 0.00002, the first-order one by about 0.00024."
 />
 
 The first-order step pushes the energy up (a quartic perturbation raises
-the ground state); the second-order step pulls it back down slightly, the
-same sign pattern Practice Question 2 asks you to justify from the
-formula itself.
+the ground state), and the second-order step pulls it back down a little.
+Practice Question 2 asks you to get that sign from the formula.
 
-Both corrections above used a single fixed $\lambda=0.01$. Recomputing
-them from the exact same $H_0$ and $x^4$ matrices, only varying
-$\lambda$, shows how each correction's size actually scales with the
-perturbation strength:
-
-<InteractiveSection
-  title="Slide λ until second order stops being small"
-  description="Slide λ from 0.002 up to 0.1. Both correction terms are recomputed from the same H0 and x⁴ matrices as the worked example; only λ changes. The first-order term grows linearly in λ, as its formula requires. The second-order term grows as λ², so it starts negligible and catches up, and by λ=0.1 it is no longer small beside the first-order term. That crossover is what 'H′ small' failing looks like numerically."
->
-  <BarChartExplorer
-    frames={petLambdaFrames}
-    sliderLabel="Coupling strength λ"
-    ariaLabel="Two bars, the first- and second-order ground-state energy corrections for the quartic anharmonic oscillator, as the coupling strength λ slides from 0.002 to 0.1. The first-order bar is positive and grows in proportion to λ, from 0.0015 to 0.0750. The second-order bar is negative throughout and grows as λ², from -0.00001 to -0.0263, so it climbs from well under one percent of the first-order bar to about a third of it. Each bar's printed caption carries its sign; the bar heights show magnitude only."
-    maxValue={petMaxAbsCorrection}
-  />
-</InteractiveSection>
-
-Plotted as total energy rather than as corrections, the same numbers show
-where the two orders part company:
+Both corrections above used $\lambda=0.01$. The first-order term grows
+linearly in $\lambda$, as its formula requires. The second-order term grows
+as $\lambda^2$, so it starts out negligible, gains on the first, and by
+$\lambda=0.1$ is about a third of it. This is "$H'$ small" starting to
+fail. Plotted as total energy against $\lambda$, with the exact value
+alongside, the two orders separate:
 
 <ParametricCurve
   frames={petOrderCurveFrames}
-  ariaLabel="Three curves of ground-state energy against the coupling strength lambda from 0 to 0.12. The unperturbed energy is a flat line at 0.5. The first-order result is a straight line rising from 0.5 with slope three quarters. The second-order result starts on top of it near lambda = 0 and bends downward away from it as lambda grows, visibly separating by lambda around 0.05."
+  xAxisLabel="coupling strength λ"
+  yAxisLabel="ground-state energy (ħ = m = ω = 1)"
+  referenceLines={[{ y: petE0, label: "unperturbed" }]}
+  ariaLabel="Ground-state energy against the coupling strength lambda from 0 to 0.12, above a dashed line at the unperturbed value 0.5. The first-order result is a straight line rising with slope three quarters. The exact energy curves below it, and the second-order result curves below the exact one. All three start together and are visibly apart by lambda around 0.05."
+  caption="The exact ground energy lies between the first-order and second-order results over this range."
 />
+
+At $\lambda=0.1$ the exact energy is $0.559146$. The second-order result is
+$0.0104$ below it and the first-order result $0.0159$ above.
 
 Near $\lambda=0$ the two approximations sit on top of each other, because
 the second-order term is $O(\lambda^2)$ and vanishes faster than the
-first. As $\lambda$ grows they separate, and the gap between consecutive
-orders is the practical diagnostic: while it is shrinking, the series is
-telling you something; once it stops shrinking, the next order would be
-no better and the method has run out. Nothing in the formulas announces
-this, which is why the check has to be made by hand.
+first. As $\lambda$ grows they separate, and the gap between one order and
+the next is the practical test. While that gap keeps shrinking from order
+to order, the series is still useful. Once it stops shrinking, the next
+order would be no better and the method has run out. The formulas give no
+warning of this, so you have to check by hand.
 
 ## The basis these formulas require
 
-<Callout type="warning">
+<Callout type="mistake">
 **Using H′ in the wrong basis.** These formulas require $H'_{mn}$
 computed in $H_0$'s *own* eigenbasis, not an arbitrary basis (like the
 position basis directly): the matrix elements $\langle m^{(0)}|H'|n^{(0)}\rangle$
 depend on this specific choice.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Applying second-order perturbation theory to a degenerate $E_n^{(0)}$.**
 The $E_n^{(0)}-E_m^{(0)}$ denominator is exactly zero for a truly
-degenerate pair, and the formula breaks (this platform's engine
-deliberately throws rather than silently returning $\pm\infty$ or NaN).
+degenerate pair, and the formula breaks (code has to reject that case
+instead of returning $\pm\infty$ or NaN).
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Explain in words why $E_n^{(1)}=H'_{nn}$ requires no sum over other
    states, while $E_n^{(2)}$ does.
@@ -349,8 +330,7 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    Because at first order the unknown state correction drops out of the
    equation, and at second order it does not.
 
-   Follow the algebra once and the asymmetry stops looking arbitrary.
-   Write $H=H_0+\lambda H'$ and expand both the state and the energy in
+   The algebra shows why. Write $H=H_0+\lambda H'$ and expand both the state and the energy in
    powers of $\lambda$. Collecting the $O(\lambda)$ terms of
    $H|\psi_n\rangle=E_n|\psi_n\rangle$ gives
 
@@ -359,7 +339,7 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    $$
 
    which still contains the unknown $|n^{(1)}\rangle$. Project it onto
-   $\langle n^{(0)}|$ and watch that unknown leave. Because $H_0$ is
+   $\langle n^{(0)}|$ and that unknown drops out. Because $H_0$ is
    Hermitian it can act leftward on $\langle n^{(0)}|$, giving
    $\langle n^{(0)}|H_0|n^{(1)}\rangle=E_n^{(0)}\langle n^{(0)}|n^{(1)}\rangle$,
    which is identical to the first term on the right. The two cancel, and
@@ -369,31 +349,29 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    E_n^{(1)} = \langle n^{(0)}|H'|n^{(0)}\rangle
    $$
 
-   with no reference to how the state moved. Hermiticity of $H_0$ is the
-   load-bearing hypothesis; without it the cancellation does not happen.
+   with no reference to how the state moved. The cancellation needs $H_0$
+   to be Hermitian.
 
    At second order the same projection gives
    $E_n^{(2)}=\langle n^{(0)}|H'|n^{(1)}\rangle$, which needs
    $|n^{(1)}\rangle$ explicitly, and $|n^{(1)}\rangle$ is a sum over every
-   other state. So the sum in $E_n^{(2)}$ is not a new ingredient. It is
-   the first-order *state* correction, arriving one order late in the
-   energy.
+   other state. So the sum in $E_n^{(2)}$ comes from the first-order
+   *state* correction, which reaches the energy one order later.
 
-   The physical reading of the same fact: to first order the state has not
-   yet moved anywhere that matters, so the energy shift is just the
-   average of $H'$ over the state you already had. Only at second order
-   does the system get credit for rearranging itself in response to the
-   perturbation, and rearranging means consulting the states it can
-   rearrange into.
+   Physically, at first order the state has not yet moved in a way that
+   changes the energy, so the shift is just the average of $H'$ over the
+   state you already had. At second order the system's rearrangement in
+   response to the perturbation counts, and that brings in the states it
+   can rearrange into.
 
-   This pattern continues, and the general result is worth knowing about:
-   the state correct to order $k$ determines the energy to order $2k+1$.
-   Knowing $|n^{(1)}\rangle$ is enough for the energy through third order.
+   The pattern continues: a state correct to order $k$ determines the
+   energy to order $2k+1$, so $|n^{(1)}\rangle$ is enough for the energy
+   through third order.
 
    </details>
 
-2. For the quartic oscillator worked example, is $E_0^{(2)}$ (this
-   course's engine gives a small negative number) consistent with the
+2. For the quartic oscillator worked example, is $E_0^{(2)}$ (the
+   numerical value is a small negative number) consistent with the
    general expectation that a repulsive perturbation ($\lambda x^4>0$
    everywhere) still gives a negative second-order correction? (Hint:
    second-order corrections to the *ground* state are always
@@ -402,8 +380,8 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Yes, and the negativity is guaranteed rather than observed. Look at the
-   formula for $n=0$:
+   Yes, and the negative sign is guaranteed. Look at the formula for
+   $n=0$:
 
    $$
    E_0^{(2)} = \sum_{m\neq0}\frac{|H'_{m0}|^2}{E_0^{(0)}-E_m^{(0)}}
@@ -416,17 +394,15 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    attractive one, or a wildly oscillating one all give a non-positive
    second-order shift to the ground state.
 
-   No contradiction with $\lambda x^4>0$ raising the energy, because the
-   two orders are answering different questions. First order is
-   $+3\lambda/4$, positive and linear in $\lambda$; second order is
-   negative and quadratic. For small $\lambda$ the first dominates, the
-   net shift is up, and the second-order term is a modest walk-back, as
-   the energy-level diagram above shows.
+   There is no conflict with $\lambda x^4>0$ raising the energy. First
+   order is $+3\lambda/4$, positive and linear in $\lambda$, and second
+   order is negative and quadratic. For small $\lambda$ the first
+   dominates, the net shift is up, and the second-order term takes a little
+   of it back, as the energy-level diagram above shows.
 
-   The reason behind the sign is worth having, because it is not really
-   about perturbation theory. Take the unperturbed ground state
+   The reason for the sign goes beyond perturbation theory. Take the unperturbed ground state
    $|0^{(0)}\rangle$ as a trial state for the full $H$. The variational
-   principle, which the next lesson develops, says the true ground energy
+   principle, which [The Variational Method](/lessons/quantum-mechanics/approximation-methods/the-variational-method) develops, says the true ground energy
    cannot exceed the expectation value of $H$ in any trial state:
 
    $$
@@ -434,12 +410,12 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    $$
 
    So the sum of all corrections beyond first order has to be
-   non-positive, and $E_0^{(2)}$ is the leading one. The negativity is the
-   variational bound showing up inside a perturbation series.
+   non-positive, and $E_0^{(2)}$ is the leading one. Its negative sign is
+   the variational bound showing up inside a perturbation series.
 
    Physically this is level repulsion. Coupling pushes pairs of levels
    apart, and the ground state has no level below it to be pushed up by,
-   so it can only go down. Excited states have neighbours on both sides
+   so it can only go down. Excited states have neighbors on both sides
    and their second-order shifts can go either way, which is why the
    guarantee is specific to $n=0$.
 
@@ -456,7 +432,7 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    carries a factor $H'_{mn}=0$. The state does not mix, and the
    second-order energy shift is zero.
 
-   The stronger conclusion is available and is the real answer. Expand
+   A stronger conclusion holds. Expand
    $H'|n^{(0)}\rangle$ in the $H_0$ basis:
 
    $$
@@ -470,12 +446,9 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    H|n^{(0)}\rangle = \left(E_n^{(0)} + H'_{nn}\right)|n^{(0)}\rangle
    $$
 
-   This is not "the corrections happen to vanish at second order." It is
-   an exact result at every order. The first-order answer is the whole
-   answer, the perturbation series terminates, and $H'$ was never a
-   perturbation for this state in the first place, however large
-   $H'_{nn}$ may be. Note that "small" was not used anywhere in the
-   argument.
+   So the result is exact at every order. The perturbation series stops
+   after first order, however large $H'_{nn}$ may be, and nothing in the
+   argument needed $H'$ to be small.
 
    A concrete case from the previous course: a hydrogen atom in a uniform
    magnetic field along $z$ acquires $H'\propto L_z$, which is diagonal in
@@ -485,7 +458,7 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    $H'\propto z$ has the opposite structure: parity forces every diagonal
    element to zero, so the ground state gets no first-order shift at all
    and the leading Stark effect on it is second order. Which entries of
-   $H'$ vanish decides everything about how the series behaves.
+   $H'$ vanish decides how the series behaves.
 
    </details>
 
@@ -496,12 +469,11 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the equations genuinely do not determine it, so something has
-   to, and zero is the choice that costs nothing and simplifies
-   everything.
+   Because the equations do not determine it. Some value has to be chosen,
+   and zero costs nothing and makes every formula simpler.
 
-   The undetermination is structural. The first-order equation can be
-   rearranged to
+   The freedom comes from the equation itself. The first-order equation can
+   be rearranged to
 
    $$
    \left(H_0 - E_n^{(0)}\right)|n^{(1)}\rangle = \left(E_n^{(1)} - H'\right)|n^{(0)}\rangle
@@ -511,26 +483,23 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
    $|n^{(1)}\rangle$ is a solution, then $|n^{(1)}\rangle+c|n^{(0)}\rangle$
    is an equally valid solution for any $c$. The component along
    $|n^{(0)}\rangle$ is invisible to the equation. Leaving it undetermined
-   would make every downstream formula ambiguous with nothing gained.
+   would make every later formula ambiguous for no gain.
 
    Zero is the right choice because the freedom is not physical. Adding
    $c|n^{(0)}\rangle$ produces
    $(1+\lambda c)|n^{(0)}\rangle+\lambda(\text{rest})$, so a real $c$
    rescales the state and an imaginary $c$ rotates its overall phase.
-   Neither changes any probability or expectation value. What the choice
-   does change is bookkeeping, and $c=0$ makes the bookkeeping clean: with
+   Neither changes any probability or expectation value. The choice only
+   affects the algebra, and $c=0$ keeps it clean: with
    $|n^{(1)}\rangle$ orthogonal to $|n^{(0)}\rangle$, the perturbed state
    satisfies $\langle n|n\rangle=1+\lambda^2\langle n^{(1)}|n^{(1)}\rangle
    +\cdots$, with no first-order norm error to correct for, and every
    correction beyond the zeroth is orthogonal to the state it corrects.
 
-   This is called intermediate normalization, $\langle n^{(0)}|n\rangle=1$,
-   and the thing to be clear about is its status. It is a convention, not
-   a result. Nothing physical follows from it, and nothing physical would
-   break under a different choice. It is worth recognizing that class of
-   step when it appears, because mistaking a convention for a derived fact
-   is how people end up trying to prove things that are simply true by
-   agreement.
+   This is called intermediate normalization, $\langle n^{(0)}|n\rangle=1$.
+   It is a convention, so there is nothing to prove about it: nothing
+   physical follows from it, and nothing physical would break under a
+   different choice.
 
    </details>
 
@@ -543,16 +512,8 @@ deliberately throws rather than silently returning $\pm\infty$ or NaN).
   $|n^{(1)}\rangle=\sum_{m\neq n}\frac{H'_{mn}}{E_n^{(0)}-E_m^{(0)}}|m^{(0)}\rangle$.
 - All three require $H'$ expressed in $H_0$'s eigenbasis, and
   non-degenerate $E_n^{(0)}$.
-- The quartic anharmonic oscillator's first-order shift, $\frac34\lambda$,
-  agrees with an independently derived matrix element, which makes it a
-  check on the machinery rather than a restatement of it.
-- The series carries no built-in warning when it stops working. Comparing
-  consecutive orders, as the curve above does, is the available substitute.
-
-## An approximation that needs no small parameter
-
-<NextDiscovery>
-[The Variational Method](/lessons/quantum-mechanics/approximation-methods/the-variational-method) is a completely different approximation
-strategy, one that needs no small parameter at all, only a guessed
-trial wavefunction.
-</NextDiscovery>
+- For the quartic anharmonic oscillator's ground state the first-order
+  shift is $\frac34\lambda$, and the matrix calculation agrees with the
+  ladder-operator one.
+- The series gives no warning when it stops working, so compare
+  consecutive orders, as the curve above does.

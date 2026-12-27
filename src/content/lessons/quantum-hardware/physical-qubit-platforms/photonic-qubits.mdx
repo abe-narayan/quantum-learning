@@ -1,10 +1,14 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
-import { LossVsDecoherence } from "@/components/visualizations/LossVsDecoherence";
+import {
+  FiberSurvival,
+  HardwarePlatformSchematic,
+  LossVsDecoherence,
+  MachZehnder,
+} from "@/components/visualizations/lazy";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { HardwarePlatformSchematic } from "@/components/visualizations/HardwarePlatformSchematic";
 import { AnnotatedFigure } from "@/components/narrative/AnnotatedFigure";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/physical-qubit-platforms/photonic-qubits"
@@ -13,7 +17,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Photonic Qubits",
   description:
-    "A qubit encoded in a single photon's polarization or path: the only major platform where the qubit doesn't sit still, trading essentially perfect coherence (light doesn't decohere in flight) for the hard problem of making two photons interact at all.",
+    "A qubit in the polarization or the path of one photon, which keeps its state well and hardly interacts with others.",
   course: "physical-qubit-platforms",
   module: "photonic-qubits",
   order: 1,
@@ -28,38 +32,42 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
-      note: "Polarization encoding is how real quantum key distribution hardware sends BB84's Z/X-basis qubits; this platform's abstract H-and-measure protocol is, physically, an experiment built from this lesson's photon optics.",
+      note: "Polarization encoding is one way quantum key distribution hardware sends BB84's Z/X-basis qubits (phase and time-bin encoding are others); in that form BB84's abstract H-and-measure protocol is, physically, an experiment built from this lesson's photon optics.",
     },
   ],
 };
 
-<LessonHook eyebrow="A qubit that doesn't sit still">
-Every other platform confines a qubit at a fixed location. A photonic qubit is different in kind: the qubit is a particle of light, traveling at the speed of light, and it never sits anywhere you could point at.
+<LessonHook>
+Send one photon into an optical fiber and you have a qubit that never sits anywhere you could point at.
 </LessonHook>
 
-## The Qubit That Travels
+## Photons as qubits
 
-Every platform so far, superconducting circuits, trapped ions, <Term id="neutral-atoms">neutral
-atoms</Term>, encodes a qubit in something that sits still. A <Term id="photonic-qubits">photonic qubit</Term>
-travels instead, typically through optical fiber or free space.
+Superconducting circuits, trapped ions and <Term id="neutral-atoms">neutral
+atoms</Term> all encode a qubit in something that sits still. A <Term id="photonic-qubits">photonic qubit</Term>
+is a particle of light, always on the move, typically through optical
+fiber or free space.
 
 <AnnotatedFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f6/FMN_Lab_electro-optical_integrated_modulator.jpg"
-  alt="A photonic integrated circuit chip, an electro-optical modulator, during wire bonding of its electrical contacts, showing the on-chip waveguides light travels through"
-  caption="A real photonic integrated circuit: an electro-optical modulator chip, the kind of on-chip waveguide hardware that routes and manipulates a photon's path or phase, the same path-encoding this lesson describes as an alternative to polarization."
+  src="/images/photos/fmn-lab-electro-optical-integrated-modulator.webp"
+  alt="A photonic integrated circuit chip, an electro-optical modulator, during wire bonding of its electrical contacts, with bright metal electrode traces across the die"
+  caption="A photonic integrated circuit, an electro-optical modulator chip. On-chip waveguides like these route and control a photon's path or phase, which is what path encoding, the alternative to polarization, relies on."
   aspect="aspect-[3812/2722]"
   pins={[
     { id: "pins", x: 3, y: 45, label: "Wire-bond pin array: the edge connector routing electrical signals onto the chip." },
-    { id: "waveguides", x: 35, y: 42, label: "The photonic chip itself, with on-chip waveguides etched as the visible traces, the light path this lesson calls path encoding." },
+    { id: "waveguides", x: 35, y: 42, label: "The photonic chip itself. The bright traces are metal electrodes carrying the electrical drive. The optical waveguides, the light paths used for path encoding, are far finer and hard to make out at this scale." },
     { id: "bondwires", x: 64, y: 48, label: "Bond wires linking the chip's contact pads to the electrical launcher." },
     { id: "launcher", x: 80, y: 35, label: "Electrical launcher, delivering the modulator's driving signal to the chip." },
   ]}
+  title="FMN Lab electro-optical integrated modulator"
   credit="FMN Laboratory, Bauman Moscow State Technical University"
   creditUrl="https://commons.wikimedia.org/wiki/File:FMN_Lab_electro-optical_integrated_modulator.jpg"
   license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="resized"
 />
 
-## Encoding in Light, and Paying in Loss
+## Encoding and loss
 
 ### Encoding a qubit in light
 
@@ -68,51 +76,37 @@ electric field, horizontal vs. vertical, or left- vs. right-circular)
 gives a natural two-level system: $|H\rangle$ and $|V\rangle$ map
 directly onto $|0\rangle$ and $|1\rangle$:
 
-<HardwarePlatformSchematic variant="photonic" ariaLabel="Polarization encoding: a photon's horizontal or vertical polarization maps to qubit basis states" />
+<HardwarePlatformSchematic variant="photonic" ariaLabel="A photon traveling to the right, and head-on its two polarization directions: vertical for 1, horizontal for 0" caption="Polarization encoding. Head-on, the electric field swings up and down or side to side, and those two directions are the two basis states." />
 
 Alternatively, **path
 encoding** uses which of two physical routes (waveguides or fiber paths)
 the photon travels; a photon in a superposition of two paths is a
-qubit in superposition, directly realizing the same math this platform's
-`the-bloch-sphere` and interferometer-based lessons already built,
-now with an actual physical interferometer.
+qubit in superposition. It is the same math as in the
+[Bloch Sphere](/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere) lesson and the interferometer lessons,
+now with a physical interferometer. In the one below the two arms are the
+two basis states, a beamsplitter is a gate that mixes them, and a phase
+shifter in one arm sets their relative phase:
 
-<InteractiveSection title="The same qubit math, a different physical carrier" description="This is the same Bloch sphere from the-bloch-sphere lesson. Nothing about the underlying math changes when the qubit is a photon's polarization or path instead of a trapped ion's spin or a superconducting circuit's charge. Apply a gate and measure; whatever state you land on is as valid a photonic-qubit state as it was for every other platform.">
-  <LazyBlochSphereExplorer />
-</InteractiveSection>
+<MachZehnder />
 
 ### No dilution refrigerator required
 
 Every other platform in this course needs serious cooling: millikelvin
 temperatures for a superconducting circuit, ultra-high vacuum and laser
-cooling for a trapped ion or neutral atom, cryostat-adjacent electronics
+cooling for a trapped ion or neutral atom, a cryostat
 for a <Term id="quantum-dot">quantum dot</Term>. A photon needs none of that. The waveguides, beam
-splitters, and modulators that create and steer it run at room
-temperature, because the photon isn't sitting in a noisy thermal
-environment the way a solid-state qubit is; it's just moving through
-transparent material. (The highest-efficiency single-photon detectors,
-confusingly, often *do* use cryogenic superconducting nanowires, but
-that's a readout-stage engineering choice, not a requirement of the
-qubit itself the way a dilution refrigerator is for a transmon.) This is
+splitters, and modulators that steer it run at room
+temperature, because a telecom or visible photon carries far more energy
+than the thermal energy $k_BT$ there, so warm surroundings almost never
+produce stray photons like it. (Many single-photon sources and the highest-efficiency
+single-photon detectors often *do* run cold; the detectors are cryogenic
+superconducting nanowires. That is an engineering choice for the source and
+readout stages. The qubit itself doesn't require it, the way a transmon
+requires a dilution refrigerator.) This is
 also why a photon is the natural qubit for shipping quantum information
 between two computers sitting in different refrigerators, or different
 buildings: it's the one carrier built to travel through an uncontrolled
 environment without falling apart.
-
-### (Nearly) no decoherence, but real loss
-
-A photon traveling through good optical fiber or free space doesn't
-interact much with its environment along the way; there's no
-thermal bath jostling it the way a solid-state qubit sits in one. This
-gives photonic qubits exceptionally long <Term id="coherence">*coherence* times</Term> in the usual
-sense. The real limiting factor is different: **photon loss**. Fiber
-absorption, imperfect optical components, and coupling inefficiencies
-mean a photon has some probability of simply not arriving at all, which
-functions like a qubit vanishing outright rather than dephasing
-gradually. This failure mode has a different shape entirely from every
-previous platform's gradual <Term id="t1-t2-coherence-times">$T_1$/$T_2$ decay</Term>, and it demands different
-engineering solutions (the Noise, Decoherence & Scaling course develops
-loss as its own error channel).
 
 <PredictBeforeReveal
   question="Good telecom fiber attenuates about 0.2 dB per kilometer at its best wavelength, which sounds like almost nothing. Send one photon down 50 km of it. What is the chance it arrives at all?"
@@ -123,16 +117,35 @@ loss as its own error channel).
     { label: "About 1%", value: "one" },
   ]}
   correctValue="ten"
-  explanation="Attenuation in dB adds along the fiber, and 50 km at 0.2 dB/km is 10 dB, a factor of ten in power. So nine photons out of ten never arrive. The worked example below runs the arithmetic, and the point to carry forward is that the loss budget depends on distance flown rather than on time elapsed, which is the opposite of a matter qubit's T1 clock."
+  explanation="Attenuation in dB adds along the fiber, and 50 km at 0.2 dB/km is 10 dB, a factor of ten in power. So nine photons out of ten never arrive. The loss budget depends on the distance flown, while a matter qubit's $T_{1}$ clock runs on the time elapsed."
 />
 
-<LossVsDecoherence ariaLabel="Gradual decoherence versus binary photon loss, plotted over normalized time in transit" />
+### Decoherence and photon loss
 
-The two curves above make the shape difference concrete: a $T_1$/$T_2$
-envelope fades continuously, with no single instant that counts as "the"
-error, while a lost photon stays fully present until one random moment,
-then is simply gone. Resample the loss event and only *when* the drop
-happens moves; *that* it's a discontinuous drop, never a fade, does not.
+A photon traveling through good optical fiber or free space doesn't
+interact much with its environment along the way; there's no
+thermal bath jostling it the way a solid-state qubit sits in one. This
+gives photonic qubits exceptionally long <Term id="coherence">*coherence* times</Term> in the usual
+sense. What limits them is **photon loss**. Fiber
+absorption, imperfect optical components, and coupling inefficiencies
+mean a photon has some probability of not arriving at all, so the qubit
+vanishes outright instead of dephasing gradually. This is a different kind of failure from every previous
+platform's <Term id="t1-t2-coherence-times">$T_1$/$T_2$ decay</Term>, and it demands different
+engineering solutions (the Noise, Decoherence & Scaling course develops
+loss as its own error channel).
+
+To see what loss looks like, send 40 identical photons down the fiber, one at
+a time:
+
+<LossVsDecoherence />
+
+Each line ends at one sharp point, yet the fraction not yet lost, counted
+over many photons, follows a smooth exponential. A qubit with a $T_1$ time
+behaves the same way on average: each decay is a sudden jump, and the smooth
+curve is what the runs add up to. The difference is in what each run leaves
+behind. After a $T_1$ decay the qubit is still there, sitting in
+$|0\rangle$, and nothing announces the error. A lost photon has left the
+qubit space altogether, and a missing detection can say so.
 
 ### Why two-photon gates are hard
 
@@ -145,50 +158,49 @@ straight through one another). Building an effective photon-photon
 interaction requires either exotic nonlinear optical materials
 (inefficient with current technology) or clever measurement-based
 tricks (using photon detection itself, combined with post-selection, to
-implement an effective, probabilistic, two-qubit gate). This is *the*
-central engineering challenge specific to photonic quantum computing,
-without a clean analogue on any other platform covered so far.
+implement an effective, probabilistic, two-qubit gate). This is the
+central engineering challenge of photonic quantum computing, and no other
+platform covered so far has a clean analogue of it.
 
-## Loss Instead of Decoherence
+## Where photonic platforms stand
 
-Photonic qubits sit on a different axis from every other platform's
-speed-vs-coherence tradeoff entirely: essentially perfect coherence in
-flight, a hard interaction problem for multi-qubit gates, and a
-qualitatively different error mode (loss, not gradual decoherence). This
-is also why photonic qubits are the natural carrier for quantum
+Photonic qubits don't fit the speed-against-coherence tradeoff of the
+other platforms. Their decoherence in flight is very weak, but two of them
+are hard to make interact, and their errors come from loss. That is also why photonic qubits are the natural carrier for quantum
 communication and networking between separate quantum computers, even
 when a different platform (superconducting, ion, atom) handles the
 actual computation.
 
-Two companies have built entire roadmaps around opposite readings of
+Two companies have built roadmaps around opposite readings of
 that tradeoff. PsiQuantum is betting on "fusion-based" photonic quantum
-computing, using huge numbers of comparatively cheap, room-temperature-
-compatible photonic components and heavy error correction to compensate
+computing, using huge numbers of comparatively cheap photonic
+components (with cooled detectors) and heavy error correction to compensate
 for probabilistic gates, with a stated goal of a utility-scale machine
-built inside a conventional chip fab. Xanadu instead builds continuous-
-variable photonic processors (Borealis, Aurora) that encode information
+built inside a conventional chip fab. Xanadu instead builds
+continuous-variable photonic processors (Borealis, Aurora) that encode information
 in the light field itself rather than single-photon polarization, and
-has already run cloud-accessible boson-sampling demonstrations. Both
-bets accept the same two-photon-gate problem this lesson just described
-as the central cost of doing business; they differ on how much error
-correction versus how much probabilistic-gate loss they're willing to
-absorb.
+has already run cloud-accessible boson-sampling demonstrations. The two
+bets put the probabilistic step in different places. Fusion-based
+machines entangle photons with measurements that sometimes fail.
+Continuous-variable machines can entangle light modes deterministically,
+and instead have to prepare, probabilistically, the special non-Gaussian
+states that error correction needs. Both are fighting photon loss.
 
-## Surviving a Long Fiber
+## Worked example: photon survival over 50 km of fiber
 
 **Why doesn't a photon's polarization "decohere" the way a
 superconducting qubit's state does, even over a fiber trip long enough
 that you would expect it to?**
 
-Decoherence (Advanced Topics in Quantum Mechanics' dephasing channel)
-requires the qubit to interact, even weakly, with an uncontrolled
+Decoherence, such as the dephasing channel of Advanced Topics in Quantum
+Mechanics, requires the qubit to interact, even weakly, with an uncontrolled
 environment that gradually randomizes its phase. A photon traveling
 through well-isolated fiber largely doesn't interact with anything along
 its path; there's no "bath" continuously nudging it the way a solid-state
-qubit sits embedded in a noisy physical device. The dominant failure mode
-instead is binary: the photon survives to be detected, or it's lost
-(absorbed, scattered) along the way. That is a different statistical
-structure from gradual dephasing.
+qubit sits embedded in a noisy physical device. The dominant failure
+instead has two outcomes: the photon survives to be detected, or it's lost
+(absorbed, scattered) along the way. A loss leaves no degraded state
+behind to correct, which is unlike dephasing.
 
 **How much of a single-photon signal survives 50 km of telecom fiber?**
 
@@ -196,37 +208,54 @@ Good telecom fiber at its low-loss wavelength attenuates about
 0.2 dB/km. Over 50 km, the total loss is:
 
 $$
-50\text{ km}\times0.2\text{ dB/km}=10\text{ dB}
-\implies P_{\text{survive}}=10^{-10/10}=0.10
+\begin{aligned}
+50\text{ km}\times0.2\text{ dB/km} &=10\text{ dB} \\
+\implies P_{\text{survive}} &=10^{-10/10}=0.10
+\end{aligned}
 $$
 
-Only 10% of photons arrive at all; the other 90% are simply gone, each
-one lost at a single random point along the way. Note what the loss
+Only 10% of photons arrive at all; the other 90% are gone, each one lost
+at a single random point along the way. Note what the loss
 budget depends on: *distance traveled*, not time elapsed. A matter
 qubit's $T_1$ clock runs whether or not the qubit goes anywhere, so
 its error grows with how long the computation takes; a photon's
-dominant error grows with how far it has to fly. That inversion is why
-photons excel at links (where distance is the job) and matter qubits
-excel at storage (where time is).
+dominant error grows with how far it has to fly. So photons are good at
+links, where distance is the job, and matter qubits are good at storage,
+where time is.
 
-## Mistaking Low Decoherence for Low Error
+For any length $L$ of this fiber the same rule reads:
+
+<LabeledEquation labels={[
+  { term: "ph-a", symbol: "0.2", text: "loss in dB per km", narrow: "dB per km", side: "below" },
+  { term: "ph-l", symbol: "L", text: "length of fiber in km", narrow: "length in km", side: "above" },
+]}>
+
+$$
+P_{\text{survive}} = 10^{-\term{ph-a}{0.2}\,\term{ph-l}{L}/10}
+$$
+
+</LabeledEquation>
+
+<FiberSurvival />
+
+## Common mistakes
 
 <Callout type="mistake">
 **Assuming "no decoherence" means "no errors."** Photon loss is often
 the dominant error source for photonic platforms. It just has a
-different mathematical character (binary survive/lost) than gradual
+different character (the qubit arrives or it does not) from
 $T_1$/$T_2$ decay, so it will not show up anywhere you look for a
 coherence time.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming photonic two-qubit gates work the same way as matter-qubit
 gates, just with light instead.** The lack of a natural photon-photon
 interaction is a different, and harder, engineering problem than
 anything the other platforms in this course face.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Name two physical properties of a photon that can each encode a
    qubit, and state the general requirement a property has to meet before
@@ -235,18 +264,17 @@ anything the other platforms in this course face.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **Polarization** and **path**, the two this lesson works with.
-   Polarization uses the orientation of the photon's oscillating electric
+   **Polarization** and **path**. Polarization uses the orientation of the photon's oscillating electric
    field, mapping $|H\rangle\to|0\rangle$ and $|V\rangle\to|1\rangle$ (or
    equivalently left- and right-circular). Path encoding uses which of
-   two waveguides or fibres the photon travels down, so a photon in a
+   two waveguides or fibers the photon travels down, so a photon in a
    superposition of two arms of an interferometer is a qubit in
    superposition.
 
    A third is worth knowing, because real long-distance links use it:
    **time-bin**, where the qubit is which of two arrival time slots the
-   photon lands in. Time-bin survives a fibre trip better than
-   polarization does, since ordinary fibre slowly rotates polarization as
+   photon lands in. Time-bin survives a fiber trip better than
+   polarization does, since ordinary fiber slowly rotates polarization as
    the cable warms, bends, and ages.
 
    **The general requirement.** The property must have two settings that
@@ -255,13 +283,8 @@ anything the other platforms in this course face.
    photon. That last clause is what rules candidates out. A photon's rest
    mass is not an encoding, and not because it is hard to measure: it is
    zero for every photon there has ever been, so there is no second
-   setting to pair against the first. A property that takes one universal
-   value carries no information at all.
-
-   The mistake to watch for is confusing "two values I can talk about"
-   with "two values this photon could have." Energy, for instance, is a
-   real and variable property, and frequency-bin encoding is a genuine
-   scheme built on it. Mass is not in that category.
+   setting to pair against the first. Energy does vary from photon to
+   photon, and frequency-bin encoding is built on it.
 
    </details>
 
@@ -274,51 +297,45 @@ anything the other platforms in this course face.
    Under decoherence the qubit is still there and its state has degraded.
    Under loss the qubit is not there.
 
-   $T_1$ and $T_2$ describe continuous processes. The state drifts toward
-   the ground state or toward a mixture, a little more with every passing
-   microsecond, and at every instant there is still a two-dimensional
-   system holding some density matrix. There is no single moment you can
-   point at and call "the error." That is what a time constant describes:
-   a rate of gradual degradation.
+   $T_1$ and $T_2$ describe what happens to the state averaged over many
+   runs. It drifts toward the ground state or toward a mixture, a little
+   more with every passing microsecond, and there is still a
+   two-dimensional system holding some density matrix. (A single $T_1$
+   decay is itself a sudden jump; the smooth curve is the average.)
 
-   Loss is binary and instantaneous. The photon is fully present, in
-   whatever state it was prepared in, right up until one random moment
-   when it is absorbed or scattered, and after that there is no photon to
-   measure. The register has lost a dimension rather than having one
-   corrupted. This is why the lesson's two curves have different shapes:
-   one fades, the other is flat and then drops.
+   Loss on a given run is all or nothing. The photon is present, in
+   whatever state it was prepared in, up to the point where it is
+   absorbed or scattered, and after that there is no photon to measure.
+   The register has lost the qubit's carrier rather than having its state
+   corrupted. Averaged over many runs, loss also follows a smooth
+   exponential, the survival probability, so the difference is not the
+   shape of the average but what each run leaves behind. That is why each
+   line in the lesson's figure ends sharply while the curve under them is
+   smooth.
 
-   Three consequences follow from that structural difference, and they
-   are the reason the distinction is worth insisting on.
+   That difference has three consequences.
 
    **It is not a bit flip or a phase flip.** A code built to detect $X$
    and $Z$ errors is looking for a qubit that came back wrong. A lost
-   photon does not come back at all, so it is invisible to that code
-   until the loss itself is detected. In the standard vocabulary this is
+   photon does not come back at all, so the code's checks are not built
+   for it, and they cannot repair it until the loss itself is detected.
+   In the standard vocabulary this is
    a leakage error: the state has left the computational subspace
    entirely.
 
-   **But its location is known, and that helps enormously.** A detector
+   **But its location is known, and that helps a great deal.** A detector
    that fires nowhere tells you *which* qubit went missing, which makes
    loss an erasure error rather than an error at an unknown position.
    Erasures are much cheaper to correct than unlocated errors, with
    substantially higher fault-tolerance thresholds, and photonic
-   architectures are designed around exactly this. The property that
-   looks like the platform's weakness is partly recovered by being
-   self-announcing.
+   architectures are designed around this. Because loss announces itself,
+   part of the platform's weakness is made up.
 
    **The clock is different.** A matter qubit's $T_1$ runs on time
    elapsed, whether or not the qubit goes anywhere. A photon's loss
-   budget runs on distance flown: about 0.2 dB per kilometre in good
-   telecom fibre, so 50 km costs 10 dB and $10^{-10/10}=10\%$ of photons
+   budget runs on distance flown: about 0.2 dB per kilometer in good
+   telecom fiber, so 50 km costs 10 dB and $10^{-10/10}=10\%$ of photons
    arrive, while 100 km costs 20 dB and 1% arrive.
-
-   The wrong turn is the one the lesson calls out directly: reading "no
-   decoherence" as "no errors," and then looking for the platform's error
-   budget where a coherence time would be. It is not there and never will
-   be. The number that governs a photonic link is a transmission
-   probability, and a system characterized only by its coherence time has
-   not been characterized at all.
 
    </details>
 
@@ -331,19 +348,19 @@ anything the other platforms in this course face.
    Because Maxwell's equations in vacuum are linear, and a photon carries
    no charge for another photon to act on.
 
-   Linearity is the whole story at the classical level: if two field
+   At the classical level this is linearity: if two field
    configurations are each solutions, their sum is a solution, so two
    beams superpose and then continue on their original paths as though
    nothing had happened. Nothing in that structure lets one beam change
    what the other does. Every other platform in this course has a
    handle that light lacks. An ion carries charge, so it pushes on its
-   neighbour by Coulomb repulsion, and the shared motion that produces is
+   neighbor by Coulomb repulsion, and the shared motion that produces is
    the bus a two-qubit gate rides. A Rydberg atom has an enormous induced
    dipole, giving a strong dipole-dipole interaction on demand. Two
    transmons can be capacitively coupled by wiring them together on the
    chip. Photons have no charge, no dipole moment and no wire.
 
-   Being precise: photon-photon scattering is not exactly zero. Quantum
+   To be precise, photon-photon scattering is not exactly zero. Quantum
    electrodynamics allows it through a virtual electron-positron loop.
    The cross-section at optical energies is so small that it has never
    been a resource anyone could build a gate from, and treating it as
@@ -354,11 +371,10 @@ anything the other platforms in this course face.
    materials falls orders of magnitude short of the $\pi$ a controlled-Z
    would need.
 
-   The seductive wrong answer is "but two beams do interact, that is what
-   interference is." Interference is precisely the thing linearity
-   permits: amplitudes add, and a beamsplitter redistributes them.
+   A tempting wrong answer is "but two beams do interact, that is what
+   interference is." Interference is what linearity permits: amplitudes add, and a beamsplitter redistributes them.
    Passing two photons through a beamsplitter and seeing them bunch, the
-   Hong-Ou-Mandel effect, is a genuine quantum phenomenon and still pure
+   Hong-Ou-Mandel effect, is a quantum phenomenon and still pure
    linear optics. Nothing there is a nonlinearity, and linear optics
    alone cannot implement a deterministic entangling gate on two
    independent photonic qubits.
@@ -367,11 +383,7 @@ anything the other platforms in this course face.
    sometimes. Add photon detection and post-selection, keep the runs
    where the detectors fired in the right pattern and discard the rest,
    and measurement supplies the effective nonlinearity the medium would
-   not. This is why the platform's entry in the capstone's comparison
-   table is "probabilistic fusion gates: succeed or fail heralded" rather
-   than a fidelity percentage. "What fraction succeed" and "how good are
-   the survivors" are two separate questions here, and a single number
-   would hide one of them.
+   not.
 
    </details>
 
@@ -388,49 +400,37 @@ anything the other platforms in this course face.
 
    **The carrier is already in motion.** Every other platform's qubit is
    bolted into a trap, a fridge or a chip. Moving one to the next
-   building is not an operation the hardware supports. A photon travels
-   at $c$ by its nature and needs no environment to live in.
+   building is not an operation the hardware supports. A photon is always
+   in motion and needs no medium or container to keep its state.
 
    **The error clock matches the task.** A matter qubit's $T_1$ runs on
    elapsed time whether or not it goes anywhere, so carrying quantum
    information across a campus in a transmon would spend coherence for
    the whole journey. A photon's dominant error grows with distance
-   flown. That is exactly the axis a link is measured on, and it is the
-   inversion the lesson draws out: photons excel where distance is the
-   job, matter qubits excel where time is.
+   flown, which is how a link is measured.
 
    **The infrastructure exists.** The 0.2 dB/km figure is for the telecom
-   wavelength that the world's installed fibre was built around.
+   wavelength that the world's installed fiber was built around.
 
    **Failures announce themselves.** Because loss is heralded, a link
    attempt that failed is known to have failed. Entanglement distribution
    can therefore be run as repeat-until-success: try, check, keep the
    successes. That protocol is unavailable for an error you cannot see.
 
-   **The platform's hardest problem is off the critical path.** Photonic
+   **The hardest problem doesn't come up.** Photonic
    quantum *computing* is hard because two-photon gates are hard. A link
-   does not need a two-photon gate. It needs a photon to arrive, so the
-   weakness never comes up.
+   does not need a two-photon gate. It needs a photon to arrive.
 
-   The hybrid then reads as each layer doing what it is best at:
-   superconducting or ion qubits for computation, where strong couplings
+   In a hybrid, each layer does what it is best at: superconducting or ion qubits for computation, where strong couplings
    and fast or high-fidelity gates live, and photons for the links
    between them.
 
-   One honest complication, since a hybrid is not free. Joining the two
-   layers requires converting a stationary qubit's excitation into a
+   A hybrid is not free. Joining the two layers requires converting a stationary qubit's excitation into a
    flying photon and back, and for a superconducting processor that means
    moving between microwave and optical frequencies. Microwave-to-optical
    transduction is an active research problem because current
    converters are lossy and noisy, and the whole architecture's link rate
    is set by that step.
-
-   The wrong turn is running the argument one step further into "so
-   photons should be the computer too, since their coherence is
-   effectively perfect." The absence of interaction that makes a photon
-   an excellent courier is the same absence that makes it a poor gate
-   partner. It is one physical fact, and it reads as a strength or a
-   weakness depending only on which job you hand it.
 
    </details>
 
@@ -450,11 +450,3 @@ anything the other platforms in this course face.
 - The near-total absence of natural photon-photon interaction makes
   two-qubit gates the platform's defining engineering challenge, without
   a direct analogue among the matter-based platforms.
-
-## Back to Solid State
-
-<NextDiscovery>
-[Spin Qubits](/lessons/quantum-hardware/physical-qubit-platforms/spin-qubits) is a solid-state platform that, unlike
-superconducting circuits, encodes its qubit directly in an atomic
-property: an electron or nuclear spin, embedded in a semiconductor.
-</NextDiscovery>

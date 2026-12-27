@@ -15,7 +15,7 @@ export const whyOddOrderFails: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt: "Explain, using the difference-of-squares identity the reduction relies on, why an odd order r gives the algorithm nothing to work with.",
-    placeholder: "Think about what a^(r/2) even means if r is odd...",
+    placeholder: "Think about what a to the power r/2 even means if r is odd...",
   },
   answer: {
     type: "conceptual",
@@ -31,7 +31,7 @@ export const whyOddOrderFails: ConceptualProblem = {
           "You have said what goes wrong with the exponent. Now name the specific algebraic identity the reduction is built on, and say what it has left to work with once that quantity is gone.",
       },
     ],
-    incorrectFeedback: "You answered that odd orders are 'rare' or 'unlucky', which is about frequency rather than mechanism. Halve the order and ask whether the result can be used as an exponent at all, then check what the reduction needs that exponent for.",
+    incorrectFeedback: "'Rare' or 'unlucky' describes how often odd orders occur, not why they fail. Halve the order and ask whether the result can be used as an exponent at all, then check what the reduction needs that exponent for.",
     partialFeedback: "You have the half-integer exponent. Now connect it to the algebraic identity the reduction leans on: what does that identity need, and which ingredient is missing?",
     modelAnswers: [
       "If r is odd then r/2 is not an integer, so a^(r/2) is not an integer power at all. The difference of squares identity requires that quantity to exist, so there is nothing to factor and the reduction is undefined rather than merely unsuccessful.",
@@ -45,11 +45,11 @@ export const whyOddOrderFails: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The reduction's identity is (a^(r/2))²≡1, factored as (a^(r/2)-1)(a^(r/2)+1)≡0." },
+      { description: "The reduction's identity is $(a^{r/2})^2\\equiv 1$, factored as $(a^{r/2}-1)(a^{r/2}+1)\\equiv 0$." },
       { description: "This requires r/2 to be an integer exponent, which only happens when r is even." },
-      { description: "For odd r there is no integer a^(r/2) to substitute into the identity, so the reduction does not apply at all rather than applying and failing." },
+      { description: "For odd $r$, $r/2$ is not an integer, so there is no power $a^{r/2}$ of a to substitute into the identity: the reduction does not apply at all rather than applying and failing. A perfect square such as $a = 4\\bmod  21$ still gives a whole number, $4^{3/2}=8$, but that is luck of the base, not something the reduction provides." },
     ],
-    finalAnswer: "For odd r, a^(r/2) isn't an integer power, so the difference-of-squares identity has nothing to factor. The reduction is undefined, not merely unsuccessful.",
+    finalAnswer: "For odd $r$, $a^{r/2}$ isn't an integer power of $a$, so the reduction's difference-of-squares identity has nothing to factor. The reduction is undefined, not merely unsuccessful; only a special base such as a perfect square happens to give a whole number anyway.",
   },
   explanation: {
     correctIdea: "The reduction's applicability, not just its success, depends on r's parity.",

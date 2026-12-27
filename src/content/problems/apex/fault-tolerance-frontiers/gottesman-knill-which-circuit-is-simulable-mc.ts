@@ -23,7 +23,7 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
       },
       {
         id: "b",
-        text: "Computational-basis preparation, $H$, $S$ and CNOT gates and Pauli measurements, with a single $T$ gate applied to one data qubit before the first round.",
+        text: "Computational-basis preparation, $H$, $S$ and CNOT gates and Pauli measurements, with a single $T$ gate applied to one data qubit right after the first layer of Hadamards.",
       },
       {
         id: "c",
@@ -39,7 +39,7 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "One $T$ gate is one gate too many for this theorem. Gottesman-Knill's guarantee covers stabilizer circuits, and $T$ is outside the Clifford group, so the tableau bookkeeping the proof relies on no longer closes. Extended stabilizer-rank methods do still handle a circuit with a handful of $T$ gates, at a cost that climbs with the T-count, but that is a different result with a different guarantee, and it is why T-count became the resource a fault-tolerant estimate is built around.",
+      b: "One $T$ gate is one gate too many for this theorem. Gottesman-Knill's guarantee covers stabilizer circuits, and $T$ is outside the Clifford group, so the tableau bookkeeping the proof relies on no longer closes. Extended stabilizer-rank methods do still handle a circuit with a handful of $T$ gates, at a cost that climbs with the $T$-count, but that is a different result with a different guarantee, and it is why $T$-count became the resource a fault-tolerant estimate is built around.",
       c: "A Toffoli permutes computational-basis states, which makes it feel classical, and it is not a Clifford gate: conjugating a Pauli by it does not return a Pauli. Toffoli together with $H$ is universal, so a circuit containing them is outside the theorem's reach even though every individual step could be written down as a truth table.",
       d: "A $Z$-axis rotation stays in the Clifford group only at angles that are multiples of $\\pi/2$, which is what makes $S=R_z(\\pi/2)$ admissible. An angle drawn at random almost surely is not one of those, and $T=R_z(\\pi/4)$ up to a global phase is the standard example of one that is not: the circuit becomes universal rather than stabilizer.",
     },
@@ -59,7 +59,7 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
       },
       {
         description:
-          "The $T$ gate is outside the Clifford group. Two matrix products, checked entrywise against this platform's own gate definitions, say why: $T^2=S$ and $S^2=Z$, so $T$ is half of $S$, which is half of $Z$. It is a strictly finer phase rotation than the group contains, and inserting one removes the circuit from the theorem's hypothesis.",
+          "The $T$ gate is outside the Clifford group. Two matrix products say why: $T^2=S$ and $S^2=Z$, so $T$ is half of $S$, which is half of $Z$. It is a strictly finer phase rotation than the group contains, and inserting one removes the circuit from the theorem's hypothesis.",
       },
       {
         description:
@@ -67,7 +67,7 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
       },
       {
         description:
-          "What the excluded gate costs is the rest of the lesson. Eastin-Knill rules out a universal transversal gate set on any code that still corrects arbitrary single-qubit errors, and the surface code spends its transversal budget on Cliffords, so a logical $T$ is injected from a distilled magic state instead. One round of 15-to-1 distillation consumes 15 noisy $|T\\rangle$ copies to yield one at $\\epsilon_{\\text{out}}\\approx35\\epsilon_{\\text{in}}^3$, and those 15 inputs are 15 code patches: at the resource-estimation capstone's distance 9 that is $15\\times161=2415$ physical qubits for a single output state.",
+          "What the excluded gate costs is the rest of the lesson. Eastin-Knill rules out a universal transversal gate set on any code that still corrects arbitrary single-qubit errors, and the surface code spends its transversal budget on Cliffords, so a logical $T$ is injected from a distilled magic state instead. One round of 15-to-1 distillation consumes 15 noisy $|T\\rangle$ copies to yield one at $\\epsilon_{\\text{out}}\\approx35\\epsilon_{\\text{in}}^3$, In the capstone's deliberately simple layout, which gives each input its own patch, those are 15 code patches: at distance 9 that is $15\\times161=2415$ physical qubits for a single output state. Compiled protocols need fewer patches, because they can consume the inputs one at a time.",
       },
     ],
     finalAnswer:

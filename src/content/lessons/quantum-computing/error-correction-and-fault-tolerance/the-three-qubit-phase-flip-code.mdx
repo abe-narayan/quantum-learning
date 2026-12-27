@@ -1,6 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazySyndromeExplorer } from "@/components/simulators/syndrome-explorer/LazySyndromeExplorer";
+import { PhaseFlipStepper } from "@/components/visualizations/PhaseFlipStepper";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code"
@@ -9,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Three-Qubit Phase-Flip Code",
   description:
-    "Deriving Z=HXH to turn the bit-flip code into a phase-flip code by pure conjugation: same circuit, same syndrome table, a Hadamard sandwich on every step, verified to correct a Z error on any of the three qubits exactly.",
+    "How Hadamards on both sides turn the bit-flip code into one that corrects Z errors.",
   course: "error-correction-and-fault-tolerance",
   module: "the-three-qubit-phase-flip-code",
   order: 1,
@@ -17,132 +19,122 @@ export const lessonMeta = {
   estimatedMinutes: 20,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code"],
   objectives: [
-    "Derive Z=HXH and use it to explain why conjugating the bit-flip code by H produces a phase-flip code",
+    "Derive $Z = HXH$ and use it to explain why conjugating the bit-flip code by $H$ produces a phase-flip code",
     "Construct the phase-flip code's encoding and correction circuit from the bit-flip code plus Hadamards",
     "Verify the phase-flip code corrects a Z error on any of the three qubits exactly",
   ],
 };
 
 <LessonHook eyebrow="No new design work at all">
-One algebraic identity does the whole job. Surround every step of the bit-flip code with Hadamards and a phase-flip code falls out, with no new design work at all.
+Flip the sign of |111⟩ in α|000⟩+β|111⟩ and the bit-flip code reports nothing wrong.
 </LessonHook>
 
-## The obvious next move, and why to skip it
+## Do we need to design a second code?
 
-The last lesson's code is blind to phase errors, so the obvious next move
-is to design a second code that catches them. Don't. Designing codes is
-hard, and this one is already written.
+[The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) is blind to phase errors, so you might expect to
+design a second code that catches them. Designing codes is hard, and you
+don't have to. A single identity, $HXH=Z$, turns the entire bit-flip code
+(encoding, syndrome extraction, decode table, all of it) into a phase-flip
+code when you surround every step with Hadamards. The syndrome table and the
+recovery circuit stay as they are, and only the basis they work in changes.
 
-A single identity, $HXH=Z$, turns the entire bit-flip code (encoding,
-syndrome extraction, decode table, all of it) into a phase-flip code by
-surrounding every step with Hadamards. Nothing about the circuit's
-structure changes. Only the basis it operates in does.
+## Building the phase-flip code from HXH = Z
 
-## One identity, and the code that falls out of it
-
-### The key identity: Z = HXH
+<LabeledEquation labels={[
+  { term: "t-hxh-h", symbol: "H", text: "Hadamard", side: "above" },
+  { term: "t-hxh-x", symbol: "X", text: "bit flip", side: "below" },
+  { term: "t-hxh-z", symbol: "Z", text: "phase flip", side: "above" },
+]}>
 
 $$
-HXH = \begin{pmatrix}\frac1{\sqrt2}&\frac1{\sqrt2}\\\frac1{\sqrt2}&-\frac1{\sqrt2}\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}\frac1{\sqrt2}&\frac1{\sqrt2}\\\frac1{\sqrt2}&-\frac1{\sqrt2}\end{pmatrix}
+\term{t-hxh-h}{H}\,\term{t-hxh-x}{X}\,H=\term{t-hxh-z}{Z}
 $$
 
-Multiplying $XH$ first: $XH=\begin{pmatrix}\frac1{\sqrt2}&-\frac1{\sqrt2}\\\frac1{\sqrt2}&\frac1{\sqrt2}\end{pmatrix}$
-(swapping $H$'s two rows). Then $H(XH)$:
-row 0 of $H$, $\left(\frac1{\sqrt2},\frac1{\sqrt2}\right)$, dotted with
-$XH$'s columns $\left(\frac1{\sqrt2},\frac1{\sqrt2}\right)$ and
-$\left(-\frac1{\sqrt2},\frac1{\sqrt2}\right)$ gives $(1,0)$; row 1,
-$\left(\frac1{\sqrt2},-\frac1{\sqrt2}\right)$, gives $(0,-1)$. Result:
-$\begin{pmatrix}1&0\\0&-1\end{pmatrix}=Z$, confirming $HXH=Z$ exactly
-(and by the same computation with $H^2=I$, $HZH=X$: the relationship
-runs both directions).
+</LabeledEquation>
 
-### Turning the code around
+Check it by multiplying the matrices, with both factors of $1/\sqrt2$ pulled
+out front. The first step multiplies $X$ into the right-hand $H$, which swaps
+that matrix's two rows:
 
-If $U$ is any circuit built from $X$ gates and <Term id="cnot-controlled-gates">CNOTs</Term> (like the bit-flip
-code's encoder and error), then $H^{\otimes n}UH^{\otimes n}$ replaces
-every $X$ in $U$ with $HXH=Z$, because inserting $HH=I$ between every
-pair of gates in $U$ conjugates each one individually. (The CNOTs get
-conjugated too, and they do not come back unchanged:
+$$
+\begin{aligned}
+HXH &= \tfrac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\\[6pt]
+&= \tfrac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1&-1\\1&1\end{pmatrix}\\[6pt]
+&= \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z
+\end{aligned}
+$$
+
+It runs in both directions. Multiply $HXH=Z$ by $H$ on the left and on the
+right, use $H^2=I$, and you get $X=HZH$.
+
+### Adding Hadamards to the bit-flip code
+
+Take the bit-flip code's $X$ error and its <Term id="cnot-controlled-gates">CNOT</Term>-based machinery. Wrapping
+a circuit $U$ in $H^{\otimes n}UH^{\otimes n}$ inserts $HH=I$ between every
+pair of gates, so each gate is conjugated on its own, and an $X$ becomes
+$HXH=Z$. A CNOT does not come back unchanged:
 $H^{\otimes 2}\,\text{CNOT}(0,1)\,H^{\otimes 2}=\text{CNOT}(1,0)$,
-control and target exchanged. That is why the implementation below sandwiches the pipeline
-between two Hadamard layers instead of rewriting its gates one by one:
-the CNOTs it runs in between are then literally the bit-flip code's own.)
-Applying $H$ to every qubit before and after the *entire* bit-flip
-pipeline therefore converts an $X$-error-correcting code into a
-$Z$-error-correcting code, with the identical CNOT structure running
-underneath and an identical decode table read off it.
-`encodePhaseFlipCode` and `runPhaseFlipCorrectionCycle` implement exactly
-this: encode via `encodeBitFlipCode`, then $H$ on every qubit; correct by
-un-Hadamarding, running the ordinary bit-flip correction cycle, then
-re-Hadamarding.
+control and target exchanged. So instead of rewriting gates one by one,
+you put the whole bit-flip pipeline between two Hadamard layers, and the
+CNOTs in between are the bit-flip code's own. The result is a code that corrects $Z$ errors, with
+the same CNOT structure underneath and the same decode table.
+Concretely: encode with the bit-flip encoder, then apply $H$ to every
+qubit; to correct, undo the Hadamards, run the ordinary bit-flip
+correction cycle, then apply the Hadamards again.
 
-### Checked against the engine, not left as algebra
+Here is that whole circuit with a $Z$ error on qubit 1. Step through it and
+watch the sign error turn into a flipped bit at the second Hadamard layer.
 
-For an arbitrary $\alpha,\beta$, a $Z$ error on any one of the three
-qubits is detected and corrected exactly by this construction, checked
-directly (to floating-point precision, accounting only for ordinary
-numerical error) for all three qubit positions, plus the no-error case.
+<PhaseFlipStepper />
 
-One thing the derivation above has not spelled out is what the codewords
-themselves become, and working that out is the fastest way to see why a
-bit-flip detector catches phase errors at all.
+### Correcting a single Z error
+
+For an arbitrary $\alpha,\beta$, this construction detects and corrects a
+$Z$ error on any one of the three qubits, and the conjugation argument is
+what shows it. The simulator below runs one encoding, $\alpha=0.6$ and
+$\beta=0.8$, and you can put a $Z$ error on any of its three qubits, on two
+of them or on all three.
+
+What do the codewords themselves become? Working that out is the quickest way
+to see why a bit-flip detector catches phase errors at all.
 
 <PredictBeforeReveal
-  question="The bit-flip code's two logical states are |0_L⟩=|000⟩ and |1_L⟩=|111⟩. Apply H to all three qubits, as encodePhaseFlipCode does. What are the phase-flip code's two logical states?"
+  question="The bit-flip code's two logical states are $|000\rangle$ for logical 0 and $|111\rangle$ for logical 1. Apply H to all three qubits to get the phase-flip encoding. What are the phase-flip code's two logical states?"
   options={[
-    { label: "Still |000⟩ and |111⟩; only the syndrome extraction changes", value: "unchanged" },
-    { label: "|+−+⟩ and |−+−⟩, alternating signs to carry the phase information", value: "alternating" },
-    { label: "|000⟩ and |111⟩, each multiplied by a global phase factor", value: "phase-factor" },
-    { label: "|+++⟩ and |−−−⟩", value: "plus-minus" },
+    { label: "Still $|000\\rangle$ and $|111\\rangle$; only the syndrome extraction changes", value: "unchanged" },
+    { label: "$|+-+\\rangle$ and $|-+-\\rangle$, alternating signs to carry the phase information", value: "alternating" },
+    { label: "$|000\\rangle$ and $|111\\rangle$, each multiplied by a global phase factor", value: "phase-factor" },
+    { label: "$|+++\\rangle$ and $|---\\rangle$", value: "plus-minus" },
   ]}
   correctValue="plus-minus"
-  explanation="H|0⟩=|+⟩ and H|1⟩=|−⟩, applied qubit by qubit, so H⊗H⊗H sends |000⟩ to |+++⟩ and |111⟩ to |−−−⟩. That is also the reason the code catches Z errors: Z|+⟩=|−⟩ and Z|−⟩=|+⟩, so a phase flip in the computational basis is a bit flip in this one, and the underlying circuit is already a bit-flip detector. Syndrome (1,1) still means qubit 1, exactly as in the table you already have."
+  explanation="$H|0\rangle = |+\rangle$ and $H|1\rangle = |-\rangle$, applied qubit by qubit, so $H\otimes H\otimes H$ sends $|000\rangle$ to $|+++\rangle$ and $|111\rangle$ to $|---\rangle$. That is also the reason the code catches $Z$ errors: $Z|+\rangle = |-\rangle$ and $Z|-\rangle = |+\rangle$, so a phase flip in the computational basis is a bit flip in this one, and the underlying circuit is already a bit-flip detector. Syndrome (1,1) still means qubit 1, exactly as in the table you already have."
 />
 
-<InteractiveSection title="Same syndrome machinery, conjugated by H" description="Inject a Z error on qubit 2 this time. The syndrome bits still come from the same underlying CNOT structure, just conjugated by H on every qubit. Confirm the decode table still points at the errored qubit, and that the corrected state matches the original.">
+<InteractiveSection title="Same syndrome machinery, conjugated by H" description="Put the Z error on qubit 2 this time and compare the syndrome with the bit-flip code's decode table, which still applies.">
   <LazySyndromeExplorer mode="phase-flip" />
 </InteractiveSection>
 
-## The same code, seen in a rotated basis
+## Common mistakes
 
-The phase-flip code is not a second piece of engineering. It is the *same*
-code, viewed in a rotated <Term id="basis">basis</Term>.
-
-This pattern recurs throughout quantum information, and it is worth
-learning to look for. Two constructions that appear unrelated often turn
-out to be one construction seen from two angles, and finding the
-conjugation that connects them saves the work of building the second.
-
-## The companion identity, in two lines
-
-**Confirm $HZH=X$ using $H^2=I$ and $HXH=Z$ directly, without a separate
-matrix computation.**
-
-From $HXH=Z$, left-multiply both sides by $H$ and right-multiply by $H$:
-$H(HXH)H=HZH$, i.e. $(HH)X(HH)=HZH$. Since $HH=I$: $IXI=HZH$, so
-$X=HZH$, exactly the claimed reverse relationship, derived from the
-forward one algebraically rather than recomputed from scratch.
-
-## This needs no separate derivation
-
-<Callout type="note">
+<Callout type="mistake">
 **Assuming the phase-flip code needs a separate derivation.** It does not.
 Encoding, syndrome CNOTs and decode table are all identical to the
-bit-flip code's, conjugated by $H$. Deriving it from scratch duplicates
-work the $HXH=Z$ identity does in one line.
+bit-flip code's, conjugated by $H$. Deriving it from scratch repeats work
+that the $HXH=Z$ identity does in one line.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting to un-Hadamard before running the ordinary bit-flip
-correction cycle.** `runPhaseFlipCorrectionCycle` explicitly applies $H$
-to every qubit *before* calling the bit-flip correction logic and again
-*after*. Omitting either step would run bit-flip syndrome extraction on
-a state still in the wrong basis.
+correction cycle.** Apply $H$ to every qubit *before* the bit-flip
+correction logic and again *after* it. Skip the first layer and the bit-flip
+syndrome extraction runs on a state in the wrong basis; skip the second and
+the corrected state is left in the bit-flip code's basis.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Verify $HYH=-Y$ directly (using $Y=iXZ$ from Lesson 1,
+1. Verify $HYH=-Y$ directly (using $Y=iXZ$ from
+   [Why Quantum Errors Are Different](/lessons/quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different),
    plus $HXH=Z$ and $HZH=X$).
 
    <details className="answer-reveal">
@@ -152,24 +144,31 @@ a state still in the wrong basis.
    already in hand:
 
    $$
-   HYH = H(iXZ)H = i\,HX\,(HH)\,ZH = i\,(HXH)(HZH) = i\,ZX.
+   \begin{aligned}
+   HYH &= H(iXZ)H\\
+   &= i\,HX\,(HH)\,ZH\\
+   &= i\,(HXH)(HZH) = i\,ZX.
+   \end{aligned}
    $$
 
    Now $ZX$ is not $XZ$. Multiplying them out,
 
    $$
-   ZX=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}=\begin{pmatrix}0&1\\-1&0\end{pmatrix}
-   = -\begin{pmatrix}0&-1\\1&0\end{pmatrix} = -XZ,
+   \begin{aligned}
+   ZX &= \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}\\[6pt]
+   &= \begin{pmatrix}0&1\\-1&0\end{pmatrix}\\[6pt]
+   &= -\begin{pmatrix}0&-1\\1&0\end{pmatrix} = -XZ,
+   \end{aligned}
    $$
 
    so $HYH = i(-XZ) = -(iXZ) = -Y$.
 
-   The step doing the work is the anticommutation $ZX=-XZ$. $H$ turns $X$
+   The minus sign comes from the anticommutation $ZX=-XZ$. $H$ turns $X$
    into $Z$ and $Z$ into $X$, which reverses the order of the product
    $XZ$, and reversing the order of two anticommuting operators costs a
    minus sign. Nothing else in the calculation can produce one.
 
-   Two readings of the result, both useful later. Geometrically, $H$ acts
+   You can read the result two ways. Geometrically, $H$ acts
    on the Bloch sphere as a half-turn about the diagonal axis in the
    $x$-$z$ plane: it exchanges the $x$ and $z$ axes, and a proper
    rotation that swaps two axes has to reverse the third, which is the
@@ -207,22 +206,21 @@ a state still in the wrong basis.
    certainty. The damage is entirely in the relative sign between the two
    branches, and no parity of bit values is a function of that sign.
 
-   Worth noticing: $Z_0$, $Z_1$ and $Z_2$ all produce the *same* state
+   Note that $Z_0$, $Z_1$ and $Z_2$ all produce the *same* state
    here, since each one contributes $+1$ to $|000\rangle$ and $-1$ to
    $|111\rangle$. So the error is not merely undetected, it is
    unlocatable in principle. Even a syndrome that somehow announced "a
    $Z$ happened" could not say where, because the three possibilities are
-   physically identical on the code space.
+   physically identical on the code space. It would not need to, either,
+   since applying any one of the three would undo any other.
 
-   The tempting wrong turn is to treat this as a shortage of checks and
-   reach for more ancillas or more qubits. It is not a shortage; it is a
-   structural fact about which operators commute. Every check the
-   bit-flip code can build is a product of $Z$s, and $Z$ operators
-   commute with each other, so no such check will ever anticommute with a
-   $Z$ error and flip its eigenvalue. Adding a hundred $Z$-type parity
-   checks buys nothing. What this lesson does instead is leave the checks
-   completely alone and rotate the frame they are read in, so the errors
-   you care about arrive as bit flips.
+   More ancillas or more qubits won't fix this, because the problem is which
+   operators commute. Every check the bit-flip code can build is a product of
+   $Z$s, and $Z$ operators commute with each other, so no such check will
+   ever anticommute with a $Z$ error and flip its eigenvalue. A hundred more
+   $Z$-type parity checks would change nothing. The fix is to leave the
+   checks alone and rotate the frame they are read in, so the errors you care
+   about arrive as bit flips.
 
    </details>
 
@@ -247,7 +245,7 @@ a state still in the wrong basis.
    error.
 
    The phase-flip code fails in the mirror image. Its codewords are
-   $|+++\rangle$ and $|---\rangle$, and since $X|+\rangle=|+\rangle$
+   $|{+}{+}{+}\rangle$ and $|{-}{-}{-}\rangle$, and since $X|+\rangle=|+\rangle$
    while $X|-\rangle=-|-\rangle$, an $X$ on any single qubit multiplies the
    second codeword by $-1$ and leaves the first alone. That is the logical
    $Z$ of the phase-flip code, and it commutes with both of that code's
@@ -256,25 +254,23 @@ a state still in the wrong basis.
 
    What is needed is two layers of protection rather than one, arranged
    so that a single physical qubit is watched by both. That is
-   concatenation, and it is the next lesson: encode a logical qubit
+   concatenation, and it is [The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both): encode a logical qubit
    against phase flips into three qubits, then encode each of those three
    against bit flips into three more, giving nine. A $Y$ on any physical
    qubit is caught as an $X$ by whichever inner block contains it and as
    a $Z$ by the outer layer, and because $Y=iXZ$, undoing the two halves
    separately undoes the whole thing.
 
-   The obvious cheaper idea is worth killing explicitly, because it looks
-   like it should work: keep three qubits and just measure both codes'
-   checks, $Z_0Z_1$ and $Z_1Z_2$ alongside $X_0X_1$ and $X_1X_2$. You
-   cannot. Two Pauli strings commute when they anticommute on an even
+   A cheaper idea looks like it should work: keep three qubits and just
+   measure both codes' checks, $Z_0Z_1$ and $Z_1Z_2$ alongside $X_0X_1$ and
+   $X_1X_2$. You cannot. Two Pauli strings commute when they anticommute on an even
    number of qubits, counting only the sites where both act
    nontrivially with *different* Paulis. $Z_0Z_1$ and $X_1X_2$ have one
    such site, qubit 1, and no other, so the count is odd: they
    anticommute, and cannot both be measured without one randomizing the
    other. There is also no room for them: three qubits
    holding one logical qubit leave exactly $3-1=2$ independent
-   stabilizers, and you have already used both. More qubits is not a
-   concession here, it is the requirement.
+   stabilizers, and you have already used both. So you need more qubits.
 
    </details>
 
@@ -289,16 +285,18 @@ a state still in the wrong basis.
    inverse, so the second sandwich undoes the first:
 
    $$
-   H^{\otimes n}\big(H^{\otimes n}UH^{\otimes n}\big)H^{\otimes n}
-   = \big(H^{\otimes n}H^{\otimes n}\big)\,U\,\big(H^{\otimes n}H^{\otimes n}\big) = U,
+   \begin{aligned}
+   &H^{\otimes n}\big(H^{\otimes n}UH^{\otimes n}\big)H^{\otimes n}\\
+   &\quad= \big(H^{\otimes n}H^{\otimes n}\big)\,U\,\big(H^{\otimes n}H^{\otimes n}\big) = U,
+   \end{aligned}
    $$
 
    since $H^2=I$ on every qubit. Gate by gate, the same thing is visible:
    the $Z$s go back to $X$ by $HZH=X$, the CNOTs that had exchanged
    control and target exchange them back, and the codewords
-   $|+++\rangle,|---\rangle$ return to $|000\rangle,|111\rangle$.
+   $|{+}{+}{+}\rangle,|{-}{-}{-}\rangle$ return to $|000\rangle,|111\rangle$.
 
-   So this construction has exactly two members and no third. It is
+   So this construction has two members and no third. It is
    tempting to expect a chain, bit flip to phase flip to something else,
    and to hope the something else is a $Y$-detecting code that would
    solve question 3 for free. There is no such step, and question 1 says
@@ -310,9 +308,9 @@ a state still in the wrong basis.
    A different conjugator would move it. $SXS^\dagger=Y$, so surrounding
    the bit-flip code with phase gates does yield a code that catches $Y$
    errors, at the price of turning its CNOTs into controlled-$Y$ gates.
-   That is a curiosity rather than a fix, because "only $Y$ errors" is
-   not an error model any real device presents. The useful move is the
-   one the next lesson makes: stop conjugating and start nesting.
+   That is a curiosity, since no real device presents an "only $Y$ errors"
+   noise model. What helps is what the Shor code does, which is to nest one
+   code inside the other.
 
    </details>
 
@@ -320,21 +318,12 @@ a state still in the wrong basis.
 
 ## Summary
 
-- $HXH=Z$ (and $HZH=X$) is an exact algebraic identity, derived by direct
+- $HXH=Z$ (and $HZH=X$) is an exact algebraic identity that follows from
   matrix multiplication.
 - Conjugating the entire bit-flip code by $H^{\otimes n}$ converts it into
   a phase-flip code with identical structure underneath.
-- Verified directly: a $Z$ error on any of the three qubits is detected
-  and corrected exactly, for arbitrary $\alpha,\beta$.
-- Practice Question 3 previews this course's next real gap: neither code
-  alone corrects a combined $X$-and-$Z$ error on the same qubit, the
-  Shor code's actual purpose.
-
-## Nesting one code inside the other
-
-<NextDiscovery>
-[The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both) concatenates these two
-constructions to correct an arbitrary single-qubit error, introduced
-conceptually, since simulating its full 9-qubit circuit is beyond this
-course's engine.
-</NextDiscovery>
+- A $Z$ error on any of the three qubits is detected and corrected
+  exactly: shown by conjugation for arbitrary $\alpha,\beta$, and checked
+  in simulation at $\alpha=0.6$, $\beta=0.8$.
+- Neither code alone corrects a combined $X$-and-$Z$ error on the same
+  qubit (practice question 3). That is what the Shor code is for.

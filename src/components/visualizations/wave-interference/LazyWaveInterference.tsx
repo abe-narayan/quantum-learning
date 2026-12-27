@@ -9,7 +9,7 @@ const WaveInterference = dynamic(
   () => import("./WaveInterference").then((mod) => mod.WaveInterference),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="wave-interference" variant="standard" />,
   }
 );
 
@@ -17,13 +17,13 @@ const WaveInterference = dynamic(
  *  gate `next/dynamic` fires this embed's `import()` during hydration wherever
  *  on the page it sits; both lessons that use it place it mid-prose, well below
  *  the fold. Chunk: 15.5 KB raw / 4.9 KB brotli. */
-export function LazyWaveInterference() {
+export function LazyWaveInterference({ tryThisHint, initialPhase }: { tryThisHint: string; initialPhase?: number }) {
   const { ref, ready } = useDeferredMount<HTMLDivElement>();
 
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <WaveInterference /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <WaveInterference tryThisHint={tryThisHint} initialPhase={initialPhase} /> : <SimulatorSkeleton name="wave-interference" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

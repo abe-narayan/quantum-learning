@@ -18,8 +18,8 @@ export const synthesisMeasurementPostulates: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "In two or three sentences, explain how four ideas (unit vectors, Hermitian operators, eigenvalues, and the Born rule) fit together to predict the outcome of a quantum measurement.",
-    placeholder: "Explain how these four pieces connect...",
+      "In two or three sentences, explain how these ideas (unit vectors, Hermitian operators, eigenvalues, and the Born rule) fit together to predict the outcome of a quantum measurement.",
+    placeholder: "Explain how these pieces connect...",
   },
   answer: {
     type: "conceptual",
@@ -28,27 +28,27 @@ export const synthesisMeasurementPostulates: ConceptualProblem = {
       // prompt lists all four by name, so groups that merely named them back
       // meant the question graded itself.
       {
-        phrases: ["probabilities sum to 1", "probabilities add to 1", "sum to 1", "add to 1", "total probability is 1", "normalization guarantees", "unit length guarantees", "norm 1 ensures", "normalized so that"],
+        phrases: ["probabilities sum to 1", "probabilities add to 1", "sum to 1", "add to 1", "sum to one", "add to one", "add up to 1", "add up to one", "sums to 1", "sums to one", "total probability is 1", "normalization guarantees", "unit length guarantees", "norm 1 ensures", "normalized so that"],
         missingFeedback:
           "One of the four ideas is what lets these numbers behave like probabilities at all. Say what unit length buys you about the numbers you end up with.",
       },
       {
-        phrases: ["eigenvalues are the possible outcomes", "possible outcomes are the eigenvalues", "possible results are the eigenvalues", "real eigenvalues", "eigenvalues are real", "hermitian guarantees real", "measured value is an eigenvalue", "outcome is one of the eigenvalues", "outcomes are its eigenvalues"],
+        phrases: ["eigenvalues are the possible outcomes", "possible outcomes are the eigenvalues", "possible results are the eigenvalues", "real eigenvalues", "eigenvalues are real", "hermitian guarantees real", "measured value is an eigenvalue", "outcome is one of the eigenvalues", "outcomes are its eigenvalues", "outcomes are the eigenvalues", "results are the eigenvalues", "outcome is an eigenvalue", "result is an eigenvalue", "measurement returns an eigenvalue", "measurement gives an eigenvalue"],
         missingFeedback:
-          "You have said why the numbers behave like probabilities. Now say what they are attached to: what set of values can a measurement actually return, and what makes them real?",
+          "The numbers behaving like probabilities is one link. The next is what they are attached to: what set of values can a measurement actually return, and what makes them real?",
       },
       {
-        phrases: ["amplitude squared", "squared overlap", "overlap squared", "modulus squared", "squared magnitude", "magnitude squared", "square of the overlap", "squaring the overlap", "inner product squared", "squared inner product", "squared overlaps"],
+        phrases: ["amplitude squared", "squared overlap", "overlap squared", "modulus squared", "squared magnitude", "magnitude squared", "square of the overlap", "squaring the overlap", "inner product squared", "squared inner product", "squared overlaps", "square of the inner product", "squared absolute value", "absolute value squared", "squared amplitude", "norm squared"],
         missingFeedback:
           "You have the possible results and you have said the total comes to one. Now supply the rule that assigns a number to each result: say exactly what you compute from the state and the eigenvector.",
       },
     ],
     incorrectFeedback:
-      "You described one link of the chain, or told the story in words without naming the objects. Four things have to appear and be connected: what kind of vector a state is, what kind of operator an observable is, what that operator's spectrum supplies, and the arithmetic that turns an overlap into a number between 0 and 1.",
+      "A complete answer connects every link of the chain with the objects named, not only one link and not only a story in words. These have to appear and be connected: what kind of vector a state is, what kind of operator an observable is, what that operator's spectrum supplies, and the arithmetic that turns an overlap into a number between 0 and 1.",
     partialFeedback: "At least one link is still missing. Check each in turn: the condition on the state vector's length, the property of the operator that makes its spectrum physically meaningful, and the arithmetic that converts an overlap into a probability.",
     modelAnswers: [
       "The state is a unit vector, so its squared overlaps with an orthonormal basis add to 1 and can be read as probabilities. The observable is Hermitian, so its eigenvalues are real and the possible outcomes are the eigenvalues. The Born rule ties the two together: the probability of each outcome is the squared overlap of the state with that eigenvector.",
-      "Normalization guarantees the probabilities sum to 1. Hermiticity guarantees the measured value is an eigenvalue and that the eigenvalues are real. The Born rule then says how likely each one is, by taking the squared inner product with the corresponding eigenvector.",
+      "Normalization guarantees the probabilities sum to 1. The possible outcomes are the eigenvalues of the observable, and Hermiticity guarantees they are real. The Born rule then says how likely each one is, by taking the squared inner product with the corresponding eigenvector.",
     ],
   },
   hints: [
@@ -66,8 +66,8 @@ export const synthesisMeasurementPostulates: ConceptualProblem = {
       "The state is a unit vector, so its squared overlaps add to 1 and can serve as probabilities. The observable is Hermitian, so its eigenvalues are real and are exactly the possible outcomes. The Born rule pairs the two up: the squared overlap with each eigenvector is the probability of measuring that eigenvalue.",
   },
   explanation: {
-    correctIdea: "The whole predictive machinery of quantum mechanics is this one chain: state, observable's eigenbasis, overlaps, squared, probabilities.",
-    whyCorrect: "Every piece was derived, not just asserted, across the ten lessons this capstone reviews.",
+    correctIdea: "A measurement prediction is one chain: state, observable's eigenbasis, overlaps, squared, probabilities.",
+    whyCorrect: "Each piece was either postulated or derived, as marked in the lessons this capstone reviews: the unit length of the state and the Born rule are postulated, while real eigenvalues follow from Hermiticity and probabilities that sum to 1 follow from unit length and completeness.",
     whyWrong: ["Leaving out normalization, real eigenvalues, or the squaring step each break a link in the chain that makes the whole prediction self-consistent."],
   },
 };

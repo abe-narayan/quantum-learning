@@ -6,7 +6,7 @@ export const xzCommutatorEntry: NumericProblem = {
     title: "An Entry of [X, Z]",
     course: "operators-observables-measurement",
     lesson: "quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables",
-    difficulty: "intermediate",
+    difficulty: "beginner",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["commutators", "pauli-operators"],
@@ -14,21 +14,21 @@ export const xzCommutatorEntry: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Compute [X, Z] = XZ - ZX directly. What is the magnitude of its (row 0, column 1) entry?",
+    prompt: "Compute $[X, Z] = XZ - ZX$ directly. What is the magnitude of its (row 0, column 1) entry?",
     inputHint: "a number",
   },
   answer: {
     type: "numeric",
     value: 2,
     tolerance: 0.001,
-    incorrectFeedback: "Compute the two products XZ and ZX in full first, then subtract entry by entry, and only then take the magnitude. If you got a magnitude of one, you probably stopped at a single product instead of subtracting.",
+    incorrectFeedback: "Compute the two products $XZ$ and $ZX$ in full first, then subtract entry by entry, and only then take the magnitude. If you got a magnitude of one, you probably stopped at a single product instead of subtracting.",
     nearMisses: [
-      { value: 1, feedback: "1 is the magnitude of that entry in XZ or in ZX alone. The commutator subtracts them, and since they carry opposite signs there, the difference doubles rather than cancelling." },
-      { value: 0, feedback: "A vanishing commutator would mean X and Z share an eigenbasis. They do not: XZ and ZX differ in every off-diagonal entry." },
+      { value: 1, feedback: "1 is the magnitude of that entry in $XZ$ or in $ZX$ alone. The commutator subtracts them, and since they carry opposite signs there, the difference doubles rather than canceling." },
+      { value: 0, feedback: "A vanishing commutator would mean $X$ and $Z$ share an eigenbasis. They do not: $XZ$ and $ZX$ differ in every off-diagonal entry." },
     ],
   },
   hints: [
-    { text: "X and Z anticommute, so ZX is not merely a different matrix from XZ: it is the same matrix with every sign flipped." },
+    { text: "$X$ and $Z$ anticommute, so $ZX$ is not merely a different matrix from $XZ$: it is the same matrix with every sign flipped." },
     { text: "Multiply the two Paulis in each order, then subtract the second product from the first." },
     { text: "Because the two products are negatives of each other, the subtraction doubles rather than cancels. Then report the magnitude of the entry asked for, discarding its sign." },
   ],
@@ -41,8 +41,8 @@ export const xzCommutatorEntry: NumericProblem = {
     finalAnswer: "$2$",
   },
   explanation: {
-    correctIdea: "[X,Z] is nonzero, confirming X and Z don't commute and therefore share no common eigenbasis.",
-    whyCorrect: "Direct matrix subtraction, matching the engine's gates.ts matrices exactly.",
-    whyWrong: ["Computing only XZ or only ZX (forgetting to subtract) misses that it's the difference that matters: either product alone is nonzero even when the operators do commute."],
+    correctIdea: "$[X,Z]$ is nonzero, confirming $X$ and $Z$ don't commute and therefore share no common eigenbasis.",
+    whyCorrect: "Direct matrix subtraction of the two products.",
+    whyWrong: ["Computing only $XZ$ or only $ZX$ (forgetting to subtract) misses that it's the difference that matters: either product alone is nonzero even when the operators do commute."],
   },
 };

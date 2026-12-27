@@ -80,8 +80,7 @@ describe("conceptual corpus — the grader is not satisfied by its own teaching 
    * stopped loading — a generator that wrote an empty registry, a filter whose
    * discriminant was renamed — would turn the whole file green while checking
    * nothing at all. A floor rather than the count, so authoring more problems
-   * never breaks it; see `CLAUDE.md` on why the exact total is derived and
-   * never typed.
+   * never breaks it. The exact total is derived in code, never typed.
    */
   it("has a corpus worth measuring", () => {
     expect(conceptualProblems.length).toBeGreaterThanOrEqual(150);

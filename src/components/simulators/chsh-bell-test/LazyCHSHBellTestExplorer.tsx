@@ -9,7 +9,7 @@ const CHSHBellTestExplorer = dynamic(
   () => import("./CHSHBellTestExplorer").then((mod) => mod.CHSHBellTestExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="chsh-bell-test" variant="standard" />,
   }
 );
 
@@ -22,7 +22,7 @@ export function LazyCHSHBellTestExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <CHSHBellTestExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <CHSHBellTestExplorer /> : <SimulatorSkeleton name="chsh-bell-test" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

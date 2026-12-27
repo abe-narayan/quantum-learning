@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
   meta: {
     slug: "why-orthonormality-lets-terms-cancel",
-    title: "Why Orthonormality Simplifies Inner Products",
+    title: "Terms Dropping Out of an Expanded Inner Product",
     course: "qubits-and-quantum-states",
     lesson: "quantum-computing/qubits-and-quantum-states/dirac-notation",
     difficulty: "intermediate",
@@ -22,7 +22,7 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["orthonormal", "orthogonal", "zero overlap", "perpendicular"],
+        phrases: ["orthonormal", "orthogonal", "zero overlap", "perpendicular", "no overlap", "overlap of zero", "inner product of zero", "inner product is zero"],
         missingFeedback:
           "You have identified which terms drop out. Now name the property of the basis that makes their overlaps come out to zero.",
       },
@@ -31,13 +31,13 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
       // every answer to this question. Naming both brackets together keeps the
       // symbolic route open without making the group free.
       {
-        phrases: ["cross term", "cross-term", "mixed term", "off-diagonal term", "⟨0|1⟩ and ⟨1|0⟩", "0|1⟩ and ⟨1|0", "two middle terms"],
+        phrases: ["cross term", "cross-term", "mixed term", "off-diagonal term", "⟨0|1⟩ and ⟨1|0⟩", "0|1⟩ and ⟨1|0", "two middle terms", "different basis states", "mismatched basis", "mismatched terms", "terms with different", "unlike basis", "<0|1> and <1|0>", "0|1> and <1|0"],
         missingFeedback:
           "You have named the property of the basis. Now say which of the four terms it actually kills, so it is clear where the zeros land.",
       },
     ],
     incorrectFeedback:
-      "Think about which specific terms vanish: the ones pairing |0⟩ from one ket with |1⟩ from the other. What property of the basis makes those specific overlaps zero?",
+      "Think about which specific terms vanish: the ones pairing $|0\\rangle$ from one ket with $|1\\rangle$ from the other. What property of the basis makes those specific overlaps zero?",
     partialFeedback:
       "Name which of the four terms vanish, and then name the property of the basis that makes exactly those two disappear.",
     modelAnswers: [
@@ -47,7 +47,7 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
   },
   hints: [
     { text: "Distribute both kets and write all four resulting brackets out, each with its coefficient." },
-    { text: "Two of the four brackets pair a |0⟩ from one side with a |1⟩ from the other. Mark those two." },
+    { text: "Two of the four brackets pair $a|0\\rangle$ from one side with $a|1\\rangle$ from the other. Mark those two." },
     { text: "Evaluate those two brackets using the defining property of the computational basis. What number do they give?" },
   ],
   solution: {
@@ -65,9 +65,9 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
   },
   explanation: {
     correctIdea:
-      "Orthonormality (⟨0|0⟩=⟨1|1⟩=1, ⟨0|1⟩=⟨1|0⟩=0) is exactly the property that lets any inner product collapse to a simple formula without doing full matrix multiplication.",
+      "Orthonormality $(\\langle 0|0\\rangle = \\langle 1|1\\rangle = 1,\\langle 0|1\\rangle = \\langle 1|0\\rangle = 0)$ is exactly the property that lets any inner product collapse to a simple formula without doing full matrix multiplication.",
     whyCorrect:
-      "This is why ⟨φ|ψ⟩ = φ₀*ψ₀ + φ₁*ψ₁ works directly: the two surviving terms are the ones pairing matching basis states, weighted by ⟨0|0⟩=⟨1|1⟩=1.",
-    whyWrong: ["Attributing the cancellation to normalization alone misses the point. Normalization is a separate condition (⟨ψ|ψ⟩=1) about a single state, not about the mutual overlap of two different basis states."],
+      "This is why $\\langle\\phi|\\psi\\rangle = \\phi_0^*\\psi_0 + \\phi_1^*\\psi_1$ works directly: the two surviving terms are the ones pairing matching basis states, weighted by $\\langle 0|0\\rangle = \\langle 1|1\\rangle = 1$.",
+    whyWrong: ["Attributing the cancellation to normalization alone misses the point. Normalization is a separate condition $(\\langle\\psi|\\psi\\rangle = 1)$ about a single state, not about the mutual overlap of two different basis states."],
   },
 };

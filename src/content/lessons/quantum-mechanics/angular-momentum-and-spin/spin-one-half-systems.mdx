@@ -2,6 +2,7 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
+import { SpinInterference } from "@/components/visualizations/lazy";
 import { angularMomentumX, angularMomentumY, angularMomentumZ } from "@/lib/quantum/angularMomentum";
 import { PAULI_X, PAULI_Y, PAULI_Z } from "@/lib/quantum/gates";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
@@ -13,8 +14,8 @@ export const practiceProblems = getProblemMetaForLesson(
 export const spinPauliPresetForAxis = (axisLabel, spinOp, pauliOp) => ({
   label: axisLabel,
   panels: [
-    { label: `S${axisLabel.toLowerCase()} = angularMomentum${axisLabel}(0.5)`, cells: matrixToCells(spinOp) },
-    { label: `(ħ/2)${axisLabel} = PAULI_${axisLabel}.scale(0.5)`, cells: matrixToCells(pauliOp.scale(0.5)), highlightDiagonal: axisLabel === "Z" }
+    { label: `$S_${axisLabel.toLowerCase()}$ from the $j = ½$ construction`, cells: matrixToCells(spinOp) },
+    { label: `$(ħ/2)${axisLabel}$ from the Pauli matrix`, cells: matrixToCells(pauliOp.scale(0.5)), highlightDiagonal: axisLabel === "Z" }
   ]
 });
 
@@ -27,7 +28,7 @@ export const spinPauliPresets = [
 export const lessonMeta = {
   title: "Spin-1/2 Systems",
   description:
-    "The qubit engine built in Course 1 already is the j=1/2 representation of the angular momentum algebra: Sx,Sy,Sz equal (ħ/2)X,(ħ/2)Y,(ħ/2)Z entry for entry, and the Bloch sphere point has been a physical spin direction from the start.",
+    "Why a qubit and a spin-1/2 are the same system, and what direction a Bloch vector points in.",
   course: "angular-momentum-and-spin",
   module: "spin-one-half-systems",
   order: 1,
@@ -35,7 +36,7 @@ export const lessonMeta = {
   estimatedMinutes: 20,
   prerequisites: ["quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics"],
   objectives: [
-    "Identify the Pauli spin operators Sx,Sy,Sz as (ħ/2) times the Pauli matrices, the j=1/2 case of Jx,Jy,Jz",
+    "Identify the Pauli spin operators $S_x,S_y,S_z$ as $(\\hbar/2)$ times the Pauli matrices, the $j = 1/2$ case of $J_x,J_y,J_z$",
     "Explain why spin-1/2, unlike orbital angular momentum, has no position-space wavefunction restriction",
     "Reinterpret the Bloch sphere (Qubits & Quantum States) as the physical spin direction for a spin-1/2 particle",
   ],
@@ -47,55 +48,36 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Already built, for another reason entirely">
-Nothing new gets built in this lesson. Instead we check a claim: the Pauli matrices you have used since Course 1 are the j=½ case of the angular momentum algebra, entry for entry.
+<LessonHook>
+The hydrogen nuclei that an MRI scanner listens to are spin-$\tfrac12$ particles, and each one is also a qubit. The <Term id="pauli-matrices">Pauli matrices</Term> $X,Y,Z$ you have used since Qubits & Quantum States are, up to a factor of $\hbar/2$, the angular momentum operators $J_x,J_y,J_z$ at $j=\tfrac12$.
 </LessonHook>
 
-## A claim that is easy to under-read
+## Is a qubit a spin?
 
-The <Term id="pauli-matrices">Pauli matrices</Term> $X,Y,Z$ from Course 1 are, up to a factor of
-$\hbar/2$, the operators $J_x,J_y,J_z$ at $j=\tfrac12$. That claim is
-easy to state and easy to under-read, so this lesson checks it against
-the actual matrices before drawing any conclusions from it.
+If that identification holds entry for entry, the qubit machinery of
+Qubits & Quantum States is the mathematics of spin-$\tfrac12$, and every
+picture in it can be read physically.
 
-The conclusion is worth the check. If the identification holds, then the
-qubit machinery built in Course 1 was never an abstraction that happens
-to resemble spin. It was spin, and every picture in it acquires a
-physical reading.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/2/2d/An_MRI_scanner.JPG"
-  alt="A clinical MRI scanner, a large ring-shaped magnet system that uses proton spin precession to image the human body"
-  caption="A clinical MRI scanner. Its signal comes from hydrogen nuclei, each a spin-1/2 particle whose two states are the ones identified in this lesson. At body temperature and a few tesla, only a handful of protons per million end up in the lower state; the entire image is built from that tiny population imbalance."
-  credit="Wikimedia Commons / Walter Davies"
-  creditUrl="https://commons.wikimedia.org/wiki/File:An_MRI_scanner.JPG"
-  license="CC BY-SA 4.0"
-/>
-
-## Entry for entry, against the engine
+## Spin operators and the Pauli matrices
 
 ### The identification
 
-$j=\tfrac12$'s general angular momentum operators (Lesson 2's ladder
-construction) are $2\times2$ matrices. Comparing
-`angularMomentumX(0.5)`, `angularMomentumY(0.5)`, `angularMomentumZ(0.5)`
-directly against `PAULI_X`, `PAULI_Y`, `PAULI_Z`:
+The general angular momentum operators at $j=\tfrac12$, from the
+construction in [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum), are $2\times2$ matrices, and they come out to be
 
 $$
 S_x=\frac\hbar2X,\qquad S_y=\frac\hbar2Y,\qquad S_z=\frac\hbar2Z
 $$
 
-and the engine's test suite confirms the match to floating-point
-precision. This is not an analogy holding up unexpectedly well. The
-general construction of Lesson 2, evaluated at $j=\tfrac12$, produces the
-Pauli matrices as its output.
+The explorer below shows the match entry by entry.
 
 <InteractiveSection
-  title="Sx, Sy, Sz against (ħ/2)X, (ħ/2)Y, (ħ/2)Z, entry by entry"
-  description="Pick an axis and compare the spin-1/2 operator, produced by the general ladder-operator construction at j=1/2 (angularMomentumX/Y/Z), against (ħ/2) times the corresponding Pauli matrix the qubit engine uses. Check all three axes. Y is the sharpest of the three, since it needs the imaginary entries to line up as well as the real ones, so start there if you want the test that could actually fail."
+  title="$S_x, S_y, S_z$ against the Pauli matrices"
+  description="Pick an axis and compare the spin-1/2 operator, built by the ladder-operator construction at $j=\tfrac12$, with $(\hbar/2)$ times the Pauli matrix. $Y$ is the most demanding of the three, because its imaginary entries have to agree too."
 >
   <MatrixGridExplorer
     presets={spinPauliPresets}
+    basis={["↑", "↓"]}
     ariaLabel="Sx, Sy, and Sz, each shown beside (hbar/2) times the corresponding Pauli matrix X, Y, or Z, confirming the two are exactly equal entry by entry"
   />
 </InteractiveSection>
@@ -103,32 +85,30 @@ Pauli matrices as its output.
 $S_z$'s eigenvalues are $\pm\hbar/2$ ($m=\pm\tfrac12$, the
 "$-j$ to $j$ in integer steps" rule with $j=\tfrac12$ giving the two
 values $-\tfrac12,+\tfrac12$), and $\vec S^{\,2}$'s <Term id="eigenvalue-eigenvector">eigenvalue</Term> is
-$\tfrac12\left(\tfrac12+1\right)\hbar^2=\tfrac34\hbar^2$, Lesson 2's
+$\tfrac12\left(\tfrac12+1\right)\hbar^2=\tfrac34\hbar^2$, the general
 $j(j+1)\hbar^2$ formula, at $j=\tfrac12$.
 
-### No single-valuedness restriction
-
-Lesson 3's integer-$l$ argument rested entirely on how a position-space
-wavefunction behaves under $\varphi\to\varphi+2\pi$. Spin has no position
-dependence at all: $|{\uparrow}\rangle$ and $|{\downarrow}\rangle$, which
-are the qubit basis $|0\rangle$ and $|1\rangle$, are not functions of
-angle, so there is nothing for single-valuedness to constrain.
-
-The value $j=\tfrac12$, unavailable to orbital motion, is therefore open,
-and it is what an electron's intrinsic spin turns out to use. Which
-invites the obvious question about the very rotation that ruled it out
-for orbital motion.
-
 <PredictBeforeReveal
-  question="Take a spin-½ state and rotate it through a full 2π about any axis, using the same rotationAboutAxis the qubit engine has used all along. What comes back?"
+  question="Take a spin-$\tfrac12$ state and rotate it through a full $2\pi$ about any axis, using the same rotation gate the qubit has used all along. What comes back?"
   options={[
-    { label: "The same state exactly: 2π is a full turn", value: "same" },
-    { label: "The state times −1", value: "negated" },
+    { label: "The same state exactly: $2\\pi$ is a full turn", value: "same" },
+    { label: "The state times $-1$", value: "negated" },
     { label: "A different state entirely, not proportional to the original", value: "different" },
   ]}
   correctValue="negated"
-  explanation="R_n(2π) = cos(π)I − i sin(π)(n·σ) = −I, on every axis. A spin-½ state needs 4π to come back to itself, not 2π, which is the exact factor of −1 the previous lesson used to rule half-integer values out for orbital motion. The difference is what the minus sign attaches to. There it was one function disagreeing with itself at a single point, which is a contradiction; here it is a global phase on a whole state vector, which is unobservable on its own. It is not unobservable in an interferometer, though: send a neutron beam down two arms, rotate one arm's spin by 2π, and the recombined beams interfere destructively. That experiment was done in 1975 and the 4π periodicity is measured, not merely tolerated."
+  explanation="$R_{\hat n}(2\pi) = \cos\pi\,I - i\sin\pi\,(\hat n\cdot\vec\sigma) = -I$, on every axis. A spin-$\tfrac12$ state needs $4\pi$ to come back to itself, not $2\pi$, which is the exact factor of $-1$ the orbital lesson used to rule half-integer values out for orbital motion. The difference is what the minus sign attaches to. There it was one function disagreeing with itself at a single point, which is a contradiction; here it is a global phase on a whole state vector, which is unobservable on its own. It is not unobservable in an interferometer, though: send a neutron beam down two arms, rotate one arm's spin by $2\pi$, and the interference pattern shifts by half a period. That experiment was done in 1975, and the $4\pi$ periodicity is measured."
 />
+
+### No single-valuedness restriction
+
+The integer-$l$ argument of [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) rested entirely on how a position-space
+wavefunction behaves under $\varphi\to\varphi+2\pi$. The spin state has no
+position dependence: $|{\uparrow}\rangle$ and $|{\downarrow}\rangle$,
+which are the qubit basis $|0\rangle$ and $|1\rangle$, are not functions
+of angle, so there is nothing for single-valuedness to constrain.
+
+The value $j=\tfrac12$, unavailable to orbital motion, is therefore open,
+and it is what an electron's intrinsic spin turns out to use.
 
 So a $2\pi$ rotation applied to a spin-$\tfrac12$
 state returns it multiplied by $-1$, the very factor the orbital argument
@@ -136,71 +116,95 @@ rejected. For spin this is not a contradiction, because the sign is a
 global phase on a state rather than a disagreement between two values of
 one function at one point.
 
+The sign shows up when only part of a beam is rotated. Split a neutron
+beam in two, turn the spin in one arm by an angle $\alpha$ with a magnetic
+field, and recombine:
+
+<SpinInterference />
+
 ### The Bloch sphere, reinterpreted
 
 Every rotation you have ever applied to a qubit
-(`rotationAboutAxis`, used since Qubits & Quantum States) is, physically,
+(the rotation gates of Qubits & Quantum States) is, physically,
 a rotation of the spin-$\tfrac12$ angular momentum direction. The Bloch
 sphere point *is* the <Term id="normalization">normalized</Term> expectation-value direction
 $(\langle S_x\rangle,\langle S_y\rangle,\langle S_z\rangle)$. That was
-always true of it; what changes here is that the arrow now points
-somewhere, in a laboratory, along the axis a magnetic moment would
-actually align with.
+always true of it. For a spin, the arrow also points somewhere in the
+laboratory, along the particle's average spin. The magnetic moment lies along the same line, parallel to the spin for
+a proton and opposite to it for an electron or a neutron.
 
 <InteractiveSection
-  title="Rotate the qubit, watch a real spin turn"
-  description="Apply a rotation and watch the point move. That point is the direction of a spin-1/2 particle's magnetic moment, and the rotation is what a magnetic field pulse does to it. This is the same explorer as in Course 1, running the same code, with the physics now named.">
+  title="The qubit as a spin"
+  description="Apply a rotation and watch the arrow turn. Read as a spin-1/2 particle, the arrow is the direction of its spin (a proton's magnetic moment points the same way, an electron's the opposite way), and the rotation is what a magnetic field pulse does to it.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-## Every single-qubit result, reread as spin
+## Qubit results as spin physics
 
-Every single-qubit result already proven (the Pauli algebra, the Bloch
-sphere, $R_x,R_y,R_z$ rotations, measurement probabilities) is a
-statement about a spin-$\tfrac12$ particle in a magnetic field. This
-course rebuilds none of it. It supplies the physical referent.
+Every single-qubit result you have proven (the Pauli algebra, the Bloch
+sphere, $R_x,R_y,R_z$ rotations, measurement probabilities) is also a
+statement about a spin-$\tfrac12$ particle in a magnetic field, with the
+same mathematics. In the [Bloch sphere simulator](/simulators/bloch-sphere)
+every rotation you apply turns a spin direction in space.
 
 The most familiar instance is a hydrogen nucleus: one proton, spin
 $\tfrac12$. Put it in a field $B$ and the two $S_z$ eigenstates split by
 $\Delta E = \gamma\hbar B$, which for a clinical scanner at a few tesla
 puts the resonance in the radio band rather than anywhere near optical.
+For the proton, $\gamma/2\pi\approx42.6$ MHz per tesla, so at 3 T the
+resonance sits near 128 MHz.
 
 That splitting is tiny compared with $k_BT$ at body temperature, so the
 two levels are populated almost equally, with an excess in the lower
 state of only a few parts per million. An MRI image is reconstructed
-entirely from that excess. The reason the technique works at all is
-numbers: a voxel of tissue holds enough protons that a few parts per
-million is still an enormous count.
+entirely from that excess. The technique works because a voxel of tissue
+holds so many protons that a few parts per million is still an enormous
+number of them.
 
-## Summing the squares of three Pauli matrices
+<ExternalFigure
+  src="/images/photos/an-mri-scanner.webp"
+  width={1280}
+  height={960}
+  alt="A clinical MRI scanner, a large ring-shaped magnet with a patient table in front of it"
+  caption="A clinical MRI scanner. Its signal comes from hydrogen nuclei, each a spin-1/2 particle, in the tissue of whoever lies inside the ring."
+  title="An MRI scanner"
+  credit="Walter Davies / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:An_MRI_scanner.JPG"
+  license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
+/>
+
+## Computing $\vec S^{\,2}$ from the Pauli matrices
 
 **Confirm $\vec S^{\,2}=S_x^2+S_y^2+S_z^2=\tfrac34\hbar^2 I$ using the
-Pauli matrices directly (with $\hbar=1$, the engine's convention).**
+Pauli matrices directly (with $\hbar=1$).**
 
 $X^2=Y^2=Z^2=I$ (each Pauli matrix squares to the identity, a fact from
 Qubits & Quantum States). So
 $S_x^2+S_y^2+S_z^2=\tfrac14(X^2+Y^2+Z^2)=\tfrac14(I+I+I)=\tfrac34I$,
-which is $j(j+1)=\tfrac12\cdot\tfrac32=\tfrac34$, matching Lesson 2's
-general formula at $j=\tfrac12$.
+which is $j(j+1)=\tfrac12\cdot\tfrac32=\tfrac34$, matching the general
+formula at $j=\tfrac12$.
 
-## Spin needed no derivation of its own
+## Two misreadings of spin
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking spin-$\tfrac12$ needed a separate derivation of its own.** It is
-the $j=\tfrac12$ case of Lesson 2's construction. The Pauli matrices built
-for the qubit engine satisfy the identical commutation algebra, as the
+the $j=\tfrac12$ case of the construction in [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum). The Pauli matrices
+of the qubit satisfy the identical commutation algebra, as the
 comparison above shows directly.
 </Callout>
 
 <Callout type="mistake">
 **Picturing a spin-$\tfrac12$ particle as physically spinning in space,
-like a classical top.** The "spin" name is historical; there is no
-position-space wavefunction associated with it (unlike orbital angular
-momentum), so there is no rotational motion to picture, only
-the abstract angular-momentum algebra, realized at $j=\tfrac12$.
+like a classical top.** The "spin" name is historical. The spin state is not a
+function of position (unlike an orbital state), and an electron shows no
+internal structure that could be turning, so a spinning-top picture
+has nothing to attach to: spin is the angular-momentum algebra
+realized at $j=\tfrac12$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Confirm $S_z|{\uparrow}\rangle=\tfrac\hbar2|{\uparrow}\rangle$ and
    $S_z|{\downarrow}\rangle=-\tfrac\hbar2|{\downarrow}\rangle$ directly
@@ -214,24 +218,27 @@ the abstract angular-momentum algebra, realized at $j=\tfrac12$.
    the two eigenvalue equations you already have carry straight over:
 
    $$
-   S_z|{\uparrow}\rangle = \frac\hbar2 Z|0\rangle = \frac\hbar2|0\rangle = \frac\hbar2|{\uparrow}\rangle, \qquad S_z|{\downarrow}\rangle = \frac\hbar2 Z|1\rangle = -\frac\hbar2|1\rangle = -\frac\hbar2|{\downarrow}\rangle
+   \begin{aligned}
+   S_z|{\uparrow}\rangle &= \frac\hbar2 Z|0\rangle = \frac\hbar2|0\rangle = \frac\hbar2|{\uparrow}\rangle, \\
+   S_z|{\downarrow}\rangle &= \frac\hbar2 Z|1\rangle = -\frac\hbar2|1\rangle = -\frac\hbar2|{\downarrow}\rangle
+   \end{aligned}
    $$
 
    Multiplying an operator by a constant multiplies every eigenvalue by
    that constant and changes no eigenvector, so nothing had to be
    recomputed.
 
-   The factor of $\hbar/2$ is doing more than rescaling. $Z$ is
+   The factor of $\hbar/2$ also sets the units. $Z$ is
    dimensionless with eigenvalues $\pm1$, which is all a qubit ever needed;
    $S_z$ is a physical angular momentum, and its eigenvalues must come out
-   in units of angular momentum. Matching against Lesson 2's general rule
+   in units of angular momentum. Matching against the general rule
    that $J_z$'s eigenvalues are $m\hbar$ for $m$ running from $-j$ to $j$,
    these two values are $m=\pm\tfrac12$: the entire ladder at $j=\tfrac12$,
    which has exactly $2j+1=2$ rungs and no $m=0$ in between.
 
    </details>
 
-2. Using $S_\pm=S_x\pm iS_y$ and Lesson 2's general ladder formula,
+2. Using $S_\pm=S_x\pm iS_y$ and the general ladder formula,
    confirm $S_+|{\downarrow}\rangle\propto|{\uparrow}\rangle$ and
    $S_+|{\uparrow}\rangle=0$.
 
@@ -242,42 +249,51 @@ the abstract angular-momentum algebra, realized at $j=\tfrac12$.
    $\hbar$ kept explicit:
 
    $$
-   S_+ = S_x + iS_y = \frac\hbar2(X+iY) = \frac\hbar2\left[\begin{pmatrix}0&1\\1&0\end{pmatrix} + i\begin{pmatrix}0&-i\\i&0\end{pmatrix}\right] = \frac\hbar2\begin{pmatrix}0&2\\0&0\end{pmatrix} = \hbar\begin{pmatrix}0&1\\0&0\end{pmatrix}
+   \begin{aligned}
+   S_+ &= S_x + iS_y = \frac\hbar2(X+iY) \\
+   &= \frac\hbar2\left[\begin{pmatrix}0&1\\1&0\end{pmatrix} + i\begin{pmatrix}0&-i\\i&0\end{pmatrix}\right] \\
+   &= \frac\hbar2\begin{pmatrix}0&2\\0&0\end{pmatrix} = \hbar\begin{pmatrix}0&1\\0&0\end{pmatrix}
+   \end{aligned}
    $$
 
    Acting on the two basis states, with $|{\uparrow}\rangle=(1,0)^T$ and
    $|{\downarrow}\rangle=(0,1)^T$:
 
    $$
-   S_+|{\downarrow}\rangle = \hbar\begin{pmatrix}0&1\\0&0\end{pmatrix}\begin{pmatrix}0\\1\end{pmatrix} = \hbar\begin{pmatrix}1\\0\end{pmatrix} = \hbar|{\uparrow}\rangle, \qquad S_+|{\uparrow}\rangle = \hbar\begin{pmatrix}0&1\\0&0\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}0\\0\end{pmatrix}
+   \begin{aligned}
+   S_+|{\downarrow}\rangle &= \hbar\begin{pmatrix}0&1\\0&0\end{pmatrix}\begin{pmatrix}0\\1\end{pmatrix} \\
+   &= \hbar\begin{pmatrix}1\\0\end{pmatrix} = \hbar|{\uparrow}\rangle, \\
+   S_+|{\uparrow}\rangle &= \hbar\begin{pmatrix}0&1\\0&0\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}0\\0\end{pmatrix}
+   \end{aligned}
    $$
 
-   Now the cross-check against Lesson 2's general coefficient,
+   Check this against the general coefficient,
    $J_+|j,m\rangle=\hbar\sqrt{j(j+1)-m(m+1)}\,|j,m+1\rangle$, at
    $j=\tfrac12$:
 
    $$
-   m=-\tfrac12:\ \sqrt{\tfrac34-\left(-\tfrac12\right)\left(\tfrac12\right)} = \sqrt{\tfrac34+\tfrac14} = 1, \qquad m=+\tfrac12:\ \sqrt{\tfrac34-\left(\tfrac12\right)\left(\tfrac32\right)} = \sqrt{0} = 0
+   \begin{aligned}
+   m=-\tfrac12&:\ \sqrt{\tfrac34-\left(-\tfrac12\right)\left(\tfrac12\right)} = \sqrt{\tfrac34+\tfrac14} = 1, \\
+   m=+\tfrac12&:\ \sqrt{\tfrac34-\left(\tfrac12\right)\left(\tfrac32\right)} = \sqrt{0} = 0
+   \end{aligned}
    $$
 
    Coefficients $\hbar$ and $0$, exactly what the matrices gave. The
-   general formula's zero at the top rung is not imposed by hand; it falls
+   general formula's zero at the top rung is not imposed by hand; it comes
    out of $j(j+1)-m(m+1)$ vanishing at $m=j$.
 
-   The trap here comes from familiarity with gates. $S_+$ looks like it
-   should be a spin flip, and it is nothing of the sort. $X$ is unitary
+   If you're used to gates, $S_+$ looks like a spin flip. It isn't. $X$ is unitary
    and flips both ways, $X|{\uparrow}\rangle=|{\downarrow}\rangle$ and
    $X|{\downarrow}\rangle=|{\uparrow}\rangle$. $S_+$ is not unitary, has
    no inverse, and is not a gate any circuit can run: it maps
    $|{\uparrow}\rangle$ to the zero vector, which is not a state at all.
-   Ladder operators are bookkeeping devices for relating basis vectors and
-   for computing matrix elements. They are not operations you can perform
-   on a qubit.
+   Ladder operators relate basis vectors and help compute matrix elements.
+   They are not operations you can perform on a qubit.
 
    </details>
 
 3. Explain why $\vec S^{\,2}$ commutes with $S_z$ (a general angular
-   momentum fact from Lesson 2) but $S_x$ and $S_z$ do not. Connect this
+   momentum fact) but $S_x$ and $S_z$ do not. Connect this
    to which quantities can be simultaneously measured for a spin-1/2
    particle.
 
@@ -289,38 +305,38 @@ the abstract angular-momentum algebra, realized at $j=\tfrac12$.
    $S_x$ and $S_z$ do not commute because that is the defining algebra:
    $[S_x,S_z]=-i\hbar S_y$, nonzero.
 
-   Check the second one on the actual matrices. Using the Course 1 result
+   Check the second one on the matrices, using the result from Qubits & Quantum States
    $[X,Z]=-2iY$:
 
    $$
-   [S_x,S_z] = \frac{\hbar^2}{4}[X,Z] = \frac{\hbar^2}{4}(-2iY) = -i\hbar\left(\frac\hbar2 Y\right) = -i\hbar S_y
+   \begin{aligned}
+   [S_x,S_z] &= \frac{\hbar^2}{4}[X,Z] = \frac{\hbar^2}{4}(-2iY) \\
+   &= -i\hbar\left(\frac\hbar2 Y\right) = -i\hbar S_y
+   \end{aligned}
    $$
 
    which is the cyclic identity $[S_z,S_x]=i\hbar S_y$ with the bracket
    reversed.
 
-   For the first, there is a caution specific to $j=\tfrac12$ that is
-   worth being honest about. At $j=\tfrac12$,
+   The first needs a caution. At $j=\tfrac12$,
    $\vec S^{\,2}=\tfrac34\hbar^2I$ is a multiple of the identity, so it
    commutes with everything for a reason that has nothing to do with
    angular momentum. This case therefore cannot be used as evidence for
    the general theorem; it is the one value of $j$ where the theorem is
-   true for free. The real argument is Lesson 2's, which holds for all $j$:
+   true for free. The argument that works for every $j$ is this:
    in $[S_x^2,S_z]=S_x[S_x,S_z]+[S_x,S_z]S_x=-i\hbar(S_xS_y+S_yS_x)$ and
    the matching $[S_y^2,S_z]=+i\hbar(S_xS_y+S_yS_x)$, the two anticommutator
    terms are equal and opposite, and $[S_z^2,S_z]=0$ trivially.
 
-   What this means for measurement, and the part that is easy to
-   overstate. The compatible pair is $(\vec S^{\,2},S_z)$, which is why
-   states are labelled $|j,m\rangle$: length and one projection, known
+   For measurement, be careful not to overstate this. The compatible pair is $(\vec S^{\,2},S_z)$, which is why
+   states are labeled $|j,m\rangle$: length and one projection, known
    together. But for a fixed spin-$\tfrac12$ particle, $\vec S^{\,2}$
    returns $\tfrac34\hbar^2$ on every state without exception, so
-   measuring it tells you nothing you did not know. All the information a
-   spin-$\tfrac12$ state carries is in a single component, and choosing
-   which component to measure is a real choice, because $S_x$, $S_y$ and
-   $S_z$ are mutually incompatible. Measure one and the other two are
-   maximally uncertain. That is the whole content of the next lesson's
-   sequential Stern-Gerlach experiment.
+   measuring it tells you nothing you did not know. What a spin-$\tfrac12$
+   state carries is a direction, and one measurement reads out only one
+   component of it. Which component you choose matters, because
+   $S_x$, $S_y$ and $S_z$ are mutually incompatible. Measure one and the other two are
+   maximally uncertain. The sequential experiment in [The Stern-Gerlach Experiment](/lessons/quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment) is exactly this.
 
    </details>
 
@@ -334,37 +350,42 @@ the abstract angular-momentum algebra, realized at $j=\tfrac12$.
    It describes a *direction in ordinary three-dimensional space*: the
    axis along which this particle's spin is definitely up.
 
-   That is a real theorem, not a picture. For any normalized $(\alpha,
+   This is a theorem. For any normalized $(\alpha,
    \beta)$ there is a unit vector $\hat n$ such that $|\psi\rangle$ is the
    $+\hbar/2$ eigenstate of $\hat n\cdot\vec S$. Writing
    $\alpha=\cos(\theta/2)$ and $\beta=e^{i\varphi}\sin(\theta/2)$, which
    costs nothing but a choice of overall phase, that vector is
 
    $$
-   \hat n = (\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta), \qquad \langle\vec S\rangle = \frac\hbar2\hat n
+   \begin{aligned}
+   \hat n &= (\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta), \\
+   \langle\vec S\rangle &= \frac\hbar2\hat n
+   \end{aligned}
    $$
 
-   So the Bloch sphere point is not a bookkeeping device. It is where a
-   Stern-Gerlach magnet has to be pointed for this particle to come out
-   the "up" port with certainty, and it is the direction the particle's
-   magnetic moment $\vec\mu=\gamma\vec S$ contributes along in a field. A
-   spin state is an orientation.
+   So the Bloch sphere point is where a Stern-Gerlach magnet has to be
+   pointed for this particle to come out the "up" port with certainty, and
+   it is the line along which the particle's average magnetic moment
+   $\vec\mu=\gamma\vec S$ lies (pointing the opposite way when $\gamma$ is
+   negative, as for an electron).
 
-   The misconception worth killing here: reading $|\alpha|^2$ and
-   $|\beta|^2$ as the whole story, so that a superposition means "it is up
-   with probability $|\alpha|^2$, we just do not know which." Take
+   It's tempting to read $|\alpha|^2$ and $|\beta|^2$ as all the
+   information in the state, so that a superposition means "it is up with
+   probability $|\alpha|^2$, we just do not know which." Take
    $\alpha=\beta=1/\sqrt2$ and $\alpha=1/\sqrt2,\ \beta=i/\sqrt2$. Both
    give $50/50$ along $z$. They are entirely different states, pointing
    along $+x$ and $+y$ respectively, and a magnet along $x$ separates them
-   with certainty. The relative phase of $\beta$ is a physical direction,
-   not a hidden ignorance, and a genuine statistical mixture of up and
-   down points nowhere at all and gives $50/50$ on every axis.
+   with certainty. The relative phase of $\beta$ sets a direction; it isn't
+   missing knowledge. An equal statistical mixture of up and down points
+   nowhere and gives $50/50$ on every axis.
 
-   One thing this state is not: a description of the *whole* electron. A
-   real electron's state is a wavefunction of position tensored with a
-   spin state, and the spin factor is an extra two-dimensional degree of
-   freedom alongside the position one, never a replacement for it. The
-   hydrogen atom in the next course carries both at once, which is where
+   This state also isn't a description of the *whole* electron. An
+   electron's state lives in the tensor product of position
+   wavefunctions and spin states, and it need not factor into one of each
+   (a Stern-Gerlach magnet entangles the two). Spin is an extra
+   two-dimensional degree of freedom alongside the position one, and it does
+   not replace it. The
+   hydrogen atom in the Hydrogen Atom course carries both at once, which is where
    the $2n^2$ rather than $n^2$ degeneracy comes from.
 
    </details>
@@ -375,22 +396,9 @@ the abstract angular-momentum algebra, realized at $j=\tfrac12$.
 
 - $S_x,S_y,S_z=\tfrac\hbar2X,\tfrac\hbar2Y,\tfrac\hbar2Z$: the
   $j=\tfrac12$ case of this course's general angular momentum operators,
-  checked against the actual matrices rather than argued by analogy.
-- Spin has no position-space wavefunction, so Lesson 3's integer-only
-  restriction never applies, which is why $j=\tfrac12$ is physically
+  entry for entry.
+- The spin state has no position dependence, so the integer-only
+  restriction of orbital motion never applies, which is why $j=\tfrac12$ is physically
   realized for spin but excluded for orbital motion.
-- The Bloch sphere, used since Course 1, is physically the spin
+- The Bloch sphere, used since Qubits & Quantum States, is physically the spin
   direction $(\langle S_x\rangle,\langle S_y\rangle,\langle S_z\rangle)$.
-
-## The experiment that found this first
-
-<NextDiscovery>
-[The Stern-Gerlach Experiment](/lessons/quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment) is the historical experiment that
-first revealed spin quantization directly, simulated in the next lesson
-with the rotation and measurement machinery you already have.
-
-The [Bloch sphere simulator](/simulators#bloch-sphere) is worth revisiting
-now that its point has a physical meaning: every rotation you apply there
-is a real spin-$\tfrac12$ direction turning in space, not just an abstract
-qubit state.
-</NextDiscovery>

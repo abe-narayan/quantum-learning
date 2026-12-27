@@ -1,7 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazySyndromeExplorer } from "@/components/simulators/syndrome-explorer/LazySyndromeExplorer";
-import { ErrorCorrectionCycle } from "@/components/visualizations/ErrorCorrectionCycle";
+import { SyndromePairs } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map"
@@ -10,52 +11,31 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Syndrome Measurement and the Recovery Map",
   description:
-    "The general recovery procedure, measure every stabilizer, look up the syndrome, apply the matching correction, stated for any stabilizer code, plus the (n,k,d) parameters that describe a code's size, logical qubit count, and error-correcting power.",
+    "Measure the stabilizers, look up the syndrome, apply the correction, and read a code's [[n,k,d]] label.",
   course: "error-correction-and-fault-tolerance",
   module: "syndrome-measurement-and-the-recovery-map",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics"],
   objectives: [
     "State the general recovery procedure for any stabilizer code",
-    "Define the (n,k,d) code parameters and give the 3-qubit codes' own parameters",
+    "Define the [[n,k,d]] code parameters and give the 3-qubit codes' own parameters",
     "Explain the relationship between code distance and how many errors a code can correct",
   ],
 };
 
-<LessonHook eyebrow="Three codes, one loop underneath">
-Bit-flip code, phase-flip code, Shor code: three different constructions this course has built, running the exact same four-step recovery loop underneath, just dressed differently each time.
+<LessonHook eyebrow="A distance that depends on the error model">
+The three-qubit bit-flip code has distance 3 against bit flips and distance 1 against phase flips, so a code's distance means nothing until you say which errors you allow.
 </LessonHook>
 
-## Naming the procedure, then the notation
+## Recovery steps and code parameters
 
-Every code this course has built follows the same four-step procedure. This
-lesson names that procedure in general terms and then gives the standard
-notation, $[[n,k,d]]$, that lets two codes be compared at a glance.
-
-The notation is worth the effort because it makes one thing impossible to
-hide. A code's distance has to be quoted against a specific error model,
-and the 3-qubit bit-flip code, which sounds like a distance-3 code, is
-distance 1 as a general quantum code. The parameters say so out loud.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d6/Dilution_Refrigerator_%2839016294284%29.jpg"
-  alt="The interior stages of a dilution refrigerator used to cool quantum hardware to millikelvin temperatures"
-  caption="A dilution refrigerator at the London Centre for Nanotechnology: the real infrastructure syndrome-extraction hardware runs inside, where decoding has to keep pace with a physical qubit's ongoing decoherence, not just a lookup table on paper."
-  credit="UCL Mathematical &amp; Physical Sciences / Pavlos Apostolidis, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Dilution_Refrigerator_(39016294284).jpg"
-  license="CC BY 2.0"
-/>
-
-## Four steps, and the numbers that summarize a code
-
-### The recovery procedure, in general
-
-For any stabilizer code with generators $g_1,\dots,g_m$:
+The bit-flip, phase-flip and Shor codes share one four-step recovery loop,
+and it works for any stabilizer code with generators $g_1,\dots,g_m$:
 
 1. **Measure every generator** $g_i$, obtaining a syndrome bit for each
-   (via ancilla-based measurement, as Lesson 2 built, never
+   (via ancilla-based measurement, as in [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code), never
    measuring the data qubits directly).
 2. **Look up the syndrome** in a precomputed table mapping syndrome
    patterns to the most likely error.
@@ -65,60 +45,84 @@ For any stabilizer code with generators $g_1,\dots,g_m$:
    *exactly* the original encoded state, for any error the code was
    designed to handle.
 
-This is `runBitFlipCorrectionCycle`'s four steps (extract
-syndrome via ancilla CNOTs and measurement, `decodeBitFlipSyndrome` looks
-up the table, apply $X$ to the identified qubit, return the corrected
-3-qubit state), described here in the vocabulary that generalizes to any
-stabilizer code, this one included.
-
 ### Step 1 is what makes continuous errors correctable
 
-Lesson 1 promised this argument and deferred it to here. The procedure
-above only ever names Pauli corrections, and real noise is not Pauli: it
-is some small unwanted rotation, drawn from a continuum. Nothing in
+The procedure above only ever names Pauli corrections, and real noise is not
+Pauli. It is some small unwanted rotation, drawn from the continuum described
+in [Why Quantum Errors Are Different](/lessons/quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different). Nothing in
 steps 2 to 4 can undo a rotation by $0.037$ radians, because the decode
-table has no entry for it. The resolution is that step 4 never sees one.
+table has no entry for it. The resolution, for the errors a code is built to
+handle, is that the correction in step 3 never meets one.
 
-Write an arbitrary single-qubit error on qubit $j$ in the Pauli basis,
-$E=c_0I+c_1X_j+c_2Y_j+c_3Z_j$, with continuous complex $c_a$. Acting on
-an encoded state it gives a superposition of four branches:
+Take an error on qubit $j$ of the bit-flip code made only of the identity
+and a bit flip, $E=c_0I+c_1X_j$, with continuous complex $c_0$ and $c_1$.
+A rotation about $x$ by any angle has this form. Acting on an encoded
+state it gives a superposition of two branches:
 
 $$
-E|\psi_L\rangle = c_0|\psi_L\rangle + c_1X_j|\psi_L\rangle + c_2Y_j|\psi_L\rangle + c_3Z_j|\psi_L\rangle
+E|\psi_L\rangle = c_0|\psi_L\rangle + c_1X_j|\psi_L\rangle
 $$
 
-Each branch is a simultaneous eigenstate of every generator, with
-eigenvalues fixed entirely by which generators that Pauli anticommutes
-with (Lesson 5). So each branch carries one definite syndrome, and the
-four syndromes are different from each other whenever the code can
-distinguish those four errors at all. Step 1 measures those generators.
-A measurement of an observable on a superposition of its eigenstates
-returns one eigenvalue and projects onto the matching eigenspace, so the
-outcome is one syndrome $s$, drawn with probability $|c_a|^2$, and the
-register is left in that single branch $P_a|\psi_L\rangle$ with the
-continuous coefficients gone. Applying $P_a$ again (every Pauli is its
-own inverse) restores $|\psi_L\rangle$ exactly, not approximately.
+Each branch is a simultaneous eigenstate of both generators, with
+eigenvalues fixed by which generators its Pauli anticommutes with
+([Stabilizer Formalism Basics](/lessons/quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics)). The first branch has syndrome $(0,0)$ and the second has the
+nonzero syndrome of $X_j$. Step 1 measures the generators. A measurement
+of an observable on a superposition of its eigenstates returns one
+eigenvalue and projects onto the matching eigenspace. The outcome is
+therefore one of the two syndromes, with probability $|c_0|^2$ or
+$|c_1|^2$ for a unitary $E$, and the register is left in that single
+branch with the continuous coefficients gone. Doing nothing in the first
+case, or applying $X_j$ in the second, restores $|\psi_L\rangle$ exactly.
 
-That is **error discretization**. The continuum never has to be handled,
-because measuring the syndrome is what converts it into one of four
-discrete cases. It is the reason a table with four entries defends
-against infinitely many errors, and it generalizes: the argument used
-nothing about this code beyond "the branches carry distinct syndromes."
-Where two Paulis do share a syndrome, as $Z_0$, $Z_1$ and $Z_2$ do
-within one Shor-code group, the projection leaves a superposition of
-those branches rather than a single one, and the code still works
-because every branch in it is undone by the same correction.
+That is **error discretization**. Measuring the syndrome turns a continuum
+of rotation angles into two discrete cases, both of which the decode table
+already covers.
+
+A general single-qubit error has four terms,
+$E=c_0I+c_1X_j+c_2Y_j+c_3Z_j$, and the bit-flip code can't separate them.
+$Z_j$ commutes with both generators, which gives $I$ and $Z_j$ the same
+syndrome $(0,0)$, while $X_j$ and $Y_j$ share a nonzero one. The $Z_j$
+part passes through both the measurement and the correction. A small
+rotation about $z$, for instance, is not corrected at all.
+
+To handle every such $E$, a code has to give $I$, $X_j$, $Y_j$ and $Z_j$
+different syndromes, or let two of them share one only when a single
+correction undoes both. The Shor code gives all four different syndromes.
+Its measurement leaves one branch $P_a|\psi_L\rangle$, where $P_a$ is one
+of those four Paulis, with probability $|c_a|^2$ for a unitary $E$, and
+applying $P_a$ again (every Pauli is its own inverse) restores
+$|\psi_L\rangle$. Two Paulis can
+also share a syndrome harmlessly, as $Z_0$, $Z_1$ and $Z_2$ do within one
+Shor-code group. Those three differ from each other by stabilizers, so
+they act identically on the encoded state and one correction undoes any of
+them.
 
 ### Code parameters: [[n,k,d]]
 
-A quantum code is described by three numbers: $n$ (physical qubits used),
-$k$ (logical qubits protected), and $d$ (the code's **<Term id="code-distance">distance</Term>**, the
+A quantum code is described by three numbers, written together. The notation
+lets you compare codes at a glance, as long as you say which errors the $d$
+refers to.
+
+<LabeledEquation labels={[
+  { term: "t-nkd-n", symbol: "n", text: "physical qubits", narrow: "physical", side: "above" },
+  { term: "t-nkd-k", symbol: "k", text: "logical qubits", narrow: "logical", side: "below" },
+  { term: "t-nkd-d", symbol: "d", text: "distance", side: "above" },
+]}>
+
+$$
+[[\,\term{t-nkd-n}{n},\ \term{t-nkd-k}{k},\ \term{t-nkd-d}{d}\,]]
+$$
+
+</LabeledEquation>
+
+Here $n$ is the number of physical qubits used, $k$ the number of logical
+qubits protected, and $d$ the code's **<Term id="code-distance">distance</Term>**, the
 smallest number of physical qubits an error can act on while both
-escaping detection *and* changing the logical state). Both halves matter.
+escaping detection *and* changing the logical state. Both halves matter.
 A stabilizer such as $Z_0Z_1$ is undetectable by construction, since the
 codewords are its $+1$ eigenstates, but it does nothing to the encoded
 information either, so it does not count.
-Against bit-flip errors alone, the 3-qubit code earns distance $3$: $3$
+Against bit-flip errors alone, the 3-qubit code has distance $3$: $3$
 physical qubits, $1$ logical qubit, and the cheapest undetectable $X$-type
 error has weight 3 ($X$ on all three qubits maps
 $|000\rangle\leftrightarrow|111\rangle$ while leaving both
@@ -128,25 +132,10 @@ $1$. A single $Z$ on any one qubit commutes with both stabilizers, so the
 syndrome stays $(0,0)$, yet it sends
 $\alpha|000\rangle+\beta|111\rangle$ to
 $\alpha|000\rangle-\beta|111\rangle$: an undetectable weight-1 error that
-changes the logical state. This is the $Z$-blindness the course flagged
-when the code was first built, restated in code-parameter language, and it
-is why the Shor code exists. The Shor code is a true $[[9,1,3]]$, distance
-$3$ against *every* Pauli error type, at $3\times$ the physical qubit
-cost.
-
-<BarChart
-  bars={[
-    { label: "n=3, bit-flip", value: 3, caption: "3 physical qubits" },
-    { label: "n=9, Shor", value: 9, caption: "9 physical qubits", highlight: true }
-  ]}
-  maxValue={9}
-  ariaLabel="Physical qubit count for the 3-qubit bit-flip code, distance 3 against bit flips only, versus the 9,1,3 Shor code, distance 3 against every Pauli error"
-/>
-
-Distance $3$ against one error type versus distance $3$ against all of
-them, at $3\times$ the qubits: the extra six qubits bought coverage of a
-second error type, not a larger distance. $n$ is what broader coverage
-cost, not a measure of how good the code is.
+changes the logical state. This is the bit-flip code's $Z$-blindness in
+code-parameter language, and it is why the Shor code exists. The Shor code is
+a true $[[9,1,3]]$, with distance $3$ against *every* Pauli error type, at
+$3\times$ the physical qubit cost.
 
 ### Distance and correctable error count
 
@@ -154,12 +143,13 @@ A distance-$d$ code corrects any error affecting **fewer than $d/2$**
 physical qubits, the same relationship classical coding theory uses. The
 distance must be quoted for the error model in question: the bit-flip
 code's $d=3$ holds only against $X$ errors, so "corrects any single-qubit
-error ($1<3/2$)" means any single-qubit *bit-flip* error, which is what
-Lessons 2 and 3 verified directly. A two-qubit error is not guaranteed
-correctable by a distance-3 code (consistent with the practice question,
-several lessons back, about simultaneous errors on two data qubits).
+error ($1<3/2$)" means any single-qubit *bit-flip* error. The bit-flip
+lesson verified that directly, and the phase-flip lesson did the same for
+$Z$ errors. A two-qubit error is not guaranteed
+correctable by a distance-3 code (consistent with the bit-flip lesson's fourth practice question, about
+simultaneous errors on two data qubits).
 
-## The tradeoff, made explicit
+## Distance against qubit count
 
 $[[n,k,d]]$ makes the fundamental tradeoff of quantum error correction
 explicit: larger $d$ (more error-correcting power) generally costs more
@@ -167,35 +157,20 @@ physical qubits $n$ per logical qubit $k$, the resource-overhead
 question the capstone returns to with concrete numbers for real
 fault-tolerant architectures.
 
-Real devices add a constraint this lesson's lookup-table decode doesn't
-face at 3-qubit scale: speed. A physical qubit keeps <Term id="noise-decoherence">decohering</Term> while
+Real devices add a constraint that a 3-qubit lookup table never faces:
+speed. A physical qubit keeps <Term id="noise-decoherence">decohering</Term> while
 the syndrome is being measured and decoded, so the correction has to be
-computed and applied before that error information goes stale. Google's
-2023 <Term id="surface-codes">surface-code</Term> experiments paired syndrome extraction with a
-classical decoder running fast enough to keep pace with the device's
-measurement rate: a real-time computing problem sitting on top of the
-decode-table lookup this lesson builds, and one that gets harder as $n$
+computed and applied before that error information goes stale. Experimental
+<Term id="surface-codes">surface-code</Term> demonstrations pair syndrome extraction with a
+classical decoder, and keeping that decoder fast enough to match the
+device's measurement rate is a real-time computing problem sitting on top
+of the decode-table lookup itself. It gets harder as $n$
 grows and the lookup table stops being a table at all.
 
-## Step through a real correction cycle
+## Running a correction cycle
 
-The four-step recovery procedure above is what the simulator's
-real `runBitFlipCorrectionCycle` executes: measure every generator,
-decode the syndrome, apply the correction. Step through it yourself on
-the same 3-qubit bit-flip code whose parameters this lesson pinned down.
-
-<InteractiveSection title="Run the general recovery procedure" description="Check a single qubit (0, 1, or 2) and read off the syndrome (s1, s2). Confirm it matches Lesson 2's decode table, then check the recovered state's amplitude table against the uncorrupted encoded state: step 4's exact-recovery guarantee holds for every qubit you try. Then check two qubits at once, say 0 and 1, to drive the weight-2 scenario the prediction below and the distance-3 walkthrough both take apart, and read the recovered amplitudes carefully against the ones you started with.">
-  <LazySyndromeExplorer mode="bit-flip" />
-</InteractiveSection>
-
-The four-step procedure is identical for the dual phase-flip code
-from Lesson 3, encode, inject, diagnose, correct, run here end to
-end on either code so the "any stabilizer code" claim above isn't only
-demonstrated for one of the two:
-
-<InteractiveSection title="The same four steps, either code" description="Switch between the bit-flip and phase-flip codes and step through encode → inject → diagnose → correct. The syndrome table and the correction step are structurally identical between the two, the point Lesson 5's stabilizer formalism makes precise: this is one procedure, not two.">
-  <ErrorCorrectionCycle ariaLabel="A logical qubit encoded, hit with a real bit-flip or phase-flip error, and corrected via real syndrome extraction, for either the bit-flip or the phase-flip three-qubit code." />
-</InteractiveSection>
+Below, the four steps run on the 3-qubit bit-flip code: measure every
+generator, decode the syndrome, apply the correction.
 
 <PredictBeforeReveal
   question="An X error hits two qubits at once, qubit 0 and qubit 1. The code is only rated to correct one-qubit errors. What happens when you run the standard recovery procedure on it anyway?"
@@ -206,59 +181,62 @@ demonstrated for one of the two:
     { label: "The syndrome comes out (0,0), so nothing happens at all", value: "silent" },
   ]}
   correctValue="worsens"
-  explanation="The syndrome for X0X1 is (0,1), which the decode table reads as a single X error on qubit 2, a qubit the actual error never touched. Applying the prescribed fix, X on qubit 2, doesn't undo anything: it adds a third error on top of the two already there, and X0X1X2 is the undetectable weight-3 X error that swaps the logical alpha and beta outright. A distance-3 code doesn't just fail to help above its rated weight; it can actively convert a survivable-looking situation into a full logical error, worked out below."
+  explanation="The syndrome for $X_0X_1$ is (0,1), which the decode table reads as a single $X$ error on qubit 2, a qubit the actual error never touched. Applying the prescribed fix, $X$ on qubit 2, doesn't undo anything: it adds a third error on top of the two already there, and $X_0X_1X_2$ is the undetectable weight-3 X error that swaps the logical $\alpha$ and $\beta$ outright. A distance-3 code doesn't just fail to help above its rated weight; it can turn a survivable-looking situation into a full logical error, as worked out below."
 />
 
-## Distance three, checked at weight one and two
 
-**Confirm the bit-flip code's distance against $X$ errors is exactly 3,
-not less, by checking what happens for a weight-1 and a weight-2 $X$
-error.**
+<InteractiveSection title="Run the general recovery procedure" description="Put an X error on one qubit and compare the kets after correction with the encoded ones. Then put errors on qubits 0 and 1 together, the case from the prediction, and compare them again.">
+  <LazySyndromeExplorer mode="bit-flip" />
+</InteractiveSection>
 
-A weight-1 error (single $X$) always flips at least one of $Z_0Z_1,Z_1Z_2$
-(shown directly in Lesson 5), always detected and correctly reversed, as
-Lesson 2 verified. A weight-2 error, $X_0X_1$: syndrome from $Z_0Z_1$ is
-unchanged (both qubits it touches flipped together, preserving their
-parity), but $Z_1Z_2$'s syndrome *does* flip (qubit 1 flipped, qubit 2
-didn't), giving syndrome $(0,1)$, which the decode table reads as "error
-on qubit 2." Applying the recovery procedure's prescribed fix, $X_2$, to
-the already-corrupted state gives a net applied error of
-$X_0X_1\cdot X_2=X_0X_1X_2$, the weight-3 logical error
-identified below, so "recovery" here doesn't fail gently: it actively
-converts a 2-qubit error into a full logical bit flip
-($\alpha\leftrightarrow\beta$), confirmed directly by the engine (a
-$0.6,0.8$ encoding, hit by $X_0X_1$ and "recovered," comes out as
-$0.8,0.6$, swapped). Only the weight-3 error $X_0X_1X_2$ on its own,
-with no recovery attempted, is truly undetectable at the syndrome stage
-($Z_0Z_1$: both flip, parity preserved; $Z_1Z_2$: both flip, parity
-preserved) while still swapping $\alpha\leftrightarrow\beta$: an error
-that leaves no trace in the syndrome at all, confirming $d=3$ within
-the bit-flip error model. (For the full-Pauli distance, remember the
-single-$Z$ error from the parameters section: undetected, weight 1.)
+The four-step procedure is identical for the dual phase-flip code
+from [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code), with $X_0X_1$ and $X_1X_2$ as the generators and $Z$ as the correction.
 
-## Detected is not the same as handled
+## Checking the bit-flip code's distance
 
-<Callout type="warning">
+The distance against $X$ errors is 3 if every $X$ error of weight 1 or 2 is
+detected and some $X$ error of weight 3 is not. Each single $X$ flips at least
+one of $Z_0Z_1$ and $Z_1Z_2$ (shown in [Stabilizer Formalism Basics](/lessons/quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics)).
+A pair is detected too. $X_0X_1$ flips both qubits of $Z_0Z_1$, so that bit
+stays $0$, but it flips only one qubit of $Z_1Z_2$, which gives syndrome
+$(0,1)$, and the other two pairs go the same way. The decode table reads
+$(0,1)$ as an error on qubit 2 and applies $X_2$, which leaves
+$X_0X_1\cdot X_2=X_0X_1X_2$ on the register, a logical bit flip
+($\alpha\leftrightarrow\beta$). In the explorer above, an encoding with
+amplitudes $0.6$ and $0.8$, hit by $X_0X_1$ and "recovered", comes out with
+$0.8$ and $0.6$.
+
+$X_0X_1X_2$ on its own flips both qubits of each check, so it leaves no trace
+in the syndrome while still exchanging $\alpha$ and $\beta$. That makes
+$d=3$ against bit flips. Against all the Paulis the distance is 1, because of
+the single $Z$ above.
+
+The same pairing holds for every syndrome, not only for $(0,1)$:
+
+<SyndromePairs />
+
+## Common mistakes
+
+<Callout type="mistake">
 **Confusing "detected" with "safely handled."** The worked example's
 weight-2 case *does* trigger a nonzero syndrome, and the recovery
 procedure then converts the 2-qubit physical error into a full logical
 bit flip. A distance-3 code is only guaranteed correct for weight-1
 errors. Above that weight, running its recovery procedure can leave the
-logical state categorically worse off than doing nothing.
+logical state worse off than doing nothing.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming bigger n always means a better code.** $n$ counts physical
-qubits spent, which is a cost rather than a capability. The meaningful comparison is the
-ratio of $d$ (or correctable error count) to $n$, which is what makes
-$[[9,1,3]]$ (Shor) less resource-efficient than later codes with the same
-distance but fewer physical qubits (not covered in this course, but named
-here as a real, active research area).
+qubits spent, which is a cost. Compare $d$ (or the correctable error count)
+against $n$, and $[[9,1,3]]$ (Shor) comes out less resource-efficient than
+later codes with the same distance and fewer physical qubits, such as
+Steane's $[[7,1,3]]$ and the five-qubit $[[5,1,3]]$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Confirm the phase-flip code (Lesson 3) also has distance 3 against
+1. Confirm the phase-flip code also has distance 3 against
    its target errors, using the same argument with $X_0X_1X_2$ replaced
    by $Z_0Z_1Z_2$. Then find the weight-1 error its stabilizers cannot
    see, mirroring the bit-flip code's single-$Z$ blind spot.
@@ -270,8 +248,7 @@ here as a real, active research area).
    undetectable-and-harmful one; and the blind spot is a single $X$ on
    any qubit.
 
-   The generators are $X_0X_1$ and $X_1X_2$ (question 3 of the last
-   lesson), so every commutation question reduces to counting how many
+   The generators are $X_0X_1$ and $X_1X_2$, so every commutation question reduces to counting how many
    qubits an error shares a *different* Pauli with.
 
    Weight 1. $Z_0$ meets an $X$ on qubit 0 in the first generator only,
@@ -288,7 +265,7 @@ here as a real, active research area).
    Weight 3. $Z_0Z_1Z_2$ overlaps each generator on two qubits, both even
    counts, so the syndrome is $(0,0)$: undetectable. And it is not
    harmless. $Z|+\rangle=|-\rangle$ and $Z|-\rangle=|+\rangle$, so
-   $Z_0Z_1Z_2$ exchanges $|+++\rangle$ and $|---\rangle$, swapping
+   $Z_0Z_1Z_2$ exchanges $|{+}{+}{+}\rangle$ and $|{-}{-}{-}\rangle$, swapping
    $\alpha$ and $\beta$. Undetectable and logical at weight 3, nothing
    smaller: $d=3$ against $Z$ errors.
 
@@ -298,16 +275,17 @@ here as a real, active research area).
    $X|+\rangle=+|+\rangle$ and $X|-\rangle=-|-\rangle$, so
 
    $$
-   \alpha|+++\rangle+\beta|---\rangle
-   \;\xrightarrow{\;X_0\;}\;
-   \alpha|+++\rangle-\beta|---\rangle,
+   \begin{aligned}
+   \alpha|{+}{+}{+}\rangle+\beta|{-}{-}{-}\rangle
+   &\;\xrightarrow{\;X_0\;}\;\\
+   &\alpha|{+}{+}{+}\rangle-\beta|{-}{-}{-}\rangle,
+   \end{aligned}
    $$
 
    a logical $Z$ on the encoded qubit. Weight 1, undetectable, and it
    changes the logical state, so as a *general* quantum code the
    phase-flip code is $[[3,1,1]]$, exactly like its dual. The two codes
-   are the same object seen in two bases, and that includes their
-   weaknesses.
+   differ only by a Hadamard on every qubit, and so do their weaknesses.
 
    </details>
 
@@ -322,21 +300,18 @@ here as a real, active research area).
    way to write it is $t=\lfloor (d-1)/2\rfloor$, which gives
    $\lfloor 2\rfloor=2$.
 
-   Two things are worth adding, because "two errors" understates and the
-   question's premise overstates.
-
-   The understatement first. Those two errors may sit on any two of the
+   Those two errors may sit on any two of the
    five qubits, need not be Pauli, and need not be the same kind: an
    arbitrary rotation on one qubit and a partial dephasing on another is
-   covered, because Lesson 1's discretization argument applies to the
+   covered, because the discretization argument in [Why Quantum Errors Are Different](/lessons/quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different) applies to the
    pair exactly as it applies to one. The correctable set is every
    operator supported on at most 2 qubits, which is a large continuum,
    not ten cases.
 
-   Now the overstatement. No $[[5,1,5]]$ code exists. The quantum
+   Such a code cannot exist, though. The quantum
    Singleton bound requires $n-k\ge 2(d-1)$, and here that reads
    $5-1\ge 2(5-1)$, or $4\ge8$, which is false. Distance 5 on five
-   qubits is not a code nobody has found; it is arithmetically ruled out.
+   qubits is arithmetically ruled out.
    The familiar five-qubit code is $[[5,1,3]]$, which corrects one error
    and is optimal at that distance, while the standard distance-5 code
    protecting a single logical qubit is $[[11,1,5]]$. Doubling the
@@ -354,13 +329,13 @@ here as a real, active research area).
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Step 2, the table lookup. Step 1 does its job honestly and step 3
+   Step 2, the table lookup. Step 1 does its job and step 3
    executes faithfully; the information is destroyed in between, when a
    syndrome that is consistent with several errors is mapped to exactly
    one of them.
 
    Follow it through. Step 1 measures $Z_0Z_1$ and $Z_1Z_2$ and returns
-   $(0,1)$, which is genuinely nonzero and genuinely informative:
+   $(0,1)$, which is nonzero and informative:
    something is wrong. What it cannot say is *what*, because a syndrome
    does not determine an error. It determines only the error's coset:
    every operator differing from $X_2$ by a stabilizer or by a logical
@@ -371,21 +346,20 @@ here as a real, active research area).
    scoped to errors the code was designed for, and the register ends up
    under $X_0X_1X_2$.
 
-   The precise algebraic line between a harmless ambiguity and a fatal
-   one is worth stating, because both look identical at step 1. Two
-   errors $E$ and $E'$ share a syndrome when $E^\dagger E'$ commutes with
+   A harmless ambiguity and a fatal one look identical at step 1, and the
+   algebra separates them. Two errors $E$ and $E'$ share a syndrome when $E^\dagger E'$ commutes with
    every generator. If that product is *in* the stabilizer group, the
    ambiguity costs nothing: either error is undone by the same
    correction, which is the degeneracy the Shor code exploits. If it is
    outside the group, the product is a logical operator and picking wrong
    applies it. Here $X_2^\dagger\,X_0X_1 = X_0X_1X_2$, the logical $X$.
-   That is why this particular confusion is maximally expensive.
+   So this particular confusion is as expensive as one can be.
 
    The tempting reading is that step 2 is badly designed and should
    decline to guess when the evidence is ambiguous. It could, and some
    architectures do flag rather than correct. But declining is not
    neutral: it leaves $X_0X_1$ sitting on the register, which is also a
-   corrupted state, merely one that has been labelled. And the table's
+   corrupted state, merely one that has been labeled. And the table's
    choice is the right one under the noise model it assumes, since a
    single flip is far likelier than two whenever $p$ is small. Step 2 is
    a maximum-likelihood decoder doing its job correctly and being wrong
@@ -405,44 +379,43 @@ here as a real, active research area).
    floor from 1 to 3 and then stopped, because the outer layer
    manufactures weight-3 logical operators of its own.
 
-   Exhibit them. The Shor code's eight generators are the six inner
+   Here they are. The Shor code's eight generators are the six inner
    parities $Z_0Z_1,Z_1Z_2$ and their counterparts in the other two
    blocks, plus the two outer strings $X_0\cdots X_5$ and
    $X_3\cdots X_8$. Now consider $Z_0Z_3Z_6$, one $Z$ per block. It
    commutes with every inner generator, since $Z$ commutes with $Z$, and
    it overlaps each outer $X$ string on exactly two qubits, an even
    count, so it commutes with those too. It is undetectable. It is also
-   not a stabilizer, and it acts: it flips the sign inside all three
-   blocks at once, exchanging $|0_L\rangle$ and $|1_L\rangle$. That is
+   not a stabilizer: it flips the sign inside all three blocks at once, exchanging $|0_L\rangle$ and $|1_L\rangle$. That is
    the logical $X$, at weight 3. The logical $Z$ is $X_0X_1X_2$, one
    whole block, also weight 3. Distance is the smallest such weight, so
    $d=3$, and no rearrangement of these nine qubits will do better.
 
-   What the extra six bought is coverage, not depth. The 3-qubit code's
+   What the extra six bought is coverage of more error types. The 3-qubit
+   code's
    shortest undetectable-and-harmful operator was a single $Z$: weight
    $1$, so $[[3,1,1]]$ as a general quantum code and $d=3$ only if you
    promise it will never see a phase error. Shor's construction
    eliminates every weight-1 and weight-2 operator of that kind, for
-   every Pauli type, giving a genuine $[[9,1,3]]$. The purchase was the
-   removal of a promise, which is worth more than it sounds: a code whose
-   distance figure carries an asterisk about the error model is not a
-   code you can build a fault-tolerant architecture on.
+   every Pauli type, giving a $[[9,1,3]]$. You no longer have to promise
+   anything about which errors occur.
 
-   The extra qubits bought one further thing with no classical
-   counterpart, and the lesson names it in passing. $Z_0$, $Z_1$ and
+   The extra qubits bought one more thing with no classical counterpart. $Z_0$, $Z_1$ and
    $Z_2$ within a block produce the same syndrome *and* are repaired by
    the same correction, because they differ by stabilizers. The code
    never has to determine which of the three was hit. That is
-   degeneracy, and it is why the Shor code beats the naive counting a
-   classical intuition would predict.
+   degeneracy, and it can be counted: "no error" and the 27 single-qubit
+   Paulis produce only 22 distinct syndromes, not the 28 that one per
+   case would need.
 
-   Getting to $d=5$ is a different kind of work, not more of the same.
-   You would need every logical operator to have weight at least 5, and
-   stacking repetition codes cannot deliver that, since each layer's
-   logical operator is only as heavy as one block. It takes either a
-   better-designed code, such as $[[11,1,5]]$, or a code family with a
-   size dial, which is exactly what the surface code provides in the next
-   lesson.
+   Getting to $d=5$ costs wider checks or a different design. The same
+   construction with five blocks of five gives a $[[25,1,5]]$ code, and
+   concatenating the Shor code with itself gives $[[81,1,9]]$, but in
+   both the outer $X$ checks get wider (ten qubits each in the first).
+   The other routes are a better-designed code, such as $[[11,1,5]]$, or
+   a code family whose distance grows while its checks stay the same
+   size, which is what the surface code provides, in
+   [Surface Codes: A Conceptual Introduction](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction).
 
    </details>
 
@@ -451,7 +424,7 @@ here as a real, active research area).
 ## Summary
 
 - The general recovery procedure: measure every stabilizer, look up the
-  syndrome, apply the matching correction, which is what Lesson 2's
+  syndrome, apply the matching correction, which is what the bit-flip code's
   circuit already implements.
 - $[[n,k,d]]$ notation: $n$ physical qubits, $k$ logical qubits, distance
   $d$. The bit-flip and phase-flip codes each reach distance 3 against
@@ -461,12 +434,3 @@ here as a real, active research area).
   qubits within its error model, verified directly for the bit-flip
   code's weight-1 (corrected), weight-2 (detected but miscorrected), and
   weight-3 (undetectable) $X$-error cases.
-
-## The family real hardware is building
-
-<NextDiscovery>
-[Surface Codes: A Conceptual Introduction](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction) is the family of codes
-real quantum hardware roadmaps actually build toward: higher distance,
-much better qubit efficiency, at the cost of substantially more complex
-syndrome decoding.
-</NextDiscovery>

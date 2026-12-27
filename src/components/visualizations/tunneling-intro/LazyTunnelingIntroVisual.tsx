@@ -14,7 +14,7 @@ const TunnelingIntroVisual = dynamic(
   () => import("./TunnelingIntroVisual").then((mod) => mod.TunnelingIntroVisual),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="tunneling-intro" variant="standard" />,
   }
 );
 
@@ -28,7 +28,7 @@ export function LazyTunnelingIntroVisual() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <TunnelingIntroVisual /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <TunnelingIntroVisual /> : <SimulatorSkeleton name="tunneling-intro" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

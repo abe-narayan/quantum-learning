@@ -21,10 +21,8 @@
  *    guards that the extracted metas never drift from the real modules.
  *
  * Why registry generation exists at all: `src/lib/problems/registry.ts`
- * previously hand-maintained one `import` + one array entry per problem
- * (423 problems as of writing — see docs/ARCHITECTURE.md, "Deliberately not
- * attempted this session" from an earlier pass, which flagged this exact
- * pattern as a scaling/merge-conflict risk). Unlike
+ * previously hand-maintained one `import` + one array entry per problem, which
+ * does not scale and invites merge conflicts. Unlike
  * `src/lib/content/lessons.ts`'s lesson auto-discovery, this can't switch to
  * *runtime* (async, dynamic-`import()`-based) discovery: the registry lookup
  * functions are called synchronously at MDX module top level and across the

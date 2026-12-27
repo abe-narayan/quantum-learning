@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazySyndromeExplorer } from "@/components/simulators/syndrome-explorer/LazySyndromeExplorer";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
+import { SurfacePatchErrors, SurfaceWindow } from "@/components/visualizations/lazy";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction"
@@ -10,39 +10,43 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Surface Codes: A Conceptual Introduction",
   description:
-    "Why real quantum hardware roadmaps build toward surface codes rather than the Shor code: nearest-neighbor-only stabilizers on a 2D grid, arbitrarily improvable distance, and an honest account of why this platform doesn't simulate one.",
+    "Error correction on a flat grid where every check touches only neighboring qubits.",
   course: "error-correction-and-fault-tolerance",
   module: "surface-codes-a-conceptual-introduction",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 30,
+  estimatedMinutes: 35,
+  symbols: ["zCheck", "xCheck"],
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map"],
   objectives: [
     "Describe the surface code's 2D lattice structure and its two types of local stabilizers",
-    "Explain why nearest-neighbor-only stabilizers matter for real hardware, using this platform's own qubit-connectivity-free engine as a contrast",
-    "State precisely why this platform covers surface codes conceptually rather than in simulated code",
+    "Explain why nearest-neighbor-only stabilizers matter for real hardware, in contrast to a simulation, where any two qubits can interact",
+    "State what simulating even a small surface code would additionally require",
   ],
 };
 
-<LessonHook eyebrow="Local stabilizers, arbitrarily large grids">
-The Shor code needs stabilizers spanning six qubits at a time and offers no way to improve its distance without a redesign. The surface code fixes both: no stabilizer ever touches more than 4 neighboring qubits, however large the grid grows.
+<LessonHook eyebrow="Checks that stay local">
+The Shor code needs checks spanning six qubits, and enlarging it only makes them wider. The surface code never asks a check to touch more than four neighboring qubits, however large the grid.
 </LessonHook>
 
-## Two problems that appear only when you build it
+## What goes wrong with the Shor code on hardware?
 
-The Shor code has two problems that only show up when you try to build it.
-Its $X$-type stabilizers span six of its nine qubits at once, two whole
-blocks of three, which means gates between qubits that are nowhere near
-each other on a chip. And there is no dial to turn: wanting more
-protection means designing a different code.
+The Shor code's $X$-type stabilizers span six of its nine qubits at once, two
+whole blocks of three, and on a chip that means gates between qubits that are
+nowhere near each other. Protection is also awkward to turn up. Whether you
+enlarge the blocks ($d$ blocks of $d$ qubits give distance $d$) or
+concatenate the code with itself (9 qubits, then 81, then 729), the checks
+grow wider.
 
-The **<Term id="surface-codes">surface code</Term>** fixes both, and that is why it, rather than
-anything in the last four lessons, is what fault-tolerance roadmaps are
-built around. Its stabilizers touch 4 neighbouring qubits on a 2D grid,
-and never more, however large the grid becomes, and protection increases
-by making the grid bigger with the same pattern repeated.
+The **<Term id="surface-codes">surface code</Term>** fixes both, so it is
+what many fault-tolerance roadmaps are built around. Its stabilizers touch at
+most 4 neighboring qubits on a 2D grid, however large the grid becomes, and
+you get more protection by making the grid bigger with the same pattern
+repeated. It is not the only route: IBM's published architecture uses
+bivariate bicycle codes, a low-density parity-check family with fixed-weight
+checks that reach beyond neighboring qubits.
 
-## A lattice, local checks, and distance from grid size
+## How the surface code is laid out
 
 ### The lattice structure
 
@@ -51,81 +55,35 @@ one per grid vertex and one per grid face, are each a product of $Z$'s
 (vertex stabilizers) or $X$'s (face stabilizers) on the 4 qubits touching
 that vertex or face, still 4 qubits **regardless of how large
 the grid grows** (on a finite patch, stabilizers along the boundary are
-smaller, never larger). This is the key structural improvement over the 3- and
-9-qubit codes: every one of this course's earlier codes needed a
-stabilizer touching *every* qubit in some group; a surface code's
-stabilizers stay local and small, however large the overall code gets.
+smaller, never larger). The Shor code's $X$-type stabilizers each act on
+six qubits and would only get wider as it grows; a surface-code stabilizer
+acts on at most four.
 
-Name the layout, because there are two of them and you will meet both.
-The one drawn here, qubits on edges with one stabilizer per vertex and
-one per face, is the **unrotated** (or planar) surface code, and it is
-the layout this curriculum builds on: Apex's Surface Codes in Depth lays
-out a complete distance-3 patch of exactly this lattice, coordinate by
-coordinate. The other is the **rotated** surface code, which tilts the
-lattice by 45 degrees, puts the data qubits on vertices instead of edges,
-and reaches the same distance with roughly half as many of them, which is
-why hardware demonstrations run it. Same code family, different
-bookkeeping. So a surface-code figure elsewhere that looks nothing like
-this one is not a contradiction, and every qubit count below is the
-unrotated one.
+There are two common layouts. The one drawn here, with qubits on edges and
+one stabilizer per vertex and one per face, is the **unrotated** (or planar)
+surface code. [Surface Codes in Depth](/lessons/apex/fault-tolerance-frontiers/surface-codes-in-depth) lays
+out a complete distance-3 patch of this lattice, coordinate by coordinate.
+The **rotated** surface code tilts the lattice by 45 degrees, puts the data
+qubits on vertices instead of edges, and reaches the same distance with
+roughly half as many of them, which is why hardware demonstrations run it. It
+is the same code family drawn differently. Unless it says otherwise, a qubit
+count below is for the unrotated layout.
 
-A $3\times3$-vertex window makes the pattern concrete: physical
-qubits (small squares) sit on every edge between neighboring vertices,
-twelve of them here. The **vertex stabilizer** highlighted at the center
-is a product of $Z$ on the 4 qubits touching that vertex; the **face
-stabilizer** highlighted at top left is a product of $X$ on the 4 qubits
-bordering that face. The two double-outlined qubits belong to *both*
-highlighted stabilizers at once. Count them: exactly two, and that number
-is not decoration, as the prediction after the figure works out.
+A $3\times3$-vertex window shows the pattern. Physical qubits (dots) sit on
+every edge between neighboring vertices, twelve of them here. The **vertex
+stabilizer**, a Z check <Sym name="zCheck" />, sits on the center vertex and
+is a product of $Z$ on the 4 qubits touching that vertex. The **face
+stabilizer**, an X check <Sym name="xCheck" />, sits on the upper left face
+and is a product of $X$ on the 4 qubits bordering that face. The two ringed
+qubits belong to *both* at once.
 
-One thing that twelve is not is a code size. This is a window onto the
-lattice's interior, drawn to show the repeating tile, and a real
-distance-3 patch has to close off its boundary as well; doing that
-properly brings the count to the 13 data qubits the distance section
-below arrives at. Every other vertex and face in a larger grid has the
-identical local pattern, just repeated:
+Twelve is not the size of a code. The drawing is a window onto the lattice's
+interior, showing the repeating tile, and a distance-3 patch also has to
+close off its boundary, which brings the count to the 13 data qubits worked
+out below. Every other vertex and face in a larger grid repeats the same local
+pattern.
 
-<ScrollableFigure label="Unrotated surface code lattice with one vertex stabilizer and one face stabilizer highlighted">
-  <svg width={300} height={280} viewBox="0 0 300 280" role="img" aria-label="A 3 by 3 grid of vertices from the interior of an unrotated surface-code lattice, with twelve physical qubits drawn as small squares, one on each of the twelve edges between neighboring vertices. A Z-type vertex stabilizer is highlighted at the center, covering the 4 qubits on the edges meeting that vertex. An X-type face stabilizer is highlighted at the top left, covering the 4 qubits bordering that face. Two qubits carry a double outline because they belong to both highlighted stabilizers at once.">
-    <line x1={60} y1={60} x2={150} y2={60} className="stroke-border" strokeWidth={2} />
-    <line x1={150} y1={60} x2={240} y2={60} className="stroke-border" strokeWidth={2} />
-    <line x1={60} y1={140} x2={150} y2={140} className="stroke-border" strokeWidth={2} />
-    <line x1={150} y1={140} x2={240} y2={140} className="stroke-border" strokeWidth={2} />
-    <line x1={60} y1={220} x2={150} y2={220} className="stroke-border" strokeWidth={2} />
-    <line x1={150} y1={220} x2={240} y2={220} className="stroke-border" strokeWidth={2} />
-    <line x1={60} y1={60} x2={60} y2={140} className="stroke-border" strokeWidth={2} />
-    <line x1={60} y1={140} x2={60} y2={220} className="stroke-border" strokeWidth={2} />
-    <line x1={150} y1={60} x2={150} y2={140} className="stroke-border" strokeWidth={2} />
-    <line x1={150} y1={140} x2={150} y2={220} className="stroke-border" strokeWidth={2} />
-    <line x1={240} y1={60} x2={240} y2={140} className="stroke-border" strokeWidth={2} />
-    <line x1={240} y1={140} x2={240} y2={220} className="stroke-border" strokeWidth={2} />
-    <rect x={93} y={48} width={24} height={24} rx={4} className="fill-accent/25 stroke-accent" strokeWidth={2} />
-    <rect x={183} y={48} width={24} height={24} rx={4} className="fill-muted-foreground/10 stroke-muted-foreground" strokeWidth={1.5} />
-    <rect x={93} y={208} width={24} height={24} rx={4} className="fill-muted-foreground/10 stroke-muted-foreground" strokeWidth={1.5} />
-    <rect x={183} y={208} width={24} height={24} rx={4} className="fill-muted-foreground/10 stroke-muted-foreground" strokeWidth={1.5} />
-    <rect x={48} y={88} width={24} height={24} rx={4} className="fill-accent/25 stroke-accent" strokeWidth={2} />
-    <rect x={48} y={168} width={24} height={24} rx={4} className="fill-muted-foreground/10 stroke-muted-foreground" strokeWidth={1.5} />
-    <rect x={228} y={88} width={24} height={24} rx={4} className="fill-muted-foreground/10 stroke-muted-foreground" strokeWidth={1.5} />
-    <rect x={228} y={168} width={24} height={24} rx={4} className="fill-muted-foreground/10 stroke-muted-foreground" strokeWidth={1.5} />
-    <rect x={183} y={128} width={24} height={24} rx={4} className="fill-brand/25 stroke-brand" strokeWidth={2} />
-    <rect x={138} y={168} width={24} height={24} rx={4} className="fill-brand/25 stroke-brand" strokeWidth={2} />
-    <rect x={91} y={126} width={28} height={28} rx={4} className="fill-none stroke-accent" strokeWidth={2} />
-    <rect x={96} y={131} width={18} height={18} rx={3} className="fill-brand/25 stroke-brand" strokeWidth={2} />
-    <rect x={136} y={86} width={28} height={28} rx={4} className="fill-none stroke-accent" strokeWidth={2} />
-    <rect x={141} y={91} width={18} height={18} rx={3} className="fill-brand/25 stroke-brand" strokeWidth={2} />
-    <circle cx={60} cy={60} r={4} className="fill-foreground" />
-    <circle cx={150} cy={60} r={4} className="fill-foreground" />
-    <circle cx={240} cy={60} r={4} className="fill-foreground" />
-    <circle cx={60} cy={140} r={4} className="fill-foreground" />
-    <circle cx={150} cy={140} r={5.5} className="fill-brand" />
-    <circle cx={240} cy={140} r={4} className="fill-foreground" />
-    <circle cx={60} cy={220} r={4} className="fill-foreground" />
-    <circle cx={150} cy={220} r={4} className="fill-foreground" />
-    <circle cx={240} cy={220} r={4} className="fill-foreground" />
-    <text x={150} y={20} textAnchor="middle" className="fill-brand text-[11px] font-medium">Z vertex stabilizer</text>
-    <text x={70} y={252} textAnchor="middle" className="fill-accent text-[11px] font-medium">X face stabilizer</text>
-  </svg>
-</ScrollableFigure>
+<SurfaceWindow />
 
 <PredictBeforeReveal
   question="The highlighted vertex stabilizer is a product of Z's; the highlighted face stabilizer is a product of X's; and the figure shows them sharing exactly two qubits. X and Z anticommute on any qubit they share. So do these two stabilizers commute, or anticommute?"
@@ -136,28 +94,19 @@ identical local pattern, just repeated:
     { label: "The question does not apply: an all-Z operator and an all-X operator are not comparable this way", value: "na" },
   ]}
   correctValue="commute"
-  explanation="Lesson 5's counting rule decides it: two Pauli strings commute when they anticommute on an even number of qubits. Here the count is 2, so the two minus signs multiply back to plus, and the stabilizers commute. That is not luck about this one pair. On a square lattice, a vertex and a face either share no qubits at all or share exactly two, so every vertex stabilizer commutes with every face stabilizer, everywhere on the grid. That matters because stabilizer generators have to commute with each other to be measurable together at all: a pair that anticommuted could never both be assigned a definite eigenvalue, and the code would have no code space to protect. The whole lattice construction is built to keep that overlap even."
+  explanation="The counting rule from Stabilizer Formalism Basics decides it: two Pauli strings commute when they anticommute on an even number of qubits. Here the count is 2, so the two minus signs multiply back to plus, and the stabilizers commute. This holds for every pair. On a square lattice, a vertex and a face either share no qubits at all or share exactly two, so every vertex stabilizer commutes with every face stabilizer, everywhere on the grid. It has to be that way, because stabilizer generators must commute with each other to be measured together: a pair that anticommuted could never both have a definite eigenvalue, and the code would have no code space to protect. The lattice is built to keep that overlap even."
 />
 
-### Try it: the vertex and face mechanisms, already simulated
+### The Z-type and X-type parity checks
 
-The two stabilizer types pictured above are not a new mechanism. The vertex
-stabilizer's all-Z pattern is the Z-type parity check Lesson 2's bit-flip
-code used to catch X errors. The face stabilizer's all-X pattern is Lesson
-3's phase-flip code catching Z errors. Both are this platform's
-`runBitFlipCorrectionCycle` and `runPhaseFlipCorrectionCycle`, unchanged,
-relabelled "vertex" and "face" once the qubits are laid out on a grid
-instead of a line.
-
-Inject an error into each below and watch the same engine run, at the
-3-qubit scale it does simulate.
-
-<InteractiveSection title="The vertex and face mechanisms, already simulated" description="First, the Z-type mechanism the surface code's vertex stabilizers generalize, catching X errors. Second, the X-type mechanism the face stabilizers generalize, catching Z errors. Inject an error on each and confirm the syndrome and the recovery. This is the local stabilizer idea above, running at the scale this platform builds and verifies.">
-  <div className="flex flex-col gap-6">
-    <LazySyndromeExplorer mode="bit-flip" />
-    <LazySyndromeExplorer mode="phase-flip" />
-  </div>
-</InteractiveSection>
+The two stabilizer types pictured above are built from a mechanism you have
+already used. The vertex stabilizer's all-Z pattern is the kind of parity
+check [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) used to catch X errors, and the face
+stabilizer's all-X pattern is the kind [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code)
+used to catch Z errors, each now on four qubits of a grid instead of two on
+a line. The decoding does not carry over unchanged: neighboring checks
+share qubits, so a whole grid of syndrome bits has to be interpreted at
+once, which takes a matching decoder rather than a four-entry table.
 
 ### Distance scales with grid size
 
@@ -167,108 +116,92 @@ opposite one, so it tracks the patch's linear size: widen the lattice and
 every such chain gets longer. A distance-$d$ unrotated patch holds
 $2d^2-2d+1$ data qubits for 1 logical qubit, which is $13$ at $d=3$ and
 $1741$ at $d=30$. (The rotated layout reaches the same distance with
-$d^2$ data qubits, so $9$ and $900$. Both are $O(d^2)$, which is the
-scaling the rest of this course cares about; the constant is what
-hardware cares about.)
-Where reaching a larger distance with the Shor code means a different,
-hand-designed construction, a surface code's distance is one tunable
-parameter. Build a bigger grid, get a more robust code, with the same
-stabilizer *pattern* repeated. Engineering effort goes into making more of
-the same thing rather than into inventing a new thing, which is the
-difference between a research result and a manufacturing plan.
+$d^2$ data qubits, so $9$ and $900$. Both are $O(d^2)$, and the constant in
+front is what hardware cares about.)
+With Shor's construction, a larger distance means ever wider checks. With a
+surface code, distance is one tunable parameter. Build a bigger grid with the
+same stabilizer *pattern* repeated and you get a more robust code, so the
+engineering goes into making more of the same thing and there is nothing new
+to invent at each distance.
+
+The distance-3 patch is small enough to try by hand. A check reads $1$ when
+an odd number of its qubits carry an error it can see, so a chain of errors
+lights checks only at its ends. Start with the short chain, then run one from
+edge to edge.
+
+<SurfacePatchErrors />
 
 ### Why locality matters for real hardware
 
-Every code this course built and simulated used `applyCNOT` and
-`applyControlledGate` between whichever two qubit indices a lesson
-specified; this platform's engine has no notion of physical qubit
-*layout* or *connectivity* at all, so any two qubits can interact as
-easily as any other. Real hardware is not like this: physical qubits sit
-at fixed locations, and a two-qubit gate is far easier (and far less
-error-prone) between physically adjacent qubits than between distant
-ones. A stabilizer needing only 4 *neighbouring* qubits, and never a
-long-range interaction across the device, is implementable on hardware with
-purely local connectivity.
+Every code so far let any two qubits interact, with no notion of physical
+qubit *layout* or *connectivity*. Much real hardware is not like this. On a superconducting chip, for one, physical
+qubits sit at fixed locations and are wired for two-qubit gates only to
+nearby partners, so anything further apart has to be routed there. (Ions
+sharing a trap and movable neutral atoms are less restricted.) A stabilizer
+needing only 4 *neighboring* qubits, and never a long-range interaction
+across the device, is implementable on hardware with purely local
+connectivity.
 
-That is the reason surface codes, and not the Shor code, are what
-superconducting and neutral-atom roadmaps are built around. It is a
-constraint invisible from inside this course's simulator, where any two
-qubit indices interact as easily as any others, and decisive the moment you
-build anything.
+That is a main reason surface codes, and not the Shor code, are such a
+common choice for hardware with fixed, local wiring. A circuit on paper does
+not show the constraint, but on a chip like that it decides what you can run.
 
-### Scope: conceptual only
+### What simulating a surface code would take
 
 Simulating even a small surface code (distance 3, needing 13 data qubits
 plus 12 stabilizer-measurement ancillas, arranged and
-connected on a real 2D pattern) is substantially more engineering than this
-course's `errorCorrection.ts` builds. Real
+connected on a real 2D pattern) is substantially more engineering than the
+3-qubit codes need. Real
 implementations also need a nontrivial *decoding* algorithm (commonly
 <Term id="mwpm-decoding">minimum-weight perfect matching</Term>) to interpret many simultaneous syndrome
 measurements, itself a serious piece of software distinct from the
-simple lookup table Lesson 2's 3-qubit code could use. This is named
-explicitly as out of scope, not glossed over: this course teaches the
-structural *idea* (local stabilizers, tunable distance) precisely, without
-claiming a working simulated implementation that doesn't exist here.
+simple lookup table the 3-qubit code in [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) could use.
 
-## An architectural insight, not a mathematical one
+## Why hardware groups choose surface codes
 
-The surface code's core insight is architectural, not purely
-mathematical: trade some qubit efficiency (more physical qubits per
-logical qubit than a hypothetical "optimal" code) for a stabilizer
-structure that physically-constrained hardware can measure at all. That is
-the kind of tradeoff the Quantum Hardware track explores from the
-engineering side.
+The choice is about architecture more than mathematics. You give up some
+qubit efficiency (more physical qubits per logical qubit than a hypothetical
+"optimal" code) and get a stabilizer structure that physically-constrained
+hardware can measure at all.
 
-None of this is only conceptual. In December 2024, Google's Willow chip ran
-the distance-scaling experiment this lesson describes: distance-3,
-distance-5 and distance-7 surface-code patches on the same device, each a
-bigger grid of the same local stabilizer pattern (rotated patches, as
-hardware always builds). The logical error rate
-dropped roughly in half with each distance increase.
+The distance scaling has been measured. In 2024, Google's Willow
+chip ran distance-3, distance-5 and distance-7 surface-code patches on the
+same device, each a bigger rotated grid of the same local stabilizer pattern. The logical error rate dropped roughly
+in half with each distance increase.
 
-That halving is the whole claim. It is the measured version of "distance is
-a single tunable parameter", and it is the difference between a code that
-works on paper and a code you would build a machine around.
-
-## Qubit counts at distance three, side by side
-
-**Compare qubit efficiency: the Shor code's 9 physical qubits for
-distance 3, versus the unrotated surface code's 13 data qubits for the
-same distance.**
+## Surface code and Shor code qubit counts
 
 A distance-3 unrotated surface code needs $2(3)^2-2(3)+1=13$ data qubits
 against the Shor code's 9, *plus* 12 ancilla qubits, one per stabilizer
 measurement (the stabilizer count is also $O(d^2)$). At distance 3 the
-surface code is the more expensive of the two, and that is worth sitting
-with rather than explaining away. The real advantage shows up at *larger*
-distance: reaching distance 11, say, needs a Shor-style code with an
-entirely different, much larger hand-designed construction, while a
-surface code just needs a bigger patch of the *same* repeated stabilizer
-pattern, 221 data qubits placed by the identical local rule. That is an
-engineering and design advantage that grows with scale, not a
-small-distance one.
+unrotated surface code is the more expensive of the two, and the rotated
+layout only ties at 9. The real advantage shows up at *larger* distance,
+and it is not the qubit count. Shor's construction enlarged to 11 blocks
+of 11 reaches distance 11 on 121 qubits, but its $X$ checks then span 22
+qubits. The unrotated surface code spends 221 data qubits, and every check
+still acts on at most four neighbors, placed by the identical local rule
+as at distance 3. That advantage is in engineering and design, and it grows
+with scale.
 
-## Fewer qubits is not the advantage
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming surface codes always use fewer qubits than the Shor code.**
-At distance 3 the surface code is the more expensive one, 13 data qubits
-against 9 (or 9 against 9 in the rotated layout). Its real advantage is
-in how its qubit count and stabilizer structure scale to *larger*
-distances with a repeated, local pattern, not in beating the Shor code
-outright at distance 3.
+At distance 3 the unrotated surface code is the more expensive one, 13
+data qubits against 9, and the rotated layout only ties, 9 against 9. Its
+real advantage is that its checks stay small and local at *larger*
+distances, with a repeated pattern, not that it beats Shor's construction
+on qubit count.
 </Callout>
 
-<Callout type="note">
-**Believing this platform's flexible any-qubit-to-any-qubit gates reflect
-real hardware.** They don't: this engine's gate functions accept any
-two qubit indices with no notion of physical distance, which is precisely
-why surface codes' locality requirement is a *real hardware constraint*
-this platform's engine doesn't model or need to model for its educational
-purposes.
+<Callout type="mistake">
+**Assuming every chip offers the any-qubit-to-any-qubit gates a simulation
+does.** A simulated gate accepts any two qubit indices with no notion of
+physical distance, so it never shows the locality constraint that makes
+surface codes attractive on hardware with fixed wiring.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does a vertex stabilizer's 4-qubit locality remain exactly 4,
    regardless of whether the overall grid is $3\times3$ or $30\times30$?
@@ -276,46 +209,46 @@ purposes.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the stabilizer is defined by a vertex's *neighbourhood*, not
+   Because the stabilizer is defined by a vertex's *neighborhood*, not
    by the code. A vertex of a square lattice has four incident edges,
    qubits live on edges, so the vertex operator is a product of four
    $Z$s. Tiling more of the plane adds more vertices; it does not give
    any existing vertex a fifth edge.
 
-   That sounds like a small observation and it is the entire design. Put
-   it beside the earlier codes and the contrast is sharp. The bit-flip
-   code's checks are parities of a *block*, and the Shor code's outer
-   checks span two whole blocks, so in both cases the check weight is
-   tied to the code size: make the code bigger and the checks get wider.
-   The surface code cuts that link by defining checks geometrically. Code
-   size is how much lattice you lay down; check weight is a property of
-   the tile, and the tile never changes.
+   The design rests on this small observation. Put it beside the Shor code
+   and the contrast is sharp. The Shor code's
+   outer checks span two whole blocks, so their weight is tied to the
+   block size: make the blocks bigger and those checks get wider. (A plain
+   repetition code keeps weight-2 checks at any length, but it only ever
+   gains distance against one error type.) The surface code protects
+   against both types without that cost by defining checks geometrically.
+   Code size is how much lattice you lay down; check weight is a property
+   of the tile, and the tile never changes.
 
-   Why it matters is worth spelling out, because "local checks are nice"
-   undersells it. A weight-$w$ stabilizer needs roughly $w$ two-qubit
+   A weight-$w$ stabilizer needs roughly $w$ two-qubit
    gates and an ancilla to measure, and every one of those gates can
-   itself fail. If $w$ grew with the distance $d$, then each round of
-   syndrome extraction on a bigger code would inject more errors than the
-   round before, and beyond some size the extra distance would be
-   swallowed by the noise of measuring it. There would be no threshold at
-   all, only a best grid size. Constant check weight is the property that
-   makes "just build a bigger patch" a coherent plan rather than a
-   diminishing return.
+   itself fail. If $w$ grew with the distance $d$ and each check were
+   still measured directly, every check would get noisier as the code
+   grew, and beyond some size the extra distance could be swallowed by the
+   noise of measuring it: a best size instead of a threshold.
+   Concatenated codes have checks that widen with every level and still
+   have a threshold, but only because each level is run using the
+   protected operations of the level below. Constant check weight spares
+   the surface code that hierarchy, which is what makes "just build a
+   bigger patch" a coherent plan.
 
-   One honest refinement, since the lesson's count of 4 is a statement
-   about the bulk. On Kitaev's original toric code, where the
+   The count of 4 is a statement about the bulk. On Kitaev's original toric code, where the
    lattice wraps around a torus and has no edges, every vertex really
    does have degree 4 and every stabilizer really is weight 4. On the
    planar patch that hardware actually builds, vertices on the boundary
-   have only three incident edges and carry weight-3 stabilizers, with
-   weight-2 at the corners. The claim that survives is the one that
-   matters: check weight is bounded by a constant that does not depend on
-   $d$.
+   have only three incident edges and carry weight-3 stabilizers. (In the
+   rotated layout the boundary stabilizers have weight 2.) What holds everywhere is that check weight is bounded by a constant that
+   does not depend on $d$.
 
    </details>
 
 2. Explain, using the distance-and-correctable-error relationship from
-   the last lesson, why a distance-30 surface code tolerates far more
+   [Syndrome Measurement and the Recovery Map](/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map), why a distance-30 surface code tolerates far more
    simultaneous errors than a distance-3 one.
 
    <details className="answer-reveal">
@@ -327,10 +260,9 @@ purposes.
    $t=\lfloor(3-1)/2\rfloor=1$ and $d=30$ gives
    $t=\lfloor(30-1)/2\rfloor=14$. One guaranteed error becomes fourteen,
    for a cost of $2(30)^2-2(30)+1=1741$ rather than $13$ data qubits in
-   the unrotated layout this lesson draws.
+   the unrotated layout drawn above.
 
-   The reason distance tracks the grid's width is geometric, and it is
-   worth seeing rather than accepting. A logical operator on the surface
+   The reason distance tracks the grid's width is geometric. A logical operator on the surface
    code is a chain of single-qubit Paulis running all the way across the
    patch from one boundary to the opposite one. Any shorter chain has
    loose ends, and a loose end sits inside some stabilizer that it
@@ -339,36 +271,34 @@ purposes.
    cheapest such chain is a straight line, whose length is the grid's
    linear size. Distance is the length of the shortest way across.
 
-   Two things that the bare number $14$ gets wrong, in opposite
-   directions, are both worth carrying.
-
-   It badly understates typical performance. Fourteen is a worst-case
+   Typical performance is much better than $14$ suggests. Fourteen is a worst-case
    guarantee over *every* weight-14 error, and the surface code corrects
-   far more than that almost all the time. What actually determines
+   far more than that almost all the time. What determines
    success is not how many errors occurred but whether the error chain
    and the decoder's chosen correction chain together close into a loop
    that wraps the patch. Fifty errors scattered randomly across a
    distance-30 lattice form short, well-separated chains that
-   minimum-weight matching pairs up correctly; fifteen errors arranged in
-   a line across the patch defeat it. This gap between worst case and
-   typical case is why the surface code's threshold sits near
-   $1\%$ while codes with better distance-per-qubit ratios do worse in
-   practice.
+   minimum-weight matching pairs up correctly; sixteen errors placed
+   along a single straight path across the patch defeat it, because
+   supplying the other fourteen is then cheaper than undoing the sixteen
+   (at fifteen it is a coin toss). This gap between worst case and typical
+   case is why decoding, not raw distance, determines how well a surface
+   code performs.
 
-   And it says nothing about the cost of getting there. $1741$ data
+   The number $14$ also says nothing about cost. $1741$ data
    qubits, plus $1740$ measurement ancillas, one per stabilizer, buys one
    logical qubit good against fourteen errors per round. The rotated
-   layout would do it for $900$ and $899$, which is a real saving and
-   changes none of what follows. The scaling is
-   $O(d^2)$ physical qubits for $O(d)$ distance, which is the honest
-   price of the locality that makes the whole thing buildable, and the
-   number the capstone's overhead discussion is really about.
+   layout would do it for $900$ and $899$, a saving that changes none of
+   what follows. The scaling is
+   $O(d^2)$ physical qubits for $O(d)$ distance, which is the
+   price of the locality that makes the code buildable, and the number the
+   capstone's overhead discussion is about.
 
    </details>
 
-3. Name one piece of real hardware engineering (not covered by this
-   platform's engine) that a working surface-code implementation would
-   need beyond what Lessons 2 and 3's 3-qubit codes required.
+3. Name one piece of real hardware engineering that a working surface-code
+   implementation would need beyond what the 3-qubit bit-flip and
+   phase-flip codes required.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -377,7 +307,7 @@ purposes.
    that ingests a continuous stream of syndrome measurements and returns
    a correction fast enough to keep up with the device.
 
-   The engine's decode step is `decodeBitFlipSyndrome`, a four-entry
+   The 3-qubit code's decode step is a four-entry
    lookup with no notion of time in it. A surface code cannot work that
    way. Its syndrome is hundreds of bits per round, rounds arrive every
    microsecond or so, and interpreting them means solving a
@@ -386,22 +316,23 @@ purposes.
    the decoder thinks, so a decoder that averages slower than the
    measurement rate accumulates an unbounded backlog and the error
    information goes stale faster than it can be used. This is why the
-   Google result the lesson cites is reported as a decoder achievement as
+   Google result above is reported as a decoder achievement as
    much as a physics one, and why decoding hardware is built in FPGAs and
    custom silicon rather than run as a script.
 
    The strongest rival for this answer, and arguably the better one, is
-   repeated syndrome measurement under *faulty* measurement. This
-   platform's `measureQubit` is exact, so one round of syndromes is
+   repeated syndrome measurement under *faulty* measurement. The
+   simulated ancilla measurements are exact, so one round of syndromes is
    definitive. On real hardware the ancilla readout itself fails, so a
    single round cannot be trusted: you measure $d$ rounds and decode the
    result as a three-dimensional problem in space and time, matching
    defects across rounds as well as across the lattice. That is a
    stronger answer than the decoder in one respect, because it changes
-   the code being decoded rather than only the engineering around it.
+   the problem the decoder has to solve, not only how fast it must solve
+   it.
 
-   Others, named briefly because they are all real and none of them
-   appear in this course's engine: an ancilla qubit per stabilizer with
+   Others, none of which shows up when you simulate the 3-qubit codes: an
+   ancilla qubit per stabilizer with
    fast, non-demolition readout and reset inside the cycle time; a
    deliberate ordering of the four CNOTs in each stabilizer circuit,
    since a careless order lets one ancilla fault propagate into two data
@@ -414,8 +345,8 @@ purposes.
 
 4. Why might a hardware platform with only nearest-neighbor qubit
    connectivity struggle to implement the *Shor* code efficiently, even
-   though this platform's own engine implements it (conceptually) with no
-   difficulty at all?
+   though in a simulation any two qubits can interact as easily as any
+   other?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -423,11 +354,11 @@ purposes.
    Because the Shor code's $X$-type stabilizers, $X_0\cdots X_5$ and
    $X_3\cdots X_8$, each span six qubits drawn from two different blocks.
    Measuring one means coupling a single ancilla to all six, and on a
-   nearest-neighbour device an ancilla can only touch the qubits
+   nearest-neighbor device an ancilla can only touch the qubits
    physically beside it.
 
-   The workaround is routing, and routing is expensive in exactly the
-   currency error correction cannot spend. To interact two distant
+   The workaround is routing, and it is expensive in the currency error
+   correction can least spare. To interact two distant
    qubits you SWAP one along a chain until it is adjacent to the other,
    and each SWAP is three CNOTs. So a stabilizer measurement acquires a
    circuit depth proportional to the physical separation of its
@@ -435,11 +366,11 @@ purposes.
    SWAPs move errors as well as states, so one fault mid-route can be
    carried onto a qubit the error never touched. Syndrome extraction
    stops being a cheap side observation and becomes the dominant source
-   of noise, which is the circuit-level version of Lesson 2's
-   $p<\tfrac12$ crossover: a check that injects more errors than it
+   of noise, which is the circuit-level version of the
+   $p<\tfrac12$ crossover in [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code): a check that injects more errors than it
    catches makes the encoded qubit worse than the bare one.
 
-   The engine sees none of this because `applyCNOT` takes two integer
+   A simulation sees none of this because a simulated CNOT takes two integer
    indices and does linear algebra. $\text{CNOT}(0,5)$ costs precisely
    what $\text{CNOT}(0,1)$ costs, which is nothing, because the model has
    no representation of where a qubit is. That is the right simplification
@@ -447,8 +378,7 @@ purposes.
    build, and the gap between those two is most of what the Quantum
    Hardware track is about.
 
-   One sharpening, because the obvious summary is slightly off. The
-   problem is not that six is bigger than four. A weight-6 stabilizer
+   The obvious summary, that six is bigger than four, is slightly off. A weight-6 stabilizer
    whose six qubits sat in a row would be perfectly buildable, and a
    weight-4 stabilizer whose four qubits were scattered across the chip
    would not be. Locality is the property that matters, and weight is
@@ -458,11 +388,11 @@ purposes.
    concatenating it to reach a larger distance stretches those checks
    further across the device with every level.
 
-   And the honest limit of the argument: at nine qubits, the Shor code is
+   One limit of the argument: at nine qubits, the Shor code is
    small enough that a real device could route it with a handful of
    SWAPs and survive. The objection is not that the Shor code is
-   unbuildable. It is that nothing about it gets easier as it grows,
-   which is the only property that matters for a machine.
+   unbuildable. It is that nothing about it gets easier as it grows, and
+   for building a machine that is what counts.
 
    </details>
 
@@ -472,33 +402,23 @@ purposes.
 
 - Surface codes use local stabilizers of weight at most 4 on a 2D grid, a
   structural improvement over the Shor code's whole-group stabilizers.
-- This lesson draws the **unrotated** layout, data qubits on lattice
-  edges, $2d^2-2d+1$ of them at distance $d$. The **rotated** layout that
+- The **unrotated** layout puts data qubits on lattice edges, $2d^2-2d+1$
+  of them at distance $d$. The **rotated** layout that
   hardware runs reaches the same distance with $d^2$ data qubits on the
   vertices of a tilted grid. Same code family, so a figure drawn the
   other way is not a different answer.
 - Distance scales directly with grid size, using a single repeated
   stabilizer pattern rather than a new hand-designed construction per
   distance.
-- Local stabilizers match real hardware's nearest-neighbor connectivity
-  constraints, a genuine engineering reason, not just a mathematical
-  preference, for their dominance in real roadmaps.
-- This platform covers the structural idea conceptually; simulating even
-  a small surface code (plus its decoding algorithm) is explicitly out of
-  scope.
+- Local stabilizers match the nearest-neighbor connectivity of much real
+  hardware, superconducting chips above all. That is an engineering reason
+  for their place in many roadmaps.
+- Simulating even a distance-3 surface code takes 13 data qubits, 12
+  ancillas and a decoding algorithm such as minimum-weight perfect matching.
 
-## What all of this costs
-
-<NextDiscovery>
-Next, the capstone: [Fault-Tolerant Thresholds and Resource Overhead](/lessons/quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead),
-which quantifies exactly how many physical qubits real roadmaps expect to
-need per logical qubit, tying this course's abstract distance parameter
-to concrete numbers.
-
-Surface codes are CSS codes, built the same way from a (topological
-rather than Hamming) pair of classical codes. [CSS Codes and the General Stabilizer Formalism](/lessons/quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism)
-builds that general machinery explicitly, on the smaller Steane
-$[[7,1,3]]$ code, where every stabilizer, commutation check, and the code
-distance itself can be verified directly rather than only described
-conceptually.
-</NextDiscovery>
+Surface codes are CSS codes, built from a pair of topological classical codes
+in place of Hamming codes.
+[CSS Codes and the General Stabilizer Formalism](/lessons/quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism)
+builds that general machinery on the smaller $[[7,1,3]]$ Steane code, where you
+can check every stabilizer, every commutation relation and the code distance
+directly.

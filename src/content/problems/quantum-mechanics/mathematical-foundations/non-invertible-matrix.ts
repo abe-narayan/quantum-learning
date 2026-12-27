@@ -14,7 +14,7 @@ export const nonInvertibleMatrix: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which of the following matrices is NOT invertible?",
+    prompt: "Which of the following matrices is not invertible?",
     options: [
       { id: "a", text: "$\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$" },
       { id: "b", text: "$\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$" },

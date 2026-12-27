@@ -1,35 +1,18 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { InteractiveSection } from "@/components/mdx/InteractiveSection";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
-import { periodFindingMeasurementDistribution, classicalOrder } from "@/lib/quantum/shor";
+import { PeriodSpectrum } from "@/components/visualizations/lazy";
+import { periodFindingMeasurementDistribution } from "@/lib/quantum/shor";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-algorithms-ii/worked-example-factoring-15"
 );
 
-export const periodDistribution = periodFindingMeasurementDistribution(7, 15, 6);
-
-export const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-export const factorA = 7;
-export const factorN = 15;
-export const trueOrderR = classicalOrder(factorA, factorN);
-export const measuredOutcomes = [0, 16, 32, 48];
-export const measuredGcds = measuredOutcomes.map((k) => gcd(k, 64));
-export const measuredCandidateR = measuredOutcomes.map((k, i) => 64 / measuredGcds[i]);
-export const measuredReducedNum = measuredOutcomes.map((k, i) => k / measuredGcds[i]);
-export const measurementFrames = measuredOutcomes.map((k, i) => ({
-  paramLabel: `measured x = ${k}  →  x/64 = ${measuredReducedNum[i]}/${measuredCandidateR[i]} (reduced)`,
-  bars: [
-    { label: "candidate r (this measurement)", value: measuredCandidateR[i], highlight: measuredCandidateR[i] !== trueOrderR },
-    { label: "true r (classicalOrder)", value: trueOrderR, highlight: false }
-  ]
-}));
+export const factorSets = [{ a: 7, r: 4, p: periodFindingMeasurementDistribution(7, 15, 6).map((v) => Math.round(v * 1e6) / 1e6) }];
 
 export const lessonMeta = {
   title: "Worked Example: Factoring 15",
   description:
-    "Every piece from the last two lessons run end to end on N=15: the quantum period-finding circuit's exact output, a peak read off and checked against the classical order, then the gcd step that finishes the factorization, with an honest account of what did and didn't need a quantum computer.",
+    "Shor's algorithm on N = 15, from the circuit's output to the factors 3 and 5.",
   course: "quantum-algorithms-ii",
   module: "worked-example-factoring-15",
   order: 1,
@@ -38,88 +21,87 @@ export const lessonMeta = {
   prerequisites: ["quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit"],
   objectives: [
     "Run the complete factor-15 pipeline: quantum period-finding output, period recovery, classical gcd",
-    "Identify exactly which step used quantum interference and which steps were classical arithmetic",
-    "Explain why this toy example does not demonstrate a real cryptographic-scale quantum advantage",
+    "Identify which step used quantum interference and which steps were classical arithmetic",
+    "Explain why this toy example does not demonstrate a cryptographic-scale quantum advantage",
   ],
 };
 
-<LessonHook eyebrow="Not a description, a run">
-This lesson does not describe Shor's algorithm running. It runs it: N=15, worked by hand, step by step, through this platform's own engine.
+<LessonHook eyebrow="Shor's algorithm, run end to end">
+To factor 15 with base $a=7$ and six counting qubits, the quantum computer hands back 0, 16, 32 or 48. One of those four gives the wrong period and another gives no information at all.
 </LessonHook>
 
-## Small enough to check every step by hand
+## Why N = 15
 
 $N=15$ is the standard first example for Shor's algorithm because it is
-small enough to compute every step by hand and to run through this
-platform's engine, which makes this an end-to-end demonstration rather
-than a description of one.
+small enough to compute every step by hand and to run numerically. Of the
+four steps below, only one is quantum.
 
-Two things are worth watching for as it runs. First, exactly one of the
-four steps is quantum. Second, one of the four possible measurement
-outcomes gives the wrong period and another gives no information, which is
-the kind of detail a clean summary of the algorithm leaves out.
-
-## Four steps, from one choice to two factors
+## The four steps
 
 ### Step 1: choose a
 
-Pick $a=7$ (coprime to $15$; checked by $\gcd(7,15)=1$).
+Pick $a=7$. It is coprime to $15$: $15=2(7)+1$, so
+$\gcd(7,15)=\gcd(7,1)=1$ by Euclid's algorithm.
 
 ### Step 2: the quantum period-finding circuit
 
-With $t=6$ counting qubits, `periodFindingMeasurementDistribution(7, 15,
-6)` gives four peaks, at outcomes $0,16,32,48$, each with probability
-$0.25$, and numerically zero everywhere else. This is the one quantum step
-in the whole pipeline: the <Term id="phase-interference">interference</Term> pattern produced by applying the
-QFT to the counting register after the modular-exponentiation state was
-prepared.
+With $t=6$ counting qubits, the period-finding distribution for $a=7$, $N=15$
+has four peaks, at outcomes $0,16,32,48$, each with probability
+$0.25$, and zero everywhere else. This is the only quantum step:
+the <Term id="phase-interference">interference</Term> pattern you get by applying the
+QFT to the counting register after preparing the modular-exponentiation
+state.
 
-<BarChart
-  bars={Array.from({ length: 16 }, (_, i) => ({ label: String(i * 4), value: periodDistribution[i * 4], highlight: periodDistribution[i * 4] > 0 }))}
-  maxValue={0.5}
-  ariaLabel="Measurement probability at every fourth outcome of the period-finding distribution for a=7, N=15, t=6 counting qubits"
+<PeriodSpectrum
+  sets={factorSets}
+  fractions
+  caption="All 64 outcomes for a = 7, N = 15 and six counting qubits. Each peak is labeled with x/64 in lowest terms, the number the classical post-processing starts from. Dots on the axis are outcomes with probability zero."
+/>
+
+<PredictBeforeReveal
+  question="A run returns $x = 0$, $16$, $32$ or $48$, each with probability $1/4$. Reduce $x/64$ and take the denominator as the candidate for $r$. For how many of the four outcomes is that the true period, $r = 4$?"
+  options={[
+    { label: "All four of them", value: "four" },
+    { label: "Three of them", value: "three" },
+    { label: "Two of them", value: "two" },
+    { label: "Only one of them", value: "one" },
+  ]}
+  correctValue="two"
+  explanation="$16/64 = 1/4$ and $48/64 = 3/4$ both give the denominator 4. $32/64 = 1/2$ gives 2, which is too small, and $x = 0$ reduces to $0/1$ and says nothing about $r$."
 />
 
 ### Step 3: read off the period
 
 A single measurement returns one of the four peak locations at random,
 say $32$. Dividing by $2^t=64$ gives the fraction $32/64=1/2$. In general
-this fraction approximates $k/r$ for some integer $k$; the classical
-continued-fractions algorithm (not implemented here, see the last
-lesson's scope note) would recover $r=4$ from it reliably even when the
-fraction doesn't reduce as cleanly as this particular outcome does. For
-this specific worked example, the reduced fraction's denominator, $2$,
-undersells the true period. This is a known subtlety of continued
-fractions recovery ($k$ and $r$ can share a common factor, here $k=2,r=4$
-both divisible by $2$), and it is why real implementations run the circuit
-several times and combine results rather than trusting one shot. This
-platform's `classicalOrder(7, 15)` confirms the true period independently:
+this fraction approximates $k/r$ for some integer $k$, and the classical
+continued-fractions algorithm (run step by step by the simulator in
+[The Quantum Period-Finding Circuit](/lessons/quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit))
+extracts the denominator, which equals $r$ whenever $k$
+and $r$ share no common factor. This outcome is not so lucky:
+the reduced fraction's denominator, $2$,
+undersells the true period, because $k=2$ and $r=4$ are both divisible
+by $2$. That is why real implementations run the circuit
+several times and combine results rather than trusting one shot. Trial
+multiplication confirms the true period independently:
 $r=4$.
 
-<InteractiveSection title="Not every outcome recovers r cleanly" description="Slide through each of the 4 equally-likely measurement outcomes (0, 16, 32, 48) and watch what a naive fraction reduction of x/64 alone would conclude about r, compared against the true r=4 from classicalOrder. x=16 and x=48 recover r=4 correctly. x=32 reduces to 1/2 and undersells r as 2, the exact subtlety described above. x=0 reduces to 0/1 and gives no usable information at all. Half the outcomes here are unhelpful, which is why real implementations repeat the circuit rather than trusting one shot.">
-  <BarChartExplorer
-    frames={measurementFrames}
-    sliderLabel="which peak was measured"
-    ariaLabel="Candidate order r inferred from a single measured outcome's reduced fraction, compared to the true order r=4, for each of the four possible period-finding measurement outcomes"
-    maxValue={trueOrderR}
-  />
-</InteractiveSection>
+The four outcomes are equally likely. Reducing $x/64$ and taking the
+denominator as the candidate for $r$, then checking it with $7^r\bmod 15$,
+gives:
+
+| outcome | $x/64$ reduced | candidate $r$ | $7^r \bmod 15$ | verdict |
+|---|---|---|---|---|
+| $x=0$ | $0/1$ | 1 | 7 | no information |
+| $x=16$ | $1/4$ | 4 | 1 | correct |
+| $x=32$ | $1/2$ | 2 | 4 | too small |
+| $x=48$ | $3/4$ | 4 | 1 | correct |
+
+Half the outcomes do not give $r$ on their own.
 
 ### Step 4: the classical reduction
 
-<PredictBeforeReveal
-  question="r=4 is even, and a^(r/2)=7²mod15=4, not ≡ −1. Everything is in place for the reduction from Lesson 1. Before computing gcd(4−1,15) and gcd(4+1,15) directly: what are the two factors of 15 you expect to fall out?"
-  options={[
-    { label: "3 and 5", value: "3-5" },
-    { label: "1 and 15 (the reduction fails here)", value: "trivial" },
-    { label: "5 and 5", value: "5-5" },
-    { label: "There's not enough information yet", value: "unknown" },
-  ]}
-  correctValue="3-5"
-  explanation="gcd(4−1,15)=gcd(3,15)=3 and gcd(4+1,15)=gcd(5,15)=5: the two prime factors of 15, computed rather than looked up. That is the payoff the previous lessons' machinery was built for. It is also, worth saying plainly, a number you could have factored in your head, and the honest version of this demonstration is that it shows the mechanism rather than any advantage."
-/>
-
-From Lesson 1's reduction: $r=4$ is even, $a^{r/2}=7^2\bmod15=49\bmod15=4$,
+From [the reduction](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding): $r=4$ is even, $a^{r/2}=7^2\bmod15=49\bmod15=4$,
 not $\equiv-1\equiv14\pmod{15}$, so the reduction applies cleanly.
 $\gcd(4-1,15)=\gcd(3,15)=3$, $\gcd(4+1,15)=\gcd(5,15)=5$.
 
@@ -127,7 +109,7 @@ $$
 \boxed{15 = 3 \times 5}
 $$
 
-## Exactly one step needed a quantum computer
+## Which step was quantum?
 
 One step in this pipeline needed a quantum computer: producing the
 period-finding distribution's sharp peaks through interference. Every other
@@ -135,29 +117,20 @@ step (picking $a$, checking $\gcd(a,N)=1$, interpreting the measured
 fraction, computing $a^{r/2}\bmod N$, running Euclid's algorithm twice) is
 classical computation a laptop performs instantly.
 
-This is the worked version of Lesson 1's claim: the <Term id="quantum-advantage-supremacy">quantum speedup</Term> lives
+As [Shor's Algorithm: Factoring via Period Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding) argued, the <Term id="quantum-advantage-supremacy">quantum speedup</Term> lives
 in one narrow subroutine rather than throughout the algorithm.
 
 <PipelineDiagram
   steps={[
-    { label: "Pick a = 7", detail: "gcd(7, 15) = 1" },
+    { label: <>Pick <var>a</var> = 7</>, detail: "gcd(7, 15) = 1" },
     { label: "Quantum: period-finding circuit", detail: "peaks at 0, 16, 32, 48", highlight: true },
-    { label: "Read off r = 4", detail: "classicalOrder(7, 15) = 4" },
-    { label: "gcd(a^(r/2) ± 1, N)", detail: "3 × 5 = 15" }
+    { label: <>Read off <var>r</var> = 4</>, detail: "brute-force check: 7⁴ mod 15 = 1" },
+    { label: "gcd(7² ± 1, 15)", detail: "3 × 5 = 15" }
   ]}
-  ariaLabel="The full factor-15 pipeline, with the single genuinely quantum step highlighted"
+  ariaLabel="The four steps of factoring 15. Only step 2, period finding, runs on the quantum computer"
 />
 
-## Confirming the choice was legitimate
-
-**Confirm $\gcd(7,15)=1$ directly, verifying $a=7$ was a legitimate
-choice.**
-
-$15=2(7)+1$, so $\gcd(7,15)=\gcd(7,1)=1$ (Euclid's algorithm, one step).
-This confirms $7$ is coprime to $15$, so the whole pipeline above was
-valid to run.
-
-## Four bits against a few thousand
+## Why this is no threat to RSA
 
 <Callout type="mistake">
 **Treating "factoring 15" as evidence Shor's algorithm threatens real
@@ -165,36 +138,31 @@ RSA keys today.** $15$ has $4$ bits; real RSA keys have thousands. Running
 this exact pipeline at cryptographically relevant size needs a
 controlled-modular-exponentiation circuit with thousands of logical
 qubits and deep circuits, protected by <Term id="quantum-error-correction">error correction</Term>: engineering far
-beyond both this course's toy engine and current quantum hardware. This
-worked example demonstrates the *mechanism*, not a practical attack.
+beyond current quantum hardware. Factoring $15$ is no practical attack.
 </Callout>
 
-<Callout type="warning">
-**Assuming a single measurement always gives the exact period directly.**
-Here it happened to reduce cleanly to $r/2$ instead of $r$ itself. Real
-implementations account for this by running the circuit multiple times
-and combining results, not by trusting one shot.
-</Callout>
+## Practice questions
 
-## Practice Questions
-
-1. Repeat the pipeline for $N=21$, $a=2$ (order $r=6$, from earlier
-   practice): predict the period-finding peaks with $t=6$ counting qubits,
+1. Repeat the pipeline for $N=21$, $a=2$ (order $r=6$, found in
+   [Shor's Algorithm: Factoring via Period Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding)): predict the period-finding peaks with $t=6$ counting qubits,
    then carry out the classical reduction to find $21$'s factors.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The peaks first, and this case does *not* behave like $N=15$.
+   Start with the peaks, which do *not* behave as they did for $N=15$.
    $2^t/r = 64/6 = 10.667$ is not an integer, so amplitude cannot
    concentrate on exact multiples. It concentrates on the nearest integers
    to $k\cdot 64/6$ for $k=0,\dots,5$, which are
 
    $$
-   0,\ 10.67,\ 21.33,\ 32,\ 42.67,\ 53.33 \ \longrightarrow\ 0,\ 11,\ 21,\ 32,\ 43,\ 53 .
+   \begin{aligned}
+   &0,\ 10.67,\ 21.33,\ 32,\ 42.67,\ 53.33 \\
+   &\quad\longrightarrow\ 0,\ 11,\ 21,\ 32,\ 43,\ 53 .
+   \end{aligned}
    $$
 
-   The engine agrees precisely: those six outcomes are the six largest,
+   The computed distribution agrees: those six outcomes are the six largest,
    with probability $0.167$ at $0$ and $32$ (where the multiple is exact)
    and $0.114$ at the four rounded ones, about $79\%$ of the total. Unlike
    the $N=15$ run there is no floor of exact zeros; the remaining $21\%$
@@ -206,22 +174,20 @@ and combining results, not by trusting one shot.
    $8\neq20$, so the reduction applies. Then
 
    $$
-   \gcd(8-1,\,21)=\gcd(7,21)=7, \qquad \gcd(8+1,\,21)=\gcd(9,21)=3,
+   \begin{aligned}
+   \gcd(8-1,\,21)&=\gcd(7,21)=7, \\
+   \gcd(8+1,\,21)&=\gcd(9,21)=3,
+   \end{aligned}
    $$
 
    giving $21 = 3\times7$.
 
-   The instructive difference from the lesson's $N=15$ run is entirely in
+   The only difference from the $N=15$ run is in
    step 2. Both reductions are identical arithmetic; the quantum output is
    clean in one case and smeared in the other, purely because $4$ divides
    $64$ and $6$ does not. Since $r$ is unknown before you run, a real
    implementation must assume the smeared case, which is what continued
    fractions and repeated runs are for.
-
-   The wrong turn is predicting six sharp peaks at multiples of $10.667$
-   and reporting non-integer outcome labels. A measurement returns an
-   integer between $0$ and $63$; the non-integer multiples are where the
-   peaks *would* be if they could, and rounding is what actually happens.
 
    </details>
 
@@ -235,33 +201,20 @@ and combining results, not by trusting one shot.
    $16/64$ reduces to $1/4$, whose denominator is $4$, and yes, that is
    the correct $r$.
 
-   Compare all four possible outcomes for this run, which the engine's
-   distribution says are equally likely at $0.25$ each:
-   $0/64 \to 0/1$, denominator $1$, no information at all;
-   $16/64 \to 1/4$, denominator $4$, correct;
-   $32/64 \to 1/2$, denominator $2$, an undercount;
-   $48/64 \to 3/4$, denominator $4$, correct.
-
-   So two of the four outcomes give $r$ directly, one gives a proper
-   divisor of it, and one gives nothing. The mechanism is that the
-   measured outcome is $k\cdot2^t/r$ for a uniformly random $k$ in
+   It works because the measured outcome is $k\cdot2^t/r$ for a uniformly random $k$ in
    $\{0,\dots,r-1\}$, and reducing $k/r$ to lowest terms recovers $r$
    exactly when $\gcd(k,r)=1$. Here $k=1$ and $k=3$ are coprime to $4$ and
    work; $k=2$ shares a factor and undersells; $k=0$ collapses entirely.
 
-   That is the honest reason real implementations repeat the circuit. A
+   That is why real implementations repeat the circuit. A
    single shot succeeds with probability $\phi(r)/r$, which is $1/2$ here,
    and combining the denominators from a few shots by least common
-   multiple recovers $r$ with high probability. It also explains why the
-   lesson's chosen illustration, $x=32$, was the awkward one: it was
-   picked to show the failure mode rather than to flatter the algorithm.
+   multiple recovers $r$ with high probability.
 
-   The wrong turn is reading a denominator of $2$ as evidence that the
-   period really is $2$ and moving on. It would send you into the
-   reduction with $a^{r/2}=7^1=7$, and $\gcd(6,15)=3$, $\gcd(8,15)=1$: one
-   real factor and one trivial, so you would still stumble onto $3$ here,
-   but only by luck. Verifying the candidate $r$ by checking
-   $a^{r}\equiv1\pmod N$ costs one modular exponentiation and catches it.
+   If you had taken $r=2$ from $x=32$ and gone on, $a^{r/2}=7$ gives
+   $\gcd(6,15)=3$ and $\gcd(8,15)=1$, so you would stumble onto $3$ by luck.
+   Checking $a^{r}\equiv1\pmod N$ costs one modular exponentiation and
+   catches the wrong $r$.
 
    </details>
 
@@ -287,27 +240,23 @@ and combining results, not by trusting one shot.
    returns to $1$, so it has a pre-period before entering its cycle and is
    not purely periodic in $x$.
 
-   That last point is what breaks the circuit rather than merely the
+   That last point breaks the circuit as well as the
    definition. The QFT extraction assumes $f(x)=a^x\bmod N$ is periodic
    from $x=0$ onward, so that grouping the sum by residue class mod $r$
    gives equal-sized classes whose phases interfere cleanly. An eventually
    periodic function with a lead-in has classes of unequal size, the
-   cancellation is no longer exact, and the peaks blur or shift. The
-   engine's `classicalOrder` refuses such an $a$ outright, which is the
-   same boundary enforced in code.
+   cancellation is no longer exact, and the peaks blur or shift.
 
-   The wrong turn is treating the gcd check as a formality that a
-   well-chosen random $a$ will pass anyway. It usually will, since for
-   $N=pq$ only a $1/p+1/q$ fraction of bases fail, but the check costs
-   almost nothing and its failure is a *win*, not an error. It is the one
-   place in Shor's algorithm where bad luck hands you the answer for free.
+   A random $a$ usually passes, since for $N=pq$ only about a $1/p+1/q$
+   fraction of bases share a factor with $N$, and when one does you get that
+   factor for free.
 
    </details>
 
 4. List, in order, every step of this worked example that was purely
    classical computation, and the one step that was not. Then say which of
    those classical steps stay cheap at cryptographic scale, and which one
-   in this demonstration would not.
+   in this example would not.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -315,34 +264,27 @@ and combining results, not by trusting one shot.
    In order: (1) pick $a=7$, classical. (2) check $\gcd(7,15)=1$ by
    Euclid, classical. (3) run the period-finding circuit and measure,
    **quantum**, and the only quantum step. (4) reduce the measured
-   fraction $32/64$ to identify $r$, classical. (5) compute
+   fraction $32/64$ to a candidate for $r$, classical. (5) compute
    $a^{r/2}=7^2\bmod15=4$, classical. (6) run Euclid twice on
    $\gcd(3,15)$ and $\gcd(5,15)$, classical. Five classical steps around
    one quantum one.
 
    At cryptographic scale every one of those classical steps stays cheap,
-   and that is why the reduction counts as a reduction. Euclid's
+   as a useful reduction requires. Euclid's
    algorithm is $O(\log^2 N)$; modular exponentiation by square-and-multiply
    is $O(\log^3 N)$; continued fractions on a fraction with denominator
    $2^t$ is polynomial in $t$. None of them is the bottleneck at any size.
 
-   The step that would not stay cheap is one this demonstration used
-   without listing it: `classicalOrder(7,15)`, the brute-force order check
+   The step that would not stay cheap is one this example used
+   without listing it: the brute-force order check
    that confirmed $r=4$ independently. Brute force costs $O(r)$
    multiplications and $r$ can be about the size of $N$, so it is
    exponential in the digit count. It appears here only as a checking
    tool, and it is exactly the job the quantum step exists to replace. A
-   real run has no such oracle and must trust the measured outcome, which
-   is why the fraction-reduction subtlety in question 2 matters.
-
-   The wrong turn is describing Shor's algorithm as "a quantum algorithm
-   for factoring" and leaving it there. Five of six steps run on a laptop,
-   the quantum computer is asked one narrow question, and the honest
-   summary is that Shor's algorithm is a classical factoring algorithm
-   with one exponentially expensive subroutine offloaded. It is also worth
-   saying plainly, as the lesson does, that $15=3\times5$ is a number you
-   could factor in your head: this run demonstrates the mechanism and no
-   advantage whatsoever.
+   real run has no such oracle. It can still check a candidate cheaply,
+   by testing whether $a^r\equiv1\pmod N$ and whether the gcd's give real
+   factors, which is how the fraction-reduction subtlety in question 2
+   gets caught.
 
    </details>
 
@@ -351,21 +293,10 @@ and combining results, not by trusting one shot.
 ## Summary
 
 - $N=15$, $a=7$: quantum period-finding gives peaks at multiples of $16$;
-  the true period $r=4$ is confirmed via `classicalOrder`.
+  the true period $r=4$ is confirmed by trial multiplication.
 - The classical reduction ($a^{r/2}\bmod N$, two gcd computations) gives
   $15=3\times5$ directly.
-- Exactly one step, the period-finding measurement distribution's
-  interference pattern, is quantum; everything else is classical
-  arithmetic, run instantly on ordinary hardware.
-- This toy example demonstrates Shor's algorithm's mechanism honestly; it
-  is not, and does not claim to be, a cryptographically relevant
-  factorization.
-
-## A completely different style of algorithm
-
-<NextDiscovery>
-Up next, [The Variational Principle and Ansatz Circuits](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits) is a completely
-different style of quantum algorithm, built for today's noisy, small
-quantum devices rather than the large fault-tolerant machines Shor's
-algorithm needs.
-</NextDiscovery>
+- Only the period-finding step is quantum. The rest is classical
+  arithmetic that runs instantly on ordinary hardware.
+- Factoring $15$ shows how Shor's algorithm works and poses no threat to
+  RSA.

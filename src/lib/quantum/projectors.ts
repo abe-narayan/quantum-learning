@@ -30,8 +30,8 @@ export function outerProduct(ket: readonly Complex[], bra: readonly Complex[]): 
  * for several vectors spanning a degenerate eigenspace, it's the
  * higher-rank projector onto that whole eigenspace. Callers are
  * responsible for passing an orthonormal set (not re-verified here,
- * matching this codebase's convention of trusting internal callers — see
- * docs/ARCHITECTURE.md). Pass `someStateVector.amplitudes` directly for
+ * because the callers are all inside this codebase). Pass
+ * `someStateVector.amplitudes` directly for
  * qubit-register examples, or a plain `Complex[]` for others.
  */
 export function projectorOntoSubspace(vectors: readonly (readonly Complex[])[]): Matrix {

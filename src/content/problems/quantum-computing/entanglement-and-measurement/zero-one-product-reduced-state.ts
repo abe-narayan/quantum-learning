@@ -36,16 +36,16 @@ export const zeroOneProductReducedState: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "That is qubit 0's state, not qubit 1's: in |01⟩, qubit 0 is |0⟩ and qubit 1 is |1⟩.",
-      c: "$I/2$ (maximally mixed) only arises from tracing out an entangled partner. $|01\rangle$ is a product state, so both reduced states stay pure.",
-      d: "Nothing in |01⟩ involves the X basis; both qubits sit in computational-basis eigenstates.",
+      b: "That is qubit 0's state, not qubit 1's: in $|01\\rangle$, qubit 0 is $|0\\rangle$ and qubit 1 is $|1\\rangle$.",
+      c: "For a pure global state, a maximally mixed $I/2$ reduced state arises only from entanglement with the traced-out partner. $|01\\rangle$ is a product state, so both reduced states stay pure.",
+      d: "Nothing in $|01\\rangle$ involves the X basis; both qubits sit in computational-basis eigenstates.",
     },
-    defaultIncorrectFeedback: "|01⟩ is a product state, so its reduced states are the individual factors, unchanged.",
+    defaultIncorrectFeedback: "$|01\\rangle$ is a product state, so its reduced states are the individual factors, unchanged.",
   },
   hints: [
-    { text: "|01⟩ = |0⟩ (qubit 0) ⊗ |1⟩ (qubit 1), a product state." },
+    { text: "$|01\\rangle = |0\\rangle$ (qubit 0) ⊗ $|1\\rangle$ (qubit 1), a product state." },
     { text: "For a product state, the partial trace returns the untouched factor exactly." },
-    { text: "Which factor is qubit 1's part of |01⟩?" },
+    { text: "Which factor is qubit 1's part of $|01\\rangle$?" },
   ],
   solution: {
     steps: [
@@ -58,9 +58,9 @@ export const zeroOneProductReducedState: MultipleChoiceProblem = {
     correctIdea: "A product state's reduced states are simply its individual factors, unchanged by the partial trace.",
     whyCorrect: "This is the sanity-check property partial trace must satisfy, verified directly in this lesson.",
     whyWrong: [
-      { optionId: "b", text: "Reports qubit 0's factor. In |01⟩, qubit 0 is |0⟩ and qubit 1 is |1⟩." },
-      { optionId: "c", text: "A maximally mixed reduced state only arises when the traced-out partner was entangled, and |01⟩ is a product." },
-      { optionId: "d", text: "Brings in the X basis, which nothing in |01⟩ involves. Both qubits sit in computational-basis states." },
+      { optionId: "b", text: "Reports qubit 0's factor. In $|01\\rangle$, qubit 0 is $|0\\rangle$ and qubit 1 is $|1\\rangle$." },
+      { optionId: "c", text: "A maximally mixed reduced state only arises when the traced-out partner was entangled, and $|01\\rangle$ is a product." },
+      { optionId: "d", text: "Brings in the X basis, which nothing in $|01\\rangle$ involves. Both qubits sit in computational-basis states." },
     ],
   },
 };

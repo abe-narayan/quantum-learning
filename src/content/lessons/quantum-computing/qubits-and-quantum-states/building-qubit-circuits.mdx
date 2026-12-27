@@ -2,6 +2,7 @@ import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/La
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { CircuitStateStepper } from "@/components/visualizations/CircuitStateStepper";
+import { HzhOnSphere } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/qubits-and-quantum-states/building-qubit-circuits"
@@ -22,46 +23,39 @@ export const lessonMeta = {
   ],
   objectives: [
     "Compute the net effect of a sequence of single-qubit gates",
-    "Prove the identity HZH = X and explain what it means geometrically",
+    "Prove the identity $HZH = X$ and explain what it means geometrically",
     "Predict measurement statistics after a multi-gate sequence",
   ],
 };
 
 <LessonHook eyebrow="Nothing new, everything at once">
-Nine lessons have built, piece by piece, everything needed to describe a single qubit and everything that can happen to it. This lesson introduces nothing new. It is where those pieces get used together.
+Apply $H$ to a qubit, then $Z$, then $H$ again. The three gates together do what a single $X$ gate does.
 </LessonHook>
 
-## The thing you will spend most of your time doing
+## Analyzing a sequence of gates
 
-Every piece from the last nine lessons gets used together here: analyzing
-sequences of gates, which is what you will spend most of your time doing
-once circuits with many qubits enter the picture in the next course.
+Working out what a sequence of gates does is what you will spend most of
+your time on once circuits with many qubits enter the picture in
+[Quantum Gates & Circuits](/courses/quantum-gates-and-circuits). $HZH = X$
+is also a small example of how a handful of gates can be combined to make
+many others.
 
-There is also a specific result to reach. Three gates, $H$ then $Z$ then
-$H$, combine into a fourth gate you already know, and the reason they do
-is the reason a small handful of gates turns out to be enough to build
-anything at all.
-
-## Right to left, and why
+## Why operator products are read right to left
 
 A **circuit** is just a sequence of gates applied one after another. If
 $U_1$ is applied first, then $U_2$, the combined operation is written
 $U_2U_1$: matrix multiplication, read **right to left**, so the gate
-closest to the state acts first. This convention trips up nearly everyone
-at least once, so it's worth stating as plainly as possible before going
-further: in $U_2U_1|\psi\rangle$, $U_1$ happens first.
+closest to the state acts first. Nearly everyone trips on this at least
+once: in $U_2U_1|\psi\rangle$, $U_1$ happens first.
 
-## Composing gates, and one identity worth knowing
-
-### Composing gates
+## Composing gates
 
 A two-gate circuit, $U_1$ then $U_2$, produces the single combined
 operator $U_2U_1$ (also <Term id="unitary-operator">unitary</Term>, since a product of unitary matrices is
-always unitary: worth confirming, $(U_2U_1)^\dagger(U_2U_1) = U_1^\dagger U_2^\dagger U_2 U_1 = U_1^\dagger I U_1 = I$).
+always unitary; confirm it, $(U_2U_1)^\dagger(U_2U_1) = U_1^\dagger U_2^\dagger U_2 U_1 = U_1^\dagger I U_1 = I$).
 Composition doesn't generally commute: applying $U_1$ then $U_2$ is not
 the same as $U_2$ then $U_1$, because matrix multiplication itself isn't
-commutative in general. Order is part of the circuit's meaning, not an
-implementation detail.
+commutative in general. So the order is part of what the circuit means.
 
 ### The identity $HZH = X$
 
@@ -72,51 +66,49 @@ $(i,j)$ of a product is row $i$ of the left factor paired against column
 $j$ of the right one. Compute $ZH$ first:
 
 $$
-ZH = \begin{pmatrix}1&0\\0&-1\end{pmatrix}\cdot\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1&1\\-1&1\end{pmatrix}
+\begin{aligned}
+ZH &= \begin{pmatrix}1&0\\0&-1\end{pmatrix}\cdot\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix} \\
+&= \frac{1}{\sqrt2}\begin{pmatrix}1&1\\-1&1\end{pmatrix}
+\end{aligned}
 $$
 
 then left-multiply by $H$:
 
 $$
-H(ZH) = \frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\cdot\frac{1}{\sqrt2}\begin{pmatrix}1&1\\-1&1\end{pmatrix} = \frac12\begin{pmatrix}1-1 & 1+1\\1+1&1-1\end{pmatrix} = \begin{pmatrix}0&1\\1&0\end{pmatrix} = X
+\begin{aligned}
+H(ZH) &= \frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\cdot\frac{1}{\sqrt2}\begin{pmatrix}1&1\\-1&1\end{pmatrix} \\
+&= \frac12\begin{pmatrix}1-1 & 1+1\\1+1&1-1\end{pmatrix} \\
+&= \begin{pmatrix}0&1\\1&0\end{pmatrix} = X
+\end{aligned}
 $$
 
 $$
-\boxed{HZH = X}
+HZH = X
 $$
 
-<StaticCircuitDiagram
-  numQubits={1}
-  instructions={[
-    { gate: "H", targets: [0] },
-    { gate: "Z", targets: [0] },
-    { gate: "H", targets: [0] },
-  ]}
-  ariaLabel="A one-qubit circuit: H, then Z, then H, drawn left to right"
-/>
-
-The diagram above is drawn left to right in the order the gates are
-*applied* ($H$, then $Z$, then $H$), which is why the operator
-product for this same circuit is written right to left as $HZH$: the
-leftmost box in the picture ($H$, applied first) ends up as the
-rightmost factor in the product, and the rightmost box ($H$, applied
-last) ends up as the leftmost factor. Same three gates, same order of
-application, two different reading directions depending on whether
-you're looking at the picture or the algebra.
-
-This is a checkable fact about these three matrices, not a coincidence of
-notation. Geometrically it says that a $\pi$ rotation about $z$, sandwiched
+Geometrically, $HZH = X$ says that a $\pi$ rotation about $z$, sandwiched
 between two $\pi$ rotations about the diagonal $H$-axis, nets out to a
-$\pi$ rotation about $x$. Composing rotations about different axes can
-produce a rotation about a third axis entirely, which is the fact that (in
-the next course) makes it possible to build *any* gate from a small, fixed
-set of "universal" ones.
+$\pi$ rotation about $x$. Below, follow the state $|0\rangle$ through the
+three half turns on the Bloch sphere, then compare with $X$ alone.
 
-Watching the state accumulate makes the identity concrete in a different
-way from the matrix algebra. Step the circuit below one gate at a time and
-read the amplitude bars: $|0\rangle$ splits into an even superposition
-under $H$, the $Z$ leaves both bars at one half (it changed a sign, not a
-probability), and the second $H$ collects everything onto $|1\rangle$.
+<HzhOnSphere />
+
+Composing rotations about different axes can
+produce a rotation about a third axis entirely. That is one ingredient in
+approximating *any* gate from a small, fixed set of "universal" ones, which
+[Quantum Gates & Circuits](/courses/quantum-gates-and-circuits) covers. It
+is not enough on its own: $H$ and $S$ turn about different axes and still only
+ever reach 24 distinct rotations, and it takes a gate such as $T$ to get
+beyond them.
+
+The circuit below is drawn left to right in the order the gates are
+*applied* ($H$, then $Z$, then $H$), while the operator product for the same
+circuit is written right to left as $HZH$: the leftmost box ($H$, applied
+first) is the rightmost factor in the product. Step it one gate at a time and
+read the probability bars: $|0\rangle$ splits into an even superposition
+under $H$, the $Z$ leaves both bars at one half (it changed a sign, not the
+chance of reading 0 or 1), and the second $H$ collects everything onto
+$|1\rangle$.
 
 <CircuitStateStepper
   numQubits={1}
@@ -126,28 +118,23 @@ probability), and the second $H$ collects everything onto $|1\rangle$.
     { gate: "H", targets: [0] },
   ]}
   ariaLabel="The one-qubit circuit H, Z, H stepped gate by gate from |0⟩, with amplitude-squared bars after each gate: |0⟩ certain, then 50/50 across |0⟩ and |1⟩, still 50/50 after Z, then |1⟩ certain."
-  markedIndex={1}
 />
 
 <PredictBeforeReveal
-  question="The Z in the middle leaves both probability bars at one half: nothing a measurement could see happens at that step. So delete it, and run just H then H on |0⟩. Where does the shortened circuit end?"
+  question="The Z in the middle leaves both probability bars at one half: nothing a computational-basis measurement could see happens at that step. So delete it, and run just H then H on $|0\rangle$. Where does the shortened circuit end?"
   options={[
-    { label: "|1⟩, exactly as before: the Z was doing nothing", value: "one" },
-    { label: "|0⟩, back where the circuit started", value: "zero" },
-    { label: "|+⟩, the even superposition the first H made", value: "plus" },
-    { label: "|−⟩, the other point on the equator", value: "minus" },
+    { label: "$|1\\rangle$, exactly as before: the Z was doing nothing", value: "one" },
+    { label: "$|0\\rangle$, back where the circuit started", value: "zero" },
+    { label: "$|+\\rangle$, the even superposition the first H made", value: "plus" },
+    { label: "$|-\\rangle$, the other point on the equator", value: "minus" },
   ]}
   correctValue="zero"
-  explanation="H is its own inverse, so H then H is the identity and the shortened circuit ends on |0⟩, not |1⟩. The Z that changed no probability at all while it ran is the only reason the full circuit lands somewhere else: it flipped the sign of the |1⟩ amplitude, and the final H turned that invisible sign into the difference between a certain 0 and a certain 1."
+  explanation="H is its own inverse, so H then H is the identity and the shortened circuit ends on $|0\rangle$, not $|1\rangle$. The Z that left both of those probabilities alone while it ran is the only reason the full circuit lands somewhere else: it flipped the sign of the $|1\rangle$ amplitude, and the final H turned that invisible sign into the difference between a certain 0 and a certain 1."
 />
 
-The middle two steps are the interesting ones. After $H$ and after $ZH$ the
-bars are identical, because $Z$ only flipped the sign of the $|1\rangle$
-amplitude, and a sign is invisible to $|\cdot|^2$. Nothing observable
-happened at that step. Yet delete the $Z$ and the circuit ends on
-$|0\rangle$ instead of $|1\rangle$. A relative phase that no measurement
-could see at the time decided the final outcome once the last $H$ made the
-two amplitudes interfere. Every algorithm in this track works this way.
+After $H$ and after $ZH$ the
+bars are identical, because $Z$ only flips the sign of the $|1\rangle$
+amplitude, and a sign is invisible to $|\cdot|^2$.
 
 ### Predicting outcomes through a circuit
 
@@ -160,25 +147,24 @@ $\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$ into
 $\frac{1}{\sqrt2}(|0\rangle-|1\rangle)=|-\rangle$); then $H|-\rangle=|1\rangle$
 (the Quantum Gates lesson noted $H|1\rangle=|-\rangle$, and $H$ is its own
 inverse, so $H|-\rangle=|1\rangle$). Total: $|0\rangle \to |1\rangle$,
-what $X|0\rangle$ gives directly, confirming $HZH=X$ a second way,
-state by state instead of matrix by matrix.
+what $X|0\rangle$ gives directly. This checks $HZH=X$ on one input, state
+by state instead of matrix by matrix.
 
-## A circuit is one net rotation
+## What a single-qubit circuit does on the Bloch sphere
 
 A circuit is a single net rotation of the Bloch sphere, built by composing
-several simpler ones: nothing more exotic than that. Reading a circuit
-diagram left-to-right (the usual convention for the *diagram*, even
-though the *operator product* is written right-to-left) is really reading
-off a sequence of instructions: "rotate this way, then that way, then
-measure."
+several simpler ones. The *diagram* is usually read left to right, even
+though the *operator product* is written right to left, and reading it
+means reading off a list of instructions: "rotate this way, then that way,
+then measure."
 
 ## Build a sequence and compare it to your prediction
 
-<InteractiveSection title="Reproduce HZH = X yourself" description="Starting from |0⟩, apply H, then Z, then H. Confirm the state panel reads α=0, β=1, matching what X does to |0⟩ in a single step. Then predict, on paper, the result of a different three-gate sequence of your choosing before you run it.">
+<InteractiveSection title="Reproduce $HZH = X$ yourself" description="Starting from $|0\rangle$, apply H, then Z, then H. Confirm that the readouts show $\alpha = 0$, $\beta = 1$, matching what X does to $|0\rangle$ in a single step. Then predict, on paper, the result of a different three-gate sequence of your choosing before you run it.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-## Statistics after a Hadamard on the south pole
+## Worked example: H on |1⟩
 
 **Predict the measurement statistics of $H$ applied to $|1\rangle$, then
 measured in the computational basis.**
@@ -190,24 +176,23 @@ despite starting from a definite state. Compare $H|+\rangle$, which gives
 $|0\rangle$ with $P(0)=1$. The same gate turns certainty into randomness
 or randomness into certainty, depending only on what it is applied to.
 
-## The first thing to check when it disagrees
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Applying gates left to right instead of right to left in the operator
 product.** $U_2U_1|\psi\rangle$ means $U_1$ acts first. If your final
 state doesn't match hand-simulating the circuit step by step, this is the
 first thing to check.
 </Callout>
 
-<Callout type="warning">
-**Assuming gate sequences commute.** $HZ \neq ZH$, and the two matrices
-are both a line away. $ZH = \tfrac{1}{\sqrt2}\left(\begin{smallmatrix}1&1\\-1&1\end{smallmatrix}\right)$
+<Callout type="mistake">
+**Assuming gate sequences commute.** $HZ \neq ZH$. $ZH = \tfrac{1}{\sqrt2}\left(\begin{smallmatrix}1&1\\-1&1\end{smallmatrix}\right)$
 was computed above; running the same product the other way gives
 $HZ = \tfrac{1}{\sqrt2}\left(\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\right)$,
 with the minus sign in a different place. Order is meaningful.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $XZ|0\rangle$ and $ZX|0\rangle$ separately. Are they equal?
 
@@ -222,8 +207,7 @@ with the minus sign in a different place. Order is meaningful.
    $ZX|0\rangle$: $X|0\rangle = |1\rangle$, then $Z|1\rangle = -|1\rangle$. So
    $ZX|0\rangle = -|1\rangle$.
 
-   The honest answer is "it depends what you mean by equal", and saying which
-   is the point of the question.
+   It depends on what you mean by equal.
 
    As *vectors* they are not equal: $|1\rangle \ne -|1\rangle$. As *physical
    states* they are, because $-1 = e^{i\pi}$ is a global phase, both sit at the
@@ -233,21 +217,22 @@ with the minus sign in a different place. Order is meaningful.
    As *operators*, $XZ$ and $ZX$ are definitively not equal:
 
    $$
-   XZ = \begin{pmatrix}0&-1\\1&0\end{pmatrix}, \qquad ZX = \begin{pmatrix}0&1\\-1&0\end{pmatrix} = -XZ.
+   XZ = \begin{pmatrix}0&-1\\1&0\end{pmatrix}, \quad ZX = \begin{pmatrix}0&1\\-1&0\end{pmatrix} = -XZ.
    $$
 
    $X$ and $Z$ anticommute, $XZ = -ZX$, and that is a fact about the gates
-   rather than about $|0\rangle$. Feeding them $|0\rangle$ hides the difference
-   behind a global phase because $|0\rangle$ happens to produce a single
-   nonzero amplitude either way. Feed them a superposition and the difference
-   becomes visible: $XZ|+\rangle$ and $ZX|+\rangle$ are $|-\rangle$ and
-   $-|-\rangle$, still a global phase apart, but put either sequence under a
-   control and the sign is a relative phase between branches, and it is
-   measurable.
+   rather than about $|0\rangle$. It also means that no input, superposed or
+   not, shows the difference: $XZ|\psi\rangle = -ZX|\psi\rangle$ for every
+   $|\psi\rangle$, so the two outputs are always a global phase apart
+   ($XZ|+\rangle = -|-\rangle$ and $ZX|+\rangle = |-\rangle$, for instance).
+   The sign becomes measurable only when the sequence is applied
+   conditionally: put either one under a control and the $-1$ is a relative
+   phase between branches.
 
-   The takeaway for circuits is the one this lesson opens with: gate order is
-   not a formality. The reason it looked harmless here is a property of the
-   input, not of the circuit.
+   For circuits, this means the order of the gates changes the result. Swapping $X$ and $Z$ happens to cost only an overall sign,
+   because the two anticommute. Swapping $H$ and $Z$ costs far more: on
+   $|0\rangle$, $HZ$ gives $|+\rangle$ and $ZH$ gives $|-\rangle$, two
+   orthogonal states.
 
    </details>
 
@@ -271,20 +256,21 @@ with the minus sign in a different place. Order is meaningful.
 
    In amplitudes the final state is
    $\tfrac12(1+i)|0\rangle + \tfrac12(1-i)|1\rangle$, which is
-   $e^{i\pi/4}|{-i}\rangle$: the same point, wearing a global phase that the
-   Bloch coordinates correctly ignore.
+   $e^{i\pi/4}|{-i}\rangle$: the same point, with a global phase that the
+   Bloch coordinates ignore.
 
    The step most likely to go wrong is assuming the second $H$ undoes the
-   first. It does not. $H$ is its own inverse, so $HH = I$, but there is an $S$
-   sitting between them, and $HSH$ is a genuinely different operation, a
+   first. $H$ is its own inverse, so $HH = I$, but here an $S$
+   sits between them, and $HSH$ is a different operation, a
    quarter turn about the $x$-axis rather than about $z$. Sandwiching a gate
    between two $H$s is the standard trick for *converting* a $z$-rotation into
    an $x$-rotation, which is exactly what question 3 asks you to prove in its
    cleanest case.
 
    Sanity check on the answer: the final point is on the equator, so
-   $P(0) = P(1) = \tfrac12$, unchanged from $|+\rangle$. All three gates left
-   the computational-basis statistics alone; only the phase moved.
+   $P(0) = P(1) = \tfrac12$, unchanged from $|+\rangle$. Only the first $H$
+   changed the computational-basis statistics, from a certain 0 to an even
+   split; $S$ and the second $H$ left them there.
 
    </details>
 
@@ -304,7 +290,10 @@ with the minus sign in a different place. Order is meaningful.
    ($X$ swaps the rows). Then multiply by $H$ on the left:
 
    $$
-   H(XH) = \frac{1}{2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1&-1\\1&1\end{pmatrix} = \frac{1}{2}\begin{pmatrix}2&0\\0&-2\end{pmatrix} = \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z \checkmark
+   \begin{aligned}
+   H(XH) &= \frac{1}{2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1&-1\\1&1\end{pmatrix} \\
+   &= \frac{1}{2}\begin{pmatrix}2&0\\0&-2\end{pmatrix} = \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z \checkmark
+   \end{aligned}
    $$
 
    The geometric reading is quicker and generalizes. $H$ is a half turn about
@@ -314,7 +303,7 @@ with the minus sign in a different place. Order is meaningful.
    $z$, which is $Z$. Running the same argument backwards gives $HZH = X$ for
    free, and it is the same swap in reverse.
 
-   Two details worth having explicitly. There is no need to write $H^{-1}$ on
+   Two details. There is no need to write $H^{-1}$ on
    the right, because $H^\dagger = H$ and $H^2 = I$, so $H$ is its own inverse
    and $HXH$ really is a conjugation. And the identity fails if you change
    either $H$: $SXS^\dagger$, for instance, is $Y$, not $Z$, because $S$
@@ -331,8 +320,7 @@ with the minus sign in a different place. Order is meaningful.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   With four, the friend is right. With three, they are badly wrong, and the
-   contrast is the lesson.
+   With four, the friend is right. With three, they are badly wrong.
 
    *Four.* From the Quantum Gates lesson, $S^2 = Z$, so
    $S^4 = (S^2)^2 = Z^2 = I$. The middle of the circuit collapses to nothing at
@@ -354,11 +342,11 @@ with the minus sign in a different place. Order is meaningful.
    leaving $|+\rangle$ and $|-\rangle$ exactly where they are, since those two
    sit on its rotation axis.
 
-   The trap the question is built around is generalizing from one input. A
+   The trap here is generalizing from one input. A
    friend who tested the three-$S$ circuit on $|+\rangle$ alone would see
    nothing change and conclude, wrongly, that it does nothing. "Does nothing to
-   this state" and "is the identity" are different claims, and only the second
-   one survives being handed a state on a different axis.
+   this state" is a weaker claim than "is the identity", and a state on a
+   different axis shows the difference.
 
    </details>
 
@@ -373,27 +361,29 @@ with the minus sign in a different place. Order is meaningful.
 
    $Y|+\rangle = \tfrac{1}{\sqrt2}(-i|0\rangle + i|1\rangle) = -i|-\rangle$, and
    then $Z|-\rangle = |+\rangle$, so the pair returns
-   $-i|+\rangle$: the state $|+\rangle$, wearing a global phase that no
+   $-i|+\rangle$: the state $|+\rangle$, with a global phase that no
    measurement can see. ($Z$ then $Y$ works equally well, returning
    $+i|+\rangle$.)
 
    And it is not the identity in disguise. Multiplying the matrices,
 
    $$
-   ZY = \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix} = \begin{pmatrix}0&-i\\-i&0\end{pmatrix} = -iX,
+   \begin{aligned}
+   ZY &= \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix} \\
+   &= \begin{pmatrix}0&-i\\-i&0\end{pmatrix} = -iX,
+   \end{aligned}
    $$
 
    which is the $X$ gate up to a global phase, not the identity up to any
    phase. Hand it $|0\rangle$ instead and it returns $-i|1\rangle$: a state on
    the far side of the sphere.
 
-   Why this works is worth stating in one line, because it is the general
-   principle: $X$ is a rotation about the $x$-axis, and $|+\rangle$ sits on
+   In general, $X$ is a rotation about the $x$-axis, and $|+\rangle$ sits on
    that axis, so $X$ fixes it while moving almost everything else. Any rotation
    about $x$ would have done, which is why "returns *this* state" is a far
    weaker condition than "is the identity".
 
-   Exhaustively, over ordered pairs drawn from this course's six gates
+   Of all the ordered pairs drawn from this course's six gates
    $\{X,Y,Z,H,S,T\}$, the only sequences that leave $|+\rangle$ where it is are
    $XX$, $YY$, $ZZ$ and $HH$, which are all the identity, and $YZ$ and $ZY$,
    which are not. So this pair is essentially the only answer available.
@@ -406,21 +396,13 @@ with the minus sign in a different place. Order is meaningful.
 
 - A circuit's net effect is the operator product of its gates, applied
   right to left: $U_1$ first, $U_2$ second, written $U_2U_1$.
-- $HZH=X$, proven both by direct matrix multiplication and by tracking a
-  specific state step by step: the same rotation, reached two different
-  ways.
+- $HZH=X$, proven by direct matrix multiplication and checked on
+  $|0\rangle$ by tracking the state step by step.
 - Predicting a circuit's output means composing known single-gate effects
   in the correct order; predicting its measurement statistics means
   applying the Born rule to whatever state comes out the other end.
 
-## From one qubit to many
-
-<NextDiscovery>
-This completes **Qubits & Quantum States**: everything about a single
-qubit, what it is, how to describe it precisely, where it sits
-geometrically, how measurement works, and how to manipulate and compose
-gates acting on it. The next course, **Quantum Gates & Circuits**, extends
-all of this to *multiple* qubits at once, starting with the <Term id="tensor-product">tensor
-product</Term> needed to describe two qubits together, and building toward
-phenomena a single qubit can never exhibit on its own, like <Term id="entanglement">entanglement</Term>.
-</NextDiscovery>
+Next: the course [Quantum Gates & Circuits](/courses/quantum-gates-and-circuits)
+moves to *several* qubits at once. It starts with the <Term id="tensor-product">tensor product</Term>,
+which you need to describe two qubits together, and builds toward things a
+single qubit can never do on its own, like <Term id="entanglement">entanglement</Term>.

@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { Segmented } from "@/components/figure/controls";
+import { Figure } from "@/components/figure/Figure";
 import { ExchangeDiagramContent, type ExchangeVerdict } from "./ExchangeDiagram";
 import type { MatrixCell } from "./MatrixGrid";
-import { useFrameIndex } from "./useFrameIndex";
-import { PresetToggle } from "./PresetToggle";
 
 export type ExchangePreset = {
   label: string;
@@ -13,47 +14,38 @@ export type ExchangePreset = {
   afterLabel?: string;
   basisLabels?: string[];
   verdict?: ExchangeVerdict;
+  verdictLabel?: string;
+  operationLabel?: string;
 };
 
-/**
- * `ExchangeDiagram` behind a discrete preset selector, the same pattern as
- * `MatrixGridExplorer` — lets a lesson offer more than one concrete
- * (a, b) choice (a bare product state, a symmetric combination, an
- * antisymmetric combination, the a=b exclusion case) without hardcoding
- * just one. Shares one bordered box between the preset toggle and the
- * diagram, matching `MatrixGridExplorer`'s structure.
- */
+/** A few precomputed two-particle states, one shown at a time. */
 export function ExchangeDiagramExplorer({ presets, ariaLabel }: { presets: ExchangePreset[]; ariaLabel: string }) {
-  const { index, setIndex, frame: preset } = useFrameIndex(presets);
+  const [index, setIndex] = useState(0);
+  const preset = presets[index] ?? presets[0];
+  const exchange = (preset.operationLabel ?? "exchange") === "exchange";
+  // Rings are only explained where some state has one.
+  const negative = presets.some((p) =>
+    [...p.before, ...p.after].some((row) => row.some(({ re, im }) => re < 0 && Math.abs(im) < 1e-9))
+  );
 
   return (
-    <div className="not-prose space-y-4 panel-inset p-4">
+    <Figure
+      caption={`A filled disc is a positive amplitude${negative ? " and a ring is a negative one" : ""}.${
+        exchange ? " Exchanging the particles reflects the grid in the diagonal from top left to bottom right." : ""
+      }`}
+    >
       {presets.length > 1 && (
-        <PresetToggle options={presets} index={index} onChange={setIndex} ariaLabel={ariaLabel} />
-      )}
-      {/* `role="group"`, not `role="img"` — see the long note in
-          `ExchangeDiagram`, which shares this subtree. The explorer case is
-          the sharper one: every preset here swaps the amplitudes *and* the
-          verdict (product → symmetric → antisymmetric → the a=b zero vector),
-          and the verdict badge is the only place the answer is written. With
-          `img`, pressing through the presets renamed the figure and erased
-          every number and every conclusion behind the new name, so the control
-          did nothing a screen-reader user could observe.
-
-          No `tabIndex={0}`: the grids are at most 3 × 3.5rem = 168px wide and
-          sit in a `flex-wrap` row, so this container does not actually
-          overflow at any realistic width and a tab stop here would scroll
-          nothing. */}
-      <div role="group" aria-label={`${ariaLabel}: ${preset.label}`} className="space-y-4 overflow-x-auto">
-        <ExchangeDiagramContent
-          before={preset.before}
-          after={preset.after}
-          beforeLabel={preset.beforeLabel}
-          afterLabel={preset.afterLabel}
-          basisLabels={preset.basisLabels}
-          verdict={preset.verdict}
+        <Segmented
+          label="Choose a state"
+          className="mb-5 max-w-xl"
+          options={presets.map((p, i) => ({ value: String(i), label: p.label }))}
+          value={String(index)}
+          onChange={(value) => setIndex(Number(value))}
         />
+      )}
+      <div role="group" aria-label={ariaLabel}>
+        <ExchangeDiagramContent {...preset} />
       </div>
-    </div>
+    </Figure>
   );
 }

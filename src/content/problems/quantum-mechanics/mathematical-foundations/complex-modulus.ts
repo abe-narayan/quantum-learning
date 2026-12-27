@@ -21,16 +21,16 @@ export const complexModulus: NumericProblem = {
     type: "numeric",
     value: 5,
     tolerance: 0.01,
-    incorrectFeedback: "Remember |z| = sqrt(z z*) = sqrt(a^2 + b^2), not a + b.",
+    incorrectFeedback: "Remember $|z| = \\sqrt{z z^*} = \\sqrt{a^2 + b^2}$, not $a + b$.",
     nearMisses: [
       { value: 7, feedback: "7 adds the parts. The modulus is a distance in the plane, so it uses Pythagoras: square, add, then take the root." },
-      { value: 25, feedback: "25 is |z|², the sum of the squares. Take its square root." },
+      { value: 25, feedback: "25 is $|z|^{2}$, the sum of the squares. Take its square root." },
     ],
   },
   hints: [
-    { text: "The modulus formula is |z| = sqrt(a^2 + b^2) for z = a + bi." },
-    { text: "Here a = 3 and b = 4." },
-    { text: "3^2 + 4^2 = 9 + 16 = 25. Take the square root." },
+    { text: "The modulus formula is $|z| = \\sqrt{a^2 + b^2}$ for $z = a + bi$." },
+    { text: "Here $a = 3$ and $b = 4$." },
+    { text: "$3^2 + 4^2 = 9 + 16 = 25$. Take the square root." },
   ],
   solution: {
     steps: [
@@ -41,8 +41,8 @@ export const complexModulus: NumericProblem = {
     finalAnswer: "$|3+4i| = 5$",
   },
   explanation: {
-    correctIdea: "The modulus comes from $zz^*=a^2+b^2$, always real and non-negative.",
+    correctIdea: "The modulus is the square root of $zz^*=a^2+b^2$, which is always real and non-negative.",
     whyCorrect: "$zz^* = (3+4i)(3-4i) = 9+16 = 25$, and $|z|=\\sqrt{25}=5$.",
-    whyWrong: ["Adding a+b=7 skips the squaring-and-square-root that defines modulus entirely."],
+    whyWrong: ["Adding $a+b = 7$ skips the squaring-and-square-root that defines modulus entirely."],
   },
 };

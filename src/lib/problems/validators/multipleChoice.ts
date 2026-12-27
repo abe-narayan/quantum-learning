@@ -8,7 +8,7 @@ export function validateMultipleChoice(
   rawAnswer: string
 ): ValidationResult {
   if (!rawAnswer) {
-    return { status: "incorrect", message: "Select an option before submitting." };
+    return { status: "incorrect", message: "Select an option first.", unread: true };
   }
 
   const selected = question.options.find((option) => option.id === rawAnswer);

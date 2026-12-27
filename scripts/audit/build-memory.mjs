@@ -9,10 +9,10 @@
  * WHY THIS EXISTS
  * ---------------
  * `docs/DEPLOYMENT.md` records a build that died on Vercel with SIGKILL and
- * silent stalls. The cause was the KaTeX-inflated compile graph: 3.4MB of MDX
+ * silent stalls. The cause was the math-inflated compile graph: 3.4MB of MDX
  * source became ~82MB of JS, and Turbopack held the whole graph in one
  * process at ~6.3GB peak, inside a hard-capped 8GB container. The fix
- * (`src/lib/mdx/rehypeKatexHtml.mjs`, one HTML string per equation instead of
+ * (`src/lib/mdx/rehypeMath.mjs`, one markup string per equation instead of
  * an element tree) cut it to roughly 2.5-3.5GB.
  *
  * Every existing guard rail protects the *shape* of that fix: the 30-entry cap
@@ -59,12 +59,12 @@ const ROOT = process.cwd();
  * Working set of the build's OWN process tree, in MB.
  *
  * Summing every `node.exe` on the box would be much simpler and would be
- * wrong. This repo is developed with several agents running vitest and audit
- * scripts concurrently, and each of those is a node process of a few hundred
- * MB. A machine-wide sum silently attributes all of them to the build and can
- * easily double the reported peak, which is worse than no measurement:
- * it would either raise a false alarm or, if someone then relaxed the budget
- * to compensate, hide a real regression behind a padded threshold.
+ * wrong. Vitest and audit scripts often run beside a build, and each of those
+ * is a node process of a few hundred MB. A machine-wide sum silently attributes
+ * all of them to the build and can easily double the reported peak, which is
+ * worse than no measurement: it would either raise a false alarm or, if someone
+ * then relaxed the budget to compensate, hide a real regression behind a padded
+ * threshold.
  *
  * So walk the tree from the build's own PID and count only its descendants.
  */

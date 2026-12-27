@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { EnergyLevelDiagram } from "@/components/visualizations/EnergyLevelDiagram";
+import { ThreeDomains } from "@/components/visualizations/lazy";
 import { infiniteSquareWellEnergyLevel, infiniteSquareWellEigenstate } from "@/lib/quantum/potentials";
 import { createGrid } from "@/lib/quantum/wavefunction";
 import { Complex } from "@/lib/quantum/complex";
@@ -11,11 +11,6 @@ import { expectationValue } from "@/lib/quantum/observables";
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/hilbert-space-and-spectral-theory/capstone-what-rigor-buys-you"
 );
-
-export const capstoneLevels = [1, 2, 3, 4].map((n) => ({
-  label: `n=${n}`,
-  energy: infiniteSquareWellEnergyLevel(n, 2),
-}));
 
 export const convergenceWellHalfWidth = 1;
 export const convergenceWellWidth = 2 * convergenceWellHalfWidth;
@@ -66,29 +61,16 @@ export const sturmLiouvilleNumericalEnergies = convergenceQuantumNumbers.map((n)
   return eigenstate.expectationEnergy(sturmLiouvilleFlatPotential, 1);
 });
 
-export const convergenceRowCells = (values) => [values.map((value) => ({ re: value, im: 0 }))];
-
-export const convergencePresets = [
-  {
-    label: "All four derivations",
-    panels: [
-      { label: "Direct solution: -y'' = 2Ey", cells: convergenceRowCells(directSolutionEnergies) },
-      { label: "Spectral theorem: ⟨e_n| sum_i E_i P_i |e_n⟩", cells: convergenceRowCells(spectralTheoremEnergies) },
-      { label: "Resolvent pole: sin(2ka) = 0", cells: convergenceRowCells(resolventPoleEnergies) },
-      { label: "Sturm-Liouville (numerical FFT check)", cells: convergenceRowCells(sturmLiouvilleNumericalEnergies) },
-    ],
-  },
-];
 
 export const lessonMeta = {
   title: "Capstone: What Rigor Buys You",
   description:
-    "Four heuristic shortcuts the earlier curriculum used freely, from 'check A=A†' to 'match boundary conditions and move on,' reexamined against this course's actual theorems, plus one honest exception, the half-line momentum operator, showing why rigor is worth having even when the shortcuts never failed.",
+    "Four shortcuts from the earlier courses, checked against the theorems, and one case where a shortcut fails.",
   course: "hilbert-space-and-spectral-theory",
   module: "capstone-what-rigor-buys-you",
   order: 6,
   difficulty: "master",
-  estimatedMinutes: 26,
+  estimatedMinutes: 35,
   prerequisites: [
     "quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness",
     "quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators",
@@ -97,44 +79,32 @@ export const lessonMeta = {
     "quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory",
   ],
   objectives: [
-    "State precisely which four heuristic shortcuts from the earlier (non-Master) curriculum this course made rigorous, and what each one turned out to actually require",
+    "State precisely which four heuristic shortcuts from the Quantum Mechanics courses this course made rigorous, and what each one turned out to actually require",
     "Explain why none of those shortcuts ever produced a wrong physical prediction, using this course's own theorems as the reason rather than luck",
-    "Identify a case (self-adjoint extensions) where informal reasoning alone would not have been enough, and why the main curriculum never ran into it",
+    "Identify a case (self-adjoint extensions) where informal reasoning alone would not have been enough, and why the Quantum Mechanics courses never ran into it",
   ],
   related: [
     {
       slug: "quantum-mechanics/advanced-quantum-mechanics/capstone-operators-and-paths",
-      note: "That capstone closed Advanced Topics in Quantum Mechanics by stating honestly what remains open across formulations; this one closes Hilbert Space & Spectral Theory by stating honestly what was already secretly closed all along, underneath the earlier curriculum's working shortcuts.",
+      note: "That capstone closed Advanced Topics in Quantum Mechanics by stating what remains open across formulations; this one closes Hilbert Space & Spectral Theory by stating what was already settled underneath the earlier courses' working shortcuts.",
     },
   ],
 };
 
-<LessonHook eyebrow="Did any of it matter?">
-  Five lessons of theorems, and not one answer from the earlier
-  curriculum changes. That is the result worth explaining, and it stops
-  holding, one question to the side of anything this platform has asked.
+<LessonHook>
+  Ask for the momentum observable of a particle stopped by a single hard
+  wall, and there is no self-adjoint operator to give you. Yet the theorems
+  of this course leave every answer in the Quantum Mechanics courses unchanged.
 </LessonHook>
 
-## Five Lessons of Unpaid Debts
+## Did the informal shortcuts matter?
 
-Five lessons ago, this course opened by pointing out that "check
-$A=A^\dagger$" was never quite the whole story. Now that the whole story
-has been told, an uncomfortable question is due: **did any of it
-matter?** Every prediction the earlier curriculum made using the
-informal shortcuts was correct. This capstone answers *why*: not
-because physicists got lucky, but because the specific systems this
-platform teaches all happen to sit in the regime where the
-informal shortcut and the rigorous theorem agree. It closes by being
-honest about the one place they come apart.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d3/David_Hilbert_Grab_Wissen.jpg"
-  alt="David Hilbert's grave at Stadtfriedhof Göttingen, inscribed with his motto Wir müssen wissen, wir werden wissen"
-  caption="Hilbert's own epitaph, 'We must know, we will know,' reads less like a slogan and more like a research program once you've watched this course spend five lessons finding out exactly what 'know' has to mean for a domain, a spectrum, or a boundary condition before the earlier curriculum's shortcuts can be trusted rather than merely hoped for."
-  credit="Unknown author, published under GNU FDL / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:David_Hilbert_Grab_Wissen.jpg"
-  license="CC BY-SA 3.0"
-/>
+"Check $A=A^\dagger$" was never enough on its own, which raises an
+uncomfortable question: **did any of it matter?** Every prediction the
+Quantum Mechanics courses made using the informal shortcuts was correct. Luck had
+nothing to do with it. The systems the Quantum Mechanics courses solved all sit in
+the regime where the informal shortcut and the rigorous theorem agree, and
+there is one place where they come apart.
 
 ## Four shortcuts, reexamined
 
@@ -148,8 +118,8 @@ self-adjoint multiplication operator, that this stronger condition
 does hold on the whole line. The shortcut wasn't wrong; it was
 incomplete in a way that happened not to matter for $\hat p$ on
 $\mathbb R$, because the missing piece (domain equality) turns out to
-hold there. Elsewhere the same incompleteness does matter: the half-line
-worked example proved that directly.
+hold there. Elsewhere the same incompleteness does matter, as the
+half-line worked example showed.
 
 ### 2. "Write $A=\sum_i\lambda_iP_i$ and move on."
 
@@ -160,7 +130,7 @@ strictly more general theorem that also has to cover $\hat x$'s
 continuous spectrum. The discrete formula was never wrong for a discrete
 spectrum: it's *exactly* what the general integral $\int\lambda\,dE(\lambda)$
 reduces to whenever $E(\lambda)$ happens to be a staircase, derived in
-full two lessons ago.
+full in [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators).
 
 ### 3. "Use $|p\rangle$ like any other ket: expand in it, integrate over it."
 
@@ -181,151 +151,133 @@ conditions and moved directly to the answer. Sturm-Liouville Theory
 showed why that works for each of these potentials: every one of them is
 the same self-adjoint boundary-value structure underneath (Lagrange's
 identity's boundary term vanishing), which forces real eigenvalues and
-orthogonal eigenfunctions *before* a single line of the specific
-potential's algebra is done. Green's Functions and Resolvents showed the
+orthogonal eigenfunctions *before* any algebra specific to the potential
+is done. Green's Functions and Resolvents showed the
 same domain choice is what places the resolvent's poles at the physical
 bound-state energies.
 
-This is the one shortcut whose repair left a visible residue. Reality and
+Only this repair leaves a loose end. Reality and
 orthogonality survive intact on a singular interval, but *completeness of
-a discrete eigenbasis does not*: hydrogen's bound states are orthogonal
+a discrete eigenbasis need not*: hydrogen's bound states are orthogonal
 and are not a basis, because the scattering continuum above $E=0$ is
-missing from the list. Anyone who used "expand in the bound states" as a
-universal move was relying on a hypothesis the regular theorem supplies
-and the singular problem withholds. That shortcut is not merely
-incomplete but occasionally false, which separates it from the other
-three.
+missing from the list. "Expand in the bound states" is not one of the four
+shortcuts as stated, but it tends to ride along with the fourth, and it
+relies on a hypothesis the regular theorem supplies and hydrogen
+withholds. For hydrogen it is false, and it is false for the finite
+square well too, which has only finitely many bound states.
 
-## Why none of it ever went wrong
+## Why did the shortcuts give correct answers?
 
-A single pattern runs across all four cases: **every boundary/domain
-condition the earlier curriculum picked by physical instinct (normalizable
-at infinity, finite at the origin, zero at a hard wall) is exactly the
-condition this course's theorems independently identify as
-the one making the operator self-adjoint.** That's not a coincidence to
-marvel at either; physically sensible conditions (finite total
-probability, finite energy) and mathematically self-adjoint conditions
-are pointing at the same target
-for the reason Hilbert Spaces and Self-Adjointness's boundary-term
-derivations make explicit: both are, underneath, statements about a
-boundary contribution vanishing. Physical finiteness kills it by making
-the wavefunction small at the boundary; <Term id="self-adjoint-operator">self-adjointness needs it killed</Term>
-for the same algebraic reason. They agree because they're answering
-close to the same question from two directions.
+All four cases share a pattern: **every boundary/domain
+condition the Quantum Mechanics courses picked by physical instinct (normalizable
+at infinity, finite at the origin, zero at a hard wall) is a
+condition under which this course's theorems independently find
+the Hamiltonian self-adjoint.** It need not be the only such condition (at
+a wall, $\psi'=\alpha\psi$ with real $\alpha$ is self-adjoint too, and the
+physics of an infinitely high wall is what picks $\psi=0$). That's no
+coincidence. Physically sensible conditions (finite total probability,
+finite energy) and mathematically self-adjoint ones both ask a boundary
+contribution to vanish, as the boundary-term derivations in Hilbert Spaces
+and Self-Adjointness make explicit. Physical finiteness makes it vanish by
+keeping the wavefunction small at the boundary, and
+<Term id="self-adjoint-operator">self-adjointness</Term> needs it to vanish
+for the same algebraic reason. The two are answering nearly the same
+question.
 
-## The one honest exception
+## The exception: momentum on a half-line
 
 This agreement is not a theorem that always holds. Hilbert Spaces and
-Self-Adjointness's half-line momentum operator is the counterexample,
-and it is not a decorative one. A particle confined to a half-line
+Self-Adjointness's half-line momentum operator is the counterexample.
+A particle confined to a half-line
 by a hard wall has *no* self-adjoint momentum operator at all, for any
 domain choice: deficiency indices $(1,0)$, unequal, no self-adjoint
-extension exists. The earlier curriculum never collided with this
-because it never needed a *momentum* operator on a half-line: the
+extension exists. The Quantum Mechanics courses never collided with this
+because they never needed a *momentum* operator on a half-line: the
 finite well, the infinite well, and hydrogen's radial equation all use
 position-basis Hamiltonians (built from $\hat p^2$, not $\hat p$ itself,
-and on the whole line or with $u(0)=0$, not a bare half-line momentum
-operator), which sidesteps the problem entirely. A slightly different
-question, "what is the momentum-toward-the-wall observable for a
-particle in a box?", would have run straight into this, and no amount
+and on the whole line, between two walls where $\psi=0$, or on $r>0$ with
+$u(0)=0$, not a bare half-line momentum operator), which sidesteps the
+problem entirely. A slightly different question, "what is the momentum
+observable for a particle stopped by a single hard wall?", would have run
+straight into this, and no amount
 of physical intuition about "just require $\psi(0)=0$" would have
-produced a consistent answer, because none exists. Rigor's payoff
-is knowing, in advance, which future questions are the ones where
-instinct alone wouldn't be enough, not retroactively validating what
-already worked.
+produced a consistent answer, because none exists. What rigor gives you is
+advance warning of the questions where instinct alone won't be enough.
 
-## Everything, from four directions, once more
+The counting behind that verdict is short. On each domain, check which of
+$e^{-x}$ and $e^{x}$ is square-integrable:
+
+<ThreeDomains />
+
+## The infinite-well spectrum computed four ways
 
 The infinite well's ladder $E_n=n^2\pi^2/8a^2$ (natural units, $a=1$)
-has now been reached, across this course, from every angle: directly
+can be reached four ways: directly
 solving $-y''=2Ey$ (Wave Mechanics, before this course began), as the
-discrete case of the spectral theorem's staircase PVM (lesson 2), as the
+discrete case of the spectral theorem's staircase PVM ([The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)), as the
 pole locations of a resolvent derived from a completely different jump
-condition (lesson 4), and as a Sturm-Liouville eigenvalue problem with
-$p=w=1,q=0$ (lesson 5). "Four independent derivations, the same four
-numbers every time" is the claim this whole capstone has been building
-to; the four raw numbers belong side by side rather than taken on faith.
-Each row below is produced by a separately-written piece of this
-platform's real code, columns $n=1,2,3,4$ left to right: the closed-form
-formula itself; a literal $\sum_iE_iP_i$ built from real projectors and
-read out with the actual `expectationValue` function from Operators,
-Observables & Measurement; a resolvent pole found by bisecting the real
-jump condition $\sin(2ka)=0$ from lesson 4's Green's function, not by
-looking the answer up; and a Sturm-Liouville Rayleigh quotient computed
-by this platform's independent Fourier-based numerical engine acting on
-the real `infiniteSquareWellEigenstate`, which never touches the closed
-form at all.
+condition ([Green's Functions and Resolvents](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents)), and as a Sturm-Liouville eigenvalue problem with
+$p=w=1,q=0$ ([Sturm-Liouville Theory](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory)). In the table below, the four columns are
+the closed formula; a literal $\sum_iE_iP_i$ built from projectors and read
+out as an expectation value; a resolvent pole found by bisecting the jump
+condition $\sin(2ka)=0$, without looking the answer up; and a
+Sturm-Liouville Rayleigh quotient computed from the well's eigenstates on a
+2048-point grid with a Fourier-space kinetic energy, which never touches
+the closed formula.
 
 <PredictBeforeReveal
-  question="Three of these four rows (closed form, spectral-theorem sum, resolvent pole) are provably the same algebraic statement in disguise. The fourth (Sturm-Liouville) comes from an independent FFT-based numerical solver that never touches the n²π²/8a² formula. How closely do you expect that fourth row to match?"
+  question="Three of these four derivations (closed form, spectral-theorem sum, resolvent pole) are provably the same algebraic statement in disguise. The fourth (Sturm-Liouville) is a numerical measurement: the energy of the known sine eigenstates sampled on a grid, with the kinetic term taken by FFT, never using the $n^2\pi^2/8a^2$ formula. How closely do you expect that fourth one to match?"
   options={[
     { label: "Machine precision, same as the other three", value: "machine" },
     { label: "Close, but short of it, with a small residual left by the grid", value: "percent" },
     { label: "Not close at all, since it's a different calculation", value: "off" },
   ]}
   correctValue="percent"
-  explanation="The table below shows the top three rows agreeing to all six displayed digits, because they are the same statement proved three ways. The Sturm-Liouville row is a real numerical measurement on a discretized grid, so it lands close but not identical: high by 0.0369%, which is a discretization residual that shrinks with finer resolution, not a disagreement."
+  explanation="The table below shows the first three columns agreeing to all six displayed digits, because they are the same statement proved three ways. The Sturm-Liouville column is a numerical measurement on a discretized grid, so it lands close but not identical: high by 0.0369%, which is a discretization residual that shrinks with finer resolution, not a disagreement."
 />
 
-<MatrixGridExplorer
-  presets={convergencePresets}
-  ariaLabel="Four independently-coded derivations of the infinite square well's first four energy levels, arranged as four labeled rows with columns n=1 through n=4, all four landing on the same numbers"
-  digits={6}
-/>
+| $n$ | Direct, $-y''=2Ey$ | Spectral theorem, $\sum_iE_iP_i$ | Resolvent pole, $\sin 2ka=0$ | Sturm-Liouville, numerical |
+|---:|---:|---:|---:|---:|
+| 1 | {directSolutionEnergies[0].toFixed(6)} | {spectralTheoremEnergies[0].toFixed(6)} | {resolventPoleEnergies[0].toFixed(6)} | {sturmLiouvilleNumericalEnergies[0].toFixed(6)} |
+| 2 | {directSolutionEnergies[1].toFixed(6)} | {spectralTheoremEnergies[1].toFixed(6)} | {resolventPoleEnergies[1].toFixed(6)} | {sturmLiouvilleNumericalEnergies[1].toFixed(6)} |
+| 3 | {directSolutionEnergies[2].toFixed(6)} | {spectralTheoremEnergies[2].toFixed(6)} | {resolventPoleEnergies[2].toFixed(6)} | {sturmLiouvilleNumericalEnergies[2].toFixed(6)} |
+| 4 | {directSolutionEnergies[3].toFixed(6)} | {spectralTheoremEnergies[3].toFixed(6)} | {resolventPoleEnergies[3].toFixed(6)} | {sturmLiouvilleNumericalEnergies[3].toFixed(6)} |
 
 <Callout type="note">
-The top three rows agree to machine precision, identical out to all six
+The first three columns agree to machine precision, identical out to all six
 displayed decimal places, because they are, underneath, the same
-algebraic statement proved three different ways: lesson 2's theorem says
+algebraic statement proved three different ways: the spectral theorem says
 the discrete sum over projectors *is* the closed form once $E(\lambda)$
 is a staircase, and the resolvent's pole condition $\sin(2ka)=0$ reduces
-to exactly the same $k=n\pi/2a$. The bottom row is the one truly
-independent *numerical* check, an FFT-based kinetic-energy expectation
+to exactly the same $k=n\pi/2a$. The last column is the only independent
+*numerical* check, an FFT-based kinetic-energy expectation
 on a discretized grid that never touches the $n^2\pi^2/8a^2$ formula.
-It lands high, by $0.0369\%$. Worth noticing is that it lands high by
-$0.0369\%$ at *every* one of the four levels, the same figure to six
-decimal places, which is the signature of a systematic discretization
+It lands high, by $0.0369\%$, at *every* one of the four levels, the same figure to four
+significant digits, which is the signature of a systematic discretization
 bias rather than of numerical noise: noise would scatter, and a real
 disagreement would grow with $n$ as the eigenfunctions oscillate faster.
 A constant relative offset is the grid, and it shrinks when the grid is
-refined. That is what "four independent derivations converge" looks like
-up close: three that must agree because they are provably the same
-statement, and one that agrees to within a residual you can name and
-account for.
+refined.
 </Callout>
 
-These four numbers are the same ladder already familiar from the rest
-of this course:
+## Common mistakes
 
-<EnergyLevelDiagram
-  levels={capstoneLevels}
-  ariaLabel="The infinite square well's first four energy levels, the same ladder this course reached from four independent directions: direct solution, the spectral theorem's discrete case, resolvent poles, and the Sturm-Liouville eigenvalue problem"
-/>
-
-Convergence from different starting points onto the same numbers is what
-"this is true" looks like in mathematics, for the same reason independent
-replication is what it looks like in an experimental science.
-
-## Calling the Shortcut Cheating
-
-<Callout type="note">
-**Concluding this course means the earlier curriculum was "wrong" or
-"cheating."** It wasn't: every one of its predictions was correct, and
-this capstone spent its whole argument explaining why. Rigor
-here means understanding *why* the shortcuts worked, not discovering
-they didn't.
+<Callout type="mistake">
+**Concluding this course means the Quantum Mechanics courses were "wrong" or
+"cheating."** They weren't: every one of their predictions was correct. Rigor
+here means understanding *why* the shortcuts worked.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Concluding rigor never matters because it never changed an answer in
 this curriculum.** The half-line momentum operator is a
 counterexample to that conclusion: a question just one step to the side
-of anything the main curriculum asked has no consistent answer at all,
-and only the rigorous framework built here reveals that in advance
-rather than after a calculation quietly breaks.
+of anything the Quantum Mechanics courses asked has no consistent answer at all,
+and the rigorous framework of this course is what tells you so before a
+calculation breaks.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For each of the four shortcuts reexamined above, name the specific
    lesson (in this course) that identified the precise extra condition
@@ -356,10 +308,11 @@ rather than after a calculation quietly breaks.
    Shortcut 3, "use $|p\rangle$ like any other ket": **Continuous Spectra
    and Rigged Hilbert Space**. The condition is that $|p\rangle$ be read
    as an element of $\Phi'$, defined only by its pairing against Schwartz
-   test functions, with $\int|p\rangle\langle p|\,dp=I$ meaningful in
-   that pairing and not as an $\mathcal H$-completeness relation. The
-   load-bearing hypothesis of the Gelfand-Maurin theorem behind it is
-   nuclearity of $\Phi$, which is the one most often skipped.
+   test functions, so that each term of $\int|p\rangle\langle p|\,dp=I$
+   means something only through that pairing, although the integrated
+   identity holds on all of $\mathcal H$ by Plancherel. The
+   key hypothesis of the Gelfand-Maurin theorem behind it is nuclearity of
+   $\Phi$, which is the one most often skipped.
 
    Shortcut 4, "match $\psi,\psi'$ at the boundary and solve":
    **Sturm-Liouville Theory**, with **Green's Functions and Resolvents**
@@ -368,21 +321,6 @@ rather than after a calculation quietly breaks.
    reality and orthogonality before any potential-specific algebra
    begins; the Green's-function lesson showed the same domain choice is
    what puts the resolvent's poles on the physical bound-state energies.
-
-   Worth noticing rather than just listing: the fourth is the only one
-   whose repair left a visible residue. The first three shortcuts turn
-   out to be incomplete statements that happen to be true in every case
-   the earlier curriculum met. The fourth is occasionally *false*.
-   Completeness of a discrete eigenbasis needs a finite interval with
-   $p,w>0$ at both endpoints, and hydrogen has neither, so its bound
-   states are orthogonal and are not a basis. "Expand in the bound
-   states" is the one move on the list that can produce a wrong answer.
-
-   The wrong turn is attaching shortcut 4 to Green's Functions and
-   Resolvents alone because that lesson is where boundary matching is
-   most visible in the algebra. The condition itself is identified in
-   Sturm-Liouville Theory, in Lagrange's identity; the resolvent lesson
-   uses that condition rather than isolating it.
 
    </details>
 
@@ -414,35 +352,33 @@ rather than after a calculation quietly breaks.
    should stay finite at the origin, is in each case a way of forcing
    that current to zero at the edge; and Stone's theorem then says a
    self-adjoint generator is exactly what makes the evolution unitary,
-   which is probability conservation again. The agreement is not a
-   coincidence, it is one quantity with two vocabularies.
+   which is probability conservation again. So the agreement is one
+   quantity described in two vocabularies.
 
-   The word "tend" in the question is doing real work, though, and this
-   course supplies both ways the agreement fails.
+   The word "tend" in the question matters, and this
+   course has examples of both ways the agreement fails.
 
    It can fail because the physical condition is too *strong*. On the
    half-line, $\psi(0)=0$ certainly kills the boundary term, and the
    operator is symmetric, and there is still no self-adjoint operator
-   anywhere in reach because $n_+=1\ne n_-=0$. Killing the term is
-   necessary and nowhere near sufficient: self-adjointness needs the
-   domain to be exactly as large as $D(A^\dagger)$, and an
-   over-enthusiastic boundary condition shrinks it too far.
+   anywhere in reach because $n_+=1\ne n_-=0$. Making the term vanish is
+   necessary and far from sufficient: self-adjointness needs the domain to
+   be exactly as large as $D(A^\dagger)$, and too strong a boundary
+   condition shrinks it too far.
 
    It can also fail because the physical condition is too *weak*. On a
    ring, every twist $\psi(L)=e^{i\theta}\psi(0)$ conserves probability
    and every one of them is self-adjoint, so "physically sensible" does
    not single out an operator; the physics has to supply more
-   information, namely the magnetic flux through the ring. The
-   limit-circle endpoints of Sturm-Liouville Theory are the same
-   situation in another guise, where "require $y$ bounded" leaves the
+   information, namely the magnetic flux through the ring. A limit-circle
+   endpoint in Sturm-Liouville Theory can be the same situation in another
+   guise: in that lesson's example $(\sqrt x\,y')'+\lambda y=0$ both local
+   behaviours at $x=0$ are bounded, so "require $y$ bounded" leaves the
    domain undetermined.
 
-   The wrong turn is upgrading the observed agreement into a theorem and
-   concluding that physical reasoning can always be trusted to land on a
-   self-adjoint domain. What is actually true is narrower: physical
-   instinct is reliable at making the boundary term vanish, and
-   self-adjointness additionally demands that it vanish on a domain of
-   exactly the right size, which instinct has no way to check.
+   So physical instinct is reliable at making the boundary term vanish, but
+   self-adjointness also demands a domain of exactly the right size, which
+   instinct cannot check.
 
    </details>
 3. Suppose a future course asked for the momentum operator's spectral
@@ -473,7 +409,7 @@ rather than after a calculation quietly breaks.
    Equal. Von Neumann's criterion is satisfied, so self-adjoint
    extensions do exist, and they form the one-real-parameter family
    $\psi(L)=e^{i\theta}\psi(0)$ that the earlier practice question named.
-   This is genuinely unlike the half-line, where $n_+=1\ne n_-=0$ closed
+   This is unlike the half-line, where $n_+=1\ne n_-=0$ closed
    off every domain at once.
 
    And yet the hard-wall answer is still no, for a different reason. The
@@ -492,12 +428,12 @@ rather than after a calculation quietly breaks.
    particle that leaves at $L$ and reappears at $0$. Physically that is
    the correct verdict and the same one as the half-line: momentum
    generates translations, translations are a symmetry of a circle and
-   not of a box with ends, so a genuinely walled box has no momentum
+   not of a box with ends, so a walled box has no momentum
    observable. The mathematics distinguishes the two cases only in *how*
    it refuses. The half-line offers nothing at all; the box offers
    operators that answer a different question.
 
-   The counting behind all three cases is worth keeping, because it is a
+   The counting behind all three cases is a
    single rule: ask how many ends of the interval run to infinity. Two
    infinite ends, the whole line, and neither exponential is
    normalizable, so $n_+=n_-=0$ and $\hat p$ is essentially self-adjoint
@@ -506,51 +442,27 @@ rather than after a calculation quietly breaks.
    nothing works. No infinite ends, a bounded interval, and both survive,
    so the indices are $(1,1)$ and a $U(1)$ family appears.
 
-   The wrong turn is answering "no, same as the half-line," reasoning
-   from the hard wall rather than from the count. The indices are
-   different, $(1,1)$ against $(1,0)$, and that difference decides
-   whether extensions exist. The opposite wrong turn is answering "yes,
-   Dirichlet works, since $[\phi^*\psi]_0^L$ obviously vanishes when
-   $\psi$ vanishes at both ends." It does vanish, and the operator really
-   is symmetric, and that is precisely the incompleteness this entire
-   course exists to correct. A vanishing boundary term establishes
-   $D(\hat p)\subseteq D(\hat p^\dagger)$ and reports nothing about the
-   two dimensions of room left over.
-
    </details>
 
 <PracticeLinks problems={practiceProblems} />
 
 ## Summary
 
-- Four shortcuts from the earlier curriculum ("check $A=A^\dagger$,"
+- Four shortcuts from the Quantum Mechanics courses ("check $A=A^\dagger$,"
   "sum $\lambda_iP_i$," "use $|p\rangle$ freely," "match boundary
   conditions") are each shown, lesson by lesson in this course, to be
   the special case of a more general theorem that happens to hold for
-  every system the main curriculum actually solved.
+  every system those courses actually solved.
 - None of them ever produced a wrong prediction because the physically
-  chosen boundary/domain conditions and the mathematically required
-  self-adjoint ones coincide for every potential this platform teaches,
-  not a coincidence, but not a guarantee either.
+  chosen boundary/domain conditions are self-adjoint ones for every
+  potential they solved. That is not a coincidence, but
+  not a guarantee either.
 - The half-line momentum operator is a worked case where no self-adjoint
-  extension exists at all, showing rigor's real value: catching a future
-  question instinct alone cannot answer, rather than re-certifying past
-  answers that were already right.
-- Completeness of a discrete eigenbasis is the one shortcut that can
-  fail outright. Hydrogen's bound states are orthogonal and are not a
-  basis, because the scattering continuum is missing from them.
-- The infinite well's spectrum, reached from four independent derivations
-  across this course, lands on the same four numbers every time.
-
-## Where Rigor Goes Next
-
-<NextDiscovery>
-  This closes Hilbert Space & Spectral Theory, and two courses continue
-  the project from here. Symmetry, Scattering & Semiclassical Methods
-  extends it toward dynamics: degenerate perturbation theory, the
-  adiabatic theorem, and a full partial-wave scattering treatment.
-  Rigorous Quantum Information Theory applies the same "make the
-  heuristic precise" method to the density-matrix formalism that
-  Entanglement, Mixed States & Bell Tests handled informally. Neither
-  requires re-deriving anything settled here.
-</NextDiscovery>
+  extension exists at all. It shows what rigor is for: catching a question
+  that instinct alone cannot answer.
+- Assuming that the states found by boundary matching form a complete
+  basis can fail outright. Hydrogen's bound states are orthogonal and are
+  not a basis, because the scattering continuum is missing from them.
+- The infinite well's spectrum, reached four ways across this course,
+  agrees: three derivations to machine precision, and the grid-based
+  fourth to about 0.037%.

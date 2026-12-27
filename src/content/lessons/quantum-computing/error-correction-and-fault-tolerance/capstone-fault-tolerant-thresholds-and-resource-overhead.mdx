@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { Question } from "@/components/narrative/Question";
+import { LogicalErrorScaling } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead"
@@ -11,11 +11,11 @@ export const toyFailureProbability = (d, p) => Array.from({ length: d - Math.flo
 
 export const toyThresholdPValues = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
 export const toyThresholdFrames = toyThresholdPValues.map((p) => ({
-  paramLabel: `p = ${p.toFixed(1)} (toy crossover at p = 0.5)`,
+  paramLabel: p === 0.5 ? "0.5, the crossover" : p.toFixed(1),
   series: [
     {
       label: `Toy majority-vote failure probability, p = ${p.toFixed(1)}`,
-      color: p < 0.5 ? "brand" : p > 0.5 ? "accent" : "muted",
+      mode: "points",
       points: [1, 3, 5, 7, 9, 11].map((d) => ({ x: d, y: toyFailureProbability(d, p) })),
     },
   ],
@@ -24,53 +24,63 @@ export const toyThresholdFrames = toyThresholdPValues.map((p) => ({
 export const lessonMeta = {
   title: "Capstone: Fault-Tolerant Thresholds and Resource Overhead",
   description:
-    "The threshold theorem's qualitative logic: why increasing code distance helps only below a critical physical error rate, plus honest, explicitly-cited (not derived) figures for physical-to-logical qubit overhead, closing the loop back to Quantum Algorithms II's Shor's-algorithm capstone.",
+    "When a larger code helps, when it hurts, and how many physical qubits one logical qubit may take.",
   course: "error-correction-and-fault-tolerance",
   module: "capstone-fault-tolerant-thresholds-and-resource-overhead",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction"],
   objectives: [
     "Explain the threshold theorem's qualitative logic: why larger distance only helps below a critical physical error rate, and why it makes things worse above one",
-    "Connect this course's own distance-3 codes to what Shor's algorithm (Quantum Algorithms II) actually needs at scale",
+    "Connect the small distance-3 codes to what Shor's algorithm (Quantum Algorithms II) needs at scale",
+  ],
+  related: [
+    {
+      slug: "apex/fault-tolerance-frontiers/the-threshold-theorem",
+      note: "The recursion proof behind the qualitative threshold logic used here, with the explicit hypotheses a device must satisfy for the threshold to apply.",
+    },
+    {
+      slug: "quantum-hardware/noise-decoherence-and-scaling/roadmaps-to-fault-tolerance",
+      note: "How vendor roadmaps turn the overhead numbers here into dated qubit-count targets.",
+    },
   ],
 };
 
 <LessonHook eyebrow="More correction, sometimes worse">
-This course's distance-3 codes correct up to 1 error, but real hardware makes errors continuously, at some physical rate per gate. Does adding more error correction always help? The threshold theorem answers precisely: only sometimes.
+A distance-3 code corrects one error, but real hardware keeps making errors, at some rate per gate. And every qubit you add to catch them is one more place for an error to start.
 </LessonHook>
 
-<Question>
-Does adding more error correction always help a noisy quantum computer?
-</Question>
+## Can error correction make things worse?
 
-## Correcting errors was never free
+It can. Correcting errors has a cost the codes so far have ignored, and the
+**<Term id="quantum-threshold-theorem">threshold theorem</Term>** says when
+the protection is worth it. Below a threshold physical error rate,
+more code distance suppresses the logical error rate, and above it, more
+distance makes it worse. Knowing this also lets you say what Quantum
+Algorithms II's capstone left open. It named fault-tolerant hardware as the
+missing ingredient for factoring at cryptographic scale without saying what
+that would cost.
 
-Every code in this course has been described as though correcting errors
-were free. It is not. Each code spends physical qubits, and each of those
-qubits is itself capable of failing, which raises a question the course has
-so far dodged: can adding error correction ever make things worse?
+## The threshold's logic and the qubit overhead
 
-It can, and the **<Term id="quantum-threshold-theorem">threshold theorem</Term>** says precisely when. Answering it
-also closes the loop back to Quantum Algorithms II's capstone, which named
-fault-tolerant hardware as the missing ingredient for factoring at
-cryptographic scale without saying what that would cost.
-
-## The threshold's logic, and honest overhead
-
-### The qualitative logic of the threshold
-
-A distance-$d$ code fails (produces an uncorrected logical error) roughly
-when *more than* $d/2$ physical qubits have errors, a specific, rare
-combination out of many possible ways errors could land. If the physical
-per-qubit error rate $p$ is small, the probability of $d/2$ or more errors
-occurring together shrinks *faster* than $d$ grows (a combinatorial fact:
-the number of ways to choose $d/2$ specific failing qubits out of $n$
-grows polynomially in $d$, but the probability of any specific
-combination all failing shrinks exponentially in $d/2$), so increasing
-$d$ (a bigger surface code grid, say) drives the logical error rate
-toward zero. This only works while $p$ is below some critical value, the
+A distance-$d$ code is guaranteed to correct errors on fewer than $d/2$
+physical qubits, so a logical error (an uncorrected one) needs at least
+about $d/2$ of them to fail, in an unlucky arrangement. If the physical
+per-qubit error rate $p$ is small, that becomes less likely as the code
+grows. For a code with about $d$ qubits, such as a repetition code, this is
+just counting: the number of ways to choose the failing qubits grows only
+exponentially in $d$, each way has probability about $p^{d/2}$, and for
+small enough $p$ the shrinking wins. A surface code needs a sharper count,
+because it has about $d^2$ qubits, so on a large enough patch far more
+than $d/2$ of them fail in a typical round. Below threshold those patterns
+are still almost always corrected: to cause a logical error, failures must
+cluster along a chain that, together with the decoder's correction, crosses
+the patch. The number of such chains of length $L$ grows only
+exponentially in $L$, while each needs about $L/2$ failures along it, so
+once more a small enough $p$ wins, and increasing $d$ drives the logical
+error rate toward zero. This only works while $p$ is below some critical
+value, the
 **threshold** $p_{\text{th}}$: above it, more physical qubits mean *more*
 opportunities for errors to combine, and increasing $d$ makes the <Term id="logical-error-rate">logical
 error rate</Term> *worse*, not better.
@@ -84,18 +94,16 @@ identical below/above-$p_{\text{th}}$ logic applies to adding
 concatenation levels exactly as it does to growing a single code's
 distance: a net win only below threshold, a net loss above it.
 
-The shape of this crossover, not the real surface-code threshold value,
-is what a simple toy model can show honestly: treat $d$ physical qubits
-as failing independently with probability $p$ each, majority-vote style,
-and the code fails once more than $d/2$ of them fail. This is a genuine
-binomial-tail computation, real classical probability math, deliberately
-using a toy threshold ($p=0.5$ for independent majority voting) far
-above the real, literature-cited surface-code figure below, purely to
-make the qualitative crossover visible without claiming a realistic
-number. Before sweeping it, make a call:
+A toy model shows the shape of this crossover, though not the surface code's
+threshold value. Treat $d$ physical qubits as failing independently with
+probability $p$ each, and let the code fail once more than $d/2$ of them do,
+as in a majority vote. The failure probability is then a binomial tail from
+classical probability, and its threshold is $p=0.5$, far above the
+surface-code figure quoted from the literature below. Before sweeping it,
+make a call.
 
 <PredictBeforeReveal
-  question="Below p = 0.5 the toy model's failure probability falls as distance d grows; above it, the same probability rises. Set p to exactly 0.5 and sweep d from 1 to 11. What does the failure probability do there?"
+  question="Below $p = 0.5$ the toy model's failure probability falls as distance $d$ grows; above it, the same probability rises. Set $p$ to exactly 0.5 and sweep $d$ over the odd values from 1 to 11. What does the failure probability do there?"
   options={[
     { label: "It drifts slowly downward: even at the crossover, some redundancy still helps", value: "down" },
     { label: "It drifts slowly upward, since more qubits mean more chances for one to fail", value: "up" },
@@ -103,94 +111,100 @@ number. Before sweeping it, make a call:
     { label: "It sits at exactly 0.5 for every d", value: "exactly-half" },
   ]}
   correctValue="exactly-half"
-  explanation="At p = 0.5 every one of the 2^d ways the d qubits can fail is equally likely, and because d is odd there are no ties, so exactly half of those ways have a majority failing. The failure probability is 1/2 at d = 1, at d = 11, and everywhere between. That flat line is what a threshold actually is: the single rate at which distance buys you nothing in either direction. Sweep the slider below and watch the curve's slope flip sign as p crosses it. Real error correction has the same structure, which is why hardware groups chase gate fidelity before they chase qubit count."
+  explanation="At $p = 0.5$ every one of the $2^{d}$ ways the $d$ qubits can fail is equally likely, and because $d$ is odd there are no ties, so exactly half of those ways have a majority failing. The failure probability is 1/2 at $d = 1$, at $d = 11$, and everywhere between. That flat line is the threshold, the single rate at which more distance neither helps nor hurts. Sweep the slider below and watch the curve's slope flip sign as $p$ crosses it. Real error correction has the same structure, which is why hardware groups chase gate fidelity before they chase qubit count."
 />
 
-<InteractiveSection title="Above and below threshold, opposite trends" description="Drag the slider to sweep the toy physical error rate p from 0.1 to 0.9. Below this model's p=0.5 crossover, failure probability drops as distance grows and more redundancy helps. Above it, failure probability grows instead, which is the 'more error correction makes it worse' case the closing warnings below take up. The curve's slope flips sign at p = 0.5.">
+<InteractiveSection title="Above and below threshold, opposite trends" description="Drag the slider and watch the points go from falling with d to rising as p passes 0.5.">
   <ParametricCurve
     frames={toyThresholdFrames}
-    sliderLabel="p"
-    xAxisLabel="Code distance d"
-    yAxisLabel="Probability of logical failure"
+    sliderLabel="Physical error rate p"
+    xAxisLabel="code distance d"
+    yAxisLabel="probability of logical failure"
     ariaLabel="Toy binomial majority-vote failure probability versus code distance, swept over physical error rate p from 0.1 to 0.9; the curve slopes downward (more distance helps) below the toy crossover at p=0.5, sits flat at exactly 0.5 at the crossover, and slopes upward (more distance hurts) above it"
   />
 </InteractiveSection>
 
-### Why this platform doesn't derive p_th's actual value
+### Where the threshold value comes from
 
 The threshold's numeric value depends on the specific code, the physical
 noise model, and the decoding algorithm used. It's an empirical,
 code-specific calculation, often done by large-scale numerical
 simulation in the research literature, not something derivable from the
 qualitative combinatorial argument above alone. Commonly cited figures
-for surface codes are in the rough neighborhood of $p_{\text{th}}\sim
-0.5$–$1\%$ per gate, cited here as a widely-referenced approximate
-figure from the literature, explicitly **not** a number the course's
-own (much smaller, 3-qubit) codes derive or verify.
+for surface codes are roughly $p_{\text{th}}\sim
+0.5$–$1\%$ per gate. That is an approximate figure from the literature;
+codes as small as the 3-qubit ones cannot derive or check it.
 
-### Resource overhead, honestly scoped
+### What the overhead looks like
 
 Reaching a low enough logical error rate for a long computation (like
 factoring a cryptographically relevant number via Shor's algorithm, from
 Quantum Algorithms II) is estimated, in published research, to need on
 the order of **hundreds to low thousands of physical qubits per logical
-qubit**, depending heavily on the target error rate, the exact code, and
-the specific algorithm's circuit depth. This is, again, a cited
-range from the literature; the course's own 3-qubit codes and the
-$[[9,1,3]]$ Shor code are far too small to derive such a figure, and no
-claim is made that they could.
+qubit** for a surface code at physical error rates near $10^{-3}$, depending heavily on the target error rate, the exact code, and
+the specific algorithm's circuit depth. This range also comes from the
+literature; the 3-qubit codes and the $[[9,1,3]]$ Shor code are far too small
+to derive it. Schemes built on a different code and regime, such as the
+concatenated Steane code in [The Threshold Theorem](/lessons/apex/fault-tolerance-frontiers/the-threshold-theorem), quote larger per-logical-qubit counts.
 
-## Closing the gap the algorithms capstone left
+One experiment shows both sides of that trade. In Google's 2024 surface-code
+memory, each step of 2 in distance divided the logical error per cycle by
+$\Lambda=2.14$, down to $0.143\%$ at $d=7$, while a distance-$d$ patch takes
+$2d^2-1$ physical qubits. Move the distance past what was built to see what
+the same factor would buy.
 
-This closes the gap Quantum Algorithms II's capstone left open. Shor's
-algorithm needs one long circuit to succeed in a single shot at
-cryptographically relevant scale, which requires physical error rates
+<LogicalErrorScaling />
+
+## What Shor's algorithm needs
+
+At cryptographically relevant scale, Shor's algorithm needs a single run of
+one long circuit to finish without a logical error reasonably often. That takes physical error rates
 safely below threshold and a code with <Term id="code-distance">distance</Term> large enough to suppress
 the residual logical error rate across the whole circuit's duration.
 
-VQE and QAOA tolerate a far higher effective error rate because their
-hybrid structure needs no single circuit execution to be perfect. That is
-the same distinction the earlier capstone drew, now with the reason
-attached: fault tolerance is expensive, and only one of the two families
-has to pay for it.
+VQE and QAOA are designed to live with a higher error rate, because their
+hybrid structure needs no single circuit execution to be perfect. The
+Quantum Algorithms II capstone drew this distinction, and it counts because
+fault tolerance is expensive: Shor's family cannot do without it, and the
+variational family is built in the hope of getting by without it.
 
 ## A distance-3 code above threshold
 
-**Using the qualitative threshold argument, explain (without citing a
-specific number) why a distance-3 code run on hardware with physical
-error rate well above $p_{\text{th}}$ would perform *worse* than using no
-error correction at all.**
-
-Error correction adds physical qubits and additional two-qubit gates
-(the syndrome-extraction CNOTs from Lesson 2); each new gate is itself
+On hardware whose physical error rate is well above $p_{\text{th}}$, a
+distance-3 code would perform *worse* than no error correction at all, and no
+specific number is needed to see why. Error correction adds physical qubits and additional two-qubit gates
+(the syndrome-extraction CNOTs from [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code)); each new gate is itself
 an opportunity for a new physical error. Above threshold, the rate at
 which these *extra* gates introduce new errors outpaces the rate at which
 the code corrects existing ones, so the *net* logical error rate is
-higher with the code running than without it. Lesson 6's weight-2 worked
-example is the same failure in miniature: run past the code's design
+higher with the code running than without it. The weight-2 worked
+example in [Syndrome Measurement and the Recovery Map](/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map) is the same failure in miniature: run past the code's design
 limit, the recovery step converted a two-qubit physical error into a full
 logical one. Above threshold, that outcome stops being the exception and
 becomes the usual case.
 
-## More error correction is not always better
+Strictly, the threshold marks where adding distance stops helping. The
+error rate at which one particular code stops beating a bare qubit is
+called its break-even point, or pseudo-threshold, and is in general a
+different number.
 
-<Callout type="warning">
+## Common mistakes
+
+<Callout type="mistake">
 **Assuming more error correction is always better.** Above threshold,
-it's actively worse: the qualitative argument above, and Lesson 6's
-concrete weight-2-error example, both show why adding correction
+it's actively worse: the qualitative argument above, and the
+weight-2-error example in [Syndrome Measurement and the Recovery Map](/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map), both show why adding correction
 machinery can introduce more error than it removes.
 </Callout>
 
-<Callout type="note">
-**Treating the cited $p_{\text{th}}$ and qubit-overhead figures as this
-platform's own derived results.** They aren't: this course's own
-simulated codes are distance-3, far too small to derive a threshold or a
-realistic overhead estimate; the cited figures are widely-referenced
-literature values, explicitly marked as such rather than presented as
-something this platform computed.
+<Callout type="mistake">
+**Reading the quoted $p_{\text{th}}$ and qubit-overhead figures as something
+these small codes show.** Codes of 3 or 9 qubits are far too small to derive
+a threshold or a realistic overhead estimate, so both figures come from the
+literature.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the combinatorial argument, explain qualitatively why a
    distance-5 code's failure probability (needing $\geq3$ simultaneous
@@ -202,37 +216,35 @@ something this platform computed.
 
    Because failure needs one more coincidence, and each additional
    required coincidence multiplies the probability by another factor of
-   $p$. A polynomial number of extra chances cannot keep up with that.
+   $p$. For small $p$, a modest number of extra chances cannot keep up with that.
 
    Keep only the dominant term in each tail, the minimum number of
    failures that does the damage:
 
    $$
-   P_3 \approx \binom{3}{2}p^2 = 3p^2,
-   \qquad
-   P_5 \approx \binom{5}{3}p^3 = 10p^3,
-   \qquad
-   \frac{P_5}{P_3} \approx \frac{10}{3}p.
+   \begin{aligned}
+   P_3 &\approx \binom{3}{2}p^2 = 3p^2,\\
+   P_5 &\approx \binom{5}{3}p^3 = 10p^3,\\
+   \frac{P_5}{P_3} &\approx \frac{10}{3}p.
+   \end{aligned}
    $$
 
    The bigger code has more ways to fail, $10$ against $3$, which is the
-   polynomial part; but it needs a rarer event to do it, $p^3$ against
-   $p^2$, which is the exponential part. For small $p$ the exponential
-   part wins by a mile. At $p=10^{-3}$ that ratio is about $1/300$, so
+   combinatorial part; but it needs a rarer event to do it, $p^3$ against
+   $p^2$. For small $p$ the extra power of $p$ wins by a mile. At $p=10^{-3}$ that ratio is about $1/300$, so
    the distance-5 code fails roughly three hundred times less often. At
-   $p=10^{-4}$ it is three thousand times less often. Every step up in
-   distance adds a power of $p$, which is why the logical error rate can
-   be driven arbitrarily low by a code family with a size dial.
+   $p=10^{-4}$ it is three thousand times less often. Every step of two in
+   distance adds a power of $p$, which is why a code family you can keep
+   enlarging drives the logical error rate arbitrarily low.
 
-   The leading-order estimate also shows you where the argument stops.
-   The ratio $\tfrac{10}{3}p$ reaches $1$ at $p=0.3$, which looks like it
-   should be the crossover. The exact binomial tails are worth carrying
-   out, because they say something cleaner. Writing them in full,
+   The leading-order estimate can't be trusted near the crossover. The ratio $\tfrac{10}{3}p$ reaches $1$ at $p=0.3$, which looks like it
+   should be the crossover. The exact binomial tails say something cleaner. Writing them in full,
 
    $$
-   P_3 = 3p^2-2p^3,
-   \qquad
-   P_5 = 10p^3-15p^4+6p^5,
+   \begin{aligned}
+   P_3 &= 3p^2-2p^3,\\
+   P_5 &= 10p^3-15p^4+6p^5,
+   \end{aligned}
    $$
 
    and setting them equal gives $(p-1)^2(2p-1)=0$. The only crossing
@@ -247,8 +259,8 @@ something this platform computed.
    </details>
 
 2. Why does the threshold depend on the *decoding algorithm* used, not
-   just the code's stabilizer structure? (Hint: recall Lesson 6's
-   distinction between "detected" and "correctly recovered.")
+   just the code's stabilizer structure? (Hint: recall the
+   distinction in [Syndrome Measurement and the Recovery Map](/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map) between "detected" and "correctly recovered.")
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -258,8 +270,8 @@ something this platform computed.
    is right. Those are two different pieces of the system, and only the
    first is fixed by the stabilizers.
 
-   Lesson 6 drew the line precisely: a syndrome does not name an error,
-   it names a whole coset of errors that share it. The stabilizer
+   As that lesson showed, a syndrome does not name an error; it names a whole
+   coset of errors that share it. The stabilizer
    structure determines which errors are distinguishable in principle.
    Choosing which member of the coset to blame is the decoder's job, and
    it is a guess, informed by a model of what noise is likely. Swap the
@@ -267,29 +279,28 @@ something this platform computed.
    an identical code, so the physical error rate at which encoding stops
    paying for itself moves too.
 
-   The gap is not marginal. For the surface code, a decoder that ignores
+   The difference is large. For the surface code, a decoder that ignores
    the correlation between the $X$ and $Z$ halves of a $Y$ error is
-   throwing away real information about where the error chain went, and
-   pays for it in threshold. Minimum-weight perfect matching does much
-   better than any lookup-style rule, and full maximum-likelihood
-   decoding does better still. Published thresholds for one and the same
+   throwing away information about where the error chain went, and pays for
+   it in threshold. Minimum-weight perfect matching is fast and
+   good but not optimal: full maximum-likelihood decoding, which adds up
+   the probability of every error consistent with each possible
+   correction, does better, at a far higher computational cost. Published
+   thresholds for one and the same
    surface code span roughly an order of magnitude across the range from
    simple decoders under idealized noise to practical decoders under
-   circuit-level noise with faulty measurements, which is the range this
-   lesson's cited $0.5$ to $1\%$ figure sits at the pessimistic end of.
-   Quoting a threshold without naming the decoder and the noise model is
+   circuit-level noise with faulty measurements. The $0.5$ to $1\%$ figure
+   quoted above sits at the pessimistic end of that range. Quoting a threshold without naming the decoder and the noise model is
    not quite meaningful.
 
-   There is a second, more brutal way the decoder enters, and it belongs
-   in the same answer. Speed counts. A decoder that is accurate but
+   The decoder also enters through speed. A decoder that is accurate but
    slower than the syndrome measurement rate accumulates a backlog that
    grows without bound, and by the time a correction is computed the
    state it applied to has moved on. In practice that behaves exactly
    like a worse threshold, since the useful figure is the logical error
    rate of the running machine, not of an offline analysis of its logs.
 
-   The wrong turn is to file this as an engineering detail underneath a
-   physics result. The threshold theorem is a statement about a
+   So the threshold theorem is a statement about a
    *scheme*: a code, a noise model, and a decoder, together. Change any
    one and the number changes.
 
@@ -318,7 +329,7 @@ something this platform computed.
    is on the prepared state rather than on the estimate of it, so
    readout error and finite sampling can still put a measured number
    below it, but the error the circuit itself makes has a sign. Errors
-   move an estimate, and moving an estimate leaves an estimate.
+   move the estimate, and you still have one.
 
    Shor's circuit is one long coherent computation whose entire output is
    the phase held in the counting register. That phase exists only as a
@@ -328,20 +339,21 @@ something this platform computed.
    that the run survives intact falls roughly as $(1-p)^{G}$ with $G$ the
    gate count, and at cryptographic scale $G$ is astronomical. There is
    no averaging structure to fall back on: a corrupted run does not give
-   you a slightly wrong period, it gives you a uniform-looking sample
-   with no period in it, and averaging noise gives noise.
+   you a slightly wrong period. It usually gives you a sample with no
+   usable period in it, and averaging noise gives noise.
 
-   That is the asymmetry, and it is worth stating as a general rule
-   rather than a fact about two algorithms. Sampling-based algorithms
-   that estimate an expectation value tolerate noise as a bias to be
-   fought with more shots. Algorithms whose answer lives in a
+   The same asymmetry holds well beyond these two algorithms. An algorithm
+   that estimates an expectation value takes noise as a bias on the number
+   it reports. More shots shrink only the statistical scatter; removing the
+   bias takes error mitigation, which costs many more shots again.
+   Algorithms whose answer lives in a
    phase relationship maintained across a long circuit tolerate noise
    only until the coherence budget runs out, after which they fail
    completely rather than gradually.
 
-   Two honest qualifications, because the question's framing is looser
+   Two qualifications: the question's framing is looser
    than it looks. First, VQE has no code and therefore no threshold; the
-   scare quotes in the question are doing real work, and "somewhat above
+   scare quotes in the question are there for a reason, and "somewhat above
    its own threshold" means only "noisier than you would like", not
    anything with a theorem behind it. Second, VQE's robustness is
    routinely overstated, and the algorithms capstone said so. Noise does
@@ -349,7 +361,7 @@ something this platform computed.
    noise-induced barren plateaus can leave the optimizer with no gradient
    to descend at all. VQE is graceful under the noise levels of small
    problems. Nobody has shown it stays graceful at the sizes where it
-   would beat a classical computer, and that gap is the honest limit of
+   would beat a classical computer, and that gap is the limit of
    this comparison.
 
    </details>
@@ -375,23 +387,29 @@ something this platform computed.
    needs a far smaller one. "Below threshold" and "below threshold with
    margin" are different machines.
 
-   Four other things the overhead discussion points at.
+   Four other things are still needed.
 
    Scale. The cited figure is hundreds to low thousands of physical
    qubits per logical qubit, and a cryptographically relevant factoring
-   run needs thousands of logical qubits. Multiplying those gives
-   millions of physical qubits. Today's largest devices are three or four
-   orders of magnitude short, and no threshold result closes that gap.
+   run needs on the order of a thousand or more logical qubits.
+   Multiplying those points to around a million physical qubits or more,
+   and Gidney and Ekerå's 2019 estimate for RSA-2048 was about 20
+   million. Better constructions have since brought Gidney's 2025
+   estimate, on the same hardware assumptions, to under a million. Even
+   that is far beyond today's processors, which hold from about a hundred
+   to a few thousand qubits, and no threshold result closes that gap.
 
-   Non-Clifford gates. Threshold statements typically cover Clifford
-   operations and measurement, which are the cheap part. Shor's circuit
-   needs $T$ gates, and in a surface code those arrive through magic
-   state distillation, a separate factory occupying its own large block
-   of qubits and its own share of the runtime. In published resource
-   estimates that factory is often the dominant cost, and it is not
-   included in a per-qubit error rate.
+   Non-Clifford gates. The threshold theorem covers universal
+   computation, but the threshold figures usually quoted for surface codes
+   come from simulating a stored logical qubit, which uses only Clifford
+   operations and measurement. Shor's circuit also needs $T$ gates, and
+   in a surface code those arrive through magic state distillation, a
+   separate factory occupying its own large block of qubits and its own
+   share of the runtime. In many published resource estimates, especially
+   earlier ones, that factory is the largest single cost, and a memory
+   threshold says nothing about it.
 
-   Time. The wall clock matters as much as the qubit count. Each logical
+   Time. Running time counts as much as the qubit count. Each logical
    operation costs many rounds of syndrome extraction, and estimates for
    cryptographic factoring run to hours or days of continuous operation.
    The machine has to stay calibrated and stable for that entire
@@ -403,12 +421,10 @@ something this platform computed.
    leakage out of the computational subspace, crosstalk, correlated and
    drifting errors, none of which the idealized figure covers.
 
-   The Willow result the lesson cites is worth placing precisely against
-   all this, because it is easy to over-read. It showed one logical
+   The Willow result is easy to over-read against all this. It showed one logical
    qubit's error rate falling as the patch grew from distance 3 to 5 to
-   7. That is the sign of the slope, measured, on real hardware, and it
-   is a genuine milestone. It is not a computation, and it is not a
-   machine.
+   7. That is the sign of the slope, measured, on real hardware. It is a
+   milestone, though it is not a computation or a machine.
 
    </details>
 
@@ -419,18 +435,16 @@ something this platform computed.
 - The threshold theorem: below a critical physical error rate
   $p_{\text{th}}$, increasing code distance drives logical error rate
   toward zero; above it, more error correction makes things worse.
-- $p_{\text{th}}$'s actual value and realistic qubit-overhead figures are
-  cited from the literature, explicitly not derived by this platform's
-  own small, distance-3 codes.
-- This closes the loop to Quantum Algorithms II: Shor's algorithm's need
-  for fault-tolerant hardware is exactly the "below threshold, high
-  enough distance" regime this lesson describes; VQE/QAOA's NISQ-friendliness
-  is why they don't need it.
+- The value of $p_{\text{th}}$ and realistic qubit-overhead figures come
+  from the literature; codes of 3 or 9 qubits are far too small to derive
+  them.
+- Shor's algorithm, from Quantum Algorithms II, needs fault-tolerant
+  hardware below threshold with a large enough distance. VQE and QAOA are
+  built to be attempted without it, though whether that works at useful
+  problem sizes is open.
 
-## The end of the track
-
-<NextDiscovery>
-This completes **Quantum Error Correction & Fault Tolerance**, and with
-it, the full Quantum Computing track sequence from single qubits through
-fault-tolerant hardware requirements.
-</NextDiscovery>
+The threshold argument continues in
+[Roadmaps to Fault Tolerance](/lessons/quantum-hardware/noise-decoherence-and-scaling/roadmaps-to-fault-tolerance),
+on hardware milestones, and in
+[The Threshold Theorem](/lessons/apex/fault-tolerance-frontiers/the-threshold-theorem),
+which proves the recursion.

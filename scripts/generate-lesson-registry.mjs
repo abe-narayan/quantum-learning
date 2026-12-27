@@ -75,6 +75,10 @@ function validateMeta(meta, filePath) {
       fail("related must be an array of { slug, note } objects");
     }
   }
+  // The names themselves are checked by `tsc`, which reads the generated file.
+  if (meta.symbols !== undefined && (!Array.isArray(meta.symbols) || meta.symbols.some((s) => typeof s !== "string"))) {
+    fail("symbols must be an array of names from components/figure/Symbols.tsx");
+  }
 }
 
 async function main() {
@@ -88,10 +92,9 @@ async function main() {
   // rather than kept by hand. `PredictSection` used to print a literal "213 of
   // the 219 lessons", with a comment telling the next person to re-derive it
   // with grep if the corpus moved. The corpus moved (to 218) and the sentence
-  // did not, which is the same failure mode as the hand-typed problem total
-  // CLAUDE.md warns about. Nothing else records which lessons carry the
-  // component, so the count is taken on the one pass that already has every
-  // lesson's source in hand.
+  // did not, which is the same failure mode as a hand-typed problem total.
+  // Nothing else records which lessons carry the component, so the count is
+  // taken on the one pass that already has every lesson's source in hand.
   let predictionLessons = 0;
   let predictionInstances = 0;
   for (const slug of slugs) {

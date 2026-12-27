@@ -28,11 +28,11 @@ export const tensorProductBasisLabel: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: correctLabel,
     optionFeedback: {
-      "00": "That would be |0⟩ ⊗ |0⟩. Check which ket becomes qubit 1.",
+      "00": "That would be $|0\\rangle \\otimes |0\\rangle$. Check which ket becomes qubit 1.",
       "10": "That reverses the order. Qubit 0 is the left label; qubit 1 is the right one.",
-      "11": "That would require both input kets to be |1⟩.",
+      "11": "That would require both input kets to be $|1\\rangle$.",
     },
-    defaultIncorrectFeedback: "Recall that basis states tensor by concatenating their labels: |i⟩⊗|j⟩ = |ij⟩.",
+    defaultIncorrectFeedback: "Recall that basis states tensor by concatenating their labels: $|i\\rangle\\otimes|j\\rangle = |ij\\rangle$.",
   },
   hints: [
     { text: "A two-qubit basis label is a record of both qubits at once, read in a fixed order: first qubit first, second qubit second." },
@@ -54,9 +54,9 @@ export const tensorProductBasisLabel: MultipleChoiceProblem = {
     whyCorrect:
       "Multiplying out the definition component-by-component shows the result is 1 exactly at the index whose binary label is the two inputs written in order.",
     whyWrong: [
-      { optionId: "00", text: "Takes the second factor as |0⟩. It is |1⟩." },
+      { optionId: "00", text: "Takes the second factor as $|0\\rangle$. It is $|1\\rangle$." },
       { optionId: "10", text: "Reverses the two factors. The first ket written is qubit 0, the left digit of the label." },
-      { optionId: "11", text: "Would need both factors to be |1⟩." },
+      { optionId: "11", text: "Would need both factors to be $|1\\rangle$." },
     ],
   },
 };

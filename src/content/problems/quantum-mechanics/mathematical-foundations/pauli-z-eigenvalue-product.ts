@@ -41,7 +41,7 @@ export const pauliZEigenvalueProduct: NumericProblem = {
   },
   explanation: {
     correctIdea: "Z is already diagonal, so its eigenvalues are its diagonal entries, but the determinant shortcut works regardless.",
-    whyCorrect: "det(Z) = (1)(-1) - 0 = -1, matching the product of the diagonal entries directly since Z is diagonal.",
+    whyCorrect: "$\\det(Z) = (1)(-1) - 0 = -1$, matching the product of the diagonal entries directly since $Z$ is diagonal.",
     whyWrong: ["Adding the eigenvalues instead of multiplying them would give the trace (0), not the determinant."],
   },
 };

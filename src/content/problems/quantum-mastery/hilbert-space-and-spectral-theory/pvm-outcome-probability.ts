@@ -27,40 +27,40 @@ export const pvmOutcomeProbability: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For N=diag(1,1,2) and the equal-superposition state |ψ⟩=(1/√3)(|0⟩+|1⟩+|2⟩), compute P(outcome ≤ 1.5) = ⟨ψ|E(1.5)|ψ⟩, using E(1.5)=P₁ (the projector onto the λ=1 eigenspace).",
+      "For $N = \\operatorname{diag}(1,1,2)$ and the equal-superposition state $|\\psi\\rangle = (1/\\sqrt{3})(|0\\rangle +|1\\rangle +|2\\rangle)$, compute $P$(outcome ≤ 1.5) = $\\langle\\psi|E(1.5)|\\psi\\rangle$, using $E(1.5) = P_1$ (the projector onto the $\\lambda = 1$ eigenspace).",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value: probability,
     tolerance: 0.01,
-    incorrectFeedback: "E(1.5)=P₁ projects onto span{|0⟩,|1⟩} only. Sum the squared amplitudes on just those two basis states.",
+    incorrectFeedback: "$E(1.5) = P_1$ projects onto span{$|0\\rangle$,$|1\\rangle$} only. Sum the squared amplitudes on just those two basis states.",
     nearMisses: [
-      { value: 1, feedback: "1 includes the λ = 2 eigenspace. E(1.5) collects only eigenvalues at or below 1.5, and 2 is above it." },
-      { value: 1 / 3, tolerance: 0.005, feedback: "1/3 counts one basis state. The λ = 1 eigenspace is two-dimensional here, spanning |0⟩ and |1⟩." },
+      { value: 1, feedback: "1 includes the $\\lambda = 2$ eigenspace. $E(1.5)$ collects only eigenvalues at or below 1.5, and 2 is above it." },
+      { value: 1 / 3, tolerance: 0.005, feedback: "1/3 counts one basis state. The $\\lambda = 1$ eigenspace is two-dimensional here, spanning $|0\\rangle$ and $|1\\rangle$." },
     ],
   },
   hints: [
-    { text: "E(1.5) includes every eigenvalue ≤ 1.5, which for this operator is only λ=1 (λ=2 is excluded)." },
-    { text: "So E(1.5)=P₁, the projector onto span{|0⟩,|1⟩}." },
-    { text: "⟨ψ|P₁|ψ⟩ = |c₀|² + |c₁|², the squared amplitudes on |0⟩ and |1⟩ only." },
+    { text: "$E(1.5)$ includes every eigenvalue ≤ 1.5, which for this operator is only $\\lambda = 1$ ($\\lambda = 2$ is excluded)." },
+    { text: "So $E(1.5) = P_1$, the projector onto span{$|0\\rangle$,$|1\\rangle$}." },
+    { text: "$\\langle\\psi|P_1|\\psi\\rangle = |c_0|^2 +|c_1|^2$, the squared amplitudes on $|0\\rangle$ and $|1\\rangle$ only." },
   ],
   solution: {
     steps: [
-      { description: "Identify which eigenvalues satisfy λᵢ ≤ 1.5.", latex: "\\lambda=1 \\text{ qualifies}, \\;\\lambda=2 \\text{ does not} \\Rightarrow E(1.5)=P_1" },
+      { description: "Identify which eigenvalues satisfy $\\lambda_i \\le 1.5$.", latex: "\\begin{gathered} \\lambda=1 \\text{ qualifies}, \\;\\lambda=2 \\text{ does not} \\\\ \\Rightarrow E(1.5)=P_1 \\end{gathered}" },
       {
-        description: "Apply P₁ to |ψ⟩ and take the squared norm.",
-        latex: "P_1|\\psi\\rangle = \\tfrac{1}{\\sqrt3}(|0\\rangle+|1\\rangle), \\quad \\|P_1\\psi\\|^2 = \\tfrac13+\\tfrac13=\\tfrac23",
+        description: "Apply $P_1$ to $|\\psi\\rangle$ and take the squared norm.",
+        latex: "\\begin{gathered} P_1|\\psi\\rangle = \\tfrac{1}{\\sqrt3}(|0\\rangle+|1\\rangle), \\\\ \\|P_1\\psi\\|^2 = \\tfrac13+\\tfrac13=\\tfrac23 \\end{gathered}",
       },
     ],
     finalAnswer: "P(outcome ≤ 1.5) = 2/3 ≈ 0.667",
   },
   explanation: {
     correctIdea:
-      "E(1.5) is the staircase PVM evaluated just past the first eigenvalue and before the second, so it equals P₁ exactly. The general P(outcome∈Δ)=⟨ψ|E(Δ)|ψ⟩ formula then reduces to summing the squared amplitudes on the eigenspaces with eigenvalue ≤ 1.5.",
-    whyCorrect: "Verified against the platform's own projector construction, applying P₁ to the state vector and taking the squared norm.",
+      "$E(1.5)$ is the staircase PVM evaluated just past the first eigenvalue and before the second, so it equals $P_1$ exactly. The general $P(\\text{outcome}\\in\\Delta) = \\langle\\psi|E(\\Delta)|\\psi\\rangle$ formula then reduces to summing the squared amplitudes on the eigenspaces with eigenvalue ≤ 1.5.",
+    whyCorrect: "Applying $P_1$ to the state vector and taking the squared norm gives the same value.",
     whyWrong: [
-      "Including the λ=2 eigenspace would give P(outcome≤1.5)=1, which is wrong: λ=2 is strictly greater than 1.5, so E(1.5) must exclude P₂.",
+      "Including the $\\lambda = 2$ eigenspace would give $P(\\text{outcome} \\le 1.5) = 1$, which is wrong: $\\lambda = 2$ is strictly greater than 1.5, so $E(1.5)$ must exclude $P_2$.",
     ],
   },
 };

@@ -1,12 +1,13 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
 import { Complex } from "@/lib/quantum/complex";
 import { projectorOntoSubspace } from "@/lib/quantum/projectors";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
 import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
+import { SpectralCumulative } from "@/components/visualizations/lazy";
 import { expectationValue } from "@/lib/quantum/observables";
 
 export const practiceProblems = getProblemMetaForLesson(
@@ -20,29 +21,19 @@ export const p1 = projectorOntoSubspace([e0, e1]);
 export const p2 = projectorOntoSubspace([e2]);
 export const zero3 = p1.scale(0);
 export const identity3 = p1.add(p2);
-export const reconstructedN = p1.scale(1).add(p2.scale(2));
 
 export const pvmStepPresets = [
   {
-    label: "E(λ) for λ = 0.5  (below every eigenvalue)",
-    panels: [{ label: "E(0.5)", cells: matrixToCells(zero3), highlightDiagonal: true }],
+    label: "$E(\\lambda)$ for $\\lambda = 0.5$ (below every eigenvalue)",
+    panels: [{ label: "$E(0.5)$", cells: matrixToCells(zero3) }],
   },
   {
-    label: "E(λ) for λ = 1.5  (past λ=1, before λ=2)",
-    panels: [{ label: "E(1.5) = P₁", cells: matrixToCells(p1), highlightDiagonal: true }],
+    label: "$E(\\lambda)$ for $\\lambda = 1.5$ (past $\\lambda=1$, before $\\lambda=2$)",
+    panels: [{ label: "$E(1.5) = P_1$", cells: matrixToCells(p1), highlightDiagonal: true }],
   },
   {
-    label: "E(λ) for λ = 2.5  (past every eigenvalue)",
-    panels: [{ label: "E(2.5) = P₁ + P₂ = I", cells: matrixToCells(identity3), highlightDiagonal: true }],
-  },
-];
-
-export const reconstructionPreset = [
-  {
-    label: "∫λ dE(λ) reconstructs N",
-    panels: [
-      { label: "1·P₁ + 2·P₂", cells: matrixToCells(reconstructedN), highlightDiagonal: true },
-    ],
+    label: "$E(\\lambda)$ for $\\lambda = 2.5$ (past every eigenvalue)",
+    panels: [{ label: "$E(2.5) = P_1 + P_2 = I$", cells: matrixToCells(identity3), highlightDiagonal: true }],
   },
 ];
 
@@ -63,7 +54,6 @@ export const eOfLambdaFrames = [
     series: [
       {
         label: "⟨ψ|E(λ)|ψ⟩",
-        color: "brand",
         points: [
           { x: 0, y: 0 },
           { x: 1, y: 0 },
@@ -80,7 +70,7 @@ export const eOfLambdaFrames = [
 export const lessonMeta = {
   title: "The Spectral Theorem for Unbounded Operators",
   description:
-    "The projection-valued-measure form of the spectral theorem, stated and connected explicitly to Spectral Decomposition and Degeneracy's finite-dimensional A=Σλᵢ|eᵢ⟩⟨eᵢ|: the discrete sum turns out to be the special case where the general theorem's continuous integral has a staircase measure.",
+    "How the sum over eigenvalues becomes an integral when an operator has a continuous spectrum.",
   course: "hilbert-space-and-spectral-theory",
   module: "the-spectral-theorem-for-unbounded-operators",
   order: 2,
@@ -92,49 +82,37 @@ export const lessonMeta = {
   ],
   objectives: [
     "State the projection-valued-measure (PVM) form of the spectral theorem for a self-adjoint operator",
-    "Derive explicitly how the discrete-spectrum case reduces to Spectral Decomposition and Degeneracy's A=Σλᵢ|eᵢ⟩⟨eᵢ| formula",
-    "Restate the measurement postulate (discrete and continuous) as one unified statement, P(outcome∈Δ)=⟨ψ|E(Δ)|ψ⟩",
+    "Derive explicitly how the discrete-spectrum case reduces to Spectral Decomposition and Degeneracy's $A = \\Sigma\\lambda_i|e_i\\rangle\\langle e_i|$ formula",
+    "Restate the measurement postulate (discrete and continuous) as one unified statement, $P(\\text{outcome}\\in\\Delta) = \\langle\\psi|E(\\Delta)|\\psi\\rangle$",
   ],
   related: [
     {
       slug: "quantum-mechanics/operators-observables-measurement/spectral-decomposition-and-degeneracy",
-      note: "This lesson's discrete-spectrum reduction reproduces that lesson's A=Σλᵢ Pᵢ formula exactly, now derived as a special case of the general theorem, where that lesson stated it as the whole story.",
+      note: "That lesson stated A=Σλᵢ Pᵢ. Here the same formula comes out of the general theorem as its discrete-spectrum case.",
     },
   ],
 };
 
-<LessonHook eyebrow="One theorem, not two">
-  The position operator has no eigenvalues in the ordinary sense at all:
-  its spectrum fills the real line continuously. The discrete formula
-  $A=\sum_i\lambda_iP_i$ was never the whole theorem; it's what the real
-  theorem below looks like when the spectrum happens to be a staircase.
+<LessonHook>
+  Try to write the position operator $\hat x$ as $\sum_i\lambda_iP_i$ and
+  there's nothing to put in the sum. It has *no* eigenvalues in
+  $L^2(\mathbb R)$ in the ordinary sense ($x\psi(x)=x_0\psi(x)$ forces
+  $\psi$ to vanish everywhere except at the single point $x_0$, which in
+  $L^2$ is the zero vector), and its "eigenvalues" fill the whole real
+  line continuously.
 </LessonHook>
 
-## The Sum That Was Never Justified
+## When does the sum over eigenprojectors apply?
 
 Spectral Decomposition and Degeneracy wrote $A=\sum_i\lambda_iP_i$ and
 called it "the spectral decomposition," full stop. That is correct when
-$A$'s spectrum is discrete. But the position operator
-$\hat x$ has *no* eigenvalues in $L^2(\mathbb R)$ at all in the ordinary
-sense (Continuous Spectra and Rigged Hilbert Space, next lesson, makes
-this precise); its "eigenvalues" fill the entire real line continuously.
-A sum over discrete $\lambda_i$ literally cannot be the right statement
-for such an operator. This lesson gives the
-<Term id="spectral-theorem-pvm">one theorem</Term> that covers both cases
-at once, and the payoff is that the discrete formula was never a separate
-fact: it is this general theorem evaluated on a spectrum with no
-continuous part.
+$A$'s spectrum is discrete. For an operator like $\hat x$, a sum over
+discrete $\lambda_i$ cannot be the right statement. The
+<Term id="spectral-theorem-pvm">spectral theorem</Term> below covers both
+cases at once, and the discrete formula turns out to be that theorem
+evaluated on a spectrum with no continuous part.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/7/79/Hilbert.jpg"
-  alt="David Hilbert, photographed in 1912"
-  caption="The Hilbert space this entire course is built on, and the general spectral theory this lesson extends from matrices to unbounded operators, both trace directly to Hilbert's own work on integral equations and quadratic forms in infinitely many variables at Göttingen."
-  credit="Unknown author / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Hilbert.jpg"
-  license="Public domain"
-/>
-
-## From Projectors to a Measure
+## From projectors to a measure
 
 Replace "eigenvalue $\lambda_i$ with projector $P_i$" by "**every** real
 number $\lambda$ gets an infinitesimal projector $dE(\lambda)$," and
@@ -147,7 +125,7 @@ literal instances of one formula, the same way a Riemann–Stieltjes
 integral $\int f\,dG$ unifies a sum (when $G$ is a staircase function)
 and an ordinary integral (when $G$ is differentiable) into one notation.
 
-## The Projection-Valued Measure and Its Theorem
+## The spectral theorem
 
 ### The projection-valued measure
 
@@ -167,48 +145,56 @@ $\lambda\to-\infty$ to $I$ at $\lambda\to+\infty$.
 
 </DefinitionBox>
 
-### The theorem
+### The statement
 
 <TheoremBox title="Spectral theorem (PVM form)" provenance="cited">
+<TheoremNote>
 
 **Hypotheses.** $\mathcal H$ is a complex Hilbert space and $A$ is a
 **densely defined self-adjoint** operator on it. Self-adjoint, in the
-last lesson's sense: $D(A)=D(A^\dagger)$, not merely $D(A)\subseteq
+sense of [Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness): $D(A)=D(A^\dagger)$, not merely $D(A)\subseteq
 D(A^\dagger)$. No boundedness is assumed.
+
+</TheoremNote>
 
 **Conclusion.** There is a unique projection-valued measure $E$ on the
 Borel sets of $\mathbb R$, supported on the spectrum $\sigma(A)$, with
 
 $$
-A=\int_{-\infty}^{\infty}\lambda\,dE(\lambda), \qquad D(A)=\left\{\psi\in\mathcal H:\int\lambda^2\,d\langle\psi|E(\lambda)\psi\rangle<\infty\right\}
+\begin{gathered}
+A=\int_{-\infty}^{\infty}\lambda\,dE(\lambda),\\
+D(A)=\left\{\psi\in\mathcal H:\int\lambda^2\,d\langle\psi|E(\lambda)\psi\rangle<\infty\right\}
+\end{gathered}
 $$
 
 where the integral is read weakly: $\langle\phi|A\psi\rangle=\int\lambda\,d\langle\phi|E(\lambda)\psi\rangle$
 for all $\phi\in\mathcal H$, $\psi\in D(A)$.
 
 **Corollary (Borel functional calculus).** For any Borel $f:\mathbb R\to\mathbb C$
-the same measure defines $f(A)=\int f(\lambda)\,dE(\lambda)$. Taking
+the same measure defines $f(A)=\int f(\lambda)\,dE(\lambda)$.
+</TheoremBox>
+
+Taking
 $f(\lambda)=e^{-i\lambda t/\hbar}$ is where $e^{-iHt/\hbar}$ acquires a
-meaning for an unbounded $H$, and it is the half of Stone's theorem the
-last lesson cited.
+meaning for an unbounded $H$, and it is the half of Stone's theorem cited in
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness).
 
 Bounded case: Hilbert (1906). Unbounded case: von Neumann (1929).
 Reed–Simon, *Methods of Modern Mathematical Physics* I, §VIII.3.
 
-</TheoremBox>
+The theorem is stated here and not proved, just as Hermitian Operators
+stated the existence half of the finite-dimensional spectral theorem
+without fully proving it. Below we derive how it reproduces the
+finite-dimensional result you already know.
 
-Stated here, not proved, the same way Hermitian Operators stated rather
-than fully proved the existence half of the finite-dimensional spectral
-theorem. What *is* derived below in full is the connection that makes
-the abstract statement earn its keep: how it reproduces the
-already-proven finite-dimensional result.
-
-The load-bearing hypothesis is **self-adjoint**, not merely symmetric,
-which is the distinction the last lesson built. A symmetric operator has
+The hypothesis is **self-adjoint**, and symmetric isn't enough, the
+distinction drawn in [Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness). A symmetric operator has
 no PVM guaranteed to it. The half-line momentum operator makes that
-concrete: having no self-adjoint extension, it has no canonical spectral
-resolution either, so there is no well-defined "momentum toward the wall"
-measurement statistic to compute. The two lessons meet at that point.
+concrete: having no self-adjoint extension, it has no projection-valued
+spectral resolution either, so this theorem assigns no projective
+"momentum normal to the wall" measurement to it. A weaker object, a
+positive operator-valued measure whose pieces are not projectors, still
+gives outcome probabilities, but it lies outside this theorem.
 
 ### Reduction to the discrete case, derived explicitly
 
@@ -217,8 +203,8 @@ Suppose $A$'s spectrum is purely discrete: eigenvalues $\lambda_1<
 (possibly degenerate) eigenspaces, $\sum_iP_i=I$, the setup Spectral
 Decomposition and Degeneracy established.
 
-Two hypotheses ride along silently in that sentence, and both are free in
-finite dimensions. First, $\sum_iP_i=I$ can hold only in the *strong*
+That sentence carries two hypotheses, both automatic in finite
+dimensions. First, $\sum_iP_i=I$ can hold only in the *strong*
 sense when there are infinitely many eigenvalues: the partial sums
 converge on each vector, never in operator norm, since
 $\|I-\sum_{i\le n}P_i\|=1$ for every $n$ as long as anything is left
@@ -227,6 +213,7 @@ point, so that each bounded interval contains finitely many of them.
 That is what lets the integral below be read as an elementary
 Riemann–Stieltjes sum over jumps rather than a Lebesgue–Stieltjes
 integral against a measure with infinitely many atoms in a compact set.
+
 Both hold for the harmonic oscillator, where $\lambda_n=(n+\tfrac12)
 \hbar\omega$ marches off to infinity in even steps. Neither holds for the
 hydrogen Hamiltonian's bound states, where $E_n=-13.6\,\text{eV}/n^2$
@@ -252,7 +239,7 @@ Now evaluate $\langle\psi|A|\psi\rangle=\int\lambda\,d\langle\psi|E(\lambda)\psi
 for this staircase measure directly:
 
 <DerivationSteps>
-  <DerivationStep annotation="⟨ψ|E(λ)ψ⟩ is itself a staircase function of λ, jumping by ‖P_iψ‖² at each λ_i, which is a direct readout of the E(λ) definition above.">
+  <DerivationStep annotation="$\langle\psi|E(\lambda)\psi\rangle$ is itself a staircase function of $\lambda$, jumping by $\|P_i\psi\|^2$ at each $\lambda_i$, which is a direct readout of the $E(\lambda)$ definition above.">
     $$
     \langle\psi|E(\lambda)\psi\rangle=
     \sum_{i:\lambda_i\le\lambda}\langle\psi|P_i|\psi\rangle=\sum_{i:\lambda_i\le\lambda}\|P_i\psi\|^2
@@ -260,10 +247,14 @@ for this staircase measure directly:
   </DerivationStep>
   <DerivationStep annotation="A Riemann–Stieltjes integral against a pure staircase function is, by definition, exactly the sum of (integrand value at each jump) × (jump size).">
     $$
-    \int\lambda\,d\langle\psi|E(\lambda)\psi\rangle=\sum_i\lambda_i\|P_i\psi\|^2=\sum_i\lambda_i\langle\psi|P_i|\psi\rangle=\left\langle\psi\left|\sum_i\lambda_iP_i\right|\psi\right\rangle
+    \begin{aligned}
+\int\lambda\,d\langle\psi|E(\lambda)\psi\rangle &= \sum_i\lambda_i\|P_i\psi\|^2 \\
+&= \sum_i\lambda_i\langle\psi|P_i|\psi\rangle \\
+&= \left\langle\psi\left|\sum_i\lambda_iP_i\right|\psi\right\rangle
+\end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="This holds for every ψ, so the operators themselves agree. That recovers Spectral Decomposition and Degeneracy's formula, now derived as the special case where the spectral measure happens to be a staircase.">
+  <DerivationStep annotation="This holds for every $\psi$, so the operators themselves agree. That recovers Spectral Decomposition and Degeneracy's formula, now derived as the special case where the spectral measure happens to be a staircase.">
     $$
     A=\int\lambda\,dE(\lambda)=\sum_i\lambda_iP_i
     $$
@@ -281,9 +272,9 @@ language they are the **same single statement**:
 
 <EquationReveal
   terms={[
-    { id: "P", symbol: "P(outcome ∈ Δ)", gloss: "The probability the measured value falls in the set Δ. Discrete or continuous, the formula is the same." },
-    { id: "psi", symbol: "ψ", gloss: "The quantum state being measured." },
-    { id: "E", symbol: "E(Δ)", gloss: "The PVM's projector for the set Δ. It equals P_i for a discrete eigenvalue, or 'multiply by the indicator function' for a continuous set like position." },
+    { id: "P", symbol: "$P(\\text{outcome}\\in\\Delta)$", gloss: "the probability the measured value falls in the set $\\Delta$. Discrete or continuous, the formula is the same." },
+    { id: "psi", symbol: "$\\psi$", gloss: "the quantum state being measured," },
+    { id: "E", symbol: "$E(\\Delta)$", gloss: "the PVM's projector for the set $\\Delta$. It equals $P_i$ for a discrete eigenvalue, or 'multiply by the indicator function' for a continuous set like position." },
   ]}
 >
 
@@ -299,67 +290,79 @@ formula exactly. For the position operator, $E(\Delta)$ turns out to be
 directly: this is manifestly a projector, since
 $\mathbf1_\Delta(x)^2=\mathbf1_\Delta(x)$ pointwise, and
 $\langle\psi|E(\Delta)|\psi\rangle=\int_\Delta|\psi(x)|^2dx$ by direct
-substitution), recovering the position postulate exactly. One theorem,
-two courses' separately-stated rules, now visibly the same fact.
+substitution), recovering the position postulate.
 
-## The Measure Carries the Discrete/Continuous Split
+That $E$ is the spectral measure of $\hat x$ itself takes one more line.
+For $\psi$ in the domain of $\hat x$ and any $\phi$,
+$\langle\phi|E(\lambda)\psi\rangle=\int_{-\infty}^{\lambda}\phi^*\psi\,dx$,
+so
+$\int\lambda\,d\langle\phi|E(\lambda)\psi\rangle=\int x\,\phi^*\psi\,dx=\langle\phi|\hat x\psi\rangle$,
+and the uniqueness in the theorem finishes it.
+
+Either way you can read the probability off the cumulative function
+$\langle\psi|E(\lambda)\psi\rangle$: the probability of an outcome between $a$
+and $b$ is how far it rises from $a$ to $b$. The figure does this for the
+position in the state $\psi(x)=\pi^{-1/4}e^{-x^2/2}$, where the function is
+$(1+\mathrm{erf}\,\lambda)/2$, and for a spin-1 component whose three
+outcomes have probabilities $\tfrac14,\tfrac12,\tfrac14$. Drag $a$ and $b$.
+
+<SpectralCumulative />
+
+## Discrete, continuous and mixed spectra
 
 <InsightBlock>
-  The measure, not the operator, is where the discrete/continuous
-  distinction lives. Two postulates collapse into one because the thing
-  that differs between them was never the physics; it was the shape of
-  $\langle\psi|E(\lambda)\psi\rangle$.
+  Whether a spectrum is discrete or continuous is recorded in the measure.
+  The two measurement rules are one postulate, and they differ only in the
+  shape of $\langle\psi|E(\lambda)\psi\rangle$.
 </InsightBlock>
 
 Every observable's measurement statistics come from a single object, its
 PVM. Whether that PVM is a staircase (discrete spectrum), absolutely
-continuous (position), or a mix of the two is a fact about the specific
-operator rather than a fact demanding its own postulate. The hydrogen
-Hamiltonian is the case worth holding onto: its spectrum has a discrete
+continuous (position), or a mix of the two depends on the operator, and
+none of these cases needs its own postulate. The hydrogen
+Hamiltonian is the mixed case: its spectrum has a discrete
 part below zero energy (the bound states, $E_n=-13.6\,\text{eV}/n^2$)
 and a continuous part above (the ionized scattering states), so a single
 $E(\lambda)$ for a single operator climbs in jumps and then rises
-smoothly. Green's Functions and Resolvents, next, reads both parts off
+smoothly. [Green's Functions and Resolvents](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents), two lessons on, reads both parts off
 the same resolvent: the jumps are poles, the smooth rise is a branch
 cut.
 
-## A Staircase PVM, Written Out
+## Example: the projection-valued measure of diag(1, 1, 2)
 
-**Reconstruct $N=\mathrm{diag}(1,1,2)$ from Spectral Decomposition and
-Degeneracy via its explicit staircase PVM $E(\lambda)$.**
-
-Reusing that lesson's exact projectors, $P_1$ (rank 2, onto
+Take $N=\mathrm{diag}(1,1,2)$ from Spectral Decomposition and Degeneracy,
+and rebuild it from its staircase PVM $E(\lambda)$. With that lesson's
+projectors, $P_1$ (rank 2, onto
 $\mathrm{span}\{|0\rangle,|1\rangle\}$, eigenvalue $1$) and $P_2$ (rank
 1, onto $|2\rangle$, eigenvalue $2$), the staircase resolution
 $E(\lambda)=\sum_{\lambda_i\le\lambda}P_i$ takes exactly three distinct
 values as $\lambda$ sweeps past both eigenvalues:
 
-<InteractiveSection title="Step through E(λ) as λ sweeps past both eigenvalues" description="Switch between λ=0.5 (below every eigenvalue: the zero operator), λ=1.5 (past λ=1 only: E(λ)=P₁), and λ=2.5 (past both: E(λ)=P₁+P₂=I). This is the literal staircase function the reduction above turns into a sum.">
+<InteractiveSection description="$E(\lambda)$ at $\lambda = 0.5$, 1.5 and 2.5. It is the zero operator below both eigenvalues, then $P_1$, then $P_1 + P_2 = I$.">
   <MatrixGridExplorer
     presets={pvmStepPresets}
+    basis={["0", "1", "2"]}
     ariaLabel="The staircase projection-valued measure E(lambda) for N=diag(1,1,2), shown at three values of lambda straddling both eigenvalues"
   />
 </InteractiveSection>
 
 $E(\lambda)$ jumps by $P_1$ at $\lambda=1$ and by $P_2$ at $\lambda=2$,
-nowhere else. The matrix snapshots above show $E(\lambda)$ itself, as an
-operator, at three isolated values of $\lambda$; the claim that
-$E(\lambda)$ is *literally a staircase function of $\lambda$* is easier
-to see by collapsing the operator down to a single number. Fix a test
-state $\psi=(|0\rangle+|1\rangle+|2\rangle)/\sqrt3$ (equal superposition
-of all three eigenvectors) and plot the scalar $\langle\psi|E(\lambda)
-\psi\rangle$ against $\lambda$ directly, the quantity the
-Riemann–Stieltjes integral above integrates against:
+and nowhere else. Those are three snapshots of the operator. To see the
+staircase shape, reduce the operator to one number: fix the test state
+$\psi=(|0\rangle+|1\rangle+|2\rangle)/\sqrt3$ (equal superposition of all
+three eigenvectors) and plot $\langle\psi|E(\lambda)\psi\rangle$ against
+$\lambda$, the quantity the Riemann–Stieltjes integral above integrates
+against:
 
 <PredictBeforeReveal
-  question="ψ=(|0⟩+|1⟩+|2⟩)/√3 is an equal superposition, and P₁ projects onto a rank-2 subspace while P₂ projects onto a rank-1 subspace. As λ sweeps past both eigenvalues, does ⟨ψ|E(λ)ψ⟩ jump by the same amount at λ=1 and λ=2, or by different amounts?"
+  question="$\psi = (|0\rangle +|1\rangle +|2\rangle)/\sqrt{3}$ is an equal superposition, and $P_1$ projects onto a rank-2 subspace while $P_2$ projects onto a rank-1 subspace. As $\lambda$ sweeps past both eigenvalues, does $\langle\psi|E(\lambda)\psi\rangle$ jump by the same amount at $\lambda = 1$ and $\lambda = 2$, or by different amounts?"
   options={[
     { label: "Same jump size both times", value: "same" },
-    { label: "Bigger jump at λ=1 (rank-2 subspace)", value: "bigger-first" },
-    { label: "Bigger jump at λ=2 (rank-1 subspace)", value: "bigger-second" },
+    { label: "Bigger jump at $\\lambda = 1$", value: "bigger-first" },
+    { label: "Bigger jump at $\\lambda = 2$", value: "bigger-second" },
   ]}
   correctValue="bigger-first"
-  explanation="The jump at λᵢ is ‖Pᵢψ‖², and for an equal superposition that's proportional to the eigenspace's dimension: ‖P₁ψ‖²=2/3 at λ=1 (rank-2), then only ‖P₂ψ‖²=1/3 at λ=2 (rank-1). The two jumps still sum to 1, since E(∞)=I."
+  explanation="The jump at $\lambda_i$ is $\Vert P_i\psi\Vert^2$, and for an equal superposition that's proportional to the eigenspace's dimension: $\Vert P_1\psi\Vert^2 = 2/3$ at $\lambda = 1$ (rank-2), then only $\Vert P_2\psi\Vert^2 = 1/3$ at $\lambda = 2$ (rank-1). The two jumps still sum to 1, since $E(\infty) = I$."
 />
 
 <ParametricCurve
@@ -378,20 +381,13 @@ $E(\lambda)=\sum_{\lambda_i\le\lambda}P_i$: flat at $0$ below every
 eigenvalue, a jump of $\|P_1\psi\|^2$ exactly at $\lambda=1$, flat again,
 then a jump of $\|P_2\psi\|^2$ exactly at $\lambda=2$ up to $1$
 (completeness, $E(\infty)=I$, so $\langle\psi|I|\psi\rangle=\|\psi\|^2=1$).
-The Riemann–Stieltjes sum over those two jumps,
-weighted by $\lambda$, reconstructs $N$ directly:
+Weighting each jump by its $\lambda$ gives
+$1\cdot P_1+2\cdot P_2=\mathrm{diag}(1,1,2)=N$, which is the reduction above
+on a finite-dimensional example.
 
-<MatrixGridExplorer
-  presets={reconstructionPreset}
-  ariaLabel="1 times P1 plus 2 times P2 reconstructing N as diag(1,1,2), the Riemann-Stieltjes sum over the two jumps of E(lambda)"
-/>
+## Common mistakes
 
-matching $N=\mathrm{diag}(1,1,2)$ exactly, which is the general
-reduction derived above run on a concrete finite-dimensional example.
-
-## Reading This as a Separate, Harder Theorem
-
-<Callout type="note">
+<Callout type="mistake">
 **Thinking the PVM form of the spectral theorem is a *different, more
 advanced* result from the finite-dimensional one.** It is the same
 theorem stated at a level of generality that admits continuous spectra;
@@ -399,20 +395,20 @@ the finite-dimensional $A=\sum\lambda_iP_i$ is derived above as an exact
 special case (a staircase-measure PVM), not replaced or superseded.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Applying $A=\sum_i\lambda_iP_i$ to an operator with continuous
 spectrum**, e.g. writing "$\hat x=\sum_x x|x\rangle\langle x|$" as an
 ordinary sum. There is no discrete sum to write for $\hat x$: the
 correct statement is the PVM integral $\hat x=\int x\,dE(x)$, with
-$E(\Delta)=$ multiplication by $\mathbf1_\Delta(x)$, made fully precise
-in the next lesson.
+$E(\Delta)=$ multiplication by $\mathbf1_\Delta(x)$, as checked under the
+measurement postulate above.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $N=\mathrm{diag}(1,1,2)$, what is $E(\lambda)$ for $\lambda=1$
    exactly (the boundary case, using the definition
-   $E(\lambda)=\sum_{\lambda_i\le\lambda}P_i$ with $\le$, not $<$)?
+   $E(\lambda)=\sum_{\lambda_i\le\lambda}P_i$, with $\le$ and not $<$)?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -422,38 +418,37 @@ in the next lesson.
    is satisfied by $\lambda_1=1$ and by nothing else, so exactly one term
    survives.
 
-   The reason the boundary case is worth asking about is that it fixes the
-   staircase's *right*-continuity, which is not a stylistic choice. The
+   This is where the staircase's *right*-continuity comes in. The
    definition box sets $E(\lambda)\equiv E((-\infty,\lambda])$, a half-open
    interval closed on the right, so the value at a jump point belongs to
    the upper step, not the lower one:
 
    $$
-   \lim_{\varepsilon\to0^+}E(1-\varepsilon)=0,\qquad E(1)=P_1,\qquad \lim_{\varepsilon\to0^+}E(1+\varepsilon)=P_1 .
+   \begin{gathered}
+   \lim_{\varepsilon\to0^+}E(1-\varepsilon)=0,\\
+   E(1)=P_1,\\
+   \lim_{\varepsilon\to0^+}E(1+\varepsilon)=P_1 .
+   \end{gathered}
    $$
 
-   That convention is what makes the jump at $\lambda_i$ equal to $P_i$,
-   and it is what the Riemann-Stieltjes reduction consumes when it turns
-   $\int\lambda\,dE$ into $\sum_i\lambda_iP_i$. Flip to $<$ and the
-   singleton $\{\lambda_i\}$ carries no measure, the staircase never lands
-   on a step, and the integral loses all of its mass.
+   The jump at $\lambda_i$ is $P_i$, and the Riemann-Stieltjes reduction
+   turns $\int\lambda\,dE$ into $\sum_i\lambda_iP_i$. This is a
+   convention rather than a theorem: with $<$ in place of $\le$ the
+   staircase would be left-continuous, $E(1)$ would be $0$, and the jump
+   at each $\lambda_i$ would still be $P_i$, so the sum would be unchanged.
+   The lesson fixes the right-continuous convention, which is the one in
+   the definition of $E(\lambda)$.
 
    On the equal superposition $\psi=(|0\rangle+|1\rangle+|2\rangle)/\sqrt3$
    the scalar reading is $\langle\psi|E(1)|\psi\rangle=\|P_1\psi\|^2=
    \tfrac13+\tfrac13=\tfrac23$, the same $2/3$ that
-   `pvm-outcome-probability` gets for $P(\text{outcome}\le1.5)$. It has to
+   the practice problem on outcomes up to $1.5$ gets for $P(\text{outcome}\le1.5)$. It has to
    be the same number: there is no spectrum between $1$ and $1.5$, so the
    staircase is flat across that whole stretch.
 
-   Two wrong turns. The first is answering $E(1)=0$, reading "up to
-   $\lambda$" as excluding the endpoint the way an open interval would.
-   The second is more common and harder to see: answering
-   $P_1=|0\rangle\langle0|$, a rank-one projector, because $\lambda=1$
-   appears once in the list of *distinct* eigenvalues. It is doubly
-   degenerate in $N=\mathrm{diag}(1,1,2)$, so $P_1$ has rank two. The
-   check that catches it in one line is $\mathrm{Tr}\,E(\lambda)$, which
+   A check in one line is $\mathrm{Tr}\,E(\lambda)$, which
    counts eigenvalues at or below $\lambda$ *with multiplicity*: here
-   $\mathrm{Tr}\,E(1)=2$, not $1$.
+   $\mathrm{Tr}\,E(1)=2$.
 
    </details>
 
@@ -476,32 +471,30 @@ in the next lesson.
    by conjugation and can be moved across the inner product freely,
 
    $$
-   \langle\phi|E(\Delta)\psi\rangle=\int\phi^*(x)\,\mathbf1_\Delta(x)\,\psi(x)\,dx=\int\big(\mathbf1_\Delta(x)\phi(x)\big)^*\psi(x)\,dx=\langle E(\Delta)\phi|\psi\rangle .
+   \begin{aligned}
+   \langle\phi|E(\Delta)\psi\rangle&=\int\phi^*(x)\,\mathbf1_\Delta(x)\,\psi(x)\,dx\\
+   &=\int\big(\mathbf1_\Delta(x)\phi(x)\big)^*\psi(x)\,dx\\
+   &=\langle E(\Delta)\phi|\psi\rangle .
+   \end{aligned}
    $$
 
-   The consistency axiom falls out of the same observation, since
+   The consistency condition falls out of the same observation, since
    $\mathbf1_{\Delta_1}\mathbf1_{\Delta_2}=\mathbf1_{\Delta_1\cap\Delta_2}$
    pointwise.
 
-   What deserves a second look is the domain, given how hard the previous
-   lesson worked on it. Here there is nothing to check, and that is the
-   point rather than an oversight: $|\mathbf1_\Delta(x)\psi(x)|\le|\psi(x)|$
+   Then there is the domain, which
+   [Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness) spent so long on. Here there is nothing to check: $|\mathbf1_\Delta(x)\psi(x)|\le|\psi(x)|$
    pointwise, so $E(\Delta)$ maps $L^2(\mathbb R)$ into itself and is
    *bounded*, with $\|E(\Delta)\|\le1$. It is therefore defined on the
    whole space, and so is its adjoint:
-   $D(E(\Delta))=D(E(\Delta)^\dagger)=L^2(\mathbb R)$, with no room to
-   spare, so the last lesson's symmetric-versus-self-adjoint gap cannot
-   open. That is precisely what the spectral theorem buys. It trades one
-   unbounded, domain-fussy operator $\hat x$ for a family of bounded
-   projectors on which self-adjointness is as cheap as it is in finite
-   dimensions.
+   $D(E(\Delta))=D(E(\Delta)^\dagger)=L^2(\mathbb R)$, with no room
+   between the two domains, so the symmetric-versus-self-adjoint gap cannot
+   open. That is what the spectral theorem does for you: it trades one
+   unbounded operator $\hat x$, with all its domain questions, for a family
+   of bounded projectors on which self-adjointness is as automatic as it is
+   in finite dimensions.
 
-   The wrong turn is reaching for integration by parts, because that is
-   what the last lesson's symmetry check looked like. There is no
-   derivative anywhere in $E(\Delta)$ and no boundary term to produce; the
-   whole verification is "the indicator is real and squares to itself." A
-   second wrong turn is worrying that $\mathbf1_\Delta$ is discontinuous
-   and therefore somehow inadmissible. $L^2$ elements are equivalence
+   Nor is it a problem that $\mathbf1_\Delta$ is discontinuous. $L^2$ elements are equivalence
    classes up to sets of measure zero, and multiplication by any bounded
    measurable function is a perfectly good bounded operator on them.
 
@@ -514,10 +507,14 @@ in the next lesson.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   One substitution, with no machinery in between:
+   Substitute:
 
    $$
-   \langle\psi|E(\Delta)|\psi\rangle=\int_{-\infty}^{\infty}\psi^*(x)\big[\mathbf1_\Delta(x)\psi(x)\big]dx=\int_{-\infty}^{\infty}\mathbf1_\Delta(x)|\psi(x)|^2dx=\int_\Delta|\psi(x)|^2dx .
+   \begin{aligned}
+   \langle\psi|E(\Delta)|\psi\rangle&=\int_{-\infty}^{\infty}\psi^*(x)\big[\mathbf1_\Delta(x)\psi(x)\big]dx\\
+   &=\int_{-\infty}^{\infty}\mathbf1_\Delta(x)|\psi(x)|^2dx\\
+   &=\int_\Delta|\psi(x)|^2dx .
+   \end{aligned}
    $$
 
    The indicator's entire job is to be the limits of integration. It is
@@ -532,28 +529,26 @@ in the next lesson.
    $P(\text{outcome}=\lambda_i)=\langle\psi|P_i|\psi\rangle$ is the same
    formula evaluated on a staircase one.
 
-   Two limits are worth taking, because they are where the formula earns
-   its keep. Setting $\Delta=\mathbb R$ gives
+   Two extreme cases show what the formula does. Setting $\Delta=\mathbb R$ gives
    $\langle\psi|I|\psi\rangle=\|\psi\|^2=1$, which is completeness
    $E(\mathbb R)=I$ reappearing as normalization. Setting
    $\Delta=\{x_0\}$, a single point, gives $\mathbf1_{\{x_0\}}\psi=0$ in
    $L^2$, since it differs from zero only on a set of measure zero, so
    $E(\{x_0\})$ is the *zero operator* and the probability is exactly $0$.
-   That is the precise content of the claim that $\hat x$ has no
-   eigenvalues: an eigenvector for $x_0$ would have to lie in the range of
-   $E(\{x_0\})$, and that range is $\{0\}$. The continuous spectrum is not
-   a spectrum whose eigenvectors are merely hard to write down. It is one
-   with no eigenvectors in $\mathcal H$ at all.
+   That is what it means to say $\hat x$ has no eigenvalues: an
+   eigenvector for $x_0$ would have to lie in the range of $E(\{x_0\})$,
+   and that range is $\{0\}$. A continuous spectrum has no eigenvectors in
+   $\mathcal H$ at all; they aren't merely hard to write down.
 
-   The wrong turn is deriving the result by inserting
+   Deriving the result by inserting
    $\int|x\rangle\langle x|dx$ and writing
-   $\int_\Delta|\langle x|\psi\rangle|^2dx$. It lands on the right
+   $\int_\Delta|\langle x|\psi\rangle|^2dx$ is the tempting route. It lands on the right
    expression, which is why it passes unchallenged, but it assumes
    the objects this course has not yet built: $|x\rangle$ is not a vector
    of $L^2(\mathbb R)$ and $\langle x|\psi\rangle$ needs the rigged Hilbert
-   space of the next lesson before it means anything. The PVM route never
-   mentions $|x\rangle$, and that is the whole reason it is the rigorous
-   one. A second wrong turn is reporting $P(\hat x=x_0)=|\psi(x_0)|^2$.
+   space of [Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space) before it means anything. The PVM route never
+   mentions $|x\rangle$, which is why it is the rigorous
+   one. A second error is reporting $P(\hat x=x_0)=|\psi(x_0)|^2$.
    That quantity is a probability *density*, with units of inverse length;
    the probability of a single point is $0$, as the computation above
    shows outright.
@@ -576,12 +571,3 @@ in the next lesson.
   special case, verified concretely on $N=\mathrm{diag}(1,1,2)$.
 - Born's rule, discrete and continuous, is one statement,
   $P(\text{outcome}\in\Delta)=\langle\psi|E(\Delta)|\psi\rangle$.
-
-## When the Spectrum Has No Eigenvectors
-
-<NextDiscovery>
-  [Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space)
-  works out the position and momentum operators' PVMs explicitly and
-  confronts the question this lesson deferred: what kind of object is
-  $|p\rangle$, if not a vector in $\mathcal H$?
-</NextDiscovery>

@@ -19,7 +19,7 @@ export const xGateOnBiasedMixture: MultipleChoiceProblem = {
     title: "Applying X to a Biased Mixture",
     course: "entanglement-and-measurement",
     lesson: "quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices",
-    difficulty: "intermediate",
+    difficulty: "beginner",
     estimatedMinutes: 5,
     problemType: "multiple-choice",
     tags: ["unitary-evolution", "mixed-states"],
@@ -27,7 +27,7 @@ export const xGateOnBiasedMixture: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Apply X to $\\rho=\\begin{pmatrix}0.75&0\\\\0&0.25\\end{pmatrix}$ using $\\rho'=X\\rho X^\\dagger$. What is $\\rho'$?",
+    prompt: "Apply $X$ to $\\rho=\\begin{pmatrix}0.75&0\\\\0&0.25\\end{pmatrix}$ using $\\rho'=X\\rho X^\\dagger$. What is $\\rho'$?",
     options: [
       { id: "a", text: "$\\begin{pmatrix}0.25&0\\\\0&0.75\\end{pmatrix}$" },
       { id: "b", text: "$\\begin{pmatrix}0.75&0\\\\0&0.25\\end{pmatrix}$ (unchanged)" },
@@ -39,29 +39,29 @@ export const xGateOnBiasedMixture: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "X is not the identity; it swaps |0⟩ and |1⟩, so it must change a state that assigns them different probabilities.",
+      b: "X is not the identity; it swaps $|0\\rangle$ and $|1\\rangle$, so it must change a state that assigns them different probabilities.",
       c: "Conjugation by X permutes a density matrix's entries; it cannot create off-diagonal terms from a diagonal input.",
       d: "X is unitary, so it does not erase information the way a measurement or a noise channel would. It relabels which basis state carries which probability.",
     },
-    defaultIncorrectFeedback: "X swaps the roles of |0⟩ and |1⟩. Apply that directly to ρ's diagonal entries.",
+    defaultIncorrectFeedback: "X swaps the roles of $|0\\rangle$ and $|1\\rangle$. Apply that directly to $\\rho$'s diagonal entries.",
   },
   hints: [
-    { text: "X swaps |0⟩ ↔ |1⟩, so it should swap the probabilities associated with each." },
-    { text: "For a diagonal ρ, XρX† is diagonal too, with the two entries swapped." },
-    { text: "0.75 was the |0⟩ probability; after X, it becomes the |1⟩ probability." },
+    { text: "X swaps $|0\\rangle$ ↔ $|1\\rangle$, so it should swap the probabilities associated with each." },
+    { text: "For a diagonal $\\rho$, $X\\rho X^{\\dagger}$ is diagonal too, with the two entries swapped." },
+    { text: "0.75 was the $|0\\rangle$ probability; after X, it becomes the $|1\\rangle$ probability." },
   ],
   solution: {
     steps: [
-      { description: "X conjugation permutes the computational basis, swapping the roles of |0⟩ and |1⟩." },
-      { description: "For diagonal ρ=diag(0.75,0.25), XρX† = diag(0.25,0.75)." },
+      { description: "X conjugation permutes the computational basis, swapping the roles of $|0\\rangle$ and $|1\\rangle$." },
+      { description: "For diagonal $\\rho = \\operatorname{diag}(0.75,0.25)$, $X\\rho X^{\\dagger} = \\operatorname{diag}(0.25,0.75)$." },
     ],
-    finalAnswer: "ρ' = diag(0.25, 0.75)",
+    finalAnswer: "$\\rho$' = diag(0.25, 0.75)",
   },
   explanation: {
-    correctIdea: "X conjugation swaps a diagonal density matrix's two entries, matching its action of flipping |0⟩↔|1⟩.",
-    whyCorrect: "This is physically sensible: whatever probability was on |0⟩ moves to |1⟩ and vice versa, with no new coherence introduced.",
+    correctIdea: "X conjugation swaps a diagonal density matrix's two entries, matching its action of flipping $|0\\rangle$↔$|1\\rangle$.",
+    whyCorrect: "This is physically sensible: whatever probability was on $|0\\rangle$ moves to $|1\\rangle$ and vice versa, with no new coherence introduced.",
     whyWrong: [
-      { optionId: "b", text: "Leaves ρ unchanged, which would make X the identity on a state that treats |0⟩ and |1⟩ differently." },
+      { optionId: "b", text: "Leaves $\\rho$ unchanged, which would make X the identity on a state that treats $|0\\rangle$ and $|1\\rangle$ differently." },
       { optionId: "c", text: "Invents off-diagonal terms. Conjugating a diagonal matrix by X permutes its entries and creates no coherence." },
       { optionId: "d", text: "Erases the bias, which is what a measurement or a noise channel would do. A unitary relabels the probabilities and keeps them." },
     ],

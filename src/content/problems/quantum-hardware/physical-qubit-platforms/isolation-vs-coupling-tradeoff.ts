@@ -28,32 +28,32 @@ export const isolationVsCouplingTradeoff: ConceptualProblem = {
       {
         phrases: ["slow", "weak coupling", "laser-driven", "microseconds"],
         missingFeedback:
-          "You have the coherence side. Now say what that same property costs you when you want to drive a gate, and how it shows up in the gate time.",
+          "Say what the isolation that protects one ion costs when two ions have to interact, and how it shows up in the gate time.",
       },
     ],
-    incorrectFeedback: "The two halves are the same fact seen twice, and the answer has to say so. Name the property of a trapped ion's energy levels that keeps the environment from reaching them, then point out that a gate drive is also part of the environment. Whatever makes the first true makes the second hard, and the answer should say what that costs in gate duration.",
-    partialFeedback: "Good. Now make the causal link explicit rather than listing the two facts side by side: say why the very thing that protects the qubit is what forces the gate mechanism to be feeble and to take as long as it does.",
+    incorrectFeedback: "The two halves are the same fact seen twice, and the answer has to say so. Name the property of a trapped ion's energy levels that keeps the environment from reaching them, then say what the same property means when two ions have to interact: their internal states have almost no direct coupling, so an entangling gate has to borrow one. The answer should say what that costs in gate duration.",
+    partialFeedback: "Good. Now make the causal link explicit rather than listing the two facts side by side: say why the very thing that protects the qubit is what leaves two ions so weakly coupled, and why the entangling gate takes as long as it does.",
     modelAnswers: [
-      "Trapped ions are extremely well isolated: the qubit lives in atomic levels that the environment barely touches, which is why coherence times are so long. But the same isolation means external fields couple to them weakly, so gates have to be laser-driven and end up slow, in the microseconds.",
-      "You cannot have it both ways. Good isolation from noise is also isolation from your control fields, so the coupling is weak and gates take microseconds rather than nanoseconds.",
+      "Trapped ions are extremely well isolated: the qubit lives in atomic levels that the environment barely touches, which is why coherence times are so long. But the same isolation means two ions' internal states barely interact with each other, so an entangling gate has to go through the chain's shared motion, a weak coupling that makes it slow, typically tens to hundreds of microseconds.",
+      "You cannot have it both ways. Good isolation from the surroundings also means one ion's qubit barely feels another's, so the two-qubit gate works through a weak coupling and takes microseconds rather than nanoseconds.",
     ],
   },
   hints: [
     { text: "A trapped ion's energy levels sit deep inside the atom and the surroundings barely reach them. That is where the long coherence comes from." },
-    { text: "A gate drive has to reach them too. Ask what the same protection does to the drive." },
-    { text: "The result is a gate mechanism that is comparatively feeble, relying on light and on collective motion rather than on a strong, always-on link. Ask what that means for gate duration." },
+    { text: "A two-qubit gate needs one ion's qubit to feel another's. Ask what the same protection does to that." },
+    { text: "The result is an entangling mechanism that is comparatively feeble, relying on a drive and on collective motion rather than on a strong direct link. Ask what that means for gate duration." },
   ],
   solution: {
     steps: [
       { description: "Trapped ions' atomic energy levels are naturally well-isolated from environmental perturbation, which is the property that gives them long coherence times." },
-      { description: "This same isolation means the qubit doesn't readily couple to external fields either, including the ones used to drive gates." },
-      { description: "As a result, gates rely on comparatively weak, laser-driven coupling through the shared motional mode, which is inherently slower (microseconds) than a strongly, directly coupled system like a superconducting circuit's fast (nanosecond) but noise-sensitive gates." },
+      { description: "This same isolation means two ions' internal states have almost no direct interaction. A drive can still rotate one ion on its own reasonably quickly; the hard part is making one qubit affect another." },
+      { description: "As a result, entangling gates rely on comparatively weak, laser-driven coupling through the shared motional mode, so the gate speed is set by the trap frequency and the available laser power, typically giving gates of tens to hundreds of microseconds, compared with the nanosecond gates of a strongly, directly coupled superconducting circuit that is also more noise-sensitive." },
     ],
-    finalAnswer: "The same isolation from environmental noise that gives trapped ions long coherence also weakens their coupling to the fields used for gates, forcing slower (microsecond) gate mechanisms.",
+    finalAnswer: "The same isolation from environmental noise that gives trapped ions long coherence also leaves their qubits barely interacting with one another, so entangling gates go through the shared motion and are slow (typically tens to hundreds of microseconds).",
   },
   explanation: {
-    correctIdea: "This makes the abstract 'no free lunch' pattern concrete with a specific causal mechanism, using a platform this course already covered in detail.",
-    whyCorrect: "Coherence and controllability are the same coupling seen from two sides. An ion's levels are hard for stray fields to reach, and a gate laser is a field too, so the protection that buys long coherence is what forces gates to take microseconds.",
+    correctIdea: "Trapped ions make the 'no free lunch' pattern concrete: the same isolation that protects coherence limits how strongly two qubits can be made to interact.",
+    whyCorrect: "Coherence and two-qubit coupling pull against each other. An ion's internal levels are hard for the outside world to reach, including the ion next to it. A laser can rotate one ion, but coupling two goes through the shared motion, a weak, indirect handle, and that is why entangling gates typically take tens to hundreds of microseconds.",
     whyWrong: ["Restating 'there's always a tradeoff' without identifying the specific causal link, that isolation weakens coupling, does not demonstrate the mechanism."],
   },
 };

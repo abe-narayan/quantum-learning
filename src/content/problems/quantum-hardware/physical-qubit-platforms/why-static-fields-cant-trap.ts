@@ -35,7 +35,7 @@ export const whyStaticFieldsCantTrap: ConceptualProblem = {
     partialFeedback: "Good. Now say how a rapidly varying field gets around the restriction, in terms of what the ion feels averaged over one cycle.",
     modelAnswers: [
       "Earnshaw's theorem says a static electric field can have no stable equilibrium for a charge in free space: Laplace's equation forbids a minimum in all three directions at once. An oscillating field gets round this by producing an effective time-averaged confining potential.",
-      "You cannot have a stable minimum in three dimensions with static fields; there is always a direction of escape. Trapping works by oscillating the field fast enough that the time-averaged force pushes the ion back toward the centre.",
+      "You cannot have a stable minimum in three dimensions with static fields; there is always a direction of escape. Trapping works by oscillating the field fast enough that the time-averaged force pushes the ion back toward the center.",
     ],
   },
   hints: [
@@ -52,7 +52,7 @@ export const whyStaticFieldsCantTrap: ConceptualProblem = {
     finalAnswer: "Earnshaw's theorem forbids stable 3D confinement by any static field; an oscillating field creates an effective time-averaged confining potential instead.",
   },
   explanation: {
-    correctIdea: "This grounds the ion trap's oscillating-field requirement in a specific, named physical/mathematical fact, not just an engineering detail asserted without justification.",
+    correctIdea: "An ion trap needs an oscillating field because Earnshaw's theorem rules out stable 3D confinement by static fields alone.",
     whyCorrect: "Earnshaw's theorem follows from Laplace's equation: a potential with no sources in the region has no local minimum, so a static arrangement always leaves one direction along which the ion escapes. Oscillating the field turns that unstable direction into a restoring force once averaged over a cycle.",
     whyWrong: ["Simply stating 'oscillating fields work better' without naming the specific reason static fields fail entirely misses the actual physical justification."],
   },

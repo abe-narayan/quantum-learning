@@ -3,6 +3,7 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PAULI_Y, PAULI_Z, S_GATE } from "@/lib/quantum/gates";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/hermitian-operators"
@@ -11,20 +12,20 @@ export const practiceProblems = getProblemMetaForLesson(
 export const hermitianCheckPreset = (label, matrix) => ({
   label,
   panels: [
-    { label: "M", cells: matrixToCells(matrix) },
-    { label: "M†", cells: matrixToCells(matrix.dagger()) }
+    { label: "$M$", cells: matrixToCells(matrix) },
+    { label: "$M^\\dagger$", cells: matrixToCells(matrix.dagger()) }
   ]
 });
 export const hermitianPresets = [
   hermitianCheckPreset("Pauli-Y", PAULI_Y),
   hermitianCheckPreset("Pauli-Z", PAULI_Z),
-  hermitianCheckPreset("S gate", S_GATE)
+  hermitianCheckPreset("$S$ gate", S_GATE)
 ];
 
 export const lessonMeta = {
   title: "Hermitian Operators",
   description:
-    "Why physical observables are represented by self-adjoint operators: full derivations that their eigenvalues are real and their eigenvectors orthogonal, plus expectation values.",
+    "Why observables are Hermitian operators: real eigenvalues and orthogonal eigenvectors, both proved.",
   course: "mathematical-foundations",
   module: "hermitian-operators",
   order: 1,
@@ -40,40 +41,26 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Nobody has measured 3+2i volts">
-  Nobody has ever measured 3+2i volts. That single fact about the real
-  world forces every observable in quantum mechanics into one narrow
-  class of operators.
+  A measurement outcome, whether it's the energy of an atom or the spin of an
+  electron, is always a real number.
 </LessonHook>
 
-## Real outcomes demand real eigenvalues
+## Why observables need real eigenvalues
 
-A measurement outcome, the energy of an atom, the spin of an electron, is
-always a real number; nobody has ever measured $3+2i$ volts. If
-physical <Term id="observable">observables</Term> are represented by operators, and eigenvalues are the
-possible outcomes (previewed last lesson), those operators had better be
-restricted to ones whose <Term id="eigenvalue-eigenvector">eigenvalues</Term> are guaranteed real. That restriction
-has a name, **<Term id="hermitian-operator">Hermitian</Term>**, and this lesson proves that it does the job,
-rather than asserting it.
+If physical <Term id="observable">observables</Term> are represented by operators, and eigenvalues are the
+possible outcomes (previewed in [Eigenvalues and Eigenvectors](/lessons/quantum-mechanics/mathematical-foundations/eigenvalues-and-eigenvectors)), those operators had better be
+restricted to a class whose <Term id="eigenvalue-eigenvector">eigenvalues</Term> are all real. The class physics
+uses is called **<Term id="hermitian-operator">Hermitian</Term>**.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/55/Charles_Hermite_circa_1901_edit.jpg"
-  alt="Formal black-and-white portrait photograph of Charles Hermite, circa 1901"
-  caption="Charles Hermite, the French mathematician after whom Hermitian operators are named, photographed circa 1901."
-  credit="Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Charles_Hermite_circa_1901_edit.jpg"
-  license="Public domain"
-/>
-
-## The matrix version of equalling your own conjugate
+## What Hermitian means
 
 A real number equals its own conjugate. **Hermitian** operators are the
-matrix generalization of that idea: an operator that, in a precise sense,
-equals its own conjugate transpose. The two theorems below show how much
-that buys: the algebraic condition $A=A^\dagger$ is strong enough, on its
-own, to force every eigenvalue real and every pair of eigenvectors with
-distinct eigenvalues orthogonal.
+matrix generalization of that idea: the operator equals its own conjugate
+transpose. The algebraic condition $A=A^\dagger$ is strong enough, on its
+own, to force every eigenvalue to be real and every pair of eigenvectors with
+distinct eigenvalues to be orthogonal, as the two theorems below show.
 
-## One condition, two theorems
+## The adjoint and the spectrum of Hermitian operators
 
 ### The adjoint
 
@@ -85,26 +72,26 @@ kets in the Bra-Ket Formalism lesson, now applied to operators.
 
 ### Definition
 
-$A$ is **Hermitian** (or self-adjoint) if $A = A^\dagger$.
-
-That is the entire condition, and on its face it says nothing about
-eigenvalues at all. A general operator on a complex space has complex
-eigenvalues, and some have no real ones at all: the $90°$ rotation matrix
-$\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ that stood in for $i$ back in the
-Complex Numbers lesson has characteristic equation $\lambda^2+1=0$, whose
-roots are $\pm i$. So before reading on, decide what $A=A^\dagger$ buys.
+$A$ is **Hermitian** if $A = A^\dagger$. On the finite-dimensional spaces used
+here, that is the same as being self-adjoint.
 
 <PredictBeforeReveal
-  question="A is a Hermitian operator on a complex vector space. What can you say about its eigenvalues?"
+  question="$A$ and $B$ are both Hermitian. Is their product $AB$ Hermitian too?"
   options={[
-    { label: "All real, for every Hermitian operator without exception", value: "guaranteed" },
-    { label: "Usually real, but complex ones are possible for unusual A", value: "typical" },
-    { label: "All real only if A's entries happen to be real numbers", value: "real-entries" },
-    { label: "Nothing follows: A = A† constrains the matrix, not its spectrum", value: "nothing" },
+    { label: "Yes, always", value: "always" },
+    { label: "Only if $A$ and $B$ commute", value: "commute" },
+    { label: "No, never", value: "never" },
   ]}
-  correctValue="guaranteed"
-  explanation="All real, strictly and without exception, for any Hermitian operator on any complex inner product space. Note that A's entries need not be real for this: the Pauli-Y matrix has purely imaginary off-diagonal entries and eigenvalues +1 and −1. What A = A† constrains is the spectrum, which is why quantum mechanics reaches for Hermitian operators when it needs measurement outcomes to be real numbers. The proof below needs nothing beyond A = A† and the inner product axioms."
+  correctValue="commute"
+  explanation="The dagger reverses a product, so $(AB)^{\dagger} = B^{\dagger}A^{\dagger} = BA$. That equals $AB$ exactly when $A$ and $B$ commute. Pauli-X and Pauli-Z are each Hermitian, but $XZ = -ZX$, so their product is not."
 />
+
+The condition $A=A^\dagger$ says nothing on its face about eigenvalues. A
+general operator on a complex space has complex eigenvalues, and some have no
+real ones at all: the $90°$ rotation matrix
+$\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ that stood in for $i$ back in the
+Complex Numbers lesson has characteristic equation $\lambda^2+1=0$, whose
+roots are $\pm i$.
 
 ### Theorem: Hermitian operators have real eigenvalues
 
@@ -112,12 +99,12 @@ Let $A|v\rangle=\lambda|v\rangle$, $v\ne0$, $A$ Hermitian. Consider
 $\langle v|Av\rangle$.
 
 <DerivationSteps>
-  <DerivationStep annotation="Use the adjoint definition with u=v, then substitute A†=A.">
+  <DerivationStep annotation="Use the adjoint definition with $u=v$, then substitute $A^\dagger=A$.">
 $$
 \langle v|Av\rangle = \langle A^\dagger v|v\rangle = \langle Av|v\rangle
 $$
   </DerivationStep>
-  <DerivationStep annotation="Conjugate symmetry of the inner product relates ⟨Av|v⟩ back to ⟨v|Av⟩.">
+  <DerivationStep annotation="Conjugate symmetry of the inner product relates $\langle Av|v\rangle$ back to $\langle v|Av\rangle$.">
 $$
 \langle Av|v\rangle = \langle v|Av\rangle^*
 $$
@@ -127,12 +114,12 @@ $$
 \langle v|Av\rangle = \langle v|Av\rangle^* \quad\Longrightarrow\quad \langle v|Av\rangle \in \mathbb{R}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Separately, compute ⟨v|Av⟩ directly using the eigenvalue equation.">
+  <DerivationStep annotation="Separately, compute $\langle v|Av\rangle$ directly using the eigenvalue equation.">
 $$
 \langle v|Av\rangle = \langle v|\lambda v\rangle = \lambda\langle v|v\rangle = \lambda\|v\|^2
 $$
   </DerivationStep>
-  <DerivationStep annotation="⟨v|Av⟩ is real (previous step) and ‖v‖² is real and strictly positive (v≠0), so λ itself must be real.">
+  <DerivationStep annotation="$\langle v|Av\rangle$ is real (previous step) and $\|v\|^2$ is real and strictly positive ($v\neq0$), so $\lambda$ itself must be real.">
 $$
 \lambda = \frac{\langle v|Av\rangle}{\|v\|^2} \in \mathbb{R}
 $$
@@ -153,31 +140,41 @@ Via the adjoint (using $A^\dagger=A$ and $\lambda_1$ real, so
 $\lambda_1^*=\lambda_1$):
 
 $$
-\langle u|Av\rangle = \langle Au|v\rangle = \langle\lambda_1 u|v\rangle = \lambda_1^*\langle u|v\rangle = \lambda_1\langle u|v\rangle
+\begin{aligned}
+\langle u|Av\rangle &= \langle Au|v\rangle = \langle\lambda_1 u|v\rangle \\
+&= \lambda_1^*\langle u|v\rangle = \lambda_1\langle u|v\rangle
+\end{aligned}
 $$
 
 Equating the two: $\lambda_2\langle u|v\rangle = \lambda_1\langle
 u|v\rangle$, so $(\lambda_2-\lambda_1)\langle u|v\rangle=0$. Since
 $\lambda_1\ne\lambda_2$, $\langle u|v\rangle=0$: orthogonal.
 
-(Eigenvectors that happen to *share* an eigenvalue are not automatically
-orthogonal to each other, but they can always be chosen to be, via the
-Gram-Schmidt process from the Inner Products lesson. There's no
-obstruction, just a choice that needs to be made explicitly.)
+(Eigenvectors that *share* an eigenvalue are not automatically orthogonal,
+but the Gram-Schmidt process from the Inner Products lesson, run inside that
+eigenspace, turns them into an orthonormal set of eigenvectors.)
 
 ### The spectral theorem
 
-Putting the last two theorems together: a Hermitian operator on a
+The two theorems say what eigenvalues and eigenvectors look like. The spectral
+theorem adds that there are enough of them: a Hermitian operator on a
 finite-dimensional space has an <Term id="orthonormal-basis">orthonormal basis</Term> entirely of
-eigenvectors, and can be written as a weighted completeness relation, the
+eigenvectors, and so can be written as a weighted completeness relation, the
 **spectral decomposition**:
 
+<LabeledEquation labels={[
+  { term: "t-he-l", symbol: "λᵢ", text: "a possible outcome, always real", narrow: "outcome", side: "above" },
+  { term: "t-he-p", symbol: "|eᵢ⟩⟨eᵢ|", text: "projector onto its eigenvector", narrow: "projector", side: "below" },
+]}>
+
 $$
-A = \sum_i \lambda_i |e_i\rangle\langle e_i|
+A = \sum_i \term{t-he-l}{\lambda_i}\, \term{t-he-p}{|e_i\rangle\langle e_i|}
 $$
 
-(This lesson states the theorem rather than proving the full existence
-argument, but verifies it concretely below.) This is the completeness
+</LabeledEquation>
+
+(We state the theorem without giving the full existence proof, and check it
+on an example below.) This is the completeness
 relation from the Bra-Ket Formalism lesson, now weighted by each basis
 vector's eigenvalue: the natural generalization of "a diagonal matrix is
 built from its diagonal entries and the standard basis."
@@ -193,27 +190,26 @@ it represents the average result if the same measurement were repeated
 many times on identically-prepared systems, made precise in the
 Probability and Quantum States lesson.
 
-## What A = A-dagger buys you physically
+## What Hermiticity guarantees physically
 
-Hermiticity is not an arbitrary mathematical restriction. The two theorems
-above turn a single algebraic condition, $A=A^\dagger$, into two physical
-guarantees at once: every possible measurement outcome is a real number,
+The two theorems above turn a single algebraic condition, $A=A^\dagger$, into two physical
+guarantees: every possible measurement outcome is a real number,
 and states with different definite outcomes are perfectly distinguishable
-(orthogonal, in the sense of the Inner Products lesson). That is why every
-observable in quantum mechanics, position, momentum, energy, spin, is
-represented by a Hermitian operator, without exception.
+(orthogonal, in the sense of the Inner Products lesson).
 
-The logic runs from the laboratory to the mathematics, not the other way
-around. A photon counter, an energy analyzer, and a magnetometer all
-report real numbers, so any operator proposed as the representative of
-what they measure has to have real eigenvalues, and Hermiticity is the
-condition that delivers that. Where a non-Hermitian operator does appear
-in physics, as with the effective Hamiltonians used to model a system
-leaking particles to its surroundings, the imaginary part is not a
-measurement outcome. It is a decay rate, and the model is understood as an
-approximation to a larger Hermitian description.
+A photon counter, an energy analyzer and a magnetometer all report real
+numbers, so the operator standing for what they measure has to have real
+eigenvalues, with states of different outcomes orthogonal. An operator with
+real eigenvalues and an orthonormal basis of eigenvectors is Hermitian, and
+so every observable in the standard formalism (position, momentum, energy,
+spin) is represented by one.
 
-## Pauli-Z decomposed, and one impostor tested
+Where a non-Hermitian operator does appear in physics, as with the effective
+Hamiltonians used to model a system leaking particles to its surroundings,
+the imaginary part is not a measurement outcome. It is a decay rate, and the
+model is understood as an approximation to a larger Hermitian description.
+
+## Worked example: Pauli-Z and the S gate
 
 **Verify the spectral decomposition of Pauli-$Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$,
 and check whether $S=\begin{pmatrix}1&0\\0&i\end{pmatrix}$ is Hermitian.**
@@ -223,55 +219,56 @@ $Z$'s eigenvalues are $\pm1$ with eigenvectors $|0\rangle,|1\rangle$
 claims $Z = (+1)|0\rangle\langle0| + (-1)|1\rangle\langle1|$:
 
 $$
-1\cdot\begin{pmatrix}1&0\\0&0\end{pmatrix} + (-1)\cdot\begin{pmatrix}0&0\\0&1\end{pmatrix} = \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z \checkmark
+\begin{aligned}
+&1\cdot\begin{pmatrix}1&0\\0&0\end{pmatrix} + (-1)\cdot\begin{pmatrix}0&0\\0&1\end{pmatrix} \\
+&\quad= \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z \checkmark
+\end{aligned}
 $$
 
 Now the second matrix, $S=\begin{pmatrix}1&0\\0&i\end{pmatrix}$ (the S gate,
 if you've seen quantum computing).
 
 <PredictBeforeReveal
-  question="Is S = diag(1, i) Hermitian?"
+  question="Is $S = \operatorname{diag}(1, i)$ Hermitian?"
   options={[
     { label: "Hermitian", value: "hermitian" },
-    { label: "Can't tell without computing S† in full", value: "unsure" },
+    { label: "Can't tell without computing $S^{\\dagger}$ in full", value: "unsure" },
     { label: "Not Hermitian", value: "not-hermitian" },
   ]}
   correctValue="not-hermitian"
   explanation="Not Hermitian, and you don't even need the full conjugate transpose to see it: a Hermitian matrix's diagonal entries must equal their own conjugates, i.e. be real, and S's bottom-right entry is i."
 />
 
-$S^\dagger = \begin{pmatrix}1&0\\0&-i\end{pmatrix} \ne S$. **Not
-Hermitian**, confirming the prediction: $S$'s bottom-right entry, $i$,
-isn't real, so it already fails the diagonal check before the
-off-diagonal entries even matter.
-
-<InteractiveSection title="Check M = M† for yourself" description="Switch between three standard quantum gates and compare M to M† entry by entry. Pauli-Y is the one to look at first: its off-diagonal entries are imaginary, so decide whether you expect it to survive the dagger before you look. Then find the single entry, in one of the three, that flips sign.">
+<InteractiveSection title="Check $M = M^{\dagger}$ for yourself" description="Switch between three standard quantum gates and compare $M$ to $M^{\dagger}$ entry by entry. Pauli-Y is the one to look at first: its off-diagonal entries are imaginary, so decide whether you expect it to survive the dagger before you look. Then find the single entry, in one of the three, that flips sign.">
   <MatrixGridExplorer
     presets={hermitianPresets}
+    basis={["0", "1"]}
     ariaLabel="Choose an operator to compare its matrix directly against its conjugate transpose, checking whether the two match entry by entry"
   />
 </InteractiveSection>
 
-## Hermitian does not mean real-entried
+For the S gate, $S^\dagger = \begin{pmatrix}1&0\\0&-i\end{pmatrix} \ne S$.
 
-<Callout type="note">
-**Confusing "Hermitian" with "real."** A Hermitian matrix can have complex
+## Common mistakes
+
+<Callout type="mistake">
+Confusing "Hermitian" with "real." A Hermitian matrix can have complex
 off-diagonal entries (Pauli-$Y$ is a standard example). The requirement
 is $A=A^\dagger$, not that every entry is real.
 </Callout>
 
-<Callout type="note">
-**Assuming every operator has real eigenvalues.** This is a special
+<Callout type="mistake">
+Assuming every operator has real eigenvalues. This is a special
 property of Hermitian operators, not a general fact; plenty of
 non-Hermitian matrices have complex eigenvalues.
 </Callout>
 
 <Callout type="warning">
-**A Hermitian matrix's diagonal entries must be real.** Check this first.
+A Hermitian matrix's diagonal entries must be real. Check this first.
 It's the fastest way to rule out a candidate.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Is $\begin{pmatrix}1&i\\-i&1\end{pmatrix}$ Hermitian? Justify using the
    adjoint definition.
@@ -290,10 +287,13 @@ It's the fastest way to rule out a candidate.
    Then conjugate every entry:
 
    $$
-   A^\dagger = \left(A^\mathsf{T}\right)^* = \begin{pmatrix}1&i\\-i&1\end{pmatrix} = A \checkmark
+   \begin{aligned}
+   A^\dagger &= \left(A^\mathsf{T}\right)^* \\
+   &= \begin{pmatrix}1&i\\-i&1\end{pmatrix} = A \checkmark
+   \end{aligned}
    $$
 
-   Both operations were needed, and neither alone would have sufficed:
+   You need both operations, since
    $A^\mathsf{T} \ne A$ and $A^* \ne A$. The off-diagonal pair swapped places
    under the transpose and swapped back under the conjugation, which is exactly
    the structure Hermiticity requires.
@@ -323,15 +323,17 @@ It's the fastest way to rule out a candidate.
    here, and
 
    $$
-   A^\mathsf{T} = \begin{pmatrix}0&-1\\1&0\end{pmatrix} \ne \begin{pmatrix}0&1\\-1&0\end{pmatrix} = A.
+   \begin{aligned}
+   A^\mathsf{T} &= \begin{pmatrix}0&-1\\1&0\end{pmatrix} \\
+   &\ne \begin{pmatrix}0&1\\-1&0\end{pmatrix} = A.
+   \end{aligned}
    $$
 
    The off-diagonal entries are negatives of each other rather than conjugates
    of each other, so the matrix fails the test at exactly the place question 1
    passed it.
 
-   The parenthetical warning in the question is the substance. "Real" is not
-   the criterion; for a real matrix Hermitian means *symmetric*, and this
+   Being real is not the test. For a real matrix Hermitian means *symmetric*, and this
    matrix is antisymmetric, $A^\mathsf{T} = -A$. Being real removes the
    conjugation from the requirement but leaves the transposition, which is the
    half that fails.
@@ -339,7 +341,7 @@ It's the fastest way to rule out a candidate.
    The consequence is visible in the spectrum, and it is a useful independent
    check. Trace 0 and determinant $0 - (1)(-1) = 1$ give $\lambda^2 + 1 = 0$,
    so $\lambda = \pm i$: purely imaginary, so this operator cannot represent an
-   observable. It is not a broken operator, though. $A^\dagger = -A$ makes it
+   observable. That doesn't make it useless. $A^\dagger = -A$ makes it
    *anti*-Hermitian, and $iA = \begin{pmatrix}0&i\\-i&0\end{pmatrix} = -Y$ is
    Hermitian. Multiplying by $i$ always converts between the two families,
    which is why the Schrödinger equation carries an explicit $i$: it turns the
@@ -357,7 +359,10 @@ It's the fastest way to rule out a candidate.
    <summary>Answer</summary>
 
    $$
-   \langle\psi|Z|\psi\rangle = \left(\sqrt{0.6}\right)^2(+1) + \left(\sqrt{0.4}\right)^2(-1) = 0.6 - 0.4 = 0.2.
+   \begin{aligned}
+   \langle\psi|Z|\psi\rangle &= \left(\sqrt{0.6}\right)^2(+1) + \left(\sqrt{0.4}\right)^2(-1) \\
+   &= 0.6 - 0.4 = 0.2.
+   \end{aligned}
    $$
 
    Doing it as a matrix sandwich gives the same thing:
@@ -372,7 +377,10 @@ It's the fastest way to rule out a candidate.
    identically prepared states:
 
    $$
-   \langle Z\rangle = (+1)P(+1) + (-1)P(-1) = (+1)(0.6) + (-1)(0.4) = 0.2.
+   \begin{aligned}
+   \langle Z\rangle &= (+1)P(+1) + (-1)P(-1) \\
+   &= (+1)(0.6) + (-1)(0.4) = 0.2.
+   \end{aligned}
    $$
 
    An average of $\pm1$ outcomes can land anywhere in $[-1, 1]$, and it lands
@@ -380,8 +388,8 @@ It's the fastest way to rule out a candidate.
    is certain. The same thing happens with a fair die, whose average roll of
    3.5 is not a face.
 
-   The reading to resist is "the measurement gives 0.2", or its cousin "the
-   qubit is 60% in state $|0\rangle$" as a description of the qubit itself.
+   Don't read this as "the measurement gives 0.2". Nor does the 60% mean that
+   the qubit is 60% in state $|0\rangle$.
    The right statement is that repeated preparation and measurement yields
    $+1$ about 60% of the time and $-1$ about 40% of the time, and 0.2 is the
    mean of that record. This is also why the notation is
@@ -403,31 +411,32 @@ It's the fastest way to rule out a candidate.
    \langle u|Av\rangle = \lambda_2\langle u|v\rangle.
    $$
 
-   The second way moves $A$ across the bracket, and *that* is the step
-   Hermiticity pays for. By the definition of the adjoint,
+   The second way moves $A$ across the bracket, and *that* is the step that
+   needs Hermiticity. By the definition of the adjoint,
    $\langle u|Av\rangle = \langle A^\dagger u|v\rangle$, always. To continue,
    the proof needs $A^\dagger u$ to be something known, and it writes
    $A^\dagger u = Au = \lambda_1 u$, which is legal only because
    $A^\dagger = A$.
 
-   So the breakdown is precise. For a non-Hermitian $A$, $|u\rangle$ is an
-   eigenvector of $A$ but there is no reason for it to be an eigenvector of
+   So the breakdown is precise. For a general non-Hermitian $A$, $|u\rangle$ is
+   an eigenvector of $A$ but there is no reason for it to be an eigenvector of
    $A^\dagger$, so $\langle A^\dagger u|v\rangle$ cannot be simplified at all
    and there is no second expression to equate with the first. The chain stops
-   before it reaches $(\lambda_2-\lambda_1)\langle u|v\rangle = 0$.
+   before it reaches $(\lambda_2-\lambda_1)\langle u|v\rangle = 0$. (The
+   exception is a normal operator, one with $AA^\dagger=A^\dagger A$, such as
+   any unitary. There $A^\dagger u=\lambda_1^*u$, so the eigenvectors are still
+   orthogonal even though the eigenvalues need not be real.)
 
    A second, smaller dependence is easy to miss. Even granting the move, the
    proof uses $\lambda_1^* = \lambda_1$ to pull the eigenvalue out of the bra
    without conjugating it, and that realness is itself the *previous* theorem,
-   which also required Hermiticity. The two theorems are not independent
-   results that happen to share a hypothesis.
+   which also required Hermiticity. So the second theorem rests on the first.
 
-   A concrete counterexample settles that this is a real gap and not a defect
-   of the argument. Take $A = \begin{pmatrix}1&1\\0&2\end{pmatrix}$, which is
+   A counterexample shows that the conclusion itself can fail, so no cleverer
+   proof would rescue it. Take $A = \begin{pmatrix}1&1\\0&2\end{pmatrix}$, which is
    not Hermitian. Its eigenvalues are 1 and 2, distinct, with eigenvectors
    $(1,0)^\mathsf{T}$ and $(1,1)^\mathsf{T}$. Their inner product is 1, not 0:
-   distinct eigenvalues, and the eigenvectors are not orthogonal. Hermiticity
-   was doing real work.
+   distinct eigenvalues, and the eigenvectors are not orthogonal.
 
    </details>
 
@@ -454,9 +463,3 @@ It's the fastest way to rule out a candidate.
   Compute the inner product directly from $|+\rangle=(1,1)/\sqrt2$ and
   $|-\rangle=(1,-1)/\sqrt2$. There is no need to redo the general proof.
 </ChallengePrompt>
-
-<NextDiscovery>
-  Up next, [Unitary Operators](/lessons/quantum-mechanics/mathematical-foundations/unitary-operators): the other essential class, the ones that
-  preserve norms, representing how quantum states evolve and transform
-  between bases without losing probability.
-</NextDiscovery>

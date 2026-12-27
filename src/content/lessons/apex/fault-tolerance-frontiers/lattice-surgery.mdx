@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { SurfaceCodePatchExplorer } from "@/components/visualizations/SurfaceCodePatchExplorer";
+import { LatticeSurgeryStages, SurgeryCnot } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/fault-tolerance-frontiers/lattice-surgery"
@@ -9,7 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Lattice Surgery",
   description:
-    "Two separate surface-code patches have no natural transversal two-qubit gate between them. This lesson derives the real fix, lattice surgery's merge and split operations, and shows how a sequence of them, plus an ancilla patch and classical Pauli corrections, assembles a full logical CNOT from the code's own stabilizer measurements.",
+    "How merging and splitting two surface-code patches gives a logical CNOT.",
   course: "fault-tolerance-frontiers",
   module: "lattice-surgery",
   order: 3,
@@ -17,14 +17,14 @@ export const lessonMeta = {
   estimatedMinutes: 65,
   prerequisites: ["apex/fault-tolerance-frontiers/surface-codes-in-depth"],
   objectives: [
-    "Explain why applying a transversal (physical-qubit-by-physical-qubit) two-qubit gate between two separate surface-code patches is NOT generally possible, motivating an alternative logical two-qubit gate mechanism",
-    "Describe the lattice-surgery MERGE operation: temporarily measuring a new set of joint stabilizers along the boundary between two patches to fuse them into one larger patch, and the corresponding SPLIT operation to separate them again",
-    "Assemble a full logical CNOT from a sequence of merge/split operations between two logical qubits' patches: a logical ZZ measurement, an ancilla patch, and classically-controlled Pauli corrections",
+    "Explain why applying a transversal (physical-qubit-by-physical-qubit) two-qubit gate between two separate surface-code patches is not generally possible, motivating an alternative logical two-qubit gate mechanism",
+    "Describe the lattice-surgery merge operation: temporarily measuring a new set of joint stabilizers along the boundary between two patches to fuse them into one larger patch, and the corresponding split operation to separate them again",
+    "Assemble a full logical CNOT from a sequence of merge/split operations between two logical qubits' patches: a logical $ZZ$ measurement, an ancilla patch, and classically-controlled Pauli corrections",
   ],
   related: [
     {
       slug: "apex/fault-tolerance-frontiers/surface-codes-in-depth",
-      note: "This lesson reuses that lesson's lattice convention (vertex Z-type and face X-type stabilizers, plus the rough/smooth boundary classification where X_L and Z_L strings terminate) and does nothing more exotic than adding or removing stabilizers along one of those boundaries.",
+      note: "The lattice convention is the same (vertex Z-type and face X-type stabilizers, plus the rough/smooth boundary classification where $X_L$ and $Z_L$ strings terminate), and surgery only adds or removes stabilizers along one of those boundaries.",
     },
     {
       slug: "quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding",
@@ -33,32 +33,28 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="A two-qubit gate made of measurements">
-  Two separate surface-code patches have no natural transversal two-qubit
-  gate between them. Every logical two-qubit gate a real surface-code
-  architecture uses is instead built entirely from local stabilizer
-  measurements along a shared boundary.
+<LessonHook>
+  Two surface-code patches sit side by side on a chip, each holding one
+  logical qubit, and you want a CNOT between them.
 </LessonHook>
 
-## Why Transversality Runs Out
+## Why a transversal CNOT does not work on a planar chip
 
-The fastest route to a fault-tolerant logical gate is a **transversal**
-one: apply the identical physical gate to each corresponding physical
-qubit of one or more code blocks, so that a single physical fault
-touches only one physical qubit of the operation and can never spread
-uncontrollably across it. Surface Codes in Depth already used
-this trick for *single*-qubit logical gates within *one* patch: the
-logical $X_L$ and $Z_L$ operators are nothing but a physical Pauli
-string, applied qubit-by-qubit along a path connecting two opposite
-boundaries of that same patch, a transversal logical operation in the
-sense that it acts identically, physical qubit by physical qubit, and
-a single physical error still only ever hits the string in one place.
+The quickest route to a
+fault-tolerant logical gate is a **transversal** one: apply the identical
+physical gate to each corresponding physical qubit of one or more code
+blocks, so that a single physical fault touches only one physical qubit of
+the operation and can never spread uncontrollably across it. Within *one*
+patch the logical operators of Surface Codes in Depth already work this
+way for *single*-qubit gates. $X_L$ and $Z_L$ are physical Pauli strings,
+applied qubit by qubit along a path between two opposite boundaries of the
+patch, and a single physical error still hits the string in only one
+place.
 
 A logical **two**-qubit gate between **two separate** patches is a
-different problem in kind. The textbook reason transversal *two*-block
-gates work at all (e.g. a transversal CNOT between two blocks of the
-same CSS code) is that both blocks share the exact same stabilizer
-index structure: conjugating physical qubit $i$ of block 1 and physical
+harder problem. Transversal *two*-block gates (a transversal CNOT between
+two blocks of the same CSS code, say) work because both blocks share the
+exact same stabilizer index structure: conjugating physical qubit $i$ of block 1 and physical
 qubit $i$ of block 2 through a CNOT sends an $X$-type stabilizer on some
 qubit set $S$ of block 1 to that same stabilizer on block 1 **times**
 the identical-looking operator on set $S$ of block 2, which is only a
@@ -67,34 +63,32 @@ that same operator on set $S$ in its own stabilizer group. Two identical
 surface-code patches *do* satisfy that algebraic condition: index the
 second patch the same way as the first and the generators line up
 qubit-for-qubit, so a transversal CNOT between them is a perfectly valid
-logical CNOT on paper. The obstruction is not algebraic. It is that the
-pairing the algebra asks for cannot be wired on a planar chip: two
-patches occupying disjoint regions of a chip have, at
+logical CNOT on paper. The trouble is wiring. Two patches occupying
+disjoint regions of a planar chip have, at
 best, only their **touching boundary** qubits physically adjacent to
 each other. Every interior data qubit of patch 1 has no nearby
-partner qubit in patch 2 for a two-qubit gate to act on. A "transversal"
-operation, by definition, needs a partner for *every* qubit across the
-whole patch, not just the handful sitting at the seam, so a *local*
-transversal two-patch gate is not physically realizable with
-nearest-neighbor coupling on a 2D layout, however well the stabilizer
-algebra cooperates. Fault-tolerant two-qubit logical gates between separate
-surface-code patches need a mechanism that only ever touches that seam.
-That mechanism is **lattice surgery**.
+partner qubit in patch 2 for a two-qubit gate to act on, and a
+"transversal" operation, by definition, needs a partner for *every* qubit
+across the whole patch. So a *local* transversal two-patch gate is not
+physically realizable with nearest-neighbor coupling on a 2D layout,
+however well the stabilizer algebra cooperates. A fault-tolerant two-qubit
+gate between separate patches needs a mechanism that only ever touches
+the seam. **Lattice surgery** is that mechanism.
 
-## Merge, Split, and the CNOT They Build
+## Merge, split and the logical CNOT
 
-### The convention this lesson reuses
+### Which boundary is which
 
 Recall the lattice: physical qubits sit on the edges of a 2D grid, a
 **vertex stabilizer** is the $Z$-type product over the (up to 4) qubits
 touching a vertex, and a **face stabilizer** is the $X$-type product
 over the (up to 4) qubits bordering a face. A finite patch has two kinds
 of boundary. Where the plaquette structure is cut short so that a face
-stabilizer near the edge drops to weight 2, the edge is called
+stabilizer near the edge drops to weight 3, the edge is called
 **rough**; the logical $X_L$ operator is a string of physical $X$'s
 running between a patch's two rough boundaries. Where the vertex
 structure is cut short so that a vertex stabilizer near the edge drops
-to weight 2, the edge is called **smooth**; the logical $Z_L$ operator
+to weight 3, the edge is called **smooth**; the logical $Z_L$ operator
 is a string of physical $Z$'s running between a patch's two smooth
 boundaries. Take patch $L_1$ and patch $L_2$ to be rectangular, each
 with rough boundaries on its left and right edges and smooth boundaries
@@ -106,25 +100,24 @@ $X_{L_2}$ spans $L_2$'s width the same way; $Z_{L_1}$ and $Z_{L_2}$ are
 each vertical strings running top-to-bottom through their own patch.
 
 <Callout type="note">
-One naming difference from the literature is worth getting out of the
-way, because it is the single most common source of confusion in this
-corner of the subject. Surface Codes in Depth put $Z$-type stabilizers
+A naming difference from the literature is the single most common source
+of confusion here. Surface Codes in Depth put $Z$-type stabilizers
 on vertices and $X$-type on faces; much of the published work
 (Kitaev's original toric code, and Horsman et al. on surgery) runs the
 dual assignment, $X$ on vertices and $Z$ on faces. Nothing physical
 changes, but every $X$ and $Z$ in the boundary story swaps, so those
 papers describe the merge worked below as a *smooth* merge measuring
-$Z\otimes Z$. What is convention-independent is the rule, not the
-letters: **rough** is wherever the face stabilizers are the truncated
+$Z\otimes Z$. The rule is the same in every convention:
+**rough** is wherever the face stabilizers are the truncated
 ones, and the logical operator of *face* type terminates there;
 **smooth** is wherever the vertex stabilizers are truncated, and the
-logical operator of *vertex* type terminates there. In this course's
-assignment that reads: $X_L$ ends on rough, $Z_L$ ends on smooth. Which
-compass edges carry which label is then a per-diagram choice, as
-Surface Codes in Depth's own Common Mistakes box warned.
+logical operator of *vertex* type terminates there. Here that means
+$X_L$ ends on rough and $Z_L$ ends on smooth. Which
+compass edges carry which label is then a choice made in each diagram, as
+the warning about these labels in Surface Codes in Depth said.
 </Callout>
 
-### MERGE: measuring a joint stabilizer along the boundary
+### Merging: new checks along the seam
 
 To merge $L_1$ and $L_2$, fill the gap column between them. That column
 gets a new line of **vertex** ($Z$-type) stabilizer sites running down
@@ -136,7 +129,13 @@ qubit on $L_1$'s side and the one on $L_2$'s side, plus the bridge
 qubits immediately above and below it, so it comes out weight 4 in the
 middle of the seam and weight 3 at the seam's two ends, where there is a
 bridge qubit on only one side. A seam of $b$ bridge qubits therefore
-carries $b+1$ seam generators. This is
+carries $b+1$ seam generators. The bridge qubits are prepared in
+$|+\rangle$, and the face stabilizers on each side of the gap grow from
+weight 3 to weight 4 to take in the bridge qubit beside them. Both steps
+are needed: an old weight-3 face shares exactly one qubit with a seam
+generator and would anticommute with it, while the grown face shares two;
+and $|+\rangle$ is a $+1$ eigenstate of $X$, so each grown face starts
+with the value the old face already had. This is
 the same operation Syndrome Measurement and the Recovery Map already
 justified, **measure a stabilizer, project onto the corresponding
 eigenspace**, applied here to a stabilizer that spans two formerly
@@ -144,22 +143,25 @@ separate code blocks rather than sitting entirely inside one. Before the
 merge, the two-patch system encodes 2 logical qubits (a 4-dimensional
 code space, over and above the enormous physical Hilbert space): $X_{L_1}$,
 $Z_{L_1}$, $X_{L_2}$, $Z_{L_2}$ are all independent logical operators.
-The merge does *two* things at once, and the count only comes out right
-if both are on the ledger. Write $b$ for the number of bridge qubits
-added in the gap (two in the sketch above, $d$ of them for a
+The merge does *two* things at once, and you need both to get the count
+right. Write $b$ for the number of bridge qubits
+added in the gap (two in the sketch below, $d-1$ of them for a
 distance-$d$ seam). Those $b$ new physical qubits by themselves would
 *raise* the number of logical qubits by $b$; the new independent seam
 generators then lower it by one each. Starting from $n$ qubits with $m$
 independent generators and $k=n-m=2$, the merged code has
 
 $$
-k_{\text{merged}} = (n+b) - (m + b + 1) = n - m - 1 = 1,
+\begin{aligned}
+k_{\text{merged}} &= (n+b) - (m + b + 1) \\
+&= n - m - 1 = 1,
+\end{aligned}
 $$
 
 so the seam has to supply exactly $b+1$ independent new generators to
 cost one logical qubit. "Each new generator halves the code space" is
-true only with the bridge qubits held fixed, which is precisely what a
-merge does not do. Net effect: $b$ new qubits, $b+1$ new independent
+true only with the number of qubits held fixed, and a merge changes it.
+Net effect: $b$ new qubits, $b+1$ new independent
 generators, one logical qubit destroyed.
 Once the whole seam is bridged, the two patches have become one larger
 rectangular patch with **one** pair of logical operators left over:
@@ -171,7 +173,7 @@ rectangular patch with **one** pair of logical operators left over:
   *identifies* the two patches' $Z$ logical operators with each other.
   Their product $Z_{L_1}Z_{L_2}$ therefore stops being a logical
   operator and becomes an ordinary element of the stabilizer group,
-  which is precisely what "it has been measured" means.
+  which is what "it has been measured" means.
 - $X_L^{\text{merged}}$: a left-to-right string spanning the full merged
   width, which is $L_1$'s original horizontal string through $L_1$ times
   $L_2$'s original horizontal string through $L_2$, i.e.
@@ -179,27 +181,39 @@ rectangular patch with **one** pair of logical operators left over:
   Neither half survives on its own: $X_{L_1}$ alone now ends in the
   merged patch's bulk, where the seam's new vertex stabilizer detects it.
 
-The outcome is not merely *some* joint parity, and the seam generators
-say which one. Multiply all $b+1$ of them together. Every bridge qubit
-sits in exactly two of them and cancels, leaving $Z$ on $L_1$'s
+Step through the three stages on two small patches.
+
+<LatticeSurgeryStages />
+
+Each patch is drawn as a narrow strip with a single column of three vertex
+generators, to keep it legible. It is still a complete code: 8 data
+qubits, 3 vertex generators of weight 3, 4, 3, four weight-3 boundary
+faces, and so $8-7=1$ logical qubit. The merge adds $b=2$ bridge qubits
+and $b+1=3$ seam vertex generators, giving $18-17=1$, which is the count
+above at the smallest size that can carry it. Larger patches work the
+same way, with the bulk vertex and face pattern of Surface Codes in Depth.
+
+Which joint parity gets measured? Multiply all $b+1$ seam generators
+together. Every bridge qubit sits in exactly two of them and cancels, leaving $Z$ on $L_1$'s
 seam-side column times $Z$ on $L_2$'s seam-side column, and each of
 those columns is one of that patch's own valid $Z_L$ representatives.
 So the product of the seam measurement outcomes *is* the eigenvalue of
-$Z_{L_1}Z_{L_2}$, derived rather than asserted.
+$Z_{L_1}Z_{L_2}$.
 
 <InsightBlock>
-  The very act of measuring the new seam stabilizers is a projective
+  Measuring the new seam stabilizers is a projective
   measurement of $Z_{L_1}Z_{L_2}$: its outcome is the product of the two
-  eigenvalues the merge just fixed, while each patch's individual
-  $Z_{L_1}$ and $Z_{L_2}$ eigenvalues are generically disturbed, just
-  as measuring $Z\otimes Z$ on two ordinary qubits fixes their product
-  without leaving either qubit's own $Z$ well-defined. Bringing two
+  patches' $Z$ values and reports neither one separately. It commutes with
+  $Z_{L_1}$ and with $Z_{L_2}$, so it never changes a $Z$ value that was
+  already definite. What it disturbs is $X_{L_1}$ and $X_{L_2}$ taken
+  singly, which anticommute with it, just as when measuring $Z\otimes Z$
+  on two ordinary qubits. Bringing two
   patches into contact and turning on new local checks along the seam is
-  nothing but ordinary syndrome extraction, run once across a boundary
+  ordinary syndrome extraction, run across a boundary
   instead of inside a single patch.
 </InsightBlock>
 
-### SPLIT: reintroducing the individual boundary
+### Splitting: the boundaries come back
 
 To split the merged patch back into two logical qubits, stop measuring
 the seam's joint vertex stabilizers and restore the truncated face
@@ -210,23 +224,23 @@ qubit anticommutes with every seam vertex generator that contains it, so
 those drop out of the group, while multiplying each grown boundary face
 by that same $X$ shrinks it back to the weight it had before the merge.
 The basis matters: measuring the bridge qubits in $Z$ instead would
-commute with the seam generators and leave the patches fused. The
-mechanism is *subtraction*, not addition. Adding a
-generator can only ever decrease $k$, never increase it, and no element
-of the stabilizer group can anticommute with a logical operator at all:
-logical operators are by definition elements of the group's
-**normalizer**, so they commute with every stabilizer. What the split
-does is run the merge's ledger backwards: it removes the $b+1$ seam
+commute with the seam generators and leave the patches fused. The split
+works by *removing* generators. Adding one could only decrease $k$, and no
+element of the stabilizer group can anticommute with a logical operator,
+because logical operators are by definition elements of the group's
+**normalizer** and commute with every stabilizer. Splitting runs the
+merge's count backwards: it removes the $b+1$ seam
 generators and discards the $b$ bridge qubits, and
 $(n+b-b) - (m+b+1-(b+1)) = n - m = 2$ restores the second logical
-degree of freedom. The seam measurement outcomes are not thrown away
-either: they are the classical bits that fix which Pauli correction the
-split needs afterwards. The two new individual logical operators $X_{L_1}'$,
+degree of freedom. Neither set of outcomes is thrown away. The product of
+the seam outcomes is the measured value of $Z_{L_1}Z_{L_2}$, which later
+corrections use. The split's own Pauli fix comes from the bridge qubits'
+$X$ outcomes, which set the signs of the faces that shrink back beside
+them. The two new individual logical operators $X_{L_1}'$,
 $X_{L_2}'$ satisfy $X_{L_1}'X_{L_2}'=X_L^{\text{merged}}$, the operator the
-merge left intact, but each carries its own fresh, generically random
-bit from the split measurement itself, the same structure as
-teleportation, where Bob's corrected state is only recovered *after*
-combining a random local outcome with a previously-fixed joint one.
+merge left intact. The split measures neither factor on its own: with
+$Z_{L_1}Z_{L_2}$ now fixed, each one anticommutes with it and is
+undetermined, while their product is left as it was.
 
 ### From one ZZ measurement to a full logical CNOT
 
@@ -238,11 +252,13 @@ measurements and a disposable ancilla patch $A$, structurally identical
 to Rigorous Teleportation and Superdense Coding's gate-teleportation
 gadget one level up:
 
+<SurgeryCnot />
+
 <DerivationSteps>
-  <DerivationStep annotation="|+⟩ is the state whose own Z-value is maximally undetermined, which is exactly what makes the next step's parity outcome carry no information about the control. Prepare A in |0⟩ instead and measuring Z_C Z_A would just be measuring Z_C, collapsing the control patch on the spot.">
+  <DerivationStep annotation="$|{+}\rangle$ is the state whose own $Z$-value is maximally undetermined, which is why the next step's parity outcome carries no information about the control. Prepare A in $|0\rangle$ instead and measuring $Z$ on C and on A would just be measuring $Z$ on C, collapsing the control patch on the spot.">
     Prepare ancilla $A$ in $|+\rangle_L$ (an $X_A=+1$ eigenstate).
   </DerivationStep>
-  <DerivationStep annotation="A ZZ merge is the local stabilizer-measurement mechanism already justified above, applied here between the control patch and the ancilla.">
+  <DerivationStep annotation="This is the ZZ merge from above, between the control patch and the ancilla.">
     Merge $C$ and $A$ along their rough boundaries, measuring
     $Z_CZ_A$ (outcome $m_1$), then split them apart again.
   </DerivationStep>
@@ -250,11 +266,11 @@ gadget one level up:
     Merge $A$ and $T$ along their smooth boundaries, measuring
     $X_AX_T$ (outcome $m_2$), then split them apart again.
   </DerivationStep>
-  <DerivationStep annotation="Z, not X. Z_A anticommutes with the X_A X_T just measured, so it breaks the ancilla-target correlation and returns a fresh random bit. Measuring X_A instead would commute with X_A X_T, which would fix X_T through the correlation and collapse the target: no Pauli correction can repair that, and the protocol stops being a CNOT.">
+  <DerivationStep annotation="$Z$, not $X$. $Z$ on A anticommutes with the joint $XX$ measurement just made on A and T, so it breaks the ancilla-target correlation and returns a fresh random bit. Measuring $X$ on A instead would commute with that joint measurement, which would fix $X$ on T through the correlation and collapse the target: no Pauli correction can repair that, and the protocol stops being a CNOT.">
     Measure $A$ directly, in the $Z$ basis (a single-patch logical
     measurement, no further merge needed), outcome $m_3$.
   </DerivationStep>
-  <DerivationStep annotation="Propagating the three measurement outcomes through the circuit gives a deterministic correction, the same way teleportation's X^m1 Z^m0 table was derived, just from three classical bits instead of two.">
+  <DerivationStep annotation="Propagating the three measurement outcomes through the circuit gives a deterministic correction, the same way teleportation's $X^{m_1}Z^{m_0}$ table was derived, just from three classical bits instead of two.">
     Apply $Z_C$ if $m_2=-1$, and $X_T$ if $m_1m_3=-1$.
   </DerivationStep>
 </DerivationSteps>
@@ -262,58 +278,49 @@ gadget one level up:
 Written out over all eight branches, with the signs listed in the order
 $\big(m_1,m_2,m_3\big)$:
 
-| $(m_1,m_2,m_3)$ | correction | $(m_1,m_2,m_3)$ | correction |
-|---|---|---|---|
-| $(+,+,+)$ | $I$ | $(-,+,+)$ | $X_T$ |
-| $(+,+,-)$ | $X_T$ | $(-,+,-)$ | $I$ |
-| $(+,-,+)$ | $Z_C$ | $(-,-,+)$ | $Z_CX_T$ |
-| $(+,-,-)$ | $Z_CX_T$ | $(-,-,-)$ | $Z_C$ |
+| $(m_1,m_2,m_3)$ | correction |
+|---|---|
+| $(+,+,+)$ | $I$ |
+| $(+,+,-)$ | $X_T$ |
+| $(+,-,+)$ | $Z_C$ |
+| $(+,-,-)$ | $Z_CX_T$ |
+| $(-,+,+)$ | $X_T$ |
+| $(-,+,-)$ | $I$ |
+| $(-,-,+)$ | $Z_CX_T$ |
+| $(-,-,-)$ | $Z_C$ |
 
-Two structural features are worth reading off the table rather than
-memorizing it. The control only ever needs a $Z$, and the target only
-ever needs an $X$, which is the same asymmetry ordinary
-gate teleportation has and the reason the corrections stay Pauli rather
-than growing into something harder to apply. And $m_1$ and $m_3$ appear
-only through their product: neither bit means anything on its own,
-because each is individually a fair coin. That is the signature of a
-measurement-based gate as opposed to a readout, and it is the same
-structure teleportation's own correction table has.
+Read two things off the table. The control only ever needs a $Z$, and the
+target only ever needs an $X$, the same asymmetry ordinary gate
+teleportation has, and the reason the corrections stay Pauli instead of
+growing into something harder to apply. And $m_1$ and $m_3$ appear only
+through their product: neither bit means anything on its own, because
+each is individually a fair coin. That is typical of a measurement-based
+gate, and teleportation's correction table has the same structure.
 
 After the correction, $(C,T)$ carries $\text{CNOT}_{C\to T}$ applied to
 whatever states they held going in, and $A$ is fully consumed. Every
 step is either a merge/split (local stabilizer measurements along one
 seam) or a single-patch measurement: **no step ever asks for a
 transversal gate reaching all the way across two disjoint patches.**
-This is the same teleportation-based-gate idea Rigorous Teleportation
-already made precise: a joint measurement plus classically-controlled
-correction stands in for a gate that has no direct, local
-implementation, now running on entire code patches rather than bare
-qubits.
 
-## The Cost the Mechanism Hides
+## What lattice surgery costs
 
 <InsightBlock>
   Lattice surgery turns "how do two logical qubits interact" and "how
   does the code detect an error" into the same hardware primitive, a
-  joint stabilizer measurement along a shared boundary, so a real
-  two-qubit gate needs no new mechanism at all.
+  joint stabilizer measurement along a shared boundary. A logical
+  two-qubit gate needs no new mechanism.
 </InsightBlock>
 
-Lattice surgery is not a theoretical curiosity standing in for
-something better: it is the real, dominant mechanism essentially
-every serious 2D-superconducting (and comparable) surface-code
-fault-tolerant architecture proposal actually uses for logical two-qubit
-gates. The reason ties directly back to Surface Codes in Depth's own
-"why locality matters" point: a merge or split is built entirely from
-the same local, nearest-neighbor stabilizer measurements the code
-already has to perform continuously just to correct errors. It
-introduces no new gate type, no long-range coupling, and no requirement
-that hardware ever connect a qubit deep inside one patch to a qubit deep
-inside another. "How do two logical qubits interact" and "how does the
-code detect an error" turn out to be the same hardware primitive,
-applied along a different boundary, which is why lattice
-surgery, not some exotic inter-patch gate, is what real roadmaps build
-around.
+Lattice surgery is the dominant mechanism: essentially every serious
+surface-code fault-tolerant architecture proposal for 2D superconducting
+(and comparable) hardware uses it for logical two-qubit gates, and
+surface-code roadmaps build around it. The reason is the locality point
+of Surface Codes in Depth. A merge or split is built entirely from the
+same local, nearest-neighbor stabilizer measurements the code already has
+to perform continuously to correct errors. It introduces no new gate type
+and no long-range coupling, and hardware never has to connect a qubit
+deep inside one patch to a qubit deep inside another.
 
 <ResearchConnection
   title="Lattice surgery, as originally proposed"
@@ -322,17 +329,18 @@ around.
 >
   The paper that introduced merge and split as a replacement for
   braiding-based logical gates on planar surface codes, with the full
-  CNOT protocol and its Pauli-correction table worked out. Its central
-  argument is a resource one: lattice surgery reaches the same logical
-  operations as defect braiding in roughly half the physical qubits,
-  which is why the planar-patch-plus-surgery picture rather than the
-  braided-defect picture is what later resource estimates assume.
+  CNOT protocol and its Pauli-correction table worked out. It also makes
+  a resource case: surgery does without braided logic and so lowers the
+  qubit cost of logical operations, and the authors show a CNOT between
+  two distance-3 logical qubits fitting in 53 physical qubits, half of
+  what any other 2D construction known then required. Planar patches
+  joined by surgery, rather than braided defects, are what later resource
+  estimates assume.
 </ResearchConnection>
 
-### What surgery costs, which the mechanism above hides
+### Time and space cost
 
-Nothing in the merge/split description above mentions time or space, and
-both are real:
+Merges and splits take time and chip area.
 
 - **A merge takes $d$ rounds, not one.** A single round of the new seam
   stabilizers is not fault-tolerant: a measurement error on a seam
@@ -352,14 +360,17 @@ both are real:
   logical qubits sit near which becomes a real optimization problem
   rather than a detail.
 
-Neither cost changes the conclusion that surgery is the right mechanism.
-Both are why "logical two-qubit gates are free once you have patches" is
-the wrong summary of this lesson.
+Surgery is still the right mechanism, but logical two-qubit gates are not
+free once you have patches. Surgery reaches every Clifford gate, but that
+is not every gate.
+[Magic States and Distillation](/lessons/apex/fault-tolerance-frontiers/magic-states-and-distillation)
+takes up the one surgery can't reach, a non-Clifford gate like $T$, and the
+distillation protocol that manufactures it fault-tolerantly from many noisy
+copies.
 
-## The Merge's Back-Action, in Two Cases
+## What a merge does to the logical state
 
-**Confirm the ZZ-merge's back-action concretely, in two contrasting
-cases.**
+Two starting states show the back-action of a $ZZ$ merge.
 
 *Case 1: both patches already in $Z$ eigenstates.* Prepare $L_1$ in
 $|0\rangle_L$ ($Z_{L_1}=+1$) and $L_2$ in $|1\rangle_L$ ($Z_{L_2}=-1$).
@@ -370,74 +381,43 @@ which is what measuring an operator the state is already an eigenstate
 of has to do.
 
 <PredictBeforeReveal
-  question="Apply the back-action rule stated above to a case it did not name. Patch L1 starts in |+⟩, a definite eigenstate of its own X operator, not its Z operator, and patch L2 starts in |0⟩. The merge measures the product of the two patches' Z operators. Does L1 keep its own well-defined X-value?"
+  question="Apply the rule above to a new case. Patch $L_1$ starts in $|+\rangle$, a definite eigenstate of its own X operator, not its Z operator, and patch $L_2$ starts in $|0\rangle$. The merge measures the product of the two patches' Z operators. Does $L_1$ keep its own well-defined X-value?"
   options={[
-    { label: "Yes: the merge only touches Z, so L1's X-value is untouched", value: "survives" },
-    { label: "No: L1 gets forced into a Z-eigenstate, destroying its X-superposition", value: "destroyed" },
+    { label: "Yes, its X-value survives the merge", value: "survives" },
+    { label: "No, it ends in a Z-eigenstate", value: "destroyed" },
   ]}
   correctValue="destroyed"
-  explanation="Measuring the product of the two patches' Z operators projects the joint state onto one of its two computational-basis terms with 50/50 probability, leaving L1 in a definite Z-eigenstate either way: the same back-action an ordinary Z⊗Z measurement has on a qubit that started in |+⟩."
+  explanation="Measuring the product of the two patches' $Z$ operators projects the joint state onto one of its two computational-basis terms with 50/50 probability: outcome +1 leaves $|0\rangle|0\rangle$ and outcome −1 leaves $|1\rangle|0\rangle$. $L_1$ ends in a definite $Z$-eigenstate either way, forced out of its X-definite superposition: the same back-action an ordinary $Z\otimes Z$ measurement has on a qubit that started in $|+\rangle$."
 />
 
-*Case 2: one patch in a superposition.* Prepare $L_1$ in $|+\rangle_L$
-(equal superposition of $Z_{L_1}=\pm1$) and $L_2$ in $|0\rangle_L$
-($Z_{L_2}=+1$). Writing this out, $|+\rangle_{L_1}|0\rangle_{L_2}
-=\tfrac1{\sqrt2}\big(|0\rangle_{L_1}|0\rangle_{L_2}+|1\rangle_{L_1}|0\rangle_{L_2}\big)$.
-Measuring $Z_{L_1}Z_{L_2}$ projects onto one of its two terms with
-50/50 probability: outcome $m=+1$ leaves $|0\rangle_{L_1}|0\rangle_{L_2}$,
-outcome $m=-1$ leaves $|1\rangle_{L_1}|0\rangle_{L_2}$. Either way, $L_1$
-has been forced out of its original $X_{L_1}$-definite superposition and
-into a definite $Z_{L_1}$ eigenstate: the back-action a joint
-$ZZ$ measurement has on a state that was not already one of its
-eigenstates, and the disturbance the derivation above
-described in the abstract, now checked by hand on the smallest case
-that shows it.
+*Case 2: one patch in a superposition.* The prediction above is this case:
+$L_1$ in $|+\rangle_L$ (equal superposition of $Z_{L_1}=\pm1$) and $L_2$ in
+$|0\rangle_L$ ($Z_{L_2}=+1$). The merge leaves $L_1$ in $|0\rangle_L$ or
+$|1\rangle_L$, each with probability $1/2$.
 
-## Visualizing Merge and Split
+## Common mistakes
 
-<InteractiveSection
-  title="Step through the merge, live"
-  description="Toggle Before / Merging / After over one shared lattice and watch the bridge qubits and the seam generators appear and disappear, instead of reading three frozen panels."
-  mode="observe"
->
-  <SurfaceCodePatchExplorer
-    variant="merge-split"
-    ariaLabel="Two small surface-code patches undergoing lattice surgery, toggling between Before (two independent patches of 8 data qubits each, separated by a gap, their rough edges facing, each with its own vertical logical Z string and its own horizontal logical X string), Merging (two bridge qubits fill the gap, three seam vertex generators switch on, the two logical X strings join into one spanning both patches, and the two logical Z strings become representatives of the same operator whose product has been measured), and After (the bridge qubits and the two separate logical X strings are restored)."
-  />
-</InteractiveSection>
-
-Each patch above is drawn as a two-face column purely for legibility, but
-it is a real code, not a schematic: 8 data qubits, 3 vertex generators of
-weight 3, 4, 3, four weight-3 boundary faces, and so $8-7=1$ logical
-qubit. The merge adds $b=2$ bridge qubits and $b+1=3$ seam vertex
-generators, giving $18-17=1$, which is the ledger derived above at the
-smallest size that can carry it. The mechanism is identical at any patch
-size, as Surface Codes in Depth already established for the bulk vertex
-and face pattern itself.
-
-## Boundary Types and Where They Trip You
-
-<Callout type="warning">
-**Thinking single-patch transversal logical operators contradict this
-lesson's claim that transversal gates don't work here.** They don't:
+<Callout type="mistake">
+**Thinking single-patch transversal logical operators contradict the claim
+that transversal gates don't work here.** They don't:
 a single patch's $X_L$/$Z_L$ string is a transversal *single-qubit*
-operation on *one* code block. The claim this lesson makes is narrower
-and different: there is no *locally implementable* transversal
-*two*-qubit gate *between two separate patches*, because away from the
-shared boundary their physical qubits are not adjacent, whatever
-qubit-by-qubit correspondence the stabilizer algebra supplies.
+operation on *one* code block. The claim above is narrower: there is no
+*locally implementable* transversal *two*-qubit gate *between two separate
+patches*, because away from the shared boundary their physical qubits are
+not adjacent, whatever qubit-by-qubit correspondence the stabilizer
+algebra supplies.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming a merge reveals $Z_{L_1}$ and $Z_{L_2}$ individually.** It
-only ever fixes their *product*, $Z_{L_1}Z_{L_2}$; Case 2 under The
-Merge's Back-Action shows this explicitly: the individual patches' $Z$
-eigenvalues are generically randomized by the same measurement that
-pins down their product, just like measuring $Z\otimes Z$ on two
-ordinary qubits.
+only ever reports their *product*, $Z_{L_1}Z_{L_2}$, just like measuring
+$Z\otimes Z$ on two ordinary qubits. An individual value follows only
+when the other one was already known, as in Case 2 under What a merge does
+to the logical state, where $L_2$ is prepared in $|0\rangle_L$. A value that was
+definite beforehand is never randomized by the merge.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does merging two patches along their **smooth** (rather than
    rough) shared boundary measure $X_{L_1}X_{L_2}$ instead of
@@ -450,11 +430,10 @@ ordinary qubits.
    generators are, and the merge measures the product of the two logical
    operators *of that same type*.
 
-   Follow the chain on the merge already worked above, then run it again
-   with the labels swapped. Merging along the rough edges puts the new
+   Run the merge worked above again with the labels swapped. Merging along the rough edges puts the new
    generators in a gap column at odd $x$, which are **vertex**
-   ($Z$-type) sites. Their product, with every bridge qubit cancelling
-   between its two neighbours, is $Z$ on $L_1$'s seam-side column times
+   ($Z$-type) sites. Their product, with every bridge qubit canceling
+   between its two neighbors, is $Z$ on $L_1$'s seam-side column times
    $Z$ on $L_2$'s seam-side column, and each column is a valid $Z_L$
    representative for its own patch. A product of $Z$-type operators is
    $Z$-type, so the only thing such a seam can possibly report is a $Z$
@@ -465,32 +444,28 @@ ordinary qubits.
    smooth ones, and every step survives with the letters swapped. Merging
    along smooth edges puts the new generators at **face** ($X$-type)
    sites in the gap row, their product is $X$ on each patch's seam-side
-   row, and the reported parity is $X_{L_1}X_{L_2}$. There is no second
-   derivation to do. The two merges are the same construction seen in a
-   mirror.
+   row, and the reported parity is $X_{L_1}X_{L_2}$. The two merges are one
+   construction seen in a mirror.
 
-   The complementary half of the story is which logical operator gets
-   *destroyed*, and it is worth checking that the ledger balances. A
-   rough merge leaves $X_{L_1}$ ending in what is now the merged patch's
+   Which logical operator gets *destroyed* is the other half, and the count
+   has to balance. A rough merge leaves $X_{L_1}$ ending in what is now the merged patch's
    bulk, where a new seam vertex generator overlaps it in exactly one
    qubit and detects it, so only the joined string $X_{L_1}X_{L_2}$
    survives as a logical operator. Meanwhile $Z_{L_1}$ and $Z_{L_2}$ run
-   perpendicular to the seam, terminate on boundaries the merge never
+   parallel to the seam, terminate on boundaries the merge never
    touched, and both remain valid representatives of the merged patch's
    single $Z_L$. Two operators that are the same logical operator have a
    product that is a stabilizer, which is another way of saying the merge
    measured it. One logical qubit went in, one came out, and one classical
    bit came out with it.
 
-   **The wrong turn** is treating the boundary type as something chosen at
-   merge time. It is not. A patch's rough and smooth edges are fixed by
-   how it was laid out on the chip, so two patches sitting side by side
+   You can't choose the boundary type at merge time. A patch's rough and
+   smooth edges are fixed by how it was laid out on the chip, so two patches sitting side by side
    can perform exactly one of the two joint measurements, whichever their
    facing edges support. Wanting the other one means physically rotating
    or relocating a patch, which is itself a sequence of surgeries through
-   routing space. This is why a compiler's floorplan is a real
-   optimization problem rather than a detail, and it is the same cost the
-   lesson's adjacency requirement names.
+   routing space. That makes a compiler's floorplan an optimization problem
+   in its own right, the same cost as the adjacency requirement above.
 
    </details>
 
@@ -531,18 +506,17 @@ ordinary qubits.
    ordinary teleportation cannot skip Alice's measurement and simply have
    Bob apply "the right correction."
 
-   The practical reading is the cheerful one. $A$ is a bus, not a
-   register. It never carried the answer at any point in the protocol,
-   which is why consuming it costs nothing except its chip area
-   and the rounds it occupied, and why that area is free again for the
-   next gate the moment the measurement lands.
+   So $A$ works as a bus. It never holds the answer at any point in the
+   protocol, and consuming it costs only its chip area and the rounds it
+   occupied. The area is free again for the next gate the moment the
+   measurement lands.
 
    </details>
 
 3. Explain why a merge followed immediately by a split, with no other
    operation in between, still has a physical effect on the two patches
    even though they end up separate again. Tie your answer to Case 2 of
-   The Merge's Back-Action.
+   What a merge does to the logical state.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -556,7 +530,7 @@ ordinary qubits.
    eigenspace of $Z_{L_1}Z_{L_2}$, and projection destroys information
    that no later configuration change can restore.
 
-   Case 2 is that in the smallest case that shows it. Start with
+   Case 2 shows this in its smallest form. Start with
    $|+\rangle_{L_1}|0\rangle_{L_2}$, whose $Z_{L_1}Z_{L_2}$ is not
    determined, and write it as
    $\tfrac1{\sqrt2}(|0\rangle_{L_1}|0\rangle_{L_2}+|1\rangle_{L_1}|0\rangle_{L_2})$.
@@ -568,26 +542,22 @@ ordinary qubits.
 
    Case 1 is the useful contrast. Two patches already in $Z$
    eigenstates start out as an eigenstate of $Z_{L_1}Z_{L_2}$, the
-   outcome is certain, and the merge genuinely does nothing. So it is not
-   that merge-then-split always disturbs the state; it disturbs exactly
-   what a $Z\otimes Z$ measurement disturbs, which is the correct
-   characterization of what the operation *is*.
+   outcome is certain, and the merge does nothing. So merge-then-split
+   does not always disturb the state. It disturbs what a $Z\otimes Z$
+   measurement disturbs, because it is one.
 
-   The frame worth carrying forward: merge-then-split is not "connect,
-   then disconnect." It is a logical $ZZ$ parity measurement, and the
-   merging and splitting are the mechanism that implements it, in the
-   same way that pulling two stabilizer generators in and out of the
-   measurement schedule is how any syndrome bit gets extracted. Asking
-   why merge-then-split is not the identity is asking why measuring an
-   observable is not the identity.
+   Merge-then-split is a logical $ZZ$ parity measurement, and the merging
+   and splitting are how it is carried out, the way pulling two stabilizer
+   generators in and out of the measurement schedule extracts any syndrome
+   bit. Asking why merge-then-split is not the identity is asking why
+   measuring an observable is not the identity.
 
-   **The wrong turn** is reasoning from reversibility: every step is a
-   local stabilizer measurement, stabilizer measurements are implemented
-   by unitary circuits plus ancilla readout, so surely the whole thing
-   can be run backwards. The unitary part can. The readout cannot, and
-   that is where the outcome bit came from. The protocol's own structure
-   admits as much by recording $m$ and spending it on a later Pauli
-   correction instead of trying to undo it.
+   It is tempting to argue from reversibility: every step is a local
+   stabilizer measurement, implemented by unitary circuits plus ancilla
+   readout, so surely the whole thing can be run backwards. The unitary
+   part can. The readout cannot, and that is where the outcome bit came
+   from, which is why the protocol records $m$ and spends it on a later
+   Pauli correction instead of trying to undo it.
 
    </details>
 
@@ -609,16 +579,15 @@ ordinary qubits.
    patch's facing column. Those sit within one lattice spacing of each
    other by construction, because the merge only happens between patches
    that were placed adjacent. No gate anywhere in the protocol couples a
-   qubit in $L_1$'s interior to a qubit in $L_2$'s interior. Compare that
-   with the transversal two-patch gate this lesson opened by ruling out,
-   which demands a partner for every qubit across the whole patch.
+   qubit in $L_1$'s interior to a qubit in $L_2$'s interior. The
+   transversal two-patch gate ruled out above demands a partner for every
+   qubit across the whole patch.
 
-   Three back doors are worth checking explicitly, since "it is local"
-   is the kind of claim that quietly stops being true.
+   Three places could still hide a long-range requirement.
 
    **The logical operators are not local.** $X_L$ is a string spanning the
    patch, and the protocol's corrections act on whole logical qubits.
-   This one is a non-issue for two independent reasons. A logical Pauli
+   This is harmless for two independent reasons. A logical Pauli
    is a product of *single-qubit* Paulis along a string, each acting on
    its own qubit with no coupling to any other, so wide support is not
    the same thing as long-range interaction. And in practice the
@@ -626,22 +595,24 @@ ordinary qubits.
    Pauli frame and folded into the interpretation of later measurements,
    costing zero gates.
 
-   **The decoding is global.** This one is real, and the honest answer is
-   that the non-locality is classical. A merge must be repeated for
+   **The decoding is global.** It is, and the non-locality is
+   classical. A merge must be repeated for
    $O(d)$ rounds and its outcome inferred by decoding the seam's whole
    spacetime syndrome history, which is a computation over data collected
    from the entire seam. That inference happens in control electronics,
-   where a wire between distant points is cheap and a nanosecond of
-   latency is the only cost. The quantum layer stays strictly local; the
+   where wiring distant points together is cheap. The price is decoding
+   time: Google's Willow experiment reported an average real-time decoder
+   latency of 63 microseconds at distance 5, against a cycle of 1.1
+   microseconds, and keeping that under control is an open engineering
+   problem. The quantum layer stays strictly local; the
    global reasoning is pushed into the classical layer, which is the
-   division of labour the entire architecture is built around.
+   division of labor the entire architecture is built around.
 
-   **Distant logical qubits still need to interact.** They do, and
-   surgery does not pretend otherwise. Two patches at opposite ends of a
-   chip cannot merge; one must first be moved next to the other, through
-   a chain of local surgeries across reserved routing space. So long
-   range is not smuggled in through an exotic coupler, it is paid for in
-   spacetime volume, in a currency the resource estimates already count.
+   **Distant logical qubits still need to interact.** They do. Two patches
+   at opposite ends of a chip cannot merge; one must first be moved next to
+   the other, through a chain of local surgeries across reserved routing
+   space. The long range is paid for in spacetime volume, which the
+   resource estimates already count, and no exotic coupler is needed.
    That is the right trade to make, because chip area is something a
    fabrication process can supply and a long-range coupler between two
    arbitrary superconducting qubits is not.
@@ -657,11 +628,11 @@ ordinary qubits.
   have the index correspondence the stabilizer algebra needs, but on a 2D
   chip only their shared boundary qubits are physically adjacent, which
   rules out a direct transversal two-patch gate on planar hardware.
-- **MERGE** brings two patches into contact and turns on new joint
+- **Merge** brings two patches into contact and turns on new joint
   stabilizers along the seam (ordinary syndrome-style stabilizer
   measurement, just spanning two formerly independent patches), which
   fuses them into one patch and projectively measures the product of
-  their logical operators (e.g. $Z_{L_1}Z_{L_2}$). **SPLIT** reverses
+  their logical operators (e.g. $Z_{L_1}Z_{L_2}$). **Split** reverses
   this by reintroducing each patch's own individual boundary
   stabilizers.
 - A disposable ancilla patch prepared in $|+\rangle_L$, a $ZZ$
@@ -671,25 +642,7 @@ ordinary qubits.
   a full logical CNOT, the same
   gate-teleportation structure as ordinary qubit teleportation, one
   level up, at the code-patch level.
-- This is the real, dominant mechanism proposed for logical two-qubit
+- This is the dominant mechanism proposed for logical two-qubit
   gates in 2D surface-code architectures, because it needs no
   hardware primitive beyond the local stabilizer measurements the code
   already performs for error correction.
-
-## Surgery at Architecture Scale
-
-The "measure a stabilizer, project onto its eigenspace" idea this
-lesson reused across a patch boundary is the same general machinery
-[CSS Codes and the General Stabilizer Formalism](/lessons/quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism)
-develops in full generality on the smaller Steane code, where every
-stabilizer and logical operator can be checked by hand.
-
-Surgery reaches every Clifford gate. Reaching every Clifford gate is not
-the same as reaching every gate.
-
-<NextDiscovery>
-  [Magic States and Distillation](/lessons/apex/fault-tolerance-frontiers/magic-states-and-distillation)
-  tackles the gate lattice surgery still can't reach, a non-Clifford gate
-  like $T$, and the distillation protocol that manufactures one
-  fault-tolerantly from many noisy copies.
-</NextDiscovery>

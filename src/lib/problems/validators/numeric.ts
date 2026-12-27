@@ -18,26 +18,26 @@ import type { ValidationResult } from "./types";
  * test fails, so a near miss can never shadow the real answer; first
  * matching entry wins, keeping the result deterministic.
  *
- * Tolerance is compared with `<=`, so the boundary is inclusive and a value one
- * ulp outside it is wrong. `toleranceType: "relative"` scales the window by
+ * The boundary is inclusive, as typed in decimals: `within` allows for the
+ * rounding of binary fractions. `toleranceType: "relative"` scales the window by
  * `|value|`; a relative tolerance of 1 or more would make the window reach zero
  * and the opposite sign, which `numeric.test.ts` forbids across the corpus.
  */
 export function validateNumeric(answer: NumericAnswer, rawAnswer: string): ValidationResult {
   if (rawAnswer.trim() === "") {
-    return { status: "incorrect", message: "Enter a number before submitting." };
+    return { status: "incorrect", message: "Enter a number first.", unread: true };
   }
 
   const parsed = parseNumericSubmission(rawAnswer);
   if (parsed === null) {
-    return { status: "incorrect", message: unparseableMessage(rawAnswer) };
+    return { status: "incorrect", message: unparseableMessage(rawAnswer), unread: true };
   }
 
   const toleranceType = answer.toleranceType ?? "absolute";
   const allowedError = toleranceType === "relative" ? Math.abs(answer.value) * answer.tolerance : answer.tolerance;
   const error = Math.abs(parsed - answer.value);
 
-  if (error <= allowedError) {
+  if (within(error, allowedError, answer.value)) {
     return { status: "correct", message: CORRECT_FALLBACK, note: exactValueNote(answer.value, parsed) };
   }
 
@@ -45,12 +45,18 @@ export function validateNumeric(answer: NumericAnswer, rawAnswer: string): Valid
     const nearMissTolerance = nearMiss.tolerance ?? answer.tolerance;
     const nearMissAllowedError =
       toleranceType === "relative" ? Math.abs(nearMiss.value) * nearMissTolerance : nearMissTolerance;
-    if (Math.abs(parsed - nearMiss.value) <= nearMissAllowedError) {
+    if (within(Math.abs(parsed - nearMiss.value), nearMissAllowedError, nearMiss.value)) {
       return { status: "incorrect", message: nearMiss.feedback };
     }
   }
 
   return { status: "incorrect", message: answer.incorrectFeedback };
+}
+
+/** `error <= allowed`, with room for the rounding of binary fractions: 0.5 -
+ *  0.49 is a little more than 0.01, and the page says "within 0.01 counts". */
+function within(error: number, allowed: number, value: number): boolean {
+  return error <= allowed * (1 + 1e-9) + 4 * Number.EPSILON * Math.abs(value);
 }
 
 /**
@@ -113,6 +119,11 @@ function exactValueNote(value: number, parsed: number): string | undefined {
  * not look like a number, when the fix is to delete two characters, is the
  * numeric grader's version of marking a correct student wrong.
  *
+ * A percentage or a plain fraction is shown back as the decimal to type, so
+ * the example is always the reader's own number. The fixed examples use 2.75
+ * because a small value such as 0.5 or 0.707 is often the answer to the
+ * problem being asked, or its most common wrong one.
+ *
  * Recognition only. None of these is accepted: a unit cannot be checked
  * against the one the problem meant (eV and keV differ by a thousand and read
  * the same to a parser), and evaluating an expression means running it. The
@@ -121,15 +132,32 @@ function exactValueNote(value: number, parsed: number): string | undefined {
 function unparseableMessage(rawAnswer: string): string {
   const trimmed = rawAnswer.trim();
   if (/^[-+−–—－]?[\d.,\s]*\d\s*%$/.test(trimmed)) {
-    return "Enter the value itself rather than a percentage. If the answer is one half, that is 0.5.";
+    const percent = parseNumericSubmission(trimmed.slice(0, -1));
+    const example = percent === null ? "" : `: ${trimmed} goes in as ${Number((percent / 100).toPrecision(12))}`;
+    return `Enter the value itself rather than a percentage${example}.`;
   }
   if (/^[-+−–—－]?[\d.,\s]*\d\s*[^\d\s.,]+$/.test(trimmed)) {
     return "Enter the number on its own, without the unit.";
   }
-  if (/[/^√]|\bsqrt\b|\bpi\b|π/i.test(trimmed)) {
-    return "Expressions are not evaluated here. Work the value out and enter it as a decimal, for example 0.707 rather than 1/sqrt(2).";
+  if (/[/^√½¼¾]|\bsqrt\b|\bpi\b|π/i.test(trimmed)) {
+    const decimal = fractionAsDecimal(trimmed);
+    const example = decimal === null ? "" : `: ${trimmed} goes in as ${decimal}`;
+    return `Expressions are not evaluated here. Work the value out and enter it as a decimal${example}.`;
   }
-  return "That does not look like a number. Enter a decimal value, for example 0.5.";
+  if (/^[-+−–—－]?\d+,\d+$/.test(trimmed)) {
+    return "Use a point, not a comma: 2,75 goes in as 2.75.";
+  }
+  return "That does not look like a number. Enter a decimal value, for example 2.75.";
+}
+
+/** "3/4" of two plain numbers, as the decimal to type. `null` for anything else. */
+function fractionAsDecimal(text: string): string | null {
+  const parts = text.split("/");
+  if (parts.length !== 2) return null;
+  const [top, bottom] = parts.map(parseNumericSubmission);
+  if (top === null || bottom === null || bottom === 0) return null;
+  const full = String(Number((top / bottom).toPrecision(12)));
+  return full.length <= 10 ? full : `about ${Number((top / bottom).toPrecision(6))}`;
 }
 
 /** Optional decimal, optional exponent. No hex, no octal, no `Infinity`. */
@@ -167,8 +195,23 @@ export function parseNumericSubmission(rawAnswer: string): number | null {
     .replace(/[.,;!?]+$/, "");
 
   const withoutGrouping = GROUPED_THOUSANDS.test(cleaned) ? cleaned.replace(/,/g, "") : cleaned;
-  if (!DECIMAL_LITERAL.test(withoutGrouping)) return null;
+  const literal = asExponentLiteral(withoutGrouping);
+  if (!DECIMAL_LITERAL.test(literal)) return null;
 
-  const parsed = Number(withoutGrouping);
+  const parsed = Number(literal);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/** A power of ten as it is written by hand, "10^-9", "3×10⁻⁹" or "3x10^{-9}",
+ *  spelled "3e-9". Anything else is returned as it came. */
+function asExponentLiteral(text: string): string {
+  const plain = text.replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+$/, (run) =>
+    `^${[...run].map((c) => (c === "⁻" ? "-" : RAISED.indexOf(c))).join("")}`
+  );
+  const power = /^([+-])?(?:(\d+(?:\.\d*)?|\.\d+)[x×*·⋅])?10\^\{?([+-]?\d+)\}?$/i.exec(plain);
+  if (!power) return text;
+  const [, sign = "", mantissa = "1", exponent] = power;
+  return `${sign}${mantissa}e${exponent}`;
 }

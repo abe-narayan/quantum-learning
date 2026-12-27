@@ -1,7 +1,6 @@
 import { StateVector } from "@/lib/quantum/state";
 import { applySingleQubitGate, applyCNOT, HADAMARD } from "@/lib/quantum/gates";
 import { measureQubit } from "@/lib/quantum/measurement";
-import { formatAmplitudeLatex } from "@/lib/quantum/format";
 import type { MultipleChoiceProblem } from "@/lib/problems/types";
 
 const ghzStep0 = StateVector.zero(3);
@@ -10,11 +9,9 @@ const ghzStep2 = applyCNOT(ghzStep1, 0, 1);
 const ghzStep3 = applyCNOT(ghzStep2, 0, 2);
 const measured = measureQubit(ghzStep3, 0, 0.9); // forces outcome 1
 
+/** The collapsed state is a single basis state with amplitude 1. */
 function ketLatex(state: StateVector): string {
-  const terms = state.amplitudes
-    .map((amplitude, index) => ({ amplitude, label: state.basisLabel(index) }))
-    .filter(({ amplitude }) => amplitude.magnitudeSquared() > 1e-9);
-  return terms.map(({ amplitude, label }) => `(${formatAmplitudeLatex(amplitude)})|${label}\\rangle`).join(" + ");
+  return `|${state.basisLabel(state.probabilities().findIndex((p) => p > 0.5))}\\rangle`;
 }
 
 export const ghzCollapseAfterMeasuringQubitZero: MultipleChoiceProblem = {
@@ -35,19 +32,19 @@ export const ghzCollapseAfterMeasuringQubitZero: MultipleChoiceProblem = {
       "You measure qubit 0 of the GHZ state $\\frac{1}{\\sqrt2}(|000\\rangle+|111\\rangle)$ and get outcome 1. What does the full 3-qubit state become?",
     options: [
       { id: "a", text: `$${ketLatex(measured.collapsed)}$` },
-      { id: "b", text: "$(1.00)|100\\rangle$" },
+      { id: "b", text: "$|100\\rangle$" },
       {
         id: "c",
-        text: "$(0.50)|100\\rangle + (0.50)|101\\rangle + (0.50)|110\\rangle + (0.50)|111\\rangle$",
+        text: "$\\tfrac12\\left(|100\\rangle + |101\\rangle + |110\\rangle + |111\\rangle\\right)$",
       },
-      { id: "d", text: "$(0.71)|000\\rangle + (0.71)|111\\rangle$, unchanged." },
+      { id: "d", text: "$\\tfrac{1}{\\sqrt2}\\left(|000\\rangle + |111\\rangle\\right)$, unchanged." },
     ],
   },
   answer: {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "This changes only qubit 0 while qubits 1 and 2 stay at $|0\\rangle$. The GHZ state's entanglement forces all three qubits to agree.",
+      b: "This changes only qubit 0 while qubits 1 and 2 stay at $|0\\rangle$. The GHZ state has no such term: in both of its terms all three qubits are equal.",
       c: "This treats qubits 1 and 2 as still undetermined after qubit 0 is measured. The GHZ state has zero amplitude on any outcome where the three qubits disagree, so no such superposition can arise.",
       d: "Measurement is not the identity operation; it collapses the state onto the branch consistent with the observed outcome.",
     },
@@ -61,7 +58,7 @@ export const ghzCollapseAfterMeasuringQubitZero: MultipleChoiceProblem = {
   solution: {
     steps: [
       { description: "Of the GHZ state's two nonzero terms, only $|111\\rangle$ has qubit 0 equal to 1; $|000\\rangle$ is eliminated." },
-      { description: "The state collapses onto the single surviving term, renormalized (it's already normalized since it was the only survivor).", latex: `${ketLatex(measured.collapsed)}` },
+      { description: "The state collapses onto the single surviving term, renormalized (the survivor has amplitude $1/\\sqrt2$ before rescaling, and rescaling makes it 1).", latex: `${ketLatex(measured.collapsed)}` },
     ],
     finalAnswer: `$${ketLatex(measured.collapsed)}$. All three qubits become determined and equal.`,
   },

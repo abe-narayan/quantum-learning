@@ -2,7 +2,8 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { createGrid } from "@/lib/quantum/wavefunction";
 import { harmonicOscillatorPotential } from "@/lib/quantum/potentials";
-import { PotentialDiagram } from "@/components/visualizations/PotentialDiagram";
+import { MomentumDomes, PotentialDiagram, WkbWave } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/approximation-methods/the-wkb-approximation"
@@ -12,24 +13,10 @@ export const wkbGrid = createGrid(256, 0.025);
 export const wkbEnergy = 1.5;
 export const wkbTurningPoint = Math.sqrt(2 * wkbEnergy);
 
-export const wkbPotentialArray = harmonicOscillatorPotential(wkbGrid, 1, 1);
-export const wkbNs = [0, 1, 2, 3];
-export const wkbEnergyForN = (n) => n + 0.5;
-
-export const wkbMomentumPointsForEnergy = (energy) => wkbGrid.x
-  .map((x, i) => ({ x, gap: energy - wkbPotentialArray[i] }))
-  .filter((p) => p.gap > 0)
-  .map((p) => ({ x: p.x, y: Math.sqrt(2 * p.gap) }));
-
-export const wkbMomentumFrames = wkbNs.map((n) => ({
-  paramLabel: `n = ${n}, E = ${wkbEnergyForN(n).toFixed(1)}`,
-  series: [{ label: "p(x) = √(2(E−V(x)))", color: "brand", points: wkbMomentumPointsForEnergy(wkbEnergyForN(n)) }]
-}));
-
 export const lessonMeta = {
   title: "The WKB Approximation",
   description:
-    "The semiclassical quantization condition ∫p(x)dx=(n+½)πħ, applied to the harmonic oscillator, reproduces the exact spectrum Eₙ=(n+½)ħω to within ~0.05%. A route through classical mechanics and de Broglie wavelengths, unrelated to perturbation theory or the variational method, that arrives at nearly the same answer anyway.",
+    "Approximate energies from the classical momentum, tested on the harmonic oscillator.",
   course: "approximation-methods",
   module: "the-wkb-approximation",
   order: 1,
@@ -44,41 +31,34 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mechanics/one-dimensional-systems/solving-the-finite-well-numerically",
-      note: "The identical numerical strategy, bisecting on energy until a transcendental quantization condition is satisfied, reused here for the WKB action integral instead of that lesson's k tan(ka)=κ equation.",
+      note: "Solves a quantization condition by the same bisection. That lesson bisects on the wavenumber in k tan(ka)=κ; WKB bisects on the energy in the action integral.",
     },
   ],
 };
 
-<LessonHook eyebrow="A third route, and it is geometric">
-Perturbation theory needs a small parameter; the variational method needs a good guessed shape. WKB takes a third, geometric route entirely: treat the wavefunction as a classical wave and demand it close consistently on itself.
+<LessonHook>
+The harmonic oscillator's energies, $(n+\tfrac12)\hbar\omega$, come out of a single integral of the classical momentum. Perturbation theory needed a small parameter and the variational method a good guessed shape. The WKB approximation takes a third, geometric route: treat the wavefunction as a classical wave and ask which waves fit.
 </LessonHook>
 
 ## Treat the wavefunction as a classical wave
 
-WKB (Wentzel-Kramers-Brillouin) treats the <Term id="wavefunction">wavefunction</Term> as a classical wave
-whose local wavelength is set by the local classical momentum
-$p(x)=\sqrt{2m(E-V(x))}$, and demands that the wave close consistently on
+WKB (Wentzel-Kramers-Brillouin) gives the <Term id="wavefunction">wavefunction</Term> a local
+wavelength, set by the local classical momentum
+$p(x)=\sqrt{2m(E-V(x))}$, and requires the wave to close consistently on
 itself between the classical turning points.
 
 The idea predates the Schrödinger equation. Bohr and Sommerfeld were
-fitting whole numbers of waves into classical orbits in 1913, years
-before anyone knew what was doing the waving, and the condition below is
-recognisably theirs with one correction added. What the 1926 work
-supplied was a derivation from the wave equation, plus a statement of
-when the approximation can be trusted: the potential must vary slowly
-over one de Broglie wavelength, which fails hardest right at the turning
-points, where $p(x)\to0$ and the wavelength diverges.
+imposing whole-number conditions on classical orbits between 1913 and 1916,
+years before anyone proposed that particles behave as waves, and the
+condition below is recognizably theirs with one correction added. In 1926
+Gregor Wentzel, Hendrik Kramers and Léon Brillouin, the W, K and B of the
+name, each developed the method independently. Their work derived the
+condition from the wave equation and said when the approximation can be
+trusted: the potential must vary slowly over one de Broglie wavelength,
+which fails hardest right at the turning points, where $p(x)\to0$ and the
+wavelength diverges.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/b/b4/Kramers_1928.jpg"
-  alt="Hendrik Kramers, the Dutch theoretical physicist, in a portrait taken around 1928 during a visit to Ann Arbor, Michigan"
-  caption="Hendrik Kramers, the 'K' in WKB, photographed around 1928, the same period he, Gregor Wentzel, and Léon Brillouin independently developed the semiclassical quantization method this lesson applies to the harmonic oscillator."
-  credit="AIP Emilio Segrè Visual Archives, Goudsmit Collection"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Kramers_1928.jpg"
-  license="Public domain"
-/>
-
-## Turning points, and the closing condition
+## Turning points and the quantization condition
 
 ### The classically allowed region
 
@@ -96,89 +76,118 @@ directly:
   xValues={wkbGrid.x}
   potential={harmonicOscillatorPotential(wkbGrid, 1, 1)}
   energyLine={wkbEnergy}
+  xName="position x, natural units"
+  yName="energy, natural units"
   markers={[{ x: -wkbTurningPoint, label: "x₁" }, { x: wkbTurningPoint, label: "x₂" }]}
-  shadedRegion={{ from: -wkbTurningPoint, to: wkbTurningPoint }}
+  shadedRegion={{ from: -wkbTurningPoint, to: wkbTurningPoint, label: "E > V(x)" }}
   ariaLabel="The harmonic oscillator parabola V(x) = x²/2 with a horizontal energy line at E = 1.5, the n=1 level. The line cuts the parabola at x = -1.732 and x = +1.732, marked x₁ and x₂, and the band between them is shaded: that is the classically allowed region, where E exceeds V(x). Outside those two points the parabola rises above the line."
 />
 
 The shaded band is where $E>V(x)$, and it is the region the action
-integral $\int_{x_1}^{x_2}p(x)\,dx$ runs over. Outside it $p(x)$ turns
-imaginary, which is why the integral stops at the turning points rather
-than sweeping all of $x$. The quantum wavefunction does not stop there;
-it decays into the forbidden region, and reproducing that decay correctly
-is what the boundary-matching argument behind the $\tfrac12$ handles.
+integral $\int_{x_1}^{x_2}p(x)\,dx$ runs over. Outside it $p(x)$ is
+imaginary, so the integral stops at the turning points. The quantum
+wavefunction keeps going: it decays into the forbidden region, and the
+$\tfrac12$ in the condition below comes from matching the wave to that
+decay.
+
+Away from the turning points the wave inside the region has the form
+
+$$
+\psi(x)\approx\frac{C}{\sqrt{p(x)}}\cos\left(\frac{1}{\hbar}\int_{x_1}^{x}p(x')\,dx'-\frac{\pi}{4}\right)
+$$
+
+with a local wavelength $2\pi\hbar/p(x)$ that stretches out as the momentum
+falls. Here it is for the oscillator with $m=\omega=\hbar=1$, against the
+exact eigenfunction:
+
+<WkbWave />
 
 ### The quantization condition
 
-Demanding the semiclassical wave be single-valued and vanish smoothly at
-both turning points (a technical boundary-matching argument this course
-states rather than derives in full) gives:
+The wave oscillating between the turning points has to join smoothly onto
+a decaying tail beyond each of them. The boundary matching is technical,
+and its result is:
+
+<LabeledEquation labels={[
+  { term: "t-wkb-action", symbol: "∫ p dx", text: "action across the allowed region", narrow: "action", side: "above" },
+  { term: "t-wkb-half", symbol: "½", text: "from joining the two decaying tails", narrow: "from the\ntwo tails", side: "below" },
+]}>
 
 $$
-\int_{x_1}^{x_2} p(x)\,dx = \left(n+\frac12\right)\pi\hbar, \qquad n=0,1,2,\ldots
+\term{t-wkb-action}{\int_{x_1}^{x_2} p(x)\,dx} = \left(n+\term{t-wkb-half}{\frac12}\right)\pi\hbar
 $$
 
-This is the **Bohr-Sommerfeld quantization condition** (with the
+</LabeledEquation>
+
+for $n=0,1,2,\ldots$ This is the **Bohr-Sommerfeld quantization condition** (with the
 $\frac12$ Maslov correction for two smooth/"soft" turning points, the
 standard case for a smooth confining potential like the harmonic
-oscillator). This platform's `wkbActionIntegral` computes the left side
-as a Riemann sum over the grid restricted to where $E>V(x)$, and
-`wkbQuantizedEnergy` bisects on $E$ until the integral matches the right
-side for a given $n$. That is the same bisection Wave Mechanics'
-`finiteSquareWellGroundStateEnergy` used on a different transcendental
-equation.
+oscillator). To check it numerically, take the left side as a Riemann sum
+over the grid where $E>V(x)$ and bisect on $E$ until it matches the right
+side for a given $n$. The finite well in One-Dimensional Systems was solved
+with the same bisection.
 
-### Why the harmonic oscillator comes out exact
+<PredictBeforeReveal
+  question="WKB is a semiclassical approximation, expected to improve as the quantum number grows. Solve its condition numerically for the harmonic oscillator. How should the errors against the exact spectrum behave across $n = 0$ to 3?"
+  options={[
+    { label: "Largest at $n = 0$, shrinking as $n$ grows", value: "n0" },
+    { label: "No trend: only numerical noise at every $n$", value: "same" },
+    { label: "Largest at $n = 3$, growing as $n$ grows", value: "n3" },
+  ]}
+  correctValue="same"
+  explanation="For a generic potential WKB does get more accurate at large $n$, but here there is nothing to improve. The errors run 0.00026, 0.00008, 0.00031, 0.00038 for $n = 0$ through 3, with no downward trend: they are grid-resolution noise. The harmonic oscillator is one of the rare potentials where WKB is exact at every $n$, so there's no large-n convergence to see."
+/>
+
+### The oscillator's action integral in closed form
 
 For $V(x)=\tfrac12m\omega^2x^2$ the action integral can be done in closed
 form. The turning points sit at $\pm a$ with $a^2=2E/(m\omega^2)$, and
 
 $$
-\int_{-a}^{a}\sqrt{2m\left(E-\tfrac12m\omega^2x^2\right)}\,dx = m\omega\int_{-a}^{a}\sqrt{a^2-x^2}\,dx = m\omega\cdot\frac{\pi a^2}{2} = \frac{\pi E}{\omega}
+\begin{aligned}
+&\int_{-a}^{a}\sqrt{2m\left(E-\tfrac12m\omega^2x^2\right)}\,dx \\
+&= m\omega\int_{-a}^{a}\sqrt{a^2-x^2}\,dx \\
+&= m\omega\cdot\frac{\pi a^2}{2} = \frac{\pi E}{\omega}
+\end{aligned}
 $$
 
 using the standard result that the integral of $\sqrt{a^2-x^2}$ across
 its full range is the area of a half-disc, $\pi a^2/2$. Setting that
-equal to $(n+\tfrac12)\pi\hbar$ and cancelling the $\pi$:
+equal to $(n+\tfrac12)\pi\hbar$ and canceling the $\pi$:
 
 $$
 \frac{E}{\omega} = \left(n+\tfrac12\right)\hbar \quad\Longrightarrow\quad E_n = \left(n+\tfrac12\right)\hbar\omega
 $$
 
-which is the exact spectrum, at every $n$, with no approximation left
-over. Nothing about semiclassical validity was invoked: the action
-integral for a quadratic potential happens to be exactly linear in $E$,
-and a linear condition has an exact solution. Any residual disagreement
-in the table below is therefore the grid's fault and not the method's.
+which is the exact spectrum at every $n$. Nothing about semiclassical
+validity was needed: the action integral for a quadratic potential happens
+to be exactly linear in $E$, and a linear condition has an exact solution.
+So any disagreement in the table below comes from the grid.
 
-## Semiclassical in a literal sense
+## When is WKB accurate?
 
-WKB is a semiclassical method in a literal sense: it is built from the
-classical momentum $p(x)$, and quantum mechanics enters only through the
-$\hbar$ on the right-hand side of the quantization condition. It works
+WKB is called semiclassical because it is built from the classical momentum
+$p(x)$. Quantum mechanics enters through the right-hand side of the
+quantization condition: the $\hbar$, and the $\tfrac12$ that records how
+the wave joins its decaying tails. It works
 best when the potential varies slowly over one de Broglie wavelength,
 which is the large-quantum-number regime where a system starts to behave
 classically.
 
-That framing makes the harmonic oscillator look like a lucky accident,
-and the calculation above shows it is not luck but a property of
-quadratic potentials, provable in three lines. It is worth separating the
-two claims: WKB is *asymptotically* good for generic potentials at large
-$n$, and *exactly* right for this one at every $n$, for a reason that has
-nothing to do with the asymptotics.
+For generic potentials WKB is *asymptotically* good: it improves at large
+$n$. For the oscillator it is *exactly* right at every $n$, because the
+potential is quadratic, as in the calculation above, and large $n$ has
+nothing to do with it.
 
-## Four WKB levels against four exact ones
+## WKB and exact levels of the harmonic oscillator
 
 **Compute the WKB-quantized energies for the harmonic oscillator
 ($m=\omega=1$) at $n=0,1,2,3$, and compare to the exact
 $E_n=(n+\frac12)\hbar\omega$.**
 
-Computed on a grid of spacing $dx=0.02$ (the resolution the engine's own
-test suite uses; the coarser $dx=0.025$ grid that draws the potential
-diagram above gives slightly different residuals, which is itself the
-point):
+On a grid with spacing $dx=0.02$:
 
-| $n$ | Exact | WKB (this engine) | Difference |
+| $n$ | Exact | WKB | Difference |
 |---|---|---|---|
 | 0 | 0.5000 | 0.5003 | 0.00026 |
 | 1 | 1.5000 | 1.4999 | 0.00008 |
@@ -188,65 +197,36 @@ point):
 Every WKB value matches to within about $0.05\%$, the worst case being
 $n=0$ at $0.00026/0.5\approx0.05\%$. Those residuals are grid-resolution
 error in the Riemann-sum action integral and the bisection, as the closed
-form above establishes; the method itself contributes nothing to them.
-The direct check is that changing the grid changes them: on the coarser
-$dx=0.025$ grid the same four differences come out
-$0.00035$, $0.00043$, $0.00041$, $0.00057$, moving with the discretization
-rather than with $n$.
+form above shows; the method itself contributes nothing to them.
+Changing the grid changes them: on a coarser grid with $dx=0.025$ the same
+four differences come out $0.00035$, $0.00043$, $0.00041$, $0.00057$. It
+is the discretization that moves them, not $n$.
 
-The table's four energies are exactly the ones the action integral
-$\int_{x_1}^{x_2}p(x)dx$ is evaluated over. Watching the local classical
-momentum $p(x)=\sqrt{2(E-V(x))}$ itself, across only the classically
-allowed region, shows directly why higher $n$ means a bigger action
-integral: both the region's width (the turning points) and the peak
-momentum grow together.
+Plotting the local classical momentum $p(x)=\sqrt{2(E-V(x))}$ across the
+classically allowed region, for these four energies, shows why a higher
+$n$ means a bigger action integral $\int_{x_1}^{x_2}p(x)dx$: the turning
+points move apart and the peak momentum grows.
 
-WKB is usually sold as a large-$n$ approximation, so it's worth pausing
-on what that predicts for this specific table before looking at it
-again:
-
-<PredictBeforeReveal
-  question="WKB is a semiclassical approximation, expected to improve as the quantum number grows. Given that, which row of the table above should show the largest error against the exact spectrum?"
-  options={[
-    { label: "n = 0, where the semiclassical picture is weakest", value: "n0" },
-    { label: "None in particular: the four errors are the same size", value: "same" },
-    { label: "n = 3, where the Riemann sum spans the widest region", value: "n3" },
-  ]}
-  correctValue="same"
-  explanation="The 'large n is more accurate' rule of thumb is real for a generic potential, but it doesn't show up here. The errors run 0.00026, 0.00008, 0.00031, 0.00038 for n=0 through 3: no downward trend at all, just grid-resolution noise scattered near zero. That's because the harmonic oscillator is one of the rare potentials where WKB is exact at every n, not just asymptotically, so there's no large-n convergence to see. The usual rule of thumb applies to potentials where WKB is only approximately right, which this one isn't."
-/>
-
-<InteractiveSection
-  title="Step through n, watch the action integral grow"
-  description="Step through the energy level n = 0 to 3, the same four levels as the table above. Each curve is the local classical momentum p(x), computed from the same harmonic oscillator potential, but shown only across the classically allowed region. Watch what the turning points and the peak momentum each do as n increases. Whatever area that leaves under the curve is the action integral the quantization condition sets equal to (n+½)πħ."
->
-  <ParametricCurve
-    frames={wkbMomentumFrames}
-    sliderLabel="Energy level n"
-    ariaLabel="The classical momentum p(x) = sqrt(2(E-V(x))) plotted only across the classically allowed region, stepping through the harmonic oscillator's n=0 to n=3 levels. Each frame is a dome that meets the axis at the turning points and peaks at the centre. Both the half-width and the peak height are sqrt(2E), so they grow together: 1.00 at n=0, then 1.73, 2.24 and 2.65 at n=3. The area under each dome is pi times E, which is 1.57, 4.71, 7.85 and 11.00, exactly the (n+1/2)pi the quantization condition demands."
-  />
-</InteractiveSection>
+<MomentumDomes />
 
 ## The oscillator's exactness is special
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking WKB is always this accurate.** The harmonic oscillator's
 exactness is special (tied to its potential's specific quadratic shape).
 For a generic potential, WKB is an *approximation* that improves as $n$
-grows, and can be noticeably off for small $n$. This course doesn't
-implement a second example to contrast against, but the distinction
-matters for correctly interpreting the harmonic oscillator's near-perfect
-result here.
+grows, and can be noticeably off for small $n$. Practice Question 4 below
+takes $V(x)=|x|$, a potential where it is not exact.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the $\frac12$ in $(n+\frac12)\pi\hbar$.** Omitting it
 (using $n\pi\hbar$ instead) is a common error that shifts every
-predicted energy level. The Maslov correction for two soft turning
-points is not optional bookkeeping.
+predicted energy level. With two soft turning points, the Maslov
+correction has to be there.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Where exactly does the classically allowed region's boundary sit, in
    terms of $E$ and $V(x)$?
@@ -262,15 +242,15 @@ points is not optional bookkeeping.
    $1.5=x^2/2$ gives $x=\pm\sqrt{2E}\approx\pm1.732$, the two markers on
    the potential diagram above.
 
-   The single-well picture with two turning points is the case the
-   quantization condition as written assumes, and it is not universal.
+   The quantization condition as written assumes a single well with two
+   turning points, and not every potential looks like that.
    A double well at low energy has *four* turning points and a
    disconnected allowed region, so $\int_{x_1}^{x_2}$ is ambiguous and the
    condition has to be restated (each well gets its own action integral,
    with a tunneling correction coupling them). A potential with one wall
    and one open side has only one turning point and no bound states at all
-   above it. Counting the turning points is the first thing to do with a
-   new potential, before writing anything down.
+   above it. With a new potential, count the turning points before writing
+   anything down.
 
    </details>
 
@@ -282,17 +262,16 @@ points is not optional bookkeeping.
    <summary>Answer</summary>
 
    Outside the allowed region $V(x)>E$, so $E-V(x)$ is negative and its
-   square root is imaginary. Read through the physics, $E-V$ is the
-   classical kinetic energy, so an imaginary $p$ is the algebra reporting
-   that a classical particle would need negative kinetic energy to be
-   there. It cannot be, and it stops at the turning point.
+   square root is imaginary. Physically, $E-V$ is the classical kinetic
+   energy, so an imaginary $p$ means a classical particle would need
+   negative kinetic energy to be there. It can't have that, and it stops at
+   the turning point.
 
-   The quantum wavefunction does not stop, and the distinction matters.
-   Substituting an imaginary $p=i\hbar\kappa$ into $e^{ipx/\hbar}$ turns
-   the oscillation into $e^{-\kappa x}$: not a wave but a decaying
-   exponential, which is the tunneling tail from Wave Mechanics arriving
-   here in semiclassical clothing. So the forbidden region is not empty.
-   It just holds no oscillation.
+   The quantum wavefunction does not stop there. Substituting an imaginary
+   $p=i\hbar\kappa$ into $e^{ipx/\hbar}$ turns the oscillation into the
+   decaying exponential $e^{-\kappa x}$, the tunneling tail you met in Wave
+   Mechanics. So the forbidden region is not empty. It just has no
+   oscillation in it.
 
    That is why the action integral stops at the turning points. The
    condition being imposed is that a *wave* fit consistently between two
@@ -300,55 +279,52 @@ points is not optional bookkeeping.
    accumulates no phase and contributes no nodes, so there is nothing for
    it to add to the count.
 
-   The forbidden region is not ignored entirely, though, and this is where
-   the $\tfrac12$ comes from. Matching the oscillating solution onto the
+   The forbidden region still counts for something, and this is where the
+   $\tfrac12$ comes from. Matching the oscillating solution onto the
    decaying one at a soft turning point costs a phase of $\pi/4$, and
    there are two turning points, so the total is $\pi/2$. Divide through
    by $\pi$ and that is the $\tfrac12$ in $(n+\tfrac12)\pi\hbar$. The
-   number is a record of how the wave connects to the tails it is not
-   integrating over, which is why it changes if the turning points
-   are hard walls instead of soft ones.
+   number records how the wave connects to the tails outside the integral,
+   which is why it changes if the turning points are hard walls instead of
+   soft ones.
 
    </details>
 
 3. If a potential's turning points move further apart as $E$ increases,
    what does this imply about how the action integral $\int p\,dx$
-   behaves as $E$ grows? (Hint: this behavior is exactly what
-   `wkbQuantizedEnergy`'s bisection search relies on.)
+   behaves as $E$ grows? (Hint: the bisection search for the energy relies
+   on this behavior.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The action integral increases strictly and monotonically with $E$, and
-   for two independent reasons that push the same way.
+   The action integral increases strictly with $E$, for two separate
+   reasons that push the same way.
 
    The integrand grows. At every fixed $x$ already inside the region,
    $p(x)=\sqrt{2m(E-V(x))}$ is an increasing function of $E$, so the whole
    curve lifts.
 
    The interval grows. The turning points move apart, so the integral
-   covers more $x$, and the newly included stretch contributes a positive
-   amount rather than cancelling anything.
+   covers more $x$, and the newly included stretch adds a positive amount.
 
-   Both effects are visible in the momentum explorer above: each frame's
-   dome is both taller and wider than the last, and its area, $\pi E$ for
+   Both effects are visible in the momentum plot above: each dome is
+   both taller and wider than the one inside it, and its area, $\pi E$ for
    this potential, rises accordingly.
 
-   Monotonicity is precisely the property bisection needs, and it is worth
-   being explicit that it is a hypothesis rather than a convenience. The
-   solver is looking for the $E$ where a continuous function
-   $A(E)=\int p\,dx$ crosses the target $(n+\tfrac12)\pi\hbar$. Continuous
-   and strictly increasing means that crossing exists once and only once,
-   so bracketing it and halving the bracket converges to the one right
+   Bisection depends on this. It looks for the $E$ where the continuous
+   function $A(E)=\int p\,dx$ crosses the target $(n+\tfrac12)\pi\hbar$.
+   Because $A(E)$ is continuous and strictly increasing, it crosses once and
+   only once, and halving a bracket around that point converges to the right
    answer. If $A(E)$ could rise and fall, bisection could bracket one root
-   while a second sat elsewhere, and which one it returned would depend on
-   where the search happened to start.
+   while a second sat elsewhere, and which one you got would depend on where
+   the search happened to start.
 
-   There is a nice reading behind the monotonicity. $\oint p\,dx$ is the
+   The monotonicity also has a phase-space reading. $\oint p\,dx$ is the
    phase-space area enclosed by the classical orbit, and the quantization
    condition says each quantum state takes up an area of $2\pi\hbar$. So
-   "the action grows with energy" is "higher-energy orbits enclose more
-   phase space and therefore fit more states underneath them," and the
+   "the action grows with energy" means that higher-energy orbits enclose
+   more phase space and therefore fit more states underneath them, and the
    number of levels below $E$ is about the enclosed area divided by
    Planck's constant.
 
@@ -365,8 +341,8 @@ points is not optional bookkeeping.
    Because a linear action makes the quantization condition a linear
    equation, whose solution is evenly spaced levels, and the harmonic
    oscillator's true spectrum is evenly spaced. Both sides are linear in
-   $n$ with the same slope and the same intercept, so they do not merely
-   agree asymptotically. They are the same formula.
+   $n$ with the same slope and the same intercept, so they agree at every
+   $n$ and not only asymptotically: they are the same formula.
 
    Trace where each piece of the exact answer comes from:
 
@@ -391,13 +367,12 @@ points is not optional bookkeeping.
 
    so WKB predicts $E_n\propto(n+\tfrac12)^{2/3}$, levels that crowd
    together as $n$ rises rather than staying evenly spaced. The exact
-   spectrum for that potential is set by zeros of the Airy function and is
-   not of that form. WKB is noticeably off for the lowest state and
+   spectrum for that potential is set by zeros of the Airy function (odd
+   states) and of its derivative (even states), and is not of that form. WKB is noticeably off for the lowest state and
    improves steadily as $n$ grows, which is the ordinary semiclassical
-   behaviour the harmonic oscillator hides.
+   behavior the harmonic oscillator hides.
 
-   A second, independent way to break it, worth separating because it is
-   not about linearity at all. The $\tfrac12$ assumes two *soft* turning
+   A second way to break it has nothing to do with linearity. The $\tfrac12$ assumes two *soft* turning
    points, where $V$ crosses $E$ at a finite slope. An infinite square
    well has hard walls instead, the connection formulas are different, and
    using $(n+\tfrac12)$ there gives the wrong spectrum even though the
@@ -414,19 +389,11 @@ points is not optional bookkeeping.
 - WKB quantizes energy via
   $\int_{x_1}^{x_2}p(x)dx=(n+\frac12)\pi\hbar$, using the classical
   local momentum and the potential's turning points.
-- This platform computes the action integral as a Riemann sum over the
-  classically allowed region, and bisects on $E$ to match the
-  quantization condition, reusing the same numerical strategy as the
-  finite-well ground-state calculation.
+- To solve it numerically, take the action integral as a Riemann sum over
+  the classically allowed region and bisect on $E$ to match the
+  quantization condition, the same strategy as for the finite-well ground
+  state.
 - For the harmonic oscillator, WKB reproduces the exact spectrum to
-  within grid-resolution numerical error at every $n$ tested, a special
-  exactness of this potential, not a general WKB guarantee.
-
-## Leaving stationary states behind
-
-<NextDiscovery>
-[Time-Dependent Perturbation Theory](/lessons/quantum-mechanics/approximation-methods/time-dependent-perturbation-theory) leaves stationary states behind entirely and asks about
-transitions: switch on a small time-dependent coupling between two
-levels, and what's the probability of finding the system in the other
-one later?
-</NextDiscovery>
+  within grid-resolution numerical error at every $n$ tested. That
+  exactness is special to this potential and is not a general WKB
+  guarantee.

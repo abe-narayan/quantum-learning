@@ -4,6 +4,7 @@ import { StateVector } from "@/lib/quantum/state";
 import { HADAMARD, phaseGate } from "@/lib/quantum/gates";
 import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing"
@@ -20,10 +21,10 @@ export const xBasisProbabilities = (phiDeg) => stateAfterPhase(phiDeg).applyMatr
 export const phaseGateFrame = (phiDeg) => ({
   paramLabel: `φ = ${phiDeg}°`,
   bars: [
-    { label: "P(0), Z basis", value: zBasisProbabilities(phiDeg)[0] },
-    { label: "P(1), Z basis", value: zBasisProbabilities(phiDeg)[1] },
+    { label: "P(0), Z basis", outcome: 0, value: zBasisProbabilities(phiDeg)[0] },
+    { label: "P(1), Z basis", outcome: 1, value: zBasisProbabilities(phiDeg)[1] },
     { label: "P(+), X basis", value: xBasisProbabilities(phiDeg)[0], highlight: true },
-    { label: "P(-), X basis", value: xBasisProbabilities(phiDeg)[1] },
+    { label: "P(−), X basis", value: xBasisProbabilities(phiDeg)[1] },
   ],
 });
 
@@ -36,12 +37,13 @@ export const hadamardUnitarityCheck = hadamardDagger.mul(HADAMARD);
 export const lessonMeta = {
   title: "From Postulates to Quantum Computing",
   description:
-    "A synthesis capstone connecting every idea in this course directly to qubits, gates, and circuits: a qubit is simply the smallest nontrivial example of everything just derived.",
+    "How states, observables and time evolution become qubits, measurements and gates.",
   course: "classical-to-quantum",
   module: "from-postulates-to-quantum-computing",
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 25,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-mechanics/classical-to-quantum/superposition-interference-and-phase"],
   objectives: [
     "Identify a qubit as a 2-dimensional Hilbert space with the same four postulates as any other quantum system",
@@ -51,43 +53,35 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="The same physics, in two dimensions">
-The Quantum Computing track is not a second subject with its own physics. It is this framework (states, observables, measurement, dynamics, uncertainty) evaluated in the smallest Hilbert space where anything interesting can happen.
+Apply a Hadamard gate, the first gate any quantum computing course introduces, to a qubit in $|0\rangle$ and you get $(|0\rangle+|1\rangle)/\sqrt2$. No physics beyond the four postulates goes into that step, because a qubit is the smallest Hilbert space where anything interesting can happen.
 </LessonHook>
 
-## A framework that never mentioned computing
+## How does a qubit fit the four postulates?
 
-This course built the postulates of quantum mechanics from the ground
-up: states, observables, measurement, dynamics, uncertainty, and two
-solvable systems (a generic two-level system and the harmonic
-oscillator). None of that mentioned computing.
+States, observables, measurement, dynamics, uncertainty and two solvable
+systems (a generic two-level system and the harmonic oscillator) were all
+developed without a word about computing. None was needed. A qubit is a
+two-dimensional Hilbert space, and every rule a quantum computing course
+states about a single qubit turns out to be one of the four postulates with
+$n=2$ substituted in.
 
-It did not need to. A qubit is a two-dimensional Hilbert space, and every
-rule a quantum-computing course states about qubits turns out to be one
-of this course's four postulates with $n=2$ substituted in. The rest of
-this lesson is that substitution, done explicitly, entry by entry.
-
-Here is the smallest case in full. The Hadamard gate is the first gate
-any quantum-computing course introduces; Postulate 4 says a gate has to
-be unitary, meaning $H^\dagger H = I$. Rather than assert it, compare the
-matrix against the product:
+Postulate 4 says a gate has to be unitary, which for the Hadamard means
+$H^\dagger H = I$. You can compare the matrix against the product:
 
 <MatrixGrid
   matrix={HADAMARD}
-  label="H (the Hadamard gate)"
+  basis={["0", "1"]}
+  label="$H$ (the Hadamard gate)"
   compareTo={hadamardUnitarityCheck}
-  compareLabel="H†H"
-  highlightDiagonal
+  compareLabel="$H^\dagger H$"
   ariaLabel="Two two-by-two matrices side by side. On the left, the Hadamard gate with all four entries equal to 0.71 except the bottom-right, which is negative 0.71. On the right, the product of its conjugate transpose with itself: ones on the diagonal and zeros off it, the identity matrix."
 />
 
-The product on the right is the identity, computed from the platform's
-own gate definitions rather than asserted. Whatever else the Hadamard
+The product on the right is the identity. So whatever else the Hadamard
 gate does, it preserves the length of every vector it touches, which is
-the only property Postulate 4 ever demanded of time evolution. That is
-the whole relationship between the two subjects, and the table below
-works through the rest of it.
+the only property Postulate 4 ever demanded of time evolution.
 
-## Recap: A Qubit Is a Two-Level Quantum System
+## The postulates, rewritten for a qubit
 
 | This course's postulate | Quantum Computing's version |
 |---|---|
@@ -95,27 +89,41 @@ works through the rest of it.
 | Observable = Hermitian operator | The computational-basis measurement (a projective measurement in the $\{\lvert0\rangle,\lvert1\rangle\}$ basis) |
 | Measurement = Born rule | $P(0)=\lvert\alpha\rvert^2$, $P(1)=\lvert\beta\rvert^2$: the same formula, in the same words |
 | Dynamics = unitary evolution | Quantum gates ($X,H,S,\ldots$), every gate is a unitary matrix |
-| Uncertainty relation | The Pauli operators' commutators, worked directly in this course's Expectation Values lesson |
-| Two-level Hamiltonian evolution | Bloch-sphere rotation, computed by this platform's `rotationAboutAxis`, reused directly in the Time Evolution lesson |
-| Tensor products, multiple systems | Multi-qubit states, the same construction, this course's Mathematical Foundations prerequisite already built it in general |
+| Uncertainty relation | The Pauli operators' commutators, worked out in the Expectation Values lesson |
+| Two-level Hamiltonian evolution | Bloch-sphere rotation, derived in the Time Evolution lesson |
+| Tensor products, multiple systems | Multi-qubit states, by the same construction that Mathematical Foundations built in general |
 
-Nothing on the right side of this table is a new postulate. Every entry
-is a direct instance of the corresponding entry on the left, specialized
-to $\mathbb{C}^2$.
+Every entry on the right is an instance of the corresponding entry on the
+left, specialized to $\mathbb{C}^2$. The one rule beyond the four
+postulates is the tensor product in the last row, which Mathematical
+Foundations already built. The Quantum Computing track's Qubits & Quantum
+States and Quantum Gates & Circuits courses apply these rules to qubits, and
+the Wave Mechanics course goes the other way, to a continuous position.
 
-## Questions that need the whole course at once
+## Questions that combine several lessons
+
+<PredictBeforeReveal
+  question="Starting from $|+\rangle$, a phase gate with angle $\varphi$ is applied. If you then measure in the {$|0\rangle$,$|1\rangle$} basis, how do $P(0)$ and $P(1)$ respond as $\varphi$ sweeps from 0° to 360°?"
+  options={[
+    { label: "They stay fixed at 50% each, no matter what $\\varphi$ is", value: "fixed" },
+    { label: "Both swing between 0 and 1 with $\\varphi$", value: "swing" },
+    { label: "They swap discontinuously at $\\varphi = 180^{\\circ}$", value: "swap" },
+  ]}
+  correctValue="fixed"
+  explanation="A phase gate changes only the relative phase between $|0\rangle$ and $|1\rangle$, while $P(0)$ and $P(1)$ depend on the magnitudes $|\alpha|$ and $|\beta|$, which it leaves alone. The Z-basis bars therefore hold at 50% for every $\varphi$. The phase becomes visible only in a basis like {$|+\rangle$,$|-\rangle$} that mixes $|0\rangle$ and $|1\rangle$ together, which is what a Hadamard before the final measurement does."
+/>
 
 **1. A quantum gate is applied to a qubit. Why must every gate be
-<Term id="unitary-operator">unitary</Term>, using this course's own derivation rather than "because that's
-the rule"?**
+<Term id="unitary-operator">unitary</Term>? Answer from this course's derivation, without falling back on
+"because that's the rule."**
 
 Postulate 4 requires evolution to be unitary because <Term id="normalization">normalization</Term> must
 be preserved, and the Unitary Operators lesson proved that unitarity is
 the necessary and sufficient condition for that. A "gate" is a name for a
-short, discrete stretch of this course's continuous $U(t)=e^{-iHt/\hbar}$
-evolution, run for a fixed useful interval instead of watched
-continuously. The check drawn above, $H^\dagger H = I$, is what that
-requirement looks like when the interval is the one a Hadamard takes.
+short, discrete stretch of the continuous evolution
+$U(t)=e^{-iHt/\hbar}$, run for a fixed useful interval instead of watched
+continuously. The $H^\dagger H = I$ check above is that requirement for the
+interval a Hadamard takes.
 
 **2. The Hadamard gate takes $|0\rangle\to|+\rangle$. Using the
 interference result from this course, explain why measuring a qubit
@@ -125,29 +133,22 @@ basis does.**
 
 This is the Superposition, Interference, and Phase lesson's result with
 qubit labels on it. $|+\rangle$ written in the $\{|0\rangle,|1\rangle\}$
-basis has equal-magnitude coefficients, so measuring in that basis gives
-$P(0)=P(1)=\tfrac12$ no matter what phase gate ran beforehand. The phase
-gate does change $\varphi$; the computational-basis measurement is simply
-blind to it. Measure in $\{|+\rangle,|-\rangle\}$ instead and the same
+basis has equal-magnitude coefficients, so measuring in that basis gives 0
+<Sym name="up" /> and 1 <Sym name="down" /> with $P(0)=P(1)=\tfrac12$, no
+matter what phase gate ran beforehand. The phase
+gate does change $\varphi$; the computational-basis measurement is blind
+to it. Measure in $\{|+\rangle,|-\rangle\}$ instead and the same
 $\varphi$ drives the outcome through $P(+)=\tfrac{1+\cos\varphi}{2}$.
 
-This is why a quantum algorithm almost always ends with a basis change
-before its final measurement: the answer is usually stored in a phase,
-and a phase read in the wrong basis reads as nothing at all.
+This is why many quantum algorithms end with a basis change before the
+final measurement. The answer is often stored in a phase, and a phase
+measured in the wrong basis shows nothing at all.
 
-<PredictBeforeReveal
-  question="Starting from |+⟩, a phase gate with angle φ is applied. If you then measure in the {|0⟩,|1⟩} basis, how do P(0) and P(1) respond as φ sweeps from 0° to 360°?"
-  options={[
-    { label: "They stay fixed at 0.5 each, no matter what φ is", value: "fixed" },
-    { label: "Both swing between 0 and 1 with φ", value: "swing" },
-    { label: "They swap discontinuously at φ = 180°", value: "swap" },
-  ]}
-  correctValue="fixed"
-  explanation="A phase gate changes only the relative phase between |0⟩ and |1⟩, while P(0) and P(1) depend on the magnitudes |α| and |β|, which it leaves alone. The Z-basis bars therefore hold at 0.5 for every φ. The phase becomes visible only in a basis like {|+⟩,|−⟩} that mixes |0⟩ and |1⟩ together, which is exactly the move a Hadamard makes before a final measurement."
-/>
-
-<InteractiveSection title="Slide φ, watch phase hide in one basis and appear in the other" description="Starting from H|0⟩ = |+⟩, a phase gate of angle φ is applied, and the qubit is then measured in the {|0⟩,|1⟩} basis and, separately, in the {|+⟩,|-⟩} basis. Every bar comes from multiplying the platform's Hadamard and phase-gate matrices, not from evaluating the formula. Sweep φ through a full turn and read the two sets of bars against each other as it goes. Same state, same φ, two questions: whether the two questions give you the same answer is what these two rows of bars are here to settle.">
+<InteractiveSection title="A phase read in two bases" description="Starting from $H|0\rangle = |+\rangle$, a phase gate of angle $\varphi$ is applied, and the qubit is then measured in the {$|0\rangle$,$|1\rangle$} basis and, separately, in the {$|+\rangle$,$|-\rangle$} basis. Sweep $\varphi$ through a full turn and compare the two sets of bars as it goes. The state and $\varphi$ are the same for both, so any difference comes from the basis.">
   <BarChartExplorer
+    xName="outcome and basis"
+    yName="probability"
+    percent
     frames={phaseGateFrames}
     sliderLabel="φ (degrees)"
     ariaLabel="Measurement probabilities in the computational Z basis and the plus-minus X basis, recomputed live from the real Hadamard and phase gate matrices as phi varies from 0 to 360 degrees"
@@ -155,14 +156,13 @@ and a phase read in the wrong basis reads as nothing at all.
   />
 </InteractiveSection>
 
-As the correspondence table notes, this $H|0\rangle\to|+\rangle$ step
-followed by a phase gate is a Bloch-sphere rotation, computed by the same
-`rotationAboutAxis` the Time Evolution lesson used. Reproduce it below:
-send $|0\rangle$ to the equator with a Hadamard, then apply a Z-axis
-rotation in place of the phase gate, and the $\varphi$-dependence that
-moved the bars above appears as the vector physically turning.
+On the Bloch sphere, the phase gate after $H|0\rangle=|+\rangle$ is a
+rotation, the one the Time Evolution lesson derived. Send $|0\rangle$ to the
+equator with a Hadamard, then apply a Z-axis rotation in place of the phase
+gate, and the $\varphi$-dependence that moved the bars above shows up as the
+vector turning.
 
-<InteractiveSection title="Reproduce H|0⟩ then a phase gate, live" description="Prepare |0⟩ and apply a Hadamard gate to reach |+⟩ on the equator. Then apply a Z-axis rotation gate to play the role of the phase gate from Worked Example 2, and watch the Bloch vector sweep around the equator by the same angle φ that moved the bars above.">
+<InteractiveSection title="A Hadamard, then a Z rotation" description="Prepare $|0\rangle$ and apply a Hadamard gate to reach $|+\rangle$ on the equator. Then apply a Z-axis rotation gate to play the role of the phase gate in the bar chart above, and watch the Bloch vector sweep around the equator by the same angle $\varphi$ that moved the bars above.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
@@ -173,20 +173,20 @@ was normalized on its own?**
 This is the Tensor Products and Composite Systems lesson's result:
 $\langle u\otimes v,u\otimes v\rangle = \langle u,u\rangle\langle
 v,v\rangle = 1\cdot1=1$, from the multiplicative rule for inner products
-on simple tensors. No renormalization step is needed, and none is
-available to fix things if you get it wrong, which is a useful check when
+on simple tensors. No renormalization step is needed, which is a useful check when
 building multi-qubit states by hand.
 
-## Two habits worth unlearning here
+## Do qubits need postulates of their own?
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating quantum computing as needing its own separate physical
 postulates.** Every rule a quantum-computing course states about qubits
 and gates is a specific instance of the same four postulates this course
-built for general quantum systems.
+built for general quantum systems, plus, for several qubits, the tensor
+product rule that Mathematical Foundations built.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Forgetting that "qubit" just means "the smallest nontrivial Hilbert
 space."** Nothing in the postulates singles out two dimensions. Qutrits
 (three levels) and qudits obey the identical four statements; two is the
@@ -194,7 +194,7 @@ choice hardware and error correction find easiest to work with, not a
 mathematical requirement.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. A qubit gate must satisfy $U^\dagger U=I$. Using the Time Evolution
    lesson's derivation, explain what physical requirement this
@@ -203,40 +203,41 @@ mathematical requirement.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   That total probability stays at $1$ while the gate runs. Nothing else.
+   Only that total probability stays at $1$ while the gate runs.
 
-   Trace it back through the two steps this course took. The Unitary
+   Trace it back in two steps. The Unitary
    Operators lesson proved $U^\dagger U = I$ is equivalent to preserving
    every inner product, hence every norm. Postulate 4 requires evolution
    to preserve the norm because $\sum_i P(\lambda_i) = \||\psi\rangle\|^2$
    under the Born rule, so a norm that drifted would be probabilities that
-   no longer summed to one. And the Time Evolution lesson showed the
-   condition bites at the level of an infinitesimal step: expanding
+   no longer summed to one. And the Time Evolution lesson showed that the
+   condition already applies to an infinitesimal step: expanding
    $U(dt) = I - \tfrac{i}{\hbar}H\,dt$ and demanding $U^\dagger U = I$
    leaves the first-order term $\tfrac{i}{\hbar}(H^\dagger - H)\,dt$,
    which vanishes only for Hermitian $H$.
 
    A gate is then not a new kind of object. It is $U(t)=e^{-iHt/\hbar}$
    run for one fixed, useful interval instead of watched continuously. The
-   $H^\dagger H = I$ check drawn at the top of this lesson is that
-   requirement evaluated for the interval a Hadamard occupies.
+   $H^\dagger H = I$ check near the top of the page is that requirement
+   evaluated for the interval a Hadamard occupies.
 
-   Two wrong answers are worth separating, because both sound reasonable.
+   Two wrong answers sound reasonable.
 
    "So the gate is reversible." Reversibility is a consequence, since
    $U^{-1}=U^\dagger$ always exists, but mere invertibility is a strictly
    weaker condition and does not imply unitarity. The matrix
    $\begin{pmatrix}2&0\\0&1\end{pmatrix}$ is invertible and sends
-   $|+\rangle$ to a vector of squared norm $\tfrac52$. Reversible is not
-   the requirement; norm-preserving is, and it happens to imply
-   reversible.
+   $|+\rangle$ to a vector of squared norm $\tfrac52$. The requirement is
+   preserving the norm, which implies reversibility, while reversibility
+   does not imply it.
 
    "So the gate has real eigenvalues." That is Postulate 2's condition on
    observables, and it is the wrong postulate. A unitary's eigenvalues lie
    on the unit circle and are generally complex; the $S$ gate's are $1$
-   and $i$. Observables and evolutions are different roles played by
-   different classes of operator, and the Hamiltonian is the one object
-   that sits in both.
+   and $i$. Observables and evolutions are different roles with different
+   conditions to meet, and some operators meet both: $X$, $Y$, $Z$ and the
+   Hadamard are Hermitian and unitary, so each can be measured as an
+   observable or applied as a gate.
 
    </details>
 
@@ -256,22 +257,22 @@ mathematical requirement.
    $\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}$, the four ways to
    choose one basis vector from each factor.
 
-   The error this question is built to catch is answering $2+2=4$ by
-   addition and getting the right number for the wrong reason. The two
+   Watch out for answering $2+2=4$ by addition, which gets the right
+   number for the wrong reason. The two
    rules diverge immediately at three qubits: the direct sum would give
    $6$ and the tensor product gives $8$, and the tensor product is the
    correct one. That exponential growth, $2^n$ rather than $2n$, is the
    entire reason simulating $n$ qubits on a classical machine gets
    expensive, and it comes from this multiplication rule and nowhere else.
 
-   Worth naming too is what the dimension buys. A $4$-dimensional space
+   The extra room has a use. A $4$-dimensional space
    contains vectors that are *not* of the form
    $|\psi\rangle\otimes|\phi\rangle$ for any single-qubit states, and
    those are the entangled ones. Had the pair been described by nothing more
    than the two qubits' own state vectors side by side, every joint state would
    factor by construction and there would be no room for the entangled ones at
-   all. CNOT's usefulness is precisely that it maps unentangled inputs into
-   that extra room.
+   all. CNOT is useful because it maps unentangled inputs into that extra
+   room.
 
    </details>
 
@@ -280,15 +281,15 @@ mathematical requirement.
    reading matches the first, and name the postulate that produces it.
    Then explain why the uncertainty relation $\Delta Z\,\Delta X \ge
    \tfrac12\lvert\langle[Z,X]\rangle\rvert$ is *not* what forces that
-   answer, given this course's insistence that the relation is not a
-   statement about measurement disturbance.
+   answer, given that the relation is not a statement about measurement
+   disturbance.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Exactly $\tfrac12$, whatever the qubit's initial state was. The work is
-   done by the collapse clause of Postulate 3, not by the uncertainty
-   relation.
+   The probability is $\tfrac12$, whatever the qubit's initial state was.
+   It comes from the collapse clause of Postulate 3, not from the
+   uncertainty relation.
 
    Follow the state. The first $Z$ measurement returns some outcome and
    leaves the qubit in the matching eigenstate; say $|0\rangle$, though
@@ -310,12 +311,11 @@ mathematical requirement.
    information, and Postulate 3's last clause is where that is written
    down. It says a measurement leaves the system in the eigenstate
    belonging to the outcome, and $|+\rangle$ is not a $Z$-eigenstate. That
-   single sentence is the whole mechanism.
+   is the whole mechanism.
 
-   Now the second half, which is the part worth getting right. It is
-   tempting to reach for $\Delta Z\,\Delta X \ge
+   For the second half, it is tempting to reach for $\Delta Z\,\Delta X \ge
    \tfrac12|\langle[Z,X]\rangle|$ and say the trade-off forced the
-   randomization. It did not, and the numbers refute it outright.
+   randomization. It didn't, and the numbers show it.
    $[Z,X]=2iY$, so the bound in the state $|0\rangle$ is
    $\tfrac12|2i\langle Y\rangle_{|0\rangle}| = 0$. The relation reduces to
    $0 \ge 0$ there and forbids nothing at all, while the disturbance is
@@ -330,15 +330,15 @@ mathematical requirement.
    three measurements on *one* qubit in sequence, where each collapse
    supplies the input state for the next.
 
-   What the two share is a common cause rather than an implication. Both
-   ultimately trace to $[Z,X]\ne0$ as an *operator*, which is equivalent
+   The two share a common cause, though neither implies the other. Both
+   trace to $[Z,X]\ne0$ as an *operator*, which is equivalent
    to $Z$ and $X$ having no shared eigenbasis. No shared eigenbasis means
    a $Z$-eigenstate is necessarily spread across $X$-outcomes and back
    again, which is the sequential story; and it is also the condition
    under which the uncertainty bound can be nonzero in *some* state, even
-   though it happens to vanish in this one. Non-commutativity of the
-   operators is the root; the expectation value of the commutator in one
-   particular state is a much weaker, state-dependent shadow of it.
+   though it happens to vanish in this one. The root is that the operators do
+   not commute, and the commutator's expectation value in one particular
+   state is a much weaker, state-dependent version of that.
 
    </details>
 
@@ -356,14 +356,16 @@ mathematical requirement.
    $H = \tfrac{\hbar\omega}{2}(\hat n\cdot\vec\sigma)$ and showed
 
    $$
-   U(t) = e^{-iHt/\hbar} = \cos\!\left(\frac{\omega t}{2}\right)I - i\sin\!\left(\frac{\omega t}{2}\right)(\hat n\cdot\vec\sigma)
+   \begin{aligned}
+   U(t) &= e^{-iHt/\hbar} \\
+   &= \cos\!\left(\frac{\omega t}{2}\right)I - i\sin\!\left(\frac{\omega t}{2}\right)(\hat n\cdot\vec\sigma)
+   \end{aligned}
    $$
 
    which is rotation about $\hat n$ by angle $\omega t$. Matching
    $H=\tfrac{\hbar\omega}{2}X$ against that form gives $\hat n\cdot
-   \vec\sigma = X$, so $\hat n = \hat x$. Reading the Hamiltonian is
-   reading the rotation axis: whichever Pauli operator appears *is* the
-   axis.
+   \vec\sigma = X$, so $\hat n = \hat x$. To find the rotation axis, read
+   the Hamiltonian: whichever Pauli operator appears *is* the axis.
 
    The consequences follow without further calculation, and checking them
    is the fastest way to confirm the identification. Eigenstates of $H$
@@ -374,8 +376,8 @@ mathematical requirement.
    precesses, sweeping the $y$-$z$ great circle and returning after
    $\omega t = 2\pi$.
 
-   The wrong turn is to expect the axis to depend on the starting state.
-   It does not. $\hat n$ comes from $H$ alone; the state decides only
+   Don't expect the axis to depend on the starting state.
+   $\hat n$ comes from $H$ alone, and the state decides only
    which circle around that axis gets traced, or whether the state sits
    at a pole and traces nothing. This is why "stationary" is always
    relative to a particular Hamiltonian: $|0\rangle$ is stationary under
@@ -390,20 +392,7 @@ mathematical requirement.
 
 - A qubit is a 2-dimensional complex Hilbert space; every quantum
   computing rule (superposition, gates, measurement) is a direct instance
-  of this course's four postulates.
+  of this course's four postulates, plus the tensor product for several
+  qubits.
 - Interference, uncertainty, and time evolution all reduce to identities
-  this course already derived, evaluated at $\mathbb{C}^2$.
-- Nothing about quantum computing requires new physics beyond what this
-  course built, only a choice of which Hilbert space to specialize to.
-
-## Two well-supported directions from here
-
-<NextDiscovery>
-This completes **From Classical to Quantum**. From here, two directions
-are both well-supported: continue deeper into the Quantum Mechanics
-track (Wave Mechanics, which builds the full continuous position
-representation this course previewed), or apply everything just learned
-directly to the Quantum Computing track's Qubits & Quantum States and
-Quantum Gates & Circuits courses, which are now, in a precise sense,
-worked examples of this course's postulates.
-</NextDiscovery>
+  derived earlier in the course, evaluated on $\mathbb{C}^2$.

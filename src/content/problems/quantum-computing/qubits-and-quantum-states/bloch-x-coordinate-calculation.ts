@@ -27,17 +27,17 @@ export const blochXCoordinateCalculation: NumericProblem = {
     type: "numeric",
     value: blochVector.x,
     tolerance: 0.01,
-    incorrectFeedback: "Compute sin(2π/3) and cos(π/3) separately first, then multiply them.",
+    incorrectFeedback: "Compute $\\sin(2\\pi/3)$ and $\\cos(\\pi/3)$ separately first, then multiply them.",
     nearMisses: [
-      { value: Math.cos(theta) * Math.cos(phi), tolerance: 0.01, feedback: "You used cos θ where the formula wants sin θ. cos θ is the z-coordinate; x uses sin θ to set the distance from the polar axis." },
-      { value: Math.sin(theta), tolerance: 0.01, feedback: "sin θ alone says how far from the polar axis the point sits, but not which direction round the equator. The cos φ factor supplies that." },
-      { value: Math.sin(theta) * Math.sin(phi), tolerance: 0.01, feedback: "sin θ sin φ is the y-coordinate. The x-coordinate takes the cosine of φ." },
+      { value: Math.cos(theta) * Math.cos(phi), tolerance: 0.01, feedback: "You used $\\cos \\theta$ where the formula wants $\\sin \\theta$. $\\cos \\theta$ is the $z$-coordinate; $x$ uses $\\sin \\theta$ to set the distance from the polar axis." },
+      { value: Math.sin(theta), tolerance: 0.01, feedback: "$\\sin \\theta$ alone says how far from the polar axis the point sits, but not which direction round the equator. The $\\cos \\varphi$ factor supplies that." },
+      { value: Math.sin(theta) * Math.sin(phi), tolerance: 0.01, feedback: "$\\sin \\theta \\sin \\varphi$ is the $y$-coordinate. The $x$-coordinate takes the cosine of $\\varphi$." },
     ],
   },
   hints: [
-    { text: "The formula needs two trig values. In degrees, θ = 120° and φ = 60°." },
-    { text: "120° is in the second quadrant, where sine is positive and sin(180° − x) = sin(x). Reduce sin(120°) to a first-quadrant value you know, and do the same for cos(60°)." },
-    { text: "Multiply the two factors, then check the sign: cos φ is positive here, so x should land on the positive side." },
+    { text: "The formula needs two trig values. In degrees, $\\theta = 120^{\\circ}$ and $\\varphi = 60^{\\circ}$." },
+    { text: "120° is in the second quadrant, where sine is positive and $\\sin(180^{\\circ} - x) = \\sin(x)$. Reduce sin(120°) to a first-quadrant value you know, and do the same for cos(60°)." },
+    { text: "Multiply the two factors, then check the sign: $\\cos \\varphi$ is positive here, so $x$ should land on the positive side." },
   ],
   solution: {
     steps: [
@@ -48,11 +48,11 @@ export const blochXCoordinateCalculation: NumericProblem = {
     finalAnswer: `$x \\approx ${blochVector.x.toFixed(3)}$`,
   },
   explanation: {
-    correctIdea: "The Bloch x-coordinate combines both angles: sin(θ) sets how far from the polar axis the point sits, and cos(φ) projects that onto the x-axis specifically.",
-    whyCorrect: `Directly confirmed via this platform's engine: blochStateFromAngles({theta, phi}) followed by stateToBlochVector gives x ≈ ${blochVector.x.toFixed(4)}, matching sin(2π/3)cos(π/3) exactly.`,
+    correctIdea: "The Bloch $x$-coordinate combines both angles: $\\sin(\\theta)$ sets how far from the polar axis the point sits, and $\\cos(\\varphi)$ projects that onto the $x$-axis specifically.",
+    whyCorrect: `Building the state from these angles and reading off its Bloch vector gives $x \\approx ${blochVector.x.toFixed(4)}$, matching $\\sin(2\\pi/3)\\cos(\\pi/3)$.`,
     whyWrong: [
-      "Using cos(θ) instead of sin(θ) confuses the x-coordinate formula with the z-coordinate formula (z=cos θ).",
-      "Forgetting the cos(φ) factor entirely would give sin(θ) alone, ignoring which direction around the equator the point sits.",
+      "Using $\\cos(\\theta)$ instead of $\\sin(\\theta)$ confuses the $x$-coordinate formula with the $z$-coordinate formula $(z = \\cos \\theta)$.",
+      "Forgetting the $\\cos(\\varphi)$ factor entirely would give $\\sin(\\theta)$ alone, ignoring which direction around the equator the point sits.",
     ],
   },
 };

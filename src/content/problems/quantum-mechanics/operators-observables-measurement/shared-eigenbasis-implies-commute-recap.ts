@@ -15,7 +15,7 @@ export const sharedEigenbasisImpliesCommuteRecap: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "In one or two sentences, explain why AB and BA must agree on every basis vector if {|e_i>} is a shared eigenbasis for both A and B, and why that's enough to conclude AB = BA everywhere.",
+      "In one or two sentences, explain why AB and BA must agree on every basis vector if $\\{|e_i\\rangle\\}$ is a shared eigenbasis for both A and B, and why that's enough to conclude AB = BA everywhere.",
     placeholder: "Explain the shared-eigenbasis-implies-commute argument...",
   },
   answer: {
@@ -29,11 +29,11 @@ export const sharedEigenbasisImpliesCommuteRecap: ConceptualProblem = {
       {
         phrases: ["linearity", "linear", "any vector is a combination of basis vectors", "extends to the whole space"],
         missingFeedback:
-          "You have shown the two agree on each basis vector. Now say what lets you get from agreeing on a basis to agreeing on every vector.",
+          "The answer also needs the step from agreeing on each basis vector to agreeing on every vector. Say what licenses it.",
       },
     ],
-    incorrectFeedback: "You asserted the conclusion, or you checked one vector and stopped. Two separate steps are needed: what each of AB and BA actually does to a single shared eigenvector, and why an identity holding on a basis is enough to hold on every vector in the space.",
-    partialFeedback: "You have the single-eigenvector step. The other half is the jump from a basis to the whole space: name the property of operators that lets an identity verified on basis vectors extend to every vector.",
+    incorrectFeedback: "Stating the conclusion, or checking a single vector, is not yet the argument. Two separate steps are needed: what each of AB and BA actually does to a single shared eigenvector, and why an identity holding on a basis is enough to hold on every vector in the space.",
+    partialFeedback: "Two steps are needed. One is the single-eigenvector computation. The other is the jump from a basis to the whole space: name the property of operators that lets an identity verified on basis vectors extend to every vector.",
     modelAnswers: [
       "On a shared eigenvector, A just multiplies by the eigenvalue a_i and B by b_i, so AB and BA both give a_i b_i times the same vector; ordinary numbers commute, so the two agree there. Since any vector is a combination of basis vectors, linearity extends the agreement to the whole space.",
       "Both operators only rescale each shared eigenvector, and eigenvalues are scalars that commute, so the order does not matter on any basis vector. By linearity that is enough to conclude AB = BA everywhere.",
@@ -42,14 +42,14 @@ export const sharedEigenbasisImpliesCommuteRecap: ConceptualProblem = {
   hints: [
     { text: "Apply B to a shared eigenvector first. What comes out, and how does it differ from the vector you started with?" },
     { text: "Now apply A to that. Do the same in the other order and compare the two results as expressions, not as words." },
-    { text: "You now know AB and BA agree on each of the |e_i>. Write an arbitrary vector in terms of that basis and ask what property of A and B lets you carry the agreement across." },
+    { text: "You now know AB and BA agree on each of the $|e_i\\rangle$. Write an arbitrary vector in terms of that basis and ask what property of A and B lets you carry the agreement across." },
   ],
   solution: {
     steps: [
-      { description: "$AB|e_i\\rangle = a_ib_i|e_i\\rangle = b_ia_i|e_i\\rangle = BA|e_i\\rangle$, since ordinary number multiplication commutes, so the order of applying A and B does not matter on a shared eigenvector." },
+      { description: "$AB|e_i\\rangle = a_ib_i|e_i\\rangle = b_ia_i|e_i\\rangle = BA|e_i\\rangle$, since ordinary number multiplication commutes, so the order of applying $A$ and $B$ does not matter on a shared eigenvector." },
       { description: "Since any vector is a linear combination of the $|e_i\\rangle$'s, and both $AB$ and $BA$ are linear, agreeing on the basis forces $AB=BA$ on every vector." },
     ],
-    finalAnswer: "AB and BA both equal a_i*b_i on each shared eigenvector (ordinary numbers commute), and linearity extends this from the basis to the whole space.",
+    finalAnswer: "AB and BA both equal $a_ib_i$ on each shared eigenvector (ordinary numbers commute), and linearity extends this from the basis to the whole space.",
   },
   explanation: {
     correctIdea: "This is the easy direction of the commute-iff-shared-eigenbasis theorem.",

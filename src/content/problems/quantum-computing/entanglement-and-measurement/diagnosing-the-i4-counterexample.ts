@@ -15,7 +15,7 @@ export const diagnosingTheI4Counterexample: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "ρ_AB=I/4 is a product of two independent maximally mixed qubits (zero entanglement), yet its reduced state has entropy 1 bit, the same as a Bell state. Explain precisely what step of the pure-state proof (from Why Entangled Subsystems Are Mixed) fails to apply here.",
+      "$\\rho_{AB}=I/4$ is a product of two independent maximally mixed qubits (zero entanglement), yet its reduced state has entropy 1 bit, the same as a Bell state. Explain precisely what step of the pure-state proof from Why Entangled Subsystems Are Mixed fails to apply here.",
     placeholder: "Think about what the proof assumed about the global state...",
   },
   answer: {
@@ -24,30 +24,30 @@ export const diagnosingTheI4Counterexample: ConceptualProblem = {
       {
         phrases: ["pure state", "purity", "was pure", "is pure", "be pure", "not pure", "isn't pure", "pure global", "mixed global", "globally mixed", "global state", "no state vector", "not a state vector", "genuinely mixed", "mixed, not pure"],
         missingFeedback:
-          "You have said the proof leans on something. Name the property of the joint state it leans on, and say whether this counterexample has it.",
+          "Name the property of the joint state the proof leans on, and say whether this counterexample has it.",
       },
       {
-        phrases: ["assum", "requir", "presuppos", "relied on", "relies on", "rely on", "depends on", "depended on", "starts from", "started from", "amplitudes a,b,c,d", "four amplitudes", "no amplitudes"],
+        phrases: ["assum", "requir", "presuppos", "relied on", "relies on", "rely on", "depends on", "depended on", "starts from", "started from", "amplitudes a,b,c,d", "four amplitudes", "no amplitudes", "only works", "only applies", "only valid", "only holds", "first line", "first step", "cannot be written", "can't be written", "cannot write", "can't write", "does not exist", "doesn't exist", "do not exist", "don't exist"],
         missingFeedback:
-          "You have said what kind of object this counterexample is. Now connect it to the derivation: what did that argument take for granted at its very first line?",
+          "The kind of object this counterexample is has been named. Now connect it to the derivation: what did that argument take for granted at its very first line?",
       },
     ],
-    incorrectFeedback: "Ask what kind of object the earlier proof wrote down in its first line, and whether ρ_AB=I/4 can be written as one.",
+    incorrectFeedback: "Ask what kind of object the earlier proof wrote down in its first line, and whether $\\rho_{AB}=I/4$ can be written as one.",
     partialFeedback: "Name the kind of state the proof's first line writes down, then say why I/4 cannot be put in that form.",
     modelAnswers: [
-      "The proof starts from a pure global state written with four amplitudes a, b, c, d. I/4 is not pure, it is genuinely mixed, so there are no amplitudes to plug in and the derivation never gets going.",
+      "The proof starts from a pure global state written with four amplitudes a, b, c, d. I/4 is mixed, not pure, so there are no amplitudes to plug in and the derivation never gets going.",
       "It assumed the joint state was pure. This one has no state vector at all, so the very first line of that proof, the one that relies on writing down amplitudes, does not apply here.",
     ],
   },
   hints: [
     { text: "What form did the earlier proof write the two-qubit state in, on its very first line?" },
-    { text: "Can ρ=I/4 be written in that form? What would have to exist for that to work?" },
+    { text: "Can $\\rho = I/4$ be written in that form? What would have to exist for that to work?" },
     { text: "Trace where the quantities p, q, z came from in that proof. What inputs do they need?" },
   ],
   solution: {
     steps: [
-      { description: "The earlier proof's entire derivation started from a pure global state a|00⟩+b|01⟩+c|10⟩+d|11⟩." },
-      { description: "I/4 has no such representation. It is genuinely mixed, with no state vector at all." },
+      { description: "The earlier proof's entire derivation started from a pure global state $a|00\\rangle +b|01\\rangle +c|10\\rangle +d|11\\rangle$." },
+      { description: "I/4 has no such representation. It is mixed, with no state vector at all." },
       { description: "Every subsequent step of that proof (computing p, q, z, and the final identity) is undefined without those four amplitudes to work from." },
     ],
     finalAnswer: "The proof assumed a pure global state with four amplitudes a,b,c,d; I/4 has no such amplitudes to plug in, so the proof simply doesn't apply.",

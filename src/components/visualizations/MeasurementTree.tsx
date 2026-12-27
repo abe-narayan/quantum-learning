@@ -1,70 +1,107 @@
+import { isValidElement, type ReactNode } from "react";
+import { Figure } from "@/components/figure/Figure";
+import { StateDot } from "@/components/figure/marks";
 import { cn } from "@/lib/utils";
 
 export type MeasurementTreeNode = {
-  label: string;
-  /** 0-1; shown as a percentage next to the label. */
+  /** Words. Write a variable as `<var>`. */
+  label: ReactNode;
+  /** Draws the half disc of outcome 0 or 1 before the label. */
+  outcome?: 0 | 1;
+  /** 0 to 1, written on the branch that leads here. */
   probability?: number;
+  /** Draws the branch that leads here heavy. */
   highlight?: boolean;
   children?: MeasurementTreeNode[];
 };
 
-function Branch({ node }: { node: MeasurementTreeNode }) {
+function textLength(node: ReactNode): number {
+  if (typeof node === "string" || typeof node === "number") return String(node).length;
+  if (Array.isArray(node)) return node.reduce<number>((sum, child) => sum + textLength(child), 0);
+  return isValidElement<{ children?: ReactNode }>(node) ? textLength(node.props.children) : 0;
+}
+
+/* The longest label at each depth, in characters, so each column lines up. */
+function columnWidths(node: MeasurementTreeNode, depth = 0, widths: number[] = []) {
+  const length = textLength(node.label) + (node.outcome === undefined ? 0 : 3);
+  widths[depth] = Math.max(widths[depth] ?? 0, length);
+  node.children?.forEach((child) => columnWidths(child, depth + 1, widths));
+  return widths;
+}
+
+/*
+ * Two layouts of one nested list. Under 45rem it is an outline: each branch is
+ * a line down the left with a stub to its node. From 45rem it reads left to
+ * right: `before` is the bar that joins siblings, and the probability sits on
+ * the stub between the bar and the node.
+ */
+const BRANCH = [
+  "relative pl-6 @min-[45rem]:flex @min-[45rem]:items-center @min-[45rem]:pl-0",
+  "before:absolute before:top-0 before:left-0 before:h-full before:w-px before:bg-fig-ink last:before:h-[1.1rem]",
+  "after:absolute after:top-[1.1rem] after:left-0 after:w-4 after:bg-fig-ink @min-[45rem]:after:hidden",
+  "@min-[45rem]:before:h-auto @min-[45rem]:before:bottom-0 @min-[45rem]:first:before:top-1/2 @min-[45rem]:last:before:h-auto @min-[45rem]:last:before:bottom-1/2 @min-[45rem]:only:before:hidden",
+].join(" ");
+
+function Node({ node, depth, widths }: { node: MeasurementTreeNode; depth: number; widths: number[] }) {
+  const children = node.children ?? [];
+  const probability = node.probability;
+  const heavy = node.highlight === true;
+  const root = depth === 0;
+
   return (
-    <div className="flex flex-col items-center">
-      <div
-        className={cn(
-          "whitespace-nowrap rounded-(--radius-tight) border px-3 py-1.5 text-xs font-medium",
-          node.highlight ? "border-accent bg-accent/10 text-accent" : "border-border bg-surface text-foreground"
+    <li className={root ? "@min-[45rem]:flex @min-[45rem]:items-center" : cn(BRANCH, heavy ? "after:h-[3px]" : "after:h-px")}>
+      <div className="flex min-h-9 items-center gap-2 py-1 @min-[45rem]:contents">
+        {!root && (
+          <span
+            className={cn(
+              "relative shrink-0 @min-[45rem]:h-0 @min-[45rem]:border-fig-ink",
+              heavy ? "font-semibold @min-[45rem]:border-t-[3px]" : "@min-[45rem]:border-t",
+              probability === undefined ? "hidden @min-[45rem]:block @min-[45rem]:w-6" : "@min-[45rem]:w-16",
+            )}
+          >
+            {probability !== undefined && (
+              <span className="@min-[45rem]:absolute @min-[45rem]:inset-x-0 @min-[45rem]:bottom-0.5 @min-[45rem]:text-center">
+                {(probability * 100).toFixed(0)}%
+              </span>
+            )}
+          </span>
         )}
-      >
-        {node.label}
-        {node.probability !== undefined && (
-          <span className="ml-1.5 font-mono text-micro text-muted-foreground">{(node.probability * 100).toFixed(0)}%</span>
-        )}
+        <div
+          className={cn("flex items-center @min-[45rem]:py-2", !root && "@min-[45rem]:pl-2")}
+          style={children.length ? { minWidth: `calc(${widths[depth]}ch + 1.5rem)` } : undefined}
+        >
+          <span className={heavy ? "font-semibold" : undefined}>
+            {node.outcome !== undefined && (
+              <svg width={18} height={18} aria-hidden className="mr-1.5 inline-block align-[-3px]">
+                <StateDot cx={9} cy={9} r={8} outcome={node.outcome} />
+              </svg>
+            )}
+            {node.label}
+          </span>
+          {children.length > 0 && <span aria-hidden className="ml-2 hidden min-w-3 flex-1 border-t border-fig-ink @min-[45rem]:block" />}
+        </div>
       </div>
-      {node.children && node.children.length > 0 && (
-        <>
-          <div className="h-4 w-px bg-border" aria-hidden="true" />
-          <div className="flex gap-6">
-            {node.children.map((child, i) => (
-              <Branch key={i} node={child} />
-            ))}
-          </div>
-        </>
+      {children.length > 0 && (
+        <ul className="ml-1.5 @min-[45rem]:ml-0 @min-[45rem]:flex @min-[45rem]:flex-col">
+          {children.map((child, i) => (
+            <Node key={i} node={child} depth={depth + 1} widths={widths} />
+          ))}
+        </ul>
       )}
-    </div>
+    </li>
   );
 }
 
 /**
- * A branching diagram for sequential measurement outcomes: each node's
- * children are the possible next outcomes, with probabilities that must
- * come from the caller's own Born-rule/engine computation. Handles
- * arbitrary depth (e.g. Z-then-X-then-Z, three measurement stages) via
- * plain recursive flexbox layout.
+ * A tree of sequential outcomes, or of the cases an error or a noise source
+ * splits into. Probabilities come from the caller's own Born-rule computation.
  */
 export function MeasurementTree({ root, ariaLabel }: { root: MeasurementTreeNode; ariaLabel: string }) {
   return (
-    // `role="group"`, not `role="img"` — same policy as the rest of this
-    // directory. Nothing under this wrapper is drawn: `Branch` renders each
-    // node as a text box carrying the outcome label and, next to it, that
-    // outcome's Born-rule probability as a percentage. Those probabilities are
-    // the figure — the component's own doc comment insists they "must come
-    // from the caller's own Born-rule/engine computation" — and `role="img"`
-    // deleted every one of them, leaving a screen-reader user with the
-    // caller's summary sentence and no way to check a single branch of a
-    // Z-then-X-then-Z tree. The connector rules are already `aria-hidden`.
-    //
-    // `tabIndex={0}`: this genuinely overflows. The layout is a recursive
-    // flexbox tree with `gap-6` between siblings and `whitespace-nowrap`
-    // nodes, so a three-stage tree is eight leaf boxes plus seven 24px gaps —
-    // comfortably past 600px against a ~256px content box on a phone — and an
-    // `overflow-x-auto` div is focusable by default only in Firefox. Without
-    // the stop a keyboard-only reader could reach the leftmost branch and
-    // nothing else. The global `:focus-visible` outline makes the stop
-    // visible.
-    <div role="group" aria-label={ariaLabel} tabIndex={0} className="not-prose overflow-x-auto panel-inset p-5">
-      <Branch node={root} />
-    </div>
+    <Figure className="not-prose @container">
+      <ul aria-label={ariaLabel} className="font-sans text-t1 leading-snug [&_var]:font-serif [&_var]:text-[1.08em]">
+        <Node node={root} depth={0} widths={columnWidths(root)} />
+      </ul>
+    </Figure>
   );
 }

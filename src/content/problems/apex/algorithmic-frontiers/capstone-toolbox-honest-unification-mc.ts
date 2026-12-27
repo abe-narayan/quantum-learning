@@ -18,11 +18,11 @@ export const capstoneToolboxHonestUnificationMc: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "This capstone shows Grover's algorithm, Hamiltonian simulation, and linear-systems solving are all QSVT with a different polynomial P(x). Which statement about this unification is the capstone's actual, calibrated claim?",
+      "This capstone shows Grover's algorithm, Hamiltonian simulation, and linear-systems solving are all QSVT with a different polynomial $P(x)$. Which statement about this unification is the capstone's actual claim?",
     options: [
       {
         id: "a",
-        text: "QSVT explains each algorithm as an instance of one construction and sometimes improves its scaling, while block encodings stay research problems",
+        text: "QSVT explains each algorithm as an instance of one construction and sometimes improves its scaling, while finding block encodings and good polynomial approximations stays research work",
       },
       {
         id: "b",
@@ -42,9 +42,9 @@ export const capstoneToolboxHonestUnificationMc: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "The capstone's own comparison shows otherwise. Grover-via-QSVT reproduces Θ(√N), which was already optimal, while QSVT-based Hamiltonian simulation beats first-order Trotter. The construction is shared; the costs are not.",
+      b: "The capstone's own comparison shows otherwise. Grover-via-QSVT reproduces $\\Theta(\\sqrt{N})$, which was already optimal, while QSVT-based Hamiltonian simulation beats first-order Trotter. The construction is shared; the costs are not.",
       c: "This has the two halves the wrong way round. Once you hold a feasible polynomial, QSVT realises it as a circuit; producing that polynomial for a new target function is approximation-theory work nothing here automates.",
-      d: "Too modest in one direction. QSVT-based Hamiltonian simulation genuinely improves on first-order Trotter's scaling, so the framework does more than restate what it absorbs, even though it does not improve everything it touches.",
+      d: "Too modest in one direction. QSVT-based Hamiltonian simulation improves on first-order Trotter's scaling, so the framework does more than restate what it absorbs, even though it does not improve everything it touches.",
     },
     defaultIncorrectFeedback:
       "The calibrated claim sits between two overclaims: that the framework flattens these algorithms into one cost, and that it makes designing a new algorithm automatic. Say what it does deliver, and what it leaves open.",
@@ -58,17 +58,17 @@ export const capstoneToolboxHonestUnificationMc: MultipleChoiceProblem = {
     steps: [
       { description: "The capstone frames QSVT as an organizing principle and design tool, not a magic wand." },
       { description: "It explicitly lists what remains hard: constructing an efficient block encoding for a new matrix, and finding a good polynomial approximation for a new target function." },
-      { description: "It also shows the unification does not equalize costs: Grover-via-QSVT matches (not beats) Θ(√N), while QSVT-based Hamiltonian simulation beats first-order Trotter's derived scaling." },
+      { description: "It also shows the unification does not equalize costs: Grover-via-QSVT matches (not beats) $\\Theta(\\sqrt{N})$, while QSVT-based Hamiltonian simulation beats first-order Trotter's derived scaling." },
     ],
     finalAnswer: "QSVT unifies the constructions and sometimes improves their scaling, while finding block encodings and good polynomials stays open research work.",
   },
   explanation: {
-    correctIdea: "QSVT is a genuine, powerful organizing/design framework, evaluated honestly: it explains and sometimes improves on older constructions, without making block-encoding or polynomial-approximation research obsolete.",
-    whyCorrect: "This mirrors the capstone's explicit 'what remains genuinely open' section and its worked query-complexity comparison.",
+    correctIdea: "QSVT is a powerful organizing and design framework: it explains and sometimes improves on older constructions, without making block-encoding or polynomial-approximation research obsolete.",
+    whyCorrect: "This mirrors the capstone's 'what is still open' section and its worked query-complexity comparison.",
     whyWrong: [
-      { optionId: "b", text: "Flattens the costs. Grover-via-QSVT reproduces Θ(√N) while QSVT-based Hamiltonian simulation beats first-order Trotter: the construction unifies, the query complexities do not." },
+      { optionId: "b", text: "Flattens the costs. Grover-via-QSVT reproduces $\\Theta(\\sqrt{N})$ while QSVT-based Hamiltonian simulation beats first-order Trotter: the construction unifies, the query complexities do not." },
       { optionId: "c", text: "Treats polynomial design as solved. A block encoding buys circuit realizability once a feasible polynomial is in hand; it does not hand you the approximation." },
-      { optionId: "d", text: "Understates the result. The framework is not merely a restatement: for Hamiltonian simulation it delivers a genuinely better asymptotic cost than the construction it absorbs." },
+      { optionId: "d", text: "Understates the result. The framework is not merely a restatement: for Hamiltonian simulation it delivers a better asymptotic cost than the construction it absorbs." },
     ],
   },
 };

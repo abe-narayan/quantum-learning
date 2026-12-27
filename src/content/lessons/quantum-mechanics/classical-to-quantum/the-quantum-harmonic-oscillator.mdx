@@ -2,6 +2,8 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { harmonicOscillatorEnergyLevels, creationOperator } from "@/lib/quantum/harmonicOscillator";
 import { Complex } from "@/lib/quantum/complex";
+import { LadderSteps, OscillatorWell } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const oscillatorLevels = harmonicOscillatorEnergyLevels(6, 1);
 
@@ -31,7 +33,7 @@ export const ladderFrames = Array.from({ length: ladderDimension }, (_, n) => la
 export const lessonMeta = {
   title: "The Quantum Harmonic Oscillator",
   description:
-    "The most reused solvable system in quantum mechanics, built entirely from ladder operators: a full derivation of the integer, equally-spaced energy spectrum, with no calculus anywhere.",
+    "Its evenly spaced energies, derived with ladder operators and no calculus.",
   course: "classical-to-quantum",
   module: "the-quantum-harmonic-oscillator",
   order: 1,
@@ -39,10 +41,10 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/classical-to-quantum/stationary-states"],
   objectives: [
-    "State the canonical commutation relation [a, a†] = 1 and derive the number operator's key algebraic identities",
+    "State the canonical commutation relation $[a, a^{\\dagger} ] = 1$ and derive the number operator's key algebraic identities",
     "Prove the harmonic oscillator's energy spectrum is a non-negative integer ladder, using only algebra",
     "Say what zero-point energy is and name one laboratory consequence of it",
-    "Compute ladder-operator actions using the platform's truncated matrix representation",
+    "Compute ladder-operator actions in a truncated matrix representation",
   ],
   related: [
     {
@@ -53,46 +55,36 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Every level, and no calculus">
-  Two operators, one commutator, and no calculus at all are enough to pin
-  down every energy a quantum <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> is allowed to have,
-  including the one it cannot get below.
+  Molecular vibrations and the individual modes of the electromagnetic field
+  both reduce to one system, the quantum <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>. Two
+  operators, one commutator and no calculus are enough to pin down every
+  energy it is allowed to have, including the one it cannot get below.
 </LessonHook>
 
-## The most reused solvable system there is
+## Why study the harmonic oscillator?
 
-No solvable system in quantum mechanics gets used more than the harmonic
-oscillator: a particle sitting in a potential well shaped like
-$V(x)=\tfrac12 m\omega^2x^2$. Molecular vibrations, the electromagnetic
-field's individual modes, and countless approximations all reduce to it.
-The traditional route to its solution is a differential equation
-(deferred to the Wave Mechanics course); this lesson takes a different,
-fully rigorous route that needs nothing beyond the linear algebra already
-built: **ladder operators**.
+A harmonic oscillator is a particle sitting in a potential well shaped like
+$V(x)=\tfrac12 m\omega^2x^2$. No solvable system in quantum mechanics gets
+used more, and countless approximations reduce to it too. The traditional
+way to solve it is with a differential equation, which waits for the Wave
+Mechanics course. There is also an exact route that needs nothing beyond the
+linear algebra you already have: **ladder operators**.
 
-## Climb the ladder instead of solving for rungs
+## The ladder-operator method
 
 Instead of solving for energy eigenstates directly, define two operators,
 one that steps a state *down* one energy level, one that steps it *up*,
-and let the algebra determine which energies are possible at all. It is
-the difference between climbing a ladder to inspect each rung and
-proving, from how the ladder was welded together, that rungs can only sit
-at integer heights.
+and let the algebra determine which energies are possible at all. You never
+inspect the rungs one at a time; you prove from how the ladder is built that
+they can only sit at integer heights.
 
-The payoff is not just economy. The argument uses one commutator and
+The argument uses one commutator and
 nothing about the potential's shape, so it transfers intact to every
-other system with the same commutator: field modes, phonons, and the
-angular-momentum ladders later in this track.
+other system with the same commutator, such as field modes and phonons.
+The angular-momentum ladders later in this track use the same method with a
+different commutator, and their ladder stops at both ends.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/b/b2/TuningFork659Hz.jpg"
-  alt="A steel tuning fork: two parallel prongs joined at the base to a short handle, with the frequency it sounds, 659 Hz, marked on the metal"
-  caption="A tuning fork calibrated to 659 Hz. Its frequency is fixed by its geometry, and a quantum oscillator of the same frequency has its energies fixed too, to evenly spaced steps of ħω. The difference is that the fork can ring arbitrarily quietly and the quantum oscillator cannot."
-  credit="Flapdragon / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:TuningFork659Hz.jpg"
-  license="Public domain"
-/>
-
-## One commutator determines the whole spectrum
+## Deriving the spectrum from [a, a†] = 1
 
 ### The ladder operators
 
@@ -108,8 +100,10 @@ version of the canonical commutation relation the Position and Momentum
 lesson will connect to $[x,p]=i\hbar$ directly). Define the **number
 operator** $N = a^\dagger a$. It's <Term id="hermitian-operator">Hermitian</Term> by direct check:
 $N^\dagger = (a^\dagger a)^\dagger = a^\dagger a^{\dagger\dagger} =
-a^\dagger a = N$, so by the Hermitian Operators lesson, $N$ has real
-eigenvalues and an <Term id="orthonormal-basis">orthonormal eigenbasis</Term>, call it $\{|n\rangle\}$ with
+a^\dagger a = N$, so by the argument in the Hermitian Operators lesson, its
+eigenvalues are real. That lesson's spectral theorem is finite-dimensional,
+and this space cannot be (no finite matrices satisfy $[a,a^\dagger]=1$), so
+we assume (it can be proved for the oscillator) that $N$ has an <Term id="orthonormal-basis">orthonormal eigenbasis</Term>, call it $\{|n\rangle\}$ with
 $N|n\rangle = n|n\rangle$.
 
 ### a lowers n by 1; a† raises it by 1
@@ -120,7 +114,11 @@ $[a^\dagger,a]=-[a,a^\dagger]=-1$). So $Na = aN - a = a(N-I)$. Applying
 both sides to $|n\rangle$:
 
 $$
-N(a|n\rangle) = a(N-I)|n\rangle = a(n-1)|n\rangle = (n-1)\,(a|n\rangle)
+\begin{aligned}
+N(a|n\rangle) &= a(N-I)|n\rangle \\
+&= a(n-1)|n\rangle \\
+&= (n-1)\,(a|n\rangle)
+\end{aligned}
 $$
 
 So $a|n\rangle$ is an eigenvector of $N$ with eigenvalue $n-1$ (or the
@@ -134,16 +132,25 @@ norm of the raised state, converting $aa^\dagger$ into $a^\dagger a + 1$
 with the defining relation:
 
 $$
-\|a^\dagger|n\rangle\|^2 = \langle n|a a^\dagger|n\rangle = \langle n|(a^\dagger a + 1)|n\rangle = n+1
+\begin{aligned}
+\|a^\dagger|n\rangle\|^2 &= \langle n|a a^\dagger|n\rangle \\
+&= \langle n|(a^\dagger a + 1)|n\rangle \\
+&= n+1
+\end{aligned}
 $$
 
 So $a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle$ once the phase is fixed
 by convention, and the same calculation run on $a$ gives
-$a|n\rangle=\sqrt{n}\,|n-1\rangle$. Those two square roots are the source
-of every numerical coefficient in the rest of this lesson, and note that
-the second one hands back the zero vector at $n=0$ without being told to.
+$a|n\rangle=\sqrt{n}\,|n-1\rangle$. Every numerical coefficient below comes
+from these two square roots. Notice that at $n=0$ the second one gives the
+zero vector on its own.
 
-### The spectrum is exactly the non-negative integers
+On a picture of the ladder, the two arrows across any one gap carry the same
+factor:
+
+<LadderSteps />
+
+### The spectrum is the non-negative integers
 
 Positive-definiteness of the <Term id="inner-product">inner product</Term> (Inner Products lesson) gives:
 
@@ -164,45 +171,51 @@ $$
 n = 0, 1, 2, 3, \ldots
 $$
 
-This is a complete derivation, not a stated fact: every step above uses
-only the commutation relation and results already proven earlier in this
-course.
+Apart from the eigenbasis assumed at the start, every step above uses only
+the commutation relation and results already proven earlier in this course.
 
 ### Energy levels
 
 <PredictBeforeReveal
-  question="The ladder's lowest rung is n = 0. What is the harmonic oscillator's lowest possible energy, E_0?"
+  question="The ladder's lowest rung is $n = 0$. What is the harmonic oscillator's lowest possible energy, $E_0$?"
   options={[
-    { label: "Exactly 0", value: "zero" },
-    { label: "ħω/2, not zero", value: "half" },
-    { label: "ħω, the same spacing as every other rung", value: "full" },
+    { label: "$0$", value: "zero" },
+    { label: "$\\hbar\\omega/2$", value: "half" },
+    { label: "$\\hbar\\omega$", value: "full" },
   ]}
   correctValue="half"
-  explanation="ħω/2. This is the zero-point energy, and the +1/2 in E_n = ħω(n+1/2) is not a bookkeeping offset that could be defined away: unlike an overall shift of the Hamiltonian, it is fixed by the algebra relative to the level spacing, and its consequences are measurable."
+  explanation="$\hbar\omega/2$. This is the zero-point energy, and the $+1/2$ in $E_n = \hbar\omega(n+1/2)$ is more than bookkeeping: with energy counted from the bottom of the potential well $\tfrac12 m\omega^2x^2$, the ground level has to sit half a level spacing above that bottom, and this has measurable consequences."
 />
 
-The harmonic oscillator's Hamiltonian is $H = \hbar\omega\left(N +
-\tfrac12\right)$ (the connection between this $H$ and the physical
-potential $\tfrac12m\omega^2x^2$ is made precise once continuous position
-is developed, in the Position and Momentum lesson and beyond; for now,
-take $H$'s form as the definition of "a quantum harmonic oscillator" at
-this algebraic level). Its eigenvalues follow immediately:
+The energy of a harmonic oscillator, written symmetrically in the two
+operators, is $H=\tfrac{\hbar\omega}{2}(a^\dagger a+aa^\dagger)$. The
+connection between this $H$ and the physical potential $\tfrac12m\omega^2x^2$
+is made precise once continuous position is developed, in the Position and
+Momentum lesson and beyond; for now, take $H$'s form as the definition of "a
+quantum harmonic oscillator" at this algebraic level. Since
+$aa^\dagger=a^\dagger a+1$, it equals $\hbar\omega\left(N+\tfrac12\right)$,
+and its eigenvalues follow:
+
+<LabeledEquation labels={[
+  { term: "t-ho-spacing", symbol: "ħω", text: "spacing between levels", narrow: "spacing", side: "above" },
+  { term: "t-ho-n", symbol: "n", text: "level number: 0, 1, 2 and up", narrow: "level number", side: "above" },
+  { term: "t-ho-half", symbol: "1/2", text: "zero-point part", side: "below" },
+]}>
 
 $$
-E_n = \hbar\omega\left(n+\tfrac12\right), \qquad n=0,1,2,\ldots
+E_n = \term{t-ho-spacing}{\hbar\omega}\left(\term{t-ho-n}{n}+\term{t-ho-half}{\tfrac12}\right)
 $$
 
-Two features are worth naming. The levels are **equally spaced** by
-$\hbar\omega$, so every transition in a pure oscillator happens at one
-frequency. And the ground state has $E_0=\hbar\omega/2$ rather than zero:
-the **zero-point energy**, a floor the system cannot be cooled below
-because $n=0$ is where the ladder ends, not where the energy does.
+</LabeledEquation>
 
-<EnergyLevelDiagram
-  levels={oscillatorLevels.map((energy, n) => ({ label: `n=${n}`, energy, highlight: n === 0 }))}
-  ariaLabel="Harmonic oscillator energy levels, equally spaced by ħω"
-  unit="ħω"
-/>
+Two features stand out. The levels are **equally spaced** by
+$\hbar\omega$, so every step between neighboring levels, the only step an
+ordinary linear drive makes, happens at one frequency. And the ground state has $E_0=\hbar\omega/2$ rather than zero:
+the **zero-point energy**, a floor the system cannot be cooled below,
+because the ladder ends at $n=0$ while the energy there is still
+$\hbar\omega/2$.
+
+<OscillatorWell energies={oscillatorLevels} />
 
 Every rung sits $\hbar\omega$ above the one below it, all the way up.
 Compare the hydrogen spectrum later in this track, where the gaps shrink
@@ -213,36 +226,49 @@ transition of a pure oscillator without driving all of them, which is
 why superconducting qubits are built from *anharmonic*
 oscillators instead.
 
+<ExternalFigure
+  src="/images/photos/tuningfork659hz.webp"
+  width={640}
+  height={414}
+  alt="A dark steel tuning fork stamped 659 E lying on cork beside a ruler"
+  caption="A tuning fork stamped 659 E, a classical oscillator tuned to 659 Hz. Struck harder it sounds louder at the same pitch, with any energy you like. A quantum oscillator of the same frequency also has that one pitch, but its energy comes in steps of ħω and cannot reach zero."
+  title="TuningFork659Hz"
+  credit="Flapdragon / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:TuningFork659Hz.jpg"
+  license="Public domain"
+/>
+
 ### A finite matrix representation
 
 The true ladder is infinite-dimensional, but truncating to the lowest
-`dimension` levels, representing $a,a^\dagger,N$ as `dimension`×`dimension`
-matrices on the Fock basis $\{|0\rangle,\ldots,|{\rm dimension}-1\rangle\}$,
+$d$ levels, representing $a,a^\dagger,N$ as $d\times d$
+matrices on the Fock basis $\{|0\rangle,\ldots,|d-1\rangle\}$,
 reproduces every identity above, with one exception: $a^\dagger$ sends the
 top retained level to $0$, because the level it should raise into is not
 in the basis. This is a standard approximation and a safe one as long as
 the states you care about sit well below the cutoff.
 
-That truncation is what this platform's `annihilationOperator`,
-`creationOperator`, and `numberOperator` functions build, which is what
-lets the ordinary finite-dimensional `Matrix` engine handle the harmonic
-oscillator alongside every other operator on this site.
+Truncation turns $a$, $a^\dagger$ and $N$ into ordinary finite matrices,
+so the harmonic oscillator can be handled numerically with the same
+matrix tools as every finite-dimensional operator.
 
-## Why liquid helium refuses to freeze
+## Measurable effects of zero-point energy
 
-Zero-point energy is measurable rather than an artifact of the
-derivation. Liquid helium refuses to freeze at atmospheric pressure no
+Zero-point energy can be measured; it isn't an artifact of the
+derivation. Liquid helium doesn't freeze at atmospheric pressure no
 matter how cold it gets, because the zero-point motion of its atoms is
-large enough to keep the lattice from holding together; the Casimir
-attraction between two uncharged plates comes from the zero-point energy
-of the field modes between them.
+large enough to keep the lattice from holding together. The Casimir
+attraction between two uncharged plates is commonly attributed to the
+zero-point energy of the field modes between them (the same force can
+also be computed without mentioning the vacuum, so the attribution is
+partly a matter of taste).
 
 The equal spacing shows up wherever a system approximates an oscillator.
-Molecular bonds and electromagnetic field modes absorb and emit in sharp,
-evenly spaced lines, each line one $n\to n\pm1$ step of a ladder like the
-one derived above.
+A molecular bond absorbs and emits near one sharp frequency, each line one
+$n\to n\pm1$ step of a ladder like the one derived above. Real bonds are
+slightly anharmonic, so their spacing shrinks a little at high $n$.
 
-## Raising the second level in a truncated basis
+## Worked example: a†|2⟩ and E₂
 
 **In a 5-level truncated representation ($\hbar\omega=1$), compute
 $a^\dagger|2\rangle$ and the energy $E_2$.**
@@ -255,19 +281,20 @@ infinite ladder does. The energy is
 $E_2=\hbar\omega(2+\tfrac12)=1\cdot2.5=2.5$.
 
 <PredictBeforeReveal
-  question="This truncation only keeps |0⟩ through |4⟩. The true, untruncated oscillator says a†|4⟩ = √5|5⟩. What should the explorer below actually show when you slide it to n = 4?"
+  question="The explorer below shows the coefficients of $a^\dagger|n\rangle$ in this truncation. Slide it to $n = 3$. Which bar is nonzero, and how tall is it?"
   options={[
-    { label: "Every bar at 0, since this basis has no |5⟩ to raise into", value: "zero" },
-    { label: "A bar of height √5 sitting on |4⟩ itself", value: "self" },
-    { label: "A bar appears back at |0⟩, wrapping around", value: "wrap" },
-    { label: "A bar of height √5 at a slot labeled |5⟩", value: "extend" },
+    { label: "The $|4\\rangle$ bar, height $2$", value: "four-two" },
+    { label: "The $|4\\rangle$ bar, height $4$", value: "four-four" },
+    { label: "The $|2\\rangle$ bar, height $\\sqrt3$", value: "two-root3" },
   ]}
-  correctValue="zero"
-  explanation="The matrix has no |5⟩ row to put that amplitude in, so a†|4⟩ comes back as the zero vector and every bar reads 0. That is the truncation error flagged above and in Practice Question 2. It appears only at the last retained rung, and enlarging the truncation moves the artifact up one rung rather than removing it: the infinite ladder cannot be represented by any finite matrix."
+  correctValue="four-two"
+  explanation="$a^\dagger|3\rangle = \sqrt{3+1}\,|4\rangle = 2|4\rangle$: the raising coefficient is $\sqrt{n+1}$, so the bar sits one rung up and has height $\sqrt4 = 2$, which is why the chart's vertical scale tops out at 2. A bar on $|2\rangle$ with height $\sqrt3$ would be $a|3\rangle$, the lowering operator."
 />
 
-<InteractiveSection title="Slide n, watch the raising operator act" description="Each bar is a coefficient of a†|n⟩ in the |0⟩...|4⟩ Fock basis, produced by applying the platform's creationOperator matrix in the same 5-level truncation the worked example uses. At n = 2, find which single bar is nonzero and read its height against the worked example. Then slide to n = 4, the top of the truncation, and ask what this basis leaves for a† to raise into: that is the truncation error Practice Question 2 is about.">
+<InteractiveSection title="Slide $n$, watch the raising operator act" description="Each bar is a coefficient of $a^\dagger|n\rangle$ in the $|0\rangle,\ldots,|4\rangle$ Fock basis, produced by applying the raising-operator matrix in the same 5-level truncation the worked example uses. At $n = 2$, find which single bar is nonzero and read its height against the worked example. Then slide to $n = 4$, the top of the truncation, and ask what this basis leaves for $a^\dagger$ to raise into. That's the truncation error in practice question 2.">
   <BarChartExplorer
+    xName="level"
+    yName="coefficient"
     frames={ladderFrames}
     sliderLabel="n"
     ariaLabel="Coefficients of a-dagger acting on the Fock basis state n, recomputed live from the real creation operator matrix as n varies from 0 to 4, showing the raising rule and the truncation artifact at the top level"
@@ -275,21 +302,21 @@ $E_2=\hbar\omega(2+\tfrac12)=1\cdot2.5=2.5$.
   />
 </InteractiveSection>
 
-## The half that is easy to drop
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the zero-point energy.** $E_n=\hbar\omega n$ (without the
 $+\tfrac12$) is a common slip: the ground state energy is
 $\hbar\omega/2$, not $0$.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing $N$ (number operator, integer eigenvalues $0,1,2,\ldots$)
 with $H$ (energy operator, eigenvalues $\hbar\omega(n+\tfrac12)$).** $H$
 is a specific linear function of $N$, not the same operator.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $a|3\rangle$ using the lowering rule.
 
@@ -299,24 +326,23 @@ is a specific linear function of $N$, not the same operator.
    $a|3\rangle = \sqrt3\,|2\rangle \approx 1.732\,|2\rangle$.
 
    The rule derived above is $a|n\rangle=\sqrt n\,|n-1\rangle$, so $n=3$
-   gives $\sqrt3$ on level $2$. Applying the platform's
-   `annihilationOperator` in a five-level truncation returns the vector
+   gives $\sqrt3$ on level $2$. Applying the
+   annihilation matrix in a five-level truncation returns the vector
    $(0,\,0,\,1.7320508,\,0,\,0)$, which is the same statement written as
    coefficients on $|0\rangle$ through $|4\rangle$.
 
-   Two coefficient errors are worth naming because they come from the same
-   confusion.
+   Two coefficient errors are common here.
 
    Writing $\sqrt4$ mixes up the two rules: $\sqrt{n+1}$ belongs to
    $a^\dagger$, which raises, and $\sqrt n$ belongs to $a$, which lowers.
-   The way to keep them apart is not memory but the boundary case. At
+   To keep them apart, don't rely on memory; check the boundary case. At
    $n=0$ the lowering coefficient must vanish, or the ladder would
    continue below the ground state; $\sqrt n$ does that on its own and
    $\sqrt{n+1}$ does not. Whichever rule hands back zero at $n=0$ is the
    lowering one.
 
-   Writing $3|2\rangle$ drops the square root. The square root is not
-   decoration: it came from taking a norm. The derivation computed
+   Writing $3|2\rangle$ drops the square root, which came from taking a
+   norm. The derivation computed
    $\|a|n\rangle\|^2 = \langle n|a^\dagger a|n\rangle = n$, and the
    coefficient is a length, so it is the square root of that.
 
@@ -329,7 +355,7 @@ is a specific linear function of $N$, not the same operator.
    </details>
 
 2. In a 4-level truncated representation, what does $a^\dagger|3\rangle$
-   equal? (This is the honest truncation-error case: think carefully
+   equal? (This is the truncation-error case: think carefully
    about what the truncated matrix actually does here versus what the
    true, untruncated oscillator would give.)
 
@@ -343,28 +369,26 @@ is a specific linear function of $N$, not the same operator.
    and nothing above. The raising rule says $a^\dagger|3\rangle =
    \sqrt{3+1}\,|4\rangle = 2\,|4\rangle$, but $|4\rangle$ is not one of
    the four basis vectors, so there is no row of the matrix for that
-   amplitude to land in. Applying the platform's `creationOperator` at
+   amplitude to land in. Applying the raising matrix at
    dimension $4$ to $|3\rangle$ returns $(0,0,0,0)$, confirming it.
 
-   The two things to keep separate are what the *matrix* says and what the
-   *physics* says. They disagree here, and the disagreement is not a bug
-   in the matrix; it is the price of representing an infinite ladder with
-   finitely many rows. The lesson flags it above: truncation reproduces
-   every identity exactly *except* at the top retained rung.
+   Keep what the *matrix* says apart from what the *physics* says. They
+   disagree here because an infinite ladder is being represented with
+   finitely many rows, so truncation reproduces every identity exactly
+   *except* at the top retained rung.
 
-   Now contrast this zero with the other one. $a|0\rangle = 0$ is a true
+   Compare this zero with the other one. $a|0\rangle = 0$ is a true
    physical statement: there is no level below the ground state, and the
    $\sqrt n$ coefficient vanishes there on its own, in the infinite ladder
    as much as in any truncation. $a^\dagger|3\rangle = 0$ at dimension $4$
    is an artifact, and enlarging the truncation to five levels turns it
    into $2|4\rangle$ while creating the identical artifact one rung
    higher, at $a^\dagger|4\rangle$. No finite matrix ever removes it,
-   which is what it means for the ladder to be genuinely infinite.
+   which is what it means for the ladder to be infinite.
 
-   The practical rule that follows is the one the lesson states: a
-   truncation is safe as long as the states you care about carry
-   negligible amplitude near the cutoff. The moment a calculation puts
-   real weight on the top rung, the numbers stop being approximations of
+   So a truncation is safe as long as the states you care about carry
+   negligible amplitude near the cutoff. Once a calculation puts
+   significant weight on the top rung, the numbers stop being approximations of
    the oscillator and start being properties of the matrix you chose.
 
    </details>
@@ -380,10 +404,14 @@ is a specific linear function of $N$, not the same operator.
    From $E_n=\hbar\omega\left(n+\tfrac12\right)$ with $\hbar\omega=2$:
 
    $$
-   E_0 = 2\left(0+\tfrac12\right) = 1, \quad E_1 = 2\left(1+\tfrac12\right) = 3, \quad E_2 = 2\left(2+\tfrac12\right) = 5
+   \begin{aligned}
+   E_0 &= 2\left(0+\tfrac12\right) = 1 \\
+   E_1 &= 2\left(1+\tfrac12\right) = 3 \\
+   E_2 &= 2\left(2+\tfrac12\right) = 5
+   \end{aligned}
    $$
 
-   The platform's `harmonicOscillatorEnergyLevels(4, 2)` returns
+   Computing the first four levels for $\hbar\omega=2$ numerically gives
    $[1,3,5,7]$, matching. The gaps are $3-1=2$ and $5-3=2$, both equal to
    $\hbar\omega$.
 
@@ -392,15 +420,18 @@ is a specific linear function of $N$, not the same operator.
    cancels out of every difference,
 
    $$
-   E_{n+1}-E_n = \hbar\omega\left[(n+1)+\tfrac12\right] - \hbar\omega\left[n+\tfrac12\right] = \hbar\omega
+   \begin{aligned}
+   E_{n+1}-E_n &= \hbar\omega\left[(n+1)+\tfrac12\right] \\
+   &\qquad{}-\hbar\omega\left[n+\tfrac12\right] \\
+   &= \hbar\omega
+   \end{aligned}
    $$
 
-   independent of $n$. That cancellation is worth noticing for a second
-   reason: it shows the zero-point term can never be found by measuring
-   *transitions*, since every spectral line reports a difference and the
-   $\tfrac12$ has dropped out of all of them. Its evidence has to come
-   from somewhere else, which is why the lesson reaches for liquid helium
-   and the Casimir effect rather than for a spectrum.
+   independent of $n$. The same cancellation shows that the zero-point term
+   can never be found by measuring *transitions*, since every spectral line
+   reports a difference and the $\tfrac12$ has dropped out of all of them.
+   Its evidence has to come from somewhere else, such as liquid helium and
+   the Casimir effect.
 
    The predictable slip is answering $E_0=0$, $E_1=2$, $E_2=4$, which is
    $E_n=\hbar\omega n$ with the zero-point energy dropped. Notice that
@@ -426,24 +457,23 @@ is a specific linear function of $N$, not the same operator.
    zero vector, which forces $n=0$ and hence integer spacing all the way
    up.
 
-   Expanded slightly, since the argument has two halves that must both be
-   present. The algebraic half is $[N,a]=-a$, which gives
-   $N(a|n\rangle)=(n-1)(a|n\rangle)$: applying $a$ produces a genuine
+   The argument has two halves, and you need both. The algebraic half is $[N,a]=-a$, which gives
+   $N(a|n\rangle)=(n-1)(a|n\rangle)$: applying $a$ produces an actual
    eigenvector one rung down, unless it produces nothing at all. The
    analytic half is positivity: $n = \langle n|a^\dagger a|n\rangle$ is
    the squared norm of a vector, so $n\ge0$. Iterate the first against the
    second and the contradiction is forced after finitely many steps for
    any starting $n$.
 
-   Note what "terminate" is allowed to mean. The chain cannot end by an
+   Be clear about what "terminate" means here. The chain cannot end by an
    eigenvector simply going missing, since the algebra manufactures one at
    every step. It ends only where the step returns the zero vector, which
    is not an eigenvector at all, and the $\sqrt n$ coefficient is exactly
    zero at $n=0$ and nowhere else. So termination pins the bottom rung at
    $n=0$ rather than at some arbitrary floor.
 
-   The subtle wrong turn is to conclude only that $n$ is bounded below,
-   and stop. Boundedness alone would permit a lowest rung at, say,
+   Concluding only that $n$ is bounded below, and stopping there, is too
+   weak. Boundedness alone would permit a lowest rung at, say,
    $n=0.3$, with the rest of the ladder at $1.3, 2.3, \ldots$ and nothing
    negative anywhere. What rules that out is that the descent from $0.3$
    would continue to $-0.7$: a bottom rung is only stable if the next step
@@ -465,28 +495,20 @@ is a specific linear function of $N$, not the same operator.
   derivation.
 - $H=\hbar\omega(N+\tfrac12)$ gives $E_n=\hbar\omega(n+\tfrac12)$,
   equally spaced, with nonzero zero-point energy $E_0=\hbar\omega/2$.
-- The platform's `annihilationOperator`/`creationOperator`/`numberOperator`
-  functions are a finite, truncated, exact-except-at-the-boundary matrix
-  representation of this same algebra.
+- Truncating the ladder to $d$ levels gives a finite matrix representation
+  of this same algebra that is exact except at the boundary.
 
-## Two zeros, only one of them real
+Quantum Mastery's
+[Coherent and Squeezed States](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/coherent-and-squeezed-states)
+derives the eigenstates of $a$, the oscillator states that most resemble a
+classical trajectory, and works out what squeezing does to their position and
+momentum spread.
 
-<ChallengePrompt prompt="In a 6-level truncated representation, compute a|0⟩ and a†|5⟩, the two opposite boundaries of the truncation. Both come back as the zero vector. Is either one of them telling you the truth?">
-  One of these zeros is what the true, untruncated oscillator gives as
-  well; the other exists only because the basis stops at six levels. The
+## Challenge: the two ends of a truncated ladder
+
+<ChallengePrompt prompt="In a 6-level truncated representation, lower the bottom level and raise the top one, the two opposite boundaries of the truncation. Both come back as the zero vector. Is either one of them telling you the truth?">
+  Compute $a|0\rangle$ and $a^\dagger|5\rangle$. One of these zeros is what
+  the true, untruncated oscillator gives as well; the other exists only because the basis stops at six levels. The
   $\sqrt n$ and $\sqrt{n+1}$ coefficients derived above tell them apart
   in one line.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Position and Momentum](/lessons/quantum-mechanics/classical-to-quantum/position-and-momentum) introduces the continuous observables the harmonic
-  oscillator's true physical Hamiltonian is built from, and connects their
-  commutation relation to the uncertainty principle derived earlier in
-  this course.
-
-  These same $a,a^\dagger$ ladder operators build the oscillator states
-  that most resemble a classical trajectory: Quantum Mastery's
-  [Coherent and Squeezed States](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/coherent-and-squeezed-states)
-  derives them as eigenstates of $a$, and works out what "squeezing" does
-  to their position and momentum spread.
-</NextDiscovery>

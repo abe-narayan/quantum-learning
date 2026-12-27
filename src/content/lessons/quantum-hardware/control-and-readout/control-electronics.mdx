@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyRabiExplorer } from "@/components/simulators/rabi-explorer/LazyRabiExplorer";
-import { ControlSignalChainDiagram } from "@/components/visualizations/ControlSignalChainDiagram";
+import { ControlSignalChainDiagram, PulseSpectrum } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/control-and-readout/control-electronics"
@@ -10,7 +10,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Control Electronics",
   description:
-    "Turning an abstract gate like X or Rz(θ) into an actual microwave pulse, reusing the exact resonant two-level Rabi model already verified in Approximation Methods, now applied as a real control-engineering calculation: pulse duration and amplitude from a target rotation angle.",
+    "How a gate such as X becomes a microwave pulse with a certain length and amplitude.",
   course: "control-and-readout",
   module: "control-electronics",
   order: 1,
@@ -19,88 +19,92 @@ export const lessonMeta = {
   prerequisites: ["quantum-hardware/control-and-readout/cryogenic-systems"],
   objectives: [
     "Explain how a classical microwave pulse implements a single-qubit rotation via resonant driving",
-    "Compute pulse duration for an arbitrary target rotation angle, not just a full π-pulse",
+    "Compute pulse duration for any target rotation angle, such as $\\pi/3$ or $\\pi/2$",
     "Distinguish pulse duration control from pulse amplitude control as two equivalent ways to reach the same rotation",
   ],
   related: [
     {
       slug: "quantum-mechanics/approximation-methods/time-dependent-perturbation-theory",
-      note: "The exact two-level Rabi model this lesson drives a real qubit with is the same RK4-verified 'exact' solution that lesson checks first-order perturbation theory against.",
+      note: "The exact two-level Rabi solution used here to drive a qubit, compared there against first-order perturbation theory.",
     },
   ],
 };
 
 <LessonHook eyebrow="A circuit diagram is a wish list">
-Every <Term id="single-qubit-gates">gate</Term> this platform's Quantum Computing track has discussed (X, H, Rz(θ)) is, physically, implemented by a classical control system generating a precisely-shaped microwave pulse and sending it to the qubit. What you write as a rotation angle, the instrument receives as a duration.
+To run an X gate on a superconducting chip, a classical control system sends the qubit a precisely shaped microwave pulse. H is a pulse too, while Rz(θ) is usually no pulse at all, only a shift in the phase of the pulses that follow.
 </LessonHook>
 
-## The Rack Between Diagram and Qubit
+## From a circuit diagram to control pulses
 
-Between an abstract circuit diagram and a physical qubit sits a rack of
-classical electronics whose job is to turn each gate symbol into a
-precisely-shaped control pulse, microwave for a superconducting circuit,
-laser for an ion or atom. This lesson makes that translation concrete,
-reusing machinery already built and verified: Approximation Methods'
-exact two-level <Term id="rabi-oscillation">Rabi model</Term>. It then
-asks the question the idealized model skips entirely: what shape should
-the pulse be?
+Every <Term id="single-qubit-gates">gate</Term> from the Quantum Computing
+track is carried out by a rack of classical instruments that sits between
+the circuit diagram and the physical qubit. For a pulsed gate, the rotation
+angle you write reaches the instrument as a pulse amplitude and duration.
+The pulse is microwave for a superconducting circuit and usually laser
+light for an ion or atom. The exact two-level <Term id="rabi-oscillation">Rabi model</Term> from
+Approximation Methods gets you from the angle to the length of the pulse.
+It doesn't say what shape the pulse should be.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/8/8d/Microwave_Apparatus_%286029992084%29.jpg"
-  alt="A pair of trapped ions inside a glass vacuum chamber, illuminated by a green LED for visibility, being manipulated by microwave fields as part of a NIST quantum computing experiment"
-  caption="Real control hardware in action: a pair of trapped ions held by electric fields and manipulated with microwaves at NIST, the same resonant-driving physics this lesson's pulse-duration formula computes, just implemented here with ions instead of a superconducting circuit."
-  credit="Y. Colombe / NIST"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Microwave_Apparatus_(6029992084).jpg"
-  license="Public domain (U.S. federal government work)"
-/>
-
-## From Rotation Angle to Pulse Duration
+## From rotation angle to pulse duration
 
 ### Resonant driving reproduces exact Rabi oscillation
 
-Physical Qubit Platforms' superconducting-qubit lesson already
-established: at exact resonance ($E_i=E_f$), this platform's
-`exactTwoLevelTransitionProbability(0, 0, Omega, t)` reproduces
-$P_1(t)=\sin^2(\Omega t)$ to machine precision, a verified
-identity connecting the abstract two-level Schrödinger equation to
-observable population transfer. Driving a real qubit with a microwave
-tone at its resonance frequency, for a controlled duration $t$, realizes
-this dynamics.
+As the superconducting-qubit lesson in Physical Qubit Platforms showed, at
+exact resonance (the drive at the qubit's own frequency, so that $E_i=E_f$
+in the frame rotating with the drive) the exact two-level solution gives
+$P_1(t)=\sin^2(\Omega t)$, which ties the two-level Schrödinger equation to
+population transfer you can observe. Driving a real qubit with a microwave
+tone at its resonance frequency, for a controlled duration $t$, produces
+these dynamics.
 
 <Callout type="warning">
 **Watch the Rabi convention when reading datasheets and papers.**
 Throughout this track, $P_1(t)=\sin^2(\Omega t)$ and a $\pi$-pulse
 takes $t_\pi=\pi/(2\Omega)$. The more common convention in the
 literature defines $\Omega$ so that $P_1(t)=\sin^2(\Omega t/2)$ and
-$t_\pi=\pi/\Omega$. Same physics, but the two $\Omega$s differ by a
-factor of 2, so a Rabi frequency copied from a paper into this lesson's
-pulse-duration formulas produces gate times off by exactly that factor.
+$t_\pi=\pi/\Omega$. The physics is the same, but the two $\Omega$s differ
+by a factor of 2, so a Rabi frequency copied from a paper into this lesson's
+pulse-duration formulas produces gate times off by that factor.
 Convert first.
 </Callout>
 
-<InteractiveSection title="Detune it, watch the ceiling drop" description={`Set the detuning slider below to zero and increase the coupling strength V (playing the role of Ω here): watch the population curve trace out P_1(t)=sin²(Vt) exactly, and the Bloch vector sweep smoothly from the north pole to the south pole and back at t_π=π/(2V). Then move detuning away from zero and watch the population curve stop reaching 1: this is what happens when a control pulse's frequency misses the qubit's resonance frequency.`}>
+<InteractiveSection title="Rabi oscillation with and without detuning" description={`Set the detuning slider to zero and raise the coupling $\\Omega$: the curve follows $P_1(t) = \\sin^2(\\Omega t)$, and the Bloch vector sweeps from the north pole to the south pole at $t = \\pi/(2\\Omega)$ and back by $t = \\pi/\\Omega$. Then move the detuning away from zero and watch the curve stop reaching 1. This is what happens when a control pulse's frequency misses the qubit's resonance frequency.`}>
   <LazyRabiExplorer />
 </InteractiveSection>
 
-### From target rotation angle to pulse duration
+### The pulse length for a given angle
 
 A rotation by angle $\theta$ about the driven axis (in the idealized
 resonant, rotating-frame picture) corresponds to $P_1(t)=\sin^2(\theta/2)$,
 so an X gate ($\theta=\pi$, full population transfer) needs
 $\Omega t=\pi/2$, while a half-way rotation ($\theta=\pi/2$) needs
-$\Omega t=\pi/4$, exactly half the X gate's duration at the same drive
-strength. This is a direct, computable relationship: given a fixed Rabi
-frequency $\Omega$ (set by the hardware's drive amplitude), the *pulse
-duration* alone determines which rotation angle is implemented.
+$\Omega t=\pi/4$, half the X gate's duration at the same drive
+strength. So at a fixed Rabi frequency $\Omega$ (set by the hardware's
+drive amplitude), the *pulse duration* alone determines which rotation angle
+you get:
+
+<EquationReveal
+  terms={[
+    { id: "t", symbol: "$t$", gloss: "how long the resonant pulse lasts," },
+    { id: "theta", symbol: "$\\theta$", gloss: "the rotation angle you want on the Bloch sphere," },
+    { id: "Omega", symbol: "$\\Omega$", gloss: "the Rabi frequency, set by how strong the drive is." },
+  ]}
+>
+
+$$
+t = \frac{\theta}{2\Omega}
+$$
+
+</EquationReveal>
 
 ### Two equivalent control knobs
 
 Physically, there are two ways to reach a target rotation: fix $\Omega$
-and vary pulse *duration* $t$ (used throughout this lesson), or fix a
+and vary pulse *duration* $t$ (as above), or fix a
 reference duration and vary drive *amplitude* (which sets $\Omega$
 itself, since $\Omega$ is proportional to the microwave field strength).
 Real control electronics typically use whichever is more precisely
-controllable in a given setup. Both reach the identical target physics,
+controllable in a given setup. Either way the target is
 $\Omega t=\theta/2$.
 
 ### Why the pulse isn't square
@@ -114,18 +118,16 @@ spectrum whose power spreads over a bandwidth of roughly $1/t$ around
 the carrier. Shrink the gate time toward nanoseconds and that spectral
 skirt spreads across tens of megahertz or more.
 
-For a transmon, that width lands somewhere dangerous. Superconducting
-Qubits built the whole platform on the junction's anharmonicity, the
-fact that the 1→2 gap sits *near* the 0→1 gap but not on it. Near is
-the operative word: the offset is small compared to the qubit frequency
-itself. A short square pulse's sinc skirt reaches that offset easily,
-so a drive nominally addressed to 0→1 also delivers real power at the
-1→2 transition and leaks population out of the qubit subspace entirely.
-This is the same failure Superconducting Qubits' prediction exercise
-flagged when it warned that pushing drive strength for faster gates
-eventually "starts exciting unwanted transitions": stronger and shorter
-driving means a wider spectrum, and the anharmonicity gap is the wall
-it hits.
+For a transmon, that width is a problem. Superconducting Qubits built the
+whole platform on the junction's anharmonicity, the fact that the 1→2 gap
+sits *near* the 0→1 gap but not on it. The offset is small compared to the
+qubit frequency itself, so a short square pulse's sinc skirt reaches it
+easily. A drive meant for 0→1 then also delivers significant power at the
+1→2 transition and leaks population out of the qubit subspace.
+Superconducting Qubits warned that pushing the drive harder for faster
+gates eventually starts exciting the 1→2 transition, and this is why.
+Stronger, shorter driving means a wider spectrum, and the anharmonicity
+gap limits how wide it can get before it leaks.
 
 The fix is to shape the envelope. A smooth, Gaussian-style rise and
 fall has a spectrum that falls off far faster than a sinc, so nearly
@@ -134,39 +136,56 @@ modest cost of a slightly longer pulse for the same rotation angle.
 The standard refinement on top of this is **DRAG** (Derivative Removal
 by Adiabatic Gate), which adds a small corrective component
 proportional to the envelope's time derivative to cancel the residual
-1→2 leakage a plain Gaussian still leaves. The arbitrary waveform
-generators described below exist to synthesize these shaped envelopes,
-sample by sample; a box that could only switch a tone on and off would
-not be enough.
+1→2 leakage a plain Gaussian still leaves. Arbitrary waveform generators
+build these shaped envelopes sample by sample, which a box that could only
+switch a tone on and off could not do.
 
-## Where the Abstraction Meets the Instrument
+The figure below compares the two shapes for an X gate. Shorten the pulse
+and both spectra widen, so more power reaches the 1→2 transition.
 
-This is the concrete link between "abstract quantum circuit" (this
-platform's Quantum Computing track) and "real hardware" (this track):
-every gate you draw in a circuit diagram ultimately becomes a specific,
-computed pulse duration and amplitude, generated by classical arbitrary
-waveform generators and up-converted to the qubit's microwave frequency.
+<PulseSpectrum />
 
-None of this happens at a single temperature. The pulse this section
-computes is generated at room temperature, then travels down through
-the same staged cooling Cryogenic Systems described, attenuated at each
-stage to strip the thermal noise that stage's wiring would otherwise
-inject, before ever reaching the qubit; the reflected readout signal
-(Qubit Readout Techniques, next) makes the same trip in reverse, back up
-through an amplifier chain to a room-temperature digitizer:
+<ExternalFigure
+  src="/images/photos/microwave-apparatus.webp"
+  width={1000}
+  height={720}
+  alt="Copper coils, wires and optics around a small glass chamber lit green, with a blue beam running through it"
+  caption="A NIST composite photograph of an ion experiment driven by microwaves. Two trapped ions sit in the glass chamber at the center, lit green for effect, and the beam drawn in blue is an ultraviolet laser that cools them and reads their state. Microwaves drive the gates."
+  title="Microwave Apparatus"
+  credit="Y. Colombe / NIST"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Microwave_Apparatus_(6029992084).jpg"
+  license="Public domain (U.S. federal government work)"
+/>
 
-<ControlSignalChainDiagram ariaLabel="The full drive and readout signal chain: a room-temperature AWG and IQ mixer send a pulse down through the fridge's cooling stages, attenuated at each one, to the qubit, while the readout tone returns up through an amplifier chain to a room-temperature digitizer" />
+## The drive and readout signal chain
 
-The generator has to be fast enough to place a pulse edge where
-the math says. A control-grade arbitrary waveform generator synthesizing
-a baseband envelope for later up-conversion typically samples at 1-2
-GS/s, a 0.5-1 ns tick, which is coarse next to the $4.17\text{ ns}$
+Every gate you draw in a circuit ends up as an instruction to the control
+electronics. For a rotation about an axis in the equator of the Bloch
+sphere, that instruction is a computed pulse amplitude, duration and
+phase, generated by classical arbitrary waveform generators and
+up-converted to the qubit's microwave frequency. For $R_z$, it is a change of phase
+applied to all the later pulses.
+
+None of this happens at a single temperature. The pulse is generated at
+room temperature, then travels down through the same staged cooling
+Cryogenic Systems described, passing attenuators
+on the cold stages that suppress the thermal noise arriving from the warmer
+stages above, before ever reaching the qubit. The returning readout signal
+(see Qubit Readout Techniques) makes the trip in reverse, back up through
+an amplifier chain to a room-temperature digitizer:
+
+<ControlSignalChainDiagram />
+
+The generator has to be fast enough to put a pulse edge where the math
+says. A control-grade arbitrary waveform generator synthesizing
+a baseband envelope for later up-conversion typically samples at 1–2
+GS/s, a 0.5–1 ns tick, which is coarse next to the $4.17\text{ ns}$
 pulse computed below but still gives several samples across it; slower,
 cheaper AWGs (a few hundred MS/s) start to blur a pulse that short.
 Systems that skip the mixer and synthesize the microwave tone directly,
 the RF-system-on-chip designs increasingly used for this, run several
 times faster still, and the arithmetic below is the same with a finer
-tick. There's real cable delay to account for too: a meter
+tick. Cable delay counts too. A meter
 of coax adds roughly 5 ns of one-way propagation delay, and by the time
 a signal has gone from a room-temperature rack down through a
 meter-plus of cryostat wiring to the mixing chamber and back, tens of
@@ -174,38 +193,42 @@ nanoseconds have typically elapsed, latency that matters directly for
 anything needing a fast measure-then-react loop, like active qubit
 reset or mid-circuit feedback.
 
-## A Quarter Turn, in Nanoseconds
+## Example: the duration of a π/3 rotation
 
 **You want a $\theta=\pi/3$ rotation at Rabi frequency
 $\Omega=2\pi\times20\text{ MHz}$. What pulse duration do you ask the
 waveform generator for?**
 
 $$
-\Omega t = \frac\theta2 = \frac\pi6 \implies t = \frac\pi{6\Omega} = \frac\pi{6(2\pi\times20\times10^6)} \approx 4.17\text{ ns}
+\begin{aligned}
+\Omega t &= \frac\theta2 = \frac\pi6 \\
+\implies t &= \frac\pi{6\Omega} = \frac\pi{6(2\pi\times20\times10^6)} \\
+&\approx 4.17\text{ ns}
+\end{aligned}
 $$
 
-Verified directly: `exactTwoLevelTransitionProbability(0,0,Ω,t)` at
-this $t$ gives $P_1\approx\sin^2(\pi/6)=0.25$, matching the target
-rotation's expected population transfer exactly.
+Check: the exact two-level solution at
+this $t$ gives $P_1=\sin^2(\pi/6)=0.25$, the population transfer the
+target rotation should give.
 
-## The Factor of Two That Bites
+## Common mistakes: rotation angle and Rabi phase
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing rotation angle θ with the Rabi phase Ωt.** The relationship
 is $\Omega t=\theta/2$, not $\Omega t=\theta$. This factor of 2
 (already seen in Physical Qubit Platforms' $t_\pi=\pi/(2\Omega)$ formula
-for a full $\theta=\pi$ rotation) is easy to drop, and dropping it costs
-you exactly double the rotation you asked for.
+for a full $\theta=\pi$ rotation) is easy to drop, and if you drop it you
+get double the rotation you asked for.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming pulse duration is the only way to control rotation angle.**
 Amplitude control (varying $\Omega$ at fixed duration) reaches the same
 physics. Real hardware uses whichever is more practical to control
 precisely, not one universally "correct" method.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using $\Omega t=\theta/2$, find the pulse duration for a $\theta=\pi/2$
    rotation at $\Omega=2\pi\times20\text{ MHz}$. Then say what fraction
@@ -217,15 +240,18 @@ precisely, not one universally "correct" method.
    <summary>Answer</summary>
 
    $$
-   \Omega t=\frac{\theta}{2}=\frac{\pi}{4} \implies t=\frac{\pi}{4\Omega}=\frac{\pi}{4(2\pi\times20\times10^{6})}=\frac{1}{1.6\times10^{8}}\text{ s}=6.25\text{ ns}.
+   \begin{aligned}
+   \Omega t&=\frac{\theta}{2}=\frac{\pi}{4} \\
+   \implies t&=\frac{\pi}{4\Omega}=\frac{\pi}{4(2\pi\times20\times10^{6})}\\
+   &=\frac{1}{1.6\times10^{8}}\text{ s}=6.25\text{ ns}.
+   \end{aligned}
    $$
 
-   Half the $\pi$-pulse duration at the same drive strength, which is the
-   whole content of "duration sets the angle."
+   Half the $\pi$-pulse duration at the same drive strength, which is what
+   "duration sets the angle" means.
 
-   **What comes back:** $P_1=\sin^2(\theta/2)=\sin^2(\pi/4)=0.5$. Checked
-   against the engine, `exactTwoLevelTransitionProbability(0, 0, Omega,
-   6.25e-9)` returns $0.4999999999999979$. No individual shot returns
+   **What comes back:** $P_1=\sin^2(\theta/2)=\sin^2(\pi/4)=0.5$. The
+   exact two-level solution at 6.25 ns agrees. No individual shot returns
    0.5; each returns a 0 or a 1, and the 0.5 is what the fraction
    approaches over many shots. This is a state on the equator of the
    Bloch sphere, and the equator is where the $Z$ measurement carries the
@@ -243,23 +269,22 @@ precisely, not one universally "correct" method.
    is 0. So a drive that is a few percent off its assumed $\Omega$ shifts
    the measured population at a $\pi/2$ pulse in direct proportion to the
    error, and shifts it only at *second* order at a $\pi$ pulse. The
-   comfortable-looking test, "fire the X gate and check that the qubit
-   flipped," is the least informative one available: a 5% error in
+   test that looks safest, "fire the X gate and check that the qubit
+   flipped," is, with any real readout error, the least informative one available: a 5% error in
    $\Omega$ still leaves $P_1$ above 0.99, and it looks like a working
    gate.
 
-   That is why real calibration does not stop at a single population
-   measurement. It either scans the whole curve and fits, as the
-   Calibration lesson does, or repeats a nominally identical pulse many
-   times so that a small per-pulse error accumulates into something large
-   enough to see.
+   So calibration does not stop at one population measurement. It either
+   scans the whole curve and fits it (see Calibration), or repeats a
+   nominally identical pulse many times so that a small per-pulse error
+   accumulates into something large enough to see.
 
-   One practical caveat that this number brings out. A control-grade AWG
+   There is also a practical catch. A control-grade AWG
    samples at 1 to 2 GS/s, a 0.5 to 1 ns tick, and 6.25 ns does not land
    on either grid. Asking for 6 ns instead gives $\theta=1.508$ rad
    against a target of $1.571$, a 4% angle error and $P_1=0.469$ rather
-   than 0.500. Asking for 7 ns is 12% off. The formula gives a real
-   number; the instrument gives you the nearest tick.
+   than 0.500. Asking for 7 ns is 12% off. The formula will give you any
+   number, but the instrument can only give the nearest tick.
 
    </details>
 
@@ -270,29 +295,33 @@ precisely, not one universally "correct" method.
    <summary>Answer</summary>
 
    $$
-   \Omega t=\frac{\theta}{2}=\frac{\pi}{2} \implies \Omega=\frac{\pi}{2t}=\frac{\pi}{2(5\times10^{-9})}\approx3.1416\times10^{8}\ \text{rad/s},
+   \begin{aligned}
+   \Omega t&=\frac{\theta}{2}=\frac{\pi}{2} \\
+   \implies \Omega&=\frac{\pi}{2t}=\frac{\pi}{2(5\times10^{-9})}\\
+   &\approx3.1416\times10^{8}\ \text{rad/s},
+   \end{aligned}
    $$
 
    which in the frequency form this text quotes is
-   $\Omega=2\pi\times50\text{ MHz}$. Verified: the engine at
-   $\Omega=3.1416\times10^{8}$ and $t=5$ ns returns
-   $P_1=1.0000000000000004$.
+   $\Omega=2\pi\times50\text{ MHz}$. Check: the exact
+   two-level solution at $\Omega=3.1416\times10^{8}$ and $t=5$ ns gives
+   $P_1=1$.
 
    This is question 1 of the Superconducting Qubits practice set run
-   backwards, and it should give the same pair of numbers, which it does:
+   backwards, and the pair of numbers matches:
    $\Omega=2\pi\times50$ MHz has $t_\pi=5$ ns, so 5 ns demands
    $2\pi\times50$ MHz. Solving in either direction is the same single
    relation $\Omega t=\theta/2$.
 
-   Two wrong turns.
+   Two common mistakes.
 
    The first is answering "$3.14\times10^{8}$" and stopping, or answering
    "50 MHz" and stopping. Those are the same physical quantity written
-   two ways, and the factor of $2\pi$ between them is exactly the factor
-   that makes gate-time calculations go wrong when a number is copied
-   between sources. Say which one you mean.
+   two ways, and the factor of $2\pi$ between them is the one that makes
+   gate-time calculations go wrong when a number is copied between sources.
+   Say which one you mean.
 
-   The second is the convention trap this lesson's warning box flags. If
+   The second is the convention trap. If
    you looked up a device's Rabi frequency in a paper written with
    $P_1=\sin^2(\Omega t/2)$ and $t_\pi=\pi/\Omega$, the $\Omega$ that
    gives a 5 ns $\pi$-pulse there is $2\pi\times100$ MHz, twice this
@@ -307,15 +336,15 @@ precisely, not one universally "correct" method.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because $\theta$ is an angle swept on the *Bloch sphere*, and
-   amplitudes live on a sphere of half-angles.
+   Because $\theta$ is an angle swept on the *Bloch sphere*, and the
+   amplitudes depend on half of it.
 
    Start from the state. A rotation by $\theta$ about the drive axis,
    applied to $|0\rangle$ at the north pole, produces a state at polar
    angle $\theta$ from the pole, and the canonical form for such a state
    is $\cos(\theta/2)|0\rangle+e^{i\varphi}\sin(\theta/2)|1\rangle$. The
-   Born rule then gives $P_1=\sin^2(\theta/2)$ directly. Everything
-   traces back to that half-angle in the canonical form.
+   Born rule then gives $P_1=\sin^2(\theta/2)$ directly, with the
+   half-angle coming straight from that form.
 
    The half-angle is not a convention. It is there so that *orthogonal*
    states land at *antipodal* points. Two orthogonal states are $90°$
@@ -324,15 +353,15 @@ precisely, not one universally "correct" method.
    Without it, $|0\rangle$ and $|1\rangle$ would not be opposite poles
    and the picture would not work at all.
 
-   The consistency with the drive is then automatic rather than a second
-   fact. This lesson's model is $P_1(t)=\sin^2(\Omega t)$ and its
-   translation rule is $\Omega t=\theta/2$. Substitute the second into
+   The drive then agrees with this without any extra assumption. The model
+   here is $P_1(t)=\sin^2(\Omega t)$ and its translation rule is
+   $\Omega t=\theta/2$. Substitute the second into
    the first and you get $\sin^2(\theta/2)$, as required. Both statements
    carry the same factor of two, which is why dropping it in one place
    and not the other produces a contradiction rather than a small error.
 
-   Two checks that kill the wrong version instantly, and either is worth
-   doing in your head before trusting an algebra step.
+   Two quick checks rule out the wrong version, and either one is worth
+   doing in your head before you trust an algebra step.
 
    Set $\theta=\pi$, the X gate. The right formula gives
    $\sin^2(\pi/2)=1$: the qubit flipped, which is what an X gate does.
@@ -350,8 +379,8 @@ precisely, not one universally "correct" method.
 
    </details>
 
-4. Why does this lesson describe pulse-duration and pulse-amplitude
-   control as "equivalent," rather than one being strictly better? Then
+4. Why are pulse-duration and pulse-amplitude control called
+   "equivalent," rather than one being strictly better? Then
    name one situation where the two knobs are not interchangeable in
    practice.
 
@@ -367,8 +396,8 @@ precisely, not one universally "correct" method.
    the other held fixed, and real hardware picks whichever it can hold
    more steadily.
 
-   Two wrong turns, both of which try to break the symmetry that is not
-   there. The first is "amplitude gets there sooner, because $\Omega$
+   Two common mistakes look for an asymmetry that isn't there. The first
+   is "amplitude gets there sooner, because $\Omega$
    enters squared." It does not: $\Omega$ and $t$ enter the angle
    symmetrically, in one product. (A squared dependence on $\Omega$ does
    appear elsewhere, in the *generalized* Rabi frequency that governs
@@ -378,7 +407,7 @@ precisely, not one universally "correct" method.
    amplitude; $\Omega$ sets how fast the state turns about the axis you
    have already chosen.
 
-   **Where they part company.** Once you leave the idealized square-pulse
+   **Where the two differ.** Once you leave the idealized square-pulse
    two-level model, the two knobs have different side effects, and real
    transmon control almost always fixes the duration and scales the
    amplitude. Three reasons, in rough order of importance.
@@ -386,27 +415,27 @@ precisely, not one universally "correct" method.
    *Spectral width.* A pulse's bandwidth is set by its duration, roughly
    $1/t$. Shortening a gate to make it faster widens its spectrum, and
    the transmon's anharmonicity, the gap between the 0→1 and 1→2
-   transitions, is exactly what that widening walks into. Amplitude
-   scaling at fixed duration leaves the spectrum where it is, so the
-   leakage behaviour is the same for every gate on the qubit. Duration
-   scaling changes it gate by gate.
+   transitions, is what that widening walks into. Amplitude
+   scaling at fixed duration leaves the shape of the spectrum where it is
+   and changes only its height: a smaller rotation leaks less, and one
+   envelope shape serves every angle. Duration scaling changes the
+   spectrum gate by gate.
 
    *Resolution.* An AWG's time axis is quantized at its sample tick, 0.5
    to 1 ns. On a 6.25 ns pulse that is granularity of 8 to 16%, and
    question 1 showed the resulting angle error is 4% at the nearest tick.
    The same generator's amplitude is a 14- or 16-bit DAC value, finer by
    orders of magnitude. When the target is a few nanoseconds long,
-   amplitude is simply the more precise knob.
+   amplitude is the more precise knob.
 
    *Scheduling.* Fixed-duration gates make every operation on the chip
    the same length, which makes aligning simultaneous gates on different
    qubits, and reasoning about when a spectator qubit is idle, enormously
    simpler.
 
-   None of that makes the lesson's claim wrong. The equivalence is a
-   statement about the target physics, $\Omega t=\theta/2$, and it is
-   exact. The asymmetry lives in the instrument and in the levels the
-   two-level model leaves out.
+   The equivalence still holds. It is a statement about the target physics,
+   $\Omega t=\theta/2$, and it is exact. The differences come from the
+   instrument and from the levels the two-level model leaves out.
 
    </details>
 
@@ -415,7 +444,7 @@ precisely, not one universally "correct" method.
 ## Summary
 
 - Resonant microwave driving realizes the two-level Rabi model
-  already verified in Approximation Methods: $P_1(t)=\sin^2(\Omega t)$.
+  from Approximation Methods: $P_1(t)=\sin^2(\Omega t)$.
 - A target rotation angle $\theta$ requires pulse duration
   $t=\theta/(2\Omega)$, a direct, computable translation from abstract
   gate to real control-pulse parameters.
@@ -426,10 +455,3 @@ precisely, not one universally "correct" method.
   sinc-shaped spectrum would drive the transmon's nearby 1→2 transition,
   so hardware uses smooth Gaussian-style envelopes, with DRAG as the
   standard leakage-canceling refinement.
-
-## The Reverse Direction: Getting Answers Out
-
-<NextDiscovery>
-[Qubit Readout Techniques](/lessons/quantum-hardware/control-and-readout/qubit-readout-techniques) covers the reverse direction:
-extracting the qubit's state back out after gates have run.
-</NextDiscovery>

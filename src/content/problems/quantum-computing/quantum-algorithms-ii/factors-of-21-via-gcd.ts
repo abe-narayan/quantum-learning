@@ -24,7 +24,7 @@ export const factorsOf21ViaGcd: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Take a=2, N=21, and the order r=6 (the smallest r with 2^r ≡ 1 mod 21, which you can verify by trial multiplication). Which pair of factors does gcd(2^(r/2)±1, 21) produce?",
+    prompt: "Take $a = 2$, $N = 21$, and the order $r = 6$ (the smallest $r$ with $2^r \\equiv 1 \\bmod 21$, which you can verify by trial multiplication). Which pair of factors does $\\gcd(2^{r/2}\\pm1, 21)$ produce?",
     options: [
       { id: "a", text: "3 and 7" },
       { id: "b", text: "1 and 21" },
@@ -36,16 +36,16 @@ export const factorsOf21ViaGcd: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "1 and 21 would mean the reduction failed (trivial factors). Check whether 2^(r/2) is actually ≡ ±1 mod 21 first.",
-      c: "7 and 9 are the raw values 2^(r/2)±1, the inputs to the gcd rather than its outputs. 9 does not divide 21; running gcd(7,21) and gcd(9,21) is the step that turns them into factors.",
-      d: "1 and 1 is what gcd(2^(r/2), 21) gives when the ±1 is dropped: gcd(8,21)=1 both times. The shift by one is the step that lands on a number sharing a factor with 21.",
+      b: "1 and 21 would mean the reduction failed (trivial factors). Check whether $2^{r/2}$ is actually ≡ ±1 mod 21 first.",
+      c: "7 and 9 are the raw values $2^{r/2}\\pm1$, the inputs to the gcd rather than its outputs. 9 does not divide 21; running gcd(7,21) and gcd(9,21) is the step that turns them into factors.",
+      d: "1 and 1 is what $\\gcd(2^{r/2}, 21)$ gives when the ±1 is dropped: $\\gcd(8,21) = 1$ both times. The shift by one is the step that lands on a number sharing a factor with 21.",
     },
-    defaultIncorrectFeedback: "Compute 2^(6/2) mod 21 = 2^3 mod 21 first, then take gcd with 21 on both sides.",
+    defaultIncorrectFeedback: "Compute $2^{6/2} \\bmod 21 = 2^3 \\bmod 21$ first, then take gcd with 21 on both sides.",
   },
   hints: [
-    { text: "2^(r/2) = 2^3 = 8." },
+    { text: "$2^{r/2} = 2^3 = 8$." },
     { text: "8 mod 21 is 8, not ±1, so the reduction does not collapse to trivial factors." },
-    { text: "The two candidates are gcd(8−1,21)=gcd(7,21) and gcd(8+1,21)=gcd(9,21). Run Euclid on each." },
+    { text: "The two candidates are $\\gcd(8-1,21) = \\gcd(7,21)$ and $\\gcd(8+1,21) = \\gcd(9,21)$. Run Euclid on each." },
   ],
   solution: {
     steps: [{ description: `gcd(7,21)=7, gcd(9,21)=3, giving factors ${correctPair}.` }],
@@ -53,9 +53,9 @@ export const factorsOf21ViaGcd: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "21=3×7, and the gcd reduction recovers exactly this factorization from the order of 2.",
-    whyCorrect: "Matches direct computation via classicalOrder and the gcd reduction.",
+    whyCorrect: "Matches direct computation of the order and the gcd reduction.",
     whyWrong: [
-      { optionId: "b", text: "Trivial factors are what you get when the reduction fails, and it doesn't fail here: 2^3 = 8, which is not ±1 mod 21." },
+      { optionId: "b", text: "Trivial factors are what you get when the reduction fails, and it doesn't fail here: $2^3 = 8$, which is not ±1 mod 21." },
       { optionId: "c", text: "Stops at the gcd's inputs. 9 shares a factor with 21 but is not one; the gcd extracts the 3." },
       { optionId: "d", text: "Drops the ±1 shift, which is the step that produces a number sharing a factor with 21. gcd(8,21) is 1." },
     ],

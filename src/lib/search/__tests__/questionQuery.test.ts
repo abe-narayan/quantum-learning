@@ -23,6 +23,11 @@ describe("stripQuestionStem", () => {
     expect(stripQuestionStem(["what", "does", "unitary", "mean"])).toEqual(["unitary"]);
   });
 
+  it("drops the asker and the articles from a how-do-I question", () => {
+    expect(stripQuestionStem(["how", "do", "i", "measure", "a", "qubit"])).toEqual(["measure", "qubit"]);
+    expect(stripQuestionStem(["how", "to", "build", "a", "circuit"])).toEqual(["build", "circuit"]);
+  });
+
   it("leaves a query that is not a question alone", () => {
     expect(stripQuestionStem(["bell", "state"])).toBeNull();
     expect(stripQuestionStem(["what"])).toBeNull();

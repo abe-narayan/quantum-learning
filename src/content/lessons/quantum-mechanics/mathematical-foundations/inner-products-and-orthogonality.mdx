@@ -1,26 +1,35 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
+import { VectorDiagramExplorer } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { Figure } from "@/components/figure/Figure";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality"
 );
 
 export const csDemoV = { x: 1, y: 2 };
-export const csDemoU = (angleDeg) => ({
-  x: 3.16 * Math.cos((angleDeg * Math.PI) / 180),
-  y: 3.16 * Math.sin((angleDeg * Math.PI) / 180)
+export const csDemoStart = (Math.atan2(1, 3) * 180) / Math.PI;
+export const csDemoU = (turned) => ({
+  x: Math.sqrt(10) * Math.cos(((csDemoStart + turned) * Math.PI) / 180),
+  y: Math.sqrt(10) * Math.sin(((csDemoStart + turned) * Math.PI) / 180)
 });
 export const csDemoProj = (angleDeg) =>
   (csDemoV.x * csDemoU(angleDeg).x + csDemoV.y * csDemoU(angleDeg).y) / (csDemoV.x * csDemoV.x + csDemoV.y * csDemoV.y);
 export const csDemoCV = (angleDeg) => ({ x: csDemoProj(angleDeg) * csDemoV.x, y: csDemoProj(angleDeg) * csDemoV.y });
+export const csDemoNumber = (v) => {
+  const r = Math.round(v * 100) / 100;
+  const size = Math.abs(r);
+  return (r < 0 ? "−" : "") + (Number.isInteger(size) ? String(size) : size.toFixed(2));
+};
+export const csDemoSame = (angleDeg) => Math.abs(csDemoProj(angleDeg) - 1) < 0.01;
 export const csDemoFrame = (angleDeg) => ({
-  paramLabel: `u at ${angleDeg}°`,
+  paramLabel: `u = (${csDemoNumber(csDemoU(angleDeg).x)}, ${csDemoNumber(csDemoU(angleDeg).y)})`,
   vectors: [
-    { label: "v", x: csDemoV.x, y: csDemoV.y, color: "muted" },
-    { label: "u", x: csDemoU(angleDeg).x, y: csDemoU(angleDeg).y, color: "brand" },
-    { label: "cv", x: csDemoCV(angleDeg).x, y: csDemoCV(angleDeg).y, color: "accent" },
-    { label: "w = u − cv", x: csDemoU(angleDeg).x, y: csDemoU(angleDeg).y, from: csDemoCV(angleDeg), color: "foreground", dashed: true }
+    { label: csDemoSame(angleDeg) ? "" : "v", x: csDemoV.x, y: csDemoV.y, role: "reference" },
+    { label: "u", x: csDemoU(angleDeg).x, y: csDemoU(angleDeg).y, length: true },
+    { label: csDemoSame(angleDeg) ? "cv = v" : "cv", x: csDemoCV(angleDeg).x, y: csDemoCV(angleDeg).y, role: "part", length: true },
+    { label: "w", x: csDemoU(angleDeg).x, y: csDemoU(angleDeg).y, from: csDemoCV(angleDeg), role: "part", length: true }
   ]
 });
 
@@ -32,10 +41,9 @@ export const helstromFrames = [
     paramLabel: "Best possible success rate at telling two states apart, against their overlap",
     series: [
       {
-        label: "P_success",
-        color: "brand",
+        label: "P(success)",
         points: Array.from({ length: 101 }, (_, i) => {
-          const overlap = i / 100;
+          const overlap = Math.sin((i / 100) * (Math.PI / 2));
           return { x: overlap, y: helstromSuccess(overlap) };
         })
       }
@@ -46,7 +54,7 @@ export const helstromFrames = [
 export const lessonMeta = {
   title: "Inner Products and Orthogonality",
   description:
-    "Adding geometry to a vector space: the conjugate-linear inner product, norm and normalization, orthogonality, and a full derivation of the Cauchy-Schwarz inequality.",
+    "Lengths and angles in a complex vector space, with a proof of the Cauchy-Schwarz inequality.",
   course: "mathematical-foundations",
   module: "inner-products-and-orthogonality",
   order: 1,
@@ -61,20 +69,19 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-computing/qubits-and-quantum-states/measurement-and-probability",
-      note: "The general Born rule P(e_i) = |⟨e_i|ψ⟩|² is built directly from this lesson's inner product; orthogonality there is exactly 'perfectly distinguishable by one measurement' here.",
+      note: "The general Born rule $P(e_i) = |\\langle e_i|\\psi\\rangle|^2$ is built directly from this lesson's inner product; orthogonality there is exactly 'perfectly distinguishable by one measurement' here.",
     },
   ],
 };
 
 <LessonHook eyebrow="Perpendicular, and therefore distinguishable">
-  Two quantum states being "perpendicular" is not decoration borrowed from
-  geometry. It is the condition, necessary and sufficient, for a single
-  measurement to tell them apart with certainty.
+  You are given a quantum system known to be in one of two states. Can a
+  single measurement tell you which one, with no chance of error?
 </LessonHook>
 
-## A space with no notion of length
+## Why a vector space needs an inner product
 
-A <Term id="vector-space">vector space</Term>, as built in the last lesson, has no notion of length or
+A <Term id="vector-space">vector space</Term>, as built in [Vector Spaces](/lessons/quantum-mechanics/mathematical-foundations/vector-spaces), has no notion of length or
 angle: you can add and scale vectors, but nothing yet says how "big" one
 is or whether two of them are perpendicular. Physics needs both. The
 length of a <Term id="quantum-state">quantum state</Term> vector will turn out to be tied to total
@@ -82,24 +89,14 @@ probability, and "perpendicular" states will turn out to be the ones a
 single measurement can perfectly tell apart. The extra structure that
 supplies length and angle is called an **<Term id="inner-product">inner product</Term>**.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Augustin-Louis_Cauchy.jpg"
-  alt="Portrait photograph of Augustin-Louis Cauchy"
-  caption="Augustin-Louis Cauchy, whose name is attached to the Cauchy-Schwarz inequality this lesson derives in full."
-  credit="Charles H. Reutlinger / Smithsonian Institution Libraries / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Augustin-Louis_Cauchy.jpg"
-  license="Public domain (US)"
-/>
-
-## The dot product, plus one conjugation
+## From the dot product to the inner product
 
 For ordinary real vectors, the dot product $u\cdot v = \sum u_iv_i$ already
 does this job: $u\cdot u$ gives squared length, and $u\cdot v=0$ means
-perpendicular. The complex case needs one modification, conjugation, and
-the reason for it is concrete: without conjugation, squared lengths can
-come out negative. Everything else follows from repairing that.
+perpendicular. The complex case needs one change, a complex conjugate,
+because without it squared lengths can come out negative.
 
-## Why conjugation is forced, and what follows from it
+## Definition and properties of the inner product
 
 ### Why conjugation is required
 
@@ -122,20 +119,35 @@ $u,v,w\in V$ and $a\in\mathbb{C}$:
 3. **Positive-definiteness**: $\langle v,v\rangle\ge0$, with equality iff
    $v=0$.
 
-(This lesson uses the physics convention: linear in the *second* slot.
-Some math texts put linearity in the first slot instead; both are used in
-the literature, so always check a text's convention before combining
-formulas from different sources.) Conjugate-linearity in the *first*
-argument follows from axioms 1 and 2, rather than needing to be assumed
-separately:
+(This is the physics convention, linear in the *second* slot. Some math
+texts put linearity in the first slot instead, and both are used in the
+literature, so always check a text's convention before combining formulas
+from different sources.) Conjugate-linearity in the *first* argument follows
+from axioms 1 and 2, so it doesn't need its own axiom:
 
 $$
-\langle au+bw, v\rangle = \langle v, au+bw\rangle^* = (a\langle v,u\rangle+b\langle v,w\rangle)^* = a^*\langle v,u\rangle^*+b^*\langle v,w\rangle^* = a^*\langle u,v\rangle+b^*\langle w,v\rangle
+\begin{aligned}
+\langle au+bw, v\rangle &= \langle v, au+bw\rangle^* \\
+&= (a\langle v,u\rangle+b\langle v,w\rangle)^* \\
+&= a^*\langle v,u\rangle^*+b^*\langle v,w\rangle^* \\
+&= a^*\langle u,v\rangle+b^*\langle w,v\rangle
+\end{aligned}
 $$
 
 The **standard inner product** on $\mathbb{C}^n$ is
-$\langle u,v\rangle = \sum_i u_i^*v_i$; you can check directly that it
-satisfies all three axioms.
+
+<LabeledEquation labels={[
+  { term: "t-ip-u", symbol: "uᵢ*", text: "first vector, conjugated", narrow: "conjugated", side: "above" },
+  { term: "t-ip-v", symbol: "vᵢ", text: "second vector, as it is", narrow: "as it is", side: "below" },
+]}>
+
+$$
+\langle u,v\rangle = \sum_i \term{t-ip-u}{u_i^*}\,\term{t-ip-v}{v_i}
+$$
+
+</LabeledEquation>
+
+You can check directly that it satisfies all three axioms.
 
 ### Norm and normalization
 
@@ -151,8 +163,8 @@ Two vectors are **orthogonal** if $\langle u,v\rangle=0$. A set of
 pairwise-orthogonal, individually-normalized vectors is an
 **orthonormal set**, the natural generalization of "perpendicular unit
 vectors." An orthonormal *basis* is the best-behaved kind of basis to
-work with, for a reason the Bra-Ket Formalism lesson makes precise
-(coordinates relative to an orthonormal basis are just inner products).
+work with, because coordinates relative to it are just inner products, as
+the Bra-Ket Formalism lesson shows.
 
 ### The Cauchy-Schwarz inequality
 
@@ -163,44 +175,43 @@ guess it: for real vectors the dot product is $\|u\|\|v\|\cos\theta$, and
 $\cos\theta$ can never leave $[-1,1]$.
 
 <PredictBeforeReveal
-  question="Fix ‖u‖ and ‖v‖ and let u and v range over a complex vector space. How large can |⟨u,v⟩| get?"
+  question="Fix $\Vert u\Vert$ and $\Vert v\Vert$ and let $u$ and $v$ range over a complex vector space. How large can $|\langle u,v\rangle|$ get?"
   options={[
-    { label: "At most ‖u‖‖v‖, the same ceiling as the real case", value: "same" },
-    { label: "At most ‖u‖‖v‖ for real vectors, but complex ones can exceed it", value: "complex-bigger" },
-    { label: "No finite ceiling, since cos θ means nothing for complex vectors", value: "unbounded" },
-    { label: "At most ‖u‖ + ‖v‖", value: "sum" },
+    { label: "At most $\\Vert u\\Vert\\Vert v\\Vert$", value: "same" },
+    { label: "More than $\\Vert u\\Vert\\Vert v\\Vert$, thanks to the complex phases", value: "complex-bigger" },
+    { label: "There is no finite ceiling", value: "unbounded" },
+    { label: "At most $\\Vert u\\Vert  +\\Vert v\\Vert$", value: "sum" },
   ]}
   correctValue="same"
-  explanation="The real-case ceiling survives conjugation intact: |⟨u,v⟩| ≤ ‖u‖‖v‖ in every inner product space, real or complex, and it is achieved (with equality) whenever u and v are parallel. Complex vectors do not have a literal angle θ to appeal to, so cos θ cannot be the argument, but the bound does not need one. The derivation below gets it from positive-definiteness alone, applied to a single cleverly chosen vector. ‖u‖ + ‖v‖ is not a bound at all: take u = v = (10,0) and the left side is 100 against a right side of 20."
+  explanation="The real-case ceiling still holds: $|\langle u,v\rangle| \le \Vert u\Vert\Vert v\Vert$ in every inner product space, real or complex, and it is achieved (with equality) whenever $u$ and $v$ are parallel. Complex vectors do not have a literal angle $\theta$ to appeal to, so $\cos \theta$ cannot be the argument, but the bound does not need one. The derivation below gets it from positive-definiteness alone, applied to a single cleverly chosen vector. $\Vert u\Vert  +\Vert v\Vert$ is not a bound at all: take $u = v = (10,0)$ and the left side is 100 against a right side of 20."
 />
 
-For any $u,v\in V$:
-
-$$
-|\langle u,v\rangle| \le \|u\|\,\|v\|
-$$
-
-Here's the derivation, worked from scratch.
+To settle it for any $u,v\in V$, take away from $u$ its part along $v$ and
+look at what is left over.
 
 <DerivationSteps>
-  <DerivationStep annotation="Assume v ≠ 0 (the inequality is trivial if v = 0), and define c as the coefficient that makes w = u − cv orthogonal to v.">
+  <DerivationStep annotation="Assume $v\neq0$ (the inequality is trivial if $v=0$), and define $c$ as the coefficient that makes $w=u-cv$ orthogonal to $v$.">
 $$
 c = \frac{\langle v,u\rangle}{\langle v,v\rangle}, \qquad w = u - cv
 $$
   </DerivationStep>
-  <DerivationStep annotation="Check the claim directly: substituting c's definition makes the two terms cancel.">
+  <DerivationStep annotation="Check the claim directly: substituting $c$'s definition makes the two terms cancel.">
 $$
 \langle v,w\rangle = \langle v,u\rangle - c\langle v,v\rangle = \langle v,u\rangle - \langle v,u\rangle = 0
 $$
   </DerivationStep>
-  <DerivationStep annotation="Positive-definiteness guarantees ⟨w,w⟩ ≥ 0 for any vector, including this particular w.">
+  <DerivationStep annotation="Positive-definiteness guarantees $\langle w,w\rangle\geq0$ for any vector, including this particular $w$.">
 $$
 0 \le \langle w,w\rangle
 $$
   </DerivationStep>
-  <DerivationStep annotation="Expand using ⟨v,u⟩=⟨u,v⟩* and that ⟨v,v⟩ is real. All three of the last terms reduce to the same quantity: two subtract, one adds, leaving a single copy.">
+  <DerivationStep annotation="Expand using $\langle v,u\rangle=\langle u,v\rangle^*$ and that $\langle v,v\rangle$ is real. All three of the last terms reduce to the same quantity: two subtract, one adds, leaving a single copy.">
 $$
-0 \le \langle w,w\rangle = \langle u,u\rangle - c\langle u,v\rangle - c^*\langle v,u\rangle + c^*c\langle v,v\rangle = \langle u,u\rangle - \frac{|\langle v,u\rangle|^2}{\langle v,v\rangle}
+\begin{aligned}
+0 \le \langle w,w\rangle &= \langle u,u\rangle - c\langle u,v\rangle \\
+&\phantom{{}={}} - c^*\langle v,u\rangle + c^*c\langle v,v\rangle \\
+&= \langle u,u\rangle - \frac{|\langle v,u\rangle|^2}{\langle v,v\rangle}
+\end{aligned}
 $$
   </DerivationStep>
   <DerivationStep annotation="Rearrange: move the fraction to the other side.">
@@ -208,7 +219,7 @@ $$
 |\langle v,u\rangle|^2 \le \langle u,u\rangle\langle v,v\rangle = \|u\|^2\|v\|^2
 $$
   </DerivationStep>
-  <DerivationStep annotation="Take square roots. |⟨v,u⟩| = |⟨u,v⟩| since conjugating doesn't change modulus, and what remains is Cauchy-Schwarz.">
+  <DerivationStep annotation="Take square roots. $|\langle v,u\rangle|=|\langle u,v\rangle|$ since conjugating doesn't change modulus, and what remains is Cauchy-Schwarz.">
 $$
 |\langle u,v\rangle| \le \|u\|\,\|v\|
 $$
@@ -231,42 +242,42 @@ For real vectors $u=(3,1)$ and $v=(1,2)$, the proof's $c=\langle
 v,u\rangle/\langle v,v\rangle$ comes out to exactly $1$, so $cv=(1,2)$ and
 $w=u-cv=(2,-1)$. Drawing $w$ starting at $cv$'s tip and ending at $u$'s
 tip shows the whole construction at once: $cv$ is $u$'s shadow along $v$,
-and $w$ is what's left over, sitting at a right angle to $v$.
+and $w$ is what's left over, sitting at a right angle to $v$. Because $c=1$
+here, $cv$ lies on top of $v$. Turn $u$ and they come apart.
 
-<InteractiveSection title="Spin u, and watch the angle between w and v" description="v is fixed. Drag the slider to spin u all the way around. cv (u's shadow along v) and w = u - cv update live. As u spins, watch the angle between w and v, and decide whether it depends on where u happens to be pointing. The Cauchy-Schwarz derivation above commits to an answer.">
+<InteractiveSection title="Spin u, and watch the angle between w and v" description="$v = (1, 2)$ is fixed and $u$ starts at (3, 1). Drag $u$, or the slider, all the way around. $cv$ (u's shadow along $v$) and $w = u - cv$ update live. As $u$ spins, watch the angle between $w$ and $v$, and decide whether it depends on where $u$ happens to be pointing. The Cauchy-Schwarz derivation above tells you what to expect.">
   <VectorDiagramExplorer
     frames={Array.from({ length: 36 }, (_, i) => csDemoFrame(i * 10))}
     sliderLabel="Angle of u"
+    axes={{ x: "x", y: "y" }}
+    drag="u"
     ariaLabel="A vector u sweeping through every angle, decomposed live into cv, the projection along the fixed vector v, plus w, the leftover piece orthogonal to v"
   />
 </InteractiveSection>
 
-## Reading the angle bracket as physics writes it
+## Orthogonality and distinguishing quantum states
 
 <Callout type="note">
-**Reading the notation in this section.** Physics writes a vector as
-$|\psi\rangle$ instead of $v$, and the inner product $\langle u,v\rangle$
-as $\langle u|v\rangle$, closing up the comma. Nothing changes but the
-ink: $\langle\phi|\psi\rangle$ below is the same conjugate-symmetric,
-second-slot-linear inner product built above. The two symbols
-$|0\rangle$ and $|1\rangle$ are names for a chosen orthonormal basis of
-$\mathbb{C}^2$, so $\langle 0|0\rangle = \langle 1|1\rangle = 1$ and
-$\langle 0|1\rangle = 0$, which is all the next paragraph needs about
-them. The [Bra-Ket Formalism](/lessons/quantum-mechanics/mathematical-foundations/bra-ket-formalism)
-lesson explains why the notation is worth adopting; here it is borrowed
-early only so the physics can be stated in the form you will meet it in.
+Physics writes a vector as $|\psi\rangle$ instead of $v$, and
+the inner product $\langle u,v\rangle$ as $\langle u|v\rangle$, closing up
+the comma. Only the writing changes: $\langle\phi|\psi\rangle$ below is the
+same conjugate-symmetric, second-slot-linear inner product built above. The
+two symbols $|0\rangle$ and $|1\rangle$ are names for a chosen orthonormal
+basis of $\mathbb{C}^2$, so $\langle 0|0\rangle = \langle 1|1\rangle = 1$ and
+$\langle 0|1\rangle = 0$, which is all you need to know about them here. The
+[Bra-Ket Formalism](/lessons/quantum-mechanics/mathematical-foundations/bra-ket-formalism)
+lesson explains why this notation is worth adopting.
 </Callout>
 
 Two quantum states with $\langle\phi|\psi\rangle=0$ are the states, and
 the only states, that a single measurement can tell apart with certainty.
-A geometric condition on vectors doubles as a statement about what is
-experimentally distinguishable. $\|\psi\|=1$ is the normalization
-condition that makes total measurement probability equal $1$, developed
-fully in the Probability and Quantum States lesson.
+A geometric condition on vectors is also a statement about what an
+experiment can distinguish. $\|\psi\|=1$ is the normalization condition that
+makes total measurement probability equal $1$, developed fully in the
+Probability and Quantum States lesson.
 
-The non-orthogonal case is where the inner product earns its keep, because
-the overlap is not merely a yes-or-no verdict: its size sets a quantitative
-limit. Take $|0\rangle$ and $|+\rangle = (|0\rangle+|1\rangle)/\sqrt2$,
+When the two states aren't orthogonal, the size of the overlap sets a limit
+on how well you can tell them apart. Take $|0\rangle$ and $|+\rangle = (|0\rangle+|1\rangle)/\sqrt2$,
 with overlap $\langle 0|+\rangle = 1/\sqrt2 \approx 0.707$. Suppose someone
 hands you one of the two at random and you measure in the
 $\{|0\rangle,|1\rangle\}$ basis. Outcome $1$ can only have come from
@@ -280,70 +291,76 @@ $\tfrac12(1) + \tfrac12(\tfrac12) = 0.75$. A better-chosen measurement
 does better still, and the ceiling for any measurement at all is
 
 $$
-P_{\text{success}} = \tfrac{1}{2}\left(1 + \sqrt{1 - |\langle\phi|\psi\rangle|^2}\right) = \tfrac{1}{2}\left(1 + \sqrt{1 - \tfrac12}\right) \approx 0.854
+\begin{aligned}
+P_{\text{success}} &= \tfrac{1}{2}\left(1 + \sqrt{1 - |\langle\phi|\psi\rangle|^2}\right) \\
+&= \tfrac{1}{2}\left(1 + \sqrt{1 - \tfrac12}\right) \approx 0.854
+\end{aligned}
 $$
 
 Orthogonal states put $|\langle\phi|\psi\rangle| = 0$ into that formula and
 recover $P_{\text{success}} = 1$; identical states put in $1$ and give
 $0.5$, which is a coin flip. The single number $|\langle\phi|\psi\rangle|$
-interpolates between the two, and the shape of that interpolation is worth
-seeing rather than taking on the two endpoints alone:
+interpolates between the two, and the two endpoints alone don't show the
+shape of that interpolation:
 
-<ParametricCurve
-  frames={helstromFrames}
-  referenceLines={[
-    { y: zeroVsPlusCeiling, label: "|0⟩ vs |+⟩" },
-    { y: 0.5, label: "coin flip" },
-  ]}
-  xAxisLabel="overlap |⟨φ|ψ⟩|"
-  yAxisLabel="best achievable P_success"
-  ariaLabel="Best achievable probability of correctly identifying which of two states was prepared, plotted against their overlap from 0 to 1. The curve starts at 1 for orthogonal states and stays above 0.9 for every overlap up to 0.6, reading 0.977 at an overlap of 0.3. Past 0.6 it bends downward with increasing steepness, passing 0.854 at an overlap of 0.707 and reaching 0.5 at overlap 1, which it approaches with a vertical tangent"
-/>
+<Figure caption="The highest success rate any measurement can reach when the two states are equally likely. The dashed lines mark the pair |0⟩ and |+⟩, and a blind guess.">
+  <ParametricCurve
+    frames={helstromFrames}
+    referenceLines={[
+      { y: zeroVsPlusCeiling, label: "|0⟩ vs |+⟩" },
+      { y: 0.5, label: "coin flip" },
+    ]}
+    xAxisLabel="overlap |⟨φ|ψ⟩|"
+    yAxisLabel="best achievable P(success)"
+    ariaLabel="Best achievable probability of correctly identifying which of two states was prepared, plotted against their overlap from 0 to 1. The curve starts at 1 for orthogonal states and stays above 0.9 for every overlap up to 0.6, reading 0.977 at an overlap of 0.3. Past 0.6 it bends downward with increasing steepness, passing 0.854 at an overlap of 0.707 and reaching 0.5 at overlap 1, which it approaches with a vertical tangent"
+  />
+</Figure>
 
-The curve is not a straight line, and the departure matters. Small
-overlaps cost almost nothing: at $|\langle\phi|\psi\rangle| = 0.3$ the
+Small overlaps cost almost nothing: at $|\langle\phi|\psi\rangle| = 0.3$ the
 ceiling is still $0.977$, and it does not fall below $0.9$ until the
 overlap reaches $0.6$. States that are merely *close* to orthogonal stay
 nearly as distinguishable as orthogonal ones. The penalty is concentrated
 at the far end, where the curve turns and drops into the coin flip with a
-vertical tangent. Distinguishability degrades gently across most of the
-range and then collapses at the end of it.
+vertical tangent.
 
-## Testing (1,i) against (i,1)
+## Worked example: are (1,i) and (i,1) orthogonal?
 
 **Are $u=(1,i)$ and $v=(i,1)$ orthogonal? If not, find the angle-like
 overlap ratio.**
 
 $$
-\langle u,v\rangle = 1^*\cdot i + i^*\cdot 1 = i + (-i)(1) = i - i = 0
+\begin{aligned}
+\langle u,v\rangle &= 1^*\cdot i + i^*\cdot 1 \\
+&= i + (-i)(1) = i - i = 0
+\end{aligned}
 $$
 
-They're orthogonal. (Quick sanity check on why this is unsurprising: $v$
+They're orthogonal. (A quick check on why that's no surprise: $v$
 is $i$ times the vector $(1,-i)$, and $(1,-i)$ is orthogonal to $(1,i)$
 under this inner product. An overall phase factor
 like this $i$ never changes orthogonality, since $|\langle u, cv\rangle| =
 |c|\,|\langle u,v\rangle|$ for any scalar $c$.)
 
-## The conjugate, and the order of the arguments
+## Common mistakes
 
-<Callout type="warning">
-**Forgetting to conjugate.** $\langle u,v\rangle=\sum u_i^*v_i$, not $\sum
+<Callout type="mistake">
+Forgetting to conjugate. It is $\langle u,v\rangle=\sum u_i^*v_i$, not $\sum
 u_iv_i$. Skipping the conjugate breaks positive-definiteness, as shown
 above.
 </Callout>
 
-<Callout type="note">
-**Assuming $\langle u,v\rangle=\langle v,u\rangle$.** They're complex
+<Callout type="mistake">
+Assuming $\langle u,v\rangle=\langle v,u\rangle$. They're complex
 conjugates of each other, equal only when both happen to be real.
 </Callout>
 
 <Callout type="warning">
-**Different textbooks conjugate different slots.** This lesson conjugates
-the first argument (physics convention, matching bra-ket notation). Watch
-for the opposite convention when reading other sources.
+Different textbooks conjugate different slots. The physics convention,
+which matches bra-ket notation, conjugates the first argument. Watch for the
+opposite convention when reading other sources.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $\langle u,v\rangle$ for $u=(1,0)$ and $v=(1,1)/\sqrt2$. Is
    Cauchy-Schwarz satisfied (check $|\langle u,v\rangle|\le\|u\|\|v\|$
@@ -353,7 +370,10 @@ for the opposite convention when reading other sources.
    <summary>Answer</summary>
 
    $$
-   \langle u,v\rangle = 1^*\cdot\tfrac{1}{\sqrt2} + 0^*\cdot\tfrac{1}{\sqrt2} = \frac{1}{\sqrt2} \approx 0.707.
+   \begin{aligned}
+   \langle u,v\rangle &= 1^*\cdot\tfrac{1}{\sqrt2} + 0^*\cdot\tfrac{1}{\sqrt2} \\
+   &= \frac{1}{\sqrt2} \approx 0.707.
+   \end{aligned}
    $$
 
    Both vectors are already unit length, $\|u\| = \sqrt{1+0} = 1$ and
@@ -365,17 +385,15 @@ for the opposite convention when reading other sources.
 
    and it is satisfied with room to spare.
 
-   The slack is the interesting part. Cauchy-Schwarz becomes an *equality*
-   exactly when the two vectors are parallel, and these two are $45°$ apart,
-   so the inequality is strict. Reading the inner product of two unit vectors
-   as a cosine, $\cos45° = 1/\sqrt2 \checkmark$, which is what the geometric
-   interpretation in this lesson asserts and what makes "how much of $v$ points
-   along $u$" a legitimate translation of the symbol.
+   Cauchy-Schwarz becomes an *equality* exactly when the two vectors are
+   parallel, and these two are $45°$ apart, so here the inequality is strict. For real unit vectors the inner product is the
+   cosine of the angle between them, and $\cos45° = 1/\sqrt2 \checkmark$. That
+   is why you can read $\langle u,v\rangle$ as "how much of $v$ points along
+   $u$".
 
-   Both entries are real here, so the conjugation in the first slot is
-   invisible. Do not read that as permission to drop it. The very next question
-   has an imaginary entry, and there the conjugate is the difference between
-   getting the length right and getting a negative number.
+   Both entries are real here, so the conjugation in the first slot makes no
+   difference. Don't drop it, though. The next question has an imaginary
+   entry, and without the conjugate its squared length comes out negative.
 
    In quantum notation this is $\langle 0|+\rangle = 1/\sqrt2$, and squaring it
    gives the probability $\tfrac12$ of reading 0 when measuring $|+\rangle$ in
@@ -389,17 +407,21 @@ for the opposite convention when reading other sources.
    <summary>Answer</summary>
 
    $$
-   \|v\| = \sqrt{\langle v,v\rangle} = \sqrt{|3|^2 + |4i|^2} = \sqrt{9+16} = 5, \qquad \hat v = \left(\frac{3}{5},\ \frac{4i}{5}\right).
+   \begin{aligned}
+   \|v\| &= \sqrt{\langle v,v\rangle} = \sqrt{|3|^2 + |4i|^2} \\
+   &= \sqrt{9+16} = 5, \\
+   \hat v &= \left(\frac{3}{5},\ \frac{4i}{5}\right).
+   \end{aligned}
    $$
 
    The modulus of $4i$ is 4, since multiplying by $i$ rotates a complex number
    without stretching it, so $|4i|^2 = 16$. Check the result:
    $\left|\tfrac35\right|^2 + \left|\tfrac{4i}{5}\right|^2 = \tfrac{9}{25}+\tfrac{16}{25} = 1 \checkmark$.
 
-   The error this question exists to catch is squaring the components instead
-   of their moduli: $3^2 + (4i)^2 = 9 - 16 = -7$, and then $\|v\| = \sqrt{-7}$,
-   an imaginary length. That is the outcome the conjugation in the
-   inner product's definition exists to prevent. Written out,
+   The mistake to watch for is squaring the components instead of their
+   moduli: $3^2 + (4i)^2 = 9 - 16 = -7$, and then $\|v\| = \sqrt{-7}$,
+   an imaginary length. The conjugation in the inner product's definition is
+   there to prevent this. Written out,
    $\langle v,v\rangle = \sum_i v_i^* v_i = \sum_i |v_i|^2$, a sum of
    non-negative reals, and the conjugate is what makes each term non-negative.
 
@@ -422,7 +444,10 @@ for the opposite convention when reading other sources.
    subtract off its component along $u$. Starting from $w = (1,0)$,
 
    $$
-   w_\perp = w - \frac{\langle u,w\rangle}{\langle u,u\rangle}u = (1,0) - \frac{1}{2}(1,1) = \left(\tfrac12, -\tfrac12\right),
+   \begin{aligned}
+   w_\perp &= w - \frac{\langle u,w\rangle}{\langle u,u\rangle}u \\
+   &= (1,0) - \frac{1}{2}(1,1) = \left(\tfrac12, -\tfrac12\right),
+   \end{aligned}
    $$
 
    which is $\tfrac12(1,-1)$. Confirm:
@@ -431,13 +456,14 @@ for the opposite convention when reading other sources.
    $\left\{\tfrac{1}{\sqrt2}(1,1),\ \tfrac{1}{\sqrt2}(1,-1)\right\}$ is
    $\{|+\rangle, |-\rangle\}$, the X basis.
 
-   Two things worth being careful about in $\mathbb{C}^2$ specifically.
+   Two things to watch in $\mathbb{C}^2$.
 
    The subtraction formula needs the conjugate in the right place.
    $\langle u,w\rangle$ conjugates $u$'s entries, and using $\langle w,u\rangle$
-   instead gives the conjugate coefficient, which for complex $u$ produces a
-   $w_\perp$ that is not orthogonal to anything. Here $u$ is real so both
-   orderings agree, which hides the issue rather than removing it.
+   instead gives the conjugate coefficient, which, whenever
+   $\langle u,w\rangle$ is not real, produces a $w_\perp$ that is not orthogonal
+   to $u$. Here $u$ and $w$ are both real, so both orderings agree and you
+   can't see the difference.
 
    And "orthogonal to $(1,1)$" does not pin the answer down. The orthogonal
    complement of a line in $\mathbb{C}^2$ is another complex line, so
@@ -473,14 +499,12 @@ for the opposite convention when reading other sources.
 
    Compare what would happen without the conjugate. Using a plain
    $\sum_i v_i^2$ on $\mathbb{C}^2$, the nonzero vector $(1, i)$ gives
-   $1 + i^2 = 0$: a vector of "length zero" that is not the zero vector. The
-   cancellation the conjugate rules out is not hypothetical.
+   $1 + i^2 = 0$: a vector of "length zero" that is not the zero vector.
 
-   The stakes are the whole rest of the course. Without this clause, $\|v\| = \sqrt{\langle v,v\rangle}$
-   is not a norm, "normalize the state" is not always possible, and the
-   inner-product space is not an inner-product space. Every later result that
-   divides by a norm, Gram-Schmidt, the Born rule, the projection formula,
-   quietly depends on knowing that only $0$ has zero length.
+   Without this clause, $\|v\| = \sqrt{\langle v,v\rangle}$
+   is not a norm and "normalize the state" is not always possible. Every later
+   result that divides by a norm (Gram-Schmidt, the Born rule, the projection
+   formula) depends on knowing that only $0$ has zero length.
 
    </details>
 
@@ -501,13 +525,7 @@ for the opposite convention when reading other sources.
 
 ## When Cauchy-Schwarz becomes an equality
 
-<ChallengePrompt prompt="The explanation above says Cauchy–Schwarz becomes an equality exactly when u and v are parallel. For v=(1,1), pick a nonzero u that makes it an equality, and verify |⟨u,v⟩|=‖u‖‖v‖ directly.">
-  Try $u$ as any scalar multiple of $v$ itself, then plug both sides into
-  the inequality and check that they come out equal.
+<ChallengePrompt prompt="Cauchy-Schwarz becomes an equality exactly when u and v are parallel. For v = (1,1), pick a nonzero u that makes it one, and check both sides directly.">
+  Try $u$ as any scalar multiple of $v$, then work out both sides of
+  $|\langle u,v\rangle| = \|u\|\,\|v\|$ and check that they come out equal.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [The Bra-Ket Formalism](/lessons/quantum-mechanics/mathematical-foundations/bra-ket-formalism) gives this inner-product
-  structure a compact, standard notation: bras, kets, outer products, and
-  the completeness relation, used throughout the rest of quantum mechanics.
-</NextDiscovery>

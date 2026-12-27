@@ -1,6 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PipelineDiagram } from "@/components/visualizations/PipelineDiagram";
+import { RoutedDistance } from "@/components/visualizations/lazy";
+import { formatPower } from "@/components/figure/scale";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/simulation-and-compilation-frontiers/capstone-from-algorithm-to-qubit-count"
@@ -56,17 +58,10 @@ export const factoryQubits = distillationInputStatesPerRound * qubitsPerLogicalP
 export const totalPhysicalQubits = totalDataQubits + totalAncillaQubits + factoryQubits;
 export const factoryShareOfTotal = factoryQubits / totalPhysicalQubits;
 
-export const pipelineBars = [
-  { label: "Raw gates", value: rawTotalGateCount, caption: `${rawTotalGateCount}` },
-  { label: "T-count", value: totalTGates, caption: `${totalTGates}` },
-  { label: "Routed gates", value: routedTotalGateCount, caption: `${routedTotalGateCount}` },
-  { label: "Physical qubits", value: totalPhysicalQubits, highlight: true, caption: `${totalPhysicalQubits}` },
-];
-
 export const lessonMeta = {
   title: "Capstone: From Algorithm to Qubit Count",
   description:
-    "Chains every stage this course built, classical-simulability check, T-count synthesis, routing overhead, onto the Fault Tolerance Frontiers capstone's own four-step resource-estimation methodology, turning one toy molecular-simulation circuit into a single honestly-caveated physical-qubit estimate.",
+    "One toy molecular simulation, taken from its circuit to a physical-qubit estimate.",
   course: "simulation-and-compilation-frontiers",
   module: "capstone-from-algorithm-to-qubit-count",
   order: 6,
@@ -76,181 +71,160 @@ export const lessonMeta = {
   objectives: [
     "Combine every ingredient of this course (classical-simulability boundary, T-count synthesis, routing/noise-aware compilation) with the Fault Tolerance Frontiers course's own resource-estimation methodology into one complete, end-to-end pipeline",
     "Walk a small toy molecular-simulation problem through every stage of this pipeline: algorithm gate count → T-count via synthesis → routing overhead → fault-tolerant physical-qubit estimate",
-    "State honestly which parts of this pipeline are well-established engineering practice versus where genuine, active research uncertainty remains",
+    "State which parts of this pipeline are well-established engineering practice and where active research uncertainty remains",
     "Check first whether the circuit is classically simulable at all, and recognize that a negative answer at that stage makes every later stage moot",
   ],
   related: [
     {
       slug: "apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules",
-      note: "This capstone takes that lesson's own toy Trotterized time-evolution circuit and, instead of stopping at 'here is the gate count,' pushes it the rest of the way through synthesis, routing, and fault tolerance to an actual qubit count.",
+      note: "States the molecular problem and quotes published estimates. Here an invented toy Trotterized time-evolution circuit for such a Hamiltonian is pushed through synthesis, routing and fault tolerance to a qubit count.",
     },
     {
       slug: "apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm",
-      note: "The four-step error-budget → code-distance → distillation → qubit-count methodology derived and worked there is reused here verbatim, applied to this course's own gate counts instead of that lesson's stand-alone $N_T,N_2$ pair.",
+      note: "The four-step error-budget → code-distance → distillation → qubit-count methodology derived and worked there is reused here unchanged, applied to this course's own gate counts instead of that lesson's stand-alone $N_T$, $N_2$ pair.",
     },
   ],
 };
 
-<LessonHook eyebrow="One number, four stages">
-  Five lessons, five different questions about the same circuit. Chain
-  them and one number falls out: the physical qubit count a quantum
-  algorithm actually costs. It is nowhere near the number of qubits the
-  algorithm asks for.
+<LessonHook>
+  A circuit on {toyQubitCount} logical qubits, with {totalTGates} T gates and
+  {totalTwoQubitGates} two-qubit gates, comes out at {totalPhysicalQubits}
+  physical qubits once routing and error correction are counted. Most of them
+  sit in the factory that makes magic states.
 </LessonHook>
 
-## Five Lessons, One Pipeline
+## How to estimate the physical qubit count of an algorithm
 
-Five lessons built one running capability: **Tensor Networks and Matrix
-Product States** gave a classical simulation method and a number, bond
-dimension, that measures how much entanglement it can afford; **When
-Classical Simulation Works** turned that into a sharp boundary, exactly
-which circuits a classical computer can already simulate efficiently, so
-that "build a quantum computer" is a conclusion, not a default; **Clifford+T
-Synthesis and Resource Counting** showed that once a circuit is past that
-boundary, what it actually costs is measured in T-count, not gate count in
-general; **Noise-Aware Compilation and Resource Estimation** showed that a
-real device's limited connectivity inflates that gate count further, via
-SWAP-heavy routing, before a single logical operation ever reaches
-hardware; and **Quantum Simulation of Molecules** supplied the flagship
-application, a Trotterized time-evolution circuit for a molecular
-Hamiltonian, whose gate count every earlier stage in this list can be
-applied to.
-
-This capstone's only job is to chain those stages together, then hand the
-result to the *other* capstone this track already built.
+The estimate chains four stages, the first three from lessons in this course.
+The classical check comes
+from [Tensor Networks and Matrix Product States](/lessons/apex/simulation-and-compilation-frontiers/tensor-networks-and-matrix-product-states)
+and [When Classical Simulation Works](/lessons/apex/simulation-and-compilation-frontiers/when-classical-simulation-works).
+The T-count comes from [Clifford+T Synthesis and Resource Counting](/lessons/apex/simulation-and-compilation-frontiers/clifford-t-synthesis-and-resource-counting),
+and routing overhead from [Noise-Aware Compilation and Resource Estimation](/lessons/apex/simulation-and-compilation-frontiers/noise-aware-compilation-and-resource-estimation).
+The kind of circuit, a Trotterized time evolution for a molecular
+Hamiltonian, comes from [Quantum Simulation of Molecules](/lessons/apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules).
+The result then goes into the pipeline from the fault-tolerance course.
 
 <PipelineDiagram
   ariaLabel="The four-stage pipeline this capstone chains together: Stage 1, check classical simulability; Stage 2, count T-gates via Clifford+T synthesis; Stage 3, apply routing and noise-aware compilation overhead; Stage 4, apply the Fault Tolerance Frontiers capstone's own error-budget, code-distance, distillation, and qubit-count methodology, producing a final total physical qubit count"
   steps={[
-    { label: "Stage 1", detail: "Classically simulable?" },
-    { label: "Stage 2", detail: "T-count via synthesis" },
-    { label: "Stage 3", detail: "Routing overhead" },
-    { label: "Stage 4", detail: "Fault-tolerance pipeline", highlight: true },
+    { label: "Classically simulable?" },
+    { label: "T-count via synthesis" },
+    { label: "Routing overhead" },
+    { label: "Fault-tolerance pipeline" },
   ]}
 />
 
-Each stage is handed off from a specific earlier lesson, and each one
-changes the number the next stage receives.
+[Capstone: Resource Estimation for a Real Algorithm](/lessons/apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm),
+the closing lesson of the Fault Tolerance Frontiers course, derived a four-step
+pipeline from "a circuit has $N_T$ T gates and $N_2$ two-qubit Clifford gates"
+to "here is how many physical qubits that costs." The lessons of this course
+produce $N_T$ and $N_2$ from an algorithm. Together they answer one question:
+**given a quantum algorithm you have read about, is it realistically
+achievable, and at what qubit count?**
 
-**Capstone:
-Resource Estimation for a Real Algorithm**, the closing lesson of the
-Fault Tolerance Frontiers course, derived a complete four-step pipeline
-from "a circuit has $N_T$ T gates and $N_2$ two-qubit Clifford gates" to
-"here is how many physical qubits that costs." That pipeline needs
-$N_T$ and $N_2$ as inputs. This course's five lessons are exactly the
-machinery that produces them, honestly, from an actual algorithm. Put the
-two together and the result is the full, practical pipeline this whole
-APEX track has been building toward: **read about a quantum algorithm,
-and estimate whether it is realistically achievable, and at what qubit
-count.**
-
-**The toy example** (stated as a given, illustrative extension of the
-Quantum Simulation of Molecules lesson's own small circuit, not a real
+**The toy example** (stated as a given, illustrative circuit, not taken
+from the Quantum Simulation of Molecules lesson or from any
 published result): a Trotterized time-evolution circuit for a toy
-$2$-qubit molecular Hamiltonian, needing `rawTwoQubitGatesPerStep` =
-**{rawTwoQubitGatesPerStep}** two-qubit gates and `rawTGatesPerStep` =
+$2$-qubit Hamiltonian (a size minimal H$_2$ can be reduced to using its
+symmetries), needing **{rawTwoQubitGatesPerStep}** two-qubit gates and
 **{rawTGatesPerStep}** T gates *per Trotter step*, run for
-`trotterSteps` = **{trotterSteps}** Trotter steps. Nothing about $50$,
-$30$, or $20$ is derived from a real compiled molecular circuit; they
-are chosen to be small enough to walk by hand while still exercising
-every stage this course and the fault-tolerance course together built.
+**{trotterSteps}** Trotter steps. Nothing about $50$,
+$30$, or $20$ is derived from a real compiled molecular circuit; they are
+chosen small enough to work by hand while still using every stage.
 
-## Four Stages From Circuit to Qubit Count
+## Four stages from circuit to qubit count
 
 ### Stage 1: is this classically simulable at all?
 
-Before spending one more line of arithmetic on compiling this circuit,
-When Classical Simulation Works demands the first, often-skipped
-question: *can a classical computer already do this?* A state vector
-for `toyQubitCount` = **{toyQubitCount}** qubits has
-`hilbertSpaceDimension` = **{hilbertSpaceDimension}** complex amplitudes.
-That is not merely "efficiently simulable" in the asymptotic sense that
-lesson formalized; it is trivial, well within what a laptop simulates
-in microseconds, for any circuit depth. **A real quantum computer would
-be entirely the wrong tool for this exact toy circuit.** This is stated
-plainly, not glossed over: the point of an example this small is
-pedagogical, walking every downstream stage by hand, not a claim of
-quantum advantage. Quantum Simulation of Molecules' own real published
-estimates, for molecules with active spaces of dozens to hundreds of
-qubits, are what actually cross this boundary; this toy circuit is
-deliberately kept on the classically-trivial side of it so its numbers
-stay checkable by hand through every remaining stage.
+Before compiling anything, ask the first and often skipped question from When
+Classical Simulation Works: *can a classical computer already do this?* A state vector
+for **{toyQubitCount}** qubits has
+**{hilbertSpaceDimension}** complex amplitudes.
+That is trivially simulable, well within what a laptop does
+in microseconds for any circuit depth. **A quantum computer would be the
+wrong tool for this toy circuit.** The published estimates in Quantum
+Simulation of Molecules, for active spaces of dozens to hundreds of qubits,
+are the ones that cross this boundary. This circuit stays on the trivial side
+so that every later number can be checked by hand.
 
 ### Stage 2: raw T-count via synthesis
 
 Treat the rest of this pipeline as a hypothetical: *if* this circuit's
-shape were scaled up to a regime past Stage 1's boundary, what would
-Clifford+T Synthesis and Resource Counting say its T-count costs? T
-gates are the resource that lesson identified as the one Clifford+T
-synthesis cannot make free, so the running total that matters most is
-built from them alone:
+shape were scaled up to a regime past Stage 1's boundary, what would its
+T-count be? T gates are the resource synthesis cannot make free (Clifford+T
+Synthesis and Resource Counting), so the total that matters most counts them
+alone:
 
 $$
-N_T = (\text{T gates per step}) \times (\text{Trotter steps}) = 30 \times 20 = 600.
+\begin{aligned}
+N_T &= (\text{T gates per step}) \times (\text{Trotter steps})\\
+&= 30 \times 20 = 600.
+\end{aligned}
 $$
 
-That is `totalTGates` = **{totalTGates}**, a simple, explicit
-multiplication with no synthesis subtlety hidden in it: the per-step
-T-count was already stated as a given illustrative number, so Stage 2's
-whole job is just accounting for how many steps repeat it. The
-circuit's other gates are two-qubit Clifford gates, $50$ per step:
+So there are **{totalTGates}** T gates. The per-step count was given, so
+Stage 2 only counts the repetitions. The circuit's other gates are two-qubit
+Clifford gates, $50$ per step:
 
 $$
-N_2^{\text{raw}} = 50 \times 20 = 1000,
+N_2^{\text{raw}} = 50 \times 20 = 1000.
 $$
 
-`totalTwoQubitGates` = **{totalTwoQubitGates}**. Summing both gate
-types gives the circuit's raw, pre-compilation gate count,
-`rawTotalGateCount` = **{rawTotalGateCount}**.
+With **{totalTwoQubitGates}** two-qubit gates, the circuit has
+**{rawTotalGateCount}** gates in all before compilation.
 
 ### Stage 3: routing overhead
 
 Noise-Aware Compilation and Resource Estimation showed that a device's
 limited connectivity, not an idealized fully-connected graph, forces a
 compiler to insert extra SWAP gates before a logical two-qubit gate
-between non-adjacent qubits can execute. Reusing that lesson's own
-illustrative overhead magnitude, a `swapOverheadMultiplier` of
-**{swapOverheadMultiplier}×** applied to the two-qubit gate count (T
+between non-adjacent qubits can execute. Two qubits that share a coupler
+need no SWAPs at all, so this exact circuit would run at $1\times$; treat
+this stage as standing in for a larger circuit that does need routing.
+Using an assumed routing overhead of
+**{swapOverheadMultiplier}×** (that lesson's example ran at 3.4× with every
+SWAP undone and 1.6× when the router tracks the new layout, so
+{swapOverheadMultiplier}× is a middling choice) applied to the two-qubit gate count (T
 gates are single-qubit non-Clifford rotations, unaffected by
 two-qubit routing) gives the actual, post-compilation two-qubit gate
 count a real device would need to execute:
 
 $$
-N_2^{\text{routed}} = N_2^{\text{raw}} \times 2.5 = 1000 \times 2.5 = 2500,
+N_2^{\text{routed}} = N_2^{\text{raw}} \times 2.5 = 1000 \times 2.5 = 2500.
 $$
 
-`routedTwoQubitGates` = **{routedTwoQubitGates}**. Adding back the
-(routing-unaffected) T-count gives the routed total gate count that
-Stage 4 actually needs as input:
+Adding back the (routing-unaffected) T-count to these
+**{routedTwoQubitGates}** routed two-qubit gates gives the total that Stage 4
+needs as input:
 
 $$
-N_{\text{routed}} = N_T + N_2^{\text{routed}} = 600 + 2500 = 3100,
+\begin{aligned}
+N_{\text{routed}} &= N_T + N_2^{\text{routed}}\\
+&= 600 + 2500 = 3100.
+\end{aligned}
 $$
 
-`routedTotalGateCount` = **{routedTotalGateCount}**. Routing alone
-nearly doubled the circuit's total gate count, from
-{rawTotalGateCount} to {routedTotalGateCount}, purely from the device's
-connectivity constraint, before a single fault-tolerance
-consideration has entered the calculation.
+Routing alone nearly doubled the count, from {rawTotalGateCount} to
+**{routedTotalGateCount}**, before any fault tolerance.
 
 <PredictBeforeReveal
   question="Stage 4 turns those 3100 routed gates into a physical-qubit count. The algorithm itself needs only 2 logical qubits. Before working through the four steps, predict how many physical qubits the fault-tolerant version demands once code distance and the magic-state factory are both accounted for."
   options={[
-    { label: "A modest multiple of 2, a few dozen", value: "few-dozen" },
-    { label: "A few hundred, comparable to a couple of surface-code patches", value: "few-hundred" },
-    { label: "Thousands, dominated by the magic-state factory rather than the compute qubits", value: "thousands-factory" },
+    { label: "A few dozen", value: "few-dozen" },
+    { label: "A few hundred", value: "few-hundred" },
+    { label: "Thousands", value: "thousands-factory" },
   ]}
   correctValue="thousands-factory"
   explanation="The 2 logical qubits themselves need only a few hundred physical data-plus-ancilla qubits, two surface-code patches at the distance Step (b) will select. But keeping a T-gate-hungry circuit supplied with magic states needs a separate distillation factory built from many more patches than that, and Step (d) below shows that factory alone dominating the final total: thousands of qubits where the 'algorithm' asked for 2."
 />
 
-### Stage 4: the Fault Tolerance Frontiers capstone's own methodology, reused exactly
+### Stage 4: fault-tolerance overhead
 
-This is the handoff. Capstone: Resource Estimation for a Real
-Algorithm derived a four-step pipeline from "$N_T$ T gates, $N_2$
+The fault-tolerance capstone derived a four-step pipeline from "$N_T$ T gates, $N_2$
 two-qubit gates, target overall success probability" to "total physical
 qubits," and nothing about that derivation was specific to its own toy
-$N_T=100$, $N_2=500$ pair. Plugging in *this* lesson's Stage 2/3 outputs
+$N_T=100$, $N_2=500$ pair. Plugging in the Stage 2 and 3 outputs
 instead ($N_T = 600$, $N_2 = N_2^{\text{routed}} = 2500$, so
 $N_T+N_2 = 3100$), with the same $99\%$ overall-success target used
 there:
@@ -261,10 +235,8 @@ $$
 p_L^{\text{target}} = \frac{0.01}{3100} \approx 3.226\times10^{-6},
 $$
 
-`perGateBudget` = **{perGateBudget.toExponential(3)}**, noticeably
-tighter than the fault-tolerance capstone's own $1.667\times10^{-5}$,
-because this pipeline's routing overhead left more gates that
-all have to succeed.
+This budget is tighter than the fault-tolerance capstone's
+$1.667\times10^{-5}$, because more gates all have to succeed.
 
 **Step (b), code distance from the threshold scaling law.** At the
 same operating point that capstone used, $p = p_{\mathrm{th}}/10$ so
@@ -274,13 +246,13 @@ $$
 d \ge 2\,\frac{\ln p_L^{\text{target}}}{\ln(p/p_{\mathrm{th}})} - 1,
 $$
 
-`minCodeDistanceRaw` = **{minCodeDistanceRaw.toFixed(3)}**, so the
-smallest odd admissible distance is `codeDistance` =
+which gives **{minCodeDistanceRaw.toFixed(3)}**, so the
+smallest odd admissible distance is
 **{codeDistance}** (one step up from that capstone's $d=9$; the
 tighter budget here costs two extra rows and columns of the lattice).
-Checking: `achievedLogicalErrorRate` =
-**{achievedLogicalErrorRate.toExponential(3)}**, comfortably under the
-{perGateBudget.toExponential(3)} target.
+Checking: the achieved logical error rate is
+**{formatPower(achievedLogicalErrorRate, 4)}**, comfortably under the
+{formatPower(perGateBudget, 4)} target.
 
 **Step (c), magic-state factory sizing.** Magic States and
 Distillation's $35\,p_{\text{in}}^3$ formula, applied at
@@ -290,42 +262,41 @@ $$
 p_{\text{out}} = 35\,(0.001)^3 = 3.5\times10^{-8},
 $$
 
-`distillationOutputError` = **{distillationOutputError.toExponential(2)}**,
-still `magicStateHeadroom` = **{magicStateHeadroom.toFixed(0)}×** below
-the tighter {perGateBudget.toExponential(3)} target. That is smaller
+which is still **{magicStateHeadroom.toFixed(0)}×** below
+the tighter {formatPower(perGateBudget, 4)} target. That is smaller
 headroom than the fault-tolerance capstone's $476\times$, because this
 pipeline's budget is tighter, but still enough that one level of
 $15$-to-$1$ distillation suffices; no second level is needed for this
 toy circuit's $600$ T gates.
 
 **Step (d), total physical qubit count.** A distance-$d$ patch costs
-`dataQubitsPerPatch` = **{dataQubitsPerPatch}** data qubits and
-`ancillaQubitsPerPatch` = **{ancillaQubitsPerPatch}** ancilla qubits,
-`qubitsPerLogicalPatch` = **{qubitsPerLogicalPatch}** total. This toy
-molecular circuit needs `logicalQubitCount` = **{logicalQubitCount}**
+**{dataQubitsPerPatch}** data qubits and
+**{ancillaQubitsPerPatch}** ancilla qubits,
+**{qubitsPerLogicalPatch}** in total. This toy
+circuit needs **{logicalQubitCount}**
 logical qubits (Stage 1's own $2$-qubit toy Hamiltonian):
 
 $$
-\text{data} = 2\times121 = 242,\qquad \text{ancilla} = 2\times120=240,
+\begin{gathered}
+\text{data} = 2\times121 = 242,\\
+\text{ancilla} = 2\times120=240,
+\end{gathered}
 $$
 
-`totalDataQubits` = **{totalDataQubits}**, `totalAncillaQubits` =
-**{totalAncillaQubits}**, `computeQubits` = **{computeQubits}**. The
-factory needs $15$ patches at the same distance:
+which makes **{computeQubits}** qubits for compute. The factory needs $15$
+patches at the same distance:
 
 $$
-\text{factory} = 15\times241 = 3615,
+\text{factory} = 15\times241 = 3615.
 $$
 
-`factoryQubits` = **{factoryQubits}**. Summing all three:
+Summing all three gives the pipeline's output:
 
 $$
-N_{\text{physical}} = 242+240+3615 = 4097,
+N_{\text{physical}} = 242+240+3615 = 4097.
 $$
 
-`totalPhysicalQubits` = **{totalPhysicalQubits}**, the single number
-this entire five-lesson-plus-capstone pipeline was built to produce.
-The factory alone is `factoryShareOfTotal` =
+The factory alone is
 **{(factoryShareOfTotal * 100).toFixed(1)}%** of the total, an even
 larger share than the fault-tolerance capstone's own $71.4\%$, because
 this toy circuit's logical-qubit count ($2$) is smaller relative to the
@@ -333,6 +304,8 @@ fixed $15$-patch factory than that capstone's ($6$) was. It is the same
 $15/(15+L)$ relationship derived there, evaluated at a smaller $L$.
 
 <BarChart
+  xName="part of the machine"
+  yName="physical qubits"
   bars={[
     { label: `Data (${logicalQubitCount} patches)`, value: totalDataQubits, caption: `${totalDataQubits}` },
     { label: `Ancilla (${logicalQubitCount} patches)`, value: totalAncillaQubits, caption: `${totalAncillaQubits}` },
@@ -342,25 +315,30 @@ $15/(15+L)$ relationship derived there, evaluated at a smaller $L$.
   ariaLabel={`Composition of the ${totalPhysicalQubits} physical qubits, all three bars drawn against a fixed scale whose full height is that total: ${totalDataQubits} data qubits and ${totalAncillaQubits} ancilla qubits for the ${logicalQubitCount} logical patches, and ${factoryQubits} qubits for the 15-patch magic-state factory, which is ${(factoryShareOfTotal * 100).toFixed(1)} percent of the total and taller than the other two bars combined by a factor of about ${(factoryQubits / computeQubits).toFixed(1)}`}
 />
 
-Drawn against the total, the split is the whole point: the factory bar is
-about {(factoryQubits / computeQubits).toFixed(1)} times the data and
-ancilla bars put together. Every qubit in it exists to manufacture
-$600$ T states, and none of it holds the algorithm's data.
+The factory is about {(factoryQubits / computeQubits).toFixed(1)} times the
+data and ancilla qubits put together. Every qubit in it exists to
+manufacture $600$ T states, and none holds the algorithm's data.
 
-## What Is Solid, and What Is Still Research
+The distance, and with it every patch, moves in whole steps. Routing that
+costs less leaves it where it is:
+
+<RoutedDistance />
+
+## Which stages are settled?
 
 <Callout type="warning">
-**Not every stage of this pipeline carries the same epistemic weight,
-and pretending otherwise would misrepresent the field.** Stages 1
-through 3, checking classical simulability, counting T-count via
-Clifford+T synthesis, and estimating routing overhead from a device's
-connectivity graph, are well-established, routine engineering practice
-today. Real compiler toolchains (Qiskit's transpiler, tket, and others)
-run exactly these steps automatically for near-term circuits, on real
-hardware coupling graphs, every day. There is no open research question
-about *how* to compute a T-count from a decomposed circuit or *how* to
-estimate SWAP overhead from a device's connectivity; those are solved,
-implemented, engineering problems.
+**Not every stage is equally certain.**
+Stages 2 and 3, counting T gates in a decomposed circuit and estimating
+SWAP overhead from a device's connectivity graph, are routine engineering
+practice. Real compiler toolchains (Qiskit's transpiler, tket, and others)
+do the counting and routing automatically for near-term circuits on real
+hardware coupling graphs, every day. Finding the *best* routing or the
+lowest T-count is still active research, but computing the cost of a given
+compiled circuit is not an open question. Stage 1 is checkable only
+against named criteria: failing Gottesman-Knill and bounded bond dimension
+is necessary for classical hardness and not sufficient, as
+[When Classical Simulation Works](/lessons/apex/simulation-and-compilation-frontiers/when-classical-simulation-works)
+shows.
 </Callout>
 
 Stage 4 is a different kind of claim. The four-step
@@ -368,31 +346,36 @@ error-budget/code-distance/distillation/qubit-count methodology itself
 is solid; real published estimates use exactly this structure. But the
 *numbers that methodology outputs* depend on assumptions that are still
 moving targets as the field's engineering matures: the achieved
-physical error rate $p$ a real device reaches (this lesson assumed
+physical error rate $p$ a real device reaches (assumed here to be
 $p_{\mathrm{th}}/10$ throughout, matching the fault-tolerance capstone,
 but real hardware roadmaps disagree on when and whether that specific
 ratio is achieved at scale), the real-time decoder's throughput and
 accuracy (a decoder too slow to keep up with syndrome extraction stalls
 the whole computation, regardless of what the code distance formula
 says on paper), and the specific code and architecture choice (surface
-codes are what this track derived, but qLDPC and other code families
-under active research promise substantially lower physical-to-logical
-qubit ratios, which would shrink every qubit count in Stage 4 without
-changing Stages 1 through 3 at all). A reader who takes away "physical
-qubit counts for fault-tolerant algorithms are precisely known" has
-misread this lesson; a reader who takes away "the *method* for
-estimating them is solid, and the inputs to that method are where the
-real uncertainty and the real research lives" has read it correctly.
+codes here, while qLDPC and other code families under active research
+promise substantially lower physical-to-logical qubit ratios, which would
+shrink every qubit count in Stage 4 without changing Stages 1 through 3).
+So physical qubit counts for fault-tolerant algorithms are not precisely
+known. The method for estimating them is solid, and the uncertainty is in its
+inputs.
 
 <ResearchConnection
   title="The method at full scale, and the assumption most likely to change it"
-  source="Gidney & Ekerå, Quantum 5, 433 (2021) (arXiv:1905.09749); Bravyi, Cross, Gambetta, Maslov, Rall & Yoder, Nature 627, 778 (2024) (arXiv:2308.07915)"
+  source="Gidney & Ekerå, Quantum 5, 433 (2021)"
   url="https://arxiv.org/abs/1905.09749"
+  more={[
+    { source: "Gidney, arXiv:2505.15917 (2025)", url: "https://arxiv.org/abs/2505.15917" },
+    { source: "Bravyi, Cross, Gambetta, Maslov, Rall & Yoder, Nature 627, 778 (2024)", url: "https://arxiv.org/abs/2308.07915" },
+  ]}
 >
-  Gidney and Ekerå run this same four-stage pipeline on RSA-2048 and
-  arrive at roughly 20 million physical qubits for 8 hours, which is
-  where to look if you want to see Stages 1 through 4 executed at
-  professional depth rather than on a toy circuit. Bravyi et al. is the
+  Gidney and Ekerå carry out a fault-tolerant resource estimate of this
+  kind for RSA-2048, from logical gate counts to physical qubits, and
+  arrive at roughly 20 million physical qubits for 8 hours. It is
+  where to look if you want to see the Stage 4 kind of accounting done at
+  professional depth rather than on a toy circuit. Gidney's 2025 sequel
+  gets the same task under a million qubits, taking less than a week, on
+  the same hardware assumptions. Bravyi et al. is the
   concrete version of the qLDPC caveat above: a $[[144,12,12]]$ code
   storing 12 logical qubits in 288 physical qubits at a threshold
   comparable to the surface code's, which is roughly an order of
@@ -402,18 +385,14 @@ real uncertainty and the real research lives" has read it correctly.
   target, not a free improvement on this one.
 </ResearchConnection>
 
-This full pipeline, Stages 1 through 4 together, is the APEX track's
-practical answer to a question popular accounts of quantum computing
-routinely skip: *given a quantum algorithm I've just read about, how
-would I actually estimate whether it's realistically achievable, and on
-what timescale?* Check classical simulability first. Count real
-T-gates. Account for real device connectivity. Then, and only then,
-apply fault-tolerance overhead, honestly labeling which of those four
-answers is engineering fact and which is a current best guess.
+So for any quantum algorithm you read about, the order is this: check
+classical simulability, count its T gates, account for device connectivity,
+and only then apply fault-tolerance overhead, saying which of the four
+answers are engineering fact and which are current best guesses.
 
-## The Toy Circuit, Costed Stage by Stage
+## Summary table of the estimate
 
-The full pipeline, stage by stage, for this lesson's toy circuit:
+For the toy circuit:
 
 | Stage | Quantity | Value |
 |---|---|---|
@@ -423,83 +402,59 @@ The full pipeline, stage by stage, for this lesson's toy circuit:
 | 2 | Raw total gate count | {rawTotalGateCount} |
 | 3 | Two-qubit gates, routed ({swapOverheadMultiplier}× overhead) | {routedTwoQubitGates} |
 | 3 | Routed total gate count $N_T+N_2$ | {routedTotalGateCount} |
-| 4a | Per-gate error budget | {perGateBudget.toExponential(3)} |
+| 4a | Per-gate error budget | {formatPower(perGateBudget, 4)} |
 | 4b | Code distance $d$ | {codeDistance} |
 | 4c | Distillation headroom | {magicStateHeadroom.toFixed(0)}× |
 | 4d | Compute qubits ({logicalQubitCount} logical qubits) | {computeQubits} |
 | 4d | Factory qubits | {factoryQubits} |
 | 4d | **Total physical qubits** | **{totalPhysicalQubits}** |
 
-Watching the number transform stage by stage is the real content of
-this capstone: {rawTotalGateCount} raw gates become {totalTGates} T
-gates worth tracking separately, routing inflates the total to
-{routedTotalGateCount}, and the fault-tolerance methodology then
-expands that into a {totalPhysicalQubits}-physical-qubit estimate, over
-two thousand times the {logicalQubitCount} logical qubits the
-algorithm itself needed, almost entirely driven by the magic-state
-factory's {(factoryShareOfTotal * 100).toFixed(1)}% share.
+The estimate is over two thousand times the {logicalQubitCount} logical
+qubits the algorithm needed, and the magic-state factory's
+{(factoryShareOfTotal * 100).toFixed(1)}% share drives almost all of it.
 
-<BarChart
-  bars={pipelineBars}
-  maxValue={totalPhysicalQubits}
-  ariaLabel={`Pipeline funnel for the toy molecular-simulation circuit, all four bars drawn against a fixed scale whose full height is the final total of ${totalPhysicalQubits}. Note the unit change at the last bar: ${rawTotalGateCount} raw gates, ${totalTGates} T-count, and ${routedTotalGateCount} gates after routing overhead are gate counts, while the final ${totalPhysicalQubits} is a physical qubit count, of which the magic-state factory is ${(factoryShareOfTotal * 100).toFixed(1)} percent`}
-/>
+The compilation side of the pipeline (Stages 1 to 3) adds modest,
+well-understood overhead: routing multiplied the two-qubit count by
+$2.5\times$. The fault-tolerance side (Stage 4) is where nearly all of
+the qubit budget lives, and most of the uncertainty flagged above.
 
-The last bar changes units, from gates to qubits, so its height is not a
-continuation of the first three so much as a new quantity the first three
-are inputs to.
+## Common mistakes in resource estimates
 
-Notice the shape: the first three bars grow by modest, explainable
-multiplicative factors (routing added $2.5\times$ to the two-qubit
-count), and even the last bar's raw height is only a modest further
-step up from the routed gate count. The real asymmetry is hidden
-*inside* that last bar, not in how tall it is:
-{(factoryShareOfTotal * 100).toFixed(1)}% of those
-{totalPhysicalQubits} physical qubits are magic-state factory, not
-logical compute. The algorithm's own $2$ logical qubits account for
-only a sliver of the total. That split, not a dramatic jump in bar
-height, is this lesson's central quantitative point: the
-*compilation* side of this pipeline (Stages 1–3) costs modest,
-well-understood overhead, while the *fault-tolerance* side (Stage 4)
-is where nearly all of the qubit budget, and nearly all of the
-remaining uncertainty this lesson flags below, actually lives.
-
-## Counting Gates and Calling It an Estimate
-
-<Callout type="warning">
-**Skipping Stage 1 and jumping straight to compiling.** It is tempting
-to treat "count the gates, then estimate qubits" as the whole pipeline.
-But a circuit that is already classically simulable, like this
-lesson's own $2$-qubit toy example, gains nothing from the remaining
+<Callout type="mistake">
+**Skipping Stage 1 and jumping straight to compiling.** A circuit that is
+already classically simulable, like the $2$-qubit toy here, gains nothing
+from the remaining
 three stages except pedagogical value. When Classical Simulation
 Works exists precisely so this check happens *first*, before any
 compilation effort is spent on a circuit that never needed a quantum
 computer at all.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Applying the routing multiplier to the T-count.** Stage 3's
 {swapOverheadMultiplier}× overhead comes from inserting SWAP gates to
 route two-qubit interactions across limited connectivity; it has
-nothing to do with T gates, which act on a single qubit and never need
-routing to a neighbor. Multiplying `totalTGates` by
+nothing to do with T gates, which act on a single qubit and need no
+SWAP. (On surface-code hardware each T gate still consumes a magic state
+that has to be delivered from the factory, a cost this simple estimate
+leaves out.) Multiplying the T-count by
 {swapOverheadMultiplier} instead of leaving it untouched would inflate
 $N_T$, and therefore the magic-state factory sizing in Stage 4c, for no
 physical reason.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating the {totalPhysicalQubits}-qubit answer as equally certain
-across all four stages.** As the discussion above
-argued, Stages 1–3 are routine engineering with essentially no
-methodological uncertainty; Stage 4's *method* is solid but its
+across all four stages.** Counting and routing (Stages 2 and 3) are routine engineering,
+while Stage 1 checks two named criteria only and cannot certify
+hardness; Stage 4's *method* is solid but its
 specific numeric inputs ($p$, decoder performance, code choice) are
 still evolving. Quoting {totalPhysicalQubits} as a hard, precise
 prediction misrepresents how much of that number rests on assumptions
 still under active research.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Suppose this same toy circuit instead ran on a device with better
    connectivity, needing only a $1.5\times$ SWAP-routing overhead
@@ -513,7 +468,10 @@ still under active research.
    <summary>Answer</summary>
 
    $$
-   N_2 = 1000\times1.5 = 1500, \qquad N_T + N_2 = 600 + 1500 = 2100,
+   \begin{gathered}
+   N_2 = 1000\times1.5 = 1500, \\
+   N_T + N_2 = 600 + 1500 = 2100,
+   \end{gathered}
    $$
 
    $$
@@ -531,8 +489,7 @@ still under active research.
    which is what happens when a real algorithm is synthesized to tight
    precision, connectivity improvements matter less and less to the total.
 
-   **And now the part that matters, which the question deliberately stops
-   one step short of.** Push the looser budget through Stage 4b:
+   **One step further.** Push the looser budget through Stage 4b:
 
    $$
    d \ge 2\,\frac{\ln(4.762\times10^{-6})}{\ln(0.1)} - 1 = 9.64,
@@ -552,14 +509,13 @@ still under active research.
    $1000$, so the routing multiplier alone cannot get there from $1.5$
    even if it fell to $1$.
 
-   That is worth carrying as a general habit when reading a resource
-   estimate. Improvements to the *circuit* show up in runtime, which is
+   A habit for reading any resource estimate: improvements to the *circuit* show up in runtime, which is
    real and is priced in spacetime volume. Improvements to the *qubit
    count* come only from changes big enough to move the code distance,
    and the distance moves in steps of two with a factor of ten per step.
 
    </details>
-2. Redo Stage 4a–4b using the lesson's own routed gate count of $3100$,
+2. Redo Stage 4a–4b using the lesson's routed gate count of $3100$,
    but a laxer overall-success target of $95\%$ (i.e. a $5\%$ allowed
    overall failure) instead of $99\%$. Compute the new per-gate error
    budget and the resulting minimum code distance $d$, and state
@@ -574,26 +530,28 @@ still under active research.
    $$
 
    $$
-   d \ge 2\,\frac{\ln(1.613\times10^{-5})}{\ln(0.1)} - 1 = 8.59 \;\Longrightarrow\; d = 9 .
+   \begin{gathered}
+   d \ge 2\,\frac{\ln(1.613\times10^{-5})}{\ln(0.1)} - 1 = 8.59 \\
+   \Longrightarrow\; d = 9 .
+   \end{gathered}
    $$
 
    Smaller than the lesson's $d=11$, and it lands exactly on the Fault
    Tolerance Frontiers capstone's $d=9$.
 
-   Check the rounding rather than trusting it, since $8.59$ is close to
-   the boundary. At $d=9$ the achieved logical error rate is
+   Check the rounding, since $8.59$ is close to the boundary. At $d=9$ the achieved logical error rate is
    $(0.1)^{5}=10^{-5}$, comfortably under the $1.613\times10^{-5}$
    budget. At $d=7$ it would be $10^{-4}$, six times over. So $9$ is both
    necessary and sufficient.
 
-   **What that one step costs, or rather saves.** A distance-9 patch
+   **What that one step saves.** A distance-9 patch
    holds $2(81)-1=161$ physical qubits against distance-11's $241$. Two
    compute patches plus a 15-patch factory is 17 patches either way, so
    the total falls from $17\times241=4097$ to $17\times161=2737$, a
    saving of a third. The factory share is unchanged at $15/17=88.2\%$,
    because both terms scale with the same per-patch cost.
 
-   **The comparison worth drawing** is with question 1. There a $32\%$
+   **Compare with question 1.** There a $32\%$
    reduction in gate count moved the distance not at all. Here a
    five-fold relaxation of the overall failure allowance moved it by a
    full step. Both act on the budget through the same logarithm, and only
@@ -601,9 +559,8 @@ still under active research.
    knob that changes the budget by less than an order of magnitude will
    usually change nothing about the machine's size.
 
-   **And the reason the answer coincides with the other capstone's
-   $d=9$** is not a coincidence worth being pleased about, it is the same
-   arithmetic reached from a different direction. That capstone had 600
+   **Matching the other capstone's $d=9$** is the same arithmetic reached
+   from a different direction. That capstone had 600
    gates at a $1\%$ failure target, giving a budget of
    $1.667\times10^{-5}$; this one has 3100 gates at a $5\%$ target,
    giving $1.613\times10^{-5}$. Nearly the same number, so nearly the
@@ -613,7 +570,7 @@ still under active research.
 
    </details>
 
-3. If this toy circuit needed `logicalQubitCount` $= 6$ logical qubits
+3. If this toy circuit needed $6$ logical qubits
    instead of $2$ (holding the code distance, patch size, and
    $15$-patch factory fixed), recompute the compute qubits, the total
    physical qubits, and the factory's share of the total. Which of the
@@ -627,11 +584,17 @@ still under active research.
    give
 
    $$
-   726 \text{ data} + 720 \text{ ancilla} = 1446 \text{ compute qubits},
+   \begin{gathered}
+   726 \text{ data} + 720 \text{ ancilla} \\
+   = 1446 \text{ compute qubits},
+   \end{gathered}
    $$
 
    $$
-   N_{\text{physical}} = 1446 + 3615 = 5061, \qquad \frac{3615}{5061} = 71.4\% .
+   \begin{gathered}
+   N_{\text{physical}} = 1446 + 3615 = 5061, \\
+   \frac{3615}{5061} = 71.4\% .
+   \end{gathered}
    $$
 
    That is the Fault Tolerance Frontiers capstone's figure exactly, and
@@ -651,14 +614,13 @@ still under active research.
    the same six logical qubits. The share is a statement about how many
    patches the algorithm needs, and nothing else.
 
-   **Read the direction carefully, because it flatters the wrong
-   conclusion.** Going from 2 logical qubits to 6 dropped the factory's
+   **Read the direction carefully.** Going from 2 logical qubits to 6 dropped the factory's
    share from $88.2\%$ to $71.4\%$, and it did not save a single qubit:
    the factory still costs $3615$, and the machine grew from $4097$ to
    $5061$. The percentage fell because the denominator rose. Nothing
    improved.
 
-   **And the deeper caveat, which applies to both capstones.** This model
+   **A deeper caveat applies to both capstones.** This model
    holds the factory fixed at one 15-patch round while tripling the size
    of the computation. A circuit on 6 logical qubits is a bigger circuit
    with more T gates, needing magic states faster, and a single
@@ -673,7 +635,7 @@ still under active research.
 4. The lesson's magic-state factory achieves a $\approx 92\times$
    headroom below the per-gate budget by distilling at
    $p_{\text{in}} = p_{\text{th}}/10 = 0.001$. Recompute
-   `distillationOutputError` and the resulting headroom if the device
+   the distillation output error and the resulting headroom if the device
    can only reach $p_{\text{in}} = p_{\text{th}}/5 = 0.002$ instead, and
    state whether a single round of $15$-to-$1$ distillation still
    clears the lesson's per-gate budget of $3.226\times10^{-6}$.
@@ -682,7 +644,10 @@ still under active research.
    <summary>Answer</summary>
 
    $$
-   p_{\text{out}} = 35\,(0.002)^3 = 35\times8\times10^{-9} = 2.8\times10^{-7},
+   \begin{aligned}
+   p_{\text{out}} &= 35\,(0.002)^3 = 35\times8\times10^{-9}\\
+   &= 2.8\times10^{-7},
+   \end{aligned}
    $$
 
    $$
@@ -696,7 +661,7 @@ still under active research.
    input error rate multiplies the output error by $2^3=8$, and the
    headroom falls by the same factor of $8$, from $92$ to $11.5$. Every
    factor of two in the injected state's quality is worth a factor of
-   eight at the factory's output, which is the single strongest argument
+   eight at the factory's output, which is the strongest argument
    for spending effort on the injection protocol rather than on adding
    distillation rounds.
 
@@ -734,9 +699,9 @@ still under active research.
 ## Summary
 
 - The full pipeline this capstone connects has four stages: (1) check
-  classical simulability first (When Classical Simulation Works), which
-  this lesson's own $2$-qubit toy circuit fails trivially,
-  by design; (2) count T-gates via Clifford+T synthesis, a simple
+  classical simulability first (When Classical Simulation Works), where
+  the $2$-qubit toy circuit stops at once, being trivially simulable by
+  design; (2) count T-gates via Clifford+T synthesis, a simple
   multiplication here giving $N_T=600$; (3) apply a device's
   routing/SWAP overhead (Noise-Aware Compilation), inflating the
   two-qubit gate count from {totalTwoQubitGates} to
@@ -750,23 +715,16 @@ still under active research.
   is {(factoryShareOfTotal * 100).toFixed(1)}% of it: the same
   factory-dominance finding the fault-tolerance capstone reached,
   recurring here at a different logical-qubit count.
-- Stages 1–3 are solved, routine engineering practice; Stage 4's
-  *method* is equally solid, but its numeric inputs (achieved physical
-  error rate, decoder throughput, code/architecture choice) are still
-  active research, and an honest resource estimate says so explicitly
-  rather than presenting every stage as equally certain.
-
-## How Much of This Pipeline Is Literature
+- Counting and routing (Stages 2 and 3) are routine engineering practice;
+  Stage 4's *method* is equally solid, but its numeric inputs (achieved
+  physical error rate, decoder throughput, code/architecture choice) are
+  still active research, and a resource estimate should say so rather than
+  present every stage as equally certain.
 
 Every number in this pipeline, on both the compilation side and the
-fault-tolerance side, came from a chosen toy circuit and a chain of
-assumptions stated out loud. Someone else's estimate will not hand you
-the assumptions that cleanly, and reading one well means finding them
-yourself.
-
-<NextDiscovery>
-  [How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
-  takes up the last skill this track builds: evaluating someone else's
-  pipeline, run on a real algorithm, when its assumptions are buried in
-  the methods section rather than listed for you.
-</NextDiscovery>
+fault-tolerance side, came from a chosen toy circuit and a chain of stated
+assumptions. Someone else's estimate will not hand them to you that cleanly,
+and reading one well means finding them yourself. Next:
+[How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
+is about evaluating someone else's pipeline, run on a real algorithm, when
+its assumptions are buried in the methods section and not listed for you.

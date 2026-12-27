@@ -25,7 +25,7 @@ import { PROBLEM_METAS } from "./problemMeta.generated";
  * `registry.ts` remains the home of the full-`Problem` lookups
  * (`getProblem`, `getProblemsForLesson`, `getCourseCheckpointProblems`, ...)
  * for the consumers that genuinely need question/answer content: the
- * `/problems/[slug]` page render, `DailyPuzzle`, and `CourseCheckpoint`.
+ * `/problems/[slug]` page render and `CourseCheckpoint`.
  * If you only need metadata, import from here instead.
  */
 

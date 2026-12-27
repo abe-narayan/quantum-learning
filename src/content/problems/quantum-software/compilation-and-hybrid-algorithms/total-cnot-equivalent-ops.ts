@@ -10,7 +10,7 @@ export const totalCnotEquivalentOps: NumericProblem = {
     title: "Total CNOT-Equivalent Operations After Transpilation",
     course: "compilation-and-hybrid-algorithms",
     lesson: "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation",
-    difficulty: "advanced",
+    difficulty: "beginner",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["transpilation"],

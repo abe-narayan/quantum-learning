@@ -2,7 +2,29 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
+import { VectorDiagramExplorer } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+
+export const signedNumber = (v) => {
+  const r = Math.round(v * 100) / 100;
+  const size = Math.abs(r);
+  return (r < 0 ? "−" : "") + (Number.isInteger(size) ? String(size) : size.toFixed(2));
+};
+export const complexText = (x, y) =>
+  `${signedNumber(x)} ${Math.round(y * 100) < 0 ? "−" : "+"} ${signedNumber(Math.abs(y)).replace(/^1$/, "")}i`;
+export const quarterTurnFrame = (step) => {
+  const angle = Math.atan2(1, 2) + (step * Math.PI) / 12;
+  const x = Math.sqrt(5) * Math.cos(angle);
+  const y = Math.sqrt(5) * Math.sin(angle);
+  return {
+    paramLabel: `z = ${complexText(x, y)}, iz = ${complexText(-y, x)}`,
+    vectors: [
+      { label: "z", x, y, role: "part" },
+      { label: "iz", x: -y, y: x },
+      { label: "i²z = −z", x: -x, y: -y, role: "reference" }
+    ]
+  };
+};
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/complex-numbers-for-physics"
@@ -11,17 +33,18 @@ export const practiceProblems = getProblemMetaForLesson(
 export const rootsOfUnityFrame = (n) => ({
   paramLabel: `n = ${n}`,
   vectors: Array.from({ length: n }, (_, k) => ({
-    label: `z${k}`,
+    label: `z_${k}`,
     x: Math.cos((2 * Math.PI * k) / n),
     y: Math.sin((2 * Math.PI * k) / n),
-    color: k === 0 ? "accent" : "brand"
+    role: k === 0 ? "main" : "part",
+    arc: k === 1 ? "2π/n" : undefined
   }))
 });
 
 export const lessonMeta = {
   title: "Complex Numbers for Physics",
   description:
-    "Why physics needs numbers beyond the real line, and the full toolkit (conjugation, modulus, polar form, Euler's formula derived from first principles) that everything else in this course builds on.",
+    "Conjugates, modulus, polar form and Euler's formula, and why quantum mechanics needs them.",
   course: "mathematical-foundations",
   module: "complex-numbers-for-physics",
   order: 1,
@@ -30,8 +53,8 @@ export const lessonMeta = {
   prerequisites: [],
   objectives: [
     "Perform arithmetic with complex numbers in rectangular and polar form",
-    "Derive Euler's formula from the power series for e^x, cos θ, and sin θ (all three stated in this lesson, with no calculus required) and use it to multiply complex numbers by adding phases",
-    "Explain, at least informally, why physics needs complex numbers rather than treating them as a bookkeeping trick",
+    "Derive Euler's formula from the power series for $e^x$, $\\cos\\theta$, and $\\sin\\theta$, and use it to multiply complex numbers by adding phases",
+    "Explain, at least informally, why quantum mechanics is written with complex numbers, and which real-number alternative experiments have ruled out",
   ],
   related: [
     {
@@ -41,66 +64,61 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Real numbers predict the wrong physics">
-  Quantum mechanics is not merely easier with complex numbers. Build the
-  theory with real numbers only and it predicts different, wrong physics.
-  Experiments have been done to check.
-</LessonHook>
+<LessonHook />
 
-## The equation real numbers cannot solve
+## Why real numbers are not enough
 
-Real numbers can't solve $x^2 = -1$. For most of the history of mathematics
-that was fine: nothing in ordinary experience needed such a solution. Then
-physics ran into equations whose *real* solutions didn't tell the whole
-story. A damped oscillator's equation of motion, an AC circuit's voltage,
+Real numbers can't solve $x^2 = -1$. Complex numbers entered mathematics
+through algebra: in 1572 Rafael Bombelli showed that the formula for solving
+cubic equations can pass through square roots of negative numbers on its way
+to a perfectly real root. Physics took them up later. A
+damped oscillator's equation of motion, an AC circuit's voltage,
 a wave's oscillation, all have natural descriptions in terms of a number
 system where $\sqrt{-1}$ exists. In classical physics, complex numbers are
 almost always a convenience: you do the calculation with them and take
 the real part at the end, and you could have done the whole thing with
 sines and cosines instead, just more painfully.
 
-Quantum mechanics is different. The complex numbers aren't a shortcut you
-could avoid with more work. The theory's central objects (amplitudes) are
-inherently complex, and a version of quantum mechanics built only from real
-numbers predicts different, wrong physics. Experiments have been run
-specifically to check this. We won't prove that claim here (it
-takes the whole framework this course builds to even state precisely),
-but it's why this course starts with complex arithmetic rather than
-vectors or physics.
+Quantum mechanics is different. The theory's central objects (amplitudes) are
+complex from the start, and no real part is taken at the end. Real-number
+versions that reproduce every prediction can be built, but only by changing
+other rules too, such as how separate systems are combined. Keep the usual
+combination rule and insist on real numbers, and you get a theory that predicts
+different results in certain entangled, multi-source scenarios.
+Experiments in the 2020s tested that theory and ruled it out.
 
 <Callout type="note">
-**What this lesson assumes.** Algebra, plus trigonometry in radians:
-$\sin$, $\cos$, and the unit circle. No calculus. Euler's formula is
-derived here rather than quoted, and the derivation runs on three power
-series; those series are stated and checked numerically in their own
-section before the derivation uses them, so you don't need to have met
-them before. The one step that does come from calculus is named where
-it's used rather than slipped past.
+You need algebra and trigonometry in radians ($\sin$, $\cos$, the unit
+circle). No calculus.
 </Callout>
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Leonhard_Euler.jpg"
-  alt="1753 pastel portrait of Leonhard Euler by Jakob Emanuel Handmann"
-  caption="Leonhard Euler. His formula, derived later in this lesson, rewrites cos θ + i sin θ as a single complex exponential and ties that exponential directly to rotation. Portrait by Jakob Emanuel Handmann, 1753."
-  credit="Jakob Emanuel Handmann / Kunstmuseum Basel / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Leonhard_Euler.jpg"
-  license="Public domain"
-/>
 
 ## Multiplying by i is a quarter turn
 
 A complex number $z = a + bi$ can be pictured as a point $(a, b)$ in the
 **complex plane**, rather than a point on a line. Addition
-works just like vector addition. Multiplication is where something new
-happens: multiplying by $i$ doesn't move you along either axis. It
-**rotates** you $90°$ counterclockwise. Check it directly: $i \cdot (a + bi) = ai +
-bi^2 = -b + ai$, which is the point $(a,b)$ rotated a quarter turn. Once
-you see multiplication as a geometric operation (rotate and rescale) rather
-than an algebra rule, polar form and Euler's formula stop looking
-mysterious. They are the natural language for describing rotation and
-scaling, and nothing more than that.
+works just like vector addition. Multiplying by $i$ **rotates** a point
+$90°$ counterclockwise. Check it directly: $i \cdot (a + bi) = ai +
+bi^2 = -b + ai$, which is the point $(a,b)$ rotated a quarter turn. Read
+multiplication as a geometric operation (rotate and rescale), and polar form
+and Euler's formula turn out to be rotation and scaling written compactly.
 
-## From power series to Euler's formula
+The picture starts at $z = 2+i$, where the rule gives $iz = -1+2i$. Both
+arrows have modulus $\sqrt5$, and they meet at a right angle.
+
+<InteractiveSection
+  title="Multiplying by i turns an arrow a quarter turn counterclockwise"
+  description="Its length stays the same. Drag $z$ around the plane, or use the slider, and iz stays 90° ahead of it. Multiplying by i a second time adds another quarter turn, which lands on the dashed arrow −$z$: that is $i^2 = -1$ drawn as a half turn.">
+  <VectorDiagramExplorer
+    frames={Array.from({ length: 24 }, (_, i) => quarterTurnFrame(i))}
+    sliderLabel="Turn z"
+    axes={{ x: "Re", y: "Im" }}
+    perpendicular={[["z", "iz"], ["iz", "i²z = −z"]]}
+    drag="z"
+    ariaLabel="The complex plane with three arrows of equal length from the origin: z, then iz a quarter turn counterclockwise from it, then minus z a further quarter turn on, with a right angle marked between each neighboring pair"
+  />
+</InteractiveSection>
+
+## Arithmetic, polar form and Euler's formula
 
 ### Rectangular form and arithmetic
 
@@ -115,7 +133,10 @@ $$
 Multiplication follows from distributing and using $i^2 = -1$:
 
 $$
-(a+bi)(c+di) = ac + adi + bci + bdi^2 = (ac - bd) + (ad+bc)i
+\begin{aligned}
+(a+bi)(c+di) &= ac + adi + bci + bdi^2 \\
+&= (ac - bd) + (ad+bc)i
+\end{aligned}
 $$
 
 ### Conjugation and modulus
@@ -125,7 +146,11 @@ part. Multiplying $z$ by its own conjugate always gives a non-negative real
 number:
 
 $$
-zz^* = (a+bi)(a-bi) = a^2 - abi + abi - b^2i^2 = a^2+b^2
+\begin{aligned}
+zz^* &= (a+bi)(a-bi) \\
+&= a^2 - abi + abi - b^2i^2 \\
+&= a^2+b^2
+\end{aligned}
 $$
 
 That non-negative real quantity defines the **<Term id="modulus">modulus</Term>**:
@@ -134,10 +159,12 @@ $$
 |z| = \sqrt{zz^*} = \sqrt{a^2+b^2}
 $$
 
-This single fact, that $zz^*$ is always real and non-negative, is the reason
-complex numbers can be turned into probabilities at all: whatever a
+Because $zz^*$ is always real and non-negative, complex numbers can be
+turned into probabilities: whatever a
 "<Term id="amplitude">probability amplitude</Term>" turns out to be, multiplying it by its own
-conjugate always produces something you can legally call a probability.
+conjugate produces a real number that is never negative, which is the
+first thing a probability has to be. Normalization, met later, keeps it from
+exceeding 1.
 
 ### Polar form
 
@@ -149,16 +176,15 @@ $$
 z = a+bi = r(\cos\theta + i\sin\theta), \qquad r = |z|
 $$
 
-The step after this one rewrites $\cos\theta + i\sin\theta$ as a single
-exponential. The only tool it needs is the power series, so that comes
-first.
+Writing $\cos\theta + i\sin\theta$ as a single exponential takes one tool,
+the power series.
 
-### The power series this lesson borrows
+### Three power series
 
 A **power series** is a polynomial with infinitely many terms. Some
 functions can be written as one, and where they can, the infinite
-polynomial doesn't approximate the function: it equals it. Three such
-expansions are all the next section uses, with $\theta$ in radians and
+polynomial doesn't approximate the function: it equals it. We need three
+such expansions, with $\theta$ in radians and
 $n! = 1\cdot 2\cdots n$:
 
 $$
@@ -173,12 +199,12 @@ $$
 \sin\theta = \theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots
 $$
 
-Where these come from is calculus. A <Term id="taylor-series">power
+These come from calculus. A <Term id="taylor-series">power
 series of this kind</Term> is built from a function's derivatives at a
-single point, and proving that the infinite sum reproduces the function is
-a theorem, not an observation. This lesson doesn't prove it. What you can
-do with arithmetic alone is check it. Put $x = 1$ into the first series
-and add the first seven terms:
+single point, and the fact that the infinite sum reproduces the function is
+a theorem, which we take without proof. You can still check it with
+arithmetic. Put $x = 1$ into the first series and add the first seven
+terms:
 
 $$
 1 + 1 + \tfrac{1}{2} + \tfrac{1}{6} + \tfrac{1}{24} + \tfrac{1}{120} + \tfrac{1}{720} = 2.718055\ldots
@@ -191,77 +217,75 @@ $\theta = 0.5$ and keep three terms: $1 - 0.125 + 0.00260416\ldots =
 decimal places. Adding the next term, $-\theta^6/6!$, closes the gap to
 under $10^{-7}$.
 
-The derivation below takes one step further than any of those checks
-covers: it substitutes a complex number, $i\theta$, into the series for
-$e^x$. That the series still converges for complex inputs, and that its
-terms may be regrouped into two separate real series without changing the
-sum, are results from complex analysis. They are used here on citation,
-not proved. Everything after the substitution is ordinary algebra with
-$i^2 = -1$.
-
-<Callout type="note">
-**If power series are new to you.** One fact carries the whole derivation:
-the three expansions above are exact, not approximations. Nothing in the
-next section differentiates, integrates, or takes a limit. It
-substitutes, applies $i^2 = -1$, and sorts terms into two groups. The
-machinery behind the three series (Taylor's theorem, convergence, radius
-of convergence) belongs to a first calculus course, and the
-[glossary entry on Taylor series](/glossary#taylor-series) is the short
-version. You can come back for it later without losing anything here.
-</Callout>
-
-Before reading the derivation, predict what kind of relationship it
-establishes.
+The derivation needs one more thing: it puts a complex number, $i\theta$,
+into the series for $e^x$. Complex analysis guarantees that the series still
+converges there, and that its terms may be regrouped into two separate real
+series without changing the sum. We take both results without proof.
+Everything after the substitution is ordinary algebra with $i^2 = -1$.
 
 <PredictBeforeReveal
-  question="Is the identity e^iθ = cos θ + i sin θ exact for every real θ, or just a convenient approximation?"
+  question="The function $e^x$ grows without limit as $x$ grows. Put $x = i\theta$ into its series. As $\theta$ grows, what happens to the modulus of $e^{i\theta}$?"
   options={[
-    { label: "Exact for every real θ", value: "exact" },
-    { label: "An approximation, good for small θ", value: "approx" },
-    { label: "Exact only at θ = 0", value: "trivial" },
-    { label: "It depends on whether the series converges", value: "conditional" },
+    { label: "It grows, as $e^x$ does", value: "grows" },
+    { label: "It stays equal to 1", value: "one" },
+    { label: "It shrinks toward 0", value: "shrinks" },
   ]}
-  correctValue="exact"
-  explanation="It's exact, for every real θ, with no approximation anywhere. Substituting x = iθ into the Taylor series for e^x and separating real from imaginary terms reproduces the Maclaurin series for cos θ and sin θ term by term, not approximately. A direct consequence: e^iθ has modulus exactly 1 for every θ, no matter how large θ gets, so multiplying by it only ever rotates a number and never stretches it."
+  correctValue="one"
+  explanation="It stays exactly 1. Separating the real terms of the series from the imaginary ones reproduces the Maclaurin series for $\cos \theta$ and $\sin \theta$ term by term, and $\cos^2\theta + \sin^2\theta = 1$. The powers of $i$ turn successive terms through a quarter turn each, so they largely cancel instead of piling up. Multiplying by $e^{i\theta}$ therefore only ever rotates a number and never stretches it."
 />
 
 ### Deriving Euler's formula
 
 The expression $\cos\theta + i\sin\theta$ turns out to equal a single
-exponential, $e^{i\theta}$: this is **Euler's formula**. The prediction
-above claimed exact equality, not approximation, which is a strong enough
-claim to earn a real derivation rather than a citation. The series for
+exponential, $e^{i\theta}$. This is **Euler's formula**. The series for
 $e^x$ from the previous section converges for complex inputs too, so
 substitute $x = i\theta$.
 
 <DerivationSteps>
-  <DerivationStep annotation="Substitute x = iθ directly into the Taylor series for e^x.">
+  <DerivationStep annotation="Substitute $x=i\theta$ directly into the Taylor series for $e^x$.">
 $$
-e^{i\theta} = 1 + i\theta + \frac{(i\theta)^2}{2!} + \frac{(i\theta)^3}{3!} + \frac{(i\theta)^4}{4!} + \frac{(i\theta)^5}{5!} + \cdots
-$$
-  </DerivationStep>
-  <DerivationStep annotation="Use i²=-1, i³=-i, i⁴=1, i⁵=i, … (the pattern repeats every four powers), and separate real terms (even powers of iθ) from imaginary terms (odd powers).">
-$$
-e^{i\theta} = \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\text{this is }\cos\theta} \;+\; i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\text{this is }\sin\theta}
+\begin{aligned}
+e^{i\theta} = 1 + i\theta &+ \frac{(i\theta)^2}{2!} + \frac{(i\theta)^3}{3!} \\
+&+ \frac{(i\theta)^4}{4!} + \frac{(i\theta)^5}{5!} + \cdots
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="The two bracketed series are the Maclaurin series for cos θ and sin θ, term by term. That identification is Euler's formula.">
+  <DerivationStep annotation="Use $i^2=-1$, $i^3=-i$, $i^4=1$, $i^5=i$, … (the pattern repeats every four powers), and separate real terms (even powers of $i\theta$) from imaginary terms (odd powers).">
+$$
+\begin{aligned}
+e^{i\theta} ={}& \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\text{this is }\cos\theta} \\
+&{}+ i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\text{this is }\sin\theta}
+\end{aligned}
+$$
+  </DerivationStep>
+  <DerivationStep annotation="The two bracketed series are the Maclaurin series for $\cos\theta$ and $\sin\theta$, term by term. That identification is Euler's formula.">
 $$
 e^{i\theta} = \cos\theta + i\sin\theta \qquad\Longrightarrow\qquad z = re^{i\theta}
 $$
   </DerivationStep>
 </DerivationSteps>
 
-A useful immediate consequence: $|e^{i\theta}| = \sqrt{\cos^2\theta+\sin^2\theta} = 1$
-for every real $\theta$. Multiplying by $e^{i\theta}$ never changes a
-number's modulus. It only rotates it. Keep this fact; it resurfaces
-directly in the Unitary Operators lesson. Watching the point trace the
-circle makes the identity register as geometry instead of symbols on a
-page:
+So every complex number is its two polar coordinates in one short product:
+
+<LabeledEquation labels={[
+  { term: "t-cn-r", symbol: "r", text: "modulus: distance from 0", narrow: "modulus", side: "below" },
+  { term: "t-cn-theta", symbol: "θ", text: "phase: angle from the real axis", narrow: "phase", side: "above" },
+]}>
+
+$$
+z = \term{t-cn-r}{r}\,e^{i\term{t-cn-theta}{\theta}}
+$$
+
+</LabeledEquation>
+
+An immediate consequence is that $|e^{i\theta}| = \sqrt{\cos^2\theta+\sin^2\theta} = 1$
+for every real $\theta$, so multiplying by $e^{i\theta}$ rotates a number and
+never changes its modulus. Unitary operators do the same for vectors, keeping
+every length fixed. You can watch the point go around the circle here:
 
 <InteractiveSection
-  title="Sweep θ, trace the unit circle"
-  description="Set the phase slider to sweep from 0 to 2π, keeping one eye on the point's path and the other on the modulus readout, and settle which of the two the sweep is actually changing. The point you are watching is e^iθ. Now change the magnitude away from 1: does the point still trace a circle, and if so, what changes about it?"
+  title="Sweep $\theta$, trace the unit circle"
+  description="First drag the point out to the circle, so that $|z| = 1$ and the point is $\exp(i\theta)$. Then drag the phase slider through one full turn (it runs from −180° to 180°), watching the point and the magnitude readout: which of the two does the sweep change? Then set $a = 0.5$ and $b = 0$ and sweep again. Does the point still trace a circle, and what is different about it?"
   mode="observe">
   <LazyComplexAmplitudeExplorer />
 </InteractiveSection>
@@ -307,41 +331,46 @@ z_k = e^{2\pi i k/n}, \qquad k = 0, 1, \ldots, n-1
 $$
 
 These $n$ **roots of unity** sit evenly spaced around the unit circle.
-They'll reappear if you go on to study the quantum Fourier transform,
-where this exact spacing is the whole mechanism.
+They come back in the quantum Fourier transform, where this spacing is the
+whole mechanism.
 
 <InteractiveSection
-  title="Scrub n, watch the roots of unity space themselves out"
-  description="Drag the slider to change n. Each frame plots all n roots of unity, one for each k from 0 to n−1, as unit vectors, with the root at 1 highlighted. Measure the angular gap between two neighbouring roots at n = 3, then at n = 8, and decide whether that gap depends on which neighbouring pair you picked."
+  title="Change n and watch the spacing of the roots"
+  description="Drag the slider to change $n$. All $n$ roots of unity, one for each $k$ from 0 to $n-1$, are drawn as unit vectors, with the root at 1 heavier. Measure the angle between two neighboring roots at $n = 3$, then at $n = 8$. Does it depend on which neighboring pair you picked?"
   mode="observe">
   <VectorDiagramExplorer
     frames={Array.from({ length: 7 }, (_, i) => rootsOfUnityFrame(i + 2))}
     sliderLabel="Number of roots n"
+    axes={{ x: "Re z", y: "Im z" }}
+    unitCircle
     ariaLabel="The n-th roots of unity plotted as unit vectors evenly spaced around the unit circle, for n scrubbable from 2 to 8"
   />
 </InteractiveSection>
 
-### A forward look: complex numbers as $2\times2$ real matrices
+### Complex numbers as $2\times2$ real matrices
 
-Here is a fact that previews the rest of this course: the number $i$ can be
-represented by the real matrix $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, a
-$90°$ rotation matching the quarter-turn picture this lesson opened with,
-and a general complex number $a+bi$ by
+The number $i$ can also be represented by the real matrix
+$\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, a $90°$ rotation that matches the
+quarter turn above, and a general complex number $a+bi$ by
 $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$. Multiply two such matrices and
 check that the result matches complex multiplication:
 
 $$
-\begin{pmatrix}a&-b\\b&a\end{pmatrix}\begin{pmatrix}c&-d\\d&c\end{pmatrix} = \begin{pmatrix}ac-bd & -(ad+bc)\\ad+bc & ac-bd\end{pmatrix}
+\begin{aligned}
+&\begin{pmatrix}a&-b\\b&a\end{pmatrix}\begin{pmatrix}c&-d\\d&c\end{pmatrix} \\
+&\quad= \begin{pmatrix}ac-bd & -(ad+bc)\\ad+bc & ac-bd\end{pmatrix}
+\end{aligned}
 $$
 
 which is the matrix for $(ac-bd)+(ad+bc)i$, the rectangular-form
-product derived above. Complex numbers aren't *needed* in some absolute
-sense (they can be simulated by real $2\times2$ matrices), but they're
-dramatically more convenient. Once this course reaches Linear Operators,
-you'll have the language to see this as: complex numbers are one
-particular, especially simple, family of linear operators.
+product derived above. A real $2\times2$ matrix can stand in for a single complex number, so
+arithmetic alone doesn't need $i$. That doesn't undo the result about
+quantum mechanics, because the stand-in doubles every dimension and loses the
+clean tensor-product bookkeeping for several independent sources, which is
+what the experiments probed. In the language of linear operators, complex
+numbers are one particular, especially simple, family of them.
 
-## Amplitudes carry a phase as well as a size
+## Modulus and phase of a quantum amplitude
 
 In quantum mechanics, a state is described by complex numbers called
 **probability amplitudes**. An amplitude's modulus-squared will turn out to
@@ -349,54 +378,64 @@ be a probability (the Probability and Quantum States lesson makes this
 precise); its **phase** carries information a plain probability can't:
 two amplitudes with the same modulus but different phases behave
 differently when added together, which is the origin of quantum
-interference. None of that can be built from real numbers alone in a way
-that reproduces the actual experimental results. Real amplitudes can
-still cancel (interfere) when they have opposite sign, but real numbers
-give you only two "directions" (positive and negative) to interfere with,
-while a complex phase gives you a full continuous circle of them. That
-richer structure is what the rest of quantum mechanics needs.
+interference. Real amplitudes can still cancel when they have opposite
+sign, but real numbers give you only two "directions" (positive and
+negative) to interfere with, while a complex phase gives you a full
+continuous circle of them. Single-system interference alone does not force
+the complex numbers; the entangled-source tests mentioned earlier go
+further, and rule out the real-number theory that keeps the usual rule for
+combining systems.
 
-## Euler's identity, and the cube roots of unity
+## Worked example: Euler's identity and cube roots of unity
 
 **Compute $e^{i\pi}$, and find the three cube roots of unity.**
 
 Euler's formula with $\theta=\pi$: $e^{i\pi} = \cos\pi + i\sin\pi = -1 + 0
-= -1$. This is **Euler's identity**, $e^{i\pi}+1=0$, often called the most
-beautiful equation in mathematics for tying together five fundamental
-constants, but it's nothing more than Euler's formula evaluated at one
-particular angle.
+= -1$. This is **Euler's identity**, $e^{i\pi}+1=0$. It ties together five
+fundamental constants and is often called the most beautiful equation in
+mathematics, though it is just Euler's formula at one particular angle.
 
 For the cube roots of unity ($n=3$ in the roots-of-unity formula above):
 
 $$
-z_k = e^{2\pi i k/3}, \quad k=0,1,2 \quad\Longrightarrow\quad z_0 = 1,\quad z_1 = e^{2\pi i/3} = -\tfrac12+\tfrac{\sqrt3}{2}i,\quad z_2 = e^{4\pi i/3} = -\tfrac12-\tfrac{\sqrt3}{2}i
+z_k = e^{2\pi i k/3}, \qquad k=0,1,2
+$$
+
+which gives
+
+$$
+\begin{aligned}
+z_0 &= 1 \\
+z_1 &= e^{2\pi i/3} = -\tfrac12+\tfrac{\sqrt3}{2}i \\
+z_2 &= e^{4\pi i/3} = -\tfrac12-\tfrac{\sqrt3}{2}i
+\end{aligned}
 $$
 
 You can verify $z_1^3=1$ directly: $z_1^3 = e^{2\pi i} = \cos(2\pi)+i\sin(2\pi)=1$. ✓
 
-## i is a fixed object, not an unknown
+## Common mistakes
 
-<Callout type="note">
-**Treating $i$ as an unknown to "solve for" instead of a fixed object with
-$i^2=-1$.** Once you accept the definition, every subsequent step is
-ordinary algebra: the only special rule you ever need is $i^2=-1$.
+<Callout type="mistake">
+Treating $i$ as an unknown to "solve for". It is a fixed object with
+$i^2=-1$, and once you accept that definition every later step is ordinary
+algebra.
 </Callout>
 
-<Callout type="note">
-**Confusing a complex number with its modulus.** $z$ carries both magnitude
+<Callout type="mistake">
+Confusing a complex number with its modulus. $z$ carries both magnitude
 *and* phase; $|z|$ throws the phase away entirely. A quantum amplitude and
 its modulus are not interchangeable: the modulus alone can't reproduce
 interference.
 </Callout>
 
 <Callout type="warning">
-**$|z_1+z_2| \neq |z_1|+|z_2|$ in general.** Moduli only add when the two
+In general $|z_1+z_2| \neq |z_1|+|z_2|$. Moduli only add when the two
 numbers point in the same direction (same phase). This inequality is what
 makes interference possible: two amplitudes of equal modulus but opposite
 phase can sum to a modulus of zero.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $(2+3i)(1-i)$ in rectangular form.
 
@@ -404,7 +443,10 @@ phase can sum to a modulus of zero.
    <summary>Answer</summary>
 
    $$
-   (2+3i)(1-i) = 2 - 2i + 3i - 3i^2 = 2 + i + 3 = 5 + i.
+   \begin{aligned}
+   (2+3i)(1-i) &= 2 - 2i + 3i - 3i^2 \\
+   &= 2 + i + 3 = 5 + i.
+   \end{aligned}
    $$
 
    Expand as with any two binomials, then apply $i^2 = -1$ exactly once, at the
@@ -427,7 +469,10 @@ phase can sum to a modulus of zero.
    <summary>Answer</summary>
 
    $$
-   r = \sqrt{(-1)^2 + 1^2} = \sqrt2, \qquad \theta = \frac{3\pi}{4}, \qquad z = \sqrt2\,e^{i3\pi/4}.
+   \begin{aligned}
+   r &= \sqrt{(-1)^2 + 1^2} = \sqrt2, \qquad \theta = \frac{3\pi}{4}, \\
+   z &= \sqrt2\,e^{i3\pi/4}.
+   \end{aligned}
    $$
 
    The modulus is Pythagoras on the components. The argument requires attention
@@ -437,10 +482,10 @@ phase can sum to a modulus of zero.
 
    The naive computation $\theta = \arctan(b/a) = \arctan(1/{-1}) = \arctan(-1) = -\pi/4$
    returns a fourth-quadrant angle, which points at $1-i$, the reflection of
-   the number actually asked about. The cause is structural rather than
-   careless: $\arctan$ has range $(-\pi/2,\pi/2)$, a half turn, so it cannot
-   distinguish $z$ from $-z$, and the division $b/a$ has already destroyed the
-   information needed to tell them apart. The repair is to add $\pi$ whenever
+   the number asked about. It happens because $\arctan$ has range
+   $(-\pi/2,\pi/2)$, only a half turn, so it cannot distinguish $z$ from $-z$,
+   and the division $b/a$ has already destroyed the information needed to tell
+   them apart. The repair is to add $\pi$ whenever
    the real part is negative: $-\pi/4 + \pi = 3\pi/4 \checkmark$. This is
    why numerical libraries provide a two-argument `atan2(b, a)`,
    which sees both signs.
@@ -464,20 +509,22 @@ phase can sum to a modulus of zero.
    De Moivre raises modulus and argument separately:
 
    $$
-   (1+i)^4 = \left(\sqrt2\right)^4 e^{i\cdot4\cdot\pi/4} = 4\,e^{i\pi} = 4(-1) = -4.
+   \begin{aligned}
+   (1+i)^4 &= \left(\sqrt2\right)^4 e^{i\cdot4\cdot\pi/4} \\
+   &= 4\,e^{i\pi} = 4(-1) = -4.
+   \end{aligned}
    $$
 
-   The point of the hint is that the polar route is not merely a shortcut here,
-   it is the difference between one line and three rounds of binomial
-   expansion. That gap widens fast: $(1+i)^{20}$ is a moment's work in polar
+   The hint saves work: the polar route takes one line, where expanding the
+   binomial takes three rounds. That gap widens fast: $(1+i)^{20}$ is a moment's work in polar
    form and unpleasant in rectangular form.
 
    A useful cross-check is the halfway result. $(1+i)^2 = 1 + 2i + i^2 = 2i$,
    and squaring again gives $(2i)^2 = 4i^2 = -4 \checkmark$.
 
    The error to avoid is raising the modulus while forgetting to multiply the
-   argument, giving $4e^{i\pi/4} = 2\sqrt2(1+i)$. De Moivre does two things at
-   once, and only one of them is exponentiation.
+   argument, giving $4e^{i\pi/4} = 2\sqrt2(1+i)$. De Moivre raises the modulus
+   to the power and multiplies the argument by it.
 
    </details>
 
@@ -507,11 +554,11 @@ phase can sum to a modulus of zero.
    structure the discrete Fourier transform is built on, and the reason a
    quantum Fourier transform's phases are powers of $e^{2\pi i/N}$.
 
-   Two consequences worth noticing. Their sum is zero, $1+i-1-i = 0$, as the
+   Two consequences. Their sum is zero, $1+i-1-i = 0$, as the
    symmetry of the square requires and as every complete set of $n$th roots of
-   unity for $n>1$ satisfies. And only two of them are real, which is the
-   concrete sense in which working over $\mathbb{C}$ rather than $\mathbb{R}$
-   is what makes the count come out to exactly the degree of the polynomial.
+   unity for $n>1$ satisfies. Also, only two of them are real, so it takes
+   $\mathbb{C}$ rather than $\mathbb{R}$ to get as many roots as the degree of
+   the polynomial.
 
    The common wrong answer is $\{1,-1\}$: those solve $z^2=1$, and it is easy
    to stop once the real solutions run out. Over $\mathbb{C}$ a degree-4
@@ -529,14 +576,16 @@ phase can sum to a modulus of zero.
    product and only the moduli survive:
 
    $$
-   zz^* = \left(re^{i\theta}\right)\left(re^{-i\theta}\right) = r^2e^{i(\theta-\theta)} = r^2e^0 = r^2.
+   \begin{aligned}
+   zz^* &= \left(re^{i\theta}\right)\left(re^{-i\theta}\right) \\
+   &= r^2e^{i(\theta-\theta)} = r^2e^0 = r^2.
+   \end{aligned}
    $$
 
-   The $\theta$ never had a chance to appear in the answer, which is the whole
-   content of "regardless of $\theta$".
+   No $\theta$ survives, which is what "regardless of $\theta$" means.
 
-   The rectangular route gives the same result and shows why it is not an
-   accident of notation: with $z = a+bi$,
+   The rectangular route gives the same result, so it is not an accident of
+   the polar notation: with $z = a+bi$,
    $zz^* = (a+bi)(a-bi) = a^2 - (bi)^2 = a^2+b^2 = |z|^2$, a difference of
    squares in which the cross terms $-abi$ and $+abi$ cancel.
 
@@ -546,9 +595,9 @@ phase can sum to a modulus of zero.
    global phase is invisible: multiplying $\psi$ by $e^{i\gamma}$ multiplies
    $\psi\psi^*$ by $e^{i\gamma}e^{-i\gamma} = 1$.
 
-   The thing to keep distinct is $z^2$ from $zz^*$. Squaring gives
-   $r^2e^{2i\theta}$, which very much does depend on $\theta$; it is only the
-   conjugate product that is phase-blind.
+   Keep $z^2$ and $zz^*$ apart. Squaring gives
+   $r^2e^{2i\theta}$, which does depend on $\theta$; only the conjugate
+   product drops the phase.
 
    </details>
 
@@ -570,20 +619,14 @@ phase can sum to a modulus of zero.
 - A complex number can be represented as a real $2\times2$ matrix, a
   preview of Linear Operators.
 
-## The same number, written as a 2x2 matrix
+[Complex Numbers for Quantum Mechanics](/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics),
+in the Quantum Computing track, covers the same arithmetic for qubit amplitudes
+and phase gates.
 
-<ChallengePrompt prompt="Using the 2×2 real-matrix representation from this lesson (a+bi ↔ [[a,−b],[b,a]]), represent z=2+3i as a matrix, then compute z² two ways: directly via complex multiplication, and via matrix multiplication. Do the two results match?">
+## Exercise: squaring 2+3i with a 2×2 matrix
+
+<ChallengePrompt prompt="Using the 2×2 matrix form of a+bi above, write z = 2+3i as a matrix and compute z² two ways, by complex multiplication and by matrix multiplication. Do the results match?">
   Square the complex number the ordinary way first, then square the
   matrix using the multiplication rule derived above, and compare
   entries.
 </ChallengePrompt>
-
-<NextDiscovery>
-  Up next, [Vector Spaces](/lessons/quantum-mechanics/mathematical-foundations/vector-spaces): the complex numbers you just built become
-  the *scalars* a vector space is allowed to use, the first step toward
-  describing a quantum state as a vector rather than a single number. If
-  you've studied the Quantum Computing track already, its [Complex Numbers
-  for Quantum Mechanics](/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics) lesson covers the same arithmetic specialized to
-  qubit amplitudes and phase gates; this lesson is the general-purpose
-  version it's built on.
-</NextDiscovery>

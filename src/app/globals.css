@@ -1,1962 +1,1601 @@
-@import "tailwindcss";
-/* This brings in 20 `@font-face` rules, every one of them `font-display:
-   block`, which is KaTeX's own choice and not one this file makes. `block`
-   paints nothing for those glyphs for up to about 3 seconds, so on a slow
-   connection a lesson's prose can render while its equations are still
-   blank. Geist and Fraunces are `swap` and unaffected; the 20 KaTeX woff2
-   faces total 259.8 KB, of which a page uses a subset.
+/* StudyQuantum. The whole visual vocabulary of the site is in this file; the
+   rules behind it are in docs/DESIGN_SYSTEM.md.
 
-   Deliberately NOT overridden to `swap` yet. `swap` on maths is not the
-   obvious win it is on prose: the fallback is Arial, which lacks most of the
-   glyphs involved, so a reader could get tofu and then a reflow instead of a
-   short blank. Which is worse is a question about what it looks like, and
-   nothing in this sprint could render a pixel (the browser tooling was not
-   connected), so changing it would be guessing. Measured, unresolved, and
-   flagged as a pre-launch browser check: load a maths-heavy lesson on a cold
-   cache over a throttled connection and watch the equations. If the blank
-   period reads as broken, the fix is a `@font-face` block re-declaring the
-   KaTeX families with `font-display: swap`. */
-@import "katex/dist/katex.min.css";
-@plugin "@tailwindcss/typography";
+   In one line: a plain grey page where white means "an instrument, or
+   something to answer", and color means physics.
 
-/* ============================================================================
-   StudyQuantum design language — "The Instrument"
-   ============================================================================
-   The site is styled as a research console rather than a document: a deep,
-   layered laboratory ground; hairline-edged instrument panels; a persistent
-   scroll-driven background environment (src/components/field/); and four
-   distinct typographic voices (display / body / technical / mathematical).
+   Every rule sits in a cascade layer. An unlayered rule beats every utility
+   class whatever its specificity, which has caused silent bugs here before
+   (src/lib/design/__tests__/cascadeLayers.test.ts).
 
-   The palette is DARK-FIRST. `:root` below *is* the dark theme, and the light
-   theme is the opt-in override — the inverse of the usual arrangement, and a
-   deliberate one: the visual identity is a deep-space lab, and the default
-   experience (visitor with no stored preference on a light-default OS) should
-   be that, not a white page. Light mode is still fully supported and is a
-   genuine second design ("laboratory notebook" — warm paper, ink, restrained
-   accents), not a de-tuned afterthought.
+   In order: tokens; Tailwind's view of them; base elements; components (page
+   frame, text roles, controls, asides and rows, lesson text, statements,
+   figures, code and tables, math, lesson text on a phone, answers, pointer and
+   waiting, practice list); reduced motion and print. Rules of equal weight are
+   settled by that order, so a rule that moves can change a page. */
+@import "tailwindcss" source("..");
+/* Only what ships: left to itself Tailwind also reads docs and tests, and
+   writes a rule for every class name they mention. */
+@source not "../**/__tests__";
+@source not "../**/*.test.ts";
+@import "../lib/math/temml.css" layer(base);
 
-   Three selectors drive the theme:
-     - `:root`                                     -> dark. The site default,
-                                                     and what a first-time
-                                                     visitor gets whatever
-                                                     their OS is set to.
-     - `:root[data-theme="light"]`                 -> explicit light, chosen
-                                                     in ThemeToggle
-     - `@media (prefers-color-scheme: light)
-          :root[data-theme="system"]`              -> explicit "follow my OS",
-                                                     chosen in ThemeToggle,
-                                                     with the OS saying light
-
-   The middle case used to be `:root[data-theme="system"]`, which made the
-   *absence* of a stored choice mean "follow the OS" — quietly contradicting
-   the paragraph above it. A first-time visitor on a light-default OS got a
-   white page, which is exactly the outcome the dark-first decision exists to
-   prevent. "System" is now an explicit stored value with its own attribute
-   rather than being encoded as the absence of one, so ThemeToggle's three
-   states are three real, distinguishable states and the unset default is the
-   site's own identity.
-
-   The no-flash script in src/app/layout.tsx and ThemeToggle.tsx write
-   "light", "dark" or "system"; the absence of the attribute is dark.
-   ============================================================================ */
-
-/* ----------------------------------------------------------------------------
-   1. Core tokens — dark (default)
-   ---------------------------------------------------------------------------- */
-:root {
-  color-scheme: dark;
-
-  /* Ground. Not pure black: a deep blue-black reads as *space/depth* rather
-     than as an OLED power-saving mode, and gives the glows below something
-     to sit in. The four `--depth-*` steps are the elevation ladder every
-     panel/surface in the app snaps to, so "how raised is this?" is a choice
-     between four named values rather than an ad-hoc opacity. */
-  --depth-0: #05070c;
-  --depth-1: #0c111b;
-  --depth-2: #141a26;
-  --depth-3: #1e2634;
-
-  --background: var(--depth-0);
-  --foreground: #e6ebf4;
-
-  --surface: var(--depth-1);
-  --surface-muted: var(--depth-2);
-  --surface-raised: var(--depth-3);
-
-  /* ~6.9:1 on --depth-0 — comfortably past AA for the small metadata text
-     this is mostly used for, and past AAA for large text. */
-  --muted-foreground: #98a2b6;
-  /* Even quieter voice for de-emphasised technical metadata (units, source
-     ids, axis ticks).
-
-     Held at >= 4.5:1 against the *composited* ground, not just against a flat
-     `--depth-0`. That distinction is load-bearing: the previous `#7b8598`
-     cleared 4.5:1 on the bare page colour and every token test passed, but the
-     `.atmosphere` layer lightens the ground where it is densest, and at the
-     top of a phone viewport — where the 60rem glow pool covers most of a
-     390px-wide screen and the vertical density ramp is at full strength — the
-     real ratio fell to 4.13:1 in Quantum Software and under 4.5:1 in all six
-     pillars. Readouts and units sit exactly there, at the top of a hero.
-     See compositedContrast.test.ts, which measures it. */
-  --subtle-foreground: #858fa2;
-
-  --border: #2b3547;
-  /* For edges that must actually read as a line rather than a suggestion:
-     table rules, active panel outlines, focus containers. */
-  --border-strong: #46536b;
-
-  /* ---------------------------------------------------------------------
-     The chart channel. `--border` is a *panel edge* — deliberately near
-     invisible (1.41:1 on `--surface-muted`), which is right for a hairline
-     around a card and wrong for the axis of a graph. Every figure on this
-     site had been drawing its axes with it.
-
-     `--axis` is for marks a reader must perceive to read the figure at all:
-     the axis lines themselves, tick marks, tick labels, reference/threshold
-     lines, and the outline of a plotted region.
-
-     It is aimed at the *text* bar, not the graphics bar: 4.85:1 on the
-     lightest panel depth (`--surface-raised`) rising to 6.03:1 on the
-     darkest, and 4.56–5.45:1 across the paper theme. SC 1.4.11 would only
-     ask 3:1, but the same token fills tick *labels*, and a tick label is
-     small text that owes 4.5:1 under SC 1.4.3 — an axis token tuned to the
-     graphics bar would have quietly downgraded every numeric label on the
-     site from `--muted-foreground`'s 6.78:1 to a failing 4.19:1. One token
-     that clears the stricter of the two bars is simpler than two tokens
-     nobody would reliably tell apart at a call site.
-
-     It stays a step quieter than `--muted-foreground` (7.36:1 dark) on
-     purpose: the frame of a figure should be legible without competing with
-     the data drawn inside it.
-
-     `--axis-grid` is for background gridlines *only* — the optional ruling a
-     reader may use but never has to. It sits deliberately below the 3:1 floor
-     so the data stays the loudest thing in the frame; a figure whose grid is
-     load-bearing should use `--axis` for it instead.
-
-     Panel frames, decorative rules and diagram chrome keep `--border`. The
-     distinction is "must this be seen to read the figure", not "is this
-     inside an SVG". */
-  --axis: #8592ac;
-  --axis-grid: #44526b;
-
-  /* The machined-face top highlight — the single light-catch line that makes
-     `.panel`, `.instrument` and the primary Button read as milled surfaces
-     rather than flat rectangles. One token so all three catch the *same*
-     light: a faint foreground mix over the dark ground, a white mix on paper
-     (where it disappears on white panels — highlights don't exist on paper —
-     but still bevels a filled control like the brand button). */
-  --panel-highlight: color-mix(in srgb, var(--foreground) 6%, transparent);
-
-  --brand: #818cf8;
-  --brand-foreground: #05070c;
-  --accent: #34d8e8;
-  --accent-foreground: #05070c;
-
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #fb7185;
-
-  /* Default pillar channel (see section 2). Matches --brand's family so any
-     surface that opts into pillar tokens without declaring a pillar still
-     looks like StudyQuantum rather than like nothing. */
-  --pillar-hue: 268;
-  --pillar-chroma: 0.14;
-  --pillar-l-accent: 0.78;
-  --pillar-l-strong: 0.88;
-  --pillar-l-dim: 0.45;
-  --pillar-l-wash: 0.4;
-  --pillar-wash-alpha: 0.1;
-  --pillar-edge-alpha: 0.34;
-  --pillar-glow-alpha: 0.16;
-
-  /* Atmosphere: the fixed, per-pillar gradient PillarScope paints behind
-     everything (src/components/field/PillarScope.tsx). Tuned per theme
-     because "atmospheric haze" over black and over paper are different
-     effects, not the same color at two opacities. */
-  --atmosphere-strength: 1;
-
-  /* Field: a per-theme multiplier on the animated canvas above the atmosphere
-     (src/components/field/QuantumField.tsx reads it in `readColors`). It is a
-     token rather than a constant in that file because the two themes have
-     wildly different amounts of room, and the number is measured rather than
-     chosen.
-
-     The rule is DESIGN_SYSTEM §7's: the field may never take text under AA.
-     What differs is the headroom. On this ground (`--depth-0`, luminance
-     0.002) `--subtle-foreground` still clears 4.5:1 against anything up to
-     luminance 0.022, which in 8-bit terms is most of the way from black to a
-     mid grey. On paper (luminance 0.966) the same voice is dark ink, so the
-     field darkens the ground *toward* it, and the floor is 0.870 — about a
-     4% drop in luminance and nothing like the same room. Measured with
-     `node scripts/audit/field.mjs --theme light`, every regime overshot it,
-     at 3.75-4.25:1, by a near-identical factor, which is why this is one
-     number per theme rather than a second per-regime table: on paper the
-     darkest mark is the same dim ink everywhere.
-
-     This token was 0.3 for one day, and the note here defended it: on paper
-     `--subtle-foreground` was #656e7e, which starts at **4.98:1** against
-     `--depth-0` — 0.48 of margin over the AA floor before anything is drawn
-     behind it at all. Almost any texture spends that, so the field yielded
-     until its peak alpha was 11/255 and paper had no atmosphere left. The
-     note then ruled out the obvious fix, darkening the token, on the grounds
-     that one step down collides with `--muted-foreground` (#566072), which
-     `contrast.test.ts` holds apart on purpose because a contrast fix that
-     pushes one voice onto the other passes AA individually while silently
-     collapsing the hierarchy.
-
-     That last step is where it went wrong, and the correction is what the
-     current numbers are made of. The collision is real, and the answer to it
-     is to move **both** voices, not to abandon the fix: `--subtle-foreground`
-     is #5d6678 and `--muted-foreground` #505867, which holds their separation
-     at 1.24:1 (it was 1.23:1) while `--foreground` stays a clear 2.66:1 above
-     the pair. Every ratio in the light theme improved. What the change buys
-     the field is the whole point of it: `--subtle-foreground` now starts at
-     5.59:1, so the ground may fall to luminance 0.764 rather than 0.869, and
-     the room the field has to work in on paper goes from 0.10 to 0.20 — from
-     4.0 to 8.5 points of CIE L*, which is where the dark theme has always
-     been (its peak sits about 10.8 L* off its ground). WCAG's ratio is far
-     stingier near white than near black, which is why paper needs twice the
-     luminance room to look the same amount alive.
-
-     0.62 spends about four fifths of that: measured over 70 frames at three
-     scroll positions per regime, the worst voice on the worst pixel of any
-     regime is 4.71:1, against 4.56:1 in dark. Paper is now the safer of the
-     two themes, not the emptier one. Raising it further is possible and not
-     free — at 0.75 the same measurement lands on 4.51:1, which is inside the
-     sampling noise of a moving image.
-
-     Dark is 1 because `REGIME_COMPOSITE_CEILING` in regimes.ts is already
-     tuned against the dark ground. */
-  --field-strength: 1;
+/* Stand-ins while the web fonts are on their way, sized so that lines break
+   where they will once the fonts arrive. Both sizes were measured on the site's
+   own prose and formulas. The first keeps Barlow's line box. */
+@font-face {
+  font-family: "Barlow Fallback";
+  src: local("Arial");
+  size-adjust: 96%;
+  ascent-override: 104.17%;
+  descent-override: 20.83%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "SQ Math Fallback";
+  src: local("Cambria Math");
+  size-adjust: 95%;
 }
 
-/* ----------------------------------------------------------------------------
-   2. Pillar identity channel
-   ----------------------------------------------------------------------------
-   Six curriculum pillars, six visual environments. Rather than six hard-coded
-   palettes, each pillar sets two numbers — an OKLCH hue and chroma — and the
-   full ramp below is derived from them. OKLCH (not HSL) because it is
-   perceptually uniform: the same lightness number reads as the same lightness
-   across all six hues, so a badge in Hardware amber and one in Mechanics cyan
-   have genuinely matched contrast instead of amber looking washed out.
+/* ---------------------------------------------------------------- tokens */
 
-   The numeric values live in one place in TypeScript too —
-   src/lib/design/pillars.ts — because the background field needs them to draw
-   with; keep the two tables in sync (the hue/chroma pairs are identical).
-
-   Anything can opt in by setting `data-pillar` on a wrapper; `PillarScope`
-   (a server component, so no hydration flash) is the standard way. */
-[data-pillar="quantum-mechanics"] {
-  --pillar-hue: 195;
-  --pillar-chroma: 0.13;
-}
-[data-pillar="quantum-computing"] {
-  --pillar-hue: 268;
-  --pillar-chroma: 0.14;
-}
-[data-pillar="quantum-hardware"] {
-  --pillar-hue: 62;
-  --pillar-chroma: 0.13;
-}
-[data-pillar="quantum-software"] {
-  --pillar-hue: 152;
-  --pillar-chroma: 0.12;
-}
-[data-pillar="quantum-mastery"] {
-  --pillar-hue: 330;
-  --pillar-chroma: 0.12;
-}
-/* Apex is deliberately the LEAST saturated pillar, not the loudest. Its
-   distinction is contrast, density and structure — cold steel type on a
-   deeper ground — not a brighter color than everything before it. Making it
-   "black with purple accents" is exactly the cliche this avoids. */
-[data-pillar="apex"] {
-  --pillar-hue: 232;
-  --pillar-chroma: 0.045;
-  /* Apex also drops the whole surface ladder a step darker and pushes text
-     contrast up, so crossing into it *feels* like entering a different room
-     even before the background environment changes.
-
-     `--background`/`--surface`/... are re-declared here rather than left to
-     inherit, and that is load-bearing, not redundancy. Custom properties are
-     substituted at *computed-value* time: `--background: var(--depth-0)` on
-     `:root` computes to the literal `#05070c` there, and descendants inherit
-     that literal. Redefining `--depth-0` on this element would therefore
-     retint nothing — the alias was already resolved one level up. Any future
-     `[data-pillar]` block that overrides a depth step has to re-declare the
-     aliases that point at it for the same reason. */
-  --depth-0: #02040a;
-  --depth-1: #080d16;
-  --depth-2: #101622;
-  --depth-3: #19212e;
-  --background: var(--depth-0);
-  --surface: var(--depth-1);
-  --surface-muted: var(--depth-2);
-  --surface-raised: var(--depth-3);
-  --foreground: #f1f5fb;
-  --border: #232c3c;
-  --border-strong: #3b4759;
-  /* Deliberately left at the `:root` default of 1. This token is consumed in
-     exactly one place, `.atmosphere { opacity: var(--atmosphere-strength) }`,
-     and `opacity` clamps to 1, so the 1.35 that sat here was silently
-     identical to 1: whoever tuned dark upward got no change and no warning.
-     Dark genuinely does want a heavier atmosphere than light (which runs at
-     0.55), but opacity is the wrong lever now that the base is already
-     saturated. Raising it has to happen in the layer's own gradient stops. */
-  --atmosphere-strength: 1;
-}
-
-:root,
-[data-pillar] {
-  /* The derived ramp. Every one of these resolves from --pillar-hue /
-     --pillar-chroma above, so a single attribute retints an entire subtree. */
-  --pillar-accent: oklch(var(--pillar-l-accent) var(--pillar-chroma) var(--pillar-hue));
-  --pillar-strong: oklch(var(--pillar-l-strong) var(--pillar-chroma) var(--pillar-hue));
-  --pillar-dim: oklch(var(--pillar-l-dim) calc(var(--pillar-chroma) * 0.8) var(--pillar-hue));
-  --pillar-edge: oklch(
-    var(--pillar-l-accent) var(--pillar-chroma) var(--pillar-hue) / var(--pillar-edge-alpha)
-  );
-  --pillar-wash: oklch(
-    var(--pillar-l-wash) calc(var(--pillar-chroma) * 0.7) var(--pillar-hue) / var(--pillar-wash-alpha)
-  );
-  --pillar-glow: oklch(
-    var(--pillar-l-accent) var(--pillar-chroma) var(--pillar-hue) / var(--pillar-glow-alpha)
-  );
-  /* Intention alias for accent-used-as-text. It resolves to `--pillar-accent`
-     in BOTH themes and always has: the light theme makes the accent itself
-     text-safe by re-aiming `--pillar-l-accent` to 0.51 rather than by
-     overriding this token, so there is no light-mode override and the comment
-     that used to promise one was wrong. `text-pillar` and `text-pillar-text`
-     are therefore the same colour today, and the codebase uses both heavily.
-     Kept, rather than deleted and normalised onto `text-pillar`, because the
-     two names still record different intent at the call site: `--pillar-accent`
-     for a mark, `--pillar-text` for a run of type. If a future theme ever needs
-     the two to diverge, this is the seam that makes it a one-line change
-     instead of a 188-site sweep. */
-  --pillar-text: var(--pillar-accent);
-}
-
-/* ----------------------------------------------------------------------------
-   3. Non-color tokens — motion, shape, rhythm
-   ----------------------------------------------------------------------------
-   Shared so that "how fast does something appear" and "how round is a panel"
-   are decisions made once, not re-improvised per component. */
-:root {
-  /* One easing curve for entrances (fast out of the gate, long settle — the
-     "instrument snapping into place" feel) and one symmetric curve for state
-     changes that should feel mechanical rather than bouncy. */
-  --ease-instrument: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-mech: cubic-bezier(0.4, 0, 0.2, 1);
-
-  --dur-instant: 110ms;
-  --dur-fast: 190ms;
-  --dur-base: 340ms;
-  --dur-slow: 620ms;
-  --dur-scene: 1100ms;
-
-  --radius-tight: 6px;
-  --radius-panel: 14px;
-  --radius-slab: 20px;
-
-  /* Vertical rhythm for full-page sections. Sections are big, because this is
-     an atlas and not a dashboard, but not arbitrary. */
-  --rhythm-section: clamp(4.5rem, 9vw, 8.5rem);
-  --rhythm-block: clamp(2rem, 4vw, 3.5rem);
-
-  /* Rhythm INSIDE a section. The two tokens above only ever governed a
-     `<Section>`'s outer padding, so everything between a heading and the next
-     one was improvised per component: a census found 18 distinct `mt-*` steps
-     across app/, home/, lessons/ and pillar/, four of which (`mt-7`, `mt-9`,
-     `mt-2.5`, `mt-0.5`) are used exactly once each next to a heavily used
-     neighbour, which is a difference that encodes nothing. Three steps is
-     enough for the three real relationships: a label to the thing it labels,
-     a paragraph to the next paragraph, and a subsection to the next
-     subsection. */
-  --rhythm-tight: 1.25rem;
-  --rhythm-close: 2rem;
-  --rhythm-open: 3rem;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-surface-raised: var(--surface-raised);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-
-  /* Exposed as colors so figures can write `stroke-axis`, `fill-axis`,
-     `text-axis` and `stroke-axis-grid` rather than reaching for the panel-edge
-     token. See the chart-channel note in section 1. */
-  --color-axis: var(--axis);
-  --color-axis-grid: var(--axis-grid);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-subtle-foreground: var(--subtle-foreground);
-
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-danger: var(--danger);
-
-  /* Pillar ramp exposed as Tailwind color utilities (text-pillar,
-     border-pillar-edge, bg-pillar-wash, ...) so components can use the
-     identity channel without dropping into inline `style` every time. */
-  --color-pillar: var(--pillar-accent);
-  --color-pillar-strong: var(--pillar-strong);
-  --color-pillar-dim: var(--pillar-dim);
-  --color-pillar-edge: var(--pillar-edge);
-  --color-pillar-wash: var(--pillar-wash);
-  --color-pillar-glow: var(--pillar-glow);
-  --color-pillar-text: var(--pillar-text);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-display);
-  /* The "technical metadata" voice — readouts, units, source ids, difficulty
-     chips, figure numbers. Aliased to the mono face so call sites read as
-     intent ("this is instrument metadata") rather than as a font choice. */
-  --font-tech: var(--font-geist-mono);
-
-  --radius-panel: var(--radius-panel);
-  --radius-slab: var(--radius-slab);
-
-  --ease-instrument: var(--ease-instrument);
-  --ease-mech: var(--ease-mech);
-
-  /* A real scale below `text-xs`, because there was not one and the codebase
-     invented 21 arbitrary sizes to fill the gap: 30 uses of `text-[0.65rem]`,
-     22 of `text-[0.6875rem]`, 11 of `text-[0.625rem]`, 10 of `text-[10px]`,
-     plus one-offs at 0.5625, 0.6, 0.7 and 0.95rem. The metadata voice alone
-     had six competing definitions of the same idea. Three steps, and nothing
-     between them:
-       micro  dense tabular chrome only, where a digit column has to fit
-       meta   THE tech-label size; this is what `.tech-label` sets
-       xs     the smallest size any running text may take
-     `--text-xs` is redeclared at Tailwind's own value so the three sit
-     together and read as one ramp. */
-  --text-micro: 0.625rem;
-  --text-meta: 0.6875rem;
-  --text-xs: 0.75rem;
-
-  /* Two tracking values for the uppercase-mono voice, not five. The census
-     found 0.08em, 0.1em, 0.12em, 0.14em and 0.18em in use; at 11px the
-     difference between 0.1 and 0.12 is 0.3px, which no reader can cash in.
-     `.tech-label` is the metadata voice, `.eyebrow` is the louder section
-     marker, and those are the only two distinctions that mean anything. */
-  --tracking-meta: 0.14em;
-  --tracking-eyebrow: 0.18em;
-
-  /* The reading measure, which docs/DESIGN_SYSTEM.md section 3 calls "the
-     site's stated reading measure" while it existed nowhere as a token: it was
-     the literal `max-w-[46rem]`, repeated 39 times, with `max-w-[42rem]` (the
-     Lede measure) repeated 17 more. That is exactly why the fix for the
-     too-long line was to raise the type rather than narrow the column, since
-     narrowing would have been a 39-site edit. As tokens they are
-     `max-w-reading` and `max-w-lede`, and the column becomes adjustable
-     again. */
-  --container-reading: 46rem;
-  --container-lede: 42rem;
-}
-
-/* ----------------------------------------------------------------------------
-   4. Light theme — "laboratory notebook"
-   ----------------------------------------------------------------------------
-   Warm paper rather than pure white, ink rather than pure black, and pillar
-   accents pushed dark enough to pass AA as text on that paper (the dark
-   theme's lightness values would be invisible here, which is why
-   --pillar-l-* are tokens rather than literals in the ramp above).
-   Duplicated verbatim across the media query and the explicit override,
-   matching how this file has always handled the two theme selectors. */
-@media (prefers-color-scheme: light) {
-  :root[data-theme="system"] {
+@layer base {
+  /* Light is the default. Dark applies when the reader chose it, or when they
+     chose nothing and their device is dark. The two dark blocks must stay
+     identical (src/lib/design/__tests__/contrast.test.ts). */
+  :root {
     color-scheme: light;
 
-    --depth-0: #fbfbfd;
-    --depth-1: #ffffff;
-    --depth-2: #f2f4f8;
-    --depth-3: #e8ebf1;
+    --page: #e2e8eb;
+    --panel: #ffffff;
+    --ink: #13233f;
+    --ink-2: #465670;
+    --rule: #b4c0c9;
+    --plate: #0c1730;
+    --plate-ink: #e6ecf2;
 
-    --background: var(--depth-0);
-    --foreground: #0d1017;
-
-    --surface: var(--depth-1);
-    --surface-muted: var(--depth-2);
-    --surface-raised: var(--depth-3);
-
-    /* Both secondary voices sit one step darker than the values this theme
-       shipped with (#566072 / #656e7e). See the note on the pair in section 1;
-       the short version is that `--subtle-foreground` at 4.98:1 left the
-       background environment 0.10 of luminance to work in on paper, which is
-       not enough to see, and the pair had to move together or the hierarchy
-       between them would have collapsed. Must stay verbatim-identical to the
-       explicit light block. */
-    --muted-foreground: #505867;
-    --subtle-foreground: #5d6678;
-
-    --border: #d7dbe4;
-    --border-strong: #b3bbca;
-
-    /* Chart channel on paper — see the note in section 1. Same job, inverted
-       direction: dark enough to read on white rather than light enough to read
-       on black. Must stay verbatim-identical to the explicit light block. */
-    --axis: #616a7b;
-    --axis-grid: #b9c0cd;
-
-    --brand: #4f46e5;
-    --brand-foreground: #ffffff;
-    --accent: #0e7490;
-    --accent-foreground: #ffffff;
-
-    /* One step darker than the Tailwind ramp values they started as
-       (green-700/amber-700): those sat at 4.38–4.39:1 composited on their
-       own /10 badge wash (Badge.tsx, Feedback.tsx). These clear 4.9:1 on
-       the wash over every light ground and 5.8:1 on plain white. */
-    --success: #137437;
-    --warning: #a34a08;
-    --danger: #b91c1c;
-
-    --panel-highlight: color-mix(in srgb, white 45%, transparent);
-
-    /* Pillar ramp re-aimed for ink-on-paper: the accent is now a *dark*
-       lightness (readable as text), the "strong" step is darker still, and
-       wash/glow drop to a fraction of their dark-mode alpha — the same tint
-       that reads as atmospheric haze over black reads as a stain on paper.
-       0.51, not 0.52 — same composited-ground rationale as the explicit
-       light block below; the two blocks must stay verbatim-identical. */
-    --pillar-l-accent: 0.51;
-    --pillar-l-strong: 0.4;
-    --pillar-l-dim: 0.72;
-    --pillar-l-wash: 0.7;
-    --pillar-wash-alpha: 0.09;
-    --pillar-edge-alpha: 0.4;
-    --pillar-glow-alpha: 0.1;
-    --atmosphere-strength: 0.55;
-    /* See --field-strength in section 1: paper has roughly a fifth of the
-       dark ground's luminance headroom before the field takes
-       --subtle-foreground under AA, and this spends about four fifths of it.
-       Measured, not chosen. Must stay verbatim-identical to the explicit
-       light block. */
-    --field-strength: 0.62;
+    /* Figure colors. Each one means one physical thing and never appears
+       without its shape. They are not for decoration, buttons or tracks. */
+    --fig-zero: #0b4db5;
+    --fig-one: #c4260f;
+    --fig-apparatus: #ffc20e;
+    --fig-classical: #009473;
+    --fig-ink: #13233f;
+    --fig-edge: #13233f;
+    --fig-on-fill: #ffffff;
+    --fig-fill: rgb(19 35 63 / 0.13);
+    --fig-fill-2: rgb(19 35 63 / 0.32);
   }
 
-  /* Apex in light mode: still the most severe pillar, but expressed as a
-     cooler, denser paper with heavier rules rather than as darkness. */
-  :root[data-theme="system"] [data-pillar="apex"] {
-    --depth-0: #f4f6fa;
-    --depth-1: #ffffff;
-    --depth-2: #eaedf3;
-    --depth-3: #dfe3eb;
-    --foreground: #080b12;
-    --border: #cbd1dd;
-    --border-strong: #9aa4b6;
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+
+      --page: #0c1626;
+      --panel: #152238;
+      --ink: #e6ecf2;
+      --ink-2: #a3b1c4;
+      --rule: #34455f;
+      --plate: #060c17;
+      --plate-ink: #e6ecf2;
+
+      --fig-zero: #6a9bff;
+      --fig-one: #ff6a4d;
+      --fig-apparatus: #ffc933;
+      --fig-classical: #14d0a0;
+      --fig-ink: #e6ecf2;
+      --fig-edge: #0c1626;
+      --fig-on-fill: #0c1626;
+      --fig-fill: rgb(230 236 242 / 0.16);
+      --fig-fill-2: rgb(230 236 242 / 0.36);
+    }
   }
 
-  /* @tailwindcss/typography drives lesson body copy through its own
-     `--tw-prose-*` variables — a separate system from the tokens above. The
-     dark values are the default now (section 5), so light mode is what has
-     to reset them, back to the plugin's stock `prose-neutral` ramp. */
-  :root[data-theme="system"] .prose {
-    --tw-prose-body: #404040;
-    --tw-prose-headings: #0d1017;
-    --tw-prose-lead: #525252;
-    --tw-prose-links: #0d1017;
-    --tw-prose-bold: #0d1017;
-    --tw-prose-counters: #696969; /* not stock prose-neutral: #737373 is 3.97:1 on --surface-raised */
-    --tw-prose-bullets: #d4d4d4;
-    --tw-prose-hr: var(--border);
-    --tw-prose-quotes: #171717;
-    --tw-prose-quote-borders: var(--border);
-    --tw-prose-captions: #696969; /* not stock prose-neutral: #737373 is 3.97:1 on --surface-raised */
-    --tw-prose-kbd: #171717;
-    --tw-prose-code: #171717;
-    --tw-prose-pre-code: #e5e5e5;
-    --tw-prose-pre-bg: #1c2230;
-    --tw-prose-th-borders: #d4d4d4;
-    --tw-prose-td-borders: var(--border);
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --page: #0c1626;
+    --panel: #152238;
+    --ink: #e6ecf2;
+    --ink-2: #a3b1c4;
+    --rule: #34455f;
+    --plate: #060c17;
+    --plate-ink: #e6ecf2;
+
+    --fig-zero: #6a9bff;
+    --fig-one: #ff6a4d;
+    --fig-apparatus: #ffc933;
+    --fig-classical: #14d0a0;
+    --fig-ink: #e6ecf2;
+    --fig-edge: #0c1626;
+    --fig-on-fill: #0c1626;
+    --fig-fill: rgb(230 236 242 / 0.16);
+    --fig-fill-2: rgb(230 236 242 / 0.36);
+  }
+
+  :root {
+    /* Type: six sizes. Nothing on the site is smaller than 16px. */
+    --t1: 1rem;
+    --t2: 1.125rem;
+    --t3: 1.3125rem;
+    --t4: 1.625rem;
+    --t5: clamp(1.9375rem, 1.259rem + 1.552vw, 2.5rem);
+    --t6: clamp(2.5625rem, 0.526rem + 4.655vw, 4.25rem);
+
+    /* Barlow names and operates; STIX explains and sets the math. The symbols
+       font carries only the operators and brackets STIX Two Text leaves out, and
+       the Greek one only Greek. */
+    --sans: var(--font-stix-greek), var(--font-barlow), "Barlow Fallback", var(--font-stix-symbols), var(--font-stix), Arial, sans-serif;
+    --serif: var(--font-stix-symbols), var(--font-stix), "Times New Roman", serif;
+    --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+
+    /* Page geometry. The nav uses the same rail and gap, so its links start on
+       the figure column at every width that has a rail. */
+    --content: 81rem;
+    --margin: clamp(2rem, 5vw, 4.5rem);
+    --rail: clamp(13.75rem, 18.6vw, 16.75rem);
+    --rail-gap: clamp(2.5rem, 3.9vw, 3.5rem);
+    --measure: 40rem;
+
+    --gap-section: 5.5rem;
+    --gap-figure: 2.75rem;
+    --panel-pad: 2.25rem;
+  }
+
+  @media (width <= 700px) {
+    :root {
+      --t2: 1.0625rem;
+      --t3: 1.1875rem;
+      --t4: 1.4375rem;
+      --t5: 1.9375rem;
+      --t6: 2.5625rem;
+
+      --margin: 1.25rem;
+      --gap-section: 3.75rem;
+      --gap-figure: 1.875rem;
+      --panel-pad: 1.25rem;
+    }
   }
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
+/* ------------------------------------------------- Tailwind's view of them */
 
-  --depth-0: #fbfbfd;
-  --depth-1: #ffffff;
-  --depth-2: #f2f4f8;
-  --depth-3: #e8ebf1;
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-plate: var(--plate);
+  --color-fig-one: var(--fig-one);
+  --color-fig-ink: var(--fig-ink);
+  --color-fig-edge: var(--fig-edge);
+  --color-fig-on-fill: var(--fig-on-fill);
 
-  --background: var(--depth-0);
-  --foreground: #0d1017;
+  --font-sans: var(--sans);
+  --font-serif: var(--serif);
+  --font-mono: var(--mono);
 
-  --surface: var(--depth-1);
-  --surface-muted: var(--depth-2);
-  --surface-raised: var(--depth-3);
+  --text-t1: var(--t1);
+  --text-t2: var(--t2);
+  --text-t3: var(--t3);
+  --text-t4: var(--t4);
+  --text-t5: var(--t5);
+  --text-t6: var(--t6);
 
-  /* Verbatim-identical to the system-light block above; see the note there
-     and the fuller one on --field-strength in section 1. */
-  --muted-foreground: #505867;
-  --subtle-foreground: #5d6678;
+  --container-measure: var(--measure);
+  --container-content: var(--content);
 
-  --border: #d7dbe4;
-  --border-strong: #b3bbca;
+  /* The one duration (DESIGN_SYSTEM.md §6), for every `transition-*` utility. */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: ease-out;
 
-  /* Chart channel on paper — see the note in section 1. Same job, inverted
-     direction: dark enough to read on white rather than light enough to read
-     on black. Must stay verbatim-identical to the system-light block. */
-  --axis: #616a7b;
-  --axis-grid: #b9c0cd;
-
-  --brand: #4f46e5;
-  --brand-foreground: #ffffff;
-  --accent: #0e7490;
-  --accent-foreground: #ffffff;
-
-  /* One step darker than the Tailwind ramp values they started as
-     (green-700/amber-700): those sat at 4.38–4.39:1 composited on their
-     own /10 badge wash (Badge.tsx, Feedback.tsx). These clear 4.9:1 on
-     the wash over every light ground and 5.8:1 on plain white. */
-  --success: #137437;
-  --warning: #a34a08;
-  --danger: #b91c1c;
-
-  --panel-highlight: color-mix(in srgb, white 45%, transparent);
-
-  /* 0.51 rather than 0.52: `--pillar-text` is `--pillar-accent`, and at 0.52
-     the Mechanics hue fell to 4.42:1 against the composited light ground
-     (atmosphere over `--depth-0`) at the top of a phone viewport — passing
-     every flat-ground check and still failing the one a reader gets. One
-     step darker clears it in all six hues with margin. */
-  --pillar-l-accent: 0.51;
-  --pillar-l-strong: 0.4;
-  --pillar-l-dim: 0.72;
-  --pillar-l-wash: 0.7;
-  --pillar-wash-alpha: 0.09;
-  --pillar-edge-alpha: 0.4;
-  --pillar-glow-alpha: 0.1;
-  --atmosphere-strength: 0.55;
-  /* Verbatim-identical to the system-light block above, as the whole light
-     ramp must be. */
-  --field-strength: 0.62;
+  /* The old size names, at the new sizes. Do not use them in new code. */
+  --text-meta: var(--t1);
+  --text-xs: var(--t1);
+  --text-sm: var(--t1);
+  --text-base: var(--t2);
+  --text-lg: var(--t2);
+  --text-xl: var(--t3);
+  --text-2xl: var(--t4);
+  --text-3xl: var(--t5);
 }
 
-:root[data-theme="light"] [data-pillar="apex"] {
-  --depth-0: #f4f6fa;
-  --depth-1: #ffffff;
-  --depth-2: #eaedf3;
-  --depth-3: #dfe3eb;
-  --foreground: #080b12;
-  --border: #cbd1dd;
-  --border-strong: #9aa4b6;
-}
+/* ------------------------------------------------------------------ base */
 
-:root[data-theme="light"] .prose {
-  --tw-prose-body: #404040;
-  --tw-prose-headings: #0d1017;
-  --tw-prose-lead: #525252;
-  --tw-prose-links: #0d1017;
-  --tw-prose-bold: #0d1017;
-  --tw-prose-counters: #696969; /* not stock prose-neutral: #737373 is 3.97:1 on --surface-raised */
-  --tw-prose-bullets: #d4d4d4;
-  --tw-prose-hr: var(--border);
-  --tw-prose-quotes: #171717;
-  --tw-prose-quote-borders: var(--border);
-  --tw-prose-captions: #696969; /* not stock prose-neutral: #737373 is 3.97:1 on --surface-raised */
-  --tw-prose-kbd: #171717;
-  --tw-prose-code: #171717;
-  --tw-prose-pre-code: #e5e5e5;
-  --tw-prose-pre-bg: #1c2230;
-  --tw-prose-th-borders: #d4d4d4;
-  --tw-prose-td-borders: var(--border);
-}
-
-/* ----------------------------------------------------------------------------
-   5. Prose defaults (dark) + base element styling
-   ---------------------------------------------------------------------------- */
-.prose {
-  --tw-prose-body: #cdd5e2;
-  --tw-prose-headings: #f4f7fc;
-  --tw-prose-lead: #a4aec0;
-  --tw-prose-links: var(--pillar-text);
-  --tw-prose-bold: #f4f7fc;
-  --tw-prose-counters: #9aa4b8;
-  --tw-prose-bullets: var(--pillar-dim);
-  --tw-prose-hr: var(--border);
-  --tw-prose-quotes: #eef2f8;
-  --tw-prose-quote-borders: var(--pillar-edge);
-  --tw-prose-captions: #8f99ad;
-  --tw-prose-kbd: #f4f7fc;
-  --tw-prose-code: #f4f7fc;
-  --tw-prose-pre-code: #cdd5e2;
-  --tw-prose-pre-bg: var(--surface-muted);
-  --tw-prose-th-borders: var(--border-strong);
-  --tw-prose-td-borders: var(--border);
-}
-
-/* In `@layer base`, for the same reason as `[id]` above and `:focus-visible`
-   below: these are page *defaults*, not policy that must beat a utility.
-   `<body className="flex min-h-full flex-col font-sans">` sets no colour
-   today, so unlayered this was latent rather than live, but it is exactly the
-   shape that has already shipped as a bug twice in this file. The
-   reduced-motion override of `scroll-behavior` deliberately stays unlayered
-   and still wins, which is the difference between a default and a policy. */
 @layer base {
-  body {
-    background: var(--background);
-    color: var(--foreground);
-  }
-
-  /* On `html`, not `body`, and that distinction is the whole point. CSSOM View
-     propagates `overflow` from body to the viewport when the root does not set
-     it, which is why the full-bleed clip below deliberately names both. It does
-     NOT do the same for `scroll-behavior`: that is taken from the root element
-     only. So while this sat on `body` alone it was inert, and every in-page
-     anchor jump the comment claimed to smooth (the lesson ToC, heading
-     permalinks, `#term` links into the glossary) was in fact teleporting.
-
-     Every scroll-linked effect in the app, the field environment, the section
-     reveals and the reading-progress bar, assumes a normally-scrolling
-     document, so this is the right default. The reduced-motion section already
-     overrides `html, body` together and still wins. */
   html {
-    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    /* A short page and a long one keep the same left edge. */
+    scrollbar-gutter: stable;
   }
-}
 
-/* In-page anchors land under the sticky navbar without this.
-
-   Inside `@layer base` on purpose. Unlayered, this rule outranks *every*
-   Tailwind utility — those are emitted into `@layer utilities`, and unlayered
-   CSS beats any layer regardless of specificity — so it silently swallowed
-   every `scroll-mt-*` a page set for its own taller sticky chrome. `/glossary`
-   is the case that exposed it: it asks for `scroll-mt-40` above a sticky
-   filter bar, got 6rem, and landed every glossary deep link (every `<Term>`
-   gloss, the homepage's glossary link, every glossary hit in site search)
-   about 86px underneath that bar. Six other pages carry `scroll-mt-24`, which
-   is coincidentally the same 6rem — dead, but not visibly wrong, so nothing
-   flagged it.
-
-   This is the same layer trap the `.tech-label` note below documents for
-   colour: a rule that must be a *default* belongs in `base`, and only a rule
-   that must beat a utility belongs outside the layers. */
-@layer base {
-  [id] {
-    scroll-margin-top: 6rem;
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   Full-bleed overhang
-   ----------------------------------------------------------------------------
-   `FullBleed` (src/components/ui/Section.tsx) spans the viewport with
-   `w-screen`. `100vw` is defined to include the classic scrollbar gutter while
-   the page's own available width is not, so on any page tall enough to have a
-   vertical scrollbar every full-bleed section is ~15px wider than the content
-   box and hangs ~7px over each edge — enough to give the page a real
-   horizontal scrollbar leading to a strip of empty space. There is no
-   pure-CSS width that means "viewport minus scrollbar", so the overhang is
-   absorbed here.
-
-   `clip`, emphatically not `hidden`: `overflow: hidden` on the root makes it a
-   scroll container, which silently breaks every `position: sticky` element on
-   the site (the lesson table-of-contents rail, the navbar). `clip` clips
-   without creating a scroll container, so sticky keeps working.
-
-   This is a backstop for sub-pixel-to-scrollbar overhang from decorative
-   full-bleed layers. It is not a licence to let real content overflow: content
-   wider than the page is still a bug, it is just no longer a bug that also
-   scrolls the whole document sideways. `docs/A11Y_AUDIT.md`'s 320px sweep and
-   the browser probe both still measure element rects, not scrollbars. */
-html,
-body {
-  /* Both, not just `html`: the root's `overflow` propagates to the viewport
-     and the root then computes to `visible`, so `html { overflow-x: clip }`
-     alone leaves `body` itself unclipped and the overhang still extends the
-     scrollable area. Measured on /mechanics: html-only = 8px of horizontal
-     scroll remaining; html + body = 0. */
-  overflow-x: clip;
-}
-
-/* One focus treatment, defined once, for everything that doesn't opt into a
-   component-specific ring. Uses the pillar channel so the focus ring is
-   *also* part of the identity: a keyboard user in Hardware sees amber, in
-   Mechanics cyan. Always paired with an offset so it stays visible on top of
-   a busy background field.
-
-   In `@layer base`, and that placement is load-bearing rather than tidiness.
-   Unlayered, this rule outranked every Tailwind utility regardless of
-   specificity, which made all 59 `focus-visible:outline-none` call sites in
-   the codebase dead code: each of them writes `outline-none ring-2
-   ring-offset-2` to *replace* the outline with a ring, and instead rendered
-   both, a 2px pillar outline at a 2px offset plus a pillar ring separated by
-   an opaque `ring-offset-background` band cutting through the translucent
-   field. That is on the two shared recipes in Navbar and Footer, so it was
-   every nav and footer link on all 821 routes. Layered, the default still
-   reaches everything that asks for nothing, and a control that deliberately
-   substitutes its own indicator can now actually do so. This is the same
-   treatment `[id] { scroll-margin-top }` already needed twelve lines up, for
-   the same reason. */
-@layer base {
-  :focus-visible {
-    outline: 2px solid var(--pillar-accent);
-    outline-offset: 2px;
-  }
-}
-
-/* In `@layer base`. Tailwind v4 emits the `selection:` variant into
-   `@layer utilities`, so while this sat unlayered it defeated every
-   `selection:bg-*` and `selection:text-*` in the codebase, regardless of
-   specificity. No call site uses that variant yet, which is the only reason
-   this had not already become the fourth instance of the bug documented
-   above. A site-wide selection colour is a default; the first component that
-   wants its own should be able to say so. */
-@layer base {
   ::selection {
-    background: var(--pillar-glow);
-    color: var(--foreground);
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   6. Mathematical voice — KaTeX
-   ----------------------------------------------------------------------------
-   KaTeX ships `.katex-display > .katex { white-space: nowrap }` with no
-   overflow handling, so display math wider than the viewport (common in this
-   content) overflows with nothing to scroll it on narrow screens. Give the
-   block its own horizontal scroll, and frame it as a *slab* — a deliberate
-   pause in the reading column with the pillar's edge color, matching the
-   weight of an InteractiveSection so display math reads as "worth stopping
-   on" rather than as inline text that happened to get tall. */
-.katex-display {
-  overflow-x: auto;
-  overflow-y: hidden;
-  /* Don't let a horizontal flick on an equation chain into the browser's
-     back-navigation gesture. Reaching the end of a formula should feel like
-     the end of the formula, not like leaving the lesson. */
-  overscroll-behavior-x: contain;
-  padding: 1.1rem 1.35rem;
-  border-radius: var(--radius-panel);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--pillar-edge);
-  scrollbar-width: thin;
-
-  /* Overflow indicator, pure CSS (the local/scroll background-attachment
-     technique). `rehypeKatexHtml` makes this box focusable so a keyboard
-     user *can* scroll it, but nothing told any reader there was more to see —
-     a wide equation simply ended at the viewport edge, and truncated notation
-     reads as a complete (wrong) statement rather than as a clipped one. That
-     is a comprehension bug for a beginner and a correctness bug for everyone.
-
-     Two `local`-attached cover layers sit at the content's own left/right
-     ends and scroll with it; two `scroll`-attached edge glows sit at the
-     box's left/right and stay put. At scrollLeft 0 the left cover is exactly
-     over the left glow and hides it; scroll right and the cover moves away,
-     revealing the glow. The result: a pillar-tinted edge appears on
-     whichever side has more equation, and disappears at the ends.
-
-     The layer order is top-to-bottom, so: covers, glows, then the pillar wash
-     that used to be the whole background. The wash is `local` at 100% so it
-     spans the full scrollable width rather than only the visible box. */
-  background-color: var(--surface-muted);
-  background-image:
-    linear-gradient(to right, var(--surface-muted), transparent),
-    linear-gradient(to left, var(--surface-muted), transparent),
-    radial-gradient(farthest-side at 0 50%, var(--pillar-edge), transparent),
-    radial-gradient(farthest-side at 100% 50%, var(--pillar-edge), transparent),
-    linear-gradient(var(--pillar-wash), var(--pillar-wash));
-  background-repeat: no-repeat;
-  background-position: left center, right center, left center, right center, 0 0;
-  background-size:
-    1.75rem 100%,
-    1.75rem 100%,
-    0.9rem 100%,
-    0.9rem 100%,
-    100% 100%;
-  background-attachment: local, local, scroll, scroll, local;
-}
-
-/* The focus ring alone says "this is focused"; it does not say *why* a static
-   block of maths took focus. The inset edge makes the scrollability itself
-   visible at the moment a keyboard user lands on it.
-   `outline: none` is load-bearing, not a suppression to be tidied away. The
-   base `:focus-visible` rule paints a 2px `--pillar-accent` outline at
-   `outline-offset: 2px`, i.e. 2px *outside* the box; this rule paints
-   `--pillar-accent` 1px *inside* it. Together they rendered as two rings of
-   one hue 3px apart on every display equation (17 of them in Complex Numbers
-   for Physics alone), which reads as a doubled or blurred border rather than
-   as a focus state. The inset ring is the one to keep: this element is an
-   `overflow-x: auto` scroll container inside `.prose`, and an outward-offset
-   outline on a scroll container is the shape that gets clipped by an
-   ancestor. Widened to 2px so the surviving indicator still meets the
-   thickness the rest of the system uses. */
-.katex-display:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--pillar-accent);
-}
-
-/* A blanket "make every inline .katex a scrollable inline-block" rule was
-   tried here and reverted. It fixed the 12 confirmed horizontal overflows
-   (see the lesson-content fixes for those instead), but `overflow-x: auto`
-   forces `overflow-y` to a non-visible value too (CSS Overflow's "one axis
-   non-visible forces the other out of visible" rule), and KaTeX's own
-   internal layout — a radical's overbar, a stacked fraction, `\sqrt` in
-   general — deliberately extends outside its own box using absolute
-   offsets that rely on that overflow staying visible. `overflow-y: hidden`
-   clipped those glyphs on lessons far outside the 10 files that motivated
-   the rule (`what-is-a-qubit`'s `$i=\sqrt{-1}$` among them), a WCAG 1.4.4
-   content-loss regression measured with `scripts/audit/a11y.mjs --checks
-   resize`, worse than the silent-clip bug it was fixing. There is no safe
-   universal vertical padding for this: the clip amount depends on each
-   formula's own tallest glyph, and KaTeX explicitly does not support
-   restricting overflow on `.katex` for exactly this reason. Fixed at the
-   content layer instead: the confirmed overflowing formulas were reworded
-   (a flat comma-separated list split into several short `$...$` terms, a
-   `\texttt` identifier moved out of math) or, where the formula was real
-   derivation content that cannot be reworded losslessly, promoted to
-   `$$...$$` display math, which already has a correct, padded scroll
-   treatment above. */
-
-/* An inline code token in lesson prose (an identifier, a function call like
-   `optimalGroverIterations(6)`) has no space in it for the browser's default
-   line-break algorithm to use, so it does not wrap on its own the way a
-   sentence does: it just keeps its own full width and pushes past the
-   reading column. At 320px this is invisible in the normal sense, because
-   `body` carries `overflow-x: clip` (see CLAUDE.md and
-   docs/DESIGN_SYSTEM.md): there is no scrollbar and no ragged edge, the
-   token's tail is simply gone. Measured across the corpus: 510 inline code
-   spans longer than 22 characters, in 152 of 219 lesson files, so this is one
-   styling rule to fix, not hundreds of call sites to rewrap by hand.
-   `overflow-wrap: anywhere` lets a long token break at any character once it
-   has no better option, rather than only at existing soft-wrap points (which
-   is what `break-word` restricts itself to, and a single-token span has
-   none). Scoped to `:not(pre code)`: a fenced code block's `<code>` inside
-   `<pre>` already gets its own horizontal scrollbar from the typography
-   plugin, and turning that into wrapped text would defeat indentation.
-   Unlayered, matching `.katex-display` above and for the same reason: it has
-   to beat the typography plugin's own unlayered `code` rule, which sets no
-   wrapping behavior at all. */
-.prose :where(code):not(:where(pre code)) {
-  overflow-wrap: anywhere;
-}
-
-/* ----------------------------------------------------------------------------
-   7. Typographic system
-   ----------------------------------------------------------------------------
-   Four voices, each with a job:
-     display (Fraunces) — moments: page/lesson titles, section openings
-     body (Geist Sans)  — everything read at length
-     tech (Geist Mono)  — instrument metadata: labels, readouts, units, ids
-     math (KaTeX)       — section 6
-   The rules below are the *shared* half; component-level classes compose on
-   top. Nothing here touches `.prose h3`, which deliberately stays body-face
-   (see LessonLayout's own comment). */
-
-/* ----------------------------------------------------------------------------
-   Layered on purpose — see the note in section 8 on cascade layers. These
-   classes are routinely composed with a Tailwind utility that is meant to win
-   (`class="tech-label text-pillar-text"`, `class="tech-label
-   text-subtle-foreground"`), and unlayered CSS beats every layered rule, so
-   outside a layer `.tech-label`'s own `color` silently defeated all of them.
-   ---------------------------------------------------------------------------- */
-@layer components {
-  /* The technical voice, as a reusable class rather than five near-identical
-     Tailwind chains repeated across simulator panels, badges and captions. */
-  .tech-label {
-    font-family: var(--font-tech);
-    font-size: var(--text-meta);
-    line-height: 1.2;
-    letter-spacing: var(--tracking-meta);
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-    font-weight: 500;
-  }
-
-  .tech-value {
-    font-family: var(--font-tech);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-    color: var(--foreground);
-  }
-
-  /* Section eyebrow: the pillar-tinted "you are here" line above a section
-     heading. Distinct from .tech-label by carrying the identity color and a
-     leading rule. */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-tech);
-    font-size: var(--text-meta);
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    font-weight: 600;
-    color: var(--pillar-text);
-  }
-
-  .eyebrow::before {
-    content: "";
-    width: 1.75rem;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.7;
-    flex: none;
-  }
-}
-
-/* Physicist/historical quotes and theorem statements use plain markdown `>`
-   blockquotes in several lessons with no custom component. Give them the
-   display face for an editorial "worth pausing on" feel distinct from both
-   body prose and the equation slab above. `font-style: normal` deliberately
-   overrides the plugin's italic: layout.tsx loads only Fraunces' normal
-   style, so a browser-synthesised oblique would look worse than a well-set
-   upright serif. */
-.prose blockquote {
-  font-family: var(--font-display);
-  font-style: normal;
-  font-weight: 500;
-  font-size: 1.1em;
-  line-height: 1.6;
-  border-left-width: 2px;
-  padding-left: 1.25rem;
-}
-
-/* Section-moment marker above every `.prose` h2 — pillar-tinted and drawn as
-   a two-tone rule (solid stub, fading tail) so it reads as an instrument
-   scale mark rather than a generic underline. Purely decorative, no text for
-   a screen reader to announce, and additive to the `prose-h2:font-display`
-   treatment LessonLayout applies. */
-.prose h2::before {
-  content: "";
-  display: block;
-  width: 3.25rem;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--pillar-accent) 0 40%, var(--pillar-edge) 100%);
-  margin-bottom: 0.9rem;
-}
-
-/* Callout severity labels (Callout.tsx: "Note" / "Careful" / "Common
-   mistake"), keyed off `data-callout` (set by Callout.tsx to its `type`
-   prop) rather than an exact Tailwind class combination, so a restyle of the
-   component's borders or backgrounds cannot silently break this the way a
-   class-string selector could. Mirrors Callout's own escalation: note and
-   warning get the technical voice, while mistake, the one students most need
-   to notice, additionally switches to the display face.
-
-   On `--text-meta` and `--tracking-meta`, not literals. This rule was the
-   sixth competing definition of the one metadata voice, at a size (0.7rem)
-   0.2px from `.tech-label`'s 0.6875rem, which no reader could ever cash in
-   and which existed only because there was no token to reach for.
-
-   LAYERED, and it has to be. Unlayered CSS beats every layer regardless of
-   specificity, so while these three rules sat at the top level, any Tailwind
-   utility an author put on a callout's first paragraph lost silently to them:
-   `font-sans`, `normal-case`, `text-lg` and `tracking-normal` would all have
-   compiled, shipped, and done nothing. That is the same defect class as the
-   `.tech-label` bug `cascadeLayers.test.ts` was written to prevent and the
-   `[data-difficulty="master"]` one found on master lessons; this instance
-   survived because that guard extracts class selectors only and an attribute
-   selector is invisible to it. */
-@layer components {
-  [data-callout="note"] > p:first-child,
-  [data-callout="warning"] > p:first-child {
-    font-family: var(--font-tech);
-    text-transform: uppercase;
-    font-size: var(--text-meta);
-    letter-spacing: var(--tracking-meta);
-  }
-
-  [data-callout="mistake"] > p:first-child {
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: none;
-  }
-}
-
-/* Simulator control-panel section labels. Every controls component wires an
-   h3 to its <section> via `aria-labelledby` pointing at an id ending in
-   "-heading", a pre-existing, load-bearing (accessibility) convention that
-   doubles as a free CSS hook, giving every control-panel label the
-   instrument voice with no component edits. Some of these headings
-   interpolate math; letter-spacing and case changes leave those glyphs
-   untouched.
-
-   In `@layer base`, which is the whole point. Unlayered, an id-suffix
-   selector meant for simulator chrome outranked every explicit class on the
-   element, and the convention had escaped the simulators: it was beating
-   `text-sm font-semibold text-foreground` on the two-qubit explorer's
-   measurement panel and on NestedCodeDiagram twice, and beating
-   `.tech-label` (which lives in `@layer components`) on the homepage's
-   curriculum strip and StabilizerTable, rendering them at 0.75rem/0.12em
-   instead of the class's 0.6875rem/0.14em. Nobody could see that difference,
-   which is exactly what made it dangerous. As a base-layer rule it is what
-   it always claimed to be: the default for a heading that asks for nothing,
-   which any class or utility on the element can override. */
-@layer base {
-  h3[id$="-heading"] {
-    font-family: var(--font-tech);
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-  }
-}
-
-/* Display math that is ALREADY inside a framed device: keep every behaviour,
-   drop the second frame.
-
-   `.katex-display` above is a full panel in its own right: a border, a 3px
-   pillar-edge left rail, a panel radius and a muted fill. That is right when
-   an equation sits alone in the prose column. It is wrong the moment the
-   equation is inside something that is already a panel, and it is inside one
-   a lot: 22 of the 48 TheoremBoxes in the corpus contain display math, 4 of
-   23 DefinitionBoxes, and DerivationSteps wraps 193 steps across 55
-   instances. In a TheoremBox the reader was getting two pillar-edged left
-   rails at the same radius twenty pixels apart, with the inner rail THICKER
-   than the outer one, so the subordinate element was the louder frame, and
-   with the inner fill identical to the outer panel's header strip. That is
-   the nested-bordering case DESIGN_SYSTEM section 4 exists to prevent.
-
-   Unlayered and specificity 0-2-0 against `.katex-display`'s 0-1-0, so it
-   wins without `!important`. It touches the frame only: `overflow-x: auto`,
-   `overscroll-behavior`, the `tabindex` focus stop injected by
-   rehypeKatexHtml.mjs, and the scroll-gradient overflow indicator all still
-   come from the base rule, so nothing about keyboard access or the
-   there-is-more-to-the-right affordance changes. Inside a TheoremBox the
-   outer rail becomes the only rail; inside DerivationSteps the numbered
-   badges become the only repeating structure, which is what that component
-   is for.
-
-   Applied by the components themselves via `data-math-plain` on the element
-   wrapping the math, not by a descendant selector on the boxes, so a device
-   that WANTS the framed treatment keeps it by simply not opting in. */
-[data-math-plain] .katex-display {
-  border: 0;
-  border-left: 2px solid var(--pillar-edge);
-  border-radius: 0;
-  padding: 0.4rem 0 0.4rem 1rem;
-  /* The frame goes; the overflow indicator stays. `background-image: none`
-     would have taken it with the fill, because the indicator IS layers 3 and
-     4 above: two `scroll`-attached edge glows revealed as the two `local`
-     covers scroll away from them. Dropping it would leave a wide equation
-     inside a TheoremBox or a derivation step ending at the box edge with
-     nothing but a thin scrollbar to say there is more, and truncated notation
-     reads as a complete statement rather than a clipped one. So the four
-     layers are restated here minus the pillar wash, with the covers painted in
-     `--surface` rather than `--surface-muted`: all three components that opt
-     in sit on `bg-surface`, and a cover only works when it matches the ground
-     behind it. */
-  background-color: transparent;
-  background-image:
-    linear-gradient(to right, var(--surface), transparent),
-    linear-gradient(to left, var(--surface), transparent),
-    radial-gradient(farthest-side at 0 50%, var(--pillar-edge), transparent),
-    radial-gradient(farthest-side at 100% 50%, var(--pillar-edge), transparent);
-  background-repeat: no-repeat;
-  background-position: left center, right center, left center, right center;
-  background-size:
-    1.75rem 100%,
-    1.75rem 100%,
-    0.9rem 100%,
-    0.9rem 100%;
-  background-attachment: local, local, scroll, scroll;
-}
-
-/* ----------------------------------------------------------------------------
-   Cascade layers — why these live in `@layer components`
-   ----------------------------------------------------------------------------
-   `@import "tailwindcss"` establishes `@layer theme, base, components,
-   utilities;`, and **unlayered CSS beats every layered rule** regardless of
-   specificity. A class defined outside any layer therefore silently defeats
-   every Tailwind utility composed with it — which is exactly how these are
-   used across the app:
-
-     class="panel border-l-2 border-l-pillar-edge"   (DefinitionBox, TheoremBox)
-     class="tech-label text-subtle-foreground"        (Footer, catalogs, ...)
-
-   Unlayered, `.panel`'s `border` and `.tech-label`'s `color` won those
-   contests and the accent overrides did nothing — a real, silent, site-wide
-   defect, invisible in review because the markup reads exactly right.
-
-   Putting them in `components` restores the intended order: base < these <
-   utilities. Deliberately NOT layered, each for a reason: `.katex-display`
-   (must beat KaTeX's own unlayered stylesheet), the `.prose` overrides (must
-   beat the typography plugin), `[data-reveal]`, `.atmosphere`/`.field-canvas`,
-   and everything under `@media print` / `prefers-reduced-motion` — all policy
-   that should win, not defaults that should yield.
-   ---------------------------------------------------------------------------- */
-@layer components {
-  /* ----------------------------------------------------------------------------
-     Marginalia
-     ----------------------------------------------------------------------------
-     A side note that sits out in the gutter beside the measured reading column
-     on very wide viewports, and stays in normal flow everywhere else.
-
-     Scoped to `[data-reading-column]` — set by `Section width="reading"`, see
-     src/components/ui/Section.tsx — rather than applied unconditionally,
-     because the whole move depends on a precondition the note itself cannot
-     see: that there is a gutter to move into. The utilities on the element
-     used to say `2xl:absolute 2xl:left-[calc(100%+3rem)]` with no such guard,
-     which assumed the nearest positioned ancestor was always the ~46rem
-     column. Two of the three call sites sit in a full-width section instead,
-     so `100%` was the whole container and the note landed 3rem past its right
-     edge — 272px off the side of a 1905px viewport, which is what gave the
-     homepage a horizontal scrollbar. In a wide section the note now stays
-     inline, which is the correct rendering for it. */
-  .marginalia {
-    position: static;
-  }
-
-  @media (width >= 96rem) {
-    [data-reading-column] .marginalia {
-      position: absolute;
-      width: 14rem;
-    }
-    [data-reading-column] .marginalia-right {
-      left: calc(100% + 3rem);
-    }
-    [data-reading-column] .marginalia-left {
-      right: calc(100% + 3rem);
-      border-left-width: 0;
-      border-right-width: 2px;
-      padding-left: 0;
-      padding-right: 1rem;
-      text-align: right;
-    }
-  }
-
-  /* ----------------------------------------------------------------------------
-     8. Instrument surfaces
-     ----------------------------------------------------------------------------
-     The panel is the app's fundamental container: a hairline edge, a barely-
-     raised fill, and a single top highlight so it reads as a machined face
-     catching light rather than as a rounded div. Deliberately NOT glassmorphism
-     — no blur, no translucency stack — because a hundred blurred layers over a
-     canvas is both a performance problem and the exact generic look this
-     redesign is avoiding. */
-  .panel {
-    position: relative;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-panel);
-    background: var(--surface);
-    /* The highlight is an inset box-shadow rather than a pseudo-element so it
-       survives `overflow: hidden` children (canvases, scroll regions).
-       `--panel-highlight` is the shared machined-face token (section 1), so
-       panel, instrument and Button all catch the same light per theme. */
-    box-shadow:
-      inset 0 1px 0 var(--panel-highlight),
-      0 1px 2px rgb(0 0 0 / 0.25);
-  }
-
-  .panel-inset {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-panel);
-    background: var(--surface-muted);
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.28);
-  }
-
-  /* An "instrument face": the frame simulators and large diagrams sit in.
-     Adds the pillar edge and a faint corner-tick treatment so a canvas reads
-     as mounted in equipment. */
-  .instrument {
-    position: relative;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-panel);
-    background:
-      linear-gradient(var(--pillar-wash), var(--pillar-wash)),
-      var(--surface);
-    box-shadow:
-      inset 0 1px 0 var(--panel-highlight),
-      0 2px 12px rgb(0 0 0 / 0.22);
-  }
-
-  .instrument::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    /* Four corner ticks, drawn as one layered gradient set: each is a short
-       line hugging one corner. Cheaper and more robust than four absolutely-
-       positioned children. */
-    background:
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 0 0 / 14px 1px no-repeat,
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 0 0 / 1px 14px no-repeat,
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 100% 0 / 14px 1px no-repeat,
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 100% 0 / 1px 14px no-repeat,
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 0 100% / 14px 1px no-repeat,
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 0 100% / 1px 14px no-repeat,
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 100% 100% / 14px 1px no-repeat,
-      linear-gradient(var(--pillar-edge), var(--pillar-edge)) 100% 100% / 1px 14px no-repeat;
-  }
-
-  /* The text-input voice. One recipe for every search/filter field on the
-     site (LessonIndex, LessonSearch, GlossaryFilter, SearchOverlay) so an
-     input cannot quietly reinvent the soft SaaS pill the instrument language
-     avoids: tight radius, hairline border, surface fill, the quiet
-     placeholder voice. Sizing (width, padding, text scale) stays a utility
-     at the call site; focus comes from the global `:focus-visible` outline,
-     which text inputs match whenever focused. Call sites set in a frame of
-     their own (the search overlay header) override border/background with
-     utilities, which win by layer order. */
-  .input-instrument {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-tight);
-    background: var(--surface);
-    color: var(--foreground);
-  }
-
-  .input-instrument::placeholder {
-    color: var(--subtle-foreground);
-  }
-
-  /* A hairline that fades at both ends — used to separate full-bleed sections
-     without the hard "hr" look that would fight the atmospheric background. */
-  .rule-fade {
-    height: 1px;
-    border: 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--border-strong) 22%,
-      var(--border-strong) 78%,
-      transparent
-    );
-  }
-
-  /* Engineering-paper grid, sized to the typographic rhythm. Used as a texture
-     behind hero/section compositions; masked by the caller. */
-  .grid-paper {
-    background-image:
-      linear-gradient(color-mix(in srgb, var(--border) 78%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--border) 78%, transparent) 1px, transparent 1px);
-    background-size: 44px 44px;
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   Reading size
-   ----------------------------------------------------------------------------
-   The reading column is 46rem (736px), a deliberate choice documented in
-   docs/DESIGN_SYSTEM.md and matched by every sibling block on a lesson page.
-   The typography plugin's default 16px against that column puts running text at
-   roughly 92 characters a line. The comfortable band for prose read at length
-   is 66 to 75, and while technical text with inline math tolerates a slightly
-   longer measure (an equation should not have to break), 92 is past what
-   tolerance buys.
-
-   The fix is the type, not the column. Raising the base to 18px takes the same
-   736px to about 82 characters, and 18px is independently the better size for
-   material read for thirty minutes at a stretch with KaTeX set inline, which
-   scales with it. Nothing moves: no sibling has to be re-measured, no figure is
-   resized, and the ragged right edge that comes from narrowing prose alone
-   never appears.
-
-   Leading drops from the plugin's 1.75 to 1.7 in step. 1.75 is tuned for 16px;
-   at 18px the same ratio opens the lines further than the longer measure wants,
-   and the two together start to feel airy rather than readable.
-
-   Unlayered on purpose, like the density rule below: the plugin's `.prose`
-   styles live in the utilities layer and only unlayered rules outrank them. */
-.prose {
-  font-size: 1.125rem;
-  line-height: 1.7;
-}
-
-/* Earned variation, not decoration (docs/DESIGN_SYSTEM.md): LessonLayout
-   stamps `data-difficulty` on the lesson root, and master-difficulty lessons
-   read one notch denser, with tighter leading and paragraphs pulled a little
-   closer, so the page itself signals "reference instrument, not guided walk".
-   In `@layer components`, and that placement is the fix for a live bug rather
-   than tidiness. Unlayered, these two rules outranked every Tailwind utility
-   regardless of specificity, and the second one was killing real margins on
-   master-difficulty lessons: a rendered-DOM sweep found `mt-3`, `mt-2.5`,
-   `mt-2`, `mt-1.5` and `mt-1` dead on nine paragraphs and lists, and a
-   DerivationSteps `<ol class="not-prose my-8">` getting `margin-block: 1.1em`
-   instead of its authored 2rem. `not-prose` does not rescue it: that class only
-   excludes an element from the typography plugin's own `:where()` rules, and
-   this is a hand-written selector carrying no such exclusion.
-
-   The guard could not see it. `src/lib/design/__tests__/cascadeLayers.test.ts`
-   scans CLASS rules only, so an attribute selector like this one is invisible
-   to it, which is the same blind spot that let the `:focus-visible` and
-   `h3[id$="-heading"]` bugs survive. Layered, these stay the default they were
-   always meant to be and any utility on the element wins.
-
-   Deliberately two declarations and only for `master`; anything louder reads
-   as a bug.
-
-   1.6 is a literal, chosen as one notch under the 1.7 base above, and it does
-   NOT track that base: `calc()` on a unitless line-height is not worth the
-   indirection for a single 0.1 step. So the two numbers are coupled by this
-   comment and nothing else. If the base moves, move this one with it, and
-   keep the gap at 0.1. (An earlier version of this comment claimed the value
-   was derived; it never was.) */
-@layer components {
-  [data-difficulty="master"] .prose {
-    line-height: 1.6;
-  }
-  /* `:not(.not-prose *)` restores a contract this rule was quietly breaking.
-     `not-prose` means "typography rules do not reach here", and the
-     typography plugin honours it because its own rules are written as
-     `:where()` selectors it can exclude. This one is hand-written, so
-     `not-prose` never excluded it, and every paragraph inside a figure panel,
-     caption or instrument frame on a master lesson picked up 1.1em of block
-     margin its author had not asked for.
-
-     What surfaced it: fourteen sites across Apex and Mastery had a
-     `<p className="mt-1 ...">` whose children began on the next line, which
-     MDX wraps in a second `<p>` and the parser then splits, leaving the
-     styling on an empty element. Fixing those to `<div>` left the inner
-     paragraph correctly sized at 11 to 14px, and this rule was then adding
-     ~13px of margin above and below a caption authored with `mt-1` (4px). It
-     had been doing the same thing before the fix, only worse, at the inherited
-     18px prose size. So this is not a regression from that work; it is the
-     defect that work made visible.
-
-     Scoped rather than deleted: the 1.1em is right for master *prose*, which
-     is what the rule is for, and none of that sits inside `not-prose`. */
-  [data-difficulty="master"] .prose :where(p, ul, ol):not(.not-prose *) {
-    margin-block: 1.1em;
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   8b. Practice-question answers
-   ----------------------------------------------------------------------------
-   Every "## Practice Questions" item carries a worked answer the reader can
-   open *after* attempting it. The mechanism is a native `<details>` authored
-   directly in the MDX, not a component, for three reasons: a closed
-   `<details>` hides its content via the UA's `display: none`, so the answer is
-   out of the accessibility tree entirely and cannot be read ahead by a screen
-   reader working the question; `<summary>` is focusable, Enter/Space operable
-   and picks up the global `:focus-visible` pillar ring for free; and section
-   12's `details:not([open])` rule already forces it open on paper, so a
-   printed lesson carries its answers with no extra work. It also costs nothing
-   against the =<30-entry budget in
-   src/lib/design/__tests__/mdxMapping.test.ts.
-
-   Styled as a margin-rule, not a panel. The answer sits *inside* an `<li>` of
-   an ordered list that is already indented under a heading; a bordered box
-   there would read as a third level of nesting and fight the question it
-   belongs to. A hairline rule plus a small uppercase label is the same
-   "aside within the reading column" treatment `Question` and `HistoricalMoment`
-   use, one step quieter.
-
-   The rule and the label both take the pillar channel only when open, so a
-   scanning eye can tell at a glance which answers it has already looked at
-   without any of them shouting while still closed. */
-@layer components {
-  .prose .answer-reveal {
-    margin-block: 0.9em 1.3em;
-    border-inline-start: 2px solid var(--border);
-    padding-inline-start: 1rem;
-    transition: border-color var(--dur-fast) var(--ease-mech);
-  }
-
-  .prose .answer-reveal[open] {
-    border-inline-start-color: var(--pillar-edge);
-  }
-
-  .prose .answer-reveal > summary {
-    /* Both, because the two engines disagree about which one suppresses the
-       default twisty: `list-style` covers Firefox and current Chromium,
-       `::-webkit-details-marker` covers older WebKit/Safari. */
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    cursor: pointer;
-    /* `.prose` sets an 18px body; this label is a marker, not reading, so it
-       is sized absolutely like every other `Eyebrow`-weight label on the
-       site. */
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-    transition: color var(--dur-fast) var(--ease-mech);
-  }
-
-  .prose .answer-reveal > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .prose .answer-reveal > summary:hover,
-  .prose .answer-reveal[open] > summary {
-    color: var(--pillar-text);
-  }
-
-  /* A border-built chevron rather than an inline SVG: this is decoration on an
-     element authored ~89 times across the corpus, and a pseudo-element costs
-     no markup in any of them. `aria-hidden` is moot, because generated
-     content is already outside the accessibility tree. */
-  .prose .answer-reveal > summary::before {
-    content: "";
-    flex: none;
-    width: 0.42em;
-    height: 0.42em;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: rotate(-45deg);
-    transition: transform var(--dur-fast) var(--ease-mech);
-  }
-
-  .prose .answer-reveal[open] > summary::before {
-    transform: rotate(45deg);
-  }
-
-  /* The first paragraph of an answer sits directly under the label, so its
-     `.prose` top margin would open a gap wider than the label itself. */
-  .prose .answer-reveal > summary + * {
-    margin-top: 0.5em;
-  }
-
-  .prose .answer-reveal > :last-child {
-    margin-bottom: 0;
-  }
-
-  @media print {
-    /* Section 12 forces every closed `<details>` open on paper, which leaves
-       this chevron pointing at a disclosure that is already disclosed: a
-       control that cannot be operated, indicating a state that is not true.
-       The label itself reads correctly either way ("Answer", not "Show
-       answer"), so only the affordance goes. */
-    .prose .answer-reveal > summary::before {
-      display: none;
-    }
-
-    .prose .answer-reveal > summary {
-      color: inherit;
-    }
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   9. Motion primitives
-   ----------------------------------------------------------------------------
-   Reveal-on-scroll is implemented as CSS driven by a `data-revealed`
-   attribute that a shared IntersectionObserver flips
-   (src/components/motion/Reveal.tsx). Keeping the transition in CSS means the
-   animation costs no JavaScript per element, only the observer entry, and it
-   degrades to "always visible" if JS never runs — the content is in the HTML
-   either way, which is the accessibility-critical part. */
-[data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, var(--reveal-y, 14px), 0);
-  transition:
-    opacity var(--dur-slow) var(--ease-instrument),
-    transform var(--dur-slow) var(--ease-instrument);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-[data-reveal][data-revealed="true"] {
-  opacity: 1;
-  transform: none;
-}
-
-
-/* The arrival of a panel that appears in response to a deliberate action —
-   PredictBeforeReveal's answer panel is the canonical case. Written as a
-   mount animation rather than a JS class flip on purpose: the element is
-   conditionally rendered, so it mounts fresh exactly when it should play,
-   which means no state, no effect, and no `setState` inside `useEffect`
-   (which the React Compiler's lint rightly rejects). Reduced motion needs no
-   special-casing — section 11 collapses every animation-duration to ~0, so
-   this degrades to an instant appearance. */
-@keyframes panel-arrive {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Layered with the other component classes (see the cascade-layer note in
-   section 8): this is a component *default*, so an `animate-*` utility on the
-   same element should be able to win. */
-@layer components {
-  .panel-arrive {
-    animation: panel-arrive var(--dur-slow) var(--ease-instrument) both;
-  }
-}
-
-/* A traveling highlight along a rule/trace — used sparingly for "signal
-   flowing" affordances (circuit rails, the Apex frontier line). */
-@keyframes trace-sweep {
-  from {
-    background-position: -40% 0;
-  }
-  to {
-    background-position: 140% 0;
-  }
-}
-
-/* Gated on intent, not left running. This is the site's only ambient loop
-   next to prose, and it sits directly under the "next discovery" heading at
-   the end of a lesson: a reader who has just finished four thousand words of
-   quantum field theory does not need something moving in their periphery
-   while they decide where to go next. "Signal flowing" is a mood, and a mood
-   is not information about what the next lesson is. On hover or focus-within
-   it becomes what it should always have been, a response to the reader
-   pointing at the card. Everything else in the motion system is already
-   purposeful this way: `Reveal` is a one-shot entrance, `panel-arrive` fires
-   on a deliberate action, `animate-pulse` is confined to skeletons, and the
-   `animate-ping` markers are measurement feedback inside simulators.
-
-   `.field-breathe` was removed entirely rather than gated. It was a pulsing
-   dot beside a citation in ResearchConnection, deleted from that component on
-   the same grounds, after which the keyframe, the class and its
-   `cascadeLayers` allowlist entry were all dead. */
-/* The gradient lives here rather than in a class attribute. It was two
-   arbitrary-value utilities at the single call site, which meant the visual
-   and the motion that animates it were defined in two different files and
-   neither one said what it was for. No `background-repeat`: the keyframe runs
-   `background-position` from -40% to 140% against a tiling background, which
-   is what makes the highlight travel. */
-.trace-sweep {
-  background-image: linear-gradient(90deg, transparent, var(--pillar-accent), transparent);
-  background-size: 200% 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :where(:hover, :focus-within) > .trace-sweep {
-    animation: trace-sweep 4.5s linear infinite;
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   10. Scroll-driven environment plumbing
-   ----------------------------------------------------------------------------
-   The fixed layers behind the page. PillarScope paints `.atmosphere` (pure
-   CSS, server-rendered, no JS and no hydration flash); QuantumField paints
-   `.field-canvas` on top of it. Both are `pointer-events: none` and sit
-   behind content via negative z-index, so the whole background system can
-   fail to load, be disabled for reduced motion, or be dropped on a low-power
-   device, and the page still reads exactly the same. */
-.atmosphere {
-  position: fixed;
-  inset: 0;
-  z-index: -20;
-  pointer-events: none;
-  opacity: var(--atmosphere-strength);
-}
-
-.field-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
-  pointer-events: none;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* ----------------------------------------------------------------------------
-   11. Reduced motion
-   ----------------------------------------------------------------------------
-   Blanket policy, so a new animation can't ship without honoring it by
-   accident. Canvas-driven motion is handled separately in JS (the
-   usePrefersReducedMotion hook) because a media query can't stop a
-   requestAnimationFrame loop. */
-@media (prefers-reduced-motion: reduce) {
-  html,
-  body {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  /* Reveal-on-scroll must not leave content invisible when its transition is
-     neutered — show everything immediately instead. */
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   12. Print styles
-   ----------------------------------------------------------------------------
-   Lessons are long-form, math-heavy study material; printing (or "print to
-   PDF") one for offline reading is a real use case. Three jobs: strip chrome
-   that has no meaning on paper, force the light palette regardless of the
-   viewer's theme, and keep wide content from being cut off. Done here rather
-   than as `print:` utilities scattered across components, matching how this
-   file already owns every other cross-cutting, theme-like concern.
-   ---------------------------------------------------------------------------- */
-@media print {
-  @page {
-    margin: 1.6cm;
-  }
-
-  /* Custom properties respect the cascade, so `!important` is needed to beat
-     both `[data-theme="dark"]` (higher-specificity attribute selector) and
-     `:root` itself — and note that with the dark-first flip, `:root` *is* the
-     dark theme, so this reset matters more than it used to. */
-  :root,
-  :root[data-theme="dark"],
-  [data-pillar] {
-    --depth-0: #ffffff !important;
-    --depth-1: #ffffff !important;
-    --depth-2: #f4f5f7 !important;
-    --depth-3: #eceef2 !important;
-    --background: #ffffff !important;
-    --foreground: #0f1115 !important;
-    --surface: #ffffff !important;
-    --surface-muted: #f4f5f7 !important;
-    --surface-raised: #eceef2 !important;
-    --border: #d7dae0 !important;
-    --border-strong: #b6bcc7 !important;
-    /* Print draws on white at whatever the printer's ink density is, so the
-       chart channel goes a step darker than screen paper rather than matching
-       it — an axis that survives a grayscale laser printer. */
-    --axis: #4d5566 !important;
-    --axis-grid: #aeb5c2 !important;
-    --muted-foreground: #3f4451 !important;
-    --subtle-foreground: #4a5060 !important;
-    --brand: #4f46e5 !important;
-    --brand-foreground: #ffffff !important;
-    --accent: #0e7490 !important;
-    --accent-foreground: #ffffff !important;
-    --success: #137437 !important;
-    --warning: #a34a08 !important;
-    --danger: #b91c1c !important;
-    --pillar-l-accent: 0.5 !important;
-    --pillar-l-strong: 0.38 !important;
-    --pillar-l-dim: 0.75 !important;
-    --pillar-wash-alpha: 0 !important;
-    --pillar-glow-alpha: 0 !important;
-    --atmosphere-strength: 0 !important;
+    background: var(--ink);
+    color: var(--page);
   }
 
   body {
-    background: #ffffff !important;
-    color: #0f1115 !important;
-  }
-
-  .prose {
-    --tw-prose-body: #404040 !important;
-    --tw-prose-headings: #171717 !important;
-    --tw-prose-lead: #525252 !important;
-    --tw-prose-links: #171717 !important;
-    --tw-prose-bold: #171717 !important;
-    --tw-prose-counters: #737373 !important;
-    --tw-prose-bullets: #d4d4d4 !important;
-    --tw-prose-hr: #e5e5e5 !important;
-    --tw-prose-quotes: #171717 !important;
-    --tw-prose-quote-borders: #e5e5e5 !important;
-    --tw-prose-captions: #737373 !important;
-    --tw-prose-kbd: #171717 !important;
-    --tw-prose-code: #171717 !important;
-    --tw-prose-pre-code: #e5e5e5 !important;
-    --tw-prose-pre-bg: #262626 !important;
-    --tw-prose-th-borders: #d4d4d4 !important;
-    --tw-prose-td-borders: #e5e5e5 !important;
-  }
-
-  .prose a {
-    text-decoration: underline;
-  }
-
-  /* Background environment and all decorative layers have no meaning on
-     paper — and a canvas would print as a grey box. */
-  .atmosphere,
-  .field-canvas,
-  [data-decorative] {
-    display: none !important;
-  }
-
-  /* Reveal-on-scroll never runs in a print context, so without this every
-     revealed section prints blank. */
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  /* The navbar is the app's only <header>, and it contains the search
-     trigger, theme toggle, mobile menu button and CTA — hiding it removes
-     all of them at once with no component edits. */
-  header {
-    display: none !important;
-  }
-
-  /* Keep the footer's copyright line; its link list is pure navigation. */
-  footer nav {
-    display: none !important;
-  }
-
-  /* Toggle-style buttons expose their state via aria-pressed across this
-     codebase — a reliable hook for "control with no static equivalent".
-     This now reaches well beyond the navbar (which is already gone via
-     `header` above): EquationReveal's term chips, catalog/problem filter
-     chips, ConceptMapExplorer's view toggle, and others all use it. That's
-     fine — every one of them is a live-state control with nothing useful to
-     do on paper — *provided* the information they expose is still reachable
-     some other way. EquationReveal is the case that matters here: its term
-     glosses live in a `<details>` glossary below the chip row, which the
-     `details:not([open])` rule further down forces open in print so hiding
-     the chips never means losing the glosses themselves. */
-  button[aria-pressed] {
-    display: none !important;
-  }
-
-  /* Every `role="radiogroup"` on the site is an interactive selector with a
-     static current state visible elsewhere (PredictBeforeReveal's question
-     text, a visualization's default view, a simulator's control panel) —
-     not just PredictBeforeReveal's option buttons, though that remains the
-     canonical case: the question (and the reveal panel, if already open)
-     still print; only the control group goes. */
-  [role="radiogroup"] {
-    display: none !important;
-  }
-
-  /* Native `<details>` disclosures collapse their content by default (per
-     the HTML spec's own UA stylesheet: `details:not([open]) > *:not(summary)
-     { display: none }`), which is exactly backwards for a printed page —
-     nothing a reader would need is reachable by clicking a closed twisty on
-     paper. Two real cases depend on this: LessonMetaStrip's collapsed
-     "Lineage" strip (prerequisites/resurfaces-in/related-elsewhere — real
-     study information, not decoration) and EquationReveal's "Full term
-     glossary" (see the `button[aria-pressed]` note above — this is what
-     keeps the glosses from being silently lost once the chips that reveal
-     them one at a time are hidden). `!important` is needed to beat the UA
-     rule, which the spec defines at normal — not `!important` — weight. */
-  details:not([open]) > *:not(summary) {
-    display: block !important;
-  }
-
-  /* The sticky/collapsible "On this page" table of contents (both the
-     desktop rail and the mobile disclosure button+panel,
-     src/components/lessons/TableOfContents.tsx) is in-page navigation
-     chrome, not lesson content — the same category as `header` and
-     `footer nav` above. Its links point at anchors on the very page it sits
-     on, which conveys nothing on paper. Keyed off `aria-label` and a stable
-     `data-` hook rather than a class string, matching this file's stated
-     preference.
-
-     `[data-toc-toggle]`, not `[aria-controls="lesson-toc-mobile-panel"]`: the
-     toggle only names its panel while the panel is mounted (an IDREF that
-     resolves to nothing is invalid ARIA), and collapsed is the common state,
-     so an `aria-controls` selector silently stopped matching and the control
-     printed on every lesson. */
-  nav[aria-label="On this page"],
-  [data-toc-toggle],
-  #lesson-toc-mobile-panel {
-    display: none !important;
-  }
-
-  /* Every embedded simulator/visualization in a lesson is wrapped in
-     <InteractiveSection>, rendered as an instrument mount tagged
-     `data-mdx="instrument-mount"` with its embed tagged
-     `data-mdx-slot="embed"`. Keyed off those data attributes rather than an
-     exact Tailwind class combination so a restyle of the component can't
-     silently break print output. Title/mode label/description are plain
-     text and still print fine — only the interactive embed is swapped for a
-     short note. */
-  [data-mdx="instrument-mount"] [data-mdx-slot="embed"] {
-    display: none !important;
-  }
-  [data-mdx="instrument-mount"]::after {
-    content: "Interactive figure. View online to try it.";
-    display: block;
-    margin-top: 0.75rem;
-    font-size: 0.8em;
-    font-style: italic;
-    color: #3f4451;
-  }
-
-  /* Simulators embedded *without* an <InteractiveSection> wrapper — about
-     162 lessons do this — have no instrument-mount to key off. Every Lazy*
-     wrapper loads via `next/dynamic(..., { ssr: false })`, so the
-     server-rendered output of those embeds is permanently
-     `SimulatorSkeleton`'s placeholder, and a printed lesson would otherwise
-     carry a row of "Initializing instrument" boxes where the figures belong.
-     Replace the box with the same note the wrapped case gets. */
-  [data-simulator-skeleton] > * {
-    display: none !important;
-  }
-  [data-simulator-skeleton] {
-    display: block !important;
-    aspect-ratio: auto !important;
-    border-style: dashed !important;
-    padding: 0.75rem !important;
-  }
-  [data-simulator-skeleton]::after {
-    content: "Interactive simulator. View online to run it.";
-    display: block;
-    font-size: 0.8em;
-    font-style: italic;
-    color: #3f4451;
-  }
-
-  .instrument::after {
-    display: none !important;
-  }
-
-  .katex-display {
-    overflow-x: visible !important;
-    background: #f4f5f7 !important;
-  }
-  .katex-display > .katex {
-    max-width: 100% !important;
-    white-space: normal !important;
-  }
-
-  .overflow-x-auto {
-    overflow-x: visible !important;
-  }
-
-  table {
-    font-size: 0.85em;
-  }
-  th,
-  td {
-    overflow-wrap: break-word;
-  }
-
-  pre,
-  pre code {
-    white-space: pre-wrap !important;
-    overflow-wrap: anywhere;
-    overflow-x: visible !important;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 var(--t2) / 1.45 var(--sans);
+    font-variant-numeric: lining-nums tabular-nums;
+    overflow-x: clip;
   }
 
   h1,
   h2,
   h3,
-  h4,
-  h5,
-  h6 {
-    break-after: avoid;
-    page-break-after: avoid;
-    break-inside: avoid;
-    page-break-inside: avoid;
+  h4 {
+    font-family: var(--sans);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    /* At 200% text one long word can be wider than a phone. */
+    overflow-wrap: break-word;
+  }
+  h1 {
+    font-size: var(--t6);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: var(--t5);
+    line-height: 1.12;
+  }
+  h3 {
+    font-size: var(--t4);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+  h4 {
+    font-size: var(--t3);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
   }
 
-  table,
-  tr,
-  pre,
-  .katex-display,
-  .not-prose {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  b,
+  strong {
+    font-weight: 600;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  /* One focus mark for everything. */
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* A link to an anchor must not land under the sticky bar, which is 72px
+     high and 60px on a phone. */
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+  @media (width <= 700px) {
+    [id] {
+      scroll-margin-top: 5rem;
+    }
+  }
+
+  input[type="radio"] {
+    appearance: none;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.75px solid var(--ink);
+    border-radius: 50%;
+  }
+  input[type="radio"]:checked {
+    border-width: 7px;
+  }
+
+  /* The square twin of the radio. The tick is drawn with borders, so that it
+     follows the theme and still prints. */
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.75px solid var(--ink);
+    border-radius: 3px;
+  }
+  input[type="checkbox"]:checked::after {
+    content: "";
+    width: 7px;
+    height: 12px;
+    margin-top: -2px;
+    border: solid var(--ink);
+    border-width: 0 2.5px 2.5px 0;
+    rotate: 45deg;
+  }
+
+  /* The slider. `--p` is how far along the thumb is, set by the component. */
+  input[type="range"] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 32px;
+    margin: 0;
+    background: linear-gradient(to right, var(--ink) var(--p, 50%), var(--rule) var(--p, 50%)) center / 100% 3px
+      no-repeat;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 22px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  @media (pointer: coarse) {
+    input[type="range"] {
+      height: 44px;
+    }
+  }
+
+  /* Text in a figure stays 16px, or 18px for math, at every width. */
+  svg text {
+    font-family: var(--sans);
+    font-size: 16px;
+  }
+}
+
+/* ------------------------------------------------------------ components */
+
+@layer components {
+  /* ------------------------------------------------------------ page frame */
+  /* Page frame: one left edge for the whole site. */
+  .wrap {
+    width: 100%;
+    max-width: calc(var(--content) + 2 * var(--margin));
+    margin-inline: auto;
+    padding-inline: var(--margin);
+  }
+
+  /* The figure column that starts where the nav links start. */
+  .with-rail {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: var(--rail-gap);
+  }
+  .with-rail > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .with-rail > .rail {
+    grid-column: 1;
+  }
+  @media (width < 1100px) {
+    .with-rail {
+      display: block;
+    }
+  }
+
+  /* White. Only for an instrument, or something the reader answers. Panels
+     never nest. */
+  .panel {
+    background: var(--panel);
+    /* For the halos of figure labels. */
+    --ground: var(--panel);
+  }
+  .panel .panel {
+    background: none;
+    padding: 0;
+  }
+  @media (width <= 700px) {
+    .panel {
+      margin-inline: calc(-1 * var(--margin));
+    }
+    .panel .panel {
+      margin-inline: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------ text roles */
+  .lede,
+  .cap,
+  .note > :not(:first-child) {
+    font-family: var(--serif);
+    text-wrap: pretty;
+  }
+  .lede {
+    font-size: var(--t3);
+    line-height: 1.45;
+    max-width: var(--measure);
+  }
+  .cap {
+    font-size: var(--t2);
+    line-height: 1.42;
+    max-width: var(--measure);
+  }
+  .small {
+    font-size: var(--t1);
+    color: var(--ink-2);
+  }
+
+  /* Outcome 0 and outcome 1 inside a sentence or an equation. */
+  .zero {
+    color: var(--fig-zero);
+  }
+  .one {
+    color: var(--fig-one);
+  }
+
+  /* An inline symbol, set after the noun it stands for. */
+  .sym {
+    display: inline-block;
+    width: 0.84em;
+    height: 0.84em;
+    margin: 0 0.05em;
+    vertical-align: -0.09em;
+  }
+
+  /* -------------------------------------------------------------- controls */
+
+  .btn {
+    display: inline-block;
+    padding: 0.85em 1.25em;
+    border: 0;
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--page);
+    font: 600 var(--t2) / 1 var(--sans);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  /* Sending: the button keeps focus and its label stays readable. */
+  .btn[aria-disabled="true"] {
+    background: var(--ink-2);
+    cursor: default;
+  }
+
+  /* A quiet action: underlined text with a full-size hit area. */
+  .btn-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 var(--t2) / 1.2 var(--sans);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+  .btn-text[aria-disabled="true"] {
+    cursor: default;
+  }
+  .btn-text:disabled {
+    color: var(--ink-2);
+    text-decoration: none;
+    cursor: default;
+  }
+
+  /* Two to four setups, one of them on. */
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .seg > button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.5rem min(0.75rem, 4vw);
+    overflow-wrap: break-word;
+    border: 0;
+    background: var(--panel);
+    color: var(--ink);
+    font: 500 var(--t1) / 1.15 var(--sans);
+    text-align: left;
+    cursor: pointer;
+  }
+  .seg > button:focus-visible {
+    outline-offset: -5px;
+  }
+  /* Selection follows focus, so the ring usually sits on the ink fill. */
+  .seg > button:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]):focus-visible {
+    outline-color: var(--panel);
+  }
+  .seg > button:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
+    background: var(--ink);
+    color: var(--panel);
+  }
+  /* Text far larger than its box: the setups go under one another. Important,
+     because each use sets its own columns. One-letter choices still fit. */
+  @container (width < 14em) {
+    .seg:not(.w-36) {
+      grid-auto-flow: row !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .seg:not(.w-36) > button {
+      grid-column: auto !important;
+    }
+  }
+
+  .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    background: var(--panel);
+    color: var(--ink);
+    font: 400 var(--t2) / 1.4 var(--sans);
+  }
+  .field::placeholder {
+    color: var(--ink-2);
+    opacity: 1;
+  }
+
+  /* ---------------------------------------------------- asides, rows, rail */
+  /* An aside: note, careful, history, research. One shape, and the label says
+     which. */
+  .note {
+    max-width: calc(var(--measure) + 25px);
+    margin-top: 2rem;
+    padding-left: 22px;
+    border-left: 3px solid var(--ink);
+  }
+  .note > :first-child {
+    margin: 0;
+    font: 600 var(--t2) / 1.45 var(--sans);
+  }
+  .note > :not(:first-child) {
+    font-size: var(--t3);
+    line-height: 1.55;
+  }
+  .note > :first-child + * {
+    margin-top: 4px;
+  }
+  .note > .note-source {
+    margin-top: 8px;
+    font: 400 var(--t1) / 1.45 var(--sans);
+    color: var(--ink-2);
+  }
+  .note + .note {
+    margin-top: 1.5rem;
+  }
+
+  /* Ruled rows: courses, lessons, problems, results. */
+  .rows {
+    border-top: 1px solid var(--rule);
+  }
+  .rows > * {
+    border-bottom: 1px solid var(--rule);
+  }
+  .name {
+    font-size: var(--t3);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* The contents rail. */
+  .rail {
+    font-size: var(--t1);
+    line-height: 1.35;
+  }
+  .rail li {
+    border-left: 1px solid var(--rule);
+  }
+  .rail li a {
+    display: block;
+    padding: 7px 0 7px 16px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .rail li:has([aria-current]) {
+    border-left: 3px solid var(--ink);
+  }
+  .rail li a[aria-current] {
+    padding-left: 14px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---------------------------------------------------------- lesson text */
+
+  .prose {
+    font: 400 var(--t3) / 1.55 var(--serif);
+    /* At 200% text one long word can be wider than a phone. */
+    overflow-wrap: break-word;
+  }
+  .prose :where(p, ul, ol, dl, blockquote, h3, h4, details):not(:where(.not-prose, .not-prose *)) {
+    max-width: var(--measure);
+  }
+  .prose :where(p, ul, ol, dl, blockquote, details):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 1.125rem;
+    text-wrap: pretty;
+  }
+  .prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+    margin-top: var(--gap-section);
+  }
+  .prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 2.75rem;
+  }
+  .prose :where(h4):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 2rem;
+  }
+  .prose h2 + h3 {
+    margin-top: 1.5rem;
+  }
+  .prose > :first-child,
+  .prose > :first-child > :first-child {
+    margin-top: 0;
+  }
+  /* An open glossary entry is a float (mdx/Term.tsx); its block holds it. */
+  .prose :is(p, dd, figcaption):has(.term input:checked) {
+    display: flow-root;
+  }
+  .prose li:has(.term input:checked) {
+    display: flow-root list-item;
+  }
+  /* A paragraph after something ruled or boxed needs more room than after
+     another paragraph. */
+  .prose :is(.note, .stm, .dv, .table-scroll, .eq-where, pre) + p {
+    margin-top: 1.75rem;
+  }
+  /* The next-lesson paragraph, where no heading introduces it. */
+  .prose :not(h2) + .next {
+    margin-top: 3rem;
+  }
+  .prose :where(a):not(:where(.not-prose, .not-prose *)) {
+    text-decoration-line: underline;
+  }
+  .prose :where(ul, ol):not(:where(.not-prose, .not-prose *)) {
+    padding-left: 30px;
+  }
+  .prose :where(ul):not(:where(.not-prose, .not-prose *)) {
+    list-style: disc;
+  }
+  .prose :where(ol):not(:where(.not-prose, .not-prose *)) {
+    list-style: decimal;
+  }
+  .prose :where(li):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 6px;
+  }
+  .prose :where(li > p):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 6px;
+  }
+  .prose :where(ol > li):not(:where(.not-prose, .not-prose *))::marker {
+    font: 600 var(--t2) var(--sans);
+  }
+  .prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+    padding-left: 22px;
+    border-left: 3px solid var(--ink);
+  }
+  .prose :where(hr):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 2.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ----------------------------------------------- statements, derivations */
+  /* Definition and theorem: a rule above and below, text at the measure. */
+  .stm {
+    max-width: var(--measure);
+    margin-top: 2rem;
+    padding: 14px 0 18px;
+    border-block: 1px solid var(--ink);
+  }
+  .stm > .stm-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 16px;
+    margin: 0;
+    font: 600 var(--t2) / 1.4 var(--sans);
+  }
+  .stm-head > span {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .stm-head > .stm-by {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .stm > .stm-head + * {
+    margin-top: 8px;
+  }
+  .stm-theorem > :not(.stm-head) {
+    font-style: italic;
+  }
+  /* Hypotheses, remarks and symbol lists are not the statement: upright. */
+  .stm-theorem > .stm-note,
+  .stm-theorem .eq-where {
+    font-style: normal;
+  }
+  .stm > .stm-note > :first-child {
+    margin-top: 0;
+  }
+  .stm-note + *,
+  .stm > :not(.stm-head) + .stm-note {
+    margin-top: 12px;
+  }
+  .stm + .stm {
+    margin-top: -1px;
+  }
+  .stm .eqx {
+    margin-top: 2px;
+  }
+
+  /* A numbered derivation. The reason sits beside its line where the column is
+     wide enough, and under it where it is not.
+
+     Lines are numbered once through the lesson. A size container restarts
+     counters inside it, so the container is the lesson's column, and the count
+     starts on a child of it: a reset on the container itself is not seen. */
+  .prose:has(.dv) {
+    container-type: inline-size;
+  }
+  .prose:has(.dv)::before {
+    content: "";
+    counter-reset: dv-step;
+  }
+  .dv-n {
+    counter-increment: dv-step;
+  }
+  .dv-n::before {
+    content: "(" counter(dv-step) ")";
+  }
+  .dv {
+    margin-top: 1.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .dv > li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: baseline;
+    padding-block: 14px;
+    border-top: 1px solid var(--rule);
+  }
+  .dv > li:not(:has(> .dv-n)) {
+    display: block;
+  }
+  .dv-n {
+    font: 400 var(--t2) var(--serif);
+  }
+  .dv-math {
+    min-width: 0;
+  }
+  .dv .eqx {
+    margin-top: 0;
+  }
+  .dv-why {
+    grid-column: 2;
+    margin-top: 8px;
+    font-size: var(--t2);
+    line-height: 1.42;
+    text-wrap: pretty;
+  }
+  /* Reasons start at one x: a number, a line of at most 520, a reason of 340. */
+  @container (width >= 54rem) {
+    .dv > li {
+      grid-template-columns: 1.75rem minmax(0, 32.5rem) minmax(0, 21.25rem);
+      column-gap: 1.75rem;
+      padding-block: 18px;
+    }
+    .dv-why {
+      grid-column: 3;
+      margin-top: 0;
+    }
+  }
+  .stm math [style*="border"] {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  /* An equation's "where" list: each symbol and what it stands for. */
+  .prose .eq-where > p:not(:first-child) {
+    margin-top: 14px;
+  }
+  .eq-where > dl {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 4px;
+    margin-top: 6px;
+  }
+  .eq-where dd {
+    text-wrap: pretty;
+  }
+  /* At 200% text a long symbol takes a phone's whole width and leaves its
+     meaning none, so there the list is one column. */
+  .eq-where > dl {
+    container-type: inline-size;
+  }
+  @container (max-width: 11em) {
+    .eq-where :is(dt, dd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* -------------------------------------------------- figures, photographs */
+  /* An interactive drawing and its caption. A simulator, or the space held for
+     one, has its own lines under it, so its text stays above, as prose. */
+  .interactive {
+    display: flex;
+    flex-direction: column;
+    margin-block: var(--gap-figure);
+  }
+  .interactive > figcaption {
+    order: 1;
+    max-width: var(--measure);
+    margin-top: 14px;
+    font: 400 var(--t2) / 1.42 var(--serif);
+    text-wrap: pretty;
+  }
+  .interactive:has(section > .panel, [role="status"] > .panel) > figcaption {
+    order: 0;
+    margin: 0 0 1.125rem;
+    font-size: var(--t3);
+    line-height: 1.55;
+  }
+  .interactive > figcaption > b {
+    font-family: var(--sans);
+  }
+
+  /* A photograph, its caption, then the credit. No frame. */
+  .photo {
+    margin-block: var(--gap-figure);
+  }
+  .photo img {
+    display: block;
+    max-width: min(100%, var(--measure));
+    height: auto;
+    max-height: 36rem;
+    object-fit: contain;
+    object-position: left;
+  }
+  /* A drawing published as SVG is often black on nothing. */
+  .photo img[src*=".svg"] {
+    background: white;
+  }
+  /* A black-on-white line drawing sits on the page with no slab behind it, and
+     turns light on a dark one. On paper it stays as published. */
+  @media screen {
+    .photo-line-art img {
+      mix-blend-mode: multiply;
+    }
+    :root[data-theme="dark"] .photo-line-art img {
+      filter: invert(1);
+      mix-blend-mode: screen;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .photo-line-art img {
+        filter: invert(1);
+        mix-blend-mode: screen;
+      }
+    }
+  }
+  .photo figcaption {
+    max-width: var(--measure);
+    margin-top: 14px;
+    font: 400 var(--t2) / 1.42 var(--serif);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .photo a {
+    text-decoration-line: underline;
+  }
+  .photo-credit {
+    margin-top: 4px;
+    font: 400 var(--t1) / 1.45 var(--sans);
+    color: var(--ink-2);
+  }
+  .photo-missing {
+    max-width: var(--measure);
+    padding-block: 1rem;
+    border-block: 1px solid var(--rule);
+    font: 400 var(--t2) / 1.42 var(--serif);
+  }
+  .photo-pin {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    translate: -50% -50%;
+    border: 1.75px solid var(--fig-edge);
+    border-radius: 50%;
+    background: var(--panel);
+    font: 600 var(--t1) / 1 var(--sans);
+  }
+  .photo-key {
+    margin-top: 8px;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+  .photo-key > li {
+    margin-top: 4px;
+  }
+  .photo-key > li::marker {
+    font: 600 var(--t2) var(--sans);
+  }
+
+  /* ---------------------------------------------------------- code, tables */
+  /* Code: monospace only here, on the page between two hairlines, wrapping
+     rather than scrolling. */
+  .prose :where(code):not(:where(pre code)) {
+    font-family: var(--mono);
+    font-size: max(var(--t1), 0.86em);
+    overflow-wrap: anywhere;
+  }
+  .prose :where(pre):not(:where(.not-prose, .not-prose *)) {
+    max-width: var(--measure);
+    margin-top: 1.75rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--rule);
+    font: 400 var(--t1) / 1.65 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prose pre code {
+    font-family: inherit;
+  }
+  .prose pre code > span {
+    display: block;
+    padding-left: 4ch;
+    text-indent: -4ch;
+  }
+  .prose pre .comment {
+    color: var(--ink-2);
+  }
+
+  /* Tables: ink rules at top, bottom and under the head, hairlines between
+     rows. */
+  .table-scroll {
+    container-type: inline-size;
+    /* Only the record query below reads this, through its em. */
+    font-size: 1rem;
+    margin-top: 1.75rem;
+    padding-bottom: 14px;
+  }
+  .prose :where(table):not(:where(.not-prose, .not-prose *)) {
+    border-collapse: collapse;
+    border-block: 1.5px solid var(--ink);
+    font: 400 var(--t3) / 1.45 var(--serif);
+  }
+  .prose :where(th, td):not(:where(.not-prose, .not-prose *)) {
+    padding: 10px 44px 10px 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .prose :where(thead th):not(:where(.not-prose, .not-prose *)) {
+    padding-block: 10px 9px;
+    border-bottom-color: var(--ink);
+    font: 600 var(--t1) / 1.3 var(--sans);
+  }
+  .prose :where(tbody tr:last-child > *):not(:where(.not-prose, .not-prose *)) {
+    border-bottom: 0;
+  }
+  .prose :where(tr > :last-child):not(:where(.not-prose, .not-prose *)) {
+    padding-right: 0;
+  }
+  .prose table.records {
+    width: 100%;
+    font-size: var(--t2);
+    line-height: 1.42;
+  }
+  .prose .records :where(th, td) {
+    padding: 12px 18px 12px 0;
+    vertical-align: top;
+  }
+  .prose .records :where(thead th) {
+    padding-block: 10px 9px;
+    vertical-align: bottom;
+  }
+  .prose .records :where(tbody th) {
+    font: 600 var(--t2) / 1.42 var(--sans);
+  }
+  .prose .records :where(tr > :last-child) {
+    padding-right: 0;
+  }
+  .cell-label,
+  .cell-name {
+    display: none;
+  }
+  /* On the narrowest phones a table takes the records' size, so that more fit
+     whole. */
+  @container (width < 20rem) {
+    .prose :where(table):not(:where(.not-prose, .not-prose *)) {
+      font-size: var(--t2);
+    }
+  }
+  /* One record per row where the column is narrow, which is decided by the box
+     and not the window, because the contents rail takes part of a wide one.
+     Narrow is 56rem for four columns or more. A wordy table of three stacks
+     only on a phone: its box has a smaller em, so that 56em there is 30rem. */
+  .table-scroll.three {
+    font-size: calc(30rem / 56);
+  }
+  @container (width < 56em) {
+    .prose .records,
+    .records :where(tbody, tr, th, td) {
+      display: block;
+    }
+    .records thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .prose .records tr {
+      padding: 14px 0 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .prose .records tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .prose .records tbody th {
+      padding: 0 0 6px;
+      border: 0;
+      font: 600 var(--t3) / 1.3 var(--sans);
+    }
+    /* A value too wide to stand beside its label, such as a long formula,
+       takes the whole line under it. */
+    .prose .records tbody td {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 12px;
+      align-items: baseline;
+      padding: 3px 0;
+      border: 0;
+    }
+    .records .cell-label + span {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
+    .records .cell-name {
+      display: inline;
+    }
+    .records .cell-label {
+      display: block;
+      flex: 0 0 7.375rem;
+      font: 400 var(--t1) / 1.4 var(--sans);
+      color: var(--ink-2);
+    }
+  }
+
+  /* ------------------------------------------------------------------ math */
+  /* Math is MathML drawn with STIX Two Math; lib/math/temml.css carries the
+     renderer's own fixes. Inline math is the size of its line. The two colors
+     mark terms that mean outcome 0 and outcome 1. */
+  math .u {
+    color: var(--fig-zero);
+  }
+  math .d {
+    color: var(--fig-one);
+  }
+  /* Two fractions side by side: the reset takes the padding MathML gives each
+     one, so their bars met and read as one fraction. \dfrac sits in an mstyle. */
+  math :is(mfrac, mstyle:has(> mfrac:only-child)) + :is(mfrac, mstyle:has(> mfrac:only-child)) {
+    margin-inline-start: 0.17em;
+  }
+
+  /* A display equation sits on the page, at the left, at the prose size. A wide
+     one, like a wide table, scrolls in its own box, inside the column. An
+     arrowhead in the strip under it, never on it, points to the side with more.
+     Two covers in the surface color scroll with the content and hide each head
+     at its own end; a head has no shaft, so none shows half covered. */
+  .eqx,
+  .table-scroll,
+  .math-wide {
+    --cover: linear-gradient(var(--ground, var(--page)), var(--ground, var(--page)));
+    --head: var(--ink) 50%, transparent 50%;
+    --cue:
+      var(--cover) left bottom / 11px 12px no-repeat local,
+      var(--cover) right bottom / 11px 12px no-repeat local,
+      linear-gradient(to top left, var(--head)) left 0 bottom 6px / 11px 5px no-repeat,
+      linear-gradient(to bottom left, var(--head)) left 0 bottom 1px / 11px 5px no-repeat,
+      linear-gradient(to top right, var(--head)) right 0 bottom 6px / 11px 5px no-repeat,
+      linear-gradient(to bottom right, var(--head)) right 0 bottom 1px / 11px 5px no-repeat;
+  }
+  .eqx,
+  .table-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    background: var(--cue);
+  }
+  .eqx {
+    margin-top: 1.125rem;
+    padding-block: 10px 14px;
+    font-size: var(--t3);
+  }
+  .eqx:first-child {
+    margin-top: 0;
+  }
+  .eqx > math.tml-display {
+    width: max-content;
+    margin: 0;
+  }
+  /* A numbered equation puts its number at the end of the prose column. */
+  .eqx:has(.tml-tag) {
+    max-width: var(--measure);
+  }
+  .eqx > math.tml-display:has(.tml-tag) {
+    width: 100%;
+  }
+  .tml-tageqn > mtd:first-child {
+    width: 0 !important;
+  }
+  .tml-tageqn > mtd:last-child {
+    width: 100% !important;
+    text-align: right;
+    text-align: -webkit-right;
+  }
+  .math-wide {
+    white-space: nowrap;
+  }
+  /* The one labelled equation of a lesson: larger, with room for its leaders
+     above and below (lib/math/LabeledEquation.tsx). */
+  .eq-lead {
+    position: relative;
+    margin-block: 1.5rem 0.5rem;
+    padding-block: 40px;
+  }
+  .eq-lead > .eqx {
+    margin-top: 0;
+    font-size: var(--t5);
+  }
+  .eq-lead > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .prose th math {
+    font-size: var(--t3);
+  }
+
+  /* ------------------------------------------------ lesson text on a phone */
+
+  /* After the rules it overrides, and before the answers, whose margins win. */
+  @media (width <= 700px) {
+    #lesson-prose {
+      container: lesson / inline-size;
+    }
+    .prose {
+      line-height: 1.5;
+    }
+    .note > :not(:first-child) {
+      line-height: 1.5;
+    }
+    .prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+      margin-top: 2rem;
+    }
+    .dv > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dv-why {
+      grid-column: 1;
+    }
+    .prose h2 + h3 {
+      margin-top: 1.125rem;
+    }
+    .prose :where(p, ul, ol, dl, blockquote, details):not(:where(.not-prose, .not-prose *)) {
+      margin-top: 0.875rem;
+    }
+    .prose :where(ul, ol):not(:where(.not-prose, .not-prose *)) {
+      padding-left: 24px;
+    }
+    /* A formula too long to share a line takes its own, and scrolls. */
+    .math-wide {
+      display: block;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      padding-block: 4px 14px;
+      background: var(--cue);
+    }
+    /* The break point after a formula on its own line would leave an empty one. */
+    .math-wide + wbr {
+      display: none;
+    }
+    .prose pre code > span.trailing {
+      display: flex;
+      flex-direction: column;
+      margin-top: 8px;
+    }
+    .prose pre .trailing > .comment {
+      order: -1;
+    }
+    .prose :where(th:not(:last-child), td:not(:last-child)):not(:where(.not-prose, .not-prose *)) {
+      padding-right: 14px;
+    }
+  }
+  /* Text far larger than usual on a phone: a formula wider than the column
+     scrolls with its paragraph. A list keeps room for its numbers. */
+  @container lesson (width < 12em) {
+    #lesson-prose :is(p, ul, ol, label span.min-w-0) {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    #lesson-prose :is(ul, ol):not(:where(.not-prose *)) {
+      padding-left: 1.5em;
+    }
+    /* A hyphenated name in a heading may break at its hyphen here. */
+    #lesson-prose :is(h2, h3) .whitespace-nowrap {
+      white-space: normal !important;
+    }
+  }
+
+  /* --------------------------------------------------------------- answers */
+  /* An answer the reader opens (src/lib/mdx/rehypeAnswers.mjs). */
+  .answer-reveal {
+    margin-block: 0.5em 0;
+  }
+  .answer-reveal > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    list-style: none;
+    font: 500 var(--t2) / 1.2 var(--sans);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+  .answer-reveal > summary::-webkit-details-marker {
+    display: none;
+  }
+  .answer-reveal:not([open]) > summary .hide,
+  .answer-reveal[open] > summary .show {
+    display: none;
+  }
+  .answer-body {
+    margin-top: 0.25rem;
+  }
+  /* The hairline and the text keep to the measure. A display equation gets the
+     whole width, so the box around them is not capped. */
+  .answer-body::before {
+    content: "";
+    display: block;
+    max-width: var(--measure);
+    border-top: 1px solid var(--rule);
+  }
+  .prose details.answer-reveal {
+    max-width: none;
+  }
+  .answer-body > :not(.eqx) {
+    max-width: var(--measure);
+  }
+  .answer-body > :first-child {
+    margin-top: 0.875rem;
+  }
+
+  /* ------------------------------------------------- pointer, press, wait */
+
+  .btn:not(:disabled, [aria-disabled="true"]):active,
+  .seg > button:active {
+    transform: translateY(1px);
+  }
+  /* A free point in a figure (figure/controls.tsx) sets `grab` inline. */
+  [aria-roledescription="draggable point"]:active {
+    cursor: grabbing !important;
+  }
+
+  /* Only where a pointer can hover, or a tap would leave the state behind. */
+  @media (hover: hover) {
+    .btn:not(:disabled, [aria-disabled="true"]):hover {
+      background: var(--ink-2);
+    }
+    .seg > button:not([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :focus-visible):hover {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+    .btn-text:hover,
+    .prose :where(a:hover):not(:where(.not-prose, .not-prose *)) {
+      text-decoration-thickness: 2px;
+    }
+    .rail li a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+    /* A row that is a link: the name underlines and its two hairlines darken. */
+    .rows a:hover .name {
+      text-decoration: underline;
+    }
+    .rows > a:hover,
+    .rows > :has(> a:hover),
+    .rows > :has(+ * > a:hover),
+    .rows > :has(+ a:hover) {
+      border-bottom-color: var(--ink);
+    }
+    .rows:has(> :first-child > a:hover),
+    .rows:has(> a:first-child:hover) {
+      border-top-color: var(--ink);
+    }
+  }
+
+  /* The mark while a click waits for the server (ui/Pending.tsx). It takes no
+     room, and nothing shows for the first 400ms. */
+  .pending-mark {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 12px;
+  }
+  .pending-mark > svg {
+    position: absolute;
+    top: 0;
+    left: 8px;
+  }
+  .pending-mark,
+  .pending-bar {
+    opacity: 0;
+  }
+  .pending-mark[data-pending],
+  .pending-bar[data-pending] {
+    animation: sq-in 1ms linear 400ms forwards;
+  }
+
+  /* A loading state (ui/LoadingMark.tsx): hydrogen's four lines, lit from
+     violet to red. Nothing shows for 300ms; after 10s it says what to do.
+     Under reduced motion the four lines stand still. */
+  .sq-wait {
+    opacity: 0;
+    animation: sq-in 1ms linear 300ms forwards;
+  }
+  .sq-late {
+    visibility: hidden;
+    animation: sq-show 1ms linear 10s forwards;
+  }
+  .sq-mark rect {
+    animation: sq-line 1200ms ease-in-out infinite;
+  }
+  @keyframes sq-in {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes sq-show {
+    to {
+      visibility: visible;
+    }
+  }
+  @keyframes sq-line {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+
+  /* --------------------------------------------------------- practice list */
+  /* A numbered list of practice questions: one panel, a hairline between
+     questions. */
+  .prose ol.practice {
+    max-width: none;
+    margin-block: 1.75rem;
+    padding: 0.25rem var(--panel-pad);
+    list-style: none;
+  }
+  .prose ol.practice > li {
+    position: relative;
+    margin-top: 0;
+    padding: 1.625rem 0 1.125rem 2.25rem;
+    border-top: 1px solid var(--rule);
+  }
+  .prose ol.practice > li:first-child {
+    border-top: 0;
+  }
+  .prose ol.practice > li::before {
+    content: counter(list-item);
+    position: absolute;
+    top: 1.625rem;
+    left: 0;
+    font: 600 var(--t3) / 1.55 var(--sans);
+  }
+  .prose ol.practice > li > :first-child {
+    margin-top: 0;
+  }
+  /* On a phone an open answer gives up the number's indent. */
+  @media (max-width: 700px) {
+    .prose ol.practice .answer-body {
+      margin-left: -2.25rem;
+    }
+  }
+}
+
+/* --------------------------------------------------------- motion, print */
+
+@layer base {
+  /* Windows contrast themes repaint backgrounds with the page's own color,
+     which hides a slider and which setup is on. These keep system colors. */
+  @media (forced-colors: active) {
+    /* The track, the thumb and the focus ring are all drawn in these two. */
+    input[type="range"] {
+      forced-color-adjust: none;
+      --ink: CanvasText;
+      --rule: GrayText;
+    }
+    /* Important, to outrank the fill a component sets with a utility. */
+    .seg > button:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]),
+    button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+      color: HighlightText !important;
+    }
+    .seg > button:focus-visible:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]),
+    button[aria-pressed="true"]:focus-visible {
+      outline-color: HighlightText !important;
+      outline-offset: -5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    @page {
+      margin: 18mm 16mm;
+    }
+    :root {
+      --page: #ffffff !important;
+      --panel: #ffffff !important;
+      --ink: #111111 !important;
+      --ink-2: #444444 !important;
+      --rule: #bbbbbb !important;
+      --fig-zero: #0b4db5 !important;
+      --fig-one: #c4260f !important;
+      --fig-apparatus: #ffc20e !important;
+      --fig-classical: #009473 !important;
+      --fig-ink: #111111 !important;
+      --fig-edge: #111111 !important;
+      --fig-on-fill: #ffffff !important;
+    }
+    /* A handout, set like a textbook page. A second block, apart from the
+       colors above, which contrast.test.ts reads as a list of colors. */
+    :root {
+      --t1: 9.5pt !important;
+      --t2: 10.5pt !important;
+      --t3: 11.5pt !important;
+      --t4: 13.5pt !important;
+      --t5: 17pt !important;
+      --t6: 24pt !important;
+      --measure: 37rem !important;
+      --gap-section: 1.75rem !important;
+      --gap-figure: 1.25rem !important;
+    }
+    body {
+      font-size: 11pt;
+    }
+    figure img {
+      width: auto;
+      max-height: 90mm;
+    }
+
+    /* Navigation and live controls mean nothing on paper. The lesson ends
+       with its own address, so the site footer is left out too. */
+    body > header,
+    body > footer,
+    nav[aria-label="On this page"],
+    nav[aria-label="Lesson navigation"],
+    [data-toc-toggle],
+    [aria-label="Playback"],
+    button,
+    input[type="range"],
+    /* A slider's track, and the end numbers under it. */
+    div.relative:has(> input.relative),
+    div.relative:has(> input.relative) ~ [aria-hidden="true"],
+    div.relative:has(> input.relative) ~ [data-mark],
+    /* A group of buttons, which would print as an empty box. */
+    .seg,
+    /* A simulator on paper is its picture and units: not the settings, the
+       readouts, the sentence about pressing them or the handles to drag. */
+    [role="group"][aria-label="Settings"],
+    section[aria-label] > .panel ~ div > p:first-child,
+    /* A handle with one head is the head of an arrow, and stays. */
+    svg [role="slider"]:not(:has(> path:only-of-type)),
+    svg [role="application"],
+    [data-print-hide],
+    /* "Show answer" over an answer that is already there. */
+    .answer-reveal > summary,
+    .pending-mark,
+    .pending-bar {
+      display: none !important;
+    }
+
+    /* A closed answer cannot be opened on paper. Current browsers hide its
+       content through `::details-content`, older ones through the children. */
+    details::details-content {
+      content-visibility: visible !important;
+    }
+    details:not([open]) > *:not(summary) {
+      display: block !important;
+    }
+
+    /* "Print without answers": lesson answers, the course checkpoint (it may
+       be open at a solution), what a prediction revealed and which choice the
+       reader made. */
+    .print-no-answers .answer-reveal,
+    .print-no-answers [data-answer],
+    .print-no-answers [aria-labelledby="course-checkpoint"] {
+      display: none !important;
+    }
+    .print-no-answers input[type="radio"] {
+      appearance: none;
+      width: 1em;
+      height: 1em;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      opacity: 1 !important;
+    }
+
+    /* A sheet is as narrow as a phone, and a panel would bleed past the text. */
+    .panel {
+      margin-inline: 0 !important;
+    }
+    .eqx,
+    .math-wide {
+      overflow: visible !important;
+    }
+    pre,
+    pre code {
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2,
+    h3,
+    h4 {
+      break-after: avoid;
+    }
+    figure,
+    table,
+    pre,
+    .note,
+    .stm {
+      break-inside: avoid;
+    }
   }
 }

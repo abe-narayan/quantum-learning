@@ -69,8 +69,8 @@ describe("every course offers a forward move a reader can actually take", () => 
   });
 
   it("the last track in curriculum order still has courses left to name", () => {
-    // `PillarNext` keeps the first five track pages off a dead end by naming
-    // the track on either side. Apex is last in `PILLAR_ORDER`, so it has no
+    // The first five track pages avoid a dead end by naming the tracks that
+    // build on them. Apex is last in `PILLAR_ORDER`, so it has no
     // "leads to" neighbour and its § 03 block carries the job instead: the
     // courses Apex neither contains nor requires. If that list ever empties,
     // the section renders nothing and /apex is a terminal page again — so it

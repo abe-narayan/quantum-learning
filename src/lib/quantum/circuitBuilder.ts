@@ -134,26 +134,12 @@ export function runInstructions(numQubits: number, instructions: readonly GateIn
 }
 
 /**
- * Scope note on "MEASURE": this is a DIAGRAM-only marker (see CircuitDiagram
- * / StaticCircuitDiagram for the meter-symbol rendering the notation lesson
- * documents). It deliberately does NOT collapse the statevector here.
- *
- * Real projective collapse (see `measureQubit` in `./measurement.ts`) needs a
- * random outcome, and `runInstructions` is called from `CircuitBuilder.tsx`
- * on every step-slider move to replay an arbitrary PREFIX of the circuit
- * (`instructions.slice(0, step)`) — scrubbing back and forth, or re-rendering,
- * would re-sample a fresh random outcome each time, so the exact same prefix
- * could show a different, inconsistent state on every render. Making that
- * deterministic would mean storing a resolved outcome per placed instruction
- * (new state, new UI for showing collapse, new interaction with the existing
- * entanglement callouts) — a materially bigger change than this pass's scope
- * of "let a circuit diagram depict a measurement." So MEASURE is treated as
- * a no-op on the statevector: it acts as identity, exactly like a blank wire
- * in the notation lesson's own convention. Wiring real mid-circuit collapse
- * is a reasonable follow-up if the Circuit Builder UI grows to show sampled
- * outcomes explicitly.
+ * "MEASURE" leaves the state alone here: collapsing it takes a random outcome,
+ * and replaying the same circuit must give the same state every time. The
+ * circuit builder stores each meter's outcome and collapses the state itself
+ * (`components/simulators/circuit-builder/model.ts`).
  */
-function applyInstruction(state: StateVector, instr: GateInstruction): StateVector {
+export function applyInstruction(state: StateVector, instr: GateInstruction): StateVector {
   switch (instr.gate) {
     case "MEASURE":
       return state;

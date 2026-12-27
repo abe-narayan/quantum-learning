@@ -33,8 +33,8 @@ export const phaseOnQubitZeroConcentration: NumericProblem = {
     value: probabilityOf10,
     tolerance: 0.01,
     nearMisses: [
-      { value: 0.25, tolerance: 0.01, feedback: "0.25 is the weight of each outcome after the first H⊗H, before the phase and the second layer of Hadamards recombine them. The second layer is what interferes those four amplitudes back onto a single outcome." },
-      { value: 0, tolerance: 0.005, feedback: "0 is P(|10⟩) for the version of this circuit with the Z on qubit 1, which concentrates on |01⟩ instead. The prompt moves the Z to the other qubit, which moves the certain outcome with it." },
+      { value: 0.25, tolerance: 0.01, feedback: "0.25 is the weight of each outcome after the first $H\\otimes H$, before the phase and the second layer of Hadamards recombine them. The second layer is what interferes those four amplitudes back onto a single outcome." },
+      { value: 0, tolerance: 0.005, feedback: "0 is $P(|10\\rangle)$ for the version of this circuit with the Z on qubit 1, which concentrates on $|01\\rangle$ instead. The prompt moves the Z to the other qubit, which moves the certain outcome with it." },
     ],
     incorrectFeedback:
       "Track each qubit independently: this whole circuit stays a product state, so you can apply the single-qubit facts $H|+\\rangle=|0\\rangle$ and $H|-\\rangle=|1\\rangle$ to each factor separately.",

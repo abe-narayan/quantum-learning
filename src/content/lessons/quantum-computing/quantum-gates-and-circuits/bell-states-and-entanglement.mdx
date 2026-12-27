@@ -1,11 +1,11 @@
-import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
-import { StateVector } from "@/lib/quantum/state";
-import { applySingleQubitGate, applyCNOT, HADAMARD } from "@/lib/quantum/gates";
+import { JointOutcomeTables, TwoChannelBellTest } from "@/components/visualizations/lazy";
 import { LazyTwoQubitExplorer } from "@/components/simulators/two-qubit-explorer/LazyTwoQubitExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { CircuitStateStepper } from "@/components/visualizations/CircuitStateStepper";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement"
@@ -14,15 +14,16 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Bell States and Entanglement",
   description:
-    "Deriving (|00⟩ + |11⟩)/√2 from H and CNOT, proving it can't be a product state, and finding the measurement that separates it from ordinary classical correlation.",
+    "Making a Bell state with H and CNOT, and proving that it can't be split into two separate qubits.",
   course: "quantum-gates-and-circuits",
   module: "bell-states-and-entanglement",
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 30,
+  symbols: ["up", "down", "gate"],
   prerequisites: ["quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot"],
   objectives: [
-    "Derive the Bell state (|00⟩+|11⟩)/√2 from H then CNOT applied to |00⟩",
+    "Derive the Bell state $(|00\\rangle +|11\\rangle)/\\sqrt{2}$ from H then CNOT applied to $|00\\rangle$",
     "Prove this state cannot be written as any single-qubit product state",
     "Explain, with a calculation, how far a two-basis check gets toward ruling out classical shared randomness, and where Bell's theorem has to take over",
   ],
@@ -31,86 +32,58 @@ export const lessonMeta = {
       slug: "quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum",
       note: "That lesson proves the Bell state |Ψ⁻⟩ is not merely analogous to but identical to the total-spin-zero singlet of two combined spin-1/2 particles, verified as the same J²=0 eigenstate.",
     },
+    {
+      slug: "quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
+      note: "The theorem this lesson's perfect correlations motivate: no local hidden-variable model can match what Bell states do across several measurement angles.",
+    },
   ],
 };
 
-export const afterH = applySingleQubitGate(StateVector.zero(2), HADAMARD, 0);
-export const bellState = applyCNOT(afterH, 0, 1);
-
-export const afterHBoth = applySingleQubitGate(applySingleQubitGate(bellState, HADAMARD, 0), HADAMARD, 1);
-
 <LessonHook eyebrow="The most famous state in quantum computing">
-Two coins glued so they always land the same way reproduce everything a Bell pair does, as long as you only ever check one way. Change how you check and the two stop being interchangeable.
+Two qubits start in $|00\rangle$. One $H$ gate and one CNOT later, each of them reads 0 <Sym name="up" /> or 1 <Sym name="down" /> at random when you measure it, and the two readings always agree.
 </LessonHook>
 
-## Easy to write down, easy to mistake
+## What is different about a Bell state?
 
-The last lesson ended with a promise: put CNOT's control qubit into
-<Term id="superposition">superposition</Term> first, and something new happens. Two columns of circuit
-produce it.
-
-The state that comes out is easy to write down and easy to mistake for
-something ordinary. Two coins that always land the same way would give the
-same 50/50-and-always-matching statistics. The work of this lesson is
-finding the measurement that tells the two situations apart, and it takes
-one calculation you can do by hand.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Alain_Aspect_experiment_1981_diagram.svg"
-  alt="Schematic diagram of Alain Aspect's 1981 entanglement experiment: a photon source S produces two correlated photons that pass through polarizers a and b to detectors D+ and D-, with results recorded at R"
-  caption="The layout of Aspect's 1981 Orsay experiment: source S emits a pair of entangled photons toward polarizers a and b, each set to an independently chosen angle, with coincidences recorded at R."
-  credit="Neolexx"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Alain_Aspect_experiment_1981_diagram.svg"
-  license="CC BY 3.0"
-/>
-
-<HistoricalMoment date="1981" place="Orsay, France">
-Alain Aspect's team measures entangled photon pairs and finds correlations that survive a change of measurement basis, just as this lesson's H⊗H calculation predicts. Four decades later, this series of experiments earned Aspect a share of the 2022 Nobel Prize in Physics.
-</HistoricalMoment>
-
-## Two coins glued together
+[Controlled Gates and CNOT](/lessons/quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot) left one move for later: put CNOT's control qubit into
+<Term id="superposition">superposition</Term> first. The $H$ gate does that, and the state that
+comes out is easy to write down and easy to mistake for something
+ordinary.
 
 Imagine two coins prepared so that they always land the same way, but you
 don't know which way until you look: heads-heads or tails-tails, 50/50,
 decided the moment they were set up. That's *classical* correlation:
-shared, but predetermined. A Bell pair is indistinguishable from this if
-you only ever measure one way. Change the measurement and the two stories
-come apart. Working out how they come apart is the calculation below, and
-it is short enough to do by hand.
+shared, but predetermined. If you only ever measure one way, you can't tell
+a Bell pair from these coins. Measuring in a second basis starts to separate
+the two.
 
-## Deriving it, then proving it cannot factor
+<TwoChannelBellTest />
+
+<HistoricalMoment date="1981" place="Orsay, France">
+Alain Aspect's team measures entangled photon pairs and finds correlations at several polarizer settings that violate a Bell inequality, as quantum mechanics predicts. Four decades later, this series of experiments earned Aspect a share of the 2022 Nobel Prize in Physics.
+</HistoricalMoment>
+
+## Making a Bell state and proving it is entangled
 
 ### The derivation
 
-The circuit for this whole derivation is just two columns: $H$ on qubit 0,
-then $\text{CNOT}$ with qubit 0 as control and qubit 1 as target.
+The circuit is two columns: $H$ on qubit 0, then $\text{CNOT}$ with qubit 0
+as control and qubit 1 as target.
 
-<StaticCircuitDiagram
-  numQubits={2}
-  instructions={[
-    { gate: "H", targets: [0] },
-    { gate: "CNOT", targets: [0, 1] },
-  ]}
-  ariaLabel="A two-qubit circuit: H on qubit 0, then CNOT with qubit 0 as control and qubit 1 as target"
-/>
-
-Start from $|00\rangle$. Apply $H$ to qubit 0 only:
-
-<QuantumStateDisplay state={afterH} label="H on qubit 0: (|00⟩ + |10⟩)/√2" />
-
-Qubit 0 is now in superposition; qubit 1 is untouched. Apply
-$\text{CNOT}(0,1)$: the $|00\rangle$ term (control 0) is left alone; the
-$|10\rangle$ term (control 1) has its target flipped, $|10\rangle\to|11\rangle$:
-
-<QuantumStateDisplay state={bellState} label="CNOT(0,1): the Bell state |Φ+⟩" />
+Start from $|00\rangle$ and apply $H$ to qubit 0 only, which puts it in
+superposition and leaves qubit 1 untouched. Then apply $\text{CNOT}(0,1)$:
+the $|00\rangle$ term (control 0) is left alone, and the $|10\rangle$ term
+(control 1) has its target flipped, $|10\rangle\to|11\rangle$:
 
 $$
-|00\rangle \xrightarrow{H \text{ on } q_0} \frac{|00\rangle+|10\rangle}{\sqrt2} \xrightarrow{\text{CNOT}(0,1)} \frac{|00\rangle+|11\rangle}{\sqrt2} \equiv |\Phi^+\rangle
+\begin{aligned}
+|00\rangle &\xrightarrow{H \text{ on } q_0} \frac{|00\rangle+|10\rangle}{\sqrt2} \\
+&\xrightarrow{\text{CNOT}(0,1)} \frac{|00\rangle+|11\rangle}{\sqrt2} \equiv |\Phi^+\rangle
+\end{aligned}
 $$
 
-The two `QuantumStateDisplay` panels above are two fixed snapshots; here
-is the same circuit as one steppable run, with the amplitude bars
-recomputed live after each gate instead of shown as separate panels:
+Step through the same circuit one gate at a time and watch the probability
+bars change. The gate you have just applied is marked in yellow <Sym name="gate" />:
 
 <CircuitStateStepper
   numQubits={2}
@@ -118,13 +91,24 @@ recomputed live after each gate instead of shown as separate panels:
     { gate: "H", targets: [0] },
     { gate: "CNOT", targets: [0, 1] },
   ]}
-  ariaLabel="The Bell-pair preparation circuit, H on qubit 0 then CNOT(0,1), stepped gate by gate with live amplitude bars."
+  ariaLabel="The Bell-pair preparation circuit, H on qubit 0 then CNOT(0,1), stepped gate by gate with live probability bars."
 />
 
 This is the <Term id="bell-states">Bell state</Term> $|\Phi^+\rangle$, one of four (the other three,
-$|\Phi^-\rangle,|\Psi^+\rangle,|\Psi^-\rangle$, come from the same
+$|\Psi^+\rangle,|\Phi^-\rangle,|\Psi^-\rangle$, come from the same
 recipe starting at $|01\rangle,|10\rangle,|11\rangle$ instead; you'll
 derive one yourself in the practice questions).
+
+<LabeledEquation labels={[
+  { term: "t-bell-zero", symbol: "the first term", text: "both qubits read 0", narrow: "both 0", side: "above" },
+  { term: "t-bell-one", symbol: "the second term", text: "both qubits read 1", narrow: "both 1", side: "below" },
+]}>
+
+$$
+|\Phi^+\rangle = \frac{1}{\sqrt2}\left(\zero{\term{t-bell-zero}{|00\rangle}} + \one{\term{t-bell-one}{|11\rangle}}\right)
+$$
+
+</LabeledEquation>
 
 ### Proving it's entangled
 
@@ -134,12 +118,15 @@ $|b\rangle=b_0|0\rangle+b_1|1\rangle$. Matching coefficients against
 $\frac{1}{\sqrt2}|00\rangle+0|01\rangle+0|10\rangle+\frac{1}{\sqrt2}|11\rangle$:
 
 <DerivationSteps>
-  <DerivationStep annotation="Equate each product-state coefficient a_ib_j to the corresponding Bell-state amplitude.">
+  <DerivationStep annotation="Equate each product-state coefficient $a_ib_j$ to the corresponding Bell-state amplitude.">
 $$
-a_0b_0=\tfrac{1}{\sqrt2}, \qquad a_0b_1=0, \qquad a_1b_0=0, \qquad a_1b_1=\tfrac{1}{\sqrt2}
+\begin{gathered}
+a_0b_0=\tfrac{1}{\sqrt2}, \qquad a_0b_1=0, \\[4pt]
+a_1b_0=0, \qquad a_1b_1=\tfrac{1}{\sqrt2}
+\end{gathered}
 $$
   </DerivationStep>
-  <DerivationStep annotation="a_0b_1=0 forces a_0=0 or b_1=0, since a product of complex numbers is zero only if one factor is.">
+  <DerivationStep annotation="$a_0b_1=0$ forces $a_0=0$ or $b_1=0$, since a product of complex numbers is zero only if one factor is.">
 If $a_0=0$: then $a_0b_0=0\neq\frac{1}{\sqrt2}$, contradiction.
   </DerivationStep>
   <DerivationStep annotation="Check the other branch of the same either/or.">
@@ -149,42 +136,47 @@ If $b_1=0$: then $a_1b_1=0\neq\frac{1}{\sqrt2}$, also a contradiction.
 
 No values of
 $a_0,a_1,b_0,b_1$ satisfy all four equations simultaneously, so
-$|\Phi^+\rangle$ is **not** a product state. Notice what the proof rules
-out: not one clever factorization you failed to find, but all of them at
-once. <Term id="entanglement">Entanglement</Term> is not a label attached to this state; it is a theorem
-about it.
+$|\Phi^+\rangle$ is **not** a product state: it is <Term id="entanglement">entangled</Term>. The
+argument rules out every factorization at once, which failing to find one by
+trial and error could never do.
 
 ### Is this different from classical correlation?
 
 Measuring each qubit of $|\Phi^+\rangle$ in the <Term id="computational-basis">computational basis</Term> gives
 0 or 1 with 50/50 probability individually, and the two outcomes always
 match, which is what a pair of classically-correlated coins would give
-too. So far, no difference. The gap shows up when you measure in a
-*different* basis. Applying $H$ to **both** qubits, then measuring, is how
-you measure both in the X basis, so $(H\otimes H)|\Phi^+\rangle$ is the
-state whose amplitudes decide the answer. It is a four-term expansion you
-can do on paper; commit to a guess first.
+too. To see a difference you have to measure in a *different* basis.
+Applying $H$ to **both** qubits, then measuring, is how you measure both in
+the X basis, so $(H\otimes H)|\Phi^+\rangle$ is the state whose amplitudes
+decide the answer. It is a four-term expansion you can do on paper, so
+commit to a guess first.
 
 <PredictBeforeReveal
-  question="Expand (H⊗H)|Φ+⟩. Which of these does it come out as?"
+  question="Expand $(H\otimes H)|\Phi^+\rangle$. Which of these does it come out as?"
   options={[
-    { label: "|++⟩ = (|00⟩+|01⟩+|10⟩+|11⟩)/2, all four outcomes equally likely", value: "uniform" },
-    { label: "|Φ+⟩ itself, unchanged", value: "same" },
-    { label: "|Ψ+⟩ = (|01⟩+|10⟩)/√2, now perfectly anti-correlated", value: "anti" },
-    { label: "|Φ−⟩ = (|00⟩−|11⟩)/√2, still matching but with a sign", value: "minus" },
+    { label: "$|{+}{+}\\rangle = (|00\\rangle+|01\\rangle+|10\\rangle+|11\\rangle)/2$, all four outcomes equally likely", value: "uniform" },
+    { label: "$|\\Phi^+\\rangle$ itself, unchanged", value: "same" },
+    { label: "$|\\Psi^+\\rangle = (|01\\rangle+|10\\rangle)/\\sqrt2$, now perfectly anti-correlated", value: "anti" },
+    { label: "$|\\Phi^-\\rangle = (|00\\rangle-|11\\rangle)/\\sqrt2$, still matching but with a sign", value: "minus" },
   ]}
   correctValue="same"
-  explanation="H⊗H maps |Φ+⟩ to itself. H⊗H|00⟩ = |++⟩ and H⊗H|11⟩ = |−−⟩; adding those two and dividing by √2, the |01⟩ and |10⟩ terms appear with opposite signs and cancel while |00⟩ and |11⟩ reinforce, leaving (|00⟩+|11⟩)/√2 again. So the X-basis measurement produces the same perfect agreement, at the same 50/50 odds, as the Z-basis one. Two coins rigged to always match in the Z basis give the uniform 25-each pattern of the first option here instead: they agree half the time and disagree half the time, which is where the two stories come apart."
+  explanation="$H\otimes H$ maps $|\Phi^+\rangle$ to itself. $(H\otimes H)|00\rangle = |{+}{+}\rangle$ and $(H\otimes H)|11\rangle = |{-}{-}\rangle$; adding those two and dividing by $\sqrt2$, the $|01\rangle$ and $|10\rangle$ terms appear with opposite signs and cancel while $|00\rangle$ and $|11\rangle$ reinforce, leaving $(|00\rangle+|11\rangle)/\sqrt2$ again. So the X-basis measurement produces the same perfect agreement, at the same 50/50 odds, as the Z-basis one. A pair of coins that shares only a Z answer, and gives independent random results when asked for X, would show the pattern of the first option instead, 25% each, and agree half the time. Whether a cleverer classical pair can match both bases is the next question."
 />
-
-<QuantumStateDisplay state={afterHBoth} label="H on both qubits of |Φ+⟩" />
 
 $$
 (H\otimes H)|\Phi^+\rangle = \frac{|00\rangle+|11\rangle}{\sqrt2} = |\Phi^+\rangle
 $$
 
+Now set the two bases side by side for three preparations: the Bell pair, the
+coins that fix only a Z answer, and the product state $|{+}{+}\rangle$. Among
+these three, only the Bell pair agrees every time in both bases. The coins lose
+the agreement in X, and $|{+}{+}\rangle$, which agrees every time in X, agrees
+only half the time in Z.
+
+<JointOutcomeTables />
+
 <PredictBeforeReveal
-  question="You have now seen |Φ+⟩ agree perfectly in the Z basis and perfectly in the X basis. Could a pair of classical coins, each carrying a hidden predetermined answer for every question you might ask, reproduce both of those results?"
+  question="You have now seen $|\Phi^+\rangle$ agree perfectly in the Z basis and perfectly in the X basis. Could a pair of classical coins, each carrying a hidden predetermined answer for every question you might ask, reproduce both of those results?"
   options={[
     { label: "No. Agreeing in two different bases is already impossible classically", value: "no" },
     { label: "Yes, and two bases is as far as any test can go", value: "yes-max" },
@@ -192,21 +184,14 @@ $$
     { label: "Only if the coins are allowed to signal each other", value: "signal" },
   ]}
   correctValue="yes-more"
-  explanation="Yes, and this is the honest limit of what you have computed. Give each coin a shared slip of paper listing an answer for Z and an answer for X, with the two slips identical: that model agrees perfectly in both bases, with the right 50/50 marginals, and no signalling. Two bases are not enough to convict. What defeats every such model is checking correlations across several intermediate measurement angles at once and comparing them to a bound any predetermined assignment must obey. That bound is Bell's inequality, and the fact that entangled pairs violate it is the theorem this lesson's calculation is evidence for rather than a proof of."
+  explanation="Yes, and this is the limit of what you have computed. Give each coin a shared slip of paper listing an answer for Z and an answer for X, with the two slips identical: that model agrees perfectly in both bases, with the right 50/50 marginals, and no signalling. So two bases can't rule it out. To defeat every such model, you check correlations across several intermediate measurement angles at once and compare them with a bound that any predetermined assignment must obey. That bound is Bell's inequality. That entangled pairs violate it is a theorem, and your calculation here is evidence for it rather than a proof of it."
 />
 
-Applying $H$ to both qubits (which, recall, is how you measure in
-the X-basis) reproduces the *same* perfectly-correlated pattern:
-$|00\rangle$ or $|11\rangle$ only, still 50/50, still perfectly matching.
-A classical hidden-variable model, two coins carrying a fixed, if hidden,
-predetermined outcome for *every* possible way of checking them, can still
-reproduce this much, which is why Bell's theorem needs more than two bases.
-Perfect agreement in a pair of bases stays within reach of a predetermined
-pair; the airtight version of the argument has to compare correlations
-across several intermediate measurement angles at once, and it is covered
-in the Quantum Mechanics track's "EPR & Bell Inequalities." What you've just
-computed is the concrete phenomenon that theorem is built to sharpen into a
-proof: correlation that survives a change of measurement basis.
+So measuring both qubits in the X basis gives the *same* perfectly
+correlated pattern: $|00\rangle$ or $|11\rangle$ only, still 50/50, still
+matching. Bell's theorem takes correlation like this, which survives a change
+of measurement basis, and sharpens it into a proof. It is covered in
+[Bell's Theorem and Local Hidden Variables](/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables).
 
 **What entanglement is not:** it does not let the two qubit-holders send
 information to each other faster than light. Whoever holds qubit 1, on
@@ -214,25 +199,22 @@ their own, sees only a random 50/50 sequence no matter what the other
 person does to their qubit. The correlation is only visible by later
 comparing notes over an ordinary (light-speed-limited) classical channel.
 
-## Structure in the state, not in your ignorance
+## What entanglement is
 
-Entanglement is structure in the state itself, not a statement about
-anyone's ignorance. Two entangled qubits behave as one system with no
-independently well-defined parts, and that fact is what the rest of this
-course (measurement, teleportation, no-cloning) is built on.
+Two entangled qubits behave as one system with no independently
+well-defined parts.
 
 <InsightBlock>
-Entanglement is structure in the state itself, not a statement about anyone's ignorance. There is no fact about qubit 1 alone that the pair is keeping from you.
+Entanglement is structure in the state itself, not a statement about anyone's ignorance. In the quantum description, qubit 1 alone has no pure state that the pair is keeping from you.
 </InsightBlock>
 
-<InteractiveSection title="Watch the indicator flip" description='Try it yourself. Click Initialize → |++⟩ and check the entanglement indicator: a product state, as expected. Then click the Create a Bell state guided walkthrough and watch the indicator flip to "Entangled" the moment CNOT is applied. Open the Correlation table for both states: for |++⟩ the four outcomes are independent (25% each); for the Bell state, only the diagonal is nonzero: the perfect correlation this lesson just derived.'>
+<InteractiveSection title="Product or entangled" description="Press Reset, then apply H to qubit 0 and to qubit 1 to make $|++\rangle$. The state reads Product and all four results have 25%. Then press Reset, apply H to qubit 0 and press CNOT. The state turns to Entangled, and only 00 and 11 are left at 50% each, which is the correlation you just derived.">
   <LazyTwoQubitExplorer />
 </InteractiveSection>
 
-## The same recipe from a different start
+## The other Bell states
 
-**Run the same recipe starting from $|10\rangle$ instead of $|00\rangle$.
-Which Bell state comes out?**
+Run the same recipe from $|10\rangle$ instead of $|00\rangle$.
 
 $H$ on qubit 0 of $|10\rangle$: recall $H|1\rangle=|-\rangle$, so this
 gives $\frac{1}{\sqrt2}(|00\rangle-|10\rangle)$. Apply
@@ -246,23 +228,32 @@ $|00\rangle,|11\rangle$-type Bell states; the other two give the
 $|01\rangle,|10\rangle$-type states, one of which is $|\Psi^+\rangle$,
 worked out in the practice questions below.
 
-## Correlated and entangled are different words
+## Entangled versus correlated
 
 <Callout type="warning">
 **"Entangled" and "correlated" used as synonyms.** Classical variables can
-be correlated; only quantum states can be entangled in the sense proven
-above: correlated in every measurement basis simultaneously, not just
-one.
+be correlated, and a shared classical slip can even match in both the Z
+and X bases. Entangled means the joint state does not factor, as proven
+above, and only Bell-type tests across several angles separate it from
+every classical story.
 </Callout>
 
 <Callout type="mistake">
 **Believing entanglement enables faster-than-light signaling.** It
-doesn't. Local statistics on either qubit alone are always uniformly
-random; only comparing results afterward (at ordinary speed) reveals the
+doesn't. For each of the four Bell states, local statistics on either
+qubit alone are uniformly random; only comparing results afterward (at ordinary speed) reveals the
 correlation.
 </Callout>
 
-## Practice Questions
+<Callout type="mistake">
+**Believing every entangled pair agrees, or disagrees, every time in every
+test.** $\sqrt{0.9}\,|00\rangle+\sqrt{0.1}\,|11\rangle$ is entangled, and its two
+$Z$ readings always agree. Apply $H$ to both qubits and they agree only 80% of
+the time. Among two-qubit pure states, only the four Bell states give a certain
+agreement or disagreement in both $Z$ and $X$.
+</Callout>
+
+## Practice questions
 
 1. Derive $|\Psi^+\rangle=\frac{1}{\sqrt2}(|01\rangle+|10\rangle)$ using
    the H-then-CNOT recipe, starting from the correct one of
@@ -296,16 +287,15 @@ correlation.
    so the branch labels end up disagreeing, which is what "$\Psi$" means as
    against "$\Phi$". Running the recipe on all four inputs gives
    $|\Phi^+\rangle, |\Psi^+\rangle, |\Phi^-\rangle, |\Psi^-\rangle$ in the
-   order $|00\rangle, |01\rangle, |10\rangle, |11\rangle$, and the engine
-   confirms all four, each one entangled.
+   order $|00\rangle, |01\rangle, |10\rangle, |11\rangle$, and all four are
+   entangled.
 
-   The wrong turn is starting from $|10\rangle$ on the grounds that
-   $|\Psi^+\rangle$'s first term is $|01\rangle$ and "the qubits should
-   start out disagreeing". Qubit 1 is what the input specifies and CNOT is
+   A tempting mistake is to start from $|10\rangle$ because $|\Psi^+\rangle$'s
+   first term is $|01\rangle$ and "the qubits should start out disagreeing".
+   Qubit 1 is what the input specifies and CNOT is
    what changes it, so the input's second digit says nothing directly about
    the output's second digit. $|10\rangle$ in fact yields $|\Phi^-\rangle$,
-   a state whose two branches agree, which is the exact opposite of the
-   guess.
+   a state whose two branches agree, which is the opposite of the guess.
 
    </details>
 
@@ -319,7 +309,10 @@ correlation.
    $0|00\rangle + \tfrac{1}{\sqrt2}|01\rangle + \tfrac{1}{\sqrt2}|10\rangle + 0|11\rangle$:
 
    $$
-   a_0b_0 = 0, \qquad a_0b_1=\frac{1}{\sqrt2}, \qquad a_1b_0=\frac{1}{\sqrt2}, \qquad a_1b_1=0
+   \begin{gathered}
+   a_0b_0 = 0, \qquad a_0b_1=\frac{1}{\sqrt2}, \\[4pt]
+   a_1b_0=\frac{1}{\sqrt2}, \qquad a_1b_1=0
+   \end{gathered}
    $$
 
    From $a_0b_0 = 0$, either $a_0 = 0$ or $b_0 = 0$. If $a_0 = 0$ then
@@ -334,14 +327,13 @@ correlation.
    on one diagonal vanish while both on the other do not. That is the same
    thing the determinant test says in one line:
    $c_{00}c_{11} - c_{01}c_{10} = 0 - \tfrac12 = -\tfrac12$, nonzero, so
-   the amplitude array does not factor as row times column. The engine's
-   separability routine returns exactly $\tfrac12$ for the magnitude, with
-   entanglement entropy $1$ bit, the maximum.
+   the amplitude array does not factor as row times column. The determinant
+   has magnitude $\tfrac12$ and the entanglement entropy is $1$ bit, the
+   maximum.
 
-   The wrong turn here is a proof that stops at "I tried several
-   $|a\rangle,|b\rangle$ and none worked". Failing to find a factorization
-   is not the same as there being none, and the contradiction structure is
-   what upgrades a search into a theorem: it starts by *granting* that a
+   Stopping at "I tried several $|a\rangle,|b\rangle$ and none worked" would
+   not be a proof, because failing to find a factorization is not the same as
+   there being none. The contradiction argument starts by *granting* that a
    factorization exists and then derives something false, which rules out
    every candidate at once rather than one at a time.
 
@@ -357,33 +349,33 @@ correlation.
 
    $P(0) = P(1) = \tfrac12$. Sum $|c_i|^2$ over the terms whose qubit-0
    digit is 0, which is just $|00\rangle$, giving $\tfrac12$; likewise for
-   the terms whose qubit-0 digit is 1, which is just $|11\rangle$. The
-   engine returns $[0.5, 0.5]$ for qubit 0 and the identical pair for
-   qubit 1.
+   the terms whose qubit-0 digit is 1, which is just $|11\rangle$. Qubit 1
+   gives the same pair.
 
-   The reconciliation is that "perfectly correlated" is a statement about
-   the *pair*, and $P(0)$ and $P(1)$ for one qubit are deliberately blind
-   to the pair. Correlation lives in the joint distribution: $P(00) = P(11) = \tfrac12$
+   There is no conflict, because "perfectly correlated" is a statement about
+   the *pair*, and $P(0)$ and $P(1)$ for one qubit are blind to the pair.
+   Correlation lives in the joint distribution: $P(00) = P(11) = \tfrac12$
    and $P(01) = P(10) = 0$. Each qubit's own marginal is obtained by
    summing that joint distribution over the other qubit's outcomes, and
-   summing is exactly the operation that throws correlation away. Two
+   summing is what throws the correlation away. Two
    different states can have identical marginals and completely different
-   joint behaviour, which is why the marginals cannot possibly show you the
+   joint behavior, which is why the marginals cannot possibly show you the
    correlation.
 
-   The sharpest way to say it is with the reduced description of qubit 0
-   alone, which the engine computes as $\tfrac12 I$, the maximally mixed
-   state. Qubit 0 on its own is not in *some* pure state you have yet to
-   determine. It is in no pure state at all, which is what "the pair has no
-   independently well-defined parts" means concretely, and it is exactly
-   why no local experiment on qubit 0 can reveal anything at all about what
-   was done to qubit 1. That is the no-signaling guarantee, in one matrix.
+   You can also say this with the reduced description of qubit 0 alone,
+   which works out to $\tfrac12 I$, the maximally mixed state. Qubit 0 on
+   its own is not in *some* pure state you have yet to determine. It is in no
+   pure state at all, which is what "the pair has no independently
+   well-defined parts" means concretely, and it is why no local experiment on
+   qubit 0 can reveal anything about what was done to qubit 1. That is the
+   no-signaling guarantee.
 
-   The wrong turn is reading $\tfrac12$ each as "qubit 0 is secretly in
-   $|+\rangle$", since $|+\rangle$ also gives $\tfrac12$ each. It is not:
-   $|+\rangle$ would give $P(+) = 1$ in the X basis, while qubit 0 of
+   It is a mistake to read $\tfrac12$ each as "qubit 0 is secretly in
+   $|+\rangle$", since $|+\rangle$ also gives $\tfrac12$ each. $|+\rangle$
+   would give $P(+) = 1$ in the X basis, while qubit 0 of
    $|\Phi^+\rangle$ gives $\tfrac12$ there too. A maximally mixed qubit is
-   $50/50$ in *every* basis, and a superposition is $50/50$ in only one.
+   $50/50$ in *every* basis. A pure state such as $|+\rangle$ never is:
+   there is always one basis, here X, in which its outcome is certain.
 
    </details>
 
@@ -396,36 +388,35 @@ correlation.
 
    The flaw is that "look at each qubit alone" is not a complete experiment
    on a two-qubit system, so it cannot be the test of whether anything
-   physical is happening. The randomness the friend observes is real, and
-   it is not the whole of what there is to observe.
+   physical is happening. The randomness the friend observes is real, but
+   there is more to observe.
 
-   Make the point with two states that pass the friend's test identically.
-   In $|\Phi^+\rangle$ each qubit alone is $50/50$; in $|\Psi^+\rangle$
-   each qubit alone is $50/50$; in the product state $|+\rangle\otimes|+\rangle$
-   each qubit alone is $50/50$. Three states, indistinguishable by the
-   friend's method, wildly different in every joint measurement: the first
-   always agrees, the second always disagrees, the third agrees exactly
-   half the time. The information is entirely in the correlations, and the
+   Take two states that look identical to the friend.
+   In $|\Phi^+\rangle$ each qubit alone is $50/50$ in every basis, and in
+   $|\Psi^+\rangle$ each qubit alone is $50/50$ in every basis too. Two
+   states, indistinguishable by the friend's method, yet measure both qubits
+   in the 0/1 basis and compare: the first always agrees, the second always
+   disagrees. What separates them is entirely in the correlations, and the
    friend's procedure discards precisely that.
 
-   There is a second layer, and it is the one this lesson was built to
-   show. Even the joint measurement in a single basis is not enough,
+   Even the joint measurement in a single basis is not enough,
    because two classically correlated coins reproduce $|\Phi^+\rangle$'s
-   computational-basis statistics exactly. What the coins cannot reproduce
-   is agreement that *survives changing the basis on both sides at once*,
-   which is what $(H\otimes H)|\Phi^+\rangle = |\Phi^+\rangle$ says, and
-   Bell's theorem turns into a bound no predetermined model can meet.
+   computational-basis statistics exactly. What those coins lack is
+   agreement that *survives changing the basis on both sides at once*,
+   which is what $(H\otimes H)|\Phi^+\rangle = |\Phi^+\rangle$ says. A
+   cleverer classical pair, carrying an answer for each of the two bases,
+   can fake that much. No predetermined pair can fake the correlations
+   across several measurement angles, which is the content of Bell's
+   theorem.
 
-   The reasoning does contain one true and important thing, worth keeping
-   rather than correcting. Local randomness really is complete, in the
-   sense that nothing you do to your half changes the statistics on the
-   other half by even a little. That is not a limitation of your equipment;
-   it is what forbids faster-than-light signaling, and it is the same fact
-   as qubit 0's reduced description being $\tfrac12 I$ no matter what
-   happens to qubit 1. So the correct conclusion is not "entanglement does
-   nothing", but "entanglement does nothing *locally*", which is a much
-   sharper and much stranger claim: the effect is entirely in the
-   relationship, and reading it out requires bringing both halves together.
+   The friend is right about one thing. Nothing you do to your half changes
+   the statistics on the other half by even a little. That is not a
+   limitation of your equipment; it is what forbids faster-than-light
+   signaling, and it is the same fact as qubit 0's reduced description being
+   $\tfrac12 I$ no matter what happens to qubit 1. So the correct conclusion
+   is that entanglement does nothing *locally*. Its effect is entirely in the
+   relationship between the two halves, and reading it out requires bringing
+   them together.
 
    </details>
 
@@ -435,19 +426,11 @@ correlation.
 
 - $H$ on qubit 0 then $\text{CNOT}(0,1)$, from $|00\rangle$, produces
   $|\Phi^+\rangle=\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$.
-- $|\Phi^+\rangle$ provably cannot be written as any
-  $|a\rangle\otimes|b\rangle$, a direct proof by contradiction.
+- $|\Phi^+\rangle$ cannot be written as any
+  $|a\rangle\otimes|b\rangle$, as a proof by contradiction shows.
 - The correlation survives a change of measurement basis
   ($(H\otimes H)|\Phi^+\rangle=|\Phi^+\rangle$), the phenomenon Bell's
   theorem sharpens into a proof; two bases alone do not yet rule out
   hidden variables.
-- No signal is transmitted by entanglement alone: each qubit's local
-  statistics are always uniformly random.
-
-## What happens when you measure only half
-
-<NextDiscovery>
-[Multi-Qubit Measurement](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-measurement) makes precise what
-happens to the *rest* of an entangled state when you measure only part of
-it, the mechanism behind the perfect correlation you just derived.
-</NextDiscovery>
+- No signal is transmitted by entanglement alone: for each of the four
+  Bell states, each qubit's local statistics are uniformly random.

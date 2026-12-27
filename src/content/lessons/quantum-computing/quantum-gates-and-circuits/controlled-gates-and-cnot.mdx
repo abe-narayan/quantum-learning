@@ -1,8 +1,7 @@
-import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
-import { StateVector } from "@/lib/quantum/state";
-import { applyCNOT, applySwap } from "@/lib/quantum/gates";
 import { LazyTwoQubitExplorer } from "@/components/simulators/two-qubit-explorer/LazyTwoQubitExplorer";
-import { CircuitDiagramExplorer } from "@/components/visualizations/CircuitDiagramExplorer";
+import { ControlledUBlocks } from "@/components/visualizations/ControlledUBlocks";
+import { SwapTrace } from "@/components/visualizations/lazy";
+import { Sym } from "@/components/figure/Symbols";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 
@@ -19,6 +18,7 @@ export const lessonMeta = {
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 25,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-computing/quantum-gates-and-circuits/quantum-circuit-notation"],
   objectives: [
     "Derive the CNOT matrix from the general controlled-U construction",
@@ -27,87 +27,33 @@ export const lessonMeta = {
   ],
 };
 
-export const cnotOnAllBasisStates = [0b00, 0b01, 0b10, 0b11].map((i) =>
-  applyCNOT(StateVector.basis(2, i), 0, 1)
-);
-
-export const swapDemo = [0, 1, 2, 3].map((step) =>
-  step === 0
-    ? StateVector.basis(2, 0b10)
-    : step === 1
-      ? applyCNOT(StateVector.basis(2, 0b10), 0, 1)
-      : step === 2
-        ? applyCNOT(applyCNOT(StateVector.basis(2, 0b10), 0, 1), 1, 0)
-        : applyCNOT(applyCNOT(applyCNOT(StateVector.basis(2, 0b10), 0, 1), 1, 0), 0, 1)
-);
-
-export const swapCircuitFrames = [
-  {
-    paramLabel: "Step 1: CNOT(0, 1)",
-    numQubits: 2,
-    highlightColumn: 0,
-    ariaLabel: "SWAP circuit showing only step 1, CNOT with qubit 0 as control and qubit 1 as target, highlighted",
-    instructions: [{ gate: "CNOT", targets: [0, 1] }],
-  },
-  {
-    paramLabel: "Step 2: CNOT(1, 0)",
-    numQubits: 2,
-    highlightColumn: 1,
-    ariaLabel: "SWAP circuit with step 2, CNOT with qubit 1 as control and qubit 0 as target, highlighted",
-    instructions: [
-      { gate: "CNOT", targets: [0, 1] },
-      { gate: "CNOT", targets: [1, 0] },
-    ],
-  },
-  {
-    paramLabel: "Step 3: CNOT(0, 1)",
-    numQubits: 2,
-    highlightColumn: 2,
-    ariaLabel: "SWAP circuit with step 3, CNOT with qubit 0 as control and qubit 1 as target, highlighted",
-    instructions: [
-      { gate: "CNOT", targets: [0, 1] },
-      { gate: "CNOT", targets: [1, 0] },
-      { gate: "CNOT", targets: [0, 1] },
-    ],
-  },
-];
-
-<LessonHook eyebrow="One qubit's value, another qubit's fate">
-Every gate so far acts on one qubit independently of the others. Nothing yet lets one qubit's value affect what happens to another, which means nothing so far can build a state the last lesson called entangled.
+<LessonHook eyebrow="Making one qubit depend on another">
+Start two qubits in $|00\rangle$ and apply any single-qubit gates you like to each of them. Can you ever reach $(|00\rangle+|11\rangle)/\sqrt2$? You can't. States like this are called entangled ([Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors)), and making one takes a gate that lets one qubit's value affect what happens to the other.
 </LessonHook>
 
-## Every operation so far leaves a product state alone
+## Why single-qubit gates cannot entangle
 
-Tensor products build multi-qubit states, and the last lesson's circuit
-notation showed how to draw operations on them. Both are still missing
-something. Every operation you can currently write is a tensor product of
-single-qubit gates, and a tensor product of single-qubit gates applied to a
-product state gives back a product state. The entangled part of the state
-space the counting argument said was there remains unreachable.
+Tensor products build multi-qubit states, and [Quantum Circuit Notation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-circuit-notation) showed how to draw operations on them, borrowing one two-qubit
+gate, CNOT, before deriving it. Every other operation you have is a tensor
+product of single-qubit gates, and a tensor product of single-qubit gates
+applied to a product state gives back a product state. With those gates
+alone you can never reach an entangled state.
 
-**<Term id="cnot-controlled-gates">CNOT</Term>** (controlled-NOT) is the gate that reaches it, and it is the
-two-qubit gate this course leans on hardest.
+The gate that gets you there is **<Term id="cnot-controlled-gates">CNOT</Term>** (controlled-NOT),
+the two-qubit gate you'll use most in this course.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/3/31/Diagram_of_the_Cirac-Zoller_CNOT_gate.svg"
-  alt="Diagram of the Cirac-Zoller proposal for a physical CNOT gate implemented with a sequence of laser pulses on two trapped ions"
-  caption="A real physical proposal (Cirac & Zoller, 1995) for implementing CNOT: a sequence of laser pulses acting on two trapped ions, one of the earliest concrete blueprints for building this exact gate out of physical hardware."
-  credit="QuarksAndElectrons, after Cirac & Zoller (1995)"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Diagram_of_the_Cirac-Zoller_CNOT_gate.svg"
-  license="CC0 1.0 (public domain)"
-/>
-
-## A conditional whose condition is in superposition
+## What a controlled gate does
 
 A controlled-$U$ gate is a conditional: "if the control qubit is
-$|1\rangle$, apply $U$ to the target; if the control is $|0\rangle$, do
+$|1\rangle$ <Sym name="down" />, apply $U$ to the target; if the control is $|0\rangle$ <Sym name="up" />, do
 nothing." For a classical bit this would be an ordinary `if` statement.
 For a qubit, the control can be in *<Term id="superposition">superposition</Term>*, and then the gate
-does something no classical conditional can: it applies $U$ and
-not-$U$ simultaneously, in proportion to the control's amplitudes,
-producing correlation between the two qubits that wasn't there before.
+does something no classical conditional can: it applies $U$ on the
+branch where the control is $|1\rangle$ and the identity on the branch
+where it is $|0\rangle$, the two branches weighted by the control's
+amplitudes, which can produce correlation between the two qubits that wasn't there before.
 
-## The general construction, and CNOT out of it
+## The controlled-U gate and CNOT
 
 ### The general controlled-U construction
 
@@ -122,23 +68,34 @@ $$
 
 A controlled-$U$ gate (control = qubit 0, target = qubit 1) is:
 
+<EquationReveal terms={[
+  { id: "zero", symbol: "$\\zero{|0\\rangle\\langle0|\\otimes I}$", gloss: "the part for a control in 0: the identity, so the target is left alone;" },
+  { id: "one", symbol: "$\\one{|1\\rangle\\langle1|\\otimes U}$", gloss: "the part for a control in 1: $U$ is applied to the target." },
+]}>
+
 $$
-\text{C-}U = |0\rangle\langle0|\otimes I + |1\rangle\langle1|\otimes U
+\text{C-}U = \zero{|0\rangle\langle0|\otimes I} + \one{|1\rangle\langle1|\otimes U}
 $$
 
-Read this as: "if the control projects onto $|0\rangle$, apply identity
-to the target; if it projects onto $|1\rangle$, apply $U$ instead." Both
-terms are always present in the sum, and whichever piece of the control's
+</EquationReveal>
+
+Both terms are always present in the sum, and whichever piece of the control's
 amplitude occupies each branch gets the corresponding target operation
-applied to it.
+applied to it. In matrix form the two terms fill two separate blocks, and
+the control picks the block:
 
-### CNOT, derived explicitly
+<ControlledUBlocks />
+
+### Deriving the CNOT matrix
 
 Set $U=X$. Using $I=\begin{pmatrix}1&0\\0&1\end{pmatrix}$ and
 $X=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, expand each tensor product:
 
 $$
-|0\rangle\langle0|\otimes I = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&0&0\end{pmatrix}, \qquad |1\rangle\langle1|\otimes X = \begin{pmatrix}0&0&0&0\\0&0&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}
+\begin{gathered}
+|0\rangle\langle0|\otimes I = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&0&0\end{pmatrix} \\[4pt]
+|1\rangle\langle1|\otimes X = \begin{pmatrix}0&0&0&0\\0&0&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}
+\end{gathered}
 $$
 
 Adding them:
@@ -147,37 +104,36 @@ $$
 \text{CNOT} = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}
 $$
 
-This is the standard CNOT matrix, derived rather than just handed to you.
-Drawn as a circuit, this is the standard dot-and-$\oplus$ symbol you'll
-see everywhere from here on: a filled dot on the control wire, connected
-to a $\oplus$ circle on the target wire.
+That is the standard CNOT matrix. In a circuit, CNOT is a filled dot on the
+control wire connected to a $\oplus$ circle on the target wire, a symbol
+you'll see everywhere from here on.
 
 <StaticCircuitDiagram
   numQubits={2}
   instructions={[{ gate: "CNOT", targets: [0, 1] }]}
   ariaLabel="CNOT gate: qubit 0 as control (dot), qubit 1 as target (circled plus)"
+  caption="CNOT with qubit 0 (top wire) as control and qubit 1 as target."
 />
 
 Reading off its action on each <Term id="computational-basis">basis state</Term> (in the
-$|00\rangle,|01\rangle,|10\rangle,|11\rangle$ order):
+$|00\rangle,|01\rangle,|10\rangle,|11\rangle$ order) gives the truth table,
+with the control written first in each ket:
 
-<div className="not-prose my-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-  {cnotOnAllBasisStates.map((state, i) => (
-    <QuantumStateDisplay
-      key={i}
-      state={state}
-      label={`CNOT|${[0b00, 0b01, 0b10, 0b11][i].toString(2).padStart(2, "0")}⟩`}
-      showProbabilities={false}
-    />
-  ))}
-</div>
+| Input | CNOT output | Target qubit |
+| --- | --- | --- |
+| $\lvert00\rangle$ | $\lvert00\rangle$ | unchanged |
+| $\lvert01\rangle$ | $\lvert01\rangle$ | unchanged |
+| $\lvert10\rangle$ | $\lvert11\rangle$ | flipped |
+| $\lvert11\rangle$ | $\lvert10\rangle$ | flipped |
 
-Qubit 0 (the control) is always left alone; qubit 1 (the target) flips
-exactly when qubit 0 is 1. This truth table, $00\to00$, $01\to01$,
+On these four inputs qubit 0 (the control) is left alone, and qubit 1 (the
+target) flips exactly when qubit 0 is 1. This truth table, $00\to00$, $01\to01$,
 $10\to11$, $11\to10$, is CNOT's complete classical-looking behavior on
 basis states. The behavior that has no classical counterpart only shows
-up once the control is in superposition, which is the subject of the
-next lesson.
+up once the control is in superposition, which is the subject of [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement).
+A control in superposition need not come out as it went in. With the target in
+$|-\rangle$, CNOT turns a control in $|+\rangle$ into $|-\rangle$ and leaves the
+target as it was.
 
 ### CNOT is its own inverse
 
@@ -186,40 +142,50 @@ undoes it, since flipping the target bit twice returns it to where it
 started, regardless of the control. That makes CNOT reversible, like $X$,
 $Z$, and $H$ before it, as every quantum gate must be.
 
-## Correlation, created on purpose
+## How CNOT creates entanglement
 
-CNOT is the standard building block for creating correlation between
-qubits *deliberately*. Applied to a control that's already in
-superposition, it doesn't produce a definite outcome for the target. It
-produces a target whose value is tied to the control's, in whatever
-proportion the control's amplitudes dictate. That is <Term id="entanglement">entanglement</Term> built on
-demand, and it is the next lesson's subject.
+CNOT is the standard building block for correlating qubits on purpose.
+Put the control in the superposition $\alpha|0\rangle+\beta|1\rangle$,
+leave the target in $|0\rangle$, and apply CNOT:
 
-## Watch the indicator when the control is superposed
+$$
+\begin{gathered}
+\text{CNOT}\,\big(\alpha|0\rangle+\beta|1\rangle\big)|0\rangle \\
+= \alpha|00\rangle+\beta|11\rangle
+\end{gathered}
+$$
 
-<InteractiveSection title="Confirm the truth table and the SWAP construction" description="Initialize each of |00⟩, |01⟩, |10⟩, |11⟩ in turn and press CNOT (control=qubit 0, target=qubit 1). Confirm all four truth-table rows this lesson derived: 00 to 00, 01 to 01, 10 to 11, 11 to 10. Then initialize |10⟩ again, press SWAP (the platform's real applySwap), and confirm the end state matches |01⟩, the same result the three-CNOT trace below reaches step by step.">
+When $\alpha$ and $\beta$ are both nonzero, this doesn't factor into one
+state for each qubit, and the target has no definite value of its own
+because its value is tied to the control's. That is <Term id="entanglement">entanglement</Term>. A target
+that starts in $|1\rangle$ gives $\alpha|01\rangle+\beta|10\rangle$, which is
+entangled in the same way.
+
+## Confirm the truth table on the simulator
+
+<InteractiveSection title="Confirm the truth table and the SWAP construction" description="Use X to prepare $|00\rangle$, $|01\rangle$, $|10\rangle$ and $|11\rangle$ in turn, pressing Reset before each one and CNOT after it (qubit 0 is the control). Check the four truth-table rows: 00 to 00, 01 to 01, 10 to 11, 11 to 10. Then prepare $|10\rangle$ again, press SWAP (a single built-in gate), and confirm that you end on $|01\rangle$, the same result the three-CNOT trace below reaches step by step.">
   <LazyTwoQubitExplorer />
 </InteractiveSection>
 
-## Worked Example: SWAP from three CNOTs
+## Worked example: SWAP from three CNOTs
 
 The **SWAP** gate exchanges two qubits' values entirely:
 $\text{SWAP}|ab\rangle = |ba\rangle$. No new gate is needed to build it:
 three CNOTs alone, alternating which qubit is the control, do the job:
 
 $$
-\text{SWAP} = \text{CNOT}(0,1)\cdot\text{CNOT}(1,0)\cdot\text{CNOT}(0,1)
+\begin{aligned}
+\text{SWAP} &= \text{CNOT}(0,1)\cdot\text{CNOT}(1,0) \\
+&\quad \cdot\text{CNOT}(0,1)
+\end{aligned}
 $$
 
-Step through the three columns below, one CNOT at a time, and predict
-the two-qubit basis state before revealing it.
-
-<InteractiveSection title="Step through the SWAP construction" description="Drag the slider from step 1 to step 3. Starting from |10⟩, predict what each CNOT does to the pair before checking against the panels below: which qubit is the control at that step, and does it flip the target?">
-  <CircuitDiagramExplorer frames={swapCircuitFrames} sliderLabel="Build step" />
-</InteractiveSection>
+As a circuit that is three columns, one CNOT each, applied left to right.
+Before you look at it run, predict what each gate does to $|10\rangle$: which
+qubit is the control at that step, and does it flip the target?
 
 <PredictBeforeReveal
-  question="Track |10⟩ through the three CNOTs one column at a time. Which of the three columns actually changes the state?"
+  question="Track $|10\rangle$ through the three CNOTs one column at a time. Which of the three columns change the state?"
   options={[
     { label: "All three, one flip each", value: "all" },
     { label: "Only the middle one, the only column with qubit 1 as control", value: "middle" },
@@ -227,41 +193,37 @@ the two-qubit basis state before revealing it.
     { label: "The first two; the third finds nothing to flip", value: "first-two" },
   ]}
   correctValue="first-two"
-  explanation="Column by column: |10⟩ →(CNOT(0,1))→ |11⟩ →(CNOT(1,0))→ |01⟩ →(CNOT(0,1))→ |01⟩. The third column's control is qubit 0, which the second column just cleared to 0, so it has nothing to flip. The values do end up exchanged, which is the SWAP identity being verified, but only two of the three columns did any work on this particular input. Start from |11⟩ instead and the idle column moves: there the first and third act and the middle one sits out."
+  explanation="Column by column, $\text{CNOT}(0,1)$ takes $|10\rangle$ to $|11\rangle$, $\text{CNOT}(1,0)$ takes that to $|01\rangle$, and the last $\text{CNOT}(0,1)$ leaves $|01\rangle$ alone. The third column's control is qubit 0, which the second column just cleared to 0, so it has nothing to flip. The values do end up exchanged, as SWAP requires, but only two of the three columns changed anything for this input. Start from $|11\rangle$ and a different column sits idle: the first and third act and the middle one does nothing."
 />
 
-Track $|10\rangle$ through all three steps:
+Here is the circuit with the wires' values written after each gate:
 
-<div className="not-prose my-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-  <QuantumStateDisplay state={swapDemo[0]} label="Start: |10⟩" showProbabilities={false} />
-  <QuantumStateDisplay state={swapDemo[1]} label="After CNOT(0,1)" showProbabilities={false} />
-  <QuantumStateDisplay state={swapDemo[2]} label="After CNOT(1,0)" showProbabilities={false} />
-  <QuantumStateDisplay state={swapDemo[3]} label="After CNOT(0,1) again" showProbabilities={false} />
-</div>
+<SwapTrace />
 
 $|10\rangle \to |11\rangle \to |01\rangle \to |01\rangle$: the qubits end
 up swapped, $|10\rangle\to|01\rangle$, using nothing but the CNOT you just
-derived, three times in a row. This matters practically. On hardware where
-only neighbouring qubits can interact, moving a qubit across the chip means
-a chain of SWAPs, and every one of them costs three CNOTs.
+derived, three times in a row. It has a practical cost: on hardware where
+only neighboring qubits can interact, moving a qubit across the chip means
+a chain of SWAPs, and every one of them takes three CNOTs.
 
-## CNOT does not always entangle
+## Two common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming CNOT always entangles its inputs.** Applied to $|10\rangle$
 above, the output $|11\rangle$ is still a plain product state, no
-entanglement at all. CNOT only *creates* entanglement when its control
-qubit starts in superposition. The next lesson makes this precise.
+entanglement at all. CNOT can only *create* entanglement when its control
+qubit starts in superposition, and even then not always: with both qubits
+in $|+\rangle$ the output is unchanged and still a product. [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) makes this precise.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing control and target.** $\text{CNOT}(0,1)$ (control=qubit 0)
 and $\text{CNOT}(1,0)$ (control=qubit 1) are different gates with
-different matrices. Swapping which qubit is which changes the result, as
-the SWAP derivation above relies on directly.
+different matrices. Swapping which qubit is which changes the result, and
+the SWAP construction above depends on that.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Derive the matrix for controlled-$Z$ (control=qubit 0, target=qubit 1)
    using the same $|0\rangle\langle0|\otimes I + |1\rangle\langle1|\otimes Z$
@@ -273,34 +235,32 @@ the SWAP derivation above relies on directly.
    Expand each tensor product separately, then add.
 
    $$
-   |0\rangle\langle0|\otimes I = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&0&0\end{pmatrix}, \qquad |1\rangle\langle1|\otimes Z = \begin{pmatrix}0&0&0&0\\0&0&0&0\\0&0&1&0\\0&0&0&-1\end{pmatrix}
+   \begin{gathered}
+   |0\rangle\langle0|\otimes I = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&0&0\end{pmatrix} \\[4pt]
+   |1\rangle\langle1|\otimes Z = \begin{pmatrix}0&0&0&0\\0&0&0&0\\0&0&1&0\\0&0&0&-1\end{pmatrix}
+   \end{gathered}
    $$
 
    $$
    \text{CZ} = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&-1\end{pmatrix} = \mathrm{diag}(1,1,1,-1)
    $$
 
-   The engine's own `applyCZ` returns exactly this on all four basis
-   states, including the sign on $|11\rangle$.
+   So CZ leaves every basis state alone except $|11\rangle$, which it
+   multiplies by $-1$. On a basis state that does nothing observable; only
+   on a superposition does the sign become a relative phase you can detect.
+   Later circuits use CZ for that, which is why you'll meet it in Grover's
+   diffusion step and in surface-code stabilizer measurement rather than in
+   anything that looks like classical logic.
 
-   Read what the matrix says: CZ leaves every basis state alone except
-   $|11\rangle$, which it multiplies by $-1$. So on a basis state it does
-   nothing observable at all, and it is only on a superposition that the
-   sign becomes a relative phase and starts to matter. That is CZ's whole
-   job in later circuits, and it is why it appears in Grover's diffusion
-   step and in surface-code stabilizer measurement rather than in anything
-   that looks like classical logic.
-
-   There is a structural surprise hiding in the diagonal that is worth
-   noticing now. CZ is symmetric under exchanging the two qubits: the
-   construction with control $=$ qubit 1 and target $=$ qubit 0 gives
+   The diagonal also shows that CZ is symmetric under exchanging the two
+   qubits: the construction with control $=$ qubit 1 and target $=$ qubit 0 gives
    $I \otimes |0\rangle\langle0| + Z \otimes |1\rangle\langle1|$, which is
    the same $\mathrm{diag}(1,1,1,-1)$. Calling one qubit the "control" is
    pure bookkeeping for CZ, and circuit diagrams reflect this by drawing it
-   with a dot on *both* wires. CNOT enjoys no such symmetry, as the very
-   next question's truth table shows.
+   with a dot on *both* wires. CNOT has no such symmetry, as the next
+   question shows.
 
-   The likely slip is expanding $|1\rangle\langle1|\otimes Z$ into the
+   An easy slip is expanding $|1\rangle\langle1|\otimes Z$ into the
    upper-left block instead of the lower-right. The projector's only
    nonzero entry is at position $(2,2)$, so its tensor product occupies the
    *last* $2\times2$ block, where the basis labels start with 1.
@@ -315,37 +275,31 @@ the SWAP derivation above relies on directly.
    $\text{CNOT}(0,1)|11\rangle = |10\rangle$ and
    $\text{CNOT}(0,1)|01\rangle = |01\rangle$.
 
-   Both follow from one rule, read off the matrix derived above: qubit 0 is
-   never touched, and qubit 1 flips exactly when qubit 0 is 1. For
+   Both follow from one rule, read off the matrix derived above: on a basis
+   state qubit 0 is never touched, and qubit 1 flips exactly when qubit 0 is 1. For
    $|11\rangle$ the control is 1, so the target goes $1 \to 0$. For
    $|01\rangle$ the control is 0, so nothing happens, and the state is a
    fixed point.
 
-   The pair is chosen to make the asymmetry visible. $|01\rangle$ and
+   There is an asymmetry here. $|01\rangle$ and
    $|10\rangle$ are the same two bit values in the two wires, yet CNOT
    leaves one alone and moves the other. Control and target are not
    interchangeable, and $\text{CNOT}(1,0)$ would give the mirror-image
    answers: it fixes $|10\rangle$ and sends $|01\rangle$ to $|11\rangle$.
 
-   Neither of these outputs is entangled, and that is the point of the
-   lesson's warning callout. To see what CNOT can actually do, take the
-   superposition built from these two very inputs and apply linearity:
+   Neither output is entangled. Superpose the same two inputs, though, and
+   linearity gives
 
    $$
    \text{CNOT}(0,1)\frac{|01\rangle+|11\rangle}{\sqrt2} = \frac{|01\rangle+|10\rangle}{\sqrt2}
    $$
 
-   The engine reports that output as entangled, entropy $1$ bit. The two
-   basis-state answers above are exactly the two ingredients, each
-   perfectly ordinary on its own, and the entanglement lives in the
-   *combination*. Same gate, same two answers, superposed instead of run
-   one at a time.
+   That output is entangled, with entropy $1$ bit. Each of the two
+   basis-state answers is ordinary on its own, and the entanglement lives in
+   their *combination*.
 
-   The wrong turn is to read "CNOT flips the target" and flip qubit 1 in
-   both cases, giving $|10\rangle$ and $|00\rangle$. That mistake is
-   effectively dropping the conditional and applying $I \otimes X$, and it
-   is seductive because CNOT's name emphasizes the NOT and buries the
-   controlled.
+   The usual error is to flip qubit 1 in both cases, giving $|10\rangle$ and $|00\rangle$. That drops the conditional and applies $I \otimes X$. CNOT's name emphasizes the NOT and buries the
+   controlled, which invites it.
 
    </details>
 
@@ -356,7 +310,10 @@ the SWAP derivation above relies on directly.
    <summary>Answer</summary>
 
    $$
-   \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix} = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix} = I
+   \begin{aligned}
+   &\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix} \\[4pt]
+   &\qquad = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix} = I
+   \end{aligned}
    $$
 
    The multiplication is easier than it looks because CNOT is a permutation
@@ -377,12 +334,12 @@ the SWAP derivation above relies on directly.
    simultaneously a legal gate and a legal observable, a coincidence the
    Paulis share and most gates, like $S$ and $T$, do not.
 
-   The slip worth naming is concluding "CNOT undoes itself, so any circuit
-   made of CNOTs undoes itself". It does not. The SWAP construction in this
-   lesson is three CNOTs, and running that whole sequence twice is the
-   identity only because SWAP happens to be its own inverse too. Question 4
-   shows how quickly the reasoning breaks when the controls stop
-   alternating.
+   A common slip is concluding that because CNOT undoes itself, any circuit
+   made of CNOTs does too. Run $\text{CNOT}(0,1)$ and then
+   $\text{CNOT}(1,0)$, twice over, on $|10\rangle$ and you get $|11\rangle$
+   instead of $|10\rangle$. Undoing a circuit means applying its gates again in
+   reverse order. The three-CNOT SWAP undoes itself because it reads the
+   same forwards and backwards.
 
    </details>
 
@@ -396,20 +353,17 @@ the SWAP derivation above relies on directly.
    Because three copies of the same gate collapse. Using
    $\text{CNOT}(0,1)$ three times gives
    $\text{CNOT}^3 = \text{CNOT}^2 \cdot \text{CNOT} = I \cdot \text{CNOT} = \text{CNOT}$,
-   so the circuit is just one CNOT wearing a costume. Run it on
-   $|10\rangle$ and you get $|11\rangle$, not the $|01\rangle$ that SWAP
-   demands, and the engine confirms both the matrix identity and that
-   output.
+   so the circuit does no more than a single CNOT. Run it on
+   $|10\rangle$ and you get $|11\rangle$, where SWAP needs $|01\rangle$.
 
    The deeper reason is about what each gate can reach. A CNOT with control
-   0 never modifies qubit 0, so any product of such gates leaves qubit 0
-   exactly as it found it. SWAP has to change qubit 0 whenever the two
-   values differ. No sequence of $\text{CNOT}(0,1)$ gates, of any length,
-   can do that, and no argument about counting or parity is needed to see
-   it. Information has to travel in both directions, so both directions
-   have to appear among the gates.
+   0 never changes qubit 0's value on a basis state, so any product of such
+   gates keeps that value too. SWAP has to change qubit 0 whenever the two
+   values differ, and no sequence of $\text{CNOT}(0,1)$ gates, of any
+   length, can do that. Information has to travel in both directions, so
+   both directions have to appear among the gates.
 
-   Follow the alternating version and you can watch the round trip happen.
+   In the alternating version you can follow the round trip.
    Starting from $|ab\rangle$, the first $\text{CNOT}(0,1)$ writes
    $|a, a\oplus b\rangle$, which parks the XOR of both values on qubit 1.
    The second, $\text{CNOT}(1,0)$, uses it: qubit 0 becomes
@@ -420,13 +374,13 @@ the SWAP derivation above relies on directly.
    without a temporary, and every line of it is reversible, which is why it
    transfers to quantum gates unchanged.
 
-   The wrong turn worth naming is checking the claim on a single input.
+   Checking the claim on a single input can mislead you.
    Trace $|10\rangle$ through the correct alternating circuit and the middle
    column is the only one whose control is qubit 1, while the third column
    sits idle; trace $|11\rangle$ instead and it is the middle column that
-   sits idle. A student who verifies one input can walk away believing a
+   sits idle. If you check only one input, you can come away thinking a
    column is redundant. The identity has to hold on all four basis states,
-   and by linearity that is exactly what makes it hold on every state.
+   and by linearity that makes it hold on every state.
 
    </details>
 
@@ -436,15 +390,8 @@ the SWAP derivation above relies on directly.
 
 - $\text{C-}U = |0\rangle\langle0|\otimes I + |1\rangle\langle1|\otimes U$
   is the general controlled-gate construction; setting $U=X$ gives CNOT.
-- CNOT's matrix, derived directly, matches its truth table: the target
-  flips exactly when the control is 1.
+- CNOT's matrix matches its truth table: the target flips exactly when the
+  control is 1.
 - CNOT is its own inverse, and three alternating CNOTs implement SWAP.
 - CNOT on a basis state never entangles anything by itself. Superposition
-  on the control is required, which is where the next lesson begins.
-
-## Superposing the control first
-
-<NextDiscovery>
-Up next, [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) puts a control qubit into
-superposition *before* the CNOT, and watch what comes out.
-</NextDiscovery>
+  on the control is required, which is where [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) begins.

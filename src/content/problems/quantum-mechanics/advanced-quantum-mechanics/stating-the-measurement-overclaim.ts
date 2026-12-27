@@ -14,7 +14,7 @@ export const statingTheMeasurementOverclaim: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "State, in one sentence, exactly what claim about decoherence this course considers an overclaim, and what the accurate, narrower claim is instead.",
+    prompt: "State, in one sentence each, exactly what claim about decoherence this course considers an overclaim, and what the accurate, narrower claim is instead.",
     placeholder: "The overclaim is... The accurate claim is instead...",
   },
   answer: {
@@ -31,14 +31,14 @@ export const statingTheMeasurementOverclaim: ConceptualProblem = {
       {
         phrases: ["coherence loss", "loss of coherence", "loses coherence", "lose coherence", "explains why superpositions", "does not explain outcome", "becomes a mixture", "into a mixture"],
         missingFeedback:
-          "You have the overclaim. Now give the narrower one that is actually earned: say what decoherence does account for, and what it turns the state into.",
+          "The narrower claim is the one that is actually earned: what decoherence does account for, and what it turns the state into.",
       },
     ],
-    incorrectFeedback: "You restated the lesson's caveat as a caveat, without naming the two claims. Write them as a pair of sentences that could each be true or false on their own: the strong one people reach for, and the weaker one the physics supports.",
-    partialFeedback: "You have one of the two claims. Supply the other, and set them side by side so the gap between them is visible.",
+    incorrectFeedback: "A caveat is not a pair of claims. Write two sentences that could each be true or false on their own: the strong one people reach for, and the weaker one the physics supports.",
+    partialFeedback: "The answer needs both claims, set side by side so the gap between them is visible.",
     modelAnswers: [
-      "The overclaim is that decoherence solves the measurement problem, that it explains why one definite outcome happens. The accurate claim is narrower: decoherence explains only the loss of coherence, the way the state becomes a mixture, and leaves the selection of a single outcome untouched.",
-      "Overclaim: decoherence explains definite outcomes. Accurate: it explains why superpositions stop showing interference and turn into a mixture, and nothing more than that.",
+      "The overclaim is that decoherence solves the measurement problem, that it explains why one definite outcome happens. The accurate claim is narrower: decoherence explains the loss of coherence, the way the state becomes a mixture in a basis fixed by the coupling, and leaves the selection of a single outcome untouched.",
+      "Overclaim: decoherence explains definite outcomes. Accurate: it explains why superpositions stop showing interference and turn into a mixture, and it does not explain why one outcome occurs.",
     ],
   },
   hints: [
@@ -50,13 +50,13 @@ export const statingTheMeasurementOverclaim: ConceptualProblem = {
     steps: [
       { description: "Overclaim: 'decoherence explains why measurements have definite outcomes' / 'decoherence solves the measurement problem.'" },
       { description: "Accurate claim: decoherence explains why quantum superpositions lose their coherence (become statistical mixtures) upon interacting with an environment, which is a real, important, and narrower result." },
-      { description: "The gap between these: a mixture is still a description of unresolved possibilities with probabilities attached, not a record of one thing having actually happened." },
+      { description: "The gap between these: the mixture gives probabilities for several possibilities, not a record of one thing having actually happened, and reading it as ignorance about which one happened already assumes an outcome the formalism has not supplied." },
     ],
-    finalAnswer: "Overclaim: decoherence explains definite measurement outcomes. Accurate claim: decoherence explains only the loss of coherence into a probabilistic mixture, leaving outcome selection open.",
+    finalAnswer: "Overclaim: decoherence explains definite measurement outcomes. Accurate claim: decoherence explains the loss of coherence into a probabilistic mixture, including how fast it happens and in which basis, and leaves outcome selection open.",
   },
   explanation: {
     correctIdea: "This is the single most repeated caveat across this course's lessons, restated here as a precise one-sentence pair rather than a vague warning.",
-    whyCorrect: "Matches the capstone's explicit 'What decoherence resolves, and what it doesn't' section.",
+    whyCorrect: "Tracing out the environment removes the off-diagonal terms in the basis the coupling picks, which accounts for the lost interference. The mixture that's left still gives a probability to every outcome, and nothing in the calculation selects one.",
     whyWrong: ["Stating only the accurate claim without naming the specific overclaim it's meant to correct doesn't demonstrate the contrast this course emphasizes."],
   },
 };

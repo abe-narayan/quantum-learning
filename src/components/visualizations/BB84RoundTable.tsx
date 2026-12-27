@@ -1,85 +1,162 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { useState, type ReactNode } from "react";
+import { Readouts, Segmented } from "@/components/figure/controls";
+import { Figure } from "@/components/figure/Figure";
 
 type Basis = "Z" | "X";
+type Bit = 0 | 1;
 
-type Column = {
-  aliceBit: 0 | 1;
+/** Every random choice made for one qubit. Eve's are drawn whether or not she
+ *  is listening, so switching her on changes nothing else in the round. */
+type Draw = {
+  aliceBit: Bit;
   aliceBasis: Basis;
   bobBasis: Basis;
-  bobResult: 0 | 1;
-  kept: boolean;
-  isError: boolean;
+  eveBasis: Basis;
+  /** Eve's result if her basis is not Alice's. */
+  eveCoin: Bit;
+  /** Bob's result if his basis is not the one the qubit arrives in. */
+  bobCoin: Bit;
 };
 
+function drawRound(length: number, random: () => number): Draw[] {
+  const bit = (): Bit => (random() < 0.5 ? 0 : 1);
+  const basis = (): Basis => (random() < 0.5 ? "Z" : "X");
+  return Array.from({ length }, () => ({
+    aliceBit: bit(),
+    aliceBasis: basis(),
+    bobBasis: basis(),
+    eveBasis: basis(),
+    eveCoin: bit(),
+    bobCoin: bit(),
+  }));
+}
+
+/** A small seeded generator (mulberry32), so the server and the browser draw the
+ *  same first round. Later rounds use Math.random. */
+function seeded(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* A first round with 7 kept positions, 2 of them wrong once Eve listens. */
+const FIRST_SEED = 29;
+
 /**
- * Runs the real intercept-resend mechanics for one qubit, matching the
- * lesson's derivation exactly (Z/X measurement is either certain or a coin
- * flip depending on whether the two relevant bases agree):
- *
- * - No Eve: Bob's basis matches Alice's basis -> he reads Alice's bit back
- *   with certainty (the matching-basis case). Mismatched bases aren't kept
- *   at sifting, so what Bob reads there doesn't matter for the error rate,
- *   but we still generate a fair-coin result for display.
- * - Eve on: Eve measures in a random basis and resends whatever she
- *   collapsed to. If her basis matches Alice's, she resends Alice's exact
- *   state undisturbed (Bob then behaves exactly as the no-Eve case). If her
- *   basis differs, she resends a state prepared in the *wrong* basis
- *   relative to Alice's, so even when Bob's basis matches Alice's, his
- *   result is a fair coin flip — the mismatch case derived in the lesson,
- *   just triggered by Eve's wrong guess rather than Bob's.
- *
- * Nothing here hardcodes a 25% figure; it falls out of composing these two
- * independent 50/50 events exactly as the lesson's math does.
+ * Intercept-resend for one qubit. A measurement in the basis the qubit was
+ * prepared in returns the prepared bit; in the other basis it is a fair coin,
+ * and the qubit goes on in that basis.
  */
-function simulateColumn(eveActive: boolean): Column {
-  const aliceBit: 0 | 1 = Math.random() < 0.5 ? 0 : 1;
-  const aliceBasis: Basis = Math.random() < 0.5 ? "Z" : "X";
-  const bobBasis: Basis = Math.random() < 0.5 ? "Z" : "X";
-
-  // What basis/bit actually arrives at Bob, after Eve's interference (if any).
-  let arrivingBasis: Basis = aliceBasis;
-  let arrivingBit: 0 | 1 = aliceBit;
-
-  if (eveActive) {
-    const eveBasis: Basis = Math.random() < 0.5 ? "Z" : "X";
-    if (eveBasis === aliceBasis) {
-      // Eve guessed correctly: she measures the state she was given without
-      // disturbing it, and resends exactly what Alice sent.
-      arrivingBasis = aliceBasis;
-      arrivingBit = aliceBit;
-    } else {
-      // Eve guessed wrong: her own measurement in the wrong basis is a fair
-      // coin flip, and she resends *that* result in *her* (wrong) basis.
-      arrivingBasis = eveBasis;
-      arrivingBit = Math.random() < 0.5 ? 0 : 1;
-    }
-  }
-
-  // Bob measures the arriving qubit in his own chosen basis.
-  const bobResult: 0 | 1 = bobBasis === arrivingBasis ? arrivingBit : Math.random() < 0.5 ? 0 : 1;
-
-  const kept = aliceBasis === bobBasis;
-  const isError = kept && bobResult !== aliceBit;
-
-  return { aliceBit, aliceBasis, bobBasis, bobResult, kept, isError };
+function send(q: Draw, eveActive: boolean) {
+  const eveResult = q.eveBasis === q.aliceBasis ? q.aliceBit : q.eveCoin;
+  const basis = eveActive ? q.eveBasis : q.aliceBasis;
+  const bit = eveActive ? eveResult : q.aliceBit;
+  const bobResult = q.bobBasis === basis ? bit : q.bobCoin;
+  const kept = q.aliceBasis === q.bobBasis;
+  return { ...q, eveResult, bobResult, kept, isError: kept && bobResult !== q.aliceBit };
 }
 
-function simulateRound(numQubits: number, eveActive: boolean): Column[] {
-  return Array.from({ length: numQubits }, () => simulateColumn(eveActive));
+type Column = ReturnType<typeof send>;
+
+const cell = "border-t border-rule px-0.5 py-1.5 text-center";
+
+function Table({ columns, from, eveActive }: { columns: Column[]; from: number; eveActive: boolean }) {
+  const rows: { label: string; render: (c: Column) => ReactNode }[] = [
+    { label: "Alice bit", render: (c) => c.aliceBit },
+    { label: "Alice basis", render: (c) => c.aliceBasis },
+    ...(eveActive
+      ? [
+          {
+            label: "Eve basis",
+            render: (c: Column) =>
+              c.eveBasis === c.aliceBasis ? (
+                c.eveBasis
+              ) : (
+                <>
+                  <span className="underline decoration-2 underline-offset-4">{c.eveBasis}</span>
+                  <span className="sr-only">, not Alice&rsquo;s basis</span>
+                </>
+              ),
+          },
+          { label: "Eve reads", render: (c: Column) => c.eveResult },
+        ]
+      : []),
+    { label: "Bob basis", render: (c) => c.bobBasis },
+    { label: "Bob reads", render: (c) => c.bobResult },
+  ];
+  return (
+    <table className="w-full table-fixed border-b border-ink font-serif text-t2">
+      <colgroup>
+        <col className="w-24" />
+        {columns.map((_, i) => (
+          <col key={i} />
+        ))}
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col" className="py-1 text-left font-sans text-t1 font-semibold">
+            Qubit
+          </th>
+          {columns.map((_, i) => (
+            <th key={i} scope="col" className="py-1 text-center font-sans text-t1 font-normal text-ink-2">
+              {from + i + 1}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.label}>
+            <th scope="row" className={`${cell} text-left font-sans text-t1 font-normal whitespace-nowrap`}>
+              {row.label}
+            </th>
+            {columns.map((c, i) => (
+              <td key={i} className={cell}>
+                {row.render(c)}
+              </td>
+            ))}
+          </tr>
+        ))}
+        <tr>
+          <th scope="row" className="border-t border-ink py-1.5 text-left font-sans text-t1 font-semibold">
+            Key
+          </th>
+          {columns.map((c, i) => (
+            <td key={i} className="border-t border-ink px-0.5 py-1 text-center font-semibold">
+              {!c.kept ? (
+                <>
+                  <span aria-hidden className="font-normal text-ink-2">
+                    –
+                  </span>
+                  <span className="sr-only">discarded, bases differ</span>
+                </>
+              ) : c.isError ? (
+                // An error is a solid ink square around its digit.
+                <>
+                  <span className="inline-block min-w-6 bg-ink px-1 text-page">{c.bobResult}</span>
+                  <span className="sr-only">, error, not Alice&rsquo;s bit</span>
+                </>
+              ) : (
+                c.bobResult
+              )}
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  );
 }
 
 /**
- * A horizontal strip of simulated BB84 qubits, one column per qubit, with
- * rows for Alice's bit/basis, Bob's basis/result, and whether the position
- * is kept (sifted) or discarded. Regenerating draws a fresh random round
- * using the real intercept-resend logic above — not a canned percentage —
- * so the lesson's two headline statistical claims (sifting keeps ~half the
- * qubits; the sifted-key error rate is ~0% honest / ~25% under Eve) are
- * something a reader can watch happen across many rounds rather than only
- * read as a derived number.
+ * A round of simulated BB84 qubits, one column per qubit: Alice's bit and basis,
+ * Eve's when she is listening, Bob's basis and result, and the sifted key. The
+ * error rates come out of the measurement rule in `send`, never typed in.
  */
 export function BB84RoundTable({
   numQubits = 14,
@@ -88,192 +165,65 @@ export function BB84RoundTable({
   numQubits?: number;
   ariaLabel: string;
 }) {
-  const [eveActive, setEveActive] = useState(false);
-  const [columns, setColumns] = useState<Column[]>(() => simulateRound(numQubits, false));
-
-  const newRound = useCallback(
-    (nextEveActive: boolean) => {
-      setColumns(simulateRound(numQubits, nextEveActive));
-    },
-    [numQubits]
-  );
+  const [eve, setEve] = useState<"off" | "on">("off");
+  const [round, setRound] = useState<Draw[]>(() => drawRound(numQubits, seeded(FIRST_SEED)));
+  const eveActive = eve === "on";
+  const columns = round.map((q) => send(q, eveActive));
 
   const kept = columns.filter((c) => c.kept);
-  const keptCount = kept.length;
-  const errorCount = kept.filter((c) => c.isError).length;
-  const errorRate = keptCount > 0 ? errorCount / keptCount : 0;
-
-  const rows: { label: string; render: (c: Column) => string }[] = [
-    { label: "Alice's bit", render: (c) => String(c.aliceBit) },
-    { label: "Alice's basis", render: (c) => c.aliceBasis },
-    { label: "Bob's basis", render: (c) => c.bobBasis },
-    { label: "Bob's result", render: (c) => String(c.bobResult) },
-  ];
+  const errors = kept.filter((c) => c.isError).length;
+  const rate = kept.length ? Math.round((errors / kept.length) * 100) : 0;
+  const half = Math.ceil(numQubits / 2);
 
   return (
-    <div className="not-prose space-y-4 panel-inset p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm" variant="secondary" onClick={() => newRound(eveActive)}>
-            New round
-          </Button>
-          {/* `min-h-11`: the checkbox itself is 16px square, well under the 44px
-              WCAG 2.5.8 asks for. The whole label is the hit area, so giving the label
-              a 44px minimum height buys the target without resizing the box — the same
-              approach `FrameSlider` takes with `h-11` on its range input. */}
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
-            <input
-              type="checkbox"
-              checked={eveActive}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setEveActive(next);
-                newRound(next);
-              }}
-              className="h-4 w-4 rounded border-border accent-danger"
-            />
-            Eve intercepting
-          </label>
-        </div>
-        {/* `aria-live="polite"`. Both controls in this figure — "New round" and
-            the Eve checkbox — resimulate the entire round, and the two numbers
-            in this line are the whole payoff: ~0% error rate honest, ~25% with
-            Eve intercepting, which is the lesson's headline claim and the
-            reason to press the button repeatedly. Without a live region a
-            screen-reader user pressed "New round", heard nothing at all, and
-            had to go hunting back down into the table to discover whether
-            anything had happened. Safe to attach directly to the visible node
-            here, unlike the auto-playing figures on this bench: nothing on a
-            timer ever rewrites it, so it speaks exactly once per press —
-            paced by the reader. */}
-        {/* `role="status"` + `aria-atomic="true"`. Not tidy-up: this region is
-            a fixed frame ("Kept (sifted): … / 8 · Error rate on kept: …")
-            around two `<span>`s that carry the only text that changes. A
-            role-less element's implicit `aria-atomic` is `false`, so pressing
-            "New round" announced the two bare numbers with none of the labels
-            that say what they count, and the whole point of this readout is
-            the *contrast* between the two figures. Atomic re-reads the frame
-            with them. */}
-        <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-foreground">
-          Kept (sifted): <span className="font-mono font-medium">{keptCount}</span> / {numQubits} &middot; Error rate on
-          kept: <span className="font-mono font-medium">{(errorRate * 100).toFixed(0)}%</span>
-        </p>
+    <Figure panel className="not-prose">
+      <div className="@container">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Segmented
+          label="Eve"
+          options={[
+            { value: "off", label: "Eve not listening" },
+            { value: "on", label: "Eve intercepts" },
+          ]}
+          value={eve}
+          onChange={setEve}
+          className="w-full max-w-sm"
+        />
+        <button type="button" className="btn" onClick={() => setRound(drawRound(numQubits, Math.random))}>
+          New round
+        </button>
       </div>
 
-      {/* `tabIndex={0}` + `role="group"` on the scroll container. Fourteen
-          columns do not fit a narrow viewport, so this div genuinely scrolls
-          horizontally — and a plain `overflow-x-auto` div is not focusable, so
-          a keyboard-only user (no mouse, no trackpad gesture) had no way to
-          reach the columns past the fold at all. Making the scroll container a
-          tab stop is the standard remedy for WCAG 2.1.1 on a scrollable
-          region; the label tells the reader what they have just landed on
-          rather than announcing a bare "group". */}
       <div
         tabIndex={0}
         role="group"
-        aria-label="Round-by-round table, scrollable horizontally"
-        className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pillar focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        aria-label={ariaLabel}
+        className="mt-5 overflow-x-auto"
       >
-        {/* `role="img"` used to sit on this `<table>`. That is the single most
-            destructive thing that can be done to a data table: the role makes
-            every descendant presentational, so all five rows × fourteen columns
-            of the actual simulated round — Alice's bits and bases, Bob's bases
-            and results, which positions survived sifting — were erased from the
-            accessibility tree, along with the `scope="row"` headers already
-            written below. A screen-reader user got one summary sentence and no
-            way whatsoever to inspect a single position, which is the one thing
-            this figure exists to let you do: check, column by column, that the
-            kept positions are exactly the ones where the two bases agree.
-
-            The table is now a table. The summary that `role="img"` was carrying
-            has not been lost — it moves to a `<caption>`, which is the element
-            that actually names a table, and is announced on entry before the
-            reader starts navigating cells. */}
-        <table className="w-full border-separate border-spacing-0 text-center text-xs sm:text-sm">
-          <caption className="sr-only">
-            {`${ariaLabel} Currently: ${keptCount} of ${numQubits} qubits kept after sifting, with a ${(errorRate * 100).toFixed(0)} percent error rate on the kept positions, Eve ${eveActive ? "intercepting" : "not intercepting"}.`}
-          </caption>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.label}>
-                <th scope="row" className="sticky left-0 bg-surface-muted/40 px-2 py-1.5 text-left font-medium text-muted-foreground">
-                  {row.label}
-                </th>
-                {columns.map((c, i) => (
-                  // `border-border-strong`, not `border-border`. This table is the
-                  // figure — a reader scans a column of four cells to check that
-                  // Alice's basis and Bob's basis agree — so the row rules are what
-                  // keeps the eye on one row across fourteen columns. `--border` is the
-                  // panel-edge token (1.41:1 on `--surface-muted`); the design system's
-                  // own note on `--border-strong` names "table rules" as exactly the
-                  // case for it.
-                  <td key={i} className="min-w-8 border-b border-border-strong px-1 py-1.5 font-mono text-foreground">
-                    {row.render(c)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-            <tr>
-              <th scope="row" className="sticky left-0 bg-surface-muted/40 px-2 py-1.5 text-left font-medium text-muted-foreground">
-                Sifted key
-              </th>
-              {columns.map((c, i) => (
-                <td
-                  key={i}
-                  className={`min-w-8 px-1 py-1.5 font-mono font-semibold ${
-                    // The dash was `text-muted-foreground/50`, which composites to
-                    // roughly 3.4:1 — under the 4.5:1 WCAG 2.1 SC 1.4.3 wants for
-                    // text this size. The discarded cells are already distinguished
-                    // from the kept ones by their neutral `--surface` fill against
-                    // green/red, so the dimming bought nothing the fill was not
-                    // already saying.
-                    !c.kept
-                      ? "bg-surface text-muted-foreground"
-                      : c.isError
-                        ? "bg-danger/20 text-danger"
-                        : "bg-success/20 text-success"
-                  }`}
-                >
-                  {!c.kept ? "–" : c.bobResult}
-                  {/* Now that the table is readable at all (see the caption
-                      note above), this row's three states have to survive
-                      being read aloud. On screen they are told apart by cell
-                      fill: green for a kept bit that matches Alice, red for a
-                      kept bit that does not. Both render the same character —
-                      a 0 or a 1 — so hue was the *only* channel separating "we
-                      share this key bit" from "Eve was here", which fails WCAG
-                      1.4.1 for a sighted reader with a colour vision deficiency
-                      just as squarely as it failed a screen reader. The dash
-                      already distinguishes discarded positions on its own, but
-                      it reads as "dash" with no explanation, so it gets a word
-                      too. `sr-only` keeps the visual row exactly as dense as it
-                      was — fourteen single characters — while the spoken row
-                      becomes "one, error; zero; dash, discarded; …". */}
-                  <span className="sr-only">
-                    {!c.kept ? ", discarded, bases disagreed" : c.isError ? ", error, does not match Alice" : ", matches Alice"}
-                  </span>
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+        {/* Fourteen columns where there is room, else two tables of seven. */}
+        <div className="hidden @min-[40rem]:block">
+          <Table columns={columns} from={0} eveActive={eveActive} />
+        </div>
+        <div className="space-y-5 @min-[40rem]:hidden">
+          <Table columns={columns.slice(0, half)} from={0} eveActive={eveActive} />
+          <Table columns={columns.slice(half)} from={half} eveActive={eveActive} />
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-sm bg-success/60" aria-hidden="true" /> kept, matches Alice
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-sm bg-danger/40" aria-hidden="true" /> kept, error
-        </span>
-        <span className="flex items-center gap-1.5">
-          {/* This swatch is drawn *only* by its border — its fill is `--surface`, the
-              same colour as the ground behind it — so on `border-border` (1.41:1) the
-              legend key for "discarded" was an invisible 10px square next to the word
-              "discarded". `border-axis` is the chart channel and clears 3:1. */}
-          <span className="inline-block h-2.5 w-2.5 rounded-sm bg-surface border border-axis" aria-hidden="true" /> discarded (basis mismatch)
-        </span>
+      <div role="status" aria-atomic="true">
+        <Readouts
+          className="mt-4 max-w-sm"
+          items={[
+            { label: "Kept after sifting", value: `${kept.length} of ${numQubits}` },
+            { label: "Errors among the kept", value: `${errors} of ${kept.length} (${rate}%)` },
+          ]}
+        />
       </div>
-    </div>
+      <p className="small mt-3">
+        A dash is a discarded position. A digit in a solid square is an error.
+        {eveActive ? " An underlined basis is one where Eve chose differently from Alice." : ""}
+      </p>
+      </div>
+    </Figure>
   );
 }

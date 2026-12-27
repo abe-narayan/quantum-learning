@@ -12,6 +12,7 @@ import {
 import { LESSON_METAS } from "../../src/lib/content/lessonMeta.generated";
 import { PROBLEM_METAS } from "../../src/lib/problems/problemMeta.generated";
 import { PROBLEMS } from "../../src/lib/problems/registry.generated";
+import { unpackIndex, type PackedIndex } from "../../src/lib/search/pack";
 
 /**
  * The invariants that span more than one generator, run against the real
@@ -45,6 +46,11 @@ function selectedBlock(source: string, pattern: RegExp): string {
   if (!match) throw new Error(`pattern ${pattern} matched nothing`);
   const open = match.index + match[0].length - 1;
   return source.slice(open, findMatchingBrace(source, open) + 1);
+}
+
+/** The committed index, unpacked as the search box unpacks it. */
+async function readIndex() {
+  return unpackIndex(JSON.parse(await readFile(path.join(ROOT, "public/search-index.json"), "utf8")) as PackedIndex);
 }
 
 async function readAll(root: string, ext: string) {
@@ -204,8 +210,7 @@ describe("round trip: nothing on disk is silently skipped", () => {
   it("every problem slug in the search index came from a real problem file", async () => {
     // The search index is the artifact with no drift test of its own; this is
     // the closest standing check that its problem half is complete.
-    const indexPath = path.join(ROOT, "public/search-index.json");
-    const index = JSON.parse(await readFile(indexPath, "utf8")) as { type: string; href: string }[];
+    const index = await readIndex();
     const hrefs = new Set(index.filter((entry) => entry.type === "problem").map((entry) => entry.href));
     expect(hrefs.size).toBe(PROBLEM_METAS.length);
     for (const meta of PROBLEM_METAS) {
@@ -218,8 +223,7 @@ describe("round trip: nothing on disk is silently skipped", () => {
   });
 
   it("every lesson slug in the search index came from a real lesson file", async () => {
-    const indexPath = path.join(ROOT, "public/search-index.json");
-    const index = JSON.parse(await readFile(indexPath, "utf8")) as { type: string; href: string }[];
+    const index = await readIndex();
     const hrefs = new Set(index.filter((entry) => entry.type === "lesson").map((entry) => entry.href));
     expect(hrefs.size).toBe(LESSON_METAS.length);
     for (const meta of LESSON_METAS) {
@@ -244,12 +248,7 @@ describe("round trip: nothing on disk is silently skipped", () => {
     // `src/lib/search/__tests__/index.test.ts` applies here too: this compares
     // the committed index against the committed lesson registry, both written
     // by `npm run generate`, so they move together.
-    const indexPath = path.join(ROOT, "public/search-index.json");
-    const index = JSON.parse(await readFile(indexPath, "utf8")) as {
-      type: string;
-      href: string;
-      keywords?: string;
-    }[];
+    const index = await readIndex();
     const missing = index
       .filter((entry) => entry.type === "lesson" && (entry.keywords ?? "").length === 0)
       .map((entry) => entry.href);

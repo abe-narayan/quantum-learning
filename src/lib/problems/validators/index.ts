@@ -2,10 +2,10 @@ import type { MultipleChoiceQuestion, Problem } from "../types";
 import type { ValidationResult } from "./types";
 import { validateMultipleChoice } from "./multipleChoice";
 import { validateNumeric } from "./numeric";
+import { hasContent } from "./hasContent";
 import { conceptualContextFor, validateConceptual } from "./conceptual";
 
-export type { ValidationResult, ValidationStatus } from "./types";
-export { conceptualContextFor } from "./conceptual";
+export type { ValidationResult } from "./types";
 
 /**
  * Dispatches to the type-specific validator. `problem.answer.type` is a
@@ -18,8 +18,11 @@ export { conceptualContextFor } from "./conceptual";
  * so a mismatch fails fast in tests, not silently here.
  */
 export function validateAnswer(problem: Problem, rawAnswer: string): ValidationResult {
+  if (rawAnswer.trim() !== "" && !hasContent(rawAnswer)) {
+    return { status: "incorrect", message: "Stuck? Take a hint below, or type your best guess.", unread: true };
+  }
   const result = gradeAnswer(problem, rawAnswer);
-  if (result.status !== "correct") return result;
+  if (result.status !== "correct") return { ...result, message: feedbackWording(result.message, problem.answer.type) };
 
   // The success path's own content, and the reason it is applied here rather
   // than inside the three validators: `explanation.correctIdea` is a property
@@ -53,7 +56,39 @@ export function validateAnswer(problem: Problem, rawAnswer: string): ValidationR
   // LaTeX source. That is the failure `feedbackMath.test.ts` exists for, and
   // it covers this field.
   const correctIdea = problem.explanation?.correctIdea?.trim();
-  return correctIdea ? { ...result, message: correctIdea } : result;
+  const shown = correctIdea ? { ...result, message: correctIdea } : result;
+  return problem.answer.type === "conceptual" ? { ...shown, note: PHRASES_ONLY } : shown;
+}
+
+/** A matched free-text answer may still argue the opposite. */
+const PHRASES_ONLY = "The checker matches key phrases. Compare your argument with the worked solution.";
+
+/** Opening sentences that say what the reader wrote or how far they got:
+ *  "You have named ...", "'The wire does nothing' is ...", "One half is there." */
+const ABOUT_THE_ANSWER: readonly RegExp[] = [
+  // "You have n bits of freedom" is about the mathematics.
+  /^(?:You(?:'ve|'re| (?:have(?! n )|are|named|made|set|know|identified|described|covered|reported|located|noticed|said))|Your|Good)\b/,
+  /^Both halves of what you/,
+  /^['‘]/,
+  /^(?:Calling|Saying|Concluding|Checking|Naming|Describing|Asserting|Restating|Quoting|Stating|Explaining|Citing|Testing|Proving)\b/,
+  /^(?:The mistake|One generator down|That is half)\b/,
+  /^(?:The|One|Half|Part|Some|What|Where|That)\b[^.:;?]*\b(?:is|are) (?:there|covered|done|named|located|identified|stated|described|dealt with|present|right|correct|in place|on the page|pinned)\b/,
+];
+
+const SENTENCE_BREAK = /(?<=[.!?]['’]?)\s+(?=['‘A-Z$])/;
+
+/**
+ * An authored wrong-answer message as it is shown. A keyword match cannot know
+ * what the reader argued, so free-text feedback starts at its first sentence
+ * about the physics; the heading says what was not found. An opening verdict
+ * word repeats that heading.
+ */
+export function feedbackWording(message: string, type: Problem["answer"]["type"]): string {
+  const shown = message.replace(/^Not quite\. /, "");
+  if (type !== "conceptual") return shown;
+  const sentences = shown.split(SENTENCE_BREAK);
+  while (sentences.length > 1 && ABOUT_THE_ANSWER.some((form) => form.test(sentences[0]))) sentences.shift();
+  return sentences.join(" ").replace(/^Now,? (\w)/, (_, first: string) => first.toUpperCase());
 }
 
 /** The grading itself, unchanged: dispatch by type and return the verdict. */

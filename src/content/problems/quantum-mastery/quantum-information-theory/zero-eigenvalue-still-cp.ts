@@ -15,7 +15,7 @@ export const zeroEigenvalueStillCp: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Amplitude damping's Choi matrix has eigenvalue 0 (not just non-negative, but exactly zero) in two of its four spectral directions. Explain why this is fully consistent with complete positivity, rather than a borderline or problematic case.",
+      "For $0 < \\gamma < 1$, amplitude damping's Choi matrix has eigenvalue 0 (not just non-negative, but exactly zero) in two of its four spectral directions. Explain why this is fully consistent with complete positivity, rather than a borderline or problematic case.",
     placeholder: "Recall the exact condition proved in this lesson: complete positivity requires...",
   },
   answer: {
@@ -41,7 +41,7 @@ export const zeroEigenvalueStillCp: ConceptualProblem = {
   },
   hints: [
     { text: "Write the proved condition down exactly as it appears, then read the inequality sign carefully." },
-    { text: "In the eigendecomposition rebuild, each Kraus operator carries a factor of √(eigenvalue). Ask what that factor is when the eigenvalue is 0, and what the resulting operator does to any state." },
+    { text: "In the eigendecomposition rebuild, each Kraus operator carries a factor of $\\sqrt{\\text{eigenvalue}}$. Ask what that factor is when the eigenvalue is 0, and what the resulting operator does to any state." },
   ],
   solution: {
     steps: [
@@ -49,10 +49,10 @@ export const zeroEigenvalueStillCp: ConceptualProblem = {
       { description: "A zero eigenvalue's reconstructed Kraus operator is scaled by $\\sqrt{0}=0$, contributing nothing to $\\sum_kK_k\\rho K_k^\\dagger$." },
       { description: "This means the channel's minimal Kraus rank (here 2) is smaller than the maximum possible $d^2=4$. It is not a defect." },
     ],
-    finalAnswer: "A zero Choi eigenvalue is allowed by J(E)>=0 and signals that the channel needs fewer Kraus operators than the maximum possible, which for amplitude damping is a minimal rank of 2.",
+    finalAnswer: "A zero Choi eigenvalue is allowed by $J(\\mathcal{E}) \\geq 0$ and signals that the channel needs fewer Kraus operators than the maximum possible, which for amplitude damping is a minimal rank of 2.",
   },
   explanation: {
     correctIdea: "Positive semi-definiteness, not strict positivity, is the proved condition for complete positivity.",
-    whyCorrect: "The lesson's own reconstruction showed the near-zero eigenvalue contributes essentially nothing, and the two nonzero eigenvalues alone reconstruct K0 and K1 exactly.",
+    whyCorrect: "The lesson's own reconstruction showed the exactly-zero eigenvalues contribute nothing, and the two nonzero eigenvalues alone reconstruct $K_0$ and $K_1$ exactly.",
   },
 };

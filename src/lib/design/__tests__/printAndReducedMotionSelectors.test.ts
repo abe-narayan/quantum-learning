@@ -7,17 +7,13 @@ import { readGlobalsCss } from "./cssTokens";
  * ============================================================
  * Print / reduced-motion selector liveness
  * ============================================================
- * globals.css §11 and §12 are cross-cutting policy that depend on
- * *structural* hooks — class names, `data-*`/`aria-*`/`role` attributes,
- * element types — set by components this file's owner does not touch.
- * Roughly twenty agents have since rewritten nearly every component those
- * selectors point at (InteractiveSection into an instrument mount with
- * `data-mdx`, Callout onto `data-callout`, PredictBeforeReveal into a real
- * `role="radiogroup"`, the navbar and footer both rebuilt, ...). A selector
- * that stops matching fails *silently*: nothing throws, no visual regression
- * test catches it (there is no printed-page screenshot in this suite), and
- * the first person to notice is a student who printed a lesson and got a
- * blank box or a missing derivation.
+ * The print and reduced-motion rules in globals.css are cross-cutting policy
+ * that depend on *structural* hooks: class names, `data-*`/`aria-*`/`role`
+ * attributes and element types set by components elsewhere. A selector that
+ * stops matching fails *silently*: nothing throws, no visual regression test
+ * catches it (there is no printed-page screenshot in this suite), and the
+ * first person to notice is a student who printed a lesson and got a blank
+ * box or a missing derivation.
  *
  * This test parses the real `@media print` and
  * `@media (prefers-reduced-motion: reduce)` blocks out of globals.css,
@@ -185,34 +181,18 @@ function collectSourceFiles(dir: string, out: string[]): void {
     const stat = statSync(full);
     if (stat.isDirectory()) {
       collectSourceFiles(full, out);
-    } else if (/\.(tsx|ts|mdx)$/.test(entry) && !/\.test\.tsx?$/.test(entry)) {
+    } else if (/\.(tsx|ts|mjs|mdx)$/.test(entry) && !/\.test\.tsx?$/.test(entry)) {
       out.push(full);
     }
   }
 }
 
-/** Every non-test `.ts`/`.tsx` file under `src/components` and `src/app`, plus
- *  every `.mdx` under `src/content`, concatenated.
- *
- *  The first two roots were the original scope, on the premise that a
- *  print/motion selector keys off a *component's* rendered structure. That
- *  premise held until lesson MDX started authoring structural hooks of its own:
- *  `.answer-reveal` is a class written directly onto a `<details>` in
- *  `what-is-a-qubit.mdx`, because a reveal-after-trying disclosure is content
- *  markup and registering it in `mdx-components.tsx` would spend one of the
- *  three remaining slots in that file's documented 30-entry budget. Under the
- *  old roots that live hook read as a dead selector and failed this test.
- *
- *  Widening to MDX does not loosen the guard: its job is to catch a selector
- *  whose target was rewritten out from under it, and a hook that exists in no
- *  component *and* no lesson is still exactly as dead as before. `src/lib` stays
- *  out, since nothing there renders markup. */
+/** Every non-test source file that renders markup, concatenated: components,
+ *  app routes, lesson MDX (which writes hooks such as `.answer-reveal` itself)
+ *  and `src/lib`, where the math pipeline emits its wrappers. A hook found in
+ *  none of them is dead. */
 function readComponentSource(): string {
-  const roots = [
-    path.join(SRC_ROOT, "components"),
-    path.join(SRC_ROOT, "app"),
-    path.join(SRC_ROOT, "content"),
-  ];
+  const roots = ["components", "app", "content", "lib"].map((dir) => path.join(SRC_ROOT, dir));
   const files: string[] = [];
   for (const root of roots) collectSourceFiles(root, files);
   return files.map((f) => readFileSync(f, "utf8")).join("\n");
@@ -228,10 +208,7 @@ const COMPONENT_SOURCE = readComponentSource();
  * selectors elsewhere, and — separately — actually written out in a few
  * components). These tags render for real, but never as literal JSX text in
  * this repo, so a source scan can never confirm or deny them; checking them
- * would only ever produce noise, not a real signal. Verified empirically
- * (see the audit that added this file): every tag referenced by §11/§12
- * *other* than these has at least one real `<tag` occurrence under
- * `src/components` or `src/app`.
+ * would only ever produce noise, not a real signal.
  */
 const MARKDOWN_ONLY_TAGS = new Set(["h4", "h5", "h6", "pre", "blockquote"]);
 
@@ -260,15 +237,6 @@ const GLOBALS_CSS = readGlobalsCss();
 const PRINT_BLOCK = extractBlock(GLOBALS_CSS, "@media print");
 const REDUCED_MOTION_BLOCK = extractBlock(GLOBALS_CSS, "@media (prefers-reduced-motion: reduce)");
 
-/** Selector groups whose hooks are theme/token plumbing rather than
- *  component structure — `:root`, `[data-theme="dark"]`, `[data-pillar]` on
- *  the print reset's custom-property block. These *are* live (`data-theme`
- *  is written by ThemeToggle.tsx and the no-flash script in layout.tsx via
- *  `setAttribute`, `data-pillar` by PillarScope.tsx), and are covered by the
- *  same `isHookLive` check as everything else — nothing is exempted here,
- *  this comment just explains why they're expected to pass rather than
- *  being incidentally untestable. */
-
 function findDeadHooks(cssBlock: string, source: string): { selector: string; hook: Hook }[] {
   const dead: { selector: string; hook: Hook }[] = [];
   for (const group of extractSelectorGroups(cssBlock)) {
@@ -284,7 +252,7 @@ describe("print stylesheet selectors stay live", () => {
     const dead = findDeadHooks(PRINT_BLOCK, COMPONENT_SOURCE);
     expect(
       dead.map((d) => `${d.hook.kind} "${d.hook.name}" (from selector: ${d.selector.replace(/\s+/g, " ")})`),
-      "a selector in globals.css §12 references a class/attribute/tag that no longer appears anywhere " +
+      "a print selector in globals.css references a class/attribute/tag that no longer appears anywhere " +
         "under src/components or src/app — the component it targeted was very likely rewritten out from " +
         "under it. Update the selector to the component's current structural hook (prefer data-*/aria-*/role " +
         "over class strings — see the cascade-layer note in DESIGN_SYSTEM.md for why class coupling is what " +
@@ -293,12 +261,26 @@ describe("print stylesheet selectors stay live", () => {
   });
 });
 
-describe("reduced-motion stylesheet selectors stay live", () => {
+describe("reduced motion", () => {
   it("every hook in @media (prefers-reduced-motion: reduce) still appears in component/app source", () => {
     const dead = findDeadHooks(REDUCED_MOTION_BLOCK, COMPONENT_SOURCE);
     expect(
       dead.map((d) => `${d.hook.kind} "${d.hook.name}" (from selector: ${d.selector.replace(/\s+/g, " ")})`)
     ).toEqual([]);
+  });
+
+  // The block names no component, so the check above has nothing to look up.
+  // What it must still do is stop every animation and transition.
+  it("stops every CSS animation, transition and smooth scroll", () => {
+    expect(REDUCED_MOTION_BLOCK).toContain("*::before");
+    for (const declaration of [
+      "animation-duration: 0.01ms !important",
+      "animation-iteration-count: 1 !important",
+      "transition-duration: 0.01ms !important",
+      "scroll-behavior: auto !important",
+    ]) {
+      expect(REDUCED_MOTION_BLOCK).toContain(declaration);
+    }
   });
 });
 
@@ -340,7 +322,7 @@ describe("selector-liveness detection (self-check)", () => {
   });
 
   it("does not flag a hook that genuinely exists (no false positives)", () => {
-    const fakeCss = `[data-mdx="instrument-mount"] [data-mdx-slot="embed"] { display: none; }`;
+    const fakeCss = `[data-toc-toggle] { display: none; }`;
     expect(findDeadHooks(fakeCss, COMPONENT_SOURCE)).toEqual([]);
   });
 });

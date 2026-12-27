@@ -1,16 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { DispersiveReadoutDiagram } from "@/components/visualizations/DispersiveReadoutDiagram";
-import { ReadoutScatter } from "@/components/visualizations/ReadoutScatter";
-
-export const readoutFidelities = [95, 96, 97, 98, 99];
-export const readoutFrames = readoutFidelities.map((pct) => ({
-  paramLabel: `${pct}% fidelity`,
-  bars: [
-    { label: "Correct", value: Math.round((1000 * pct) / 100), caption: `${Math.round((1000 * pct) / 100)} shots` },
-    { label: "Readout error", value: 1000 - Math.round((1000 * pct) / 100), caption: `${1000 - Math.round((1000 * pct) / 100)} shots`, highlight: true },
-  ],
-}));
+import { DispersiveReadoutDiagram, DispersiveTransmission, ReadoutScatter } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/control-and-readout/qubit-readout-techniques"
@@ -19,12 +9,12 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Qubit Readout Techniques",
   description:
-    "Measuring a qubit's state without destroying the information first: dispersive readout couples the qubit to a resonator whose frequency shifts depending on the qubit's state, an indirect measurement scheme, and readout fidelity is a probabilistic classification problem, not a perfect binary readout.",
+    "Reading a qubit through a resonator whose frequency depends on the qubit's state.",
   course: "control-and-readout",
   module: "qubit-readout-techniques",
   order: 1,
   difficulty: "intermediate",
-  estimatedMinutes: 20,
+  estimatedMinutes: 25,
   prerequisites: ["quantum-hardware/control-and-readout/control-electronics"],
   objectives: [
     "Explain the dispersive readout scheme at a conceptual level: measuring a resonator, not the qubit directly",
@@ -34,37 +24,26 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-computing/qubits-and-quantum-states/measurement-and-probability",
-      note: "The idealized, instantaneous projective measurement postulate this lesson contrasts against real, imperfect, indirect hardware readout.",
+      note: "The idealized, instantaneous projective measurement that imperfect, indirect hardware readout only approximates.",
     },
   ],
 };
 
 <LessonHook eyebrow="Measurement, less ideal than the textbook version">
-Real qubit readout is neither instantaneous nor perfect: it takes hundreds of nanoseconds, involves real noise, and has a measurable error rate. What you get back looks nothing like the instantaneous projection the math postulates.
+Reading out a superconducting qubit takes a few hundred nanoseconds to a couple of microseconds, and every so often the answer is wrong.
 </LessonHook>
 
-## Measurement That Takes Time and Makes Mistakes
+## How real readout differs from ideal measurement
 
 Measurement and Probability (Quantum Computing track) treats
-measurement as an instantaneous, ideal projection. Real qubit readout is
-neither instantaneous nor ideal: it takes a few hundred nanoseconds to a
-couple of microseconds, involves real noise, and has a measurable
-error rate. So what is actually happening during those hundreds of
-nanoseconds, and how far does what you get back sit from the clean
-projection the postulate promises?
+measurement as an instantaneous, ideal projection. Real readout takes time
+(a trapped ion read out by its fluorescence takes far longer than a
+superconducting chip, about 145 μs in the 99.99% result quoted below),
+picks up noise and has a measurable error rate.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Measuring_a_qubit_leaves_no_room_for_error.jpg/1280px-Measuring_a_qubit_leaves_no_room_for_error.jpg"
-  alt="Engineers at the FMN Laboratory assembling the cryogenic measurement circuitry, including the control devices, filters, and microwave components, used to read out a superconducting quantum processor"
-  caption="Real readout hardware being assembled: the measurement circuit's filters, attenuators, and microwave components, the same signal chain a dispersive-readout probe tone travels through on its way back up to a room-temperature digitizer."
-  credit="Sergey Kushlevich / FMN Laboratory, Bauman Moscow State Technical University"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Measuring_a_qubit_leaves_no_room_for_error.jpg"
-  license="CC BY 4.0"
-/>
+## Dispersive readout and readout error
 
-## Dispersive Readout, and Its Error Budget
-
-### Dispersive readout: measure the resonator, not the qubit
+### Measuring a resonator instead of the qubit
 
 Directly probing a qubit's energy levels risks disturbing (or fully
 <Term id="wavefunction-collapse">collapsing</Term>) the state in an uncontrolled way. **Dispersive readout**
@@ -78,139 +57,125 @@ reflected/transmitted signal's phase or amplitude reveals which
 frequency the resonator sat at, and therefore, indirectly, which state
 the qubit was in, without directly bombarding the qubit itself.
 
-<DispersiveReadoutDiagram ariaLabel="Dispersive readout: the qubit couples only dispersively to a readout resonator, which is itself coupled to a feedline carrying the probe tone to and from an amplifier chain; the resonator, not the qubit, sits on the measured signal path" />
+<DispersiveReadoutDiagram />
 
-The feedline, the thing your measurement instrument is connected
-to, only ever touches the resonator. The qubit sits one coupling step
-further away, its state readable only through the effect it has on the
-resonator's frequency, never sampled directly.
+You can see the shift by sweeping the probe frequency. The resonator
+answers most strongly at its own resonance, which sits at a slightly
+different frequency for each qubit state, so a tone at one fixed frequency
+comes back differently. Drag the probe frequency below and compare the two
+answers.
 
-### Readout is probabilistic, not perfect
+<DispersiveTransmission />
+
+### Readout fidelity
 
 Real readout doesn't cleanly return "0" or "1." It returns an analog
 signal (voltage, phase) that must be classified into one of two bins.
 Noise in this signal means the classification is imperfect: a
 qubit actually in $|0\rangle$ occasionally gets misclassified as "1," and
-vice versa. **Readout fidelity** quantifies this: the probability the
-reported classical bit matches the qubit's actual (pre-measurement)
-state. Take 95-99% as the representative band this lesson computes with
-rather than as a current specification: it is a mid-2020s figure, it
-varies with platform and integration time, and the best devices already
-sit at the top of it. A <Term id="shot-noise-standard-error">single-shot</Term> measurement typically
-integrates the reflected signal for a few hundred nanoseconds up to a
-couple of microseconds, longer integration averages out more noise and
-buys higher fidelity, but it also holds the qubit in a measured state
-longer. That is a direct speed-versus-accuracy tradeoff, and nothing
-like the textbook's instantaneous, perfect projective measurement.
+vice versa. **Readout fidelity** quantifies this: the probability that the
+reported classical bit matches the basis state that was prepared, averaged
+over preparing $|0\rangle$ and $|1\rangle$:
+
+<EquationReveal
+  terms={[
+    { id: "F", symbol: "$F$", gloss: "the readout fidelity," },
+    { id: "p00", symbol: "$P(0\\,|\\,0)$", gloss: "the chance of reading 0 when $|0\\rangle$ was prepared," },
+    { id: "p11", symbol: "$P(1\\,|\\,1)$", gloss: "the chance of reading 1 when $|1\\rangle$ was prepared." },
+  ]}
+>
+
+$$
+F = \tfrac12\big[\zero{P(0\,|\,0)} + \one{P(1\,|\,1)}\big]
+$$
+
+</EquationReveal>
+
+A representative range is
+95–99%. Treat it as a mid-2020s figure and not a current specification,
+since it varies with platform and integration time, and the best
+demonstrations beat its top end (99.99% has been reported for a
+trapped-ion qubit). On a superconducting chip, a single-shot measurement typically integrates the reflected signal
+for a few hundred nanoseconds up to a couple of microseconds. Longer
+integration averages out more noise, which raises fidelity up to a point,
+but it also gives the qubit more time to relax during the measurement, so
+past an optimum the fidelity falls again. That is a tradeoff between
+speed and accuracy, which the textbook's instantaneous, perfect
+projective measurement does not have.
 
 Where does that error come from? Every single shot lands
 somewhere on the IQ plane, the 2D plane of the demodulated signal's
 in-phase (I) and quadrature (Q) components, as one point drawn from a
-noisy cloud centered near the "measured $|0\rangle$" location or the
-"measured $|1\rangle$" location.
-
-Answer this before touching the figure below, because the figure gives
-it away.
+noisy cloud centered on the location that a qubit in $|0\rangle$ produces,
+or on the one that a qubit in $|1\rangle$ produces.
 
 <PredictBeforeReveal
-  question="Suppose the two clouds could be pushed farther apart relative to their own spread, raising the separation-to-noise ratio (SNR). What happens to the overlap between them, and to the reported single-shot fidelity?"
+  question="Take two round Gaussian clouds whose centers are 3 spreads apart, with the threshold halfway. About 6.7% of shots land on the wrong side. Now double the separation to 6 spreads. What fraction lands on the wrong side?"
   options={[
-    { label: "Overlap shrinks; fidelity rises", value: "shrinks-rises" },
-    { label: "Overlap grows; fidelity drops", value: "grows-drops" },
-    { label: "Neither changes; SNR only relabels the axes", value: "no-change" },
+    { label: "About 3.3%, half as many", value: "half" },
+    { label: "About 1.7%, a quarter as many", value: "quarter" },
+    { label: "About 0.13%, some fifty times fewer", value: "fifty" },
   ]}
-  correctValue="shrinks-rises"
-  explanation="Higher SNR means the two clusters sit farther apart relative to their own noise-driven spread, so less of each cloud crosses onto the other's side of the decision boundary: overlap shrinks and fidelity rises. The slider below lets you watch it happen and read off how much."
+  correctValue="fifty"
+  explanation="The threshold sits half the separation from each center, and the wrong shots are the Gaussian tail beyond it. At a separation of 3 that tail starts 1.5 spreads out and holds 6.7% of the cloud. At 6 it starts 3 spreads out and holds 0.13%. The tail falls much faster than the distance grows, so the fidelity climbs from 93.3% to 99.87%. The slider below lets you watch it happen."
 />
 
-<InteractiveSection title="Move the two shot clouds together and apart" description="Drag the separation-to-noise ratio (SNR) slider, which sets how far apart the two point clouds sit relative to their own spread, and check your prediction against the fidelity those two clusters actually produce." mode="observe">
-  <ReadoutScatter ariaLabel="IQ-plane scatter of single readout shots: two noisy point clouds, one centered at the measured zero location and one at the measured one location, separated by a dashed decision boundary. Dragging the separation-to-noise-ratio slider moves the clouds apart or together, shrinking or growing the overlap between them, with the resulting single-shot fidelity computed live from the two clusters' known Gaussian parameters." />
+<InteractiveSection title="Move the two shot clouds together and apart" description="Drag the separation slider, which sets the SNR (how far apart the two point clouds sit relative to their own spread), and compare the fidelity with your prediction." mode="observe">
+  <ReadoutScatter />
 </InteractiveSection>
 
 A threshold splits the IQ plane into two bins. Noise is what gives each
 cloud its spread, and it's that spread, not the classifier, that lets
 some $|0\rangle$ shots land on the $|1\rangle$ side of the boundary (and
-vice versa): the single-shot physical origin of the error rate the bar
-chart below reports as a shot count.
+vice versa). Along with relaxation during the readout window, this is one
+physical source of single-shot readout errors.
 
-### Readout error joins the broader error budget
+### Readout error in the error budget
 
 Readout error compounds with <Term id="gate-fidelity">gate errors</Term> and decoherence
 (Physical Qubit Platforms' coherence-time discussion, and the Noise,
 Decoherence & Scaling course) into the device's overall error
 budget. A computation with perfect gates but 97% readout fidelity still
-has a real 3% chance of reporting the wrong final answer on any single
-run. That is why the standard practice is to run a circuit many times
-and read the statistical distribution over outcomes; no single shot is
-worth trusting on its own.
+has a 3% chance of reporting the wrong final answer on any single run. So
+the standard practice is to run a circuit many times and read the
+distribution of outcomes, and no single shot is worth trusting on its own.
 
-## Measuring the Proxy, Not the Thing
+## Example: readout errors in 1000 shots at 97% fidelity
 
-Dispersive readout is a clean illustration of a broader hardware theme:
-almost nothing in real quantum hardware is the clean, idealized
-operation described in an introductory circuits course. Every
-operation (gates, readout, even the "instantaneous" measurement
-postulate) has an imperfect physical implementation
-underneath it, with its own error characteristics that you are better
-off knowing explicitly than assuming away.
-
-## What 97 Percent Fidelity Costs a Circuit
-
-**A circuit is run 1000 times on hardware with 97% readout fidelity (and
-otherwise-perfect gates and no decoherence, for this idealized
-example). Before computing it, guess roughly how many of the 1000
-reported outcomes will be readout errors. Then check the number below.**
+**A circuit is run 1000 times on hardware with 97% readout fidelity,
+perfect gates and no decoherence. Roughly how many of the 1000 reported
+outcomes will be readout errors?**
 
 $$
 1000 \times (1-0.97) = 1000\times0.03 = 30
 $$
 
-About 30 of the 1000 shots are expected to report the wrong bit purely
-from readout error, even though the underlying quantum state and gates
-were assumed perfect in this idealized example. This is why real
-experiments report statistics over many shots.
+About 30 of the 1000 shots are expected to report the wrong bit from
+readout error alone, even with a perfect quantum state and perfect gates.
+This is why experiments report statistics over many shots.
 
-<BarChart
-  bars={[
-    { label: "Correct", value: 970, caption: "970 shots" },
-    { label: "Readout error", value: 30, caption: "30 shots", highlight: true },
-  ]}
-  maxValue={1000}
-  ariaLabel="Out of 1000 shots at 97% readout fidelity, 970 report the correct bit and 30 report a readout error"
-/>
+Current devices don't all sit at exactly 97%. Many fall somewhere in the
+95–99% range, and the best do better. The same
+$1000\times(1-\text{fidelity})$ arithmetic gives the error count anywhere
+in that range: even at 99%, the best end of it, 10 shots in 1000 are still
+errors.
 
-Representative current devices don't sit at exactly 97%. They sit
-anywhere in the 95-99% range this lesson already named. Sliding across
-that whole range shows the same $1000\times(1-\text{fidelity})$
-arithmetic the worked example just performed by hand, now applied
-across the whole stated range:
-
-<InteractiveSection title="Explore the 95-99% fidelity range" description="Slide from 95% up to 99% fidelity. Both bars are computed the same way as the worked example above: correct shots = 1000 times fidelity, readout errors = 1000 times (1 minus fidelity). Notice even 99% fidelity, the best end of the stated range, still leaves a real 10-shot error count out of 1000.">
-  <BarChartExplorer
-    sliderLabel="Readout fidelity"
-    ariaLabel="Correct versus readout-error shot counts out of 1000, across readout fidelities from 95% to 99%"
-    maxValue={1000}
-    frames={readoutFrames}
-  />
-</InteractiveSection>
-
-## Treating Readout as Free and Exact
+## Common mistakes about readout
 
 <Callout type="mistake">
 **Assuming readout directly measures the qubit.** Dispersive readout
-measures a coupled RESONATOR's frequency shift, an indirect scheme,
+measures a coupled resonator's frequency shift, an indirect scheme,
 specifically designed to avoid the disturbance a direct qubit
 measurement would risk.
 </Callout>
 
-<Callout type="warning">
-**Treating readout fidelity as if it were 100%.** As the worked example
-shows, even a "good" 97% fidelity produces a non-negligible error
-rate on any single measurement, a quantifiable contribution to a
-device's overall error budget, not a rounding error to ignore.
+<Callout type="mistake">
+**Treating readout fidelity as if it were 100%.** Even a "good" 97%
+fidelity leaves a 3% error rate on any single measurement, which is too
+large to leave out of a device's error budget.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does dispersive readout measure a resonator instead of the qubit
    directly? What risk does this avoid?
@@ -239,33 +204,32 @@ device's overall error budget, not a rounding error to ignore.
    which frequency the resonator was at. Your instrument touches the
    resonator; the qubit sits one coupling step away.
 
-   The property that makes this work is worth naming, because it is what
-   turns a clever trick into a usable measurement. In the dispersive
+   One property makes this a usable measurement. In the dispersive
    regime the effective interaction is a state-dependent frequency shift,
    which commutes with the qubit's own $Z$ operator. An interaction that
    commutes with $Z$ cannot flip the qubit between $|0\rangle$ and
-   $|1\rangle$. So the measurement distinguishes the two states without
-   inducing transitions between them, and the qubit is left in the state
-   the measurement reported. That is what makes mid-circuit measurement,
+   $|1\rangle$. So ideally the measurement distinguishes the two states
+   without inducing transitions between them, and the qubit is left in the
+   state the measurement reported. Real readout falls short of this when
+   the qubit relaxes during the window or too strong a probe drives
+   transitions. Coming close to it is what makes mid-circuit measurement,
    conditional feedback and error-correction syndrome extraction possible
    at all: each of those needs the qubit to still be usable afterwards.
 
-   The wrong turn is to name the avoided risk as "collapse." Collapse is
-   not the risk; it is the point. A measurement is supposed to project
-   the state. The risk is *uncontrolled* disturbance: a probe that drives
-   transitions rather than reading them, and a permanent strong coupling
-   to a lossy line. The lesson's phrase "disturbing (or fully collapsing)
-   the state in an uncontrolled way" turns on that last clause.
+   It is a mistake to name the avoided risk as "collapse." A measurement
+   is supposed to project the state, so collapse is expected. The risk is
+   *uncontrolled* disturbance: a probe that drives transitions rather than
+   reading them, and a permanent strong coupling to a lossy line.
 
-   One honest residual, since the isolation is not total. The qubit is
+   The isolation is not total, though. The qubit is
    coupled to the resonator, the resonator is coupled to the feedline,
    and so the qubit has a path, second-hand, to decay out through the
    readout circuit. That is the Purcell effect, and it sets a ceiling on
    $T_1$ that gets worse the more strongly you couple the resonator to
    the line for signal. Real devices insert a Purcell filter, a circuit
    transparent at the readout frequency and opaque at the qubit's, to
-   break that path while keeping the signal. The resonator buys enormous
-   isolation, not perfect isolation.
+   break that path while keeping the signal. So the resonator isolates the
+   qubit very well, though not perfectly.
 
    </details>
 
@@ -281,18 +245,16 @@ device's overall error budget, not a rounding error to ignore.
    1000\times(1-0.99) = 1000\times0.01 = 10 \text{ shots}.
    $$
 
-   Against 30 at 97%. Three times fewer errors, which is worth pausing
-   on, because "97% to 99%" sounds like a two-point improvement and is in
-   fact a factor-of-three reduction. The quantity that governs the error
+   Against 30 at 97%, that is three times fewer errors. "97% to 99%"
+   sounds like a two-point improvement and is a factor-of-three reduction. The quantity that governs the error
    count is the *infidelity* $1-F$, not the fidelity, and infidelity went
    from 0.03 to 0.01. The same reading applies at the other end of the
-   lesson's stated range: 95% fidelity gives 50 errors per 1000, five
+   95–99% range: 95% fidelity gives 50 errors per 1000, five
    times worse than 99%, from a number that looks only four points
    lower.
 
-   The wrong turn is stopping at "10 out of 1000, so 99% is basically
-   fine." It is not fine on a real register, because every measured qubit
-   pays the error separately. Ten qubits each read out at 99% give
+   It would be a mistake to stop at "10 out of 1000, so 99% is basically
+   fine." On a register, every measured qubit pays the error separately. Ten qubits each read out at 99% give
 
    $$
    0.99^{10} \approx 0.904,
@@ -304,16 +266,15 @@ device's overall error budget, not a rounding error to ignore.
    fidelity is not a per-outcome fidelity, and the gap between them grows
    with the width of the register.
 
-   One further refinement worth carrying, because it matters as soon as
-   you try to correct for readout error. The two error directions are not
-   equal in practice. A qubit prepared in $|1\rangle$ has a few hundred
+   The two error directions are not equal in practice, which matters as
+   soon as you try to correct for readout error. A qubit prepared in $|1\rangle$ has a few hundred
    nanoseconds to a couple of microseconds of readout integration during
    which it can relax toward $|0\rangle$, while a qubit in $|0\rangle$
    has no comparable route upward. So the $|1\rangle\to$ "0" error is
    typically the larger one, and a device's readout confusion matrix
-   comes out asymmetric. That asymmetry is exactly what makes the
-   confusion-matrix inversion in the Quantum Error Mitigation lesson
-   worth doing, rather than just subtracting a flat error rate.
+   comes out asymmetric. That is why it is worth inverting the whole
+   confusion matrix, as Quantum Error Mitigation does, instead of
+   subtracting a flat error rate.
 
    </details>
 
@@ -323,13 +284,13 @@ device's overall error budget, not a rounding error to ignore.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because a single shot returns one classical bit that has a real
-   $(1-F)$ chance of being wrong, and no way to tell whether it was, so
+   Because a single shot returns one classical bit that has a $(1-F)$
+   chance of being wrong, with no way to tell whether it was, so
    the thing worth reporting is a distribution estimated over many shots
    rather than any individual outcome.
 
-   Two separate reasons stack up behind that sentence, and it is worth
-   keeping them apart because they behave differently.
+   There are two separate reasons behind that sentence, and they behave
+   differently.
 
    **The intrinsic one.** A quantum circuit generally does not have a
    deterministic answer. The Born rule specifies a probability
@@ -341,8 +302,8 @@ device's overall error budget, not a rounding error to ignore.
    shots. At 97% fidelity, 30 of 1000 reported bits are wrong even when
    the underlying state and every gate were exactly right.
 
-   Now the part that is easy to get wrong, and it matters. Repetition
-   fixes the first problem cleanly, because shot noise averages away:
+   It is easy to think more shots fix both. Repetition fixes the first
+   problem cleanly, because shot noise averages away:
    the standard error of an estimated probability shrinks as
    $1/\sqrt{n}$. Repetition does *not* fix the second problem, because
    readout error is not zero-mean noise. It is a systematic bias, and an
@@ -353,19 +314,20 @@ device's overall error budget, not a rounding error to ignore.
    Removing that bias takes a different tool: measure the confusion
    matrix by preparing known states, then invert it to recover the true
    distribution from the measured one. That is readout-error mitigation,
-   and it is a separate step from taking more shots. Shots buy precision;
-   mitigation buys accuracy, and they are not substitutes.
+   and it is a separate step from taking more shots. More shots improve
+   precision and mitigation improves accuracy, so neither replaces the
+   other.
 
    </details>
 
 4. Readout fidelity and gate fidelity are both sources of error. Are
-   they the same kind of error, or different? (Hint: think about WHEN
+   they the same kind of error, or different? (Hint: think about *when*
    each error occurs relative to the actual quantum state.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Different kinds, and the timing is the whole distinction.
+   Different kinds, and the difference is timing.
 
    **A gate error happens to the quantum state, while it is still
    quantum.** A miscalibrated rotation or a noisy pulse leaves the
@@ -380,13 +342,14 @@ device's overall error budget, not a rounding error to ignore.
    threshold on the IQ plane. It is a classical misclassification of a
    correct quantum result.
 
-   Three consequences follow, and each of them is a practical difference
-   rather than a philosophical one.
+   Three practical differences follow.
 
-   **Propagation.** Readout error does not propagate. It corrupts one
-   reported bit and there are no subsequent gates for it to corrupt.
-   Gate error is the opposite: its damage is done to the object the rest
-   of the circuit is about to use.
+   **Propagation.** A readout error at the end of a circuit does not
+   propagate. It corrupts one reported bit and there are no subsequent
+   gates for it to corrupt. (A mid-circuit measurement that steers later
+   gates is the exception: there a wrong bit does propagate.) Gate error
+   is the opposite: its damage is done to the object the rest of the
+   circuit is about to use.
 
    **Repair.** Readout error is a stochastic channel on classical bits
    with a matrix you can measure directly, by preparing $|0\rangle$ and
@@ -394,25 +357,27 @@ device's overall error budget, not a rounding error to ignore.
    fact. Gate error cannot be undone this way. Once quantum information
    has leaked into an environment, no classical post-processing recovers
    it; you either prevent the error by calibrating, or correct it inside
-   the circuit with an error-correcting code.
+   the circuit with an error-correcting code. Error mitigation can
+   estimate noiseless averages from many noisy runs, at an extra sampling
+   cost, but it does not repair any single shot.
 
    **How each enters the error budget.** Gate error compounds with
-   circuit *depth*, roughly $p^N$ over $N$ sequential gates. Readout
+   circuit *depth*: with per-gate fidelity $p$, success falls roughly as
+   $p^N$ over $N$ sequential gates. Readout
    error is paid once per measured qubit per shot, so it scales with
    register *width*, as question 2's $0.99^{10}$ showed. A deep circuit
    on a few qubits is gate-limited; a shallow circuit reading out many
    qubits is readout-limited. Collapsing both into one "device fidelity"
-   number hides which of the two you are actually fighting.
+   number hides which of the two is limiting you.
 
-   The clean split does blur at one specific place, and pretending
-   otherwise would be dishonest. Readout integration takes hundreds of
+   The split does blur in one place. Readout integration takes hundreds of
    nanoseconds to a couple of microseconds, and during that window the
-   qubit can relax through $T_1$. That is a genuine change to the quantum
+   qubit can relax through $T_1$. That is a real change to the quantum
    state, happening inside the measurement, and it gets reported as a
    readout error. It is also, as question 2 noted, why the confusion
-   matrix comes out asymmetric. The boundary between "error to the state"
-   and "error in classifying the state" is a real boundary, but the
-   measurement window straddles it.
+   matrix comes out asymmetric. The line between "error to the state" and
+   "error in classifying the state" holds, but the measurement window
+   straddles it.
 
    </details>
 
@@ -421,19 +386,9 @@ device's overall error budget, not a rounding error to ignore.
 ## Summary
 
 - Dispersive readout measures a qubit indirectly, via a coupled
-  resonator's state-dependent frequency shift, not a direct
-  measurement of the qubit itself.
-- Readout fidelity (representatively 95-99%) is a nonzero error
-  source: a probabilistic classification problem sitting exactly where
-  the textbook puts a perfect projective measurement.
+  resonator's state-dependent frequency shift.
+- Where the textbook puts a perfect projective measurement, hardware has
+  a probabilistic classification problem, with a representative readout
+  fidelity of 95–99%.
 - Readout error joins gate error and decoherence in a device's overall
   error budget, motivating multi-shot statistics over any single run.
-
-## Keeping the Pulses Honest
-
-<NextDiscovery>
-[Calibration](/lessons/quantum-hardware/control-and-readout/calibration) covers how a real device's actual pulse
-parameters (Rabi frequency, resonance frequency) are found and kept
-accurate over time, since none of this lesson's or the previous
-lesson's formulas work with parameters that drift uncalibrated.
-</NextDiscovery>

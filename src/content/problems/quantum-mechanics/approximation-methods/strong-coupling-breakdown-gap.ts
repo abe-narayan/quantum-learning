@@ -19,7 +19,7 @@ export const strongCouplingBreakdownGap: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For V=0.5, ω=1, t=3, subtract the exact (Runge-Kutta) transition probability from the first-order perturbative one. How large is this gap?",
+    prompt: "Take $\\hbar = 1$ and $H = \\omega|f\\rangle\\langle f| + V(|i\\rangle\\langle f| +|f\\rangle\\langle i|)$, starting in $|i\\rangle$. For $V = 0.5$, $\\omega = 1$, $t = 3$, subtract the exact transition probability (from numerically integrating the Schrödinger equation with a Runge-Kutta step) from the first-order perturbative one. How large is this gap?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -34,7 +34,7 @@ export const strongCouplingBreakdownGap: NumericProblem = {
     ],
   },
   hints: [
-    { text: "The first-order formula P = 4|V|²sin²(ωt/2)/ω² has no upper bound built into it, so at V=0.5 it can climb close to 1. The exact two-level solution is a Rabi oscillation, which shares its weight between the two levels." },
+    { text: "The first-order formula $P = 4|V|^{2}\\sin^{2}(\\omega t/2)/\\omega^{2}$ has no upper bound built into it, so at $V = 0.5$ it can climb close to 1. The exact two-level solution is a Rabi oscillation, which shares its weight between the two levels." },
     { text: "Evaluate both quantities at these parameters: the first-order formula directly, and the exact two-level solution from the lesson's worked example." },
     { text: "Subtract in the order the prompt states, perturbative minus exact. The sign tells you which method overshoots, and the size is what marks this as a breakdown rather than a small correction." },
   ],
@@ -44,7 +44,7 @@ export const strongCouplingBreakdownGap: NumericProblem = {
   },
   explanation: {
     correctIdea: "The size of this gap (over half a probability unit) is itself the point: it is not a small correction to distrust slightly, it is a qualitative failure of the approximation.",
-    whyCorrect: "Matches the difference between the engine's firstOrderTransitionProbability and exactTwoLevelTransitionProbability for this (V,t) pair.",
+    whyCorrect: "The first-order formula gives 0.995 and the exact Rabi solution, $(4V^{2}/(\\omega^{2}+4V^{2}))\\cdot\\sin^{2}(\\sqrt{\\omega^{2}+4V^{2}}t/2)$, gives 0.363, so the gap is 0.632.",
     whyWrong: ["A small computed gap here would be inconsistent with the lesson's own worked-example table, which documents this as the strong-coupling breakdown case."],
   },
 };

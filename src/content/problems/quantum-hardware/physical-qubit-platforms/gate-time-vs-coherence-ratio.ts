@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const gateTimeVsCoherenceRatio: MultipleChoiceProblem = {
   meta: {
     slug: "gate-time-vs-coherence-ratio",
-    title: "What Actually Determines the Operation Budget?",
+    title: "What Determines the Operation Budget?",
     course: "physical-qubit-platforms",
     lesson: "quantum-hardware/physical-qubit-platforms/superconducting-qubits",
     difficulty: "beginner",
@@ -14,7 +14,7 @@ export const gateTimeVsCoherenceRatio: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Per this lesson, what actually determines how many gate operations can be performed before decoherence dominates?",
+    prompt: "For a superconducting qubit, what determines how many gate operations can be performed before decoherence dominates?",
     options: [
       { id: "a", text: "The ratio of coherence time to gate time, which counts how many fit" },
       { id: "b", text: "The coherence time on its own, since a longer-lived qubit does more" },

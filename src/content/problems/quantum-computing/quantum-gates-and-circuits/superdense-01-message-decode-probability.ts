@@ -30,14 +30,14 @@ export const superdense01MessageDecodeProbability: NumericProblem = {
     value: probabilityOf01,
     tolerance: 0.01,
     incorrectFeedback:
-      "Run the same three steps as the lesson's worked example row, but with $X$ alone rather than $Z$ then $X$: prepare the Bell pair, encode, then decode. If your probability came out at a half, check the gate order in the decode circuit.",
+      "Run the same three steps as the lesson's worked example row, but with $X$ alone rather than $Z$ then $X$: prepare the Bell pair, encode, then decode. If your probability came out at a half, check that you applied $H$ after the CNOT; if it came out at a quarter, check the order of those two gates.",
     nearMisses: [
       {
         value: 0.5,
         feedback:
-          "A half means the decode left an unresolved superposition, usually from running H before the CNOT. Bob's circuit is the exact inverse of the preparation circuit, so its gates come in the reverse order: CNOT first, then H.",
+          "A half means the decode stopped early: after the CNOT alone the state is $(|01\\rangle+|11\\rangle)/\\sqrt2$. Apply $H$ to qubit 0 to finish.",
       },
-      { value: 0.25, feedback: "0.25 spreads weight over all four outcomes. Decoding maps each Bell state onto one basis state, so a correct run leaves nothing on the other three." },
+      { value: 0.25, feedback: "0.25 spreads weight over all four outcomes, which is what running $H$ before the CNOT gives. Bob's circuit is the exact inverse of the preparation circuit, so its gates come in the reverse order: CNOT first, then $H$. A correct run leaves nothing on the other three outcomes." },
     ],
   },
   hints: [
@@ -48,14 +48,14 @@ export const superdense01MessageDecodeProbability: NumericProblem = {
   solution: {
     steps: [
       { description: "Shared pair: $|\\Phi^+\\rangle=\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$." },
-      { description: "Alice applies $X$ to qubit 0 (encoding message $01$).", latex: "X\\otimes I\\,|\\Phi^+\\rangle = \\frac{1}{\\sqrt2}(|10\\rangle+|01\\rangle) = |\\Psi^+\\rangle" },
+      { description: "Alice applies $X$ to qubit 0 (encoding message $01$).", latex: "\\begin{aligned} &X\\otimes I\\,|\\Phi^+\\rangle \\\\ &= \\frac{1}{\\sqrt2}(|10\\rangle+|01\\rangle) \\\\ &= |\\Psi^+\\rangle \\end{aligned}" },
       { description: "Bob applies $\\text{CNOT}(0,1)$ then $H$ on qubit 0.", latex: `P(01) = ${probabilityOf01.toFixed(2)}` },
     ],
     finalAnswer: `$P(01) = ${probabilityOf01.toFixed(2)}$: Bob recovers message $01$ with certainty.`,
   },
   explanation: {
     correctIdea: "Bob's decode circuit exactly inverts the Bell-pair-preparation circuit, so every one of Alice's four possible messages decodes to the matching computational basis state with certainty.",
-    whyCorrect: "This independently confirms, via the real engine rather than the lesson's own displayed numbers, the $01$ row of the message table.",
+    whyCorrect: "This independently confirms, by direct computation rather than the lesson's own displayed numbers, the $01$ row of the message table.",
     whyWrong: ["A probability less than 1 would indicate a circuit-order or gate mistake: this protocol recovers every message with exact certainty, not merely high probability."],
   },
 };

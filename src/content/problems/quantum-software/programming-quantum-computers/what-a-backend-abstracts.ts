@@ -26,13 +26,17 @@ export const whatABackendAbstracts: ConceptualProblem = {
           "Say what the abstraction sits on top of. Name the kinds of thing it can stand for.",
       },
       {
-        phrases: ["same circuit code", "doesn't need to change", "identical"],
+        phrases: [
+          "same circuit code", "does not need to change", "not have to change", "need not change", "unchanged",
+          "without rewriting", "without changing", "stays identical", "remains identical", "stays the same",
+          "remains the same",
+        ],
         missingFeedback:
-          "You have said what varies underneath. Now say what stays fixed above it, which is the whole point of the abstraction.",
+          "What varies underneath is half the picture. The other half is what stays fixed above it, and that fixed side is what the abstraction buys.",
       },
     ],
     incorrectFeedback: "Two things are needed here. Name the class of thing a backend stands in for, naming more than one kind of it so the class is visible, and then say what stays fixed on the author's side while that thing varies. Naming one kind on its own is half an answer.",
-    partialFeedback: "Half of it is there. Now state what happens to the author's own file when the thing on the far side of the seam is swapped for a different one.",
+    partialFeedback: "Half of the answer is still missing: state what happens to the author's own file when the thing on the far side of the seam is swapped for a different one.",
     modelAnswers: [
       "A backend abstracts over the execution target: whether the circuit runs on a simulator or hardware, and which engine does the work. So the same circuit code runs unchanged when you switch from one to the other.",
       "It hides which engine actually executes the circuit. The circuit code doesn't need to change when you move from a local run to a real device.",

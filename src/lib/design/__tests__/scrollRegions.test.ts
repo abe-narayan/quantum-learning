@@ -17,8 +17,8 @@ import { describe, expect, it } from "vitest";
  * it. It can only be found by auditing, which is what this file replaces.
  *
  * The fix this codebase already applies in its canonical places —
- * `src/mdx-components.tsx`'s `Table` wrapper, `rehypeKatexHtml.mjs`'s
- * `.katex-display` injection, `SolutionPanel`, `ScrollableMathText`,
+ * `Table` for lesson tables, `MathHtml`'s
+ * `.eqx` box, `SolutionPanel`, `ScrollableMathText`,
  * `BB84RoundTable` — is `tabIndex={0}` on the scroll container, plus a name
  * (`role="region"` for a landmark-worthy data table, `role="group"` where a
  * name is wanted without a landmark, no role at all where the content
@@ -38,8 +38,8 @@ import { describe, expect, it } from "vitest";
  *   EXCUSED_NO_OVERFLOW  — containers audited and confirmed unable to
  *                          overflow at any realistic viewport, each with the
  *                          measurement that settles it.
- *   BACKLOG_UNTRIAGED    — containers in directories the audit pass was not
- *                          allowed to edit, recorded so they are countable
+ *   BACKLOG_UNTRIAGED    — containers in directories that have not been
+ *                          triaged yet, recorded so they are countable
  *                          rather than forgotten.
  *
  * Both lists are ratcheted (see "the excused set can only shrink") and both
@@ -102,79 +102,13 @@ const KEYBOARD_AFFORDANCE = /\btabIndex\b|\btabindex=/;
  * box.
  */
 const EXCUSED_NO_OVERFLOW: Record<string, string> = {
-  // ---- Runtime/build-time KaTeX slabs -------------------------------------
-  // This block held 12 entries at the 2026-08-29 audit and holds one now.
-  //
-  // The excuse was always correct as far as it went: globals.css §6 gives
-  // `.katex-display` its own `overflow-x: auto`, and that element is a block
-  // that fills its wrapper's content box, so the *inner* element takes the
-  // overflow and the wrapper has nothing left to scroll. But the audit note
-  // here also recorded the real defect one level down — the compiled-lesson
-  // path injects `tabindex="0"` onto `.katex-display` in `rehypeKatexHtml.mjs`
-  // while the runtime path (`src/components/ui/KatexMath.tsx`) and the server
-  // path (`src/components/quantum/QuantumStateDisplay.tsx`) emitted the same
-  // scrollable slab with no tab stop, leaving ~13 simulator state readouts
-  // unreachable and `.katex-display:focus-visible` unfirable on those paths.
-  //
-  // Both paths now inject the tab stop (see `focusableDisplayHtml` in each).
-  // With the slab focusable, the wrapper's `overflow-x-auto` was not merely
-  // redundant but actively hazardous — `overflow-x: auto` with `overflow-y:
-  // visible` computes the y axis to `auto`, so a tall equation could be
-  // clipped with no scrollbar — and it was dropped from every wrapper whose
-  // padding makes that safe, which is what deleted those entries from this
-  // list rather than any change of judgement.
-  //
-  // The survivor is the one wrapper with no padding of its own: KaTeX gives
-  // `.katex-display` `margin: 1em 0`, and without `overflow` (or padding, or a
-  // border) on the parent to establish a block formatting context those
-  // margins would collapse out through it and move the layout. Keeping the
-  // class is the cheaper of the two, and it still cannot scroll.
-  "components/simulators/rabi-explorer/RabiExplorer.tsx#0":
-    "wraps a <KatexMath display> slab; .katex-display scrolls itself (and now carries the tab stop), this box cannot — the class is retained only to keep the slab's 1em margins from collapsing out of this unpadded div",
+  // ---- Math boxes -----------------------------------------------------------
+  // None. A display formula scrolls in the `.eqx` box that `MathHtml` draws
+  // with its own tab stop, so no wrapper around it needs an overflow rule.
 
   // ---- Already-focusable content, or a nested scroller --------------------
-  // This excuse was true of the DOM and false of the accessibility tree until
-  // 2026-08-29. The gates are `role="button" tabIndex={0}` groups, but the
-  // `<svg>` around them carried `role="img"` — a children-presentational role,
-  // so Chrome and Safari pruned the whole subtree: the tab stops survived
-  // (they are DOM, not ARIA) but the buttons and their "Jump to right after …"
-  // labels did not. "Tabbing the circuit scrolls it" therefore held, while
-  // "and the reader is told what each stop is" did not. The `<svg>` is now
-  // `role="group"` + `aria-roledescription="quantum circuit"`, which exposes
-  // the gate buttons, so the excuse below is now true as written.
-  "components/simulators/circuit-builder/CircuitDiagram.tsx#0":
-    "every gate inside is an exposed role=button tabIndex=0 group (the svg is role=group, not role=img); tabbing the circuit scrolls it, so a container stop would be redundant",
-  "components/simulators/qaoa-explorer/QAOAExplorer.tsx#0":
-    "wraps <GraphDiagram>, which brings its own overflow-x-auto wrapper (now with the tab stop); the outer box has nothing left to scroll",
-  // Triaged 2026-08-29, off BACKLOG_UNTRIAGED, where the note read "focusable
-  // children already scroll it, likely needs nothing". Confirmed, and the
-  // "likely" is what the measurement settles.
-  //
-  // This is the phone-width A-Z jump strip on /glossary: a <nav aria-label="Jump
-  // to letter"> holding 26 fixed-size letters, 32px wide with a 2px gap, so it is
-  // 26 x 32 + 25 x 2 = 882px against the 288px a 320px viewport leaves inside the
-  // page gutters. It genuinely overflows, at every width it is displayed at, and
-  // it is `lg:hidden` so it is never drawn wide enough not to.
-  //
-  // It still needs no tab stop, for two reasons that between them cover every
-  // state it has. Where a letter has matches it is a real <a href="#glossary-X">,
-  // so Tab walks the strip and each stop scrolls itself into view: the content is
-  // reachable by the one mechanism a container tabIndex would be standing in for,
-  // and adding the container stop would put a 27th stop in front of them that
-  // lands on nothing. Where a letter has no matches it is a <span aria-hidden>,
-  // inert by construction. In the one state where every letter is a span (a
-  // filter matching zero terms) the strip is entirely aria-hidden decoration with
-  // nothing in it to reach, and the zero-result panel below it carries the real
-  // way out. So there is no state in which a keyboard user is shut out of
-  // content here, which is the thing WCAG 2.1.1 is asking about.
-  // Re-keyed from `#0` to `#1` on 2026-08-29 when SCROLL_CLASS widened to the
-  // y axis: the desktop rail in the same file is now matched and takes index
-  // 0. The entry below still names the phone strip, unchanged in substance.
-  "components/glossary/GlossaryFilter.tsx#1":
-    "phone-width A-Z jump strip; it does overflow (882px of letters in 288px), but every letter with matches is a focusable in-page <a> that scrolls itself into view on Tab, and the rest are aria-hidden spans, so a container stop would add a tab stop that reaches nothing already reachable",
-
   // ---- Newly visible on the y axis (2026-08-29 widening) ------------------
-  // These six are what the old regex's documented blind spot was hiding. None
+  // These are what the old regex's documented blind spot was hiding. None
   // is a WCAG 2.1.1 failure: every one is a list or panel of real links and
   // buttons, so Tab walks the content and each stop scrolls itself into view,
   // which is the mechanism a container `tabIndex` would be standing in for. A
@@ -182,16 +116,10 @@ const EXCUSED_NO_OVERFLOW: Record<string, string> = {
   // user a keystroke on every visit. They are excused, not fixed — but they
   // are now counted and named rather than invisible, and the ratchet below
   // holds this set separately so it cannot quietly grow.
-  "components/glossary/GlossaryFilter.tsx#0":
-    "desktop A-Z rail (`lg:flex`), a column of in-page <a> letters; Tab walks them and each scrolls itself into view",
   "components/layout/Navbar.tsx#0":
     "mobile nav drawer body; every row in it is a <Link> or <button>, so tabbing the drawer scrolls it",
   "components/lessons/TableOfContents.tsx#0":
     "desktop on-this-page rail; a <nav> of in-page heading links, each a tab stop that scrolls itself into view",
-  "components/map/ConceptDetailPanel.tsx#0":
-    "concept detail panel; holds the close button, prerequisite links and the lesson link, all focusable",
-  "components/map/ConceptListView.tsx#0":
-    "concept list; every row is a focusable control, so the list scrolls as it is tabbed",
   "components/search/SearchOverlay.tsx#0":
     "search results list; every result is a focusable <a>, and the input above it is the first stop",
 
@@ -213,62 +141,17 @@ const EXCUSED_NO_OVERFLOW: Record<string, string> = {
   // the intrinsic `width={N}` now stands: one unit, one CSS pixel. They
   // overflow a 254px box by 226px, 226px and 166px respectively, the wrapper's
   // `overflow-x-auto` is live for the first time, and each carries a real
-  // `tabIndex={0}`. Same trade as EnergyLevelDiagram and LevelSplittingDiagram.
+  // `tabIndex={0}`. Same trade as EnergyLevelDiagram.
   // A `width={N}` attribute is only an intrinsic size; `className=\"w-full\"`
   // sets `width: 100%`, which wins, so these figures scale down to the column
   // instead of overflowing it. The wrapper is belt-and-braces.
-  "components/visualizations/ControlSignalChainDiagram.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/CrosstalkDiagram.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/DilutionRefrigeratorDiagram.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/DiscretizationLimit.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/DispersiveReadoutDiagram.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/ExpectationTrace.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/LinewidthDiagram.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/LossVsDecoherence.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/NestedCodeDiagram.tsx#0": "svg is w-full — scales down, never overflows",
-  // Re-keyed from `ParametricCurve.tsx#0` when that component was split into
-  // a server shell (which rounds `frames` before they cross the client
-  // boundary) and this client view, which is where the container moved. The
-  // measurement was re-taken rather than carried over, because the figure box
-  // changed under it: an embedded figure gets 254px of content at a 320px
-  // viewport, not the 220px an earlier pass assumed.
-  //
-  // It does not depend on that number. The svg is `width={480} height={220}
-  // viewBox="0 0 480 220" className="w-full"`, and `w-full` is `width: 100%`,
-  // which beats the presentation attribute — so the svg's used width IS the
-  // wrapper's content box, 254px at 320px and whatever the column is at any
-  // other width. A box exactly as wide as its container has zero scrollable
-  // overflow by construction, and `viewBox` scales the 480 authored units into
-  // it (0.529 at 254px) rather than spilling them. Nothing inside the svg can
-  // change that: svg content is clipped to the viewport the viewBox defines,
-  // so an over-long tick label paints outside the *viewBox* and never widens
-  // the element. The wrapper is belt-and-braces, same as its siblings above.
-  "components/visualizations/ParametricCurveView.tsx#0":
-    "svg is w-full — width:100% beats width={480}, so it is exactly the 254px box, never wider",
-  "components/visualizations/PhaseSpacePanel.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/PhaseSpacePanel.tsx#1": "svg is w-full — scales down, never overflows",
-  "components/visualizations/ReadoutScatter.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/RydbergBlockadeDiagram.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/SurfaceCodePatchExplorer.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/SurfaceCodePatchExplorer.tsx#1": "svg is mx-auto w-full max-w-md — scales down, never overflows",
-  "components/visualizations/UncertaintyEllipse.tsx#0": "svg is w-full — scales down, never overflows",
-  "components/visualizations/VectorDiagram.tsx#0": "svg is w-full — scales down, never overflows",
 
   // ---- Intrinsic-width SVG that is narrower than the narrowest column -----
   // These deliberately do NOT scale (see each file's own note on why shrinking
   // would push its labels under the legibility floor), but their natural size
   // already fits the ~256px content box, so the wrapper never scrolls.
-  "components/visualizations/OrbitalDensityCloud.tsx#0": "svg is 240px intrinsic inside a ~256px content box",
-  "components/visualizations/OrbitalShapePlot.tsx#0": "svg is 220px intrinsic inside a ~256px content box",
-  "components/visualizations/PhaseWindingCircle.tsx#0": "svg is 220px intrinsic inside a ~256px content box",
 
   // ---- Flex layouts that wrap instead of overflowing ----------------------
-  "components/visualizations/ExchangeDiagram.tsx#0":
-    "flex-wrap row of MatrixCellGrids; callers pass dim 2 or 3, so the widest item is 3 x 3.5rem = 168px",
-  "components/visualizations/ExchangeDiagramExplorer.tsx#0":
-    "flex-wrap row of MatrixCellGrids; callers pass dim 2 or 3, so the widest item is 3 x 3.5rem = 168px",
-  "components/visualizations/PipelineDiagram.tsx#0":
-    "inner row is flex flex-wrap; step boxes wrap onto new lines and no single box is column-width",
 };
 
 /**
@@ -284,8 +167,8 @@ const EXCUSED_NO_OVERFLOW: Record<string, string> = {
  *    …">`. All eighteen are gone as of 2026-08-29 and none was excused: the
  *    twelve that genuinely overflow ~254px of reading column (circuits at 492
  *    and 600 intrinsic px, flowcharts and maps at 620 to 1000, a lattice at
- *    300) now go through `src/components/mdx/ScrollableFigure.tsx`, which
- *    cannot be written without its `tabIndex={0}` and requires a `label`; the
+ *    300) were given a tab stop and a name (their shared wrapper has since
+ *    been removed, as no lesson uses it); the
  *    other six could never overflow (a responsive card grid that is one column
  *    at every width where the class mattered, a `max-w-full` 236px Bloch
  *    cross-section, a two-column list that now stacks below `sm` instead of
@@ -308,9 +191,7 @@ const EXCUSED_NO_OVERFLOW: Record<string, string> = {
  *    to `auto` behind its back and could silently clip a tall derivation step.
  *    Wrapper removed at the source; no scroll container left to track.
  */
-const BACKLOG_UNTRIAGED: Record<string, string> = {
-  "components/curriculum/CourseTimeline.tsx#0": "sm:min-w-max rail; likely reachable via the course links inside, needs confirming",
-};
+const BACKLOG_UNTRIAGED: Record<string, string> = {};
 
 /**
  * The ratchet, held per axis. The number of scroll containers standing
@@ -328,21 +209,22 @@ const BACKLOG_UNTRIAGED: Record<string, string> = {
  * after the widening as it was before.
  *
  * 29 after the lesson-figure pass the same day emptied the eighteen `.mdx`
- * backlog entries described above (twelve moved onto `ScrollableFigure`, six
+ * backlog entries described above (twelve given a tab stop, six
  * had a scroll class that could never fire deleted) and retired the
  * the-quantum-singular-value-transformation entry as already fixed. What is
  * left on the x axis is 28 excused component containers and one genuinely
  * untriaged backlog entry.
  *
- * Y AXIS — 6, the containers the old regex could not see, all excused above
- * with the reason each is already reachable. This bound starts at the size of
+ * Y AXIS — 6 at the widening, the containers the old regex could not see, all
+ * excused above with the reason each is already reachable; 5 since the
+ * glossary's A-Z rail stopped scrolling. This bound starts at the size of
  * the set it inherited and, like the other, may only fall.
  *
  * Both are re-tightened on every reduction — a ratchet left slack by n is a
  * ratchet with n free slots in it.
  */
-const EXCUSED_X_AXIS_AT_AUDIT = 29;
-const EXCUSED_Y_AXIS_AT_WIDENING = 6;
+const EXCUSED_X_AXIS_AT_AUDIT = 28;
+const EXCUSED_Y_AXIS_AT_WIDENING = 5;
 
 // ---------------------------------------------------------------------------
 // Extraction
@@ -477,23 +359,27 @@ function describeFailure(container: ScrollContainer): string {
 describe("the scroll-container scan itself", () => {
   it("finds the scroll containers that exist in this tree", () => {
     // A regex or a walker that silently stops matching would make every other
-    // assertion in this file pass while checking nothing. 60 is well under the
-    // 89 found at audit and well over anything a broken extractor produces.
-    expect(ALL_CONTAINERS.length).toBeGreaterThan(60);
+    // assertion in this file pass while checking nothing. 89 were found at
+    // audit and 15 on 2026-12-27: figures drawn at their true width no longer
+    // need one, so the floor only has to be well over what a broken extractor
+    // produces.
+    expect(ALL_CONTAINERS.length).toBeGreaterThan(10);
   });
 
   it("recognizes the keyboard affordance where this codebase already applies it", () => {
     // If the affordance detector breaks, every container reads as "missing",
     // the main test drowns in noise, and the excused lists all look stale.
     // This is the counter-check: a healthy tree has many fixed containers.
-    expect(ALL_CONTAINERS.filter((c) => c.hasKeyboardAffordance).length).toBeGreaterThan(20);
+    // Figures drawn at their true width no longer scroll, so the floor only
+    // has to be well over what a broken detector produces.
+    expect(ALL_CONTAINERS.filter((c) => c.hasKeyboardAffordance).length).toBeGreaterThan(10);
 
     // Two canonical examples named outright, so a break says which detector
     // failed instead of only that a count moved. Deliberately the two most
     // stable ones — the global MDX table wrapper and the BB84 round table;
     // the problems/ math wrappers move between files as that area is
     // refactored and are covered by the count above.
-    const canonical = ["mdx-components.tsx", "components/visualizations/BB84RoundTable.tsx"];
+    const canonical = ["components/mdx/Table.tsx", "components/visualizations/BB84RoundTable.tsx"];
     for (const file of canonical) {
       const containers = ALL_CONTAINERS.filter((c) => c.file === file);
       expect(containers.length, `no scroll container found in src/${file}`).toBeGreaterThan(0);

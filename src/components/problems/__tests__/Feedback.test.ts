@@ -16,11 +16,11 @@ import type { ValidationResult } from "@/lib/problems/validators/types";
  *    inserted into the DOM in the same commit that gives it content is
  *    unreliably announced, so an empty wrapper that renders only once there
  *    is a result would look identical and announce nothing.
- * 2. The result box is programmatically focusable. `ProblemView` moves focus
+ * 2. The result box is programmatically focusable. `ProblemViewClient` moves focus
  *    onto it when a correct answer unmounts the Submit button; without the
  *    `tabindex="-1"` that move silently no-ops and focus falls to <body>.
- * 3. Status is never carried by color alone — each of the three states has a
- *    text label, its own glyph, and its own surface.
+ * 3. Status is never carried by color alone: each of the three states has a
+ *    word and its own mark.
  *
  * Effects (and therefore the focus move itself) cannot be exercised here:
  * this suite renders to static markup, and the project has no DOM
@@ -58,28 +58,24 @@ describe("Feedback", () => {
 
   it("names every status in words, so none of the three is color-only", () => {
     expect(render(CORRECT)).toContain("Correct");
-    expect(render(PARTIAL)).toContain("Partially correct");
+    expect(render(PARTIAL)).toContain("Partly correct");
     expect(render(INCORRECT)).toContain("Not quite");
   });
 
-  it("gives partial its own surface, not a restyled correct or incorrect", () => {
-    // The brief this answers: a partially-correct answer has to be visibly a
-    // third thing at a glance, not the same box with different words.
-    const surfaces = [CORRECT, PARTIAL, INCORRECT].map((result) => {
-      const match = render(result).match(/class="flex gap-2\.5 [^"]*"/);
-      expect(match, `no result box rendered for ${result.status}`).not.toBeNull();
-      return match![0];
-    });
-    expect(new Set(surfaces).size).toBe(3);
-  });
-
-  it("gives each status its own glyph, decorative and never the only signal", () => {
+  it("gives each status its own mark, decorative and never the only signal", () => {
     const paths = [CORRECT, PARTIAL, INCORRECT].map((result) => {
       const html = render(result);
       expect(html).toContain('aria-hidden="true"');
       return [...html.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]).join(" ");
     });
     expect(new Set(paths).size).toBe(3);
+  });
+
+  it("gives no verdict when nothing gradable was entered", () => {
+    const html = render({ status: "incorrect", message: "Enter a number first.", unread: true });
+    expect(html).toContain("Enter a number first.");
+    expect(html).not.toContain("Not quite");
+    expect(html).not.toContain("<svg");
   });
 
   it("shows nothing at all before a submission", () => {

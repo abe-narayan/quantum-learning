@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const whyCnotSquaredIsIdentity: ConceptualProblem = {
   meta: {
     slug: "why-cnot-squared-is-identity",
-    title: "Why CNOT² = I",
+    title: "Applying CNOT Twice",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot",
     difficulty: "beginner",
@@ -27,7 +27,7 @@ export const whyCnotSquaredIsIdentity: ConceptualProblem = {
       {
         phrases: ["control never changes", "control is unchanged", "control does not change", "control doesn't change", "control stays", "control is left alone", "control untouched", "leaves the control alone", "leaves the control untouched", "leaves the control unchanged", "does not touch the control", "never touches the control", "touches only the target", "acts only on the target", "changes only the target", "same control value", "control still holds"],
         missingFeedback:
-          "Look at the control qubit across the two applications. Say what CNOT does to it, and therefore what the second application sees.",
+          "Look at the control qubit across the two applications, one basis state at a time. Say what CNOT does to its value, and therefore what the second application sees.",
       },
       {
         phrases: ["same decision", "same choice", "same reading", "flips back", "flip back", "flips it back", "undoes the flip", "undoes it", "flipped twice", "flips twice", "two flips cancel", "x applied twice", "x twice", "cancels out", "cancel out", "back to its original", "returns to its original"],
@@ -35,31 +35,32 @@ export const whyCnotSquaredIsIdentity: ConceptualProblem = {
           "You have settled what happens to the control. Now follow the target: say what happens to it on the first pass and on the second, in both of the cases the control can be in.",
       },
     ],
-    incorrectFeedback: "You said CNOT is 'its own inverse', which restates the claim. Argue it: say what CNOT does to the control qubit, and then what that fact fixes about the decision the gate makes on its second run.",
+    incorrectFeedback: "'CNOT is its own inverse' restates the claim. Argue it: on a basis state, say what CNOT does to the control's value, and then what that fact fixes about the decision the gate makes on its second run.",
     partialFeedback: "Say explicitly what happens to the control across the two applications, then what the target does on the second pass.",
     modelAnswers: [
-      "CNOT never touches the control, so the control still holds the same value on the second application and the gate makes the same decision both times. If it flipped the target the first time it flips it back the second time, and if it did not, nothing happens either way.",
-      "The control is unchanged by the gate, so both applications read the same control value. X applied twice is the identity, so the target either flips twice and cancels out or is left alone, and the state returns to its original.",
+      "On a basis state CNOT never touches the control, so the control still holds the same value on the second application and the gate makes the same decision both times. If it flipped the target the first time it flips it back the second time, and if it did not, nothing happens either way. By linearity the same holds for any superposition.",
+      "On each basis state the control is unchanged by the gate, so both applications read the same control value. X applied twice is the identity, so the target either flips twice and cancels out or is left alone, the state returns to its original, and linearity carries this to every state.",
     ],
   },
   hints: [
-    { text: "CNOT touches only one of its two qubits. Say which one, and what that means for the other when the gate runs a second time." },
+    { text: "Take one basis state at a time. CNOT can flip only one of the two bits. Say which one, and what that means for the other when the gate runs a second time." },
     { text: "The gate's action is decided by reading the control. If the control has not moved, what can you say about the two readings?" },
     { text: "Both passes therefore read the same thing. Work out what a target that flipped on the first pass does on the second." },
   ],
   solution: {
     steps: [
-      { description: "CNOT never modifies the control qubit. Only the target can change, and only when the control is 1." },
+      { description: "Start with a computational basis state. CNOT leaves the control bit as it is: only the target can change, and only when the control is 1." },
       { description: "Because the control's value is unchanged after the first CNOT, the second CNOT sees the exact same control value and makes the exact same decision." },
       { description: "If the target flipped on the first application, it flips again (identically) on the second, undoing the first flip. If it didn't flip the first time, it doesn't flip the second time either." },
+      { description: "So every basis state comes back, and because CNOT is linear, so does every superposition of them. In a superposition the control qubit itself can change (CNOT turns $|+\\rangle|-\\rangle$ into $|-\\rangle|-\\rangle$), and the second application undoes that too." },
     ],
-    finalAnswer: "The control never changes, so both applications make the same decision. A target that flipped once flips back on the second application, and a target that did not flip stays put both times, so the net effect is the identity.",
+    finalAnswer: "On a basis state the control never changes, so both applications make the same decision. A target that flipped once flips back on the second application, and a target that did not flip stays put both times, so every basis state is returned and, by linearity, so is every superposition.",
   },
   explanation: {
-    correctIdea: "Since CNOT leaves the control qubit unchanged, two applications always make the identical flip-or-not decision.",
+    correctIdea: "Since CNOT leaves the control's basis value unchanged, two applications always make the identical flip-or-not decision on each basis state, and linearity extends that to every state.",
     whyCorrect: "A bit flipped twice returns to its original value; a bit left alone twice also keeps its original value. Either way, two applications cancel.",
     whyWrong: [
-      "Assuming the second CNOT might behave differently ignores that the control qubit, the only thing CNOT's decision depends on, is never altered by CNOT itself.",
+      "Assuming the second CNOT might behave differently ignores that on each basis state the control value, the only thing the flip depends on, is not altered by CNOT itself.",
     ],
   },
 };

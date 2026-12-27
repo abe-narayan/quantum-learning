@@ -119,7 +119,7 @@ describe("conceptual regression: the reviewer's probes", () => {
 describe("conceptual regression: every problem pins student wordings", () => {
   it("has a corpus worth measuring", () => {
     // The coverage rules below assert empty lists, which an empty corpus
-    // satisfies. A floor, not the count: see `CLAUDE.md`.
+    // satisfies. A floor, not the count, which is derived and never typed.
     expect(conceptualProblems.length).toBeGreaterThanOrEqual(150);
   });
 

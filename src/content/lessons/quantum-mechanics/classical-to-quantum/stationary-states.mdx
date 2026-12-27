@@ -2,6 +2,9 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { BoxSloshing, RevivalCurve } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/classical-to-quantum/stationary-states"
@@ -10,53 +13,67 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Stationary States",
   description:
-    "Why energy eigenstates never change their measurement statistics over time, and why the expectation value of any Hamiltonian is exactly conserved for every state, not just its eigenstates, both proved directly from the time evolution operator.",
+    "Why an energy eigenstate's measurement statistics never change, and why the average energy is conserved for every state.",
   course: "classical-to-quantum",
   module: "stationary-states",
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 25,
+  symbols: ["up", "down", "instrument"],
   prerequisites: ["quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation"],
   objectives: [
     "Prove that an energy eigenstate evolves only by an overall phase",
     "Explain why that makes every measurement probability time-independent for such a state",
-    "Prove that ⟨H⟩ is exactly conserved for any state, not only eigenstates of H",
+    "Prove that $\\langle H\\rangle$ is exactly conserved for any state, not only eigenstates of $H$",
   ],
 };
 
-<LessonHook eyebrow="One note, with nowhere to leak">
-A superposition of energy eigenstates precesses: its measurement statistics visibly change over time. A state that starts as a single energy eigenstate never does, and the reason is worth deriving rather than assuming.
+<LessonHook eyebrow="Why an eigenstate's statistics never change">
+A two-level system prepared in $|+\rangle$ under $H=\tfrac{\hbar\omega}{2}Z$ keeps changing: the chance of finding it in $|+\rangle$ again swings as $\cos^2(\omega t/2)$. Prepare it in $|0\rangle$ instead, an eigenstate of that $H$, and no measurement probability ever moves.
 </LessonHook>
 
-## The complementary half of the last result
+## What happens to an energy eigenstate over time?
 
-The last lesson's worked example showed a superposition's statistics
-precessing in real time. This lesson proves the complementary fact: a
-state that begins in a single energy eigenstate keeps identical
-measurement statistics forever. Both results come out of the same
-formula, $U(t)=e^{-iHt/\hbar}$, and comparing them is what reveals which
-feature of a state actually drives the motion. It turns out not to be
-energy, but energy *differences*.
+The [Time Evolution and the Schrödinger Equation](/lessons/quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation) worked example found that
+swinging superposition. The other result holds for every energy
+eigenstate: start in one, and the measurement statistics stay identical
+forever. Both come out of the same formula, $U(t)=e^{-iHt/\hbar}$, and
+comparing them shows that the motion is driven by energy *differences*.
 
-## A single note against a chord
+## Eigenstates and superpositions: a sound analogy
 
-If a state starts out as one exact "note" of the Hamiltonian (a single
+If a state starts out as a single "note" of the Hamiltonian (a single
 energy eigenstate), time evolution can only ever produce that same note,
-just shifted in phase, since there's no other eigenstate around for it to
-leak into. A chord (superposition of several notes) is different: each
+just shifted in phase, since $H$ only multiplies it by a number. A chord (superposition of several notes) is different: each
 note's phase advances at its own rate, and the *relative* phase between
 notes, which is what determines the chord's character, does change.
 
+A vibrating plate shows a single note. Sand on it collects along the lines
+that stay still, and the pattern holds as long as the plate rings at that one
+frequency.
+
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/4/43/Chladni_plate_10.jpg"
-  alt="A Chladni plate covered in fine powder, showing a symmetric standing-wave pattern formed by sound vibration"
-  caption="A Chladni plate: sand settles into a fixed geometric pattern at each vibrational normal mode, never blurring or spreading, the classical-wave analog of an energy eigenstate's unchanging measurement statistics."
+  src="/images/photos/chladni-plate-10.webp"
+  width={1280}
+  height={670}
+  alt="Four Chladni plates of different shapes on a wooden stand, each sprinkled with fine powder that has collected into a symmetric pattern of lines"
+  caption="Chladni plates: sand settles into a fixed geometric pattern at each vibrational normal mode, never blurring or spreading, the classical-wave analog of an energy eigenstate's unchanging measurement statistics."
+  title="Chladni plate"
   credit="Rodrigo Tetsuo Argenton, Matemateca (IME USP) / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Chladni_plate_10.jpg"
   license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
 />
 
-## One phase, and every probability frozen
+A particle held between two walls <Sym name="instrument" /> shows both the
+single note and the chord. Its energy states are standing waves like those on
+a guitar string, the lowest with one hump and the next with two, and the graphs
+show where the particle is likely to be found.
+
+<BoxSloshing />
+
+## Why are energy eigenstates stationary?
 
 ### Energy eigenstates evolve by a single phase
 
@@ -65,16 +82,28 @@ operator is defined by its <Term id="taylor-series">Taylor series</Term>, the sa
 built in the Complex Numbers lesson:
 
 $$
-U(t)|n\rangle = e^{-iHt/\hbar}|n\rangle = \sum_{k=0}^\infty \frac{1}{k!}\left(\frac{-iHt}{\hbar}\right)^k|n\rangle = \sum_{k=0}^\infty \frac{1}{k!}\left(\frac{-iE_nt}{\hbar}\right)^k|n\rangle = e^{-iE_nt/\hbar}|n\rangle
+\begin{aligned}
+U(t)|n\rangle &= e^{-iHt/\hbar}|n\rangle \\
+&= \sum_{k=0}^\infty \frac{1}{k!}\left(\frac{-iHt}{\hbar}\right)^k|n\rangle \\
+&= \sum_{k=0}^\infty \frac{1}{k!}\left(\frac{-iE_nt}{\hbar}\right)^k|n\rangle \\
+&= e^{-iE_nt/\hbar}|n\rangle
+\end{aligned}
 $$
 
 (each power of $H$ acting on $|n\rangle$ just returns $E_n^k|n\rangle$,
 since $|n\rangle$ is an eigenvector of $H$, so the whole series collapses
 back into a plain number, $e^{-iE_nt/\hbar}$, times $|n\rangle$). So:
 
+<LabeledEquation labels={[
+  { term: "t-ss-phase", symbol: "e to the −iEₙt/ħ", text: "a phase, of size 1", narrow: "a phase", side: "above" },
+  { term: "t-ss-n", symbol: "|n⟩", text: "the same eigenstate", narrow: "same state", side: "below" },
+]}>
+
 $$
-|\psi(t)\rangle = e^{-iE_nt/\hbar}|n\rangle
+|\psi(t)\rangle = \term{t-ss-phase}{e^{-iE_nt/\hbar}}\,\term{t-ss-n}{|n\rangle}
 $$
+
+</LabeledEquation>
 
 The state at time $t$ is the *same* vector $|n\rangle$, multiplied by a
 single overall phase factor.
@@ -88,7 +117,10 @@ identical physical situation for every value of $t$. Concretely, for
 probability is
 
 $$
-P(\lambda_i, t) = |\langle e_i|\psi(t)\rangle|^2 = |e^{-iE_nt/\hbar}|^2\,|\langle e_i|n\rangle|^2 = |\langle e_i|n\rangle|^2
+\begin{aligned}
+P(\lambda_i, t) &= |\langle e_i|\psi(t)\rangle|^2 \\
+&= |e^{-iE_nt/\hbar}|^2\,|\langle e_i|n\rangle|^2 = |\langle e_i|n\rangle|^2
+\end{aligned}
 $$
 
 using $|e^{-iE_nt/\hbar}|=1$ (Complex Numbers lesson), completely
@@ -97,23 +129,23 @@ state**: not because the state *vector* stops changing (it does not; it
 accrues phase continuously) but because every measurable prediction built
 from it is constant in time.
 
-On the Bloch sphere, "accrues phase but stays put" and "actually
-precesses" are a difference you can watch rather than only derive:
+On the Bloch sphere you can watch the difference between picking up a
+phase and precessing:
 
 <PredictBeforeReveal
-  question="Prepare |0⟩ (a Z-eigenstate) and repeatedly apply a Z-axis rotation gate. Does the point on the Bloch sphere move?"
+  question="Prepare $|0\rangle$ (a Z-eigenstate) and repeatedly apply a Z-axis rotation gate. Does the point on the Bloch sphere move?"
   options={[
     { label: "It stays fixed at the pole", value: "fixed" },
     { label: "It sweeps around the equator", value: "sweeps" },
     { label: "It spirals toward the equator", value: "spirals" },
   ]}
   correctValue="fixed"
-  explanation="|0⟩ is an eigenstate of H (for a Z-axis Hamiltonian), so it picks up only an overall phase e^(-iEt/ħ), and the Bloch sphere does not display overall phase at all. The point sits at the pole no matter how many rotations you apply. |+⟩, tried next, is a superposition of two different Z-eigenstates; its relative phase is physical, and the point sweeps."
+  explanation="$|0\rangle$ is an eigenstate of H (for a Z-axis Hamiltonian), so it picks up only an overall phase $\exp(-iEt/\hbar)$, and the Bloch sphere does not display overall phase at all. The point sits at the pole no matter how many rotations you apply. With $|+\rangle$, a superposition of two different Z-eigenstates, the relative phase is physical and the point sweeps."
 />
 
 <InteractiveSection
   title="Same gate, two starting states"
-  description="Prepare |0⟩ and apply a Z-axis rotation gate repeatedly, watching the point on the sphere while the state picks up phase with each application. Then prepare |+⟩ and run the identical sequence. Both runs apply exactly the same gate, so if the two look different, the explanation has to come from the states: |+⟩ is a superposition of two different Z-eigenstates, and |0⟩ is not.">
+  description="Prepare $|0\rangle$ and apply a Z-axis rotation gate repeatedly, watching the point on the sphere while the state picks up phase with each application. Then prepare $|+\rangle$ and run the identical sequence. Both runs apply exactly the same gate, so if the two look different, the explanation has to come from the states: $|+\rangle$ is a superposition of two different Z-eigenstates, and $|0\rangle$ is not.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
@@ -143,28 +175,38 @@ $H$ changes $E_1$ and $E_2$ equally, leaves $\omega_{21}$ alone, and
 therefore changes nothing observable, which is the reason a Hamiltonian's
 overall offset is always physically irrelevant.
 
-That frequency has a name outside this course: $\hbar\omega_{21} =
-E_2-E_1$ is the Bohr condition, and it is why an atom dropping between
+The figure below shows this for a qubit whose two levels are a gap apart,
+started in $|+\rangle$ and in $|0\rangle$ <Sym name="up" />. Widen the gap
+and only the superposition changes.
+
+<RevivalCurve />
+
+The relation $\hbar\omega_{21} = E_2-E_1$ is the Bohr condition, and it
+is why an atom dropping between
 two levels emits light at one sharp frequency rather than a smear.
 
 ### Energy is conserved, for any state
 
-Stationarity is about all observables in one special state. Here is the
-complementary statement: one special observable, $\langle H\rangle$, is
-conserved in *every* state. Since
+Stationarity is about all observables in one special state. There is a
+matching statement the other way round: one special observable, the energy,
+has a conserved expectation value $\langle H\rangle$ in *every* state. Since
 $U(t)=e^{-iHt/\hbar}$ is built purely out of $H$ (as a power series in
 $H$), it commutes with $H$: $U(t)H = HU(t)$, so $U^\dagger(t)HU(t)=H$
-exactly (using $U^\dagger(t)=U(-t)$, easily checked from the series).
+(using $U^\dagger(t)=U(-t)$, easily checked from the series).
 Then:
 
 $$
-\langle H\rangle_t = \langle\psi(t)|H|\psi(t)\rangle = \langle\psi(0)|U^\dagger(t)HU(t)|\psi(0)\rangle = \langle\psi(0)|H|\psi(0)\rangle = \langle H\rangle_0
+\begin{aligned}
+\langle H\rangle_t &= \langle\psi(t)|H|\psi(t)\rangle \\
+&= \langle\psi(0)|U^\dagger(t)HU(t)|\psi(0)\rangle \\
+&= \langle\psi(0)|H|\psi(0)\rangle = \langle H\rangle_0
+\end{aligned}
 $$
 
 The expectation value of total energy never changes under Schrödinger
-evolution. This is the quantum form of energy conservation, and the
+evolution with a time-independent $H$. This is the quantum form of energy conservation, and the
 argument used only that $U(t)$ is built from $H$, so it covers every
-state rather than the eigenstates alone.
+state, eigenstate or not.
 
 ## Why chemists call an orbital stationary
 
@@ -174,14 +216,17 @@ physics: an electron in a definite energy eigenstate of an atom (an
 underlying state vector never stops accruing phase. This is why textbook
 orbital pictures can be drawn as still images at all.
 
-A superposition of two orbitals is a different object. Its charge
-distribution sloshes back and forth at $\omega_{21}=(E_2-E_1)/\hbar$, and
-an oscillating charge distribution radiates. That is the mechanism behind
-atomic transitions and Rabi oscillations alike, and it is why an atom
-sitting in a single eigenstate is stable: with nothing oscillating, there
-is nothing to radiate.
+A superposition of two orbitals with different energies behaves
+differently. Its charge distribution oscillates at
+$\omega_{21}=(E_2-E_1)/\hbar$, and when that oscillation moves charge from
+side to side, as in a superposition of $1s$ and $2p$, the oscillating
+dipole radiates. That is the semiclassical
+picture of an atomic transition, and it is why an isolated atom
+sitting in a single eigenstate does not radiate: with nothing oscillating,
+there is nothing to radiate. A real excited atom still decays, because it
+couples to the radiation field, which this isolated-system model leaves out.
 
-## Stationarity checked on an explicit Hamiltonian
+## Worked example: checking stationarity
 
 **Verify stationarity directly for $H=\tfrac{\hbar\omega}{2}Z$,
 $|\psi(0)\rangle=|0\rangle$ (an eigenstate, with $H|0\rangle =
@@ -189,18 +234,17 @@ $|\psi(0)\rangle=|0\rangle$ (an eigenstate, with $H|0\rangle =
 
 By the formula above, $|\psi(t)\rangle = e^{-i(\hbar\omega/2)t/\hbar}|0\rangle
 = e^{-i\omega t/2}|0\rangle$, which is what the rotation formula gave in
-the last lesson's practice question 1. The probability of measuring
+practice question 1 of the Time Evolution lesson. The probability of measuring
 $|0\rangle$ again is $|e^{-i\omega t/2}|^2\cdot|\langle0|0\rangle|^2 =
 1\cdot1 = 1$ for every $t$.
 
 Now contrast $|\psi(0)\rangle=|+\rangle$ under the same $H$. Here
 $E_0=+\hbar\omega/2$ and $E_1=-\hbar\omega/2$, so the gap is
 $E_1-E_0=-\hbar\omega$ and the relative phase turns at $\omega$. That
-reproduces the $\cos^2(\omega t/2)$ revival curve from the previous
-lesson without redoing the algebra: one energy gap, one oscillation
-frequency.
+reproduces the $\cos^2(\omega t/2)$ revival curve from the Time Evolution lesson without redoing the algebra, since one energy gap gives one
+oscillation frequency.
 
-## The vector does change; the predictions do not
+## Common mistakes about stationary states
 
 <Callout type="mistake">
 **Believing "stationary" means the <Term id="quantum-state">state vector</Term> doesn't change at all.**
@@ -210,17 +254,17 @@ follows from that phase being unobservable, not from the phase being
 absent.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming energy conservation only holds for eigenstates of $H$.** The
 derivation above shows $\langle H\rangle$ is conserved for *any* initial
-state. Note also what it does not say. The individual probabilities of
-measuring each energy are frozen too, for the same reason; but the
-probabilities of measuring *other* observables are free to oscillate, and
-in a superposition of two energies generally do. A frozen
-$\langle H\rangle$ is not a frozen system.
+state. The individual probabilities of measuring each energy are frozen
+too, for the same reason. The probabilities of measuring *other*
+observables are free to oscillate, though, and in a superposition of two
+energies they generally do, so a frozen $\langle H\rangle$ doesn't mean a
+frozen system.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Is a state that starts as a 50/50 superposition of two *different*
    $H$-eigenstates a stationary state? Justify your answer using the
@@ -230,8 +274,7 @@ $\langle H\rangle$ is not a frozen system.
    <summary>Answer</summary>
 
    No, provided the two eigenstates carry *different energies*. If they
-   happen to be degenerate, the answer flips to yes, and that exception is
-   worth keeping in view.
+   happen to be degenerate the answer is yes, so keep that exception in mind.
 
    Take the main case first. Write $|\psi(0)\rangle =
    \tfrac{1}{\sqrt2}(|1\rangle+|2\rangle)$ with $H|n\rangle=E_n|n\rangle$
@@ -249,33 +292,32 @@ $\langle H\rangle$ is not a frozen system.
    which does nothing:
 
    $$
-   \langle e|\psi(t)\rangle = \frac12\left(1+e^{-i\omega_{21}t}\right), \qquad P(e,t) = \frac{1+\cos\omega_{21}t}{2}
+   \begin{aligned}
+   \langle e|\psi(t)\rangle &= \frac12\left(1+e^{-i\omega_{21}t}\right) \\
+   P(e,t) &= \frac{1+\cos\omega_{21}t}{2}
+   \end{aligned}
    $$
 
    with $\omega_{21}=(E_2-E_1)/\hbar$. That runs from $1$ down to $0$ and
    back, so the state is not stationary. The concrete instance is the
-   previous lesson's worked example: $|+\rangle$ under
+   Time Evolution worked example: $|+\rangle$ under
    $H=\tfrac{\hbar\omega}{2}Z$ is a 50/50 mix of the two $H$-eigenstates
    $|0\rangle$ and $|1\rangle$, and $P(+)=\cos^2(\omega t/2)$ visibly
    oscillates.
 
-   The wrong turn is to test the wrong observable and conclude the state
-   *is* stationary. Measure the energy itself and you get
+   The choice of observable matters. Measure the energy itself and you get
    $P(E_1)=P(E_2)=\tfrac12$ forever, because each component's phase has
-   magnitude $1$. Measure anything else diagonal in the energy basis and
-   the same thing happens. Those probabilities really are frozen, and
-   they are frozen for every state, as the callout above notes. Concluding
-   from them that nothing moves is testing only the observables that were
-   never going to reveal the motion. Stationarity is a claim about all
-   observables, so it takes one counterexample to refute and no finite
-   number of confirmations to establish.
+   magnitude $1$, and those probabilities are frozen in every state.
+   Stationarity is a claim about all observables, so one observable that moves
+   refutes it, while one that stays put, like the energy here, does not
+   establish it.
 
    Now the exception. If $E_1=E_2$, the two eigenstates are degenerate and
    $\omega_{21}=0$; the relative phase never turns, the superposition is
    itself an eigenstate of $H$, and it is stationary. So "two different
    eigenstates" is not the right hypothesis on its own. What drives the
-   motion is two different *eigenvalues*, which is the same lesson the
-   Bohr condition teaches: gaps, not labels.
+   motion is two different *eigenvalues*, and the Bohr condition says the
+   same, since it depends only on the gap.
 
    </details>
 
@@ -294,15 +336,18 @@ $\langle H\rangle$ is not a frozen system.
    H|1\rangle = \frac{\hbar\omega}{2}Z|1\rangle = -\frac{\hbar\omega}{2}|1\rangle, \qquad E_1 = -\frac{\hbar\omega}{2}
    $$
 
-   The sign is the whole content of this question, and it is where the
-   mistake lives. Then the eigenstate result applies directly:
+   The sign is what people get wrong here. Then the eigenstate result
+   applies directly:
 
    $$
-   |\psi(t)\rangle = e^{-iE_1t/\hbar}|1\rangle = e^{-i(-\hbar\omega/2)t/\hbar}|1\rangle = e^{+i\omega t/2}|1\rangle
+   \begin{aligned}
+   |\psi(t)\rangle &= e^{-iE_1t/\hbar}|1\rangle \\
+   &= e^{-i(-\hbar\omega/2)t/\hbar}|1\rangle = e^{+i\omega t/2}|1\rangle
+   \end{aligned}
    $$
 
    The phase turns the *other way* from the $|0\rangle$ case in the
-   previous lesson, which picked up $e^{-i\omega t/2}$. Two counter-
+   Time Evolution lesson, which picked up $e^{-i\omega t/2}$. Two counter-
    rotating phases, one per level, differing by $\omega t$ in total: that
    difference is what drove the worked example's oscillation, and it is
    why the gap and not the individual energies sets the frequency.
@@ -311,50 +356,54 @@ $\langle H\rangle$ is not a frozen system.
    all:
 
    $$
-   P(1,t) = \left|\langle1|\psi(t)\rangle\right|^2 = \left|e^{+i\omega t/2}\right|^2\left|\langle1|1\rangle\right|^2 = 1\cdot1 = 1
+   \begin{aligned}
+   P(1,t) &= \left|\langle1|\psi(t)\rangle\right|^2 \\
+   &= \left|e^{+i\omega t/2}\right|^2\left|\langle1|1\rangle\right|^2 = 1\cdot1 = 1
+   \end{aligned}
    $$
 
    using $|e^{i\alpha}|=1$ for real $\alpha$. So the state is certain to
    be found in $|1\rangle$ at every instant, and by the same argument
    every other observable's probabilities are frozen too.
 
-   The instructive contrast is with what the *vector* did. It moved
-   continuously the whole time, all the way around the unit circle in the
-   complex plane once every $t=4\pi/\omega$. Stationary never meant
-   motionless. It means the motion is entirely in a direction no
-   measurement can see, which is precisely Postulate 1's phase-invariance
-   clause doing physical work rather than sitting there as a technicality.
+   Compare that with what the *vector* did. It moved continuously the
+   whole time, all the way around the unit circle in the complex plane once
+   every $t=4\pi/\omega$. Stationary never meant motionless. It means the
+   motion is entirely in a direction no measurement can see, which is
+   Postulate 1's phase-invariance clause at work.
 
    </details>
 
-3. Explain why $\langle H\rangle$ being exactly conserved for every state
-   is a *stronger* statement than "energy eigenstates are stationary,"
-   and what extra case that covers.
+3. What does the conservation of $\langle H\rangle$ in every state cover
+   that "energy eigenstates are stationary" does not?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    Because stationarity only ever speaks about eigenstates, and almost no
    state is one. The extra case is every superposition of two or more
-   energies, which is where all the interesting physics happens.
+   energies, which is where things change in time.
 
    Be precise about what each statement quantifies over. Stationarity
    says: *for eigenstates of $H$*, all observables have frozen
    statistics. Conservation of $\langle H\rangle$ says: *for every state
-   whatsoever*, one particular number is frozen. So the comparison worth
-   making is over which states each result licenses a claim about
-   $\langle H\rangle$, and there stationarity covers a vanishingly small
-   set while the conservation theorem covers all of them.
+   whatsoever*, one particular number is frozen. So compare the states for
+   which each result tells you something about $\langle H\rangle$.
+   Stationarity covers a vanishingly small set, and the conservation theorem
+   covers all of them.
 
-   The proof is what makes this visible. It never mentioned eigenstates:
+   The proof never mentioned eigenstates:
 
    $$
-   \langle H\rangle_t = \langle\psi(0)|U^\dagger(t)HU(t)|\psi(0)\rangle = \langle\psi(0)|H|\psi(0)\rangle
+   \begin{aligned}
+   \langle H\rangle_t &= \langle\psi(0)|U^\dagger(t)HU(t)|\psi(0)\rangle \\
+   &= \langle\psi(0)|H|\psi(0)\rangle
+   \end{aligned}
    $$
 
    because $U(t)=e^{-iHt/\hbar}$ is a power series in $H$ and therefore
    commutes with $H$. Nothing was assumed about $|\psi(0)\rangle$ beyond
-   its being a state, so the argument applies unchanged to the wildest
+   its being a state, so the argument applies unchanged to any
    superposition.
 
    The extra case in concrete terms: take $|+\rangle$ under
@@ -364,25 +413,20 @@ $\langle H\rangle$ is not a frozen system.
    \tfrac{\hbar\omega}{2}\langle Z\rangle = 0$ at every instant, because
    the state stays an equal mix of $+\tfrac{\hbar\omega}{2}$ and
    $-\tfrac{\hbar\omega}{2}$ forever. Energy is conserved in a system that
-   is emphatically not standing still.
+   isn't standing still.
 
-   Two guardrails on this answer.
-
-   First, the conservation theorem is not simply a superset of
-   stationarity. Stationarity freezes *every* observable in an eigenstate,
-   while conservation freezes only $\langle H\rangle$ across all states.
-   Neither statement contains the other outright; what is stronger is
-   specifically the claim about $\langle H\rangle$, and specifically in
-   the range of states it applies to.
-
-   Second, do not slide from "$\langle H\rangle$ is conserved" to "nothing
-   changes." The warning callout above makes the point: the energy
-   *distribution* is frozen too, for the same reason, but every other
-   observable is free to oscillate and in a two-energy superposition
-   generally does. A conserved energy is a constraint on the motion, not
-   an absence of it.
+   Neither statement contains the other. Stationarity freezes *every*
+   observable, but only in eigenstates. Conservation reaches every state, but
+   it freezes only the energy, so in a superposition of two energies other
+   observables still oscillate.
 
    </details>
+
+<ChallengePrompt prompt="Add a constant to the Hamiltonian: H' = (ħω/2)Z + 5ħω·I, so every energy shifts up by 5ħω. Recompute |ψ(t)⟩ for |ψ(0)⟩ = |+⟩ and find P(+, t).">
+  Every eigenvalue moves, so both phase factors change. Pull out the
+  common factor as the derivation above does, and see whether anything
+  measurable survives the shift.
+</ChallengePrompt>
 
 <PracticeLinks problems={practiceProblems} />
 
@@ -392,23 +436,8 @@ $\langle H\rangle$ is not a frozen system.
   the same vector, times an overall phase.
 - Because <Term id="global-relative-phase">global phase</Term> is unobservable, every measurement probability for
   such a state is constant in time. That is what "stationary" means.
-- A superposition of two eigenstates oscillates at
+- A superposition of two eigenstates with different energies oscillates at
   $\omega_{21}=(E_2-E_1)/\hbar$: energy *gaps* set every quantum
-  frequency, and the zero point of energy never matters.
+  frequency, and where you put the zero of energy makes no difference.
 - $\langle H\rangle$ is conserved for *any* state, which follows from
   $U(t)$ commuting with $H$.
-
-## Shifting every eigenvalue at once
-
-<ChallengePrompt prompt="Add a constant to the Hamiltonian: H' = (ħω/2)Z + 5ħω·I, so every energy shifts up by 5ħω. Recompute |ψ(t)⟩ for |ψ(0)⟩ = |+⟩ and find P(+, t).">
-  Every eigenvalue moves, so both phase factors change. Pull out the
-  common factor as the derivation above does, and see whether anything
-  measurable survives the shift.
-</ChallengePrompt>
-
-<NextDiscovery>
-[The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator) applies everything so
-far, Hermitian operators, eigenvalues, stationary states, to the single
-most important solvable system in quantum mechanics, built entirely from
-an algebraic ladder-operator structure rather than calculus.
-</NextDiscovery>

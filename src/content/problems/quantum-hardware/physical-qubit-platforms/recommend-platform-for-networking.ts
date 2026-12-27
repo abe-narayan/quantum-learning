@@ -35,7 +35,6 @@ export const recommendPlatformForNetworking: MultipleChoiceProblem = {
   hints: [
     { text: "The task is transmission between two machines, not computation inside one." },
     { text: "Three of these platforms encode the qubit in something bolted to a chip or a trap." },
-    { text: "One platform's qubit carrier is already in motion by its nature." },
   ],
   solution: {
     steps: [{ description: "Photons are the fit here: light already travels, so a photonic qubit is the natural carrier for connecting physically separate quantum devices." }],
@@ -43,7 +42,7 @@ export const recommendPlatformForNetworking: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Matching a platform to an application means matching the application's binding requirement, here mobility, rather than picking the platform with the best headline number.",
-    whyCorrect: "The task is transport, and only one of these carriers moves on its own. A photon can be launched down a fibre to a second machine, while the other three platforms hold their qubits in place by design, which is what suits them to computing and not to linking.",
+    whyCorrect: "The task is transport, and only one of these carriers moves on its own. A photon can be launched down a fiber to a second machine, while the other three platforms hold their qubits in place by design, which is what suits them to computing and not to linking. Photons are not a free lunch: fiber loss cuts the arrival probability with distance, so a real link relies on heralded, repeat-until-success attempts.",
     whyWrong: [
       { optionId: "b", text: "Cites a real trapped-ion strength that applies to a stationary qubit. Coherence does not transport a state." },
       { optionId: "c", text: "Cites density at the endpoints, which is a fabrication property rather than a link property." },

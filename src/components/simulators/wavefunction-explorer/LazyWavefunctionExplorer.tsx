@@ -4,13 +4,13 @@ import dynamic from "next/dynamic";
 import { SimulatorErrorBoundary } from "@/components/simulators/SimulatorErrorBoundary";
 import { SimulatorSkeleton } from "@/components/simulators/SimulatorSkeleton";
 import { useDeferredMount } from "@/components/motion/useDeferredMount";
-import type { PresetId } from "./presets";
+import type { StartId } from "./model";
 
 const WavefunctionExplorer = dynamic(
   () => import("./WavefunctionExplorer").then((mod) => mod.WavefunctionExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="wavefunction-explorer" variant="standard" />,
   }
 );
 
@@ -21,8 +21,8 @@ export function LazyWavefunctionExplorer({
   initialPresetId,
   showMeanSpreadOverlay,
 }: {
-  initialPresetId?: PresetId;
-  /** Forwarded to WavefunctionCanvas; draws ⟨x⟩ and Δx on the density plot. */
+  initialPresetId?: StartId;
+  /** Shades the chance within one spread of the average position. */
   showMeanSpreadOverlay?: boolean;
 } = {}) {
   const { ref, ready } = useDeferredMount<HTMLDivElement>();
@@ -33,7 +33,7 @@ export function LazyWavefunctionExplorer({
         {ready ? (
           <WavefunctionExplorer initialPresetId={initialPresetId} showMeanSpreadOverlay={showMeanSpreadOverlay} />
         ) : (
-          <SimulatorSkeleton variant="standard" />
+          <SimulatorSkeleton name="wavefunction-explorer" variant="standard" />
         )}
       </SimulatorErrorBoundary>
     </div>

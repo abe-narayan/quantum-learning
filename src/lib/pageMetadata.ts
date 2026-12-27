@@ -25,6 +25,22 @@ import { BASE_URL, SITE_NAME } from "./structuredData";
 
 export { BASE_URL, SITE_NAME };
 
+/**
+ * Cuts a description for a meta tag to under 160 characters, the length search
+ * results show. Ends on a full sentence when one reaches at least half way,
+ * otherwise on a whole word with an ellipsis.
+ */
+export function clampDescription(text: string): string {
+  const s = text.replace(/\s+/g, " ").trim();
+  if (s.length < 160) return s;
+  let end = 0;
+  for (const match of s.slice(0, 160).matchAll(/[.?!](?=\s+[A-Z])/g)) end = match.index + 1;
+  if (end >= 80 && end < 160) return s.slice(0, end);
+  const space = s.lastIndexOf(" ", 158);
+  const head = s.slice(0, space > 0 ? space : 158);
+  return `${head.replace(/[\s,;:([-]+$/, "")}…`;
+}
+
 /** Absolute canonical URL for a site-root-relative path (e.g. "/about"). */
 export function canonicalUrl(path: string): string {
   return `${BASE_URL}${path}`;
@@ -81,12 +97,14 @@ export function pageOpenGraph(opts: {
   /** Absolute canonical URL. Omitted for pages with no URL of their own (the 404). */
   url?: string;
   type?: "website" | "article";
+  /** A page's own card; omitted, the site-wide card above. */
+  images?: { url: string; width: number; height: number; alt?: string }[];
 }): Metadata["openGraph"] {
   const shared = {
     title: opts.title,
     description: opts.description,
     siteName: SITE_NAME,
-    images: SITE_OG_IMAGES,
+    images: opts.images ?? SITE_OG_IMAGES,
     ...(opts.url ? { url: opts.url } : {}),
   };
   return opts.type === "article"

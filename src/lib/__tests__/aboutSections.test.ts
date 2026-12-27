@@ -1,47 +1,38 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { COURSES } from "@/lib/content/curriculum";
+import { LESSON_METAS } from "@/lib/content/lessonMeta.generated";
 
 /**
  * ============================================================
- * /about's "On this page" anchors
+ * /about's section anchors
  * ============================================================
- * /about is the page a reader opens when they are deciding whether to believe
- * the curriculum, and the two sections that answer that — how the content is
- * checked, and what the site refuses to claim — sat about 2,400px and 3,400px
- * down a 4,916px page at 375px wide. The strip of in-page anchors at the top
- * is the shortest route to them.
- *
- * An `href="#foo"` with no `id="foo"` in the document does nothing at all: no
- * navigation, no console error, no failing build. The heading is right there
- * in the same file, so the only way the link and the target come apart is a
- * later edit to one of them — which is exactly the edit nobody re-tests. Read
- * as source rather than rendered because the page is an async server component
- * that walks the lesson and problem registries to build its readouts, and the
- * question here is about static markup.
+ * Each section heading keeps an id so that "how you can use the lessons" can be
+ * linked to, and the "On this page" rail links to them. An `id` that
+ * lost its heading, or a heading that lost its scroll margin, fails silently.
+ * Read as source because the page is a server component.
  */
 
 const PAGE = readFileSync(path.resolve(import.meta.dirname, "../../app/about/page.tsx"), "utf8");
 
-/** The `ABOUT_SECTIONS` entries, read out of the page's own source. */
-const sections = [...PAGE.matchAll(/\{ id: "([^"]+)", label: "([^"]+)" \}/g)].map((match) => ({
-  id: match[1],
-  label: match[2],
-}));
+/** The anchors other pages and readers already link to. */
+const ANCHORS = ["who-made-this", "how-it-is-taught", "who-it-is-for", "verification", "using-the-lessons"];
+
+const sections = ANCHORS.map((id) => ({ id }));
 
 describe("/about section anchors", () => {
-  it("declares the four sections the page is built from", () => {
-    expect(sections.map((section) => section.id)).toEqual([
-      "how-it-is-taught",
-      "who-it-is-for",
-      "verification",
-      "scope",
-    ]);
+  it("lists every section heading in the rail, in page order", () => {
+    const headings = [...PAGE.matchAll(/<h2[^>]*?\sid="([^"]+)"/g)].map((match) => match[1]);
+    const rail = [...PAGE.matchAll(/\{ id: "([^"]+)", text:/g)].map((match) => match[1]);
+    expect(headings).toEqual(ANCHORS);
+    expect(rail).toEqual(headings);
   });
 
   it("has exactly one heading carrying each anchor id", () => {
     for (const section of sections) {
-      const occurrences = [...PAGE.matchAll(new RegExp(`id="${section.id}"`, "g"))].length;
+      // `\s`, so the rail's `{ id: "..." }` entries are not counted.
+      const occurrences = [...PAGE.matchAll(new RegExp(`\\sid="${section.id}"`, "g"))].length;
       expect(occurrences, `#${section.id} has ${occurrences} targets, not 1`).toBe(1);
       // On a heading, not on some wrapper: the browser scrolls the id into
       // view, and landing on a panel's top edge with the heading above the
@@ -53,7 +44,7 @@ describe("/about section anchors", () => {
   });
 
   it("clears the sticky header when it scrolls a section into view", () => {
-    // The header is `sticky top-0` at `h-16` (64px). Without a scroll margin
+    // The header is sticky, 72px high (60px on phones). Without a scroll margin
     // the browser puts the heading at y=0, i.e. underneath the header, so the
     // anchor appears to land one heading too far down.
     for (const section of sections) {
@@ -64,12 +55,18 @@ describe("/about section anchors", () => {
       ).toContain("scroll-mt-");
     }
   });
+});
 
-  it("keeps each chip a 44px target", () => {
-    // Four chips wrapping onto two rows on a phone, which is the arrangement
-    // WCAG 2.5.8's spacing exception cannot rescue. Same `inline-flex
-    // min-h-11` idiom the footer's reference links and the breadcrumbs use.
-    const strip = PAGE.slice(PAGE.indexOf('aria-label="On this page"'));
-    expect(strip.slice(0, 1200)).toContain("inline-flex min-h-11 items-center");
+describe("/about and unfinished courses", () => {
+  it("does not say the courses are partly written when every module has a lesson", () => {
+    const written = new Set(LESSON_METAS.map((lesson) => lesson.slug));
+    const unwritten = COURSES.flatMap((course) =>
+      course.modules
+        .map((module) => `${course.pillar}/${course.slug}/${module.slug}`)
+        .filter((slug) => !written.has(slug)),
+    );
+    if (unwritten.length === 0) {
+      expect(PAGE).not.toMatch(/uneven|how much of it is\s+written/i);
+    }
   });
 });

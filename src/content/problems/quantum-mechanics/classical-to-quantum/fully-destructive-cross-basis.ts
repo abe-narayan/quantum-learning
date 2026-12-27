@@ -3,7 +3,7 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const fullyDestructiveCrossBasis: NumericProblem = {
   meta: {
     slug: "fully-destructive-cross-basis",
-    title: "Fully Destructive Interference in a Different Basis",
+    title: "A Phase of π, Measured in the X Basis",
     course: "classical-to-quantum",
     lesson: "quantum-mechanics/classical-to-quantum/superposition-interference-and-phase",
     difficulty: "beginner",
@@ -22,10 +22,10 @@ export const fullyDestructiveCrossBasis: NumericProblem = {
     type: "numeric",
     value: 0,
     tolerance: 0.01,
-    incorrectFeedback: "cos(π) = -1. Substitute into (1+cosφ)/2.",
+    incorrectFeedback: "$\\cos(\\pi) = -1$. Substitute into $(1+\\cos\\varphi)/2$.",
     nearMisses: [
-      { value: 1, feedback: "1 is P(−). At φ = π the state is |−⟩, so all the weight sits on the other X-basis outcome." },
-      { value: 0.5, feedback: "0.5 is the φ = π/2 case, where the interference term drops out. At φ = π the term is at its most negative and cancels the 1 entirely." },
+      { value: 1, feedback: "1 is $P(-)$. At $\\varphi = \\pi$ the state is $|-\\rangle$, so all the weight sits on the other X-basis outcome." },
+      { value: 0.5, feedback: "0.5 is the $\\varphi = \\pi/2$ case, where the interference term drops out. At $\\varphi = \\pi$ the term is at its most negative and cancels the 1 entirely." },
     ],
   },
   hints: [
@@ -40,8 +40,8 @@ export const fullyDestructiveCrossBasis: NumericProblem = {
     finalAnswer: "$P(+) = 0$",
   },
   explanation: {
-    correctIdea: "At φ=π, the interference is fully destructive in the |+⟩ direction: the state is |−⟩.",
-    whyCorrect: "1/√2(|0⟩ - |1⟩) is exactly |−⟩, which has zero overlap with |+⟩ by orthogonality.",
-    whyWrong: ["Answering 0.5 would be the 'no interference' case (φ=π/2), not the fully destructive case."],
+    correctIdea: "At $\\varphi = \\pi$, the interference is fully destructive in the $|+\\rangle$ direction: the state is $|-\\rangle$.",
+    whyCorrect: "$1/\\sqrt{2}(|0\\rangle  -|1\\rangle)$ is exactly $|-\\rangle$, which has zero overlap with $|+\\rangle$ by orthogonality.",
+    whyWrong: ["Answering 0.5 would be the 'no interference' case $(\\varphi = \\pi/2)$, not the fully destructive case."],
   },
 };

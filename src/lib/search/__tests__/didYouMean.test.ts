@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SearchEntry } from "../types";
 import { prepareSearchEntries } from "../match";
-import { boundedEditDistance, buildSuggestionVocabulary, suggestCorrection } from "../didYouMean";
+import { boundedEditDistance, correctWord, isMisspelling, suggestCorrection } from "../didYouMean";
+import { lexiconOf } from "../lexicon";
 
 function entry(title: string, description = "A description with no unusual words in it."): SearchEntry {
   return { type: "term", title, description, href: "/glossary#x" };
@@ -49,23 +50,21 @@ describe("boundedEditDistance", () => {
   });
 });
 
-describe("buildSuggestionVocabulary", () => {
-  it("collects title words only, skipping words too short to correct", () => {
-    const words = buildSuggestionVocabulary(CORPUS).map((item) => item.word);
-    expect(words).toContain("entanglement");
-    expect(words).toContain("measurement");
-    // "and", "the" are below MIN_CORRECTABLE_LENGTH, and description prose is
-    // deliberately not a source of suggestions.
-    expect(words).not.toContain("and");
-    expect(words).not.toContain("the");
-    expect(words).not.toContain("description");
+describe("the words a misspelt one is held against", () => {
+  it("are those of titles, long enough to correct, and never prose", () => {
+    expect(suggest("entanglememt")).toBe("entanglement");
+    expect(suggest("measurmnt")).toBe("measurement");
+    // "The" is too short, and "description" stands in every description here.
+    expect(suggest("thw")).toBeNull();
+    expect(suggest("descriptoin")).toBeNull();
   });
 
-  it("counts how many titles each word appears in", () => {
+  it("count how many titles each stands in", () => {
     const corpus = prepareSearchEntries([entry("Quantum Gates"), entry("Quantum Circuits"), entry("Ancilla")]);
-    const counts = new Map(buildSuggestionVocabulary(corpus).map((item) => [item.word, item.count]));
+    const counts = new Map(lexiconOf(corpus).words.map((word) => [word.raw, word.names]));
     expect(counts.get("quantum")).toBe(2);
     expect(counts.get("ancilla")).toBe(1);
+    expect(counts.get("description")).toBe(0);
   });
 });
 
@@ -114,5 +113,63 @@ describe("suggestCorrection", () => {
 
   it("returns null against an empty index", () => {
     expect(suggestCorrection(["entanglment"], [])).toBeNull();
+  });
+});
+
+describe("correctWord, which answers at once", () => {
+  const correct = (word: string, last = false) => correctWord(word, lexiconOf(CORPUS).words, last);
+
+  it.each([
+    ["entanglment", "entanglement"],
+    ["enganglement", "entanglement"],
+    ["measurment", "measurement"],
+    ["qantum", "quantum"],
+    ["superpozition", "superposition"],
+  ])("reads %s as %s", (typed, meant) => {
+    expect(correct(typed)).toBe(meant);
+  });
+
+  it("does not read one word as another that happens to be close", () => {
+    // "Healing" is two letters from "scaling" and "games" one from "gates".
+    const lexicon = lexiconOf(prepareSearchEntries([entry("Scaling Challenges"), entry("Quantum Gates")]));
+    expect(correctWord("healing", lexicon.words, false)).toBeNull();
+    expect(correctWord("games", lexicon.words, false)).toBeNull();
+  });
+
+  const among = (word: string, ...titles: string[]) =>
+    correctWord(word, lexiconOf(prepareSearchEntries(titles.map((title) => entry(title)))).words, false);
+
+  it.each([
+    ["sfere", "Sphere"],
+    ["foton", "Photon"],
+    ["theroem", "Theorem"],
+    // Taken for a plural, these lost a letter before they were compared.
+    ["clamis", "Claims"],
+    ["qubtis", "Qubits"],
+    ["boundraies", "Boundaries"],
+  ])("reads %s, spelt by ear or with two letters swapped, as %s", (typed, title) => {
+    expect(among(typed, title)).toBe(title.toLowerCase());
+  });
+
+  it.each([
+    ["sensor", "Tensor"],
+    ["phonon", "Photon"],
+    ["zeno", "Zero"],
+    ["qudit", "Qubit"],
+    ["cation", "Action"],
+  ])("knows that %s is a word of its own, not %s", (typed, title) => {
+    expect(among(typed, title)).toBeNull();
+    expect(suggestCorrection([typed], prepareSearchEntries([entry(title)]))).toBeNull();
+  });
+
+  it("tells a misspelling from another form of a word", () => {
+    expect(isMisspelling("hamiltonion", "hamiltonian")).toBe(true);
+    expect(isMisspelling("entanglment", "entanglement")).toBe(true);
+    expect(isMisspelling("measured", "measure")).toBe(false);
+  });
+
+  it("recognizes a misspelt word before it is finished, and only the last one", () => {
+    expect(correct("telepotr", true)).toBe("teleportation");
+    expect(correct("telepotr", false)).toBeNull();
   });
 });

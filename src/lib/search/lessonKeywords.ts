@@ -112,8 +112,15 @@
  * query the keyword set was added for. So this constant is now AT its recall
  * floor and cannot absorb the next content growth. The gzip ceiling was raised
  * in the same change, deliberately and once; see `clientBoundary.test.ts`.
+ *
+ * Back to 600 on 2026-12-27. Two things had made room: the file is packed
+ * (`pack.ts`), and words that every lesson uses alike ("explain", "summary") or
+ * that its title already holds no longer take any of the budget. What it buys is
+ * names ("stark-effect") and the words few other lessons use, without which a
+ * student's "zeeman splitting" found nothing. The index is 441 KB raw and 136 KB
+ * gzip with it, under both ceilings.
  */
-export const LESSON_KEYWORD_BUDGET = 540;
+export const LESSON_KEYWORD_BUDGET = 600;
 
 /**
  * Greek letters and the two physics glyphs that behave like them, mapped onto
@@ -164,13 +171,13 @@ const NOTATION_WORDS: Array<[RegExp, string]> = [
   // `!` of `\neq`-style prose or a `!==` in an embedded expression.
   [/[A-Za-z0-9})\]]!/, "factorial"],
   [/\\dagger|†/, "dagger adjoint"],
-  [/\\otimes|⊗/, "tensor product"],
-  [/\\sqrt|√/, "square root"],
+  [/\\otimes|⊗/, "tensor-product"],
+  [/\\sqrt|√/, "square-root"],
   [/\\sum/, "summation"],
   [/\\int\b/, "integral"],
-  [/\\partial|∂/, "partial derivative"],
+  [/\\partial|∂/, "partial-derivative"],
   [/\\nabla|∇/, "gradient"],
-  [/\\hbar|ħ/, "planck constant"],
+  [/\\hbar|ħ/, "planck-constant"],
   [/\\infty|∞/, "infinity"],
 ];
 
@@ -199,7 +206,14 @@ const FUNCTION_WORDS = new Set(
     "so some still such take taken than that the their them then there these they thing things think this " +
     "those though three through thus to too two under until up upon us use used uses using very via was way " +
     "we well were what when where whether which while who whom why will with within without would yet you " +
-    "your yours"
+    "your yours " +
+    // What objectives and headings say about every lesson alike.
+    "across against apply applying assuming behind calculate check checked common compute computing correct " +
+    "correctly derive derived describe directly distinguish exact exactly example examples expecting explain " +
+    "explains explicitly express expressed first following identify instead introduce introduced mistake " +
+    "mistakes misreading misreadings physically practice problem problems prove question questions reading " +
+    "recognize require required requires result resulting results second setup show showing shows somewhere " +
+    "starting state states step steps summary third trusted trusting verify works write writing wrong yourself"
   ).split(" ")
 );
 
@@ -239,11 +253,73 @@ function bodyOf(source: string): string {
   return body.replace(/```[\s\S]*?```/g, " ");
 }
 
+/** The running text of a body: no math, no markup, no link targets. */
+function proseOf(body: string): string {
+  return body
+    .replace(/\$\$[\s\S]*?\$\$/g, " ")
+    .replace(/\$[^$\n]*\$/g, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\]\([^)]*\)/g, "] ")
+    .replace(/https?:\/\/\S+/g, " ");
+}
+
+/** How many times one name is kept, each with the word that follows it. */
+const NAME_USES = 2;
+
+/** What the figures of a body show. It stands in attributes, so `proseOf` drops
+ *  it, and is often the only place that says "white dwarf". */
+function captionsOf(body: string): string {
+  return [...body.matchAll(/\s(?:caption|alt)="([^"]+)"/g)].map((match) => match[1]).join(" ");
+}
+
+/** How often each longer word stands in a lesson's running text and captions,
+ *  for the generator to find the words that few other lessons use. */
+export function wordCounts(source: string): Map<string, number> {
+  const counts = new Map<string, number>();
+  const body = bodyOf(source);
+  for (const word of proseOf(`${captionsOf(body)} ${body}`).toLowerCase().match(/\p{L}{4,}/gu) ?? []) {
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** Characters of the budget that such words may take. */
+const RARE_WORDS_BUDGET = 150;
+
+/**
+ * Names in the running text, with the word they are attached to: "stark-effect",
+ * "zeeman-splitting", "bernstein-vazirani". A lesson often treats a named effect
+ * without putting it in a heading, and its name is all that a student who was
+ * set it as homework has to search with.
+ *
+ * A name is a capitalized word inside a sentence that the lesson never writes in
+ * lower case. Words cited from a title ("Wave Mechanics") fail that.
+ */
+function namesIn(body: string): string[] {
+  const prose = proseOf(body.replace(/^#.*$/gm, " ").replace(/\bet al\b/g, " ")).replace(/\s+/g, " ");
+  const lowercase = new Set(prose.match(/\b[a-z]{3,}/g));
+  const names: string[] = [];
+  const uses = new Map<string, number>();
+  for (const [, name, next] of prose.matchAll(
+    /[\p{Ll}\d,;)] ((?:\p{Lu}\p{Ll}{2,}(?:['’]s)?[- ]?)+)(?:(?<= )(\p{Ll}{3,}))?/gu
+  )) {
+    const words = name.trim().replace(/['’]s\b/g, "").split(/[- ]/);
+    if (words.some((word) => lowercase.has(word.toLowerCase()))) continue;
+    const written = words.join("-");
+    const used = uses.get(written) ?? 0;
+    uses.set(written, used + 1);
+    // "Alice" and "Bob" do something in every other sentence.
+    if (used < NAME_USES) names.push(next && !FUNCTION_WORDS.has(next) ? `${written}-${next}` : written);
+  }
+  return names;
+}
+
 /**
  * Candidate term strings, **in descending order of value**, because the budget
  * truncates the tail.
  *
- * The order is the argument: a lesson's objectives and headings are the
+ * The order is the argument: the short terms it sets in bold are the ones it
+ * defines, and almost a third of them used to be cut; a lesson's objectives and headings are the
  * author's own summary of what it teaches, its `<Term>` links are the concepts
  * it explicitly hands to the glossary, and the notation words are one word
  * apiece for symbols with no spelling. Bold runs and `title=` attributes come
@@ -256,6 +332,11 @@ function candidateStrings(source: string, objectives: readonly string[]): string
   const body = bodyOf(source);
   const parts: string[] = [];
 
+  // Two or three bold words name something ("dynamical decoupling"), where one
+  // is often mere stress ("exactly") and more are a sentence. Tied with a
+  // hyphen, so that the query is found to be a phrase of the lesson.
+  const bold = [...body.matchAll(/\*\*([^*]{2,160})\*\*/g)].map((match) => stripMarkup(match[1]).trim());
+  for (const run of bold) if (/^[\p{L}’'-]+(?:\s+[\p{L}’'-]+){1,2}$/u.test(run)) parts.push(run.replace(/\s+/g, "-"));
   for (const objective of objectives) parts.push(stripMarkup(objective));
   for (const match of body.matchAll(/^#{2,6}\s+(.+)$/gm)) parts.push(stripMarkup(match[1]));
   for (const match of body.matchAll(/<Term\s+id="([^"]+)"\s*>([^<]{0,160})<\/Term>/g)) {
@@ -272,7 +353,9 @@ function candidateStrings(source: string, objectives: readonly string[]): string
     if (pattern.test(math)) parts.push(word);
   }
 
-  for (const match of body.matchAll(/\*\*([^*]{2,160})\*\*/g)) parts.push(stripMarkup(match[1]));
+  parts.push(...namesIn(body));
+
+  parts.push(...bold);
   for (const match of body.matchAll(/\stitle="([^"]{2,160})"/g)) parts.push(stripMarkup(match[1]));
 
   // Hyphenated compounds, from prose with math, JSX, link targets and bare
@@ -280,13 +363,7 @@ function candidateStrings(source: string, objectives: readonly string[]): string
   // `[…](/lessons/quantum-computing/qubits-and-quantum-states/…)` donates its
   // own route as three "compounds", and the busiest lessons filled a third of
   // their budget with slugs of other lessons.
-  const prose = body
-    .replace(/\$\$[\s\S]*?\$\$/g, " ")
-    .replace(/\$[^$\n]*\$/g, " ")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\]\([^)]*\)/g, "] ")
-    .replace(/https?:\/\/\S+/g, " ");
-  for (const match of prose.matchAll(/\b[a-z]{2,}(?:-[a-z]{2,})+\b/g)) parts.push(match[0]);
+  for (const match of proseOf(body).matchAll(/\b[a-z]{2,}(?:-[a-z]{2,})+\b/g)) parts.push(match[0]);
 
   return parts;
 }
@@ -306,12 +383,23 @@ function candidateStrings(source: string, objectives: readonly string[]): string
  * characters — which is why the transliteration above must not insert a space
  * around `θ`.
  */
-export function extractLessonKeywords(source: string, objectives: readonly string[] = []): string {
-  const seen = new Set<string>();
+export function extractLessonKeywords(
+  source: string,
+  objectives: readonly string[] = [],
+  /** Title and description, whose words are matched there already. */
+  summary = "",
+  /** Words this lesson keeps coming back to and few others use, best first:
+   *  "hyperfine", "subadditivity". Someone who types one means this lesson. */
+  rare: readonly string[] = []
+): string {
+  const seen = new Set<string>(summary.toLowerCase().match(/[a-z]{3,}/g));
   const kept: string[] = [];
   let remaining = LESSON_KEYWORD_BUDGET;
 
-  for (const raw of transliterate(candidateStrings(source, objectives).join(" ")).split(/\s+/)) {
+  let rareRemaining = RARE_WORDS_BUDGET;
+  const own = rare.filter((word) => (rareRemaining -= word.length + 1) >= 0);
+
+  for (const raw of transliterate([...own, ...candidateStrings(source, objectives)].join(" ")).split(/\s+/)) {
     const token = raw
       .normalize("NFD")
       .replace(/\p{M}/gu, "")

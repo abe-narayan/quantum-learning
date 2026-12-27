@@ -14,7 +14,7 @@ export const whyFillingOrderDeviates: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Real multi-electron atoms fill 4s before 3d, even though n=3<n=4. Name the specific physical effect responsible, and explain why it depends on l as well as n.",
+    prompt: "Real multi-electron atoms fill 4s before 3d, even though $n = 3 < n = 4$. Name the specific physical effect responsible, and explain why it depends on $l$ as well as $n$.",
     placeholder: "This is caused by... which depends on l because...",
   },
   answer: {
@@ -26,12 +26,12 @@ export const whyFillingOrderDeviates: ConceptualProblem = {
           "Name the physical effect. It is something that exists only because there is more than one electron in the atom.",
       },
       {
-        phrases: ["closer to the nucleus", "penetrat", "depends on l"],
+        phrases: ["closer to the nucleus", "penetrat", "centrifugal"],
         missingFeedback:
           "You have named the effect. Now say why it treats two orbitals with the same n but different shapes differently: what does the shape change about where the electron spends its time?",
       },
     ],
-    incorrectFeedback: "You answered '4s is lower in energy', which is the observation the question asks you to explain. Hydrogen's ladder depends on n alone because its potential is exactly Coulombic. Ask what the outer electron in a many-electron atom actually feels instead, and why two states with the same n would feel it differently.",
+    incorrectFeedback: "A common first answer is '4s is lower in energy', which is the observation the question asks you to explain. Hydrogen's ladder depends on n alone because its potential is exactly Coulombic. Ask what the outer electron in a many-electron atom actually feels instead, and why two states with the same n would feel it differently.",
     partialFeedback: "Now say why different l states at the same n are affected differently by this effect.",
     modelAnswers: [
       "It is electron-electron screening: the inner electrons shield the nuclear charge, so an outer electron does not see the full Z. That depends on l because low-l orbitals penetrate the inner cloud and get closer to the nucleus, where the shielding is weaker, so 4s ends up below 3d.",
@@ -39,7 +39,7 @@ export const whyFillingOrderDeviates: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Hydrogen's l-independence rested on the potential being exactly 1/r. Ask what an outer electron in a many-electron atom is actually sitting in." },
+    { text: "Hydrogen's $l$-independence rested on the potential being exactly $1/r$. Ask what an outer electron in a many-electron atom is actually sitting in." },
     { text: "The inner electrons sit between the nucleus and the outer one, and they carry charge of their own. Name the effect that has on the charge the outer electron experiences." },
     { text: "Now compare a 4s radial function with a 3d one near the origin. One of them spends noticeably more of its time inside the inner cloud than the other. What does that do to the charge it sees?" },
   ],
@@ -52,8 +52,8 @@ export const whyFillingOrderDeviates: ConceptualProblem = {
     finalAnswer: "Electron-electron screening breaks hydrogen's exact l-independence, since different l states at the same n penetrate the inner electron cloud differently, which can push 3d above 4s in energy.",
   },
   explanation: {
-    correctIdea: "This connects back to Hydrogen Energy Levels' l-independence result and explains why it fails for real multi-electron atoms.",
+    correctIdea: "Hydrogen's energies don't depend on l (Hydrogen Energy Levels), and screening is why that fails for real multi-electron atoms.",
     whyCorrect: "Screening makes the effective nuclear charge depend on how far in the electron gets, and how far in it gets depends on l through the centrifugal barrier. So an effect that is invisible in one-electron hydrogen becomes an l-dependence in a many-electron atom.",
-    whyWrong: ["Attributing this to exclusion alone misses the point: exclusion sets the capacity per orbital, while screening is what changes the relative ENERGY ordering of the orbitals."],
+    whyWrong: ["Attributing this to exclusion alone misses the point: exclusion sets the capacity per orbital, while screening is what changes the relative energy ordering of the orbitals."],
   },
 };

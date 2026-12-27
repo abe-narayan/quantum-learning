@@ -2,665 +2,378 @@ import type { CurrentQuantumEntryBody } from "./types";
 import type { CurrentQuantumSlug } from "./metaRegistry";
 
 /**
- * The prose half of the hand-maintained "Current Quantum" collection: for
- * each entry slug, its summary, source citation, "why this matters" line,
- * difficulty and optional figure, plus the editorial provenance comment
- * recording where every fact came from.
+ * Prose and sources for the Current Quantum list, keyed by the slugs in
+ * `metaRegistry.ts`. SERVER-ONLY: `clientBoundary.test.ts` fails if a client
+ * component can reach this file.
  *
- * SERVER-ONLY. This module must never be reachable from a `"use client"`
- * component; `src/lib/design/__tests__/clientBoundary.test.ts` enforces that
- * from the source graph. The lightweight half every entry also has (slug,
- * date, title, category, related lesson) lives in `metaRegistry.ts`, which
- * *is* client-importable and carries the full explanation of why the two are
- * separate files and what silently breaks if they are merged back. Read that
- * before touching this one.
+ * To add an entry, open the primary source, check every number and date
+ * against it, then add the meta and the body and move
+ * `CURRENT_QUANTUM_CHECKED` in `registry.ts`.
  *
- * There is no `npm run generate:*` step for this file and no generated twin:
- * both halves are authored by hand, and no field appears in both, so there
- * is nothing here that can drift out of sync with something else. What the
- * two halves must agree on is the *set of slugs*, and that is enforced by
- * the `Record<CurrentQuantumSlug, ...>` annotation below (a missing body is
- * a compile error, an orphan body is an excess-property error) and re-checked
- * at runtime by `__tests__/registry.test.ts`.
+ * The page shows the first two sentences of a summary and folds the rest, so
+ * those two carry the result. `whyThisMatters` also appears under its lesson,
+ * so it has to read on its own there.
  *
- * TO ADD AN ENTRY: verify the date/facts against the cited source, verify
- * the entry's `relatedLessonSlug` is a real file under `src/content/lessons/`,
- * append the meta to `CURRENT_QUANTUM_META` in `metaRegistry.ts`, and append
- * the body below with a comment linking to where you got it. Order here is
- * for human readability only; display order comes from the meta's `date`
- * (see `getAllCurrentQuantumMeta`), so an entry filed out of chronological
- * order is untidy, never incorrect.
+ * Dates are the online publication date of a paper, or the date of the
+ * announcement where there is no paper.
  */
 export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEntryBody> = {
-  // Source: P. W. Shor, "Polynomial-Time Algorithms for Prime Factorization
-  // and Discrete Logarithms on a Quantum Computer," SIAM J. Comput. 26
-  // (1997) 1484 (first presented at IEEE FOCS, Nov. 1994; preprint
-  // arXiv:quant-ph/9508027). Date recorded as the 1994 conference result,
-  // which is the historically cited "Shor's algorithm" moment.
+  // P. W. Shor, SIAM J. Comput. 26, 1484 (1997); presented at IEEE FOCS, Nov. 1994.
   "shors-algorithm-1994": {
     summary:
-      "Mathematician Peter Shor turned factoring into a period-finding problem. The quantum Fourier transform solves that. A quantum computer could therefore factor large integers exponentially faster than any known classical method. RSA encryption rests on factoring being classically hard, so the consequence was immediate: this one theoretical result moved quantum computing from a physics curiosity to something governments and companies actively plan around, decades before any machine large enough to run it on cryptographically relevant numbers existed.",
+      "Peter Shor turned factoring into the problem of finding the period of a function, and the quantum Fourier transform finds periods efficiently. A large enough quantum computer could therefore factor integers in polynomial time, which no known classical method does. RSA encryption depends on factoring being hard. NIST began an eight-year search for replacement standards in 2016, long before any machine could run the algorithm on numbers of the size RSA uses.",
     source: {
       name: "arXiv (SIAM J. Comput. 26, 1997)",
       url: "https://arxiv.org/abs/quant-ph/9508027",
     },
     whyThisMatters:
-      "This lesson derives the exact period-finding circuit Shor's algorithm depends on, and that construction is what made the 1994 result a threat real enough to justify a new generation of cryptography.",
-    difficulty: "advanced",
-    // Image verified via WebFetch on the Commons file page (author "International
-    // Centre for Theoretical Physics", license CC BY 3.0) and via `curl -sI` on
-    // the upload.wikimedia.org URL (200, image/png).
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/e/ed/Peter_Shor_2017_Dirac_Medal_Award_Ceremony.png",
-    imageAlt: "Peter Shor speaking at a lectern after receiving the 2017 Dirac Medal from the ICTP",
-    imageCaption:
-      "Peter Shor in 2017, more than two decades after the 1994 result this entry describes, receiving the ICTP's Dirac Medal for exactly that work.",
-    imageAttribution: {
-      credit: "International Centre for Theoretical Physics",
-      creditUrl: "https://commons.wikimedia.org/wiki/File:Peter_Shor_2017_Dirac_Medal_Award_Ceremony.png",
-      license: "CC BY 3.0",
-    },
+      "Factoring reduces to finding a period, and the period-finding circuit is the quantum part of Shor’s algorithm. That circuit is why cryptographers started working on replacements for RSA.",
   },
-  // Source: D. Bouwmeester et al., "Experimental quantum teleportation,"
-  // Nature 390, 575-579 (11 Dec. 1997). https://www.nature.com/articles/37539
+  // D. Bouwmeester et al., Nature 390, 575 (1997).
   "first-quantum-teleportation-1997": {
     summary:
-      "A team led by Anton Zeilinger in Innsbruck, Austria used entangled photon pairs and a joint (Bell-state) measurement. That transferred an unknown photon's polarization state onto a distant photon. The state never traveled through the space in between, and the no-cloning theorem was never violated. The teleportation protocol had been proposed theoretically in 1993; this was the first time anyone carried it out at all, confirming it works with real photons and real detectors rather than only on paper.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/37539",
-    },
+      "Anton Zeilinger’s group in Innsbruck used a pair of entangled photons and a joint (Bell-state) measurement to move an unknown polarization state from one photon onto another. The original photon lost the state in the process, and no copy was made, which keeps the protocol consistent with the no-cloning theorem. It had been proposed in 1993, and the authors report this as its first experimental test. Their measurement picked out only one of the four Bell states, which limited success to a quarter of the attempts at most.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/37539" },
     whyThisMatters:
-      "Entangle, Bell-measure, communicate classically, correct. This lesson derives that exact three-qubit protocol, the one the 1997 experiment was the first to run with real photons.",
-    difficulty: "intermediate",
+      "The protocol has four steps: share an entangled pair, measure in the Bell basis, send two classical bits and correct. Written as a circuit, it uses three qubits.",
   },
-  // Source: L. M. K. Vandersypen et al., "Experimental realization of Shor's
-  // quantum factoring algorithm using nuclear magnetic resonance," Nature
-  // 414, 883-887 (20 Dec. 2001). https://www.nature.com/articles/414883a
+  // L. M. K. Vandersypen et al., Nature 414, 883 (2001).
   "ibm-nmr-factors-15-2001": {
     summary:
-      "Researchers at IBM's Almaden lab, together with Stanford, built a 7-qubit quantum computer out of a custom molecule read out by nuclear magnetic resonance. They ran Shor's algorithm on it end to end and correctly factored 15 into 3 x 5. A child could factor 15 by hand. The arithmetic was never the point: this was the first time every step of a real quantum algorithm (superposition, entanglement, interference, measurement) had been executed together on physical hardware rather than simulated.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/414883a",
-    },
+      "A team from IBM’s Almaden lab and Stanford used nuclear magnetic resonance on a specially made molecule as a seven-qubit computer. They ran Shor’s algorithm on it and got 15 = 3\u00a0×\u00a05, the first experimental run of the algorithm. The circuit had first been simplified using facts about this particular number. You can factor 15 in your head, but the experiment showed that a long sequence of controlled operations on seven qubits could be carried out on physical hardware.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/414883a" },
     whyThisMatters:
-      "This lesson walks through factoring 15 with a=7, step by step. That is the exact instance IBM's 2001 experiment ran on real hardware, and the lesson is candid about which part of the pipeline actually needed a quantum computer.",
-    difficulty: "advanced",
+      "In Shor’s algorithm only the period finding runs on the quantum computer, and the rest is ordinary arithmetic. For 15 you can follow every step by hand with a = 7.",
   },
-  // Source: J. Yin et al., "Satellite-based entanglement distribution over
-  // 1200 kilometers," Science 356, 1140-1144 (15 June 2017).
-  // https://www.science.org/doi/10.1126/science.aan3211
+  // J. Yin et al., Science 356, 1140 (2017).
   "micius-satellite-entanglement-2017": {
     summary:
-      "The Micius satellite generated pairs of entangled photons in orbit. It beamed one photon of each pair down to two ground stations in China, separated by 1,200 km and far beyond what optical fiber loss allows. Measurements at the two stations violated a CHSH-type Bell inequality by several standard deviations. The photons were still entangled after traveling through the atmosphere from space, which is the key evidence that entanglement can survive the real-world, long-distance channels a future quantum internet would need.",
-    source: {
-      name: "Science",
-      url: "https://www.science.org/doi/10.1126/science.aan3211",
-    },
+      "The Micius satellite made pairs of entangled photons in orbit and sent one photon of each pair to each of two ground stations in China, 1,200\u00a0km apart. Before this, entanglement had been sent only about 100\u00a0km. Measurements at the two stations violated a CHSH Bell inequality by several standard deviations, which shows that the photons were still entangled after crossing the atmosphere.",
+    source: { name: "Science", url: "https://www.science.org/doi/10.1126/science.aan3211" },
     whyThisMatters:
-      "This lesson derives the S = 2√2 quantum CHSH value by hand, for an ideal Bell state. Micius measured a real violation of that same inequality across 1,200 km of space. Noisier, and still classically impossible.",
-    difficulty: "advanced",
+      "An ideal Bell state gives S = 2√2. Micius measured a smaller value over 1,200\u00a0km, still above the limit of 2 that any local hidden-variable theory obeys.",
   },
-  // Source: F. Arute et al., "Quantum supremacy using a programmable
-  // superconducting processor," Nature 574, 505-510 (23 Oct. 2019).
-  // https://www.nature.com/articles/s41586-019-1666-5
+  // F. Arute et al., Nature 574, 505 (2019); F. Pan et al., PRL 129, 090502 (2022).
   "google-sycamore-quantum-supremacy-2019": {
     summary:
-      "Google's 53-qubit Sycamore chip sampled the output of a pseudo-random quantum circuit a million times in about 200 seconds. Google estimated that the best classical supercomputer of the day would need roughly 10,000 years to reproduce the task, a figure IBM publicly disputed at the time, arguing a better classical algorithm could do it in days. That estimate did not hold for long. In 2022, Feng Pan, Keyang Chen, and Pan Zhang (Institute of Theoretical Physics, Chinese Academy of Sciences) published a tensor-network method that generated a million correlated bitstrings from the identical circuit in about 15 hours on a 512-GPU cluster, at a fidelity (~0.0037) comparable to Sycamore's own. They argued an exascale supercomputer could do the same task in seconds (Phys. Rev. Lett. 129, 090502). Google's underlying hardware result was never shown to be wrong: Sycamore does sample from the circuit's quantum distribution. What did not survive was the '10,000 years, unreachable classically' framing. This was the first widely reported claim of a task supposedly beyond brute-force classical simulation, and also an early, concrete lesson that a classical-hardness claim is only as good as the best classical algorithm known at the time it's made.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-019-1666-5",
-    },
+      "Google’s 53-qubit Sycamore chip drew a million samples from a pseudo-random quantum circuit in about 200 seconds, and Google estimated that the best supercomputer of the day would need about 10,000 years for the same job. IBM disputed the figure at the time and argued that a better classical method could do it in days. In 2022, Feng Pan, Keyang Chen and Pan Zhang reported a tensor-network method that produced a million uncorrelated samples from the same circuit in about 15 hours on 512 GPUs, with a fidelity of about 0.0037, higher than Sycamore’s of about 0.002 (Phys. Rev. Lett. 129, 090502). Sycamore did sample from its circuit. The claim that no classical computer could keep up did not survive.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-019-1666-5" },
     whyThisMatters:
-      "This capstone is explicit that 'quantum speedup' needs a precise, defensible comparison to a real classical algorithm. That is exactly what Google and IBM publicly disagreed about over Sycamore's claimed 10,000-year classical runtime, and what the 2022 Pan-Chen-Zhang classical simulation later demonstrated concretely. The 'best classical algorithm' a quantum-advantage claim is measured against is a moving target, not a fixed constant.",
-    difficulty: "advanced",
-    // Image verified via WebFetch on the Commons file page (author "Google",
-    // license CC BY 3.0, sourced from Google's own Oct. 2019 YouTube release)
-    // and via `curl -sI` on the upload.wikimedia.org URL (200, image/png).
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/0/07/Google_Sycamore_Chip_001.png",
-    imageAlt: "Close-up of Google's Sycamore superconducting quantum processor chip",
-    imageCaption:
-      "The Sycamore processor itself, from Google's own October 2019 release: the 53-qubit chip behind this entry's 10,000-year classical-runtime claim and its later challenge.",
-    imageAttribution: {
-      credit: "Google",
-      creditUrl: "https://commons.wikimedia.org/wiki/File:Google_Sycamore_Chip_001.png",
-      license: "CC BY 3.0",
-    },
+      "Sycamore’s claim of advantage rested on an estimate of what the job would cost a classical computer. A better classical algorithm can lower such an estimate, as happened here.",
   },
-  // Source: The Nobel Prize in Physics 2022, press release, NobelPrize.org
-  // (4 Oct. 2022).
-  // https://www.nobelprize.org/prizes/physics/2022/press-release/
+  // NobelPrize.org press release, 4 Oct. 2022.
   "nobel-prize-2022-bell-tests": {
     summary:
-      "The 2022 Nobel Prize in Physics went jointly to John Clauser, Alain Aspect, and Anton Zeilinger, for decades of experiments testing Bell's inequality with entangled photons. Clauser built the first practical test in the 1970s. Aspect closed a major loophole in the 1980s by switching measurement settings after the photons were already in flight. Zeilinger pushed the techniques further, enabling later work like entanglement swapping and teleportation, and together their experiments repeatedly confirmed that entangled particles show correlations no theory built on locality and pre-existing hidden values can explain, cementing entanglement as a real, exploitable physical resource rather than a philosophical puzzle.",
+      "John Clauser, Alain Aspect and Anton Zeilinger shared the 2022 Nobel Prize in Physics for experiments with entangled photons. Clauser ran the first practical Bell test in the 1970s. In the 1980s Aspect closed a major loophole by switching the measurement settings while the photons were already in flight. Zeilinger pushed the methods further, to entanglement swapping and teleportation. Their experiments found correlations that no local hidden-variable theory can produce.",
     source: {
       name: "NobelPrize.org",
       url: "https://www.nobelprize.org/prizes/physics/2022/press-release/",
     },
     whyThisMatters:
-      "This lesson proves the |S| ≤ 2 bound every local hidden-variable theory must obey, and Clauser, Aspect, and Zeilinger are the three physicists whose experiments measured real entangled particles violating it.",
-    difficulty: "intermediate",
-    // Image verified via WebFetch on the Commons file page (author "Jacqueline
-    // Godany", license CC BY 4.0) and via `curl -sI` on the upload.wikimedia.org
-    // URL (200, image/jpeg). Only one of the three 2022 laureates is pictured,
-    // no free group photo of all three having been found, so the caption names him
-    // specifically rather than implying the photo covers all three.
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/8b/Anton_Zeilinger_2021_%28profile_cropped%29.jpg",
-    imageAlt: "Portrait of physicist Anton Zeilinger at the Institute for Quantum Optics and Quantum Information, Vienna",
-    imageCaption:
-      "Anton Zeilinger, photographed in 2021: one of the three physicists, with John Clauser and Alain Aspect, who jointly won the 2022 Nobel Prize this entry describes.",
-    imageAttribution: {
-      credit: "Jacqueline Godany",
-      creditUrl: "https://commons.wikimedia.org/wiki/File:Anton_Zeilinger_2021_(profile_cropped).jpg",
-      license: "CC BY 4.0",
-    },
+      "Any local hidden-variable theory obeys |S| ≤ 2. All three laureates ran experiments on entangled particles that break that limit.",
   },
-  // Source: Y. Kim et al., "Evidence for the utility of quantum computing
-  // before fault tolerance," Nature 618, 500-505 (14 June 2023).
-  // https://www.nature.com/articles/s41586-023-06096-3
+  // NobelPrize.org press release, 7 Oct. 2025.
+  "nobel-prize-2025-circuit-tunneling": {
+    summary:
+      "John Clarke, Michel Devoret and John Martinis shared the 2025 Nobel Prize in Physics for discovering quantum tunneling and energy quantization on a macroscopic scale, in an electric circuit. In experiments in 1984 and 1985 they showed both effects in a system large enough to hold in the hand. Their circuit was made of superconductors separated by a thin non-conducting layer, a Josephson junction. It started with a current flowing at zero voltage, trapped as if behind a barrier, and it escaped by tunneling, which showed up as a voltage. It also absorbed and emitted energy only in specific amounts.",
+    source: {
+      name: "NobelPrize.org",
+      url: "https://www.nobelprize.org/prizes/physics/2025/press-release/",
+    },
+    whyThisMatters:
+      "A superconducting qubit is a circuit with a Josephson junction, operated in two of its quantized energy levels. These experiments showed that a circuit of this kind has such levels.",
+  },
+  // Y. Kim et al., Nature 618, 500 (14 June 2023), full text via PMC10266970;
+  // J. Tindall et al., arXiv:2306.14887; T. Begušić et al., arXiv:2308.05077.
   "ibm-quantum-utility-2023": {
     summary:
-      "Using a 127-qubit Eagle processor, an IBM-led team simulated the dynamics of a 2D transverse-field Ising model at a circuit size IBM argued was too large to verify against the best classical tensor-network methods available in mid-2023. That framing didn't hold for long. Within months, Joseph Tindall, Matt Fishman, Miles Stoudenmire, and Dries Sels published a tensor-network simulation (PRX Quantum 5, 010308, 2024; posted to arXiv in June 2023) that exploited the near-tree structure of IBM's heavy-hexagon qubit layout via belief-propagation contraction. They reported results that were 'significantly more accurate and precise' than IBM's own error-mitigated quantum results: not merely feasible, but better. Several other independent groups published comparably efficient classical simulations of the same circuit around the same time. IBM's raw hardware data itself was never shown to be wrong. What collapsed, almost immediately, was the implicit claim that no classical method could match it. And the key trick on IBM's side was never full quantum error correction, which real hardware still can't do at this scale, but error mitigation: techniques like zero-noise extrapolation, which run the same noisy circuit at different noise levels and extrapolate back to what a noiseless result would look like.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-023-06096-3",
-    },
+      "On a 127-qubit Eagle processor, IBM-led researchers simulated a two-dimensional transverse-field Ising model with up to 60 layers of two-qubit gates (2,880 CNOTs), and with error mitigation got accurate expectation values where the classical tensor-network methods they compared against broke down. Within two months, two groups had posted classical simulations that matched or beat the processor’s accuracy. They were Joseph Tindall and colleagues (June) and Tomislav Begušić, Johnnie Gray and Garnet Chan (August).",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-023-06096-3" },
     whyThisMatters:
-      "This lesson derives zero-noise extrapolation's linear-in-noise-level formula from scratch, the exact technique IBM's 2023 paper leaned on to get a checkable answer out of noisy hardware without full error correction. The rebuttal came within months. Tindall et al. gave the sharpest real instance of the 'compared to what classical algorithm' problem. IBM's utility claim rested on the best classical method available in mid-2023, and a better one arrived before the year was out.",
-    difficulty: "advanced",
-    // Image verified via WebFetch on the Commons file page (author "Onri Jay
-    // Benally" / OJB Quantum, license CC BY 4.0) and via `curl -sI` on the
-    // upload.wikimedia.org URL (200, image/jpeg). This is a Quantum System One
-    // at IBM's own Yorktown Heights research center, not the specific machine
-    // this 2023 result ran on, but IBM's 127-qubit Eagle processor (used here)
-    // is exactly the kind of chip that housing was built for, and the caption
-    // says so explicitly.
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/91/IBM_Quantum_System_One.jpg",
-    imageAlt: "An IBM Quantum System One installation, its qubit chip enclosed in a hexagonal glass-and-steel chandelier housing",
-    imageCaption:
-      "An IBM Quantum System One at IBM's Yorktown Heights research center: the same chandelier-style enclosure IBM's 127-qubit Eagle processor (used in this 2023 result) runs inside, though not this specific machine.",
-    imageAttribution: {
-      credit: "Onri Jay Benally (OJB Quantum)",
-      creditUrl: "https://commons.wikimedia.org/wiki/File:IBM_Quantum_System_One.jpg",
-      license: "CC BY 4.0",
-    },
+      "The error mitigation here was zero-noise extrapolation. IBM turned the noise up on purpose, using a learned noise model, then extrapolated back to zero, mostly with an exponential fit instead of a straight line.",
   },
-  // Source: D. Ganapathy et al. (LIGO O4 Detector Collaboration),
-  // "Broadband Quantum Enhancement of the LIGO Detectors with
-  // Frequency-Dependent Squeezing," Phys. Rev. X 13, 041021 (30 Oct. 2023).
-  // https://doi.org/10.1103/PhysRevX.13.041021
-  //
-  // Lead author checked against the APS record for the DOI on 2026-08-29.
-  // It was previously recorded here as L. McCuller, who leads the earlier
-  // PRL frequency-dependent-squeezing work this result builds on, not this
-  // paper. Do not "correct" it back.
-  //
-  // NOTE: this entry previously sat near the end of the array (after two
-  // 2025 entries), which contradicted its own 2023 date. Moved here, next
-  // to its correct chronological neighbors, since the array is short enough
-  // that this placement stays easy to eyeball-verify by date.
+  // D. Ganapathy et al. (LIGO O4 Detector Collaboration), Phys. Rev. X 13,
+  // 041021 (30 Oct. 2023). L. McCuller led the earlier work, not this paper.
   "ligo-squeezed-light-quantum-sensing-2023": {
     summary:
-      "Ahead of its fourth observing run, the LIGO gravitational-wave detectors were upgraded. The new part is a 300-meter filter cavity that produces 'frequency-dependent squeezed' light. Injected into the interferometer, it reduces quantum measurement noise across the entire detection band, where earlier squeezing setups helped only at high frequencies. The result was a broadband sensitivity improvement of 15-18%, which increases LIGO's astrophysical detection rate for events like black hole and neutron star mergers by as much as 65%. This is a deployed application of squeezed-state quantum optics, trading uncertainty in one observable for less uncertainty in the one the experiment measures.",
-    source: {
-      name: "Physical Review X",
-      url: "https://doi.org/10.1103/PhysRevX.13.041021",
-    },
+      "Before their fourth observing run, both LIGO detectors got a 300-meter filter cavity that makes frequency-dependent squeezed light. Injected into the interferometer, it lowers quantum noise from tens of hertz to several kilohertz, where earlier squeezing helped only at high frequencies. The low-frequency gain raised the detectors’ range by 15–18% compared with no squeezing, which corresponds to up to 65% more astrophysical detections.",
+    source: { name: "Physical Review X", url: "https://doi.org/10.1103/PhysRevX.13.041021" },
     whyThisMatters:
-      "This lesson derives exactly how a squeezed state trades a narrower Δx for a wider Δp while keeping their product at the Heisenberg minimum, and that is the mechanism LIGO's 2023 upgrade puts in its interferometer to beat the ordinary quantum noise floor.",
-    difficulty: "advanced",
-    // Image verified via WebFetch on the Commons file page (author "Umptanum",
-    // license CC BY-SA 3.0 / GFDL) and via `curl -sI` on the upload.wikimedia.org
-    // URL (200, image/jpeg).
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/4/43/Northern_leg_of_LIGO_interferometer_on_Hanford_Reservation.JPG",
-    imageAlt: "The vacuum tube of LIGO's northern interferometer arm extending across the Hanford, Washington site",
-    imageCaption:
-      "One arm of LIGO's Hanford interferometer. This entry's 2023 squeezed-light upgrade was installed into detectors exactly like this one, at both the Hanford and Livingston sites.",
-    imageAttribution: {
-      credit: "Umptanum",
-      creditUrl:
-        "https://commons.wikimedia.org/wiki/File:Northern_leg_of_LIGO_interferometer_on_Hanford_Reservation.JPG",
-      license: "CC BY-SA 3.0",
-    },
+      "A squeezed state is narrower in one quadrature and wider in the other, with the product still at the Heisenberg minimum, as Δx and Δp can be. LIGO rotates the squeezing with frequency so that the narrow side faces whichever noise dominates.",
   },
-  // Source: D. Bluvstein et al., "Logical quantum processor based on
-  // reconfigurable atom arrays," published online 6 Dec. 2023; in print as
-  // Nature 626, 58-65 (2024). The two dates are both right and belong to
-  // different events: `date` in metaRegistry.ts is the online date, which is
-  // what the feed sorts by, and the volume and pages are the print issue.
-  // https://www.nature.com/articles/s41586-023-06927-3
+  // D. Bluvstein et al., Nature 626, 58 (online 6 Dec. 2023); arXiv:2312.03982.
   "harvard-quera-logical-qubits-2023": {
     summary:
-      "A Harvard/QuEra/MIT collaboration used 280 individually-trapped neutral rubidium atoms, held and moved with optical tweezers, to encode 48 error-corrected logical qubits. Hundreds of logical gate operations ran across them. It was the largest logical-qubit processor demonstrated at the time. The result leaned on a distinctive feature of the neutral-atom platform: atoms can be physically shuttled between separate storage, entangling, and readout zones mid-circuit, which let the team implement error-correcting codes that would be far harder to wire up on a fixed, non-reconfigurable qubit grid.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-023-06927-3",
-    },
+      "A team from Harvard, MIT and QuEra built a processor from up to 280 rubidium atoms held and moved by optical tweezers. Their largest circuits used 48 logical qubits, encoded in small [[8,3,2]] codes that can detect an error without correcting it, with 228 logical two-qubit gates. Discarding the runs with detected errors gave better results than the bare physical qubits. Because the atoms can be shuttled between storage, entangling and readout zones in the middle of a circuit, the machine can run codes that would be hard to wire up on a fixed grid.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-023-06927-3" },
     whyThisMatters:
-      "This lesson explains how optical tweezers trap and rearrange neutral atoms into reconfigurable 2D/3D arrays, and that is the hardware trick that let the 2023 experiment move atoms between zones to implement 48 logical qubits.",
-    difficulty: "advanced",
+      "Optical tweezers hold neutral atoms and rearrange them into 2D and 3D arrays. This experiment moved them between zones while its circuit was running.",
   },
-  // Source: NIST, "NIST Releases First 3 Finalized Post-Quantum Encryption
-  // Standards" (13 Aug. 2024).
-  // https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards
+  // NIST news release, 13 Aug. 2024.
   "nist-post-quantum-cryptography-standards-2024": {
     summary:
-      "The competition ran eight years. NIST then published three finalized standards for cryptography designed to resist attacks from a future large-scale quantum computer: FIPS 203 (ML-KEM, for general encryption/key exchange), FIPS 204 (ML-DSA, for digital signatures), and FIPS 205 (SLH-DSA, a hash-based backup signature scheme). None of them rely on the integer-factoring or discrete-log problems that Shor's algorithm breaks. They're built instead on different hard problems (structured lattices, and for SLH-DSA, hash functions) believed to resist both classical and quantum attack.",
+      "After an eight-year process, NIST published its first three finished standards for cryptography meant to withstand a large quantum computer: FIPS 203 (ML-KEM, for key exchange), FIPS 204 (ML-DSA, for digital signatures) and FIPS 205 (SLH-DSA, a hash-based backup for signatures). None of them rests on factoring or discrete logarithms, the problems Shor’s algorithm solves. The first two are built on lattice problems, and all three are believed to resist both classical and quantum attack.",
     source: {
       name: "NIST",
       url: "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards",
     },
     whyThisMatters:
-      "This is the direct policy response to the threat this lesson derives mathematically: Shor's algorithm breaks RSA's factoring assumption, so NIST standardized replacement algorithms built on problems it doesn't touch.",
-    difficulty: "intermediate",
-    // Image verified via WebFetch on https://www.nist.gov/image/post-quantum-cryptography-algorithms
-    // (credit "N. Hanacek/NIST") and via `curl -sI` on the nist.gov URL itself
-    // (200, image/png), hosted directly on www.nist.gov, an allow-listed CSP
-    // host. License per NIST's own copyright policy
-    // (https://www.nist.gov/oism/copyrights): NIST content is public
-    // information unless explicitly marked otherwise, and this image carries
-    // no such marking.
-    imageUrl: "https://www.nist.gov/sites/default/files/images/2022/04/05/Crypto-rev1.png",
-    imageAlt: "NIST illustration for its post-quantum cryptography program, depicting a branching tree alongside lattice imagery",
-    imageCaption:
-      "NIST's own illustration for its post-quantum cryptography program, the multi-year effort that produced the three standards this entry describes.",
-    imageAttribution: {
-      credit: "N. Hanacek/NIST",
-      creditUrl: "https://www.nist.gov/image/post-quantum-cryptography-algorithms",
-      license: "Public domain (U.S. government work)",
-    },
+      "Shor’s algorithm breaks the factoring assumption behind RSA. These standards are meant to replace the schemes it breaks.",
   },
-  // Source: Google Quantum AI blog, "Meet Willow, our state-of-the-art
-  // quantum chip" (9 Dec. 2024); underlying paper R. Acharya et al.,
-  // "Quantum error correction below the surface code threshold," Nature
-  // 638, 920-926 (2025). https://blog.google/technology/research/google-willow-quantum-chip/
+  // R. Acharya et al., Nature 638, 920 (online 9 Dec. 2024); arXiv:2408.13687.
   "google-willow-below-threshold-2024": {
     summary:
-      "Google's 105-qubit Willow processor ran surface-code memories at increasing code distances: 3x3, 5x5, and 7x7 grids of physical qubits per logical qubit. The logical error rate roughly halved each time the grid got bigger, rather than growing worse. That is the long-sought 'below threshold' behavior, where adding more physical qubits per logical qubit helps instead of hurting. The larger memory's logical qubit also outlived its best individual physical qubit, and that 'beyond breakeven' result is a necessary condition for building a large, fault-tolerant quantum computer, though not by itself a sufficient one.",
-    source: {
-      name: "Google Quantum AI",
-      url: "https://blog.google/technology/research/google-willow-quantum-chip/",
-    },
+      "Google ran surface-code memories on its Willow superconducting processors at code distances 3, 5 and 7. Each step up in distance cut the logical error rate by a factor of 2.14, down to 0.143% per cycle at distance 7 on 101 qubits. That is what “below threshold” means: adding physical qubits makes the logical qubit better. The distance-7 memory also lasted 2.4 times as long as the best physical qubit on the chip.",
+    source: { name: "Nature", url: "https://doi.org/10.1038/s41586-024-08449-y" },
     whyThisMatters:
-      "This lesson explains why real roadmaps build toward surface codes: their distance can grow just by making the 2D grid bigger. That is the 3x3-to-7x7 scaling Willow used to demonstrate below-threshold behavior.",
-    difficulty: "advanced",
+      "A larger grid gives a surface code a larger distance, which protects the logical qubit better when physical errors are below the threshold. Willow measured that, from a 3\u00a0×\u00a03 patch of data qubits up to 7\u00a0×\u00a07.",
   },
-  // Source: J. M. Thomas et al., "Quantum teleportation coexisting with
-  // classical communications in optical fiber," Optica 11(12), 1700 (20
-  // Dec. 2024). https://doi.org/10.1364/OPTICA.540362
+  // J. M. Thomas et al., Optica 11, 1700 (20 Dec. 2024); arXiv:2404.10738.
   "northwestern-teleportation-over-internet-fiber-2024": {
     summary:
-      "A Northwestern University team led by Prem Kumar teleported a photonic qubit's quantum state across a 30.2 km fiber. That fiber was simultaneously carrying 400 Gbps of ordinary internet traffic. The trick was careful separation of the quantum photons' wavelength channel from the classical data channels sharing the same physical cable. It is the first demonstration that quantum teleportation does not require its own dedicated dark fiber: with the right filtering it can share existing telecom infrastructure with live data traffic, which is a practical prerequisite for any real-world quantum network.",
-    source: {
-      name: "Optica",
-      url: "https://doi.org/10.1364/OPTICA.540362",
-    },
+      "Prem Kumar’s group at Northwestern teleported the state of a photonic qubit over 30.2\u00a0km of fiber that was also carrying 400\u00a0Gbps of ordinary data traffic. They put the quantum photons in a different wavelength band from the data and filtered hard to keep out scattered light. The authors report it as the first teleportation over fiber carrying conventional traffic.",
+    source: { name: "Optica", url: "https://doi.org/10.1364/OPTICA.540362" },
     whyThisMatters:
-      "This lesson notes that a photonic qubit's defining property is that it travels rather than sitting still, and that is the property the 2024 experiment exploited, sending a teleported qubit down a live, shared internet fiber.",
-    difficulty: "intermediate",
+      "Photons are the qubits you send somewhere. This experiment sent one down a fiber that was already in use.",
   },
-  // Source: IBM Newsroom, "IBM Delivers New Quantum Processors, Software,
-  // and Algorithm Breakthroughs on Path to Advantage and Fault Tolerance"
-  // (12 Nov. 2025).
-  // https://newsroom.ibm.com/2025-11-12-ibm-delivers-new-quantum-processors,-software,-and-algorithm-breakthroughs-on-path-to-advantage-and-fault-tolerance
+  // IBM Newsroom, 12 Nov. 2025; six-way connectivity and couplers,
+  // ibm.com/quantum/blog/path-to-ibm-quantum-starling.
   "ibm-nighthawk-loon-2025": {
     summary:
-      "IBM introduced two new superconducting processors with different jobs. Nighthawk is a 120-qubit chip built for running larger, more complex circuits, en route to a 2026 quantum-advantage claim. Loon is a testbed where each qubit connects to six neighbors (including vertically) rather than the usual four, a denser 3D-style connectivity aimed at implementing more efficient quantum low-density parity-check (qLDPC) error-correcting codes. IBM also reported decoding Loon's error syndromes on classical hardware in under 480 nanoseconds, fast enough to keep up with the error-correction cycle in real time.",
+      "IBM introduced two superconducting chips with different jobs. Nighthawk has 120 qubits joined by 218 tunable couplers in a square lattice and is meant for larger circuits. Loon is a test chip for the hardware that quantum low-density parity-check (qLDPC) codes need, including longer couplers that link distant qubits. IBM also reported decoding qLDPC errors on classical hardware in under 480\u00a0nanoseconds, and said it expected the wider community to confirm the first cases of quantum advantage by the end of 2026.",
     source: {
       name: "IBM Newsroom",
       url: "https://newsroom.ibm.com/2025-11-12-ibm-delivers-new-quantum-processors,-software,-and-algorithm-breakthroughs-on-path-to-advantage-and-fault-tolerance",
     },
     whyThisMatters:
-      "This lesson's whole point is the physical-to-logical qubit overhead real roadmaps have to pay, and Loon's six-way connectivity is IBM's specific hardware bet for shrinking that overhead with more efficient error-correcting codes.",
-    difficulty: "advanced",
+      "Every roadmap has to pay for its logical qubits in physical ones. qLDPC codes need fewer of them than the surface code but longer links, and Loon is IBM’s test of those links.",
   },
-  // Source: IonQ, "IonQ Achieves Landmark Result, Setting New World Record
-  // in Quantum Computing Performance" (21 Oct. 2025).
-  // https://www.ionq.com/news/ionq-achieves-landmark-result-setting-new-world-record-in-quantum-computing
+  // A. C. Hughes et al., arXiv:2510.17286; IonQ release, 21 Oct. 2025.
   "ionq-record-two-qubit-fidelity-2025": {
     summary:
-      "IonQ announced a two-qubit gate fidelity of 99.99% using what it calls Electronic Qubit Control. That surpasses the previous published trapped-ion record of 99.97% (set by Oxford Ionics, since acquired by IonQ, in 2024). Two-qubit gate fidelity matters more than almost any other single number for near-term quantum hardware, because fault-tolerant error correction needs gate error rates well below the error-correcting code's threshold. Pushing fidelity from 99.9% to 99.99% represents roughly a 10x cut in the physical error a logical qubit has to correct for.",
-    source: {
-      name: "IonQ",
-      url: "https://www.ionq.com/news/ionq-achieves-landmark-result-setting-new-world-record-in-quantum-computing",
-    },
+      "IonQ and its Oxford Ionics team reported a two-qubit gate between trapped ions with an estimated error of 8.4\u00a0×\u00a010⁻⁵, a fidelity above 99.99%, without cooling the ions to their motional ground state. The gate is driven by electronics in place of lasers. The best published trapped-ion figure before it was 99.97%, from Oxford Ionics in 2024. Going from 99.9% to 99.99% cuts the error per gate by a factor of ten, and error correction needs gate errors well below the code’s threshold.",
+    source: { name: "arXiv (IonQ)", url: "https://arxiv.org/abs/2510.17286" },
     whyThisMatters:
-      "This lesson explains why trapped ions' shared vibrational mode lets any pair of ions interact directly, and two-qubit gate fidelity on exactly that mechanism is the number IonQ pushed to a record 99.99% in 2025.",
-    difficulty: "intermediate",
-    // Image verified via WebFetch on the Commons file page (credit "Y.
-    // Colombe/NIST", public domain as a US federal government work) and via
-    // `curl -sI` on the upload.wikimedia.org URL (200, image/jpeg). This is
-    // NIST's own beryllium-ion apparatus from 2011, not IonQ's hardware, so the
-    // caption is explicit that it illustrates the trapped-ion platform in
-    // general, not this specific 2025 result.
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/1c/Quantum_Computing%3B_Ion_Trapping_%285941055642%29.jpg",
-    imageAlt:
-      "A NIST trapped-ion apparatus with beryllium ions held roughly 40 micrometers above a gold-plated ion-trap chip, surrounded by copper shielding",
-    imageCaption:
-      "A NIST trapped-ion apparatus (2011). Not IonQ's own hardware, but the same general trapped-ion platform IonQ's 2025 fidelity record was set on.",
-    imageAttribution: {
-      credit: "Y. Colombe/NIST",
-      creditUrl: "https://commons.wikimedia.org/wiki/File:Quantum_Computing;_Ion_Trapping_(5941055642).jpg",
-      license: "Public domain (U.S. government work)",
-    },
+      "Trapped ions share a vibrational mode, which lets any pair in the chain interact. This gate kept its error below 5\u00a0×\u00a010⁻⁴ with about nine quanta of motion in that mode.",
   },
-  // Source: J. S. Bell, "On the Einstein Podolsky Rosen Paradox,"
-  // Physics Physique Fizika 1, 195-200 (Nov. 1964).
-  // https://link.aps.org/doi/10.1103/PhysicsPhysiqueFizika.1.195
+  // J. S. Bell, Physics Physique Fizika 1, 195 (1964).
   "bell-1964-epr-paradox-inequality": {
     summary:
-      "The 1935 Einstein-Podolsky-Rosen argument held that quantum mechanics must be incomplete. Responding to it, physicist John Bell proved something the EPR paper's authors never attempted: a concrete, numerical inequality that any theory completing quantum mechanics with pre-existing 'hidden variables' (and no faster-than-light influence) would have to obey. Quantum mechanics itself predicts this inequality can be violated for an entangled pair. Bell's paper turned a decades-old philosophical disagreement about whether particles have definite properties before measurement into a question a real experiment could settle, which is exactly what happened, starting with Clauser's apparatus in the 1970s.",
+      "Einstein, Podolsky and Rosen argued in 1935 that quantum mechanics must be incomplete. John Bell answered in 1964 with an inequality that any theory completing it with hidden values, and without faster-than-light influence, has to obey. Quantum mechanics predicts that an entangled pair can break it. That turned an argument about whether particles have definite properties before measurement into something an experiment could test, as Clauser’s did in the 1970s.",
     source: {
       name: "Physics Physique Fizika",
       url: "https://link.aps.org/doi/10.1103/PhysicsPhysiqueFizika.1.195",
     },
     whyThisMatters:
-      "This lesson's |S| ≤ 2 bound for any local hidden-variable theory is the direct mathematical descendant of the inequality Bell first derived in this 1964 paper. He derived it years before Clauser, Aspect, or Zeilinger could test it in a lab.",
-    difficulty: "advanced",
-    // Image verified via WebFetch on the Commons file page (credit "CERN",
-    // license CC BY 4.0) and via `curl -sI` on the upload.wikimedia.org URL
-    // (200, image/jpeg).
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/b/b9/John_Bell_commenting_the_famous_Bell%27s_inequalities_%288206241%29.jpg",
-    imageAlt: "John Stewart Bell photographed at CERN in June 1982, standing at a blackboard",
-    imageCaption:
-      "John Bell at CERN in 1982, where he worked as a theoretical physicist for most of his career, roughly eighteen years after deriving the inequality this entry describes.",
-    imageAttribution: {
-      credit: "CERN",
-      creditUrl:
-        "https://commons.wikimedia.org/wiki/File:John_Bell_commenting_the_famous_Bell%27s_inequalities_(8206241).jpg",
-      license: "CC BY 4.0",
-    },
+      "Bell’s own inequality assumes perfect anticorrelation when both sides use the same setting, which no real detector gives. The form that experiments test, |S| ≤ 2, is due to Clauser, Horne, Shimony and Holt in 1969.",
   },
-  // Source: R. P. Feynman, "Simulating Physics with Computers,"
-  // International Journal of Theoretical Physics 21 (6/7), 467-488
-  // (1982); delivered as the keynote at MIT's Physics of Computation
-  // Conference, May 1981. https://doi.org/10.1007/BF02650179
+  // R. P. Feynman, Int. J. Theor. Phys. 21, 467 (1982); talk given May 1981.
   "feynman-simulating-physics-with-computers-1981": {
     summary:
-      "At a keynote talk at MIT, Richard Feynman pointed out a problem. Simulating quantum mechanics on an ordinary classical computer seems to require resources that grow exponentially with the number of particles involved, since a quantum state's description has exponentially many independent numbers. His proposed fix was direct: build a computer out of quantum-mechanical elements that obey quantum rules natively, so it could simulate other quantum systems without paying that exponential penalty. The idea took over a decade to formalize into concrete algorithms, and decades more to run on real hardware, but this talk, published the following year, is the historical origin of quantum simulation as a research field.",
+      "In a talk at a conference at MIT, Richard Feynman pointed out that simulating quantum mechanics on a classical computer seems to need resources that grow exponentially with the number of particles, because the state has exponentially many amplitudes. His proposal was to build a computer out of quantum parts, which could simulate other quantum systems without that cost. Yuri Manin had raised the exponential cost in a 1980 book, but Feynman’s talk, published in 1982, is remembered for launching the subject. In 1996 Seth Lloyd showed that a quantum computer can simulate any quantum system with local interactions, as Feynman had conjectured.",
     source: {
       name: "International Journal of Theoretical Physics",
       url: "https://doi.org/10.1007/BF02650179",
     },
     whyThisMatters:
-      "Feynman's 1981 observation was that classical computers need exponential resources to simulate quantum systems, while a quantum system could simulate another one directly, and this lesson turns that observation into the exact, quantitative Trotter error bound derived here.",
-    difficulty: "master",
-    // Image verified via WebFetch on the Commons file page (public domain,
-    // published in Caltech's "The Big T" yearbook 1931-1977 without a
-    // copyright notice) and via `curl -sI` on the upload.wikimedia.org URL
-    // (200, image/png).
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/0/06/Richard_Feynman_1959.png",
-    imageAlt: "Richard Feynman at a blackboard, photographed in 1959",
-    imageCaption:
-      "Richard Feynman in 1959, roughly two decades before the 1981 MIT talk this entry describes, in which he proposed quantum simulation.",
-    imageAttribution: {
-      credit: "Caltech (\"The Big T\" yearbook, via Wikimedia Commons)",
-      creditUrl: "https://commons.wikimedia.org/wiki/File:Richard_Feynman_1959.png",
-      license: "Public domain",
-    },
+      "Trotterization turns Feynman’s idea into an algorithm, and its error can be bounded.",
   },
-  // Source: A. Kandala et al., "Hardware-efficient variational quantum
-  // eigensolver for small molecules and quantum magnets," Nature 549,
-  // 242-246 (14 Sept. 2017). https://www.nature.com/articles/nature23879
+  // A. Kandala et al., Nature 549, 242 (2017).
   "ibm-vqe-beh2-kandala-2017": {
     summary:
-      "An IBM-led team ran the variational quantum eigensolver on a six-qubit superconducting processor, optimizing a hardware-tailored ansatz circuit against a classical optimizer to find the ground-state energy of increasingly large molecules. The largest was BeH2, with more than one hundred Pauli terms in its Hamiltonian: the biggest quantum chemistry calculation run on real quantum hardware at the time. The specific molecule mattered less than the loop. BeH2 was still small enough for classical methods, but the experiment showed the full hybrid quantum-classical loop, gradient-free optimization over a real noisy device, converging to a physically meaningful answer rather than getting stuck or drifting.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/nature23879",
-    },
+      "IBM researchers ran the variational quantum eigensolver on up to six qubits of a superconducting processor. A classical optimizer tuned a circuit built to suit the hardware to find ground-state energies of molecules up to BeH₂, with more than 100 Pauli terms in the Hamiltonian. Earlier experiments had stopped at molecules of hydrogen and helium. Classical computers handle BeH₂ easily, and the measured results agreed with simulations of the noisy device.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/nature23879" },
     whyThisMatters:
-      "This lesson runs VQE's hybrid optimization loop to convergence on a one-qubit toy Hamiltonian, and the 2017 experiment is the first time that identical loop structure was scaled onto real hardware and converged on the ground-state energy of an actual molecule.",
-    difficulty: "advanced",
+      "The same loop of preparing a state, measuring its energy and updating the parameters can be followed by hand on a one-qubit Hamiltonian.",
   },
-  // Source: Google AI Quantum and collaborators (F. Arute et al.),
-  // "Hartree-Fock on a superconducting qubit quantum computer," Science
-  // 369, 1084-1089 (28 Aug. 2020).
-  // https://www.science.org/doi/10.1126/science.abb9811
+  // Google AI Quantum et al., Science 369, 1084 (2020).
   "google-hartree-fock-chemistry-2020": {
     summary:
-      "Google's quantum AI team used up to a dozen qubits and a parameterized ansatz circuit implementing Givens rotations to prepare Hartree-Fock wavefunctions. With those they modeled the isomerization mechanism of diazene (a real chemical reaction pathway) on a superconducting processor. Error mitigation came from a physical constraint: the simulated electron count must stay fixed. It was, at the time, the largest chemical simulation run on quantum hardware, and also a concrete demonstration that variational ansatz circuits can track a real reaction's energy landscape, not just a single fixed molecule's ground state.",
-    source: {
-      name: "Science",
-      url: "https://www.science.org/doi/10.1126/science.abb9811",
-    },
+      "Google used up to 12 qubits of its Sycamore processor and a circuit of Givens rotations to prepare Hartree-Fock states, for chains of up to 12 hydrogen atoms and for the isomerization of diazene, a chemical reaction. They reduced the errors by discarding runs with the wrong number of electrons and by other corrections of the same kind. The authors report twice the qubits and more than ten times the gates of the largest earlier chemistry experiments. A classical computer can do these calculations, which made them a test of the hardware.",
+    source: { name: "Science", url: "https://www.science.org/doi/10.1126/science.abb9811" },
     whyThisMatters:
-      "This lesson defines an ansatz circuit and asks what 'expressive enough' means in the abstract, and Google's 2020 experiment is a concrete answer: a Givens-rotation ansatz expressive enough to track a real reaction's energy landscape across a dozen qubits.",
-    difficulty: "advanced",
+      "An ansatz decides which states the optimizer can reach. A circuit of Givens rotations reaches the Hartree-Fock states, where each electron moves in the average field of the others.",
   },
-  // Source: Y.-A. Chen, Q. Zhang, T.-Y. Chen et al., "An integrated
-  // space-to-ground quantum communication network over 4,600
-  // kilometres," Nature 589, 214-219 (6 Jan. 2021).
-  // https://www.nature.com/articles/s41586-020-03093-8
+  // Y.-A. Chen et al., Nature 589, 214 (2021).
   "china-integrated-quantum-communication-network-2021": {
     summary:
-      "A USTC-led team combined more than 700 km of trusted-node fiber QKD links across four Chinese cities with two ground-to-satellite links to the Micius satellite. Together they formed one integrated network. Over 150 users could exchange BB84-based quantum keys across a total distance of 4,600 km, and the satellite links had their key generation rate raised roughly 40x over earlier work, to 47.8 kilobits per second. It was the first time fiber-based metropolitan QKD and satellite-based long-distance QKD had been operated together as one practical, multi-user network rather than as separate lab demonstrations.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-020-03093-8",
-    },
+      "A team led by the University of Science and Technology of China (USTC) joined more than 700 fiber key-distribution links, relayed through trusted nodes and covering more than 2,000\u00a0km, to two satellite links through Micius. More than 150 users in four cities and beyond could share quantum keys across a network spanning 4,600\u00a0km. Over a typical satellite pass, keys arrived at an average of 47.8\u00a0kilobits per second, more than 40 times the rate achieved before.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-020-03093-8" },
     whyThisMatters:
-      "This lesson derives BB84's key exchange for a single Alice and Bob. China's 2021 network runs the identical protocol at the scale of a real multi-user infrastructure, stitching together fiber links and the Micius satellite link into one 4,600 km system.",
-    difficulty: "intermediate",
+      "BB84 makes a shared key between two people, Alice and Bob. This network runs it for many users at once.",
   },
-  // Source: D. H. Meyer, P. D. Kunz, K. C. Cox (DEVCOM Army Research
-  // Laboratory), "Waveguide-Coupled Rydberg Spectrum Analyzer from 0 to
-  // 20 GHz," Phys. Rev. Applied 15, 014053 (27 Jan. 2021).
-  // https://link.aps.org/doi/10.1103/PhysRevApplied.15.014053
+  // D. H. Meyer, P. D. Kunz, K. C. Cox, Phys. Rev. Applied 15, 014053 (2021).
   "army-rydberg-spectrum-analyzer-2021": {
     summary:
-      "Researchers at the U.S. Army Research Laboratory coupled a vapor cell of Rydberg atoms to a microwave waveguide and used it as a spectrum analyzer covering frequencies continuously from near zero up to 20 GHz. It detected real-world AM/FM radio, Bluetooth, and Wi-Fi signals, a far broader single-device bandwidth than a conventional antenna and receiver chain typically covers. The sensor works because an atom driven to a highly excited Rydberg state has an electron in a hugely expanded orbit, which makes its energy levels, and therefore its response to an external electric field, exceptionally sensitive across a wide range of frequencies. The measurement is SI-traceable, calibrated directly against atomic physics rather than an antenna's geometry.",
+      "Researchers at the US Army Research Laboratory coupled a cell of Rydberg atoms to a microwave waveguide and used it as a spectrum analyzer from 0 to 20\u00a0GHz. With an ordinary rabbit-ears antenna attached, it picked up AM and FM radio, Bluetooth and Wi-Fi. A Rydberg atom has one electron in a very large orbit, which makes its energy levels shift strongly in an electric field. That shift can be calculated accurately, and the authors note that such a receiver can serve as an absolute calibration.",
     source: {
       name: "Physical Review Applied",
       url: "https://link.aps.org/doi/10.1103/PhysRevApplied.15.014053",
     },
     whyThisMatters:
-      "This lesson explains Rydberg blockade as exciting an atom to a huge, strongly-interacting orbit to build a two-qubit gate, and the Army's 2021 sensor exploits the exact same giant-orbit sensitivity in the opposite direction, as an ultra-broadband electric-field antenna instead of a gate.",
-    difficulty: "intermediate",
+      "The huge size of Rydberg states lets neutral atoms make a two-qubit gate. The same sensitivity turns them into a radio receiver.",
   },
-  // Source: D. Gong et al., "Quantum walks on a programmable
-  // two-dimensional 62-qubit superconducting processor," Science 372,
-  // 948-952 (28 May 2021). https://doi.org/10.1126/science.abg7812
+  // M. Gong et al., Science 372, 948 (2021).
   "ustc-62-qubit-quantum-walk-2021": {
     summary:
-      "A USTC-led team fabricated an 8x8 grid of 62 superconducting qubits. On it they ran genuine quantum walks. Single- and two-particle 'walkers' spread across the 2D lattice by quantum interference rather than classical random hopping, including a Mach-Zehnder-style interferometer where a walker coherently splits into two paths before recombining. The measured spreading matched the quadratically-faster-than-classical variance growth quantum walk theory predicts, on hardware large enough that no straightforward classical simulation of the full 62-qubit dynamics was feasible to check it against directly.",
-    source: {
-      name: "Science",
-      url: "https://doi.org/10.1126/science.abg7812",
-    },
+      "A USTC team built an 8\u00a0×\u00a08 array with 62 working superconducting qubits and ran quantum walks on it with one and two walkers. They also programmed a Mach-Zehnder interferometer, where a walker’s path splits in two and recombines, and observed interference fringes. In the free walk the measured spread matched numerical simulations, moving at about 22 sites per microsecond, below the speed limit set by the coupling between neighboring qubits.",
+    source: { name: "Science", url: "https://doi.org/10.1126/science.abg7812" },
     whyThisMatters:
-      "This lesson computes the Hadamard walk's variance growing quadratically faster than the classical random walk's, and USTC's 2021 experiment measured exactly that quantum-versus-classical spreading gap directly, on a real 62-qubit lattice too large to simulate classically.",
-    difficulty: "master",
+      "The Hadamard walk on a line advances in discrete steps with a coin. This experiment ran the continuous-time kind of quantum walk, where the walker hops between coupled qubits on a two-dimensional lattice.",
   },
-  // Source: C. M. Knaut et al. (Harvard University, with AWS Center for
-  // Quantum Networking and MIT), "Entanglement of nanophotonic quantum
-  // memory nodes in a telecom network," Nature 629, 573-578 (15 May
-  // 2024). https://www.nature.com/articles/s41586-024-07252-z
+  // C. M. Knaut et al., Nature 629, 573 (15 May 2024), abstract via PMC11096112.
   "harvard-telecom-quantum-memory-network-2024": {
     summary:
-      "A Harvard-led team built two independent quantum network nodes, each a silicon-vacancy color center in a nanophotonic diamond cavity holding both an electron spin and a nuclear spin. Telecom-wavelength optical fiber connected them, including a 35 km loop deployed through real Boston-area infrastructure. Using heralded spin-photon entangling operations and quantum frequency conversion to telecom wavelengths, they entangled the two remote nodes' electron spins. Then, using the more error-resistant nuclear spins with built-in error detection, they kept that remote entanglement alive for up to a full second, long enough to be useful rather than a fleeting correlation.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-024-07252-z",
-    },
+      "A team at Harvard, with MIT and AWS, built two network nodes, each a silicon-vacancy center in a diamond nanocavity that holds an electron spin and a nuclear spin. After converting the photons to a telecom wavelength, they entangled the nodes through 40\u00a0km spools of fiber and through a 35\u00a0km loop laid under the Boston area. The nuclear spins stored the entanglement for about a second.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-024-07252-z" },
     whyThisMatters:
-      "This lesson derives the Bell state (|00⟩+|11⟩)/√2 from a two-qubit circuit sitting on one chip, while Harvard's 2024 experiment generated that same kind of entanglement between two physically separate matter-qubit memories over real telecom fiber, the building block a quantum repeater network needs.",
-    difficulty: "intermediate",
+      "Two gates on one chip can make the Bell state (|00⟩ + |11⟩)/√2. Here the qubits that share the entanglement sit in separate devices, which is what a quantum repeater needs.",
   },
-  // Source: N. Sekiguchi et al. (Tokyo Institute of Technology),
-  // "Diamond quantum magnetometer with dc sensitivity of sub-10 pT
-  // Hz^-1/2 toward measurement of biomagnetic field," Phys. Rev. Applied
-  // 21, 064010 (5 June 2024).
-  // https://doi.org/10.1103/PhysRevApplied.21.064010
+  // N. Sekiguchi et al., Phys. Rev. Applied 21, 064010 (5 June 2024);
+  // arXiv:2309.04093; Tokyo Tech news 069398.
   "tokyo-tech-diamond-magnetometer-meg-2024": {
     summary:
-      "A Tokyo Institute of Technology team built a diamond magnetometer from an ensemble of nitrogen-vacancy centers. These are negatively-charged defects whose electron spin can be optically read out. Using continuous-wave optically detected magnetic resonance, they pushed its DC magnetic field sensitivity below 10 picotesla per root-hertz. That puts it within reach of magnetoencephalography, mapping the brain's tiny magnetic fields, at room temperature and with millimeter-scale spatial resolution, where conventional MEG hardware, far bulkier and cryogenically-cooled, manages only centimeter-scale resolution.",
+      "A team at the Tokyo Institute of Technology built a magnetometer from an ensemble of nitrogen-vacancy centers in diamond, defects whose electron spin can be read out with light. For slowly varying fields (5 to 100 Hz) its sensitivity was 9.4\u00a0pT per root hertz, and the sensor head can sit about 1\u00a0mm from what it measures. The aim is magnetoencephalography, which maps the brain’s magnetic fields, at millimeter scale where today’s systems work at centimeters.",
     source: {
       name: "Physical Review Applied",
       url: "https://doi.org/10.1103/PhysRevApplied.21.064010",
     },
     whyThisMatters:
-      "This lesson notes T1 and T2 weren't invented for qubits: they're the same spin-relaxation constants Bloch defined for MRI in 1946, and this 2024 diamond magnetometer is a direct descendant of that same physics, where a longer coherence time directly buys higher magnetic-field sensitivity.",
-    difficulty: "advanced",
+      "T₁ and T₂ come from magnetic resonance: Bloch introduced them for nuclear spins in 1946. In this sensor the long T₂* of about 2\u00a0μs, the coherence time of the whole ensemble of defects with no echo pulse, is one reason it can see such small fields.",
   },
-  // Source: Microsoft Azure Quantum / Quantinuum, "Advancing science:
-  // Microsoft and Quantinuum demonstrate the most reliable logical
-  // qubits on record with an error rate 800x better than physical
-  // qubits" (3 Apr. 2024).
-  // https://blogs.microsoft.com/blog/2024/04/03/advancing-science-microsoft-and-quantinuum-demonstrate-the-most-reliable-logical-qubits-on-record-with-an-error-rate-800x-better-than-physical-qubits/
+  // Microsoft blog, 3 Apr. 2024; A. Paetznick et al., arXiv:2404.02280.
   "quantinuum-microsoft-reliable-logical-qubits-2024": {
     summary:
-      "Microsoft ran its qubit-virtualization error-diagnostics software on Quantinuum's H2 trapped-ion processor. Between them the two companies built four error-corrected logical qubits out of just 30 physical qubits, then ran more than 14,000 individual circuit instances with zero uncorrected errors. They reported a logical error rate roughly 800 times lower than the underlying physical qubits' error rate, the largest such gap reported at the time. The demonstration also included active syndrome extraction, repeatedly diagnosing and correcting errors mid-circuit without collapsing the encoded logical information, which moved the hardware from Microsoft's 'Level 1: Foundational' to 'Level 2: Resilient' benchmark for fault-tolerant progress.",
+      "Microsoft ran its error-correction software on Quantinuum’s trapped-ion processor and encoded four logical qubits in 30 physical qubits. The two companies reported a logical error rate 800 times below the physical rate, reached with post-selection (discarding flagged runs), and more than 14,000 experiments without a single error. They also diagnosed and corrected errors partway through a circuit without disturbing the encoded information.",
     source: {
       name: "Microsoft Azure Quantum Blog",
       url: "https://blogs.microsoft.com/blog/2024/04/03/advancing-science-microsoft-and-quantinuum-demonstrate-the-most-reliable-logical-qubits-on-record-with-an-error-rate-800x-better-than-physical-qubits/",
     },
     whyThisMatters:
-      "This capstone cites literature figures of hundreds to thousands of physical qubits per logical qubit, and Microsoft and Quantinuum's 2024 result cut that overhead dramatically, building four reliable logical qubits from only 30 physical ones on a real trapped-ion device.",
-    difficulty: "advanced",
+      "A strongly protected logical qubit is expected to cost hundreds to thousands of physical qubits. These four used 30 between them, with much weaker protection than a large code gives.",
   },
-  // Source: AWS, "Amazon's new Ocelot chip brings us closer to building
-  // a practical quantum computer" (27 Feb. 2025).
-  // https://www.aboutamazon.com/news/aws/quantum-computing-aws-ocelot-chip
+  // AWS announcement, 27 Feb. 2025; H. Putterman et al., Nature 638, 927.
   "aws-ocelot-cat-qubits-2025": {
     summary:
-      "AWS introduced Ocelot, a nine-qubit chip built from superconducting 'cat qubits': oscillators encoded so that the two logical states sit far apart in phase space. That encoding passively suppresses bit-flip errors exponentially well, while leaving phase-flip errors mostly untouched. Only one error type then needs active correction, so a simple repetition-style code layered on top can handle it with far fewer physical qubits than a general-purpose code needs. AWS reported this approach could cut the physical-to-logical qubit overhead by up to 90% compared to conventional, unbiased approaches, and measured logical error rates as low as 1.65% at code distance 5.",
+      "AWS built a chip with five cat qubits, superconducting oscillators whose two logical states sit far apart in phase space. That separation suppresses bit flips strongly and leaves mainly phase flips, which a short repetition code can correct with four extra transmon qubits. In the accompanying Nature paper the logical error per cycle was 1.65% at code distance 5. AWS estimates that the approach could cut the cost of error correction by up to 90%.",
     source: {
       name: "AWS (About Amazon)",
       url: "https://www.aboutamazon.com/news/aws/quantum-computing-aws-ocelot-chip",
     },
     whyThisMatters:
-      "This lesson shows that correcting X and Z errors separately is enough to handle any single-qubit error, and Ocelot is built around making that split deliberately asymmetric: X (bit-flip) errors are suppressed passively in hardware, so only the Z (phase-flip) half needs active, qubit-expensive correction.",
-    difficulty: "advanced",
+      "Correcting X and Z errors separately is enough to handle any single-qubit error. Ocelot splits the job unevenly: the hardware takes care of X, and a code takes care of Z.",
   },
-  // Source: D. Main, P. Drmota, D. P. Nadlinger et al. (University of
-  // Oxford), "Distributed quantum computing across an optical network
-  // link," Nature 638, 383-388 (5 Feb. 2025).
-  // https://www.nature.com/articles/s41586-024-08404-x
+  // D. Main et al., Nature 638, 383 (online 5 Feb. 2025), abstract via PMC11821536.
   "oxford-distributed-quantum-computing-2025": {
     summary:
-      "An Oxford team connected two separate trapped-ion processing modules with a photonic fiber link and used it to generate entanglement between an ion in each module. Then they teleported not just a qubit's state but an entire two-qubit logic gate across that link, running a small quantum algorithm that spanned both modules as though they were one connected machine. It's a direct answer to quantum computing's scaling problem. Rather than building one ever-larger chip, link many smaller, more manufacturable modules together with photonic interconnects and let teleportation carry gates (not just data) across the network.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-024-08404-x",
-    },
+      "An Oxford team linked two trapped-ion modules about 2\u00a0m apart with an optical fiber and used entanglement between them to teleport a controlled-Z gate from one module to the other, with 86% fidelity. They then ran Grover’s algorithm across both modules and got the right answer 71% of the time. The idea for scaling up is to join many small modules with light and let teleportation carry the gates.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-024-08404-x" },
     whyThisMatters:
-      "This lesson derives teleportation's entangle, Bell-measure, classically-communicate, correct protocol for moving a single qubit's state, and Oxford's 2025 experiment runs the same structure to teleport an entire two-qubit gate between separate processors, linking them into one larger machine.",
-    difficulty: "intermediate",
+      "State teleportation moves one qubit’s state with shared entanglement, a Bell measurement and two classical bits. Oxford used the same ingredients to move a gate.",
   },
-  // Source: Quantinuum, JPMorganChase, Argonne National Laboratory, Oak
-  // Ridge National Laboratory, and UT Austin, "Certified randomness
-  // using a trapped-ion quantum processor," Nature 640, 343-348 (10
-  // Apr. 2025). https://www.nature.com/articles/s41586-025-08737-1
+  // M. Liu et al., Nature 640, 343 (online 26 Mar. 2025), abstract via PMC11981928.
   "quantinuum-certified-randomness-2025": {
     summary:
-      "A team spanning Quantinuum, JPMorganChase, and three U.S. research institutions used a 56-qubit trapped-ion processor to run a protocol built around a challenge nobody can fake. A classical client sends deliberately hard-to-simulate random circuits to the quantum computer, which executes them and returns results a classical supercomputer then verifies against. Verification here took several supercomputers combined, exceeding a quintillion floating-point operations per second. Generating a convincing fake response would have required classically simulating circuits believed to be beyond any current supercomputer's reach, so a successful, timely response effectively certifies the returned bits are random and were not predictable in advance. That makes it a real cryptographic protocol turned into a commercial product rather than a lab curiosity.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-025-08737-1",
-    },
+      "A team from JPMorganChase, Quantinuum and U.S. national labs and universities used the 56-qubit Quantinuum H2-1 computer over the internet to make random bits that a client can check. The client sends circuits that are hard to simulate, the quantum computer returns samples quickly, and supercomputers check them afterwards. A classical impostor could not have answered that fast. The checks ran at a combined 1.1\u00a0×\u00a010¹⁸ floating-point operations per second and certified 71,313 bits of entropy, against a restricted class of adversaries and under stated assumptions.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-025-08737-1" },
     whyThisMatters:
-      "This lesson explains why quantum-advantage experiments deliberately target circuits beyond any classical simulator's reach. Quantinuum's 2025 protocol leans on that exact classical-hardness gap, turning 'a classical computer can't keep up' into a cryptographic certificate that a random number was quantum-generated rather than guessed in advance.",
-    difficulty: "intermediate",
+      "The protocol leans on the same gap as quantum advantage experiments, circuits that a classical computer can’t simulate in time. A full state-vector simulation doubles its memory with every added qubit.",
   },
-  // Source: QuEra Computing press release, "QuEra Computing Marks Record
-  // 2025 as the Year of Fault Tolerance and Over $230M of New Capital to
-  // Accelerate Industrial Deployment" (9 Dec. 2025); underlying paper
-  // D. Bluvstein et al., "A fault-tolerant neutral-atom architecture for
-  // universal quantum computation," Nature 649, 39-46 (2026), published
-  // online 10 Nov. 2025, https://doi.org/10.1038/s41586-025-09848-5,
-  // arXiv:2506.20661. (Citation re-verified Aug. 2026 against the Nature
-  // article page and NIST's publication record for the paper.)
-  // https://www.quera.com/press-releases/quera-computing-marks-record-2025-as-the-year-of-fault-tolerance-and-over-230m-of-new-capital-to-accelerate-industrial-deployment
+  // D. Bluvstein et al., Nature 649, 39 (online 10 Nov. 2025), full text via
+  // PMC12727508; arXiv:2506.20661.
   "harvard-quera-96-logical-qubits-2025": {
     summary:
-      "Two years after their 48-logical-qubit demonstration, the same Harvard/QuEra/MIT collaboration (with Markus Greiner and Vladan Vuletic joining Mikhail Lukin's group) used up to 448 individually-trapped neutral rubidium atoms to run up to 96 error-corrected logical qubits simultaneously. Two codes carried them: the [[7,1,3]] Steane code and a higher-rate [[16,6,4]] code. The result folded together, for the first time on one integrated architecture, physical entanglement, logical entanglement, logical 'magic state' generation for universal gates, and mid-circuit entropy removal via atom re-use. It also directly measured 'below-threshold' behavior again. In a four-round characterization circuit the logical error rate fell by roughly 2.14x as the code scaled up, rather than growing worse.",
-    source: {
-      name: "QuEra Computing",
-      url: "https://www.quera.com/press-releases/quera-computing-marks-record-2025-as-the-year-of-fault-tolerance-and-over-230m-of-new-capital-to-accelerate-industrial-deployment",
-    },
+      "The Harvard, MIT and QuEra collaboration used up to 448 rubidium atoms to test the parts of a fault-tolerant computer together: surface-code error correction, logical gates, universal logic by teleportation, and reusing atoms in mid-circuit to clear out accumulated errors. Up to 96 logical qubits of distance 4, held in [[16,6,4]] codes, were active at once. In a four-round surface-code test, the error per round at distance 5 was 2.14 times lower than at distance 3.",
+    source: { name: "Nature", url: "https://doi.org/10.1038/s41586-025-09848-5" },
     whyThisMatters:
-      "This capstone's whole point is that code distance only helps below a critical physical error rate, and that physical-to-logical qubit overhead is a real, citable number rather than an abstraction. The 2025 result is a direct, newer data point on exactly that overhead curve. It doubles the logical-qubit count this file's 2023 QuEra entry reported two years earlier, while again demonstrating below-threshold scaling.",
-    difficulty: "advanced",
+      "A bigger code helps only when physical errors are below a threshold, and every step up in distance costs more physical qubits. This experiment saw the threshold behavior in neutral atoms.",
   },
-  // Source: D-Wave Quantum Inc., "D-Wave Demonstrates First Scalable,
-  // On-Chip Cryogenic Control of Gate-Model Qubits," press release (6 Jan.
-  // 2026).
-  // https://www.dwavequantum.com/company/newsroom/press-release/d-wave-demonstrates-first-scalable-on-chip-cryogenic-control-of-gate-model-qubits/
+  // D-Wave press release, 6 Jan. 2026.
   "dwave-onchip-cryogenic-control-2026": {
     summary:
-      "D-Wave built a multichip package that bump-bonds a high-coherence superconducting fluxonium qubit chip directly to a multilayer cryogenic control chip. Multiplexed digital-to-analog converters, with key fabrication steps done at NASA's Jet Propulsion Laboratory, generate and route each qubit's control signals right next to the qubit itself. The alternative is piping a separate room-temperature wire down to every qubit through the dilution refrigerator. D-Wave says the same multiplexing scheme already controls tens of thousands of qubits and couplers in its commercial annealing processors with only about 200 bias wires, and that the same on-chip approach can cut gate-model wiring complexity by a similar factor without degrading qubit fidelity. The target is the 'wiring problem': how many physical qubits a dilution refrigerator's fixed number of cryostat feedthroughs can practically support.",
+      "D-Wave bump-bonded a chip of fluxonium qubits to a multilayer control chip that sits next to it in the cold. Multiplexed digital-to-analog converters make each qubit’s control signals there, which saves running a separate wire down from room temperature to every qubit. Key parts of the package were made at NASA’s Jet Propulsion Laboratory. D-Wave says its annealers already run tens of thousands of qubits and couplers from about 200 bias wires this way, and that gate-model qubits can be controlled the same way without losing fidelity. The release gives no fidelity figure.",
     source: {
       name: "D-Wave Quantum Inc.",
       url: "https://www.dwavequantum.com/company/newsroom/press-release/d-wave-demonstrates-first-scalable-on-chip-cryogenic-control-of-gate-model-qubits/",
     },
     whyThisMatters:
-      "This lesson explains that every gate is, physically, a classical control system generating a precisely-shaped pulse and sending it to the qubit. D-Wave's 2026 chip moves that pulse generation from room-temperature electronics onto a chip bonded right next to the qubits, a specific hardware bet aimed at the wiring bottleneck that control system faces at scale.",
-    difficulty: "intermediate",
-    // Image verified via WebFetch on the Commons file page (credit "UCL
-    // Mathematical & Physical Sciences", photo by Pavlos Apostolidis at the
-    // London Centre for Nanotechnology, license CC BY 2.0) and via `curl -sI`
-    // on the upload.wikimedia.org URL (200, image/jpeg). This is a UCL
-    // dilution refrigerator, not D-Wave's own hardware, so the caption is
-    // explicit that it illustrates the general wiring/cryostat problem this
-    // entry's chip targets, not a photo of D-Wave's device.
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/d6/Dilution_Refrigerator_%2839016294284%29.jpg",
-    imageAlt: "The interior of a dilution refrigerator at the London Centre for Nanotechnology, showing its cryogenic wiring stages",
-    imageCaption:
-      "A dilution refrigerator at UCL's London Centre for Nanotechnology. Not D-Wave's own hardware, but the kind of cryostat wiring this entry's on-chip control chip is designed to reduce.",
-    imageAttribution: {
-      credit: "UCL Mathematical & Physical Sciences (photo: Pavlos Apostolidis, London Centre for Nanotechnology)",
-      creditUrl: "https://commons.wikimedia.org/wiki/File:Dilution_Refrigerator_(39016294284).jpg",
-      license: "CC BY 2.0",
-    },
+      "Every gate is a shaped signal made by classical electronics. D-Wave’s chip moves some of those electronics next to the qubits, where the wiring problem is.",
   },
-  // Source: S. Dasu et al. (Quantinuum), "Computing with many encoded
-  // logical qubits beyond break-even," arXiv:2602.22211 (submitted 25 Feb.
-  // 2026). https://arxiv.org/abs/2602.22211. Details verified against the
-  // arXiv abstract (48-94 logical qubits, iceberg codes, Helios hardware).
+  // S. Dasu et al., arXiv:2602.22211.
   "quantinuum-helios-iceberg-logical-qubits-2026": {
     summary:
-      "Quantinuum researchers used the company's 98-qubit Helios trapped-ion processor to run computations on between 48 and 94 logical qubits, reporting beyond-break-even performance. The encoded circuits outperformed their unencoded physical equivalents across benchmarks including GHZ-state preparation and quantum simulation of three-dimensional magnetic systems. The number that matters is the overhead. Surface-code estimates assume hundreds of physical qubits per logical qubit. The team instead used high-rate [[k+2, k, 2]] 'iceberg' error-detecting codes, which spend only two extra physical qubits regardless of how many logical qubits they protect, plus a two-level concatenated iceberg construction for full error correction. The trade is real: iceberg codes have distance 2 (detection) or 4 (correction), far weaker protection than a large surface code, so this is a bet that trapped-ion fidelities are already good enough for thin codes to beat thick ones at today's machine sizes.",
-    source: {
-      name: "arXiv (Quantinuum)",
-      url: "https://arxiv.org/abs/2602.22211",
-    },
+      "Quantinuum researchers ran computations on 48 to 94 logical qubits of the 98-qubit Helios trapped-ion processor and report that the encoded circuits beat the same circuits run on bare qubits. Their largest code, with 94 logical qubits, can detect an error but not correct it, so flagged runs are thrown away. The tests included preparing GHZ states and simulating a 3D XY model of magnetism. The [[k+2, k, 2]] “iceberg” code spends two extra qubits however many logical qubits it holds, and two layers of it reach distance 4, enough to correct a single error. The bet is that ion gates are now good enough for such light codes to pay off.",
+    source: { name: "arXiv (Quantinuum)", url: "https://arxiv.org/abs/2602.22211" },
     whyThisMatters:
-      "This capstone treats physical-to-logical overhead as the central budget line of fault tolerance, and Quantinuum's iceberg-code result is a live data point at the opposite extreme of that trade-off, buying dozens of weakly-protected logical qubits for almost no overhead rather than a few strongly-protected ones for hundreds of physical qubits each.",
-    difficulty: "advanced",
+      "Surface-code plans spend hundreds of physical qubits on each strongly protected logical qubit. Iceberg codes make the opposite trade: dozens of lightly protected ones at almost no extra cost.",
   },
-  // Source: "Improved quantum processor logical error rates via correction
-  // and detection," Nature 654 (issue 8118), published 10 June 2026,
-  // https://www.nature.com/articles/s41586-026-10628-y (Microsoft Quantum
-  // and Quantinuum). Figures cross-checked against Microsoft's companion
-  // blog post (quantum.microsoft.com, "Microsoft's application of error
-  // correction to trapped-ion qubits published in Nature").
+  // A. Paetznick, B. W. Reichardt et al., Nature 654, 349 (online 10 June 2026),
+  // abstract via PubMed; Microsoft Quantum blog on the paper.
   "microsoft-quantinuum-carbon-tesseract-nature-2026": {
     summary:
-      "Two years after their 2024 press-release claim of logical error rates 800x below physical ones, Microsoft and Quantinuum published the peer-reviewed version. Microsoft's qubit-virtualization software ran on Quantinuum's trapped-ion hardware, with two codes tailored to the platform: a 12-qubit 'carbon' code encoding two logical qubits, and a 16-qubit 'tesseract' color code encoding four. Across circuits of up to 12 logical qubits they measured logical error rates 11x to 800x below matched physical baselines. The headline number comes from Bell-state preparation, roughly 0.8% physical error down to 0.001% logical, with post-selection, plus a 51x per-round improvement under repeated mid-circuit error correction. The same collaboration also demonstrated an end-to-end hybrid chemistry workflow, in which logical qubits, classical HPC, and AI models together estimated a catalytic intermediate's ground-state energy to chemical accuracy.",
-    source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-026-10628-y",
-    },
+      "The peer-reviewed account of the 2024 announcement and the work after it reports logical error rates 11 to 800 times lower than matched physical circuits on a trapped-ion processor. It uses a 12-qubit code holding two logical qubits and a 16-qubit tesseract color code holding four, with error detection and post-selection. The 800× figure comes from preparing a Bell state: about 0.8% error on physical qubits and 0.001% on logical ones. Repeated rounds of correction did 51 times better than the physical baseline, and circuits reached 12 logical qubits.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-026-10628-y" },
     whyThisMatters:
-      "This lesson builds the syndrome-measure-then-recover cycle one step at a time, and the repeated mid-circuit correction rounds in this 2026 paper are that exact cycle running on real trapped ions, now with peer-reviewed numbers for how much each round of it buys.",
-    difficulty: "advanced",
+      "One cycle of error correction measures a syndrome and applies a recovery. This paper runs that cycle again and again in the middle of circuits.",
   },
-  // Source: V. Sivak et al. (Google Quantum AI), "Reinforcement learning
-  // control of quantum error correction," Nature 655, 879-884 (8 July
-  // 2026). https://www.nature.com/articles/s41586-026-10759-2. Figures
-  // verified against the Nature article page.
+  // V. Sivak et al., Nature 655, 879 (online 8 July 2026), full text via PMC13391382.
   "google-rl-control-error-correction-2026": {
     summary:
-      "A surface code already produces error-detection events every cycle. Google Quantum AI showed those can be reused as a training signal: a reinforcement-learning agent watches them and continuously adjusts more than 1,000 physical control parameters on the Willow processor, so the machine recalibrates itself while computing instead of stopping for scheduled calibration. On top of Google's standard calibration the agent suppressed the logical error rate by a further 20%, reaching a record 7.72 x 10^-4 per round for a distance-7 surface code. It also made the system 2.4x more stable against deliberately injected control drift (3.5x when the decoder was steered as well), and simulations in the paper indicate the approach scales to distance-15 codes with around 40,000 parameters without the convergence rate degrading.",
+      "Google Quantum AI let a reinforcement-learning agent adjust more than 1,000 control settings on a Willow processor, guided by the error-detection events that error correction already produces. Against deliberately injected drift, this made the logical error rate 2.4 times as stable, or 3.5 times with the decoder steered as well. Fine-tuning an already calibrated chip took about another 20% off the logical error rate of distance-5 codes, and a distance-7 surface code reached 7.72\u00a0×\u00a010⁻⁴ errors per cycle. In simulations up to distance 15, with about 40,000 settings, the agent learned at a speed that did not depend on system size.",
+    source: { name: "Nature", url: "https://www.nature.com/articles/s41586-026-10759-2" },
+    whyThisMatters:
+      "Hardware drifts and has to be recalibrated. Here the recalibration feeds on the error-correction data itself. The experiments restart the memory on every shot, and steering one long computation is still to be done.",
+  },
+  // IBM Quantum blog on the July 2026 results; arXiv:2607.25941v3 (the blog
+  // still has v1's qubit counts), 2607.24937 and 2607.25998.
+  "ibm-quantum-advantage-claims-2026": {
+    summary:
+      "IBM and its partners reported three experiments on Heron processors that they say go beyond the classical methods they tried. Qedma, with RIKEN and BlueQubit, followed the magnetization of a driven Ising magnet on up to 74 qubits. Algorithmiq and IBM estimated the operator Loschmidt echo, a measure of how much a small disturbance changes an observable that has spread through the system, on 56 qubits, where classical methods disagreed with one another. Researchers at IBM and the University of Chicago sampled a circuit encoded so that errors can be detected. The latest version of their preprint, revised in September, gives the circuit 64 qubits, held in 76 physical ones, and a fidelity of at least 0.349 at 95% confidence. IBM’s announcement, from July, quotes figures from the first version. All three are preprints, and IBM invites classical groups to challenge them through a public Quantum Advantage Tracker.",
+    source: { name: "IBM Quantum blog", url: "https://www.ibm.com/quantum/blog/quantum-advantage" },
+    preprints: [
+      { name: "Qedma", url: "https://arxiv.org/abs/2607.24937" },
+      { name: "Algorithmiq", url: "https://arxiv.org/abs/2607.25998" },
+      { name: "UChicago", url: "https://arxiv.org/abs/2607.25941" },
+    ],
+    whyThisMatters:
+      "Claims like these can shrink when classical methods improve, as Sycamore’s did. A fair comparison has to say what is faster, than which classical method, and under what assumptions.",
+  },
+  // X.-Y. Luo et al., arXiv:2504.05660; PRL 137, 070801 (11 Aug. 2026, date
+  // from the Crossref record).
+  "ustc-420-km-memory-entanglement-2026": {
+    summary:
+      "A USTC team entangled two quantum memories, each a cloud of atoms, through 420\u00a0km of optical fiber. Both memories were in one laboratory in Hefei, and most of the fiber was coiled. Photons from the memories were converted to a telecom wavelength, where fiber loses little light, and the detection of a single photon announces that the memories are entangled. The chance of success was higher than any direct transmission over that much fiber can reach without repeaters.",
     source: {
-      name: "Nature",
-      url: "https://www.nature.com/articles/s41586-026-10759-2",
+      name: "arXiv (Phys. Rev. Lett. 137, 2026)",
+      url: "https://arxiv.org/abs/2504.05660",
     },
     whyThisMatters:
-      "This lesson warns that treating calibration as a one-time setup step is a mistake: real hardware drifts, and production systems recalibrate routinely, and Google's 2026 result attacks that exact problem, letting the error-correction cycle itself retune the controls continuously instead of pausing the machine to recalibrate.",
-    difficulty: "advanced",
+      "Two gates make a Bell pair on neighboring qubits. Making one through hundreds of kilometers of fiber takes qubits that can wait and a photon that reports success.",
+  },
+  // L. Toscani De Col et al., Nature 658, 897 (online 7 Oct. 2026),
+  // arXiv:2606.04997; B. Huang et al., Nature 658, 903 (same day),
+  // doi:10.1038/s41586-026-11122-1.
+  "thorium-229-nuclear-clock-2026": {
+    summary:
+      "Atomic clocks count the oscillations of a transition between electron states. A team at TU Wien and Germany’s national metrology institute, PTB, built a clock on a transition inside the thorium-229 nucleus: an ultraviolet laser at 148\u00a0nm is held on the resonance of nuclei in a room-temperature calcium fluoride crystal. Over long averaging times its instability falls as 3\u00a0×\u00a010⁻¹² divided by the square root of the time in seconds, reaching the low 10⁻¹⁴ range in a continuous run, and the authors expect later devices to do several orders of magnitude better. They have already used it to limit some models of dark matter. A second group, in China, published its own thorium clock in the same issue of Nature.",
+    source: { name: "Nature", url: "https://doi.org/10.1038/s41586-026-11084-4" },
+    whyThisMatters:
+      "Holding a laser on resonance is a two-level problem. A drive near the transition frequency moves population between the two levels, and the response peaks at resonance.",
+  },
+  // A. Pappalardo et al., arXiv:2610.37839 (v2).
+  "cat-qubit-rsa-2048-estimate-2026": {
+    summary:
+      "A preprint compiles Shor’s algorithm all the way down to a chip layout of superconducting cat qubits. Assuming a 1\u00a0μs correction cycle, a phase-flip probability of 5\u00a0×\u00a010⁻⁴ and no bit flips at all, factoring a 2048-bit RSA key takes about 23,000 cat qubits and 3.14 days. If instead each cat qubit flips about once an hour, an added distance-3 code against bit flips raises the count to about 45,000. These are design estimates for a machine that has not been built.",
+    source: { name: "arXiv", url: "https://arxiv.org/abs/2610.37839" },
+    whyThisMatters:
+      "Factoring reduces to period finding, and this estimate counts the physical qubits and hours that circuit needs.",
+  },
+  // Google Quantum AI, Science 394, 870 (19 Nov. 2026); arXiv:2512.02284 (v2).
+  "google-magic-square-contextuality-2026": {
+    summary:
+      "On a Willow processor, two players sharing two Bell pairs won 98.3% of 900,000 rounds of the magic square game, which classical strategies win at most 8 times in 9. In each round a referee picks a row of a 3\u00a0×\u00a03 table for Alice and a column for Bob at random, without telling either what the other got. Without communicating, they fill their three cells with +1 and −1, so that Alice’s row multiplies to +1 and Bob’s column to −1, and they win if they put the same number where the two cross. On an ideal machine the shared Bell pairs let them win every time. The same Google Quantum AI paper combined measured row and column products in a Bell-Kochen-Specker test and got 5.590\u00a0±\u00a00.008, where values fixed in advance allow at most 4 and quantum mechanics predicts 6. It also ran related tasks on up to 105 qubits.",
+    source: { name: "Science", url: "https://doi.org/10.1126/science.aec3042" },
+    whyThisMatters:
+      "The game is a relative of a Bell test. No list of answers written in advance can do what measuring a shared entangled state does.",
   },
 };

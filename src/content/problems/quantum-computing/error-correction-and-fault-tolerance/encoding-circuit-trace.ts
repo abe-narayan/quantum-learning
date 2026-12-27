@@ -14,7 +14,7 @@ export const encodingCircuitTrace: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Starting from (α|0⟩+β|1⟩)|00⟩, trace the state through CNOT(0,1) then CNOT(0,2), showing your work at each step.",
+    prompt: "Starting from $(\\alpha|0\\rangle +\\beta|1\\rangle)|00\\rangle$, trace the state through CNOT(0,1) then CNOT(0,2), showing your work at each step.",
     placeholder: "Write the state after each CNOT...",
   },
   answer: {
@@ -32,7 +32,7 @@ export const encodingCircuitTrace: ConceptualProblem = {
       },
     ],
     incorrectFeedback: "Write the starting state as a sum of two terms, then let each gate act on one term at a time, tracking which target qubit flips.",
-    partialFeedback: "You have the state after the first gate. Now let the remaining gate act and write out what the β term becomes.",
+    partialFeedback: "You have the state after the first gate. Now let the remaining gate act and write out what the $\\beta$ term becomes.",
     modelAnswers: [
       "After the first CNOT the state is a|000> + b|110>, because CNOT(0,1) only flips qubit 1 on the term where the control is 1. Then CNOT(0,2) flips qubit 2 on that same term, giving a|000> + b|111>.",
       "Start from a|000>+b|100>. The first CNOT makes it a|000>+b|110>. The second CNOT makes it a|000>+b|111>, so all three qubits agree within each term.",
@@ -45,11 +45,11 @@ export const encodingCircuitTrace: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Initial: α|000⟩+β|100⟩." },
-      { description: "After CNOT(0,1): α|000⟩+β|110⟩ (β term's qubit 1 flips since its qubit 0 is 1)." },
-      { description: "After CNOT(0,2): α|000⟩+β|111⟩ (β term's qubit 2 also flips)." },
+      { description: "Initial: $\\alpha|000\\rangle +\\beta|100\\rangle$." },
+      { description: "After CNOT(0,1): $\\alpha|000\\rangle +\\beta|110\\rangle$ ($\\beta$ term's qubit 1 flips since its qubit 0 is 1)." },
+      { description: "After CNOT(0,2): $\\alpha|000\\rangle +\\beta|111\\rangle$ ($\\beta$ term's qubit 2 also flips)." },
     ],
-    finalAnswer: "Final state: α|000⟩+β|111⟩.",
+    finalAnswer: "The first CNOT turns $\\alpha|000\\rangle +\\beta|100\\rangle$ into $\\alpha|000\\rangle +\\beta|110\\rangle$, and the second turns that into the final state $\\alpha|000\\rangle +\\beta|111\\rangle$.",
   },
   explanation: {
     correctIdea: "Each CNOT only acts on the term(s) where its control qubit is 1. Tracking this term by term gives the exact encoding.",

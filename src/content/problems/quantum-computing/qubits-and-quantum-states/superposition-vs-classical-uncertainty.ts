@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const superpositionVsClassicalUncertainty: ConceptualProblem = {
   meta: {
     slug: "superposition-vs-classical-uncertainty",
-    title: "Superposition Is Not Classical Uncertainty",
+    title: "Qubit Versus an Unread Bit",
     course: "qubits-and-quantum-states",
     lesson: "quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
     difficulty: "beginner",
@@ -15,7 +15,7 @@ export const superpositionVsClassicalUncertainty: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "A classical bit you haven't looked at yet is still secretly 0 or 1. Explain, in your own words, why a qubit in superposition is not the same kind of situation.",
+      "A coin sits under a cup and nobody has lifted it. A qubit has been prepared in an equal superposition of 0 and 1 and nobody has measured it. In your own words, what does the coin have right now that the qubit does not, and when does the qubit get it?",
     placeholder: "A qubit in superposition has...",
   },
   answer: {
@@ -28,7 +28,7 @@ export const superpositionVsClassicalUncertainty: ConceptualProblem = {
       // third group is the thing the question is really asking for: why the
       // qubit's indefiniteness is not the classical bit's kind of ignorance.
       {
-        phrases: ["no definite value", "no fixed value", "no definite state", "not determined", "undetermined", "no predetermined value", "no pre-existing value", "does not have a value", "does not have a definite", "no value until", "there is no fact", "not any particular value", "nothing to reveal", "nothing hidden", "no hidden", "nothing inside", "nothing decides", "nothing determines", "not secretly anything", "not secretly 0", "in both states at once", "both states at once", "both values at once", "in both states", "both at the same time", "superposition of both", "both possibilities at once"],
+        phrases: ["no definite value", "no fixed value", "no definite state", "not determined", "undetermined", "no predetermined value", "no pre-existing value", "does not have a value", "does not have a definite", "no value until", "there is no fact", "not any particular value", "nothing to reveal", "nothing hidden", "no hidden", "nothing inside", "nothing decides", "nothing determines", "not secretly anything", "not secretly 0", "in both states at once", "both states at once", "both values at once", "in both states", "both at the same time", "superposition of both", "both possibilities at once", "qubit gets it when", "qubit gets one when", "qubit only gets it", "qubit only gets one", "qubit gets a value when", "qubit only gets a value", "qubit gets its value when"],
         missingFeedback:
           "You have named the moment the outcome shows up, but not the qubit's condition before that moment. Say what is, or is not, sitting inside it while nobody is looking.",
       },
@@ -38,19 +38,20 @@ export const superpositionVsClassicalUncertainty: ConceptualProblem = {
           "You have described the qubit's condition but not the event that ends it. Name what has to happen, and say what that event does that nothing before it did.",
       },
       {
-        phrases: ["genuinely", "really is", "actually is", "truly", "ignoran", "just do not know", "we do not know which", "we simply do not know", "only our knowledge", "about our knowledge", "missing information", "lack of information", "already is", "is already", "already fixed", "already has", "already 0", "already a 0", "was already", "ahead of time", "in advance", "beforehand", "physical fact", "fact about the qubit", "not just that we", "epistemic"],
+        phrases: ["genuinely", "really is", "actually is", "truly", "ignoran", "just do not know", "we do not know which", "we simply do not know", "only our knowledge", "about our knowledge", "missing information", "lack of information", "already is", "is already", "already fixed", "already has", "already 0", "already a 0", "was already", "ahead of time", "in advance", "beforehand", "physical fact", "fact about the qubit", "not just that we", "epistemic", "the coin has heads", "the coin has tails", "the coin has a side", "coin already", "has a value", "has an answer", "already heads", "already tails", "answer already", "classical bit has", "a bit has", "unlike the", "whereas", "while the qubit", "but the qubit", "in contrast", "not hiding", "not hidden", "is not hiding", "not a matter of", "not ignorance", "rather than ignorance", "not about what we know", "not about our"],
         missingFeedback:
           "Both halves of what you wrote are about the qubit alone, so nothing yet separates it from the coin under the cup. The question is a comparison: say what is true of the classical bit while you are not looking, and why the qubit is not that.",
       },
     ],
     incorrectFeedback:
-      "You said both cases 'involve randomness', which is where the two look alike rather than where they differ. Ask a sharper question of each: does the object have a value sitting there waiting to be read, and if so when did it acquire it?",
+      "Randomness in both cases is where they look alike rather than where they differ. Ask a sharper question of each: does the object have a value sitting there waiting to be read, and if so when did it acquire it?",
     partialFeedback:
       "Answer the question directly: does the qubit have a definite, pre-existing value sitting there, at what moment does it acquire one, and how is that unlike the coin under the cup?",
     modelAnswers: [
       "A classical bit is already 0 or 1 and we are just ignorant of which one. A qubit isn't secretly anything - it has no definite value until you measure it, and that is the moment it picks one.",
-      "The qubit is genuinely in both states at once, not hiding a value we cannot see. Nothing decides the outcome ahead of time; the measurement is what creates it.",
+      "The qubit is in a superposition of both states, not hiding a value we cannot see. Nothing decides the outcome ahead of time; the measurement is what creates it.",
       "With the coin under the cup there really is an answer already and we simply do not know it. With a qubit there is nothing to know yet, no fixed value at all, and the outcome only comes into being when you look.",
+      "The coin has a value and the qubit gets it when you look.",
     ],
   },
   hints: [
@@ -66,15 +67,15 @@ export const superpositionVsClassicalUncertainty: ConceptualProblem = {
       },
       {
         description:
-          "A qubit in superposition is a physical fact about the state itself: it has no definite value at all until the moment it's measured, which is when a specific outcome is produced.",
+          "In standard quantum mechanics, a qubit in superposition has no definite value of the measured quantity until the moment it's measured; this is a statement about the state itself, not about missing information, and the measurement is when a specific outcome is produced.",
       },
     ],
     finalAnswer:
-      "Classical uncertainty describes ignorance of an already-fixed value; quantum superposition means no fixed value exists prior to measurement.",
+      "Classical uncertainty describes ignorance of an already-fixed value; in standard quantum mechanics a superposition has no fixed value of the measured quantity prior to measurement.",
   },
   explanation: {
     correctIdea:
-      "Superposition is a physical fact about the qubit's state, not a description of missing information about a value that was already fixed.",
+      "In standard quantum mechanics, superposition is a feature of the qubit's state, not a description of missing information about a value that was already fixed.",
     whyCorrect:
       "This distinction is why superposition produces interference effects (Quantum States and State Vectors, later in this course) that no classical probability distribution over pre-existing values could reproduce.",
     whyWrong: [

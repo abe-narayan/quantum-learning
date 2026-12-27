@@ -1,18 +1,16 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { QuantumCircuit, runCircuit, sampleMeasurements } from "@/lib/quantum/circuitBuilder";
+import { HadamardPairs } from "@/components/visualizations/lazy";
 
-export const svsCircuit = new QuantumCircuit(2).h(0).cnot(0, 1);
-export const svsState = runCircuit(svsCircuit);
 export const svsShotCounts = [10, 50, 200, 1000, 5000];
-export const svsSamples = svsShotCounts.map((shots) => sampleMeasurements(svsState, shots));
+export const svsZeroZero = [3, 29, 100, 506, 2476];
 export const svsFrames = svsShotCounts.map((shots, i) => ({
   paramLabel: `${shots} shots`,
   bars: [
     { label: "00 exact", value: 0.5 },
-    { label: "00 sampled", value: (svsSamples[i]["00"] || 0) / shots },
+    { label: "00 sampled", value: svsZeroZero[i] / shots },
     { label: "11 exact", value: 0.5 },
-    { label: "11 sampled", value: (svsSamples[i]["11"] || 0) / shots, highlight: true },
+    { label: "11 sampled", value: (shots - svsZeroZero[i]) / shots, highlight: true },
   ],
 }));
 
@@ -23,7 +21,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "State-Vector Simulation",
   description:
-    "Every StateVector calculation this platform has ever run, from the first Bell state through Quantum Algorithms II's Shor's-algorithm period finding, IS state-vector simulation, the technique this lesson names and examines as a technique, not a fact about qubits.",
+    "The method behind the circuit simulators on this site: a list of amplitudes, updated gate by gate.",
   course: "simulating-quantum-systems",
   module: "state-vector-simulation",
   order: 1,
@@ -31,140 +29,119 @@ export const lessonMeta = {
   estimatedMinutes: 25,
   prerequisites: ["quantum-software/programming-quantum-computers/simulators-vs-real-hardware"],
   objectives: [
-    "Identify state-vector simulation as the specific technique this platform's engine has used throughout, not a new algorithm",
+    "Identify state-vector simulation as the specific technique used throughout the Quantum Computing track, not a new algorithm",
     "State what a state-vector simulator computes and guarantees (exact amplitudes, up to floating-point precision)",
     "Distinguish 'simulating a quantum computer' from 'being a quantum computer' precisely",
   ],
   related: [
     {
       slug: "quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors",
-      note: "The 2^n-amplitude StateVector object this lesson names as a simulation technique is the state space built and reasoned about there.",
+      note: "The 2ⁿ-amplitude StateVector that a state-vector simulator stores is the state space built and reasoned about there.",
     },
   ],
 };
 
 <LessonHook eyebrow="A technique you already know">
-You've been simulating quantum systems since this platform's very first lesson. This opening lesson doesn't introduce new machinery. It stops and names the technique you've been using all along.
+Run `h(0).cnot(0,1)` in the Quantum Computing track and you get 0.5 for $00$ and 0.5 for $11$, with nothing ever measured. A state-vector simulator got those numbers by storing the four amplitudes of two qubits and rewriting them gate by gate, and every circuit in that track ran the same way. The method is exact, so why does anyone need another one? The list of amplitudes doubles with each qubit you add.
 </LessonHook>
 
-## The Engine Behind Every Result So Far
-
-Every circuit this platform has ever executed was run by a state-vector
-simulator, the technique this course is named for. Naming it raises the
-question the rest of the course spends its time on: if this method is
-exact, and it has been exact for every lesson so far, why does anyone
-need another one?
-
-## One Amplitude Array, Watched Through a Gate
+## How a state-vector simulator stores and updates a state
 
 ### What state-vector simulation is
 
 A **state-vector simulator** represents an $n$-qubit <Term id="quantum-state">quantum state</Term> as a
-list of $2^n$ complex <Term id="amplitude">amplitudes</Term>, this platform's `StateVector` class,
-used without exception in every Quantum Computing track course.
+list of $2^n$ complex <Term id="amplitude">amplitudes</Term>. In the Quantum Computing track that list is the `StateVector` class.
 Applying a gate updates these amplitudes directly via ordinary linear
 algebra (`applySingleQubitGate`, `applyCNOT`): exact matrix
 multiplication, with no approximation anywhere in it.
 
-Written out, the whole technique is four boxes wide, with the second one
-repeated once per gate. Nothing in it is quantum: it is an array of
-complex numbers, a matrix multiply, and a random draw at the end.
+It takes four steps, with the second one repeated once per gate. Nothing
+in it is quantum: it is an array of complex numbers, a matrix multiply,
+and a random draw at the end.
 
 <PipelineDiagram
   ariaLabel="The state-vector simulation pipeline: allocate two-to-the-n amplitudes, apply the next gate's matrix to them, repeat for every gate, then square the amplitudes to get probabilities and draw shots from them"
   steps={[
     { label: "Allocate", detail: "2ⁿ complex amplitudes, all but one zero" },
-    { label: "Apply a gate", detail: "matrix multiply, in place", highlight: true },
+    { label: "Apply a gate", detail: "matrix multiply, in place, once for every gate", highlight: true },
     { label: "Probabilities", detail: "|amplitude|² per basis state" },
     { label: "Sample", detail: "draw shots from that distribution" },
   ]}
 />
 
-The second box is where every cost in this course comes from: it touches
-every one of those $2^n$ amplitudes, and $2^n$ is the number that
-doubles with each qubit you add.
+The second step is where the cost comes from. It touches every one of
+those $2^n$ amplitudes, and $2^n$ doubles with each qubit you add.
 
-### The amplitude array, watched through one gate
+### Applying a Hadamard to a 3-qubit state vector
 
-"A list of $2^n$ complex amplitudes" is concrete enough to write out in
-full for a small register. A 3-qubit register is an array of exactly
+For a small register you can write the whole list out. A 3-qubit register
+is an array of exactly
 $2^3=8$ complex numbers, one slot per basis state. Freshly initialized
-in $\lvert 000\rangle$, the array is:
-
-| Slot | Basis state | Amplitude |
-| --- | --- | --- |
-| 0 | $\lvert 000\rangle$ | $1$ |
-| 1 | $\lvert 001\rangle$ | $0$ |
-| 2 | $\lvert 010\rangle$ | $0$ |
-| 3 | $\lvert 011\rangle$ | $0$ |
-| 4 | $\lvert 100\rangle$ | $0$ |
-| 5 | $\lvert 101\rangle$ | $0$ |
-| 6 | $\lvert 110\rangle$ | $0$ |
-| 7 | $\lvert 111\rangle$ | $0$ |
+in $\lvert 000\rangle$, it holds $1$ in slot 0 and $0$ in the other seven.
 
 Now apply a single Hadamard to the first qubit (qubit 0, the leftmost
-bit of each basis label, in this platform's convention). Mechanically,
+bit of each basis label, in this lesson's convention). Mechanically,
 this is what `applySingleQubitGate` does: it walks the array and pairs
 every slot whose qubit-0 bit is $0$ with the slot four positions later,
 its qubit-0-flipped partner. Four pairs mix: slots $(0,4)$, $(1,5)$,
-$(2,6)$, and $(3,7)$. Each pair $(a_0, a_1)$ is replaced by
-$((a_0+a_1)/\sqrt{2},\ (a_0-a_1)/\sqrt{2})$, the Hadamard's own matrix
-acting inside that pair. Only the $(0,4)$ pair holds anything nonzero,
-so the array becomes:
+$(2,6)$, and $(3,7)$. Inside each pair the Hadamard's own matrix acts:
 
-| Slot | Basis state | Mixes with slot | Amplitude after $H$ on qubit 0 |
-| --- | --- | --- | --- |
-| 0 | $\lvert 000\rangle$ | 4 | $1/\sqrt{2}$ |
-| 1 | $\lvert 001\rangle$ | 5 | $0$ |
-| 2 | $\lvert 010\rangle$ | 6 | $0$ |
-| 3 | $\lvert 011\rangle$ | 7 | $0$ |
-| 4 | $\lvert 100\rangle$ | 0 | $1/\sqrt{2}$ |
-| 5 | $\lvert 101\rangle$ | 1 | $0$ |
-| 6 | $\lvert 110\rangle$ | 2 | $0$ |
-| 7 | $\lvert 111\rangle$ | 3 | $0$ |
+$$
+(a_0,\ a_1)\ \to\ \left(\frac{a_0+a_1}{\sqrt{2}},\ \frac{a_0-a_1}{\sqrt{2}}\right)
+$$
 
-Notice what it cost. One gate, on one qubit, touched every one of the
-8 amplitudes: all four pairs were read and rewritten, because nothing
-in the array announces in advance which slots happen to be zero. That
-is this course's entire cost story in miniature. A gate on a single
-qubit is an operation over the whole $2^n$-entry array, which is
-why the next lesson's scaling analysis comes out exponential
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$a_0$</dt>
+<dd>is the amplitude in the slot of the pair whose bit is 0,</dd>
+<dt>$a_1$</dt>
+<dd>is the amplitude in its partner, whose bit is 1.</dd>
+</dl>
+</div>
+
+Only the $(0,4)$ pair holds anything nonzero, so after the gate slots 0
+and 4 hold $1/\sqrt{2}$ and the other six still hold $0$. In the figure,
+choose another qubit and the partners move closer together:
+
+<HadamardPairs />
+
+One gate on one qubit touched every one of the 8 amplitudes: all four
+pairs were read and rewritten, because nothing in the array says in
+advance which slots are zero. A gate on a single qubit is an operation
+over the whole $2^n$-entry array, which is why the scaling analysis in [Computational Cost & Scaling](/lessons/quantum-software/simulating-quantum-systems/computational-cost-and-scaling) comes out exponential
 in the qubit count.
 
 ### What it guarantees
 
 A state-vector simulator computes the *exact* quantum state (up to
 ordinary floating-point rounding, the same kind of error present in any
-numerical computation). Every amplitude, every probability, every
-<Term id="expectation-value">expectation value</Term> this platform has ever displayed came from this
-technique. That's different in kind from *sampling* (Writing
+numerical computation). Every circuit amplitude, probability and <Term id="expectation-value">expectation value</Term> computed in the Quantum Computing track came from this technique. That's different in kind from *sampling* (Writing
 Your First Circuit's `sampleMeasurements`), which only estimates
 probabilities statistically by drawing finite outcomes; a state-vector
 simulation instead reads the probabilities straight off the amplitudes,
 no draws involved.
 
-Watching both side by side on the same circuit makes the distinction
-concrete: the "exact" bars below never move
-(they ARE the state-vector answer), while the "sampled" bars are this
-page's own live `sampleMeasurements` calls against that exact state,
-landing closer to 0.5 as shot count grows, the same statistical
-convergence Writing Your First Circuit already demonstrated once, here
-made explorable across five different shot counts on a fresh Bell
-circuit.
+The two sit side by side in the bars below for a Bell circuit. The exact
+bars stay at 0.5 because they are the state-vector answer. The sampled bars
+are frequencies from `sampleMeasurements` on that same state, one recorded
+draw at each of five shot counts.
 
 <PredictBeforeReveal
-  question="Keep sliding the shot count up: 5000, 50,000, 5 million. Does the sampled bar ever land on exactly 0.500, or just get closer without arriving?"
+  question="Slide the shot count up from 10 to 5000. How does the gap between the sampled 00 bar and 0.500 behave?"
   options={[
-    { label: "It reaches exactly 0.500 once the shot count is high enough", value: "reaches" },
-    { label: "It overshoots 0.500, then oscillates evenly around it", value: "oscillates" },
-    { label: "It closes in on 0.500 without landing on it", value: "never-lands" },
+    { label: "It shrinks like 1/√shots, and can still miss", value: "shrinks-root" },
+    { label: "It hits zero at some shot count and stays there", value: "reaches" },
+    { label: "It grows, since more shots can stray further", value: "grows" },
   ]}
-  correctValue="never-lands"
-  explanation="Sampling is a random process: sampleMeasurements is drawing finite outcomes from a probability distribution, not reading the distribution off directly. The count of 00-outcomes divided by shots converges toward 0.5 in probability, but landing on exactly 0.500 at some specific finite shot count would itself be a coincidence. The exact bar, by contrast, was never sampled at all: runCircuit computed 0.5 directly from the state vector's amplitudes, with no randomness involved."
+  correctValue="shrinks-root"
+  explanation="Sampling is a random process: sampleMeasurements draws finite outcomes from a probability distribution. The sampled fraction has standard deviation 0.5/√shots, about 0.16 at 10 shots and about 0.007 at 5000, so the typical gap shrinks as 1/√shots. It never locks onto 0.500: the chance of landing exactly on it is about 25% at 10 shots and about 1.1% at 5000, and the next draw misses again. The exact bar was never sampled: runCircuit computed 0.5 directly from the state vector's amplitudes, with no randomness involved."
 />
 
-<InteractiveSection title="What the array gives you vs. what hardware would give" description="The exact bars are what the amplitude array gives you: runCircuit computed this Bell circuit's two 1/√2 amplitudes once, and squaring them reads off 0.5 directly, no randomness involved. The sampled bars are what hardware would give: a fresh finite-shot draw at each shot count. Slide from 10 shots up to 5000 and ask, at each stop, how many shots it takes before the hardware-style answer becomes a trustworthy stand-in for the array's exact one.">
+<InteractiveSection title="Exact probabilities and sampled frequencies" description="The exact bars square the Bell circuit's two $1/\sqrt{2}$ amplitudes. The sampled bars are what hardware would give from that many shots, without any device noise: one recorded draw at each shot count. Move from 10 shots to 5000 and see when the sampled value becomes a usable stand-in for 0.5.">
   <BarChartExplorer
+    xName="result"
+    yName="probability or fraction of shots"
     sliderLabel="Shots sampled"
     ariaLabel="Exact 50/50 state-vector probabilities versus sampled counts for a Bell circuit, at shot counts from 10 to 5000"
     maxValue={1}
@@ -172,44 +149,19 @@ circuit.
   />
 </InteractiveSection>
 
-### Simulating vs. being
+### Is a simulated circuit different from one run on hardware?
 
-"Simulating a quantum computer" on a classical machine (this platform's
-entire engine) and "being a quantum computer" (Physical Qubit Platforms'
+"Simulating a quantum computer" on a classical machine (everything in the Quantum Computing track) and "being a quantum computer" (Physical Qubit Platforms'
 actual hardware) compute the *same* mathematical answer for a given
-circuit, but by *completely different physical means*. Nothing about
-this platform's engine is somehow "not really" quantum mechanics: the
-linear algebra is exact. It's just being carried out by classical
-hardware instead of a physical qubit (Simulators vs. Real Hardware's
-opposite-failure-modes framing), and that distinction is what makes
-this course's cost question (next lesson) a real one, not a
-formality.
+circuit, by *completely different physical means*. The simulator is exact
+quantum mechanics, because the linear algebra is exact. Classical hardware
+carries it out where a device would use physical qubits, and so it carries
+none of a device's physical noise (Noise, Decoherence & Scaling); the two
+fail in opposite ways, as Simulators vs. Real Hardware described. The
+amplitudes it computes are what an ideal, noiseless quantum computer would
+produce for the same circuit, down to floating-point precision.
 
-## Simulating Against Being
-
-Every numerical claim this entire platform has ever verified, Grover's
-algorithm's success probability, the Bell state's entanglement, the
-hydrogen atom's energy levels via a truncated basis, rests on this
-one technique, used without ever being named as such until now. This
-lesson's contribution is entirely conceptual: recognizing the common
-thread, not adding new capability.
-
-## Is This Quantum Computing?
-
-**Is running `runCircuit` on this platform's `QuantumCircuit` "real
-quantum computing," or "just simulation"?**
-
-It's state-vector simulation: exact quantum-mechanical calculation,
-computed on ordinary classical hardware. It isn't running on an actual
-quantum device (Physical Qubit Platforms), so it carries none of real
-hardware's physical noise (Noise, Decoherence & Scaling). It also isn't
-an approximation of the underlying physics. The amplitudes it computes
-are what an ideal, noiseless quantum computer would produce for the
-same circuit, down to floating-point precision.
-
-## Confusing Exact With Approximate
-
-<Callout type="note">
+<Callout type="mistake">
 **Thinking "simulation" means "approximation."** State-vector simulation
 computes *exact* amplitudes (up to floating-point precision). The
 approximation, when it exists, is in techniques like Tensor Network
@@ -217,14 +169,9 @@ Methods (a later lesson in this course), not in the state-vector
 approach itself.
 </Callout>
 
-<Callout type="note">
-**Assuming this platform's engine is "not really" doing quantum
-mechanics because it runs on classical hardware.** The linear algebra is
-exact quantum mechanics; only the substrate executing it (classical bits
-and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
-</Callout>
 
-## Practice Questions
+
+## Practice questions
 
 1. In one sentence, define what a state-vector simulator computes and
    what precision it achieves.
@@ -238,34 +185,26 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
    expectation value read off it, exactly, to within ordinary
    floating-point rounding.
 
-   The clause worth defending is "exactly." It is a strong claim, so here
-   is its scope.
-
-   **What is exact:** the linear algebra. Applying a gate is a genuine
-   matrix multiplication over the amplitude array, with no truncation, no
+   **What is exact:** the linear algebra. Applying a gate is a matrix multiplication over the amplitude array, with no truncation, no
    sampling, no basis cut-off and no perturbative expansion anywhere.
    The amplitudes that come out are the amplitudes quantum mechanics
    specifies.
 
-   **What the error actually is:** IEEE double-precision rounding, about
-   one part in $10^{16}$ per operation. You can see the whole error
-   budget in the engine's own trailing digits. A Bell circuit returns
-   probabilities of $0.5000000000000001$; $HZH$ on $|0\rangle$ returns
-   $[0,\ 1.0000000000000004]$. Those final digits *are* the
-   inexactness, and there is nothing else.
+   **What the error is:** IEEE double-precision rounding, about one part
+   in $10^{16}$ per operation. In a circuit of a few gates it reaches only
+   the last one or two digits the machine stores.
 
    **What "exact" does not mean.** It computes what an *ideal, noiseless*
-   quantum computer would produce for that circuit. It is not modelling
+   quantum computer would produce for that circuit. It is not modeling
    any particular device, and it contains none of the $T_1$, $T_2$,
    crosstalk or readout error a real machine has, unless a noise model is
    deliberately added, which is what the Noise Simulation lesson does.
    Exactness is about faithfulness to the mathematics, not about
    faithfulness to a piece of hardware.
 
-   The wrong turn is the word "simulation" itself, which in most of
-   science implies approximation. Here it does not. The approximations in
-   this course arrive later, with tensor networks, and they arrive as a
-   deliberate trade of exactness for tractability.
+   In most of science "simulation" implies approximation, and here it
+   does not. Approximation comes in later in this course, with tensor
+   networks, as a deliberate trade of exactness for tractability.
 
    </details>
 
@@ -278,7 +217,7 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
 
    `runCircuit` is exact; `sampleMeasurements` estimates.
 
-   **The test that settles it in one question:** would a second call with
+   **One question settles it:** would a second call with
    identical inputs return identical numbers? `runCircuit` is
    deterministic, so yes, bit for bit. `sampleMeasurements` draws random
    outcomes, so no, and the difference between two calls is the estimate's
@@ -293,7 +232,7 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
    returns is a frequency, carrying shot noise that shrinks only as
    $1/\sqrt{n}$.
 
-   Three wrong turns, each of which gets close and then slips.
+   Watch for three wrong answers.
 
    **"Both are exact, since the sampler reads its frequencies off the
    same amplitudes `runCircuit` computed."** It notices the shared
@@ -309,14 +248,13 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
    estimated probability, rounding about $10^{-16}$.
 
    **"`sampleMeasurements` is exact and `runCircuit` estimates by
-   truncating small amplitudes."** It reverses the two roles and invents
-   a truncation the engine does not perform. Nothing is thresholded away;
+   truncating small amplitudes."** It reverses the two roles and invents a truncation the simulator does not perform. Nothing is thresholded away;
    the worked H-on-a-3-qubit-register example above rewrites all eight
    slots, zeros included, because nothing announces in advance
    which ones are zero.
 
-   The reason the contrast matters beyond bookkeeping is that only one of
-   the two is available on hardware. A device can only ever give you the
+   The contrast matters because only one of the two is available on
+   hardware. A device can only ever give you the
    sampled version, because measurement returns outcomes rather than
    amplitudes. The exact column exists solely because a classical machine
    is holding the numbers.
@@ -332,8 +270,8 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
    <summary>Answer</summary>
 
    **Yes to the mathematics, no to the physics**, and the gap between
-   those two answers is not a quibble. It is measurable, and it is what
-   the rest of this course is about.
+   those two answers can be measured. The rest of this course is about
+   it.
 
    **Yes to the mathematics.** The state lives in the same Hilbert space,
    evolves by the same unitary operators, and yields outcomes by the same
@@ -350,73 +288,59 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
    written down in an array, the way a weather model's temperatures are
    numbers rather than weather.
 
-   **Why the distinction is operational rather than philosophical.**
-   Because storing the state explicitly costs something, and being the
-   state does not. A classical machine must hold all $2^n$ amplitudes, so
-   it pays memory that doubles with every qubit, and stops somewhere in
+   **What you can measure is the cost.** Storing the state explicitly
+   takes resources, and being the state does not. A state-vector simulator must hold all $2^n$ amplitudes,
+   so it pays memory that doubles with every qubit, and stops somewhere in
    the forties. A real quantum computer holds the same state while
    storing none of those numbers anywhere, which is why it does
-   not pay that cost, and, in the same breath, exactly why it cannot show
-   the amplitudes to anyone.
+   not pay that cost and also why it cannot show the amplitudes to
+   anyone.
 
-   That is the whole argument for building the hardware. If simulating
-   and being were the same thing, there would be no cost gap and no
-   reason for the machines to exist. The gap is the subject of the next
-   lesson, and it is real, computed, and exponential.
+   That gap is the argument for building the hardware, because without it
+   there would be no reason for the machines to exist. The next lesson
+   computes it, and it is exponential.
 
-   Two wrong turns pull in opposite directions and are worth naming
-   together.
-
-   Downward: "it is a simulation, so it is an approximation of quantum
-   mechanics." It is not. The approximation in this course is tensor
-   networks, and it is introduced deliberately.
-
-   Upward: "the linear algebra is exact, so this is quantum computing and
-   hardware is redundant." Also no. Exactness is what makes it expensive,
-   and expensive at an exponential rate.
+   "It is a simulation, so it is an approximation of quantum mechanics"
+   is wrong: the approximation in this course is tensor networks, brought
+   in deliberately. "The linear algebra is exact, so this is quantum
+   computing and hardware is redundant" is wrong too, because exactness is
+   what makes it expensive, at an exponential rate.
 
    </details>
 
-4. Name three specific prior-course results (from anywhere in this
-   platform) that were computed via state-vector simulation, even though
+4. Name three specific results from the earlier courses that were computed via state-vector simulation, even though
    the term wasn't used at the time.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Three, with the numbers the engine returns:
+   Three of them:
 
-   **Grover's success probability** (Quantum Algorithms I). `runGrover`
-   allocates the uniform superposition over $2^n$ amplitudes and applies
-   an oracle and a diffusion operator to the whole array once per
-   iteration. On $n=3$ with one marked item, `optimalGroverIterations`
-   gives 2, and the marked outcome's probability comes back as
-   $0.9453125$.
+   **Grover's success probability** (Quantum Algorithms I). The simulation
+   starts from the uniform superposition over $2^n$ amplitudes and applies
+   the oracle and the diffusion operator to the whole array once per
+   iteration. On $n=3$ with one marked item, two iterations give the
+   marked outcome a probability of $0.945$.
 
    **The Bell state's entanglement** (Entanglement & Measurement). Build
-   `h(0).cnot(0,1)`, run it, and hand the resulting amplitude array to
-   `entanglementEntropy`, which returns $0.9999999999999999$, one full
-   ebit, with `concurrenceOfPureState` giving $1.0000000000000002$. Both
-   are functions of the amplitudes; there is nothing else for them to
-   read.
+   `h(0).cnot(0,1)`, run it, and compute the entanglement entropy from the
+   resulting amplitudes. It is 1 ebit, and the concurrence is 1.
 
    **The GHZ state's probabilities** (Writing Your First Circuit).
-   `runCircuit` on `.h(0).cnot(0,1).cnot(1,2)` returns
+   `.h(0).cnot(0,1).cnot(1,2)` gives
    $[0.5,\ 0,\ 0,\ 0,\ 0,\ 0,\ 0,\ 0.5]$, eight amplitudes squared, six
-   of them exactly zero.
+   of them zero.
 
-   Others qualify equally: $HZH$ on $|0\rangle$ giving
-   $[0,\ 1.0000000000000004]$, Shor's period-finding peaks after the
-   quantum Fourier transform, and any Bloch-sphere coordinate this
-   platform has ever plotted.
+   Others qualify equally: $HZH$ on $|0\rangle$ giving $[0,\ 1]$, Shor's
+   period-finding peaks after the quantum Fourier transform, and any
+   Bloch-sphere coordinate plotted in the earlier courses.
 
-   **The test that decides membership**, which is more useful than the
-   list, is whether a vector of amplitudes had to be built, evolved by a
-   sequence of operators, and then read for probabilities. Plenty of
-   numbers in this platform look like quantum results and fail that test:
+   **What puts a result on this list** is that a vector of amplitudes had
+   to be built, evolved by a sequence of operators, and then read for
+   probabilities. Plenty of numbers in the earlier courses look like quantum results and fail that test:
 
-   $\gcd(7,15)$ from the classical post-processing step of Shor's
-   algorithm is Euclid's algorithm on two integers, sitting inside a
+   $\gcd(7,15)$, the coprimality check made before the quantum step of
+   Shor's algorithm, is Euclid's algorithm on two integers, attached to a
    quantum algorithm without being a quantum computation;
 
    the thermal photon occupation $\bar n$ from Cryogenic Systems is one
@@ -425,10 +349,9 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
    a trapped-ion gate budget is a coherence time divided by a gate time,
    characterizing a quantum device rather than simulating one.
 
-   The wrong turn is treating "appears in a quantum context" as the
-   criterion. A great deal of ordinary classical arithmetic lives inside
-   quantum algorithms and quantum engineering, and none of it touches a
-   state vector.
+   Appearing in a quantum context is not enough. A great deal of ordinary
+   classical arithmetic lives inside quantum algorithms and quantum
+   engineering, and none of it touches a state vector.
 
    </details>
 
@@ -437,18 +360,9 @@ and transistors, vs. Physical Qubit Platforms' actual qubits) differs.
 ## Summary
 
 - State-vector simulation represents an $n$-qubit state as $2^n$ exact
-  complex amplitudes, updated via exact linear algebra, precisely this
-  platform's `StateVector` engine, used throughout every prior course.
+  complex amplitudes, updated via exact linear algebra. It is the `StateVector` class used throughout the earlier courses.
 - It computes exact probabilities (up to floating-point precision),
   different in kind from statistical sampling.
 - It is exact quantum-mechanical calculation executed on
-  classical hardware, not an approximation, but also not physically
-  "being" a quantum computer.
-
-## What This Costs at Scale
-
-<NextDiscovery>
-[Computational Cost & Scaling](/lessons/quantum-software/simulating-quantum-systems/computational-cost-and-scaling) quantifies precisely what this
-technique costs: the $2^n$ growth Simulators vs. Real Hardware already
-previewed, developed here in full.
-</NextDiscovery>
+  classical hardware. It is no approximation, and it is also not
+  physically a quantum computer.

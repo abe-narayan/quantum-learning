@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { PillarScope } from "@/components/field/PillarScope";
-import { Section } from "@/components/ui/Section";
-import { Eyebrow, SectionTitle, Lede, Readouts } from "@/components/ui/Typography";
-import { CurrentQuantumCatalog } from "@/components/currentQuantum/CurrentQuantumCatalog";
-import { formatEntryDate, entryYear } from "@/components/currentQuantum/dateUtils";
-import { getAllCurrentQuantumEntries } from "@/lib/content/currentQuantum/registry";
+import { EntryRow } from "@/components/currentQuantum/EntryRow";
+import { formatEntryDate } from "@/components/currentQuantum/dateUtils";
+import { SubjectFilter } from "@/components/currentQuantum/SubjectFilter";
+import { SUBJECT_LABELS, subjectId } from "@/components/currentQuantum/subjects";
+import {
+  CURRENT_QUANTUM_CHECKED,
+  getAllCurrentQuantumEntries,
+  type CurrentQuantumCategory,
+} from "@/lib/content/currentQuantum/registry";
 import { getAllLessonsMeta } from "@/lib/content/lessons";
 import { buildPageMetadata, BASE_URL } from "@/lib/pageMetadata";
 import { buildBreadcrumbSchema } from "@/lib/structuredData";
@@ -12,7 +15,7 @@ import { buildBreadcrumbSchema } from "@/lib/structuredData";
 export const metadata: Metadata = buildPageMetadata({
   title: "Current Quantum",
   description:
-    "Real quantum computing and physics developments, from the foundational experiments to this decade's hardware, each linked back to the StudyQuantum lesson that explains the concept behind it.",
+    "Results in quantum physics and computing from 1964 to today, each with its primary source and the lesson that explains the idea.",
   path: "/current-quantum",
 });
 
@@ -22,15 +25,22 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 ]);
 
 export default async function CurrentQuantumPage() {
-  const [entries, lessons] = await Promise.all([
-    Promise.resolve(getAllCurrentQuantumEntries()),
-    getAllLessonsMeta(),
-  ]);
-  const lessonTitles = Object.fromEntries(lessons.map((lesson) => [lesson.slug, lesson.title]));
+  const entries = getAllCurrentQuantumEntries();
+  const lessons = await getAllLessonsMeta();
+  const lessonTitles = new Map(lessons.map((lesson) => [lesson.slug, lesson.title]));
 
-  // Real ItemList structured data for the entries themselves, every url
-  // below is a real lesson route this page already verified resolves (see
-  // `lessonTitles`), not a fabricated per-entry page.
+  const yearOf = (date: string) => date.slice(0, 4);
+  const years = [...new Set(entries.map((entry) => yearOf(entry.date)))];
+  const subjects = (Object.keys(SUBJECT_LABELS) as CurrentQuantumCategory[]).map((category) => {
+    const matching = entries.filter((entry) => entry.category === category);
+    return {
+      id: subjectId(category),
+      label: SUBJECT_LABELS[category],
+      count: matching.length,
+      years: [...new Set(matching.map((entry) => yearOf(entry.date)))],
+    };
+  });
+
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -39,81 +49,42 @@ export default async function CurrentQuantumPage() {
       "@type": "ListItem",
       position: index + 1,
       name: entry.title,
-      url: `${BASE_URL}/lessons/${entry.relatedLessonSlug}`,
+      url: `${BASE_URL}/current-quantum#${entry.slug}`,
     })),
   };
 
-  const mostRecent = entries[0];
-  const oldest = entries[entries.length - 1];
-
   return (
-    // Bare <PillarScope> (no `pillar` prop): declares a real, deliberate
-    // field regime for this page instead of silently inheriting the
-    // homepage's `journey` crossfade (see docs/UX_REVIEW.md P1-2, which
-    // names this exact line as the pattern six other cross-cutting pages
-    // are missing) and restores the atmosphere layer every other page gets.
-    // docs/UX_REVIEW.md P1-12 used to flag that Simulators and Problems,
-    // the other two catalog-style pages, did not wrap in PillarScope at all,
-    // so a reader moving between the three saw one of them get an
-    // atmosphere/regime and two not. Per P1-2 that was the convention the
-    // *other* two pages were missing, not an extra this one should shed:
-    // dropping it here would have traded one inconsistency (three templates)
-    // for a worse one (this page silently reinheriting `journey`, P1-2's
-    // bug). Both have since adopted `<PillarScope regime="atlas">`, so all
-    // three catalog pages now declare the same neutral reference
-    // environment.
-    <PillarScope regime="atlas">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
-      />
+    <div className="wrap with-rail pb-28 max-[700px]:pb-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
 
-      <Section tight>
-        <Eyebrow>Current Quantum</Eyebrow>
-        <SectionTitle level={1} size="xl" className="mt-4 max-w-3xl">
-          The real research behind the curriculum
-        </SectionTitle>
-        <Lede width="reading" className="mt-5">
-          {entries.length} real, verified results in quantum computing and physics, from Bell&rsquo;s 1964
-          inequality to this decade&rsquo;s hardware, listed reverse-chronological and each linked back to the
-          StudyQuantum lesson that explains the concept behind it.
-        </Lede>
+      <div>
+        <h1 className="mt-13 max-[700px]:mt-6">Current Quantum</h1>
+        <p className="lede mt-4">
+          {entries.length} results in quantum physics and computing, newest first, with a source and a lesson for
+          each. Some hardware results come from company announcements or preprints.
+        </p>
+        <p className="small mt-3">
+          Every entry was last checked against its sources on{" "}
+          <time dateTime={CURRENT_QUANTUM_CHECKED}>{formatEntryDate(CURRENT_QUANTUM_CHECKED)}</time>.
+        </p>
+        <SubjectFilter subjects={subjects} years={years} />
+      </div>
 
-        {mostRecent && oldest ? (
-          // No "N weeks/months ago" readout here, see docs/UX_REVIEW.md
-          // P0-2. This page is statically generated with no `export const
-          // revalidate`, so `new Date()` would be evaluated once at build
-          // time and any "that was N ago" string baked from it would drift
-          // further from true every day the build stays live, with nothing
-          // to notice it, the opposite of what a currency-focused page
-          // should claim. `formatEntryDate` below is an absolute date, not
-          // computed against "now", so it stays true indefinitely with no
-          // rebuild or revalidation schedule required. (The alternative,
-          // `export const revalidate = 86400` plus keeping the relative
-          // string, was considered and rejected: it only refreshes on the
-          // next request after the window elapses, so correctness would
-          // depend on traffic and on the host actually running background
-          // ISR regeneration, which isn't guaranteed for every deployment
-          // target this pure-SSG app might run under. Dropping the moving
-          // part is the fix that's true unconditionally.)
-          <Readouts
-            className="mt-8"
-            items={[
-              { label: "Entries", value: entries.length },
-              { label: "Span", value: `${entryYear(oldest.date)}–${entryYear(mostRecent.date)}` },
-              { label: "Most recent", value: formatEntryDate(mostRecent.date) },
-            ]}
-          />
-        ) : null}
-
-        <div className="mt-14">
-          <CurrentQuantumCatalog entries={entries} lessonTitles={lessonTitles} />
-        </div>
-      </Section>
-    </PillarScope>
+      <div id="cq-list" className="col-span-full">
+        {years.map((year) => (
+          <section key={year} aria-labelledby={`y${year}`} className="with-rail">
+            <h2 id={`y${year}`} className="mt-15 border-b border-ink pb-2.5 max-[700px]:mt-11">
+              {year}
+            </h2>
+            {entries
+              .filter((entry) => yearOf(entry.date) === year)
+              .map((entry) => (
+                <EntryRow key={entry.slug} entry={entry} lessonTitle={lessonTitles.get(entry.relatedLessonSlug)!} />
+              ))}
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }

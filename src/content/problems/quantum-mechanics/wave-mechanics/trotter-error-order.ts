@@ -14,14 +14,14 @@ export const trotterErrorOrder: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "The lesson shows a naive (non-symmetric) operator split has per-step error of order Delta t^2. The platform's symmetric (Strang) split cancels the leading term, leaving error of what order in Delta t?",
+    prompt: "A naive (non-symmetric) operator split has per-step error of order $\\Delta t^2$. The symmetric (Strang) split cancels the leading term, leaving a per-step (local) error of what order in $\\Delta t$?",
     inputHint: "an integer power",
   },
   answer: {
     type: "numeric",
     value: 3,
     tolerance: 0.001,
-    incorrectFeedback: "The symmetric split cancels the O(Delta t^2) term entirely, leaving the next order up as the leading error.",
+    incorrectFeedback: "The symmetric split cancels the $O(\\Delta t^2)$ term entirely, leaving the next order up as the leading error.",
     nearMisses: [
       { value: 2, feedback: "2 is the naive split's order. Symmetrizing the half-step, full-step, half-step arrangement is what cancels that term." },
       { value: 1, feedback: "Order 1 would be worse than the naive split. Symmetrizing improves the accuracy, it does not degrade it." },
@@ -40,8 +40,8 @@ export const trotterErrorOrder: NumericProblem = {
     finalAnswer: "Order 3 ($O(\\Delta t^3)$)",
   },
   explanation: {
-    correctIdea: "Symmetric (Strang) splitting is a standard technique for cancelling the leading-order error in operator splitting.",
-    whyCorrect: "This is why the platform's SplitOperatorEvolver uses the half-step/full-step/half-step structure rather than a naive single ordering.",
+    correctIdea: "Symmetric (Strang) splitting is a standard technique for canceling the leading-order error in operator splitting.",
+    whyCorrect: "This is why the simulator uses the half-step/full-step/half-step structure rather than a naive single ordering.",
     whyWrong: ["Reporting order 2 (the naive split's error) ignores that symmetrizing specifically cancels that term."],
   },
 };

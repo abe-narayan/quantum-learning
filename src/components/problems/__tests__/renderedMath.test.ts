@@ -1,82 +1,24 @@
 /* Components are constructed with `createElement` rather than written as JSX for the
    reason `src/components/mdx/__tests__/Term.test.ts` documents: vitest's `include` is
    `src/**\/*.test.ts`, and `.ts` files are not parsed for JSX. */
-import { createElement, type ReactElement } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { MathText } from "@/components/ui/MathText";
-import { KatexMath } from "@/components/ui/KatexMath";
-import {
-  RenderedKatexMath,
-  RenderedMathText,
-  RenderedScrollableMathText,
-} from "@/components/problems/RenderedMathText";
-import { renderDisplayMath, renderMathRuns } from "@/components/problems/renderProblemMath";
-import { WIDE_MATH_CHARS } from "@/components/problems/mathRuns";
+import { splitMathSegments, WIDE_MATH_CHARS } from "@/components/problems/mathRuns";
+import { RenderedScrollableMathText } from "@/components/problems/RenderedMathText";
+import { prerenderProblemMath, renderMathRuns } from "@/components/problems/renderProblemMath";
+import { curlQuotes } from "@/lib/mdx/remarkCurlyQuotes.mjs";
 import { getAllProblems } from "@/lib/problems/registry";
 import { whyWrongText } from "@/lib/problems/types";
 
 /**
- * ============================================================
- * "Not one rendered pixel moves"
- * ============================================================
- * Problem math used to be rendered in the browser: `AnswerInput`,
- * `HintPanel` and `SolutionPanel` called `ScrollableMathText`/`KatexMath`,
- * which call `katex`, and because none of those files declares
- * `"use client"` itself they were pulled across the boundary by
- * `ProblemView` — putting the 268KB / 74.1KB-gzip KaTeX runtime in the eager
- * client bundle of all 547 problem pages. It is now rendered on the server
- * (`renderProblemMath.ts`) and injected as strings
- * (`RenderedMathText.tsx`); `src/lib/design/__tests__/clientBoundary.test.ts`
- * is what holds that boundary.
- *
- * This file holds the other half of the claim: that the swap is invisible.
- * It renders **every authored string in the whole problem corpus** — 547
- * problems' prompts, options, hints, solution steps, final answers and
- * explanations — through both paths and asserts the markup is byte-identical.
- *
- * The oracle is not a frozen copy of the old output. It is the pre-refactor
- * `ScrollableMathText` implementation, verbatim, composed over
- * `components/ui/MathText.tsx` — which is untouched and still ships, because
- * `app/courses/[slug]/page.tsx` renders learning outcomes with it. So this
- * compares the new client-side renderer against the real component the site
- * has always used, on the real content, rather than against a snapshot that
- * would go stale the day KaTeX is upgraded.
+ * Problem strings typeset on the server, over the whole corpus: nothing of the
+ * prose is lost, every formula is typeset, and a long one gets a box the
+ * keyboard can scroll. That the formulas parse, and that no renderer reaches
+ * the client, are tested in `src/lib/math`.
  */
 
-const WIDE_MATH_CLASSES =
-  "inline-block max-w-full overflow-x-auto align-middle focus-visible:outline focus-visible:outline-2 focus-visible:outline-pillar focus-visible:outline-offset-2";
-
-function isMath(part: string): boolean {
-  return part.length > 1 && part.startsWith("$") && part.endsWith("$");
-}
-
-/** `ScrollableMathText` exactly as it was before problem math moved to the
- *  server, expressed over the still-shipping `MathText`. */
-function legacyScrollableMathText(text: string, className?: string): ReactElement {
-  const parts = text.split(/(\$[^$]+\$)/g).filter((part) => part.length > 0);
-
-  if (!parts.some((part) => isMath(part) && part.length > WIDE_MATH_CHARS)) {
-    return createElement(MathText, { text, className });
-  }
-
-  return createElement(
-    "span",
-    { className },
-    parts.map((part, index) =>
-      isMath(part) && part.length > WIDE_MATH_CHARS
-        ? createElement(
-            "span",
-            { key: index, tabIndex: 0, className: WIDE_MATH_CLASSES },
-            createElement(MathText, { text: part })
-          )
-        : createElement(MathText, { key: index, text: part })
-    )
-  );
-}
-
-/** Every authored string on a problem page that carries inline `$…$`, with a
- *  label naming where it came from so a failure points at the content. */
+/** Every authored string on a problem page, with where it came from. */
 function everyAuthoredString(): { where: string; text: string }[] {
   const strings: { where: string; text: string }[] = [];
   for (const problem of getAllProblems()) {
@@ -109,74 +51,66 @@ function everyAuthoredString(): { where: string; text: string }[] {
 
 const AUTHORED = everyAuthoredString();
 
-describe("problem math renders identically on the server", () => {
+/** What a reader sees of a rendered string, with each formula as one mark. */
+const shown = (html: string) =>
+  html
+    // The pieces of one split formula are joined again first.
+    .replace(/<\/math>(<\/span>)?<wbr>(<span[^>]*>)?<math>/g, "")
+    .replace(/<math[\s\S]*?<\/math>/g, "¤")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+
+describe("problem math typeset on the server", () => {
   it("has a corpus to check (guards the guard)", () => {
-    // Without this, a registry that failed to load would make every
-    // comparison below vacuous.
     expect(AUTHORED.length).toBeGreaterThan(2000);
     expect(AUTHORED.filter(({ text }) => text.includes("$")).length).toBeGreaterThan(100);
   });
 
-  it("matches MathText, string for string, across the whole corpus", () => {
+  it("keeps the prose and typesets every formula, string for string", () => {
     const mismatches: string[] = [];
     for (const { where, text } of AUTHORED) {
-      const before = renderToStaticMarkup(createElement(MathText, { text, className: "min-w-0" }));
-      const after = renderToStaticMarkup(
-        createElement(RenderedMathText, { runs: renderMathRuns(text), className: "min-w-0" })
-      );
-      if (before !== after) mismatches.push(where);
+      const html = renderToStaticMarkup(createElement(RenderedScrollableMathText, { runs: renderMathRuns(text) }));
+      // Quotes are typed straight and shown curly.
+      const expected = splitMathSegments(curlQuotes(text))
+        // `**word**` is emphasis, so its markers are not shown.
+        .map((segment) => (segment.math ? "¤" : segment.source.replace(/\*\*/g, "")))
+        .join("");
+      if (shown(html) !== expected) mismatches.push(`${where}: ${shown(html)}`);
     }
-
-    expect(mismatches, "server-rendered problem math must be byte-identical to MathText").toEqual([]);
+    expect(mismatches).toEqual([]);
   });
 
-  it("matches the pre-refactor ScrollableMathText, including the wide-run scroll boxes", () => {
-    // Both branches matter: the short-run path delegates straight to
-    // `MathText`, and the wide-run path adds a focusable `overflow-x-auto`
-    // box per long run and an extra wrapper span around every other run.
+  it("boxes each long formula with a tab stop, and no short one", () => {
+    let wide = 0;
     const mismatches: string[] = [];
-    let wideCovered = 0;
     for (const { where, text } of AUTHORED) {
-      for (const className of [undefined, "min-w-0 text-foreground"]) {
-        const before = renderToStaticMarkup(legacyScrollableMathText(text, className));
-        const after = renderToStaticMarkup(
-          createElement(RenderedScrollableMathText, { runs: renderMathRuns(text), className })
-        );
-        if (before !== after) mismatches.push(`${where} (className=${String(className)})`);
-      }
-      if (hasWideRun(text)) wideCovered += 1;
+      const expected = splitMathSegments(text).filter(
+        (segment) => segment.math && segment.source.length > WIDE_MATH_CHARS
+      ).length;
+      const html = renderToStaticMarkup(createElement(RenderedScrollableMathText, { runs: renderMathRuns(text) }));
+      const boxes = html.match(/tabindex="0" class="math-scroll /g)?.length ?? 0;
+      if (boxes !== expected) mismatches.push(`${where}: ${boxes} boxes for ${expected} long formulas`);
+      wide += expected;
     }
-
-    // Guards the guard: the wide-run branch is the one with markup of its
-    // own, and a corpus that happened to contain none of them would leave it
-    // entirely unexercised above.
-    expect(wideCovered).toBeGreaterThan(20);
-    expect(mismatches, "the scroll-box wrapper and its tab stop must survive the move to the server").toEqual([]);
+    expect(wide).toBeGreaterThan(20);
+    expect(mismatches).toEqual([]);
   });
 
-  it("matches KatexMath for every display equation in the corpus", () => {
-    const mismatches: string[] = [];
-    let checked = 0;
+  it("names every choice that has math in words, each one differently", () => {
+    let named = 0;
+    const broken: string[] = [];
     for (const problem of getAllProblems()) {
-      for (const [index, step] of problem.solution.steps.entries()) {
-        if (!step.latex) continue;
-        checked += 1;
-        const before = renderToStaticMarkup(createElement(KatexMath, { tex: step.latex, display: true }));
-        const after = renderToStaticMarkup(
-          createElement(RenderedKatexMath, { html: renderDisplayMath(step.latex) })
-        );
-        if (before !== after) mismatches.push(`${problem.meta.slug} step ${index}`);
+      const names = Object.values(prerenderProblemMath(problem).spoken);
+      named += names.length;
+      if (names.some((name) => !name || name.includes("\\")) || new Set(names).size !== names.length) {
+        broken.push(`${problem.meta.slug}: ${names.join(" / ")}`);
       }
     }
-
-    expect(checked, "no solution step carries display LaTeX — this test would be vacuous").toBeGreaterThan(20);
-    expect(mismatches, "display math must keep KatexMath's markup, including the katex-math class").toEqual([]);
+    expect(named).toBeGreaterThan(100);
+    expect(broken).toEqual([]);
   });
 });
-
-/** Whether a string contains a run long enough to get its own scroll box. */
-function hasWideRun(text: string): boolean {
-  return text
-    .split(/(\$[^$]+\$)/g)
-    .some((part) => isMath(part) && part.length > WIDE_MATH_CHARS);
-}

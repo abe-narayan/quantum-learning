@@ -2,7 +2,8 @@ import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
 import { StateVector } from "@/lib/quantum/state";
 import { Complex } from "@/lib/quantum/complex";
 import { applySingleQubitGate, applyCNOT, HADAMARD } from "@/lib/quantum/gates";
-import { LazyTwoQubitExplorer } from "@/components/simulators/two-qubit-explorer/LazyTwoQubitExplorer";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { CloneStatisticsPlot } from "@/components/visualizations/lazy";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
@@ -24,7 +25,7 @@ export const hypotheticalCloneOutput = plusSingle.tensor(plusSingle);
 export const lessonMeta = {
   title: "The No-Cloning Theorem",
   description:
-    "A complete proof by contradiction: no unitary can copy an arbitrary, unknown qubit state, derived, not asserted.",
+    "No unitary can copy an arbitrary, unknown qubit state: a complete proof by contradiction.",
   course: "quantum-gates-and-circuits",
   module: "the-no-cloning-theorem",
   order: 1,
@@ -39,47 +40,32 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Linearity forbids it">
-No quantum device can copy an unknown qubit's state onto a blank one. Not because nobody has found a clever enough circuit, but because linearity, which every quantum gate has, forbids it.
+Copying is the most ordinary thing a classical computer does, and `ctrl-C` has never once failed because the data was in an unknown state. No quantum device can copy an unknown qubit's state onto a blank one.
 </LessonHook>
 
-## The most ordinary operation in classical computing
+## Why can't you copy a qubit?
 
-Why can't you copy a qubit? Copying is the most ordinary operation in
-classical computing. You do it constantly without thinking about it, and
-`ctrl-C` has never once failed on the grounds that the data was in an
-unknown state.
-
-The answer turns on linearity, a property every quantum gate has had since
-the moment you learned gates are matrices. The proof is four lines, and it
-is worth following closely: no-cloning is the load-bearing fact behind
-quantum cryptography, and it is the reason teleportation has to destroy
-its original.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/fd/Wojciech_H._Zurek.gif"
-  alt="Portrait photograph of physicist Wojciech H. Zurek"
-  caption="Wojciech Zurek, of Los Alamos National Laboratory, who with William Wootters published the linearity argument reproduced below in a 1982 paper titled, memorably, 'A single quantum cannot be cloned.'"
-  credit="Los Alamos National Laboratory"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Wojciech_H._Zurek.gif"
-  license="Attribution (LANL)"
-/>
+The reason is linearity, a property every quantum gate has had since the
+moment you learned gates are matrices, and no cleverer circuit gets around
+it. The same result is the fact behind quantum cryptography and the reason
+teleportation has to destroy its original.
 
 <HistoricalMoment date="1982">
-William Wootters and Wojciech Zurek derive the no-cloning theorem, independently of a related result by Dennis Dieks the same year. Their linearity argument is the one this lesson walks through.
+William Wootters and Wojciech Zurek derive the no-cloning theorem, independently of a related result by Dennis Dieks the same year. Their proof uses nothing but linearity. Wootters and Zurek's paper is titled "A single quantum cannot be cloned."
 </HistoricalMoment>
 
-## One fixed device, for every possible input
+## What a cloning machine would have to do
 
 A "cloning machine" would need to be a single, fixed device that works
-for *any* input state, since the whole point is you don't know the state
+for *any* input state, since you don't know the state
 in advance (if you already knew it, you could just prepare a second copy
-yourself with no machine needed). But a fixed quantum device is a fixed
-<Term id="unitary-operator">unitary</Term> matrix, and matrices are linear. Linear operations are
-extremely constrained: what they do to a superposition is *completely
-determined* by what they do to the pieces of that superposition
-separately. That single fact is enough to break cloning.
+yourself with no machine needed). But a fixed quantum circuit is a fixed
+<Term id="unitary-operator">unitary</Term> matrix, and matrices are linear. What a linear operation
+does to a superposition is *completely determined* by what it does to the
+pieces of that superposition separately, and that is enough to rule out
+cloning.
 
-## Assume it works, then find the contradiction
+## Proof of the no-cloning theorem
 
 ### Setting up the claim
 
@@ -87,9 +73,17 @@ Suppose a cloning unitary $U$ existed: for *any* single-qubit state
 $|\psi\rangle$, acting on $|\psi\rangle$ together with a fixed "blank"
 qubit $|0\rangle$ produces two copies:
 
+<LabeledEquation labels={[
+  { term: "nc-u", symbol: "U", text: "one fixed unitary", narrow: "fixed unitary", side: "above" },
+  { term: "nc-blank", symbol: "|0⟩", text: "the blank qubit", narrow: "blank", side: "below" },
+  { term: "nc-two", symbol: "|ψ⟩ ⊗ |ψ⟩", text: "two copies", side: "above" },
+]}>
+
 $$
-U(|\psi\rangle\otimes|0\rangle) = |\psi\rangle\otimes|\psi\rangle \qquad \text{for every } |\psi\rangle
+\term{nc-u}{U}(|\psi\rangle\otimes\term{nc-blank}{|0\rangle}) = \term{nc-two}{|\psi\rangle\otimes|\psi\rangle}
 $$
+
+</LabeledEquation>
 
 This has to hold for *every* single-qubit state, since $U$ is one fixed
 device with no way to know in advance which $|\psi\rangle$ it's been
@@ -100,7 +94,10 @@ handed.
 Apply the assumption to $|0\rangle$ and to $|1\rangle$ individually:
 
 $$
-U(|0\rangle\otimes|0\rangle) = |0\rangle\otimes|0\rangle, \qquad U(|1\rangle\otimes|0\rangle) = |1\rangle\otimes|1\rangle
+\begin{gathered}
+U(|0\rangle\otimes|0\rangle) = |0\rangle\otimes|0\rangle \\
+U(|1\rangle\otimes|0\rangle) = |1\rangle\otimes|1\rangle
+\end{gathered}
 $$
 
 Nothing wrong yet. A device that measures the input in the <Term id="computational-basis">computational
@@ -114,122 +111,124 @@ If cloning works for every state, it must work for this one too, giving
 $U(|+\rangle\otimes|0\rangle)=|+\rangle\otimes|+\rangle$. But $U$ is
 linear, and $|+\rangle\otimes|0\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)\otimes|0\rangle=\frac{1}{\sqrt2}(|00\rangle+|10\rangle)$,
 so what $U$ does to it is already settled by what it does to $|00\rangle$
-and $|10\rangle$ separately. A real circuit doing exactly that (preparing
-$|+\rangle$ on qubit 0, then acting on both terms the way $U$ was assumed
-to act on basis states) is $H$ followed by $\text{CNOT}(0,1)$:
+and $|10\rangle$ separately. The circuit $H$ followed by $\text{CNOT}(0,1)$
+does that: it prepares $|+\rangle$ on qubit 0, then acts on each term the
+way $U$ was assumed to act on basis states.
 
 <StaticCircuitDiagram
-  numQubits={2}
+  wires={[{ in: "|0⟩", name: "the original" }, { in: "|0⟩", name: "the blank" }]}
   instructions={[
     { gate: "H", targets: [0] },
     { gate: "CNOT", targets: [0, 1] },
   ]}
-  ariaLabel="A two-qubit circuit: H on qubit 0, then CNOT with qubit 0 as control and qubit 1 as target, an attempted cloning of |+⟩"
+  ariaLabel="An attempted cloning of |+⟩: H on the original qubit, then CNOT with it as control and the blank qubit as target"
+  caption="The attempted copy. H turns the top qubit into |+⟩, and the CNOT then tries to write that state onto the blank one below."
 />
 
 <PredictBeforeReveal
-  question="Apply H to qubit 0 (making it |+⟩), then CNOT(0,1) with qubit 1 as a blank |0⟩, in an attempt to 'copy' |+⟩. Does this circuit produce two independent copies, |+⟩ ⊗ |+⟩?"
+  question="Apply H to qubit 0 (making it $|+\rangle$), then CNOT(0,1) with qubit 1 as a blank $|0\rangle$, in an attempt to 'copy' $|+\rangle$. Does this circuit produce two independent copies, $|+\rangle \otimes |+\rangle$?"
   options={[
-    { label: "Yes, |+⟩ ⊗ |+⟩", value: "clones" },
+    { label: "Yes, $|+\\rangle \\otimes |+\\rangle$", value: "clones" },
     { label: "No, it produces an entangled Bell state", value: "bell" },
-    { label: "No, it produces |0⟩ ⊗ |0⟩", value: "zero" },
+    { label: "No, it produces $|0\\rangle \\otimes |0\\rangle$", value: "zero" },
     { label: "Yes, but the two copies come out only approximate rather than exact", value: "approx" },
   ]}
   correctValue="bell"
-  explanation="H then CNOT is the circuit this lesson's linearity argument predicts will fail. It produces the Bell state |Φ+⟩ = (|00⟩+|11⟩)/√2, which has zero amplitude on |01⟩ and |10⟩. Cloning would need |+⟩⊗|+⟩ = ½(|00⟩+|01⟩+|10⟩+|11⟩), with equal amplitude on all four terms. The two panels below show the computed states side by side. They don't match, and that mismatch is the contradiction the proof derives algebraically."
+  explanation="H then CNOT is the circuit the linearity argument says will fail. It produces the Bell state $|\Phi^{+}\rangle = (|00\rangle +|11\rangle)/\sqrt{2}$, which has zero amplitude on $|01\rangle$ and $|10\rangle$. Cloning would need $|+\rangle\otimes|+\rangle = \tfrac12(|00\rangle +|01\rangle +|10\rangle +|11\rangle)$, with equal amplitude on all four terms. The two states are shown side by side below, and the mismatch between them is the contradiction the proof derives algebraically."
 />
 
 Linearity forces the answer term by term:
 
 <DerivationSteps>
-  <DerivationStep annotation="U is linear, so it distributes over the sum. Apply the assumption from the previous section to each term separately.">
+  <DerivationStep annotation="$U$ is linear, so it distributes over the sum. Then apply the assumption to each term.">
 $$
-U(|+\rangle\otimes|0\rangle) = \frac{1}{\sqrt2}\Big(U(|0\rangle\otimes|0\rangle)+U(|1\rangle\otimes|0\rangle)\Big) = \frac{1}{\sqrt2}(|00\rangle+|11\rangle)
+\begin{aligned}
+&U(|+\rangle\otimes|0\rangle) \\
+&\quad= \frac{1}{\sqrt2}\Big(U(|0\rangle\otimes|0\rangle)+U(|1\rangle\otimes|0\rangle)\Big) \\
+&\quad= \frac{1}{\sqrt2}(|00\rangle+|11\rangle)
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Compare against what true cloning of |+⟩ would have to produce: two independent copies of |+⟩, expanded by distributing the tensor product.">
+  <DerivationStep annotation="What cloning $|{+}\rangle$ would have to produce: two independent copies, expanded by distributing the tensor product.">
 $$
 |+\rangle\otimes|+\rangle = \frac12(|00\rangle+|01\rangle+|10\rangle+|11\rangle)
 $$
   </DerivationStep>
 </DerivationSteps>
 
-That's the <Term id="bell-states">Bell state</Term> $|\Phi^+\rangle$ from two lessons ago, and it does
-not match what cloning was supposed to produce. Both sides are computable
-states rather than symbols, so here is the engine's output for each of
-them, side by side:
+The first line gives the <Term id="bell-states">Bell state</Term> $|\Phi^+\rangle$ from [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement), and it does not match what cloning
+was supposed to produce. Here are the two states side by side:
 
 <div className="not-prose my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-  <QuantumStateDisplay state={actualCnotOutput} label="What a real device (H then CNOT) produces" />
-  <QuantumStateDisplay state={hypotheticalCloneOutput} label="What cloning |+⟩ would require: |+⟩ ⊗ |+⟩" />
+  <QuantumStateDisplay state={actualCnotOutput} name="$|\Phi^+\rangle$" label="What a real device (H then CNOT) produces" />
+  <QuantumStateDisplay state={hypotheticalCloneOutput} name="$|{+}\rangle\otimes|{+}\rangle$" label="What cloning $|{+}\rangle$ would require" />
 </div>
 
-These are not the same state: $|\Phi^+\rangle$ has zero amplitude on
-$|01\rangle$ and $|10\rangle$; $|+\rangle\otimes|+\rangle$ doesn't.
-**Contradiction.** A $U$ that correctly clones $|0\rangle$ and $|1\rangle$
-individually is *forced by linearity* to fail at cloning $|+\rangle$.
-Since $U$ was assumed to work for every state, no such $U$ can exist.
+These are different states, since $|\Phi^+\rangle$ has zero amplitude on
+$|01\rangle$ and $|10\rangle$ while $|+\rangle\otimes|+\rangle$ has
+$\tfrac12$ on each. A $U$ that correctly clones $|0\rangle$ and $|1\rangle$
+is *forced by linearity* to fail at cloning $|+\rangle$, which contradicts
+the assumption that it works for every state. No such $U$ exists.
 
-## No future engineering evades this
+## What would cloning allow?
 
-This isn't a technological limitation waiting on better engineering. The
-proof only used linearity, a property that holds for *every* possible
-quantum gate, so no future device of any kind can evade it. No-cloning is
-also not an arbitrary restriction bolted onto the theory: if cloning were
-possible, you could make unlimited copies of one unknown qubit, measure
-each copy in a different basis, and reconstruct the full state to arbitrary
-precision, which would flatly contradict the measurement postulate this
-course has been building on. Worse, a device that clones one
-half of an entangled pair many times over would let its holder detect,
-instantaneously, which basis someone light-years away chose to measure
-their half in: a faster-than-light signal. No-cloning isn't a
-restriction on quantum mechanics; it's a requirement for quantum
-mechanics to be a consistent theory at all.
+With a cloning machine you could make unlimited copies of one unknown qubit,
+measure each copy in a different basis, and reconstruct the full state to
+arbitrary precision, even though you started with a single qubit. The
+measurement postulate lets you learn a state from many copies that someone
+prepared for you; it gives you no way to learn it from one. Worse, a device
+that clones one half of an entangled pair many times over would let its
+holder detect, instantaneously, which basis someone light-years away chose to
+measure their half in: a faster-than-light signal. Quantum mechanics needs
+no-cloning in order to stay consistent with no faster-than-light signaling.
 
-<InsightBlock>
-No-cloning isn't a restriction on quantum mechanics; it's a requirement for quantum mechanics to be a consistent theory at all.
-</InsightBlock>
+Here is that signal in numbers. Alice and Bob share $|\Phi^+\rangle$. Alice
+measures her half in either the Z basis or the X basis, and Bob, who wants to
+know which, makes $N$ copies of his half and measures every one in the Z
+basis. If she used Z, his qubit is $|0\rangle$ or $|1\rangle$ and all $N$
+results agree. If she used X, it is $|+\rangle$ or $|-\rangle$, each copy is a
+fair coin, and all $N$ agree with probability $2^{1-N}$.
+
+<CloneStatisticsPlot />
+
+Better hardware cannot build such a machine either. The proof used only
+linearity, which holds for *every* quantum gate, and as long as quantum
+mechanics stays linear no engineering gets around it.
 
 This is also the fact that makes <Term id="qkd-bb84">quantum key distribution</Term>
 (BB84, a few lessons ahead) secure against eavesdropping. If an
 attacker could clone a qubit in transit, they could keep one copy,
 forward the other, and measure their copy at leisure without ever
 touching the qubit that reaches its destination, undetected. Because
-cloning is impossible, an eavesdropper has to measure the qubit itself,
-which disturbs it, which is what lets Alice and Bob detect the attack.
+cloning is impossible, an eavesdropper has to interact with the qubit
+itself, by measuring it or by entangling a probe with it to measure later,
+and whatever she learns that way disturbs it on average, which is what lets
+Alice and Bob detect the attack.
 
-## Test the CNOT objection on the engine
-
-The closing callouts below address a tempting objection: "CNOT
-copies bits, so cloning must be possible." Test it on the platform's
-two-qubit engine, using the H-then-CNOT sequence from the contradiction
-step.
-
-<InteractiveSection title="Try to clone |+⟩ with CNOT" description="Use the Create a Bell state guided walkthrough (H on qubit 0, then CNOT), which is this lesson's U(|+⟩⊗|0⟩) computation. Check the resulting state against two independent copies of |+⟩: it lands on the entangled Bell state instead, the same mismatch derived above, this time produced by the simulator engine rather than by algebra.">
-  <LazyTwoQubitExplorer />
-</InteractiveSection>
-
-## A device claiming three states at once
+## Worked example: a device that claims three states
 
 **Someone claims their device correctly clones $|0\rangle$, $|1\rangle$,
-*and* $|+\rangle$. Show this is still impossible using the same method.**
+*and* $|+\rangle$. Show this is impossible using the same method.**
 
-If the device clones all three, it must also (by the same linearity
-argument, since $|-\rangle=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)$ is
-another superposition of $|0\rangle$ and $|1\rangle$) satisfy:
+The first two claims are the ones the proof above started from, so
+linearity has already fixed what the device does to $|+\rangle$:
 
 $$
-U(|-\rangle\otimes|0\rangle) = \frac{1}{\sqrt2}\Big(U(|0\rangle\otimes|0\rangle)-U(|1\rangle\otimes|0\rangle)\Big) = \frac{1}{\sqrt2}(|00\rangle-|11\rangle) = |\Phi^-\rangle
+\begin{aligned}
+&U(|+\rangle\otimes|0\rangle) \\
+&\quad= \frac{1}{\sqrt2}\Big(U(|0\rangle\otimes|0\rangle)+U(|1\rangle\otimes|0\rangle)\Big) \\
+&\quad= \frac{1}{\sqrt2}(|00\rangle+|11\rangle) = |\Phi^+\rangle
+\end{aligned}
 $$
 
-But correct cloning of $|-\rangle$ requires
-$U(|-\rangle\otimes|0\rangle)=|-\rangle\otimes|-\rangle=\frac12(|00\rangle-|01\rangle-|10\rangle+|11\rangle)$,
-again not equal to $|\Phi^-\rangle$. Cloning $|0\rangle$, $|1\rangle$,
-and $|+\rangle$ correctly already forces incorrect behavior on
-$|-\rangle$; you can't patch the theorem by cloning "just a few more"
-states without breaking somewhere else.
+But the third claim demands
+$U(|+\rangle\otimes|0\rangle)=|+\rangle\otimes|+\rangle=\frac12(|00\rangle+|01\rangle+|10\rangle+|11\rangle)$,
+which is not $|\Phi^+\rangle$. One input cannot have two outputs, so no
+linear $U$ meets all three claims. You can't patch the theorem by asking
+for "just a few more" states: the conflict is already there among these
+three.
 
-## CNOT copies bits, and that is exactly the point
+## Doesn't CNOT copy bits?
 
 <Callout type="mistake">
 **"CNOT copies bits, so cloning must be possible."** $\text{CNOT}(|b\rangle\otimes|0\rangle)=|b\rangle\otimes|b\rangle$
@@ -239,14 +238,14 @@ not two copies of the superposition. CNOT copies *known classical
 basis states*; it does not clone unknown quantum states.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking no-cloning forbids preparing many copies of a *known* state.**
 If you know $|\psi\rangle$ in advance, you can prepare as many copies as
 you like using ordinary gates. The theorem only forbids a single fixed
 device correctly copying an *arbitrary, unknown* input.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. At which step does the proof use linearity? What would go
    wrong with the argument if quantum gates weren't linear operations?
@@ -254,10 +253,14 @@ device correctly copying an *arbitrary, unknown* input.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   At exactly one step, the first equality here:
+   At one step only, the first equality here:
 
    $$
-   U(|+\rangle\otimes|0\rangle) = \frac{1}{\sqrt2}\Big(U(|0\rangle\otimes|0\rangle)+U(|1\rangle\otimes|0\rangle)\Big) = \frac{1}{\sqrt2}(|00\rangle+|11\rangle)
+   \begin{aligned}
+   &U(|+\rangle\otimes|0\rangle) \\
+   &\quad= \frac{1}{\sqrt2}\Big(U(|0\rangle\otimes|0\rangle)+U(|1\rangle\otimes|0\rangle)\Big) \\
+   &\quad= \frac{1}{\sqrt2}(|00\rangle+|11\rangle)
+   \end{aligned}
    $$
 
    Splitting $U$ across the sum, and pulling the $\tfrac{1}{\sqrt2}$ out
@@ -267,36 +270,34 @@ device correctly copying an *arbitrary, unknown* input.
    assumed basis-state results, and the final comparison against
    $|+\rangle\otimes|+\rangle$ is expanding a tensor product.
 
-   Without linearity the argument collapses immediately, because the
-   assumption's behaviour on $|00\rangle$ and $|10\rangle$ would place no
-   constraint at all on its behaviour on their sum. A nonlinear device
-   could simply be defined case by case: "on $|0\rangle$ do this, on
+   Without linearity the argument collapses, because what the device does on
+   $|00\rangle$ and $|10\rangle$ would place no constraint on what it does to
+   their sum. A nonlinear device could be defined case by case: "on $|0\rangle$ do this, on
    $|1\rangle$ do that, on $|+\rangle$ do the third thing", with no
    obligation for the third to follow from the first two. No contradiction
    is available, because the proof works by showing that the superposition
-   case is *already decided* by the basis cases, and nonlinearity is
-   precisely the freedom to decide it separately.
+   case is *already decided* by the basis cases, and a nonlinear device is
+   free to decide it separately.
 
-   This is worth taking seriously rather than treating as a technicality.
-   Nonlinear quantum mechanics has been studied, and it does break exactly
-   the things you would expect: proposed nonlinear modifications generically
-   allow cloning, and therefore superluminal signaling, which is a large
-   part of why linearity is not up for negotiation. Note also what the
-   proof does *not* use. Unitarity is never invoked, so the theorem rules
-   out more than gates: no linear process of any kind, unitary or not,
-   clones an unknown state.
+   Nonlinear versions of quantum mechanics have been studied, and they break
+   what you would expect: proposed nonlinear modifications generically allow
+   cloning, and therefore superluminal signaling, which is a large part of why
+   linearity is not up for negotiation. The proof also never uses unitarity,
+   so it rules out more than gates: no linear map on state vectors, unitary or
+   not, clones an unknown state.
 
-   The wrong turn is naming the contradiction step, "the two states are
-   different", as the place linearity enters. That step is just comparing
-   two explicit vectors. Linearity is what forced one of those vectors to
-   be what it is; without it, there would be nothing to compare.
+   It's a mistake to point to the contradiction step, "the two states are
+   different", as the place linearity enters. That step only compares two
+   explicit vectors. Linearity is what forced one of those vectors to be what
+   it is; without it, there would be nothing to compare.
 
    </details>
 
 2. A device is claimed to clone $|0\rangle$ and $|-\rangle$ correctly.
    Using the same method as the worked example, find the state it must
    produce for $|1\rangle$'s input, and show it can't equal
-   $|1\rangle\otimes|1\rangle$.
+   $|1\rangle\otimes|1\rangle$. Then decide whether any unitary can satisfy
+   the two claims at all.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -308,44 +309,52 @@ device correctly copying an *arbitrary, unknown* input.
    Linearity turns the second claim into an equation for the one unknown:
 
    $$
-   \frac{1}{\sqrt2}\Big(U|00\rangle - U|10\rangle\Big) = |-\rangle\otimes|-\rangle = \frac12\big(|00\rangle-|01\rangle-|10\rangle+|11\rangle\big)
+   \begin{aligned}
+   &\frac{1}{\sqrt2}\Big(U|00\rangle - U|10\rangle\Big) \\
+   &\quad= |-\rangle\otimes|-\rangle \\
+   &\quad= \frac12\big(|00\rangle-|01\rangle-|10\rangle+|11\rangle\big)
+   \end{aligned}
    $$
 
    Solve for $U|10\rangle$, which is $U(|1\rangle\otimes|0\rangle)$, the
    quantity the question asks for:
 
    $$
-   U|10\rangle = |00\rangle - \sqrt2\,\big(|-\rangle\otimes|-\rangle\big) = \left(1-\tfrac{1}{\sqrt2}\right)|00\rangle + \tfrac{1}{\sqrt2}|01\rangle + \tfrac{1}{\sqrt2}|10\rangle - \tfrac{1}{\sqrt2}|11\rangle
+   \begin{aligned}
+   U|10\rangle &= |00\rangle - \sqrt2\,\big(|-\rangle\otimes|-\rangle\big) \\
+   &= \left(1-\tfrac{1}{\sqrt2}\right)|00\rangle + \tfrac{1}{\sqrt2}|01\rangle \\
+   &\quad + \tfrac{1}{\sqrt2}|10\rangle - \tfrac{1}{\sqrt2}|11\rangle
+   \end{aligned}
    $$
 
-   Numerically that is $0.2929$, $0.7071$, $0.7071$, $-0.7071$, which the engine
-   reproduces. Correct cloning of $|1\rangle$ demands $|11\rangle$, whose
+   Numerically that is $0.2929$, $0.7071$, $0.7071$ and $-0.7071$. Correct
+   cloning of $|1\rangle$ demands $|11\rangle$, whose
    only nonzero amplitude is a $+1$ in the last slot. The forced vector has
    $-\tfrac{1}{\sqrt2}$ there and three other nonzero entries besides, so
    the overlap with $|11\rangle$ is $-\tfrac{1}{\sqrt2}$ rather than 1.
-   They are not the same state, and the claim fails.
+   They are not the same state. That alone does not refute the claim, which
+   promised nothing about $|1\rangle$.
 
-   This case fails harder than the lesson's, in a way worth pausing on. The
-   forced output is not a valid state at all: its norm squared is
+   What refutes it is that the forced output is not a valid state at all:
+   its norm squared is
 
    $$
    \left(1-\tfrac{1}{\sqrt2}\right)^2 + 3\cdot\tfrac12 = 3 - \sqrt2 \approx 1.586,
    $$
 
    so $U$ would have to stretch a unit vector into one of length about
-   $1.259$. No unitary does that, since unitaries preserve norms. Two
-   independent contradictions follow from the same two claims: $U$ produces
-   the wrong state for $|1\rangle$, and $U$ is not even a legal quantum
-   operation. Cloning any two non-orthogonal states already over-determines
-   the device.
+   $1.259$. No unitary does that, since unitaries preserve norms, so no
+   unitary clones both $|0\rangle$ and $|-\rangle$. Note that this step
+   needs more than linearity: a linear map that is not unitary can send
+   these two inputs wherever it likes, so it is norm preservation that
+   rules the claim out. Cloning two different non-orthogonal states is
+   already more than any unitary can do.
 
-   The tempting move is to look at $|0\rangle$ and $|-\rangle$, note they
-   are not orthogonal, and reach for a clever $U$ that handles the overlap.
-   None exists, and the reason is visible in the algebra above: once
-   $U|00\rangle$ is pinned down, the $|-\rangle$ claim leaves $U|10\rangle$
-   with no freedom whatsoever. The general theorem behind this is that a
-   single device can clone a set of states only if they are mutually
-   orthogonal, and $\langle 0|-\rangle = \tfrac{1}{\sqrt2} \neq 0$.
+   You might hope that a clever $U$ could handle the overlap between
+   $|0\rangle$ and $|-\rangle$. None exists, and the algebra above shows why:
+   once $U|00\rangle$ is pinned down, the $|-\rangle$ claim leaves no freedom
+   in $U|10\rangle$, and the one vector it allows has the wrong length. The general theorem behind this is that a
+   single device can clone a set of states only if they are mutually orthogonal or identical, and $\langle 0|-\rangle = \tfrac{1}{\sqrt2} \neq 0$.
 
    </details>
 
@@ -357,40 +366,21 @@ device correctly copying an *arbitrary, unknown* input.
    <details className="answer-reveal">
    <summary>A defensible answer</summary>
 
-   Marked on the defence rather than on one wording. One full version
-   first, then the alternatives and the failure modes.
+   One measurement of $\alpha|0\rangle+\beta|1\rangle$ returns a single random
+   bit and leaves the qubit in the state it read, so $\alpha$ and $\beta$ are
+   lost. A cloner would supply as many copies as you like, and measuring
+   thirds of them along $X$, $Y$ and $Z$ would fix the Bloch vector, and so
+   the state up to a global phase, to any precision.
 
-   A worked version: a single measurement of $|\psi\rangle = \alpha|0\rangle+\beta|1\rangle$
-   returns one bit and destroys the state, so it reveals at best a sample
-   from a distribution and never $\alpha$ and $\beta$ themselves. With a
-   cloner you could manufacture a million copies of the same unknown qubit,
-   measure a third in the Z basis to estimate $|\alpha|^2$, a third in the
-   X basis, and a third in the Y basis, and reconstruct the Bloch vector,
-   and hence the state up to global phase, to any precision you like. That
-   would make the amplitudes an ordinary measurable quantity, which the
-   measurement postulate says they are not.
+   Each copy is still disturbed when it is measured. What helps is having
+   many of them: reaching precision $\varepsilon$ takes on the order of
+   $1/\varepsilon^2$ copies.
 
-   Equally defensible routes. You can run it through no-signaling: a cloner
-   applied to half of a Bell pair would let its holder determine which
-   basis the distant partner measured in, since the two hypotheses leave
-   the local qubit in different ensembles that only many copies can tell
-   apart. You can run it through information: a qubit's amplitudes are two
-   real numbers, an unbounded amount of classical information, and a cloner
-   would let you extract all of it from one physical qubit, contradicting
-   Holevo's bound of one bit per qubit. You can also run it backwards, as
-   the lesson does, and note that this is why BB84 is secure.
-
-   What a bad answer looks like: "cloning lets you measure without
-   disturbing, so it breaks the measurement postulate", stated with no
-   mechanism. It is close to right and skips the entire content, which is
-   that *one* copy still gets disturbed and the point is having *many*
-   independent ones. Also wrong is the claim that a single extra copy
-   suffices; two copies give you two bits, and reconstructing continuous
-   amplitudes to precision $\varepsilon$ takes on the order of
-   $1/\varepsilon^2$ of them. And it is a mistake to say cloning would let
-   you measure a state without disturbing it: the copies are still
-   destroyed by measurement. What changes is that you have an unlimited
-   supply.
+   You can also put it in terms of information. A pure qubit state is fixed
+   by two real numbers, which at full precision carry an unbounded amount of
+   classical information, and a cloner would let you read arbitrarily much of
+   it out of one physical qubit, contradicting Holevo's bound of one bit per
+   qubit.
 
    </details>
 
@@ -400,21 +390,11 @@ device correctly copying an *arbitrary, unknown* input.
 
 - No fixed unitary can map $|\psi\rangle\otimes|0\rangle\to|\psi\rangle\otimes|\psi\rangle$
   for *every* single-qubit $|\psi\rangle$.
-- The proof: assume it works for $|0\rangle$ and $|1\rangle$, apply
-  linearity to $|+\rangle$, and show the required output disagrees with
-  actual cloning of $|+\rangle$.
+- The proof: assume it works for $|0\rangle$ and $|1\rangle$. Linearity then
+  fixes the output for $|+\rangle$, and that output is not two copies of
+  $|+\rangle$.
 - Copying *known* classical states (via CNOT) is unaffected. The theorem
   is specifically about arbitrary, unknown quantum states.
-- No-cloning is required for the theory's consistency, not an incidental
-  restriction, and it's the reason an eavesdropper on a quantum channel
-  can't clone-and-measure without disturbing the original, the basis for
-  BB84's security.
-
-## Moving a state instead of copying it
-
-<NextDiscovery>
-[Quantum Teleportation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation) is next. You can't copy an unknown state, but
-you *can* move it, destroying the original in the process. The full
-protocol uses entanglement, CNOT, and partial measurement, all from this
-course, plus the fact you just proved.
-</NextDiscovery>
+- The theory needs no-cloning to stay consistent. It's also the reason an
+  eavesdropper on a quantum channel can't clone-and-measure without
+  disturbing the original, which is the basis for BB84's security.

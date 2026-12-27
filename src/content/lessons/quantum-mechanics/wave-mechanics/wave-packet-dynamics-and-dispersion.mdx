@@ -2,6 +2,8 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
 import { ExpectationTrace } from "@/components/visualizations/ExpectationTrace";
+import { SpreadSnapshots } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion"
@@ -10,7 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Wave Packet Dynamics and Dispersion",
   description:
-    "Deriving Ehrenfest's theorem (why ⟨x⟩ obeys Newton's law on average), and explaining, from the momentum-space phase evolution directly, why a free wave packet spreads over time.",
+    "Why averages follow Newton's law, and why a free wave packet spreads.",
   course: "wave-mechanics",
   module: "wave-packet-dynamics-and-dispersion",
   order: 1,
@@ -18,43 +20,41 @@ export const lessonMeta = {
   estimatedMinutes: 22,
   prerequisites: ["quantum-mechanics/wave-mechanics/the-harmonic-oscillator-in-position-space"],
   objectives: [
-    "Derive Ehrenfest's theorem d⟨x⟩/dt = ⟨p⟩/m from the abstract time-evolution machinery",
+    "Derive Ehrenfest's theorem $d\\langle x\\rangle/dt = \\langle p\\rangle/m$ from the abstract time-evolution machinery",
     "Explain, from momentum-space phase evolution, why a free wave packet's position spread grows with time",
-    "Verify the dispersion formula numerically against the Wavefunction Explorer's live variance readout",
+    "Verify the dispersion formula numerically against the spread $\\Delta x$ that the Wavefunction simulator reports",
   ],
 };
 
 <LessonHook eyebrow="Exact evolution, and it still spreads">
-  Leave a free wave packet alone and it does more than drift. It spreads,
-  and nothing about a classical free particle does. This is exact unitary
-  quantum mechanics, not noise or decoherence.
+  A free wave packet that starts with width 1 is about 2.7 wide five time units later (natural units), with nothing acting on it. A classical particle would only move along a straight line.
 </LessonHook>
 
-## The claim the packet lesson left unproved
+## How does the mean position of a packet move?
 
-The Free-Particle Wave Packets lesson asserted the packet's *average*
-position obeys $d\langle x\rangle/dt=\langle p\rangle/m$ without proof.
-This lesson proves it (Ehrenfest's theorem), and goes further: explaining
-*why* the packet doesn't just move. It spreads, growing wider over time,
-a quantum effect with no classical counterpart for a free particle.
+A packet's *average* position obeys $d\langle x\rangle/dt=\langle p\rangle/m$,
+a claim Free-Particle Wave Packets made without proof. Ehrenfest's theorem
+proves it. The packet also grows wider over time, because the uncertainty
+principle forces a spread of momenta into any localized state. A single
+classical particle has no such spread.
 
-## Fast components pull ahead, slow ones fall behind
+## The physical picture of spreading
 
 A wave packet is a superposition of plane waves with a spread of momenta
 $\Delta p$ (<Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>, unavoidable for any localized state).
 Different momentum components move at different velocities ($v=p/m$): the
 faster components pull ahead, the slower ones lag behind, and the
-packet inevitably stretches out, like a group of runners with
+packet stretches out, like a group of runners with
 slightly different speeds spreading apart over a long race, even though
 each individual runner just moves in a straight line.
 
-## Ehrenfest's theorem, then the width formula
+## Ehrenfest's theorem and the width formula
 
 ### Ehrenfest's theorem
 
 For any <Term id="observable">observable</Term> $A$ with no explicit time dependence, the rate of
 change of $\langle A\rangle=\langle\psi|A|\psi\rangle$ follows from
-nothing but the product rule and the Schrödinger equation:
+the product rule and the Schrödinger equation:
 
 <DerivationSteps>
   <DerivationStep annotation="A carries no time dependence of its own, so the product rule puts all the time dependence in the two state factors.">
@@ -62,12 +62,12 @@ $$
 \frac{d\langle A\rangle}{dt} = \left\langle\frac{d\psi}{dt}\Big|A\Big|\psi\right\rangle + \left\langle\psi\Big|A\Big|\frac{d\psi}{dt}\right\rangle
 $$
   </DerivationStep>
-  <DerivationStep annotation="Substitute the Schrödinger equation d|ψ⟩/dt = (−i/ħ)H|ψ⟩ into the ket, and its adjoint ⟨dψ/dt| = (+i/ħ)⟨ψ|H into the bra. The sign flip uses H being Hermitian.">
+  <DerivationStep annotation="Substitute the Schrödinger equation $d|\psi\rangle/dt=(-i/\hbar)H|\psi\rangle$ into the ket, and its adjoint $\langle d\psi/dt|=(+i/\hbar)\langle\psi|H$ into the bra. The sign flip uses $H$ being Hermitian.">
 $$
 \frac{d\langle A\rangle}{dt} = \frac{i}{\hbar}\langle\psi|\hat HA|\psi\rangle - \frac{i}{\hbar}\langle\psi|A\hat H|\psi\rangle
 $$
   </DerivationStep>
-  <DerivationStep annotation="The two terms combine into a single commutator. This is Ehrenfest's theorem in its general form: dynamics of averages is governed by commutators with H.">
+  <DerivationStep annotation="The two terms combine into a single commutator. This is Ehrenfest's theorem in its general form: dynamics of averages is governed by commutators with $H$.">
 $$
 \frac{d\langle A\rangle}{dt} = \frac{i}{\hbar}\langle[\hat H,A]\rangle
 $$
@@ -79,30 +79,34 @@ commutes with $\hat x$ (both just multiply by functions of $x$), only the
 kinetic term contributes.
 
 <DerivationSteps>
-  <DerivationStep annotation="V(x) commutes with x̂, so only the kinetic term p̂²/2m survives in the commutator with x̂.">
+  <DerivationStep annotation="$V(x)$ commutes with $\hat x$, so only the kinetic term $\hat p^2/2m$ survives in the commutator with $\hat x$.">
 $$
 [\hat H,\hat x] = \frac{1}{2m}[\hat p^2,\hat x]
 $$
   </DerivationStep>
-  <DerivationStep annotation="Expand [p̂²,x̂] using the product rule for commutators, then substitute [p̂,x̂]=−iħ, the antisymmetric partner of the commutator derived in The Position and Momentum Operators.">
+  <DerivationStep annotation="Expand $[\hat p^2,\hat x]$ using the product rule for commutators, then substitute $[\hat p,\hat x]=-i\hbar$, the antisymmetric partner of the commutator derived in The Position and Momentum Operators.">
 $$
-[\hat p^2,\hat x] = \hat p[\hat p,\hat x]+[\hat p,\hat x]\hat p = \hat p(-i\hbar)+(-i\hbar)\hat p = -2i\hbar\hat p
+\begin{aligned}
+[\hat p^2,\hat x] &= \hat p[\hat p,\hat x]+[\hat p,\hat x]\hat p \\
+&= \hat p(-i\hbar)+(-i\hbar)\hat p \\
+&= -2i\hbar\hat p
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Substitute back into [H,x] and simplify.">
+  <DerivationStep annotation="Substitute back into $[H,x]$ and simplify.">
 $$
 [\hat H,\hat x] = \frac{-2i\hbar\hat p}{2m} = \frac{-i\hbar\hat p}{m}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Plug into the general Ehrenfest identity from above. The i and −i cancel, leaving the classical-looking result.">
+  <DerivationStep annotation="Plug into the general Ehrenfest identity from above. The $i$ and $-i$ cancel, leaving the classical-looking result.">
 $$
 \frac{d\langle x\rangle}{dt} = \frac{i}{\hbar}\left(\frac{-i\hbar}{m}\right)\langle\hat p\rangle = \frac{\langle p\rangle}{m}
 $$
   </DerivationStep>
 </DerivationSteps>
 
-the group-velocity result from the Free-Particle Wave Packets lesson, now
-derived from the general time-evolution machinery rather than assumed.
+This is the group-velocity result from the Free-Particle Wave Packets lesson, now
+derived from time evolution.
 
 ### Why a free packet spreads
 
@@ -111,73 +115,88 @@ $e^{-i\hbar k^2t/(2m)}$ (from the free-particle energy $E(k)=\hbar^2
 k^2/(2m)$), a $k$-*dependent* rate, unlike a simple overall phase. Since
 different $k$-components drift apart at different rates $v(k)=\hbar
 k/m$, the packet's spatial envelope stretches as time passes.
-Working through the resulting integral (standard, not reproduced in full
-here) gives the position variance's exact growth:
+For a Gaussian packet that starts at minimum uncertainty
+($\Delta x\,\Delta p=\hbar/2$), working through the resulting integral
+(a standard calculation) gives the position variance's exact
+growth:
+
+<LabeledEquation labels={[
+  { term: "t-wm2-s0", symbol: "σ₀²", text: "variance at the start", narrow: "at the start", side: "above" },
+  { term: "t-wm2-grow", symbol: "(ħt/2mσ₀)²", text: "added by the spread in momentum", narrow: "from the\nmomentum spread", side: "below" },
+]}>
 
 $$
-\sigma(t)^2 = \sigma_0^2 + \left(\frac{\hbar t}{2m\sigma_0}\right)^{\!2}
+\sigma(t)^2 = \term{t-wm2-s0}{\sigma_0^2} + \term{t-wm2-grow}{\left(\frac{\hbar t}{2m\sigma_0}\right)^{\!2}}
 $$
+
+</LabeledEquation>
 
 starting at the initial variance $\sigma_0^2$ and growing *quadratically*
 in $t$, so the width $\sigma(t)$ itself settles into plain linear growth
-once $t$ is large. This is what `timeEvolution.test.ts` checks
-numerically: a zero-momentum Gaussian packet evolved forward under the
-engine's split-operator method has its `variancePosition()` match this
-formula directly. The simulator is reproducing dispersive physics, not
-merely sliding a fixed shape across the screen.
+once $t$ is large. Here $\sigma$ is the standard deviation of
+$\lvert\psi\rvert^2$, the position uncertainty $\Delta x$, so the
+amplitude goes as $e^{-x^2/4\sigma^2}$. The Probability Density and
+Harmonic Oscillator lessons use $\sigma$ for the parameter in
+$e^{-x^2/2\sigma^2}$ instead, where $\Delta x=\sigma/\sqrt2$; with that
+convention the same formula reads $\sigma(t)^2=\sigma_0^2+(\hbar t/m\sigma_0)^2$.
+At three times, a packet at rest looks like this. It gets lower as it gets
+wider, because the area under $|\psi|^2$ has to stay $1$.
 
-## Spreading, decoherence, and the difference
+<SpreadSnapshots />
 
-Dispersion is not decoherence, noise, or numerical error. It's exact,
-unitary quantum mechanics. A free particle's wavefunction spreading is as
-real and as inevitable as its average position advancing; both follow
-directly from the same Schrödinger equation. (A *bound* state, like the
-infinite well or <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> eigenstates from the last two
-lessons, does *not* spread. Its probability density is
+## Is spreading the same as decoherence?
+
+No. Dispersion is exact, unitary quantum mechanics, with no noise or
+numerical error involved. The spreading follows from the same Schrödinger
+equation that moves the average position. (An *energy eigenstate*, like
+those of [The Infinite Square Well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well) and [The Harmonic Oscillator in Position Space](/lessons/quantum-mechanics/wave-mechanics/the-harmonic-oscillator-in-position-space), does *not* spread. Its probability density is
 stationary, which is what makes those states special.)
 
-Ultrafast electron microscopy runs into this spreading as a real
-engineering problem: a pulse of free electrons, itself a matter-wave
-packet obeying this same free-particle Schrödinger equation, broadens
-in time as it travels down the microscope column, the same
-$\sigma(t)$ growth derived above. Instrument designers correct for it
-with RF compression cavities that re-bunch the pulse just before it
-hits the sample, a direct, practical response to the same dispersive
-spreading this lesson's formula predicts for any free wave packet,
-electron or otherwise.
+Ultrafast electron microscopy has a related engineering problem. A pulse of free electrons broadens in time as it
+travels down the microscope column, because electrons with different
+speeds drift apart, the same mechanism as the runners above. (In practice
+the broadening comes mostly from the electrons' spread of energies and
+their mutual repulsion, not from the quantum $\sigma(t)$ growth derived
+here.) Instrument designers correct for it with RF compression cavities
+that re-bunch the pulse just before it hits the sample.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/da/Professor_Vanacore_with_an_ultrafast_TEM.jpg"
-  alt="Professor Giovanni Maria Vanacore standing beside an ultrafast transmission electron microscope in the LUMES laboratory at EPFL"
-  caption="An ultrafast transmission electron microscope: its pulsed electron beams disperse in transit as the sigma(t) formula above predicts, real engineering that RF compression cavities exist specifically to counteract."
-  credit="ASapozhnik"
+  src="/images/photos/professor-vanacore-with-an-ultrafast-tem.webp"
+  width={500}
+  height={554}
+  alt="A man in glasses beside the tall cream-colored column of an electron microscope fitted with ports and cables"
+  caption="An ultrafast transmission electron microscope in a laboratory at EPFL. A pulse of electrons travels down the tall column and broadens on the way."
+  title="Professor Vanacore with an ultrafast TEM"
+  credit="ASapozhnik / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Professor_Vanacore_with_an_ultrafast_TEM.jpg"
   license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
 />
 
 <PredictBeforeReveal
-  question="A free Gaussian wave packet starts with width σ₀ and is left alone (no potential). What happens to its width σ(t) as time passes?"
+  question="Two free Gaussian packets have the same mass and are left alone. One starts with width $\sigma_0$, the other with half that width. Which one spreads faster at late times?"
   options={[
-    { label: "Stays exactly σ₀ forever", value: "same" },
-    { label: "Shrinks toward zero", value: "shrink" },
-    { label: "Grows, spreading out over time", value: "spread" },
+    { label: "The narrower one", value: "narrow" },
+    { label: "The wider one", value: "wide" },
+    { label: "They spread at the same rate", value: "same" },
   ]}
-  correctValue="spread"
-  explanation="It spreads: σ(t)² = σ₀² + (ħt/(2mσ₀))², derived above from the k-dependent phase e^(-iħk²t/2m) each momentum component picks up. The variance grows quadratically in t, so the width itself grows linearly once t is large, which the Worked Example below evaluates numerically (σ₀=1 grows to σ(5)≈2.69) and which timeEvolution.test.ts checks the platform's own split-operator simulator against."
+  correctValue="narrow"
+  explanation="The narrower one. $\sigma(t)^2 = \sigma_0^2 +(\hbar t/(2m\sigma_0))^2$ has $\sigma_0$ in the denominator of the growth term, so halving $\sigma_0$ doubles the late-time growth rate of the width. Squeezing a packet in $x$ forces a broad spread of momenta, and the fast and slow components separate sooner."
 />
 
-<InteractiveSection title="Widening, and what the norm does while it happens" description="Play the Free Gaussian Packet preset and watch the density curve change shape over time, with the Norm readout in view the whole way. Whether the packet is losing probability or merely redistributing it over a larger region is exactly what those two things together settle, and the formula above predicts the rate.">
+<InteractiveSection title="The packet's width and total probability" description="Choose Free packet, set the packet width $\Delta x$ to 1.0 and press Play. The $\Delta x$ marked above the curve grows, to about 2.7 near $t = 5$, while the total probability stays at 1.0000. The same probability is being spread over a larger region.">
   <LazyWavefunctionExplorer />
 </InteractiveSection>
 
 <ExpectationTrace
-  yLabel="σ(t)², for σ0=1, ħ=m=1"
-  annotation="Solid: σ(t)² = σ₀² + (t/2)², quadratic in t. Dashed: the pure (t/2)² growth term with the constant σ₀² offset dropped, so the solid curve is that same parabola shifted up by σ₀² = 1. At t=5, σ(5)² = 1 + 6.25 = 7.25, so σ(5) ≈ 2.69, matching the Worked Example below."
+  xLabel="time t (natural units)"
+  yLabel="σ(t)², for σ₀ = 1, ħ = m = 1"
+  annotation="Solid: σ(t)² = 1 + (t/2)². Dashed: the growth term (t/2)² alone, the same parabola without the starting variance σ₀² = 1. At t = 5 the variance is 7.25, so σ(5) ≈ 2.69."
   ariaLabel="Plot of the wave packet's position-variance sigma squared growing quadratically in time, alongside a dashed pure-quadratic reference curve offset by the initial variance"
   series={[
     {
       label: "σ(t)² = 1 + (t/2)²",
-      color: "brand",
       points: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((t) => ({
         t,
         value: 1 + (t / 2) ** 2,
@@ -185,8 +204,7 @@ electron or otherwise.
     },
     {
       label: "(t/2)² (quadratic term alone)",
-      color: "warning",
-      dashed: true,
+      role: "reference",
       points: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((t) => ({
         t,
         value: (t / 2) ** 2,
@@ -195,7 +213,7 @@ electron or otherwise.
   ]}
 />
 
-## The width after five time units
+## Worked example: the width at $t=5$
 
 **A packet starts with $\sigma_0=1$ (natural units, $\hbar=m=1$). What is
 $\sigma(t)$ at $t=5$?**
@@ -208,26 +226,33 @@ $$
 \sigma(5) = \sqrt{7.25} \approx 2.69
 $$
 
-more than doubling the packet's width in 5 time units, and matching the
-platform's own dispersion regression test in `timeEvolution.test.ts`.
+more than doubling the packet's width in 5 time units.
 
-## What spreading does to the norm
+## Common mistakes about spreading
 
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking dispersion means the wavefunction is losing probability.**
 Norm stays exactly 1 throughout. Dispersion redistributes probability
 over a wider region; it never destroys it.
 </Callout>
 
-<Callout type="warning">
-**Expecting bound states to disperse too.** Energy eigenstates
-(infinite well, harmonic oscillator) are exactly stationary. Dispersion
-is specifically a free-particle (or more generally, non-eigenstate)
-phenomenon, driven by different momentum components moving at different
-rates.
+<Callout type="mistake">
+**Expecting energy eigenstates to disperse too.** Energy eigenstates
+(infinite well, harmonic oscillator) are exactly stationary. A free packet
+disperses because its momentum components move at different rates. In a
+potential a superposition can change shape too, though the oscillator's
+coherent state keeps its width.
 </Callout>
 
-## Practice Questions
+## Does a pure phase change the momentum distribution?
+
+<ChallengePrompt prompt="The position spread σ(t) grows without bound for a free packet. What about the momentum spread Δp: does it grow, shrink, or stay exactly constant over time?">
+  Reread the "Why a free packet spreads" derivation. Each momentum
+  component's amplitude picks up only a phase, $e^{-i\hbar k^2t/(2m)}$.
+  Does a pure phase change $|\phi(k)|^2$?
+</ChallengePrompt>
+
+## Practice questions
 
 1. Using Ehrenfest's theorem's general form, what would
    $d\langle p\rangle/dt$ equal for a particle in a potential $V(x)$?
@@ -243,8 +268,8 @@ rates.
    \frac{d\langle p\rangle}{dt} = -\left\langle V'(x)\right\rangle
    $$
 
-   the average of the force. The analogy with Newton's law is exact only
-   when $V$ is a polynomial of degree at most two.
+   the average of the force. The analogy with Newton's law is exact for every
+   state only when $V$ is a polynomial of degree at most two.
 
    **The commutator.** Start from the general identity
    $d\langle A\rangle/dt = (i/\hbar)\langle[\hat H,A]\rangle$ with
@@ -254,11 +279,15 @@ rates.
    second term:
 
    $$
-   [V,\hat p]\psi = V\left(-i\hbar\,\psi'\right) - \left(-i\hbar\right)\frac{d}{dx}\left(V\psi\right) = -i\hbar V\psi' + i\hbar\left(V'\psi + V\psi'\right) = i\hbar\,V'(x)\,\psi
+   \begin{aligned}
+   [V,\hat p]\psi &= V\left(-i\hbar\,\psi'\right) - \left(-i\hbar\right)\frac{d}{dx}\left(V\psi\right) \\
+   &= -i\hbar V\psi' + i\hbar\left(V'\psi + V\psi'\right) \\
+   &= i\hbar\,V'(x)\,\psi
+   \end{aligned}
    $$
 
    The $V\psi'$ terms cancel and what survives is the term the product rule
-   generated, exactly as in the $[\hat x,\hat p]$ calculation. So
+   generated, as in the $[\hat x,\hat p]$ calculation. So
    $[V,\hat p] = i\hbar V'(x)$, and
 
    $$
@@ -269,7 +298,7 @@ rates.
    lesson, this gives $m\,d^2\langle x\rangle/dt^2 = -\langle V'\rangle$,
    which is why it is called Newton's second law for averages.
 
-   **Where the analogy is only an analogy.** Newton's law says the force is
+   **When the two differ.** Newton's law says the force is
    evaluated *at* the particle's position: $-V'(\langle x\rangle)$.
    Ehrenfest gives the *average of the force over the packet*:
    $-\langle V'(x)\rangle$. Those are different numbers whenever the packet
@@ -285,14 +314,14 @@ rates.
    $\tfrac12 V'''(\Delta x)^2$, and it vanishes for every state, of every
    width, exactly when $V'''\equiv0$: that is, when $V$ is at most
    quadratic. Free particle, uniform force, harmonic oscillator. For those
-   three, a quantum packet's centre traces the classical trajectory
+   three, a quantum packet's center traces the classical trajectory
    exactly, forever, no matter how spread out it becomes.
 
    For anything else, and the Coulomb potential of the hydrogen atom is the
    case that matters most, the two part company as soon as $\Delta x$ grows
-   comparable to the scale over which the force varies. That is the precise
-   sense in which classical mechanics is recovered: not because quantum
-   averages obey Newton's laws, which they generally do not, but because
+   comparable to the scale over which the force varies. This is the
+   sense in which classical mechanics is recovered. Quantum
+   averages generally do not obey Newton's laws, but
    for a macroscopic object $\Delta x$ is small enough that the correction
    term is unmeasurable.
 
@@ -313,35 +342,31 @@ rates.
    $$
 
    $$
-   \frac{t^2}{16} = 12 \quad\Longrightarrow\quad t^2 = 192 \quad\Longrightarrow\quad t = \sqrt{192} = 8\sqrt3 \approx 13.856
+   \begin{aligned}
+   & \frac{t^2}{16} = 12 \quad\Longrightarrow\quad t^2 = 192 \\
+   & \Longrightarrow\quad t = \sqrt{192} = 8\sqrt3 \approx 13.856
+   \end{aligned}
    $$
 
-   Substituting back gives $\sigma = \sqrt{4+12} = 4$ exactly, which is the
-   check worth doing.
+   Substituting back gives $\sigma = \sqrt{4+12} = 4$ exactly, which checks
+   the answer.
 
-   The mistake this question is shaped to catch is subtracting in the wrong
-   place: writing $t/(2\sigma_0) = 2\sigma_0$ and solving for
-   $t = 4\sigma_0^2 = 16$. That treats the *width* as doubling when the
-   spreading term alone doubles, forgetting that the initial width adds in
-   quadrature and so already accounts for part of the target. The two
-   contributions combine as squares, not linearly, which is what makes the
-   answer $8\sqrt3$ rather than $16$.
-
-   Two structural features are visible in the algebra.
+   The usual mistake is to write $t/(2\sigma_0) = 2\sigma_0$ and get
+   $t = 4\sigma_0^2 = 16$. That waits for the spreading term alone to reach
+   $2\sigma_0$ and forgets that the initial width, added in quadrature,
+   already supplies part of the target.
 
    The doubling time scales as $\sigma_0^2$. Repeating the calculation for
    general $\sigma_0$ gives $t = 2\sqrt3\,\sigma_0^2$ (in these units), so
-   a packet twice as wide takes four times as long to double. That is the
-   next question's point in reverse, and it is why a macroscopic object,
-   whose $\sigma_0$ is enormous in atomic units, never visibly spreads.
+   a packet twice as wide takes four times as long to double. With units restored it is
+   $t = 2\sqrt3\,m\sigma_0^2/\hbar$, and a macroscopic object, whose mass and
+   $\sigma_0$ are both enormous on atomic scales, never visibly spreads.
 
-   The early behaviour is not linear. For $t\ll2\sigma_0^2$ the quadratic
+   The early behavior is not linear. For $t\ll2\sigma_0^2$ the quadratic
    term is a small correction and $\sigma(t)\approx\sigma_0$, nearly flat;
    only for $t\gg2\sigma_0^2$ does $\sigma(t)\approx t/(2\sigma_0)$ and the
-   growth become a straight line. So "the packet spreads linearly" is the
-   long-time limit, not a description of the whole motion, and reading it
-   as the whole motion would predict the wrong answer here by a wide
-   margin.
+   growth become a straight line. "The packet spreads linearly" describes only
+   the long-time limit.
 
    </details>
 
@@ -361,7 +386,7 @@ rates.
    up worse localized, and quickly.
 
    The mechanism is the uncertainty principle supplying the momentum
-   spread. A Gaussian saturates the bound, so
+   spread. The starting Gaussian saturates the bound, so
    $\Delta p = \hbar/(2\sigma_0)$: narrow in $x$ means broad in $p$. The
    components of the packet travel at speeds $v=p/m$ spread over
    $\Delta v = \Delta p/m = \hbar/(2m\sigma_0)$, so after time $t$ the
@@ -374,26 +399,21 @@ rates.
 
    an initial width and a velocity-spread contribution, added in
    quadrature the way independent spreads combine. The runners in the
-   lesson's analogy start bunched, and the tighter you bunch them the wider
+   analogy above start bunched, and the tighter you bunch them the wider
    the range of speeds you are forced to give them.
-
-   Three clarifications keep this from being over-read.
 
    The momentum spread itself does *not* change with time. Each momentum
    component picks up only a phase $e^{-i\hbar k^2t/(2m)}$, which leaves
    $|\phi(k)|^2$ untouched, so $\Delta p$ is constant for a free particle
    forever. Only $\Delta x$ grows, which means the uncertainty *product*
    grows too: the packet starts at the minimum $\hbar/2$ and drifts above
-   it. A minimum-uncertainty state does not stay one.
+   it.
 
-   None of this is decay or noise. The norm is exactly $1$ throughout;
-   probability is being spread over a wider region, not lost.
-
-   And it does not happen in a bound state. An energy eigenstate of the
+   A bound state is different. An energy eigenstate of the
    well or the oscillator has a stationary density and does not spread at
-   all, however narrow it is, because the potential keeps returning the
-   fast components rather than letting them run away. Dispersion is a
-   free-particle statement, and the potential is what defeats it.
+   all, because a single energy contributes only a global phase. A
+   superposition of several bound states can still change shape, but it
+   cannot run away: the potential confines it.
 
    </details>
 
@@ -405,21 +425,6 @@ rates.
   directly from the general $d\langle A\rangle/dt=(i/\hbar)\langle[\hat
   H,A]\rangle$ identity and the canonical commutator.
 - A free wave packet's different momentum components drift at different
-  rates, causing the packet to spread: $\sigma(t)^2=\sigma_0^2+(\hbar
-  t/(2m\sigma_0))^2$.
-- This is exact, unitary (norm-preserving) quantum dynamics, numerically
-  verified against the platform's split-operator time evolution.
-
-## Does a pure phase change the momentum distribution?
-
-<ChallengePrompt prompt="The position spread σ(t) grows without bound for a free packet. What about the momentum spread Δp: does it grow, shrink, or stay exactly constant over time?">
-  Reread the "Why a free packet spreads" derivation. Each momentum
-  component's amplitude picks up only a phase, $e^{-i\hbar k^2t/(2m)}$.
-  Does a pure phase change $|\phi(k)|^2$?
-</ChallengePrompt>
-
-<NextDiscovery>
-  [Tunneling and the Finite Barrier](/lessons/quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier) is an outright non-classical
-  phenomenon, where part of a wave packet crosses a barrier it classically
-  never could.
-</NextDiscovery>
+  rates, causing the packet to spread. For a minimum-uncertainty Gaussian,
+  $\sigma(t)^2=\sigma_0^2+(\hbar t/(2m\sigma_0))^2$.
+- The spreading is unitary: the width grows while the norm stays 1.

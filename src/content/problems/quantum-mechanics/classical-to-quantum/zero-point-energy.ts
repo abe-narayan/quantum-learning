@@ -39,9 +39,9 @@ export const zeroPointEnergy: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Quantization on its own permits a zero level: $L_z$ has a perfectly good eigenvalue of 0, and so does a free particle's momentum. What excludes zero here is not the discreteness of the spectrum but where the bottom of it sits, and the uncertainty bound is what puts a floor under it.",
+      b: "Quantization on its own permits a zero level: $L_z$ has a perfectly good eigenvalue of 0, and so does the momentum of a particle confined to a ring. What excludes zero here is not the discreteness of the spectrum but where the bottom of it sits, and the uncertainty bound is what puts a floor under it.",
       c: "The ground state has no nodes at all; it is a single Gaussian bump. Nodes start at the first excited state, and counting them is how the levels above the ground state are told apart.",
-      d: "Zero-point energy is not thermal. It survives at absolute zero, which is precisely what makes it observable: liquid helium stays liquid under its own vapour pressure all the way down because this energy never leaves.",
+      d: "Zero-point energy is not thermal. It survives at absolute zero, which is what makes it observable: liquid helium stays liquid under its own vapour pressure all the way down because this energy never leaves.",
     },
     defaultIncorrectFeedback:
       "Ask what the classical picture asserts about position and momentum simultaneously, and whether quantum mechanics lets both assertions stand.",
@@ -79,7 +79,7 @@ export const zeroPointEnergy: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea:
-      "The zero-point energy is not an arbitrary offset bolted onto the spectrum. It is the price of the trade-off between two energies that pull in opposite directions as the particle is localized.",
+      "The zero-point energy comes from a trade-off between two energies that pull in opposite directions as the particle is localized, so it is not an arbitrary offset added to the spectrum.",
     whyCorrect:
       "Squeezing the wavefunction narrows the potential energy but widens the momentum distribution, and vice versa. Neither extreme is available, so the ground state settles at the width where the two costs balance, and the $+\\tfrac12$ in $E_n=\\hbar\\omega(n+\\tfrac12)$ is the arithmetic of that balance. The same argument, run on a Coulomb potential instead, is what stops the hydrogen electron from falling into the nucleus.",
     whyWrong: [

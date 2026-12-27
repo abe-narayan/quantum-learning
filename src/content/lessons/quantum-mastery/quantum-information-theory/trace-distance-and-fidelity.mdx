@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
+import { DampingDephasingDistance, HelstromAxis } from "@/components/visualizations/lazy";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { StateVector } from "@/lib/quantum/state";
@@ -16,12 +16,12 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Trace Distance and Fidelity",
   description:
-    "The two standard ways to ask 'how close are two quantum states?', derived and proved related by the Fuchs–van de Graaf inequalities, then used to put an exact number on how well this platform's own amplitude-damping and dephasing channels preserve a state.",
+    "Two ways to say how close two quantum states are, and the inequalities that connect them.",
   course: "quantum-information-theory",
   module: "trace-distance-and-fidelity",
   order: 2,
   difficulty: "master",
-  estimatedMinutes: 30,
+  estimatedMinutes: 40,
   prerequisites: [
     "quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification",
     "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
@@ -30,12 +30,12 @@ export const lessonMeta = {
     "Derive trace distance's variational (Helstrom) characterization and its closed form for qubits",
     "Establish the Uhlmann fidelity's pure-state shortcut and state Uhlmann's theorem",
     "Prove the Fuchs–van de Graaf inequalities relating trace distance and fidelity",
-    "Compute real trace-distance and fidelity numbers for this platform's amplitude-damping and dephasing channels",
+    "Compute real trace-distance and fidelity numbers for amplitude-damping and dephasing channels",
   ],
   related: [
     {
       slug: "quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi",
-      note: "This lesson measures how far a channel moves one input state; that lesson supplies the object that characterises the channel independently of any input, the Choi matrix, built there for these same two channels at the same strengths. Read together they answer 'how much damage on this state' and 'what kind of map is doing the damage' from the same numbers.",
+      note: "Here you measure how far a channel moves one input state. The Choi matrix built there describes a channel independently of any input, for these same two channels at the same strengths.",
     },
   ],
 };
@@ -83,29 +83,22 @@ export const fvgFrames = [
     paramLabel: "",
     series: [
       {
-        label: "D(gamma), the trace distance, from the engine's own channel",
-        color: "brand",
+        label: "trace distance D(γ)",
         points: fvgSamples.map((s) => ({ x: s.g, y: s.D })),
       },
       {
-        label: "1 - F(gamma), the lower bound",
-        color: "muted",
+        label: "lower bound 1 − F",
+        role: "reference",
         points: fvgSamples.map((s) => ({ x: s.g, y: 1 - s.F })),
       },
       {
-        label: "sqrt(1 - F(gamma)^2), the upper bound",
-        color: "accent",
+        label: "upper bound √(1 − F²)",
+        role: "reference",
         points: fvgSamples.map((s) => ({ x: s.g, y: Math.sqrt(1 - s.F ** 2) })),
       },
     ],
   },
 ];
-
-export const closedFormD = (g) => 0.5 * Math.sqrt(g * g + (1 - Math.sqrt(1 - g)) ** 2);
-export const closedFormF = (g) => Math.sqrt(0.5 * (1 + Math.sqrt(1 - g)));
-export const closedFormMaxGap = Math.max(
-  ...fvgSamples.map((s) => Math.max(Math.abs(s.D - closedFormD(s.g)), Math.abs(s.F - closedFormF(s.g))))
-);
 
 export const bloch0 = densityMatrixToBlochVector(rho0);
 export const blochAD = densityMatrixToBlochVector(rhoAD);
@@ -113,70 +106,52 @@ export const blochDP = densityMatrixToBlochVector(rhoDP);
 export const blochSeparation = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 export const halfSeparationAD = blochSeparation(bloch0, blochAD) / 2;
 export const halfSeparationDP = blochSeparation(bloch0, blochDP) / 2;
-export const blochIdentityResidual = Math.max(
-  Math.abs(halfSeparationAD - D_AD),
-  Math.abs(halfSeparationDP - D_DP)
-);
 
-export const blochCentre = 118;
-export const blochScale = 92;
-export const blochPx = (v) => ({
-  cx: blochCentre + blochScale * v.x,
-  cy: blochCentre - blochScale * v.z,
-});
-export const px0 = blochPx(bloch0);
-export const pxAD = blochPx(blochAD);
-export const pxDP = blochPx(blochDP);
-
-<LessonHook eyebrow="Two different meanings of 'close'">
-  A hardware datasheet's "99.5% fidelity" and a security proof's
-  "indistinguishable states" are answering two different
-  questions, and this platform has quietly needed both all along.
+<LessonHook>
+  A hardware datasheet quotes a gate at "99.5% fidelity". A security proof
+  says two states are "indistinguishable". Each is a statement about how
+  close quantum states are, and the two answer different questions.
 </LessonHook>
 
-## One Question With Two Different Answers
+## How close are two quantum states?
 
-Ask "how close are two quantum states?" and it sounds like a single
-question, but this platform's engine has quietly needed two different
-answers to it all along. <Term id="trace-distance-fidelity">Trace distance and fidelity are those two</Term>
-answers: standard, non-equivalent, each carrying its own operational
-meaning. A precise pair of inequalities pins down exactly how they
-relate, a provable quantitative sandwich, well beyond the loose
-observation that both vanish together. Run them on channels
-already sitting in this codebase, and "amplitude damping disturbs a
-state" stops being a qualitative claim and becomes an exact, computed
-number.
+Quantum information uses two standard answers,
+<Term id="trace-distance-fidelity">trace distance and fidelity</Term>. They are
+not equivalent, and each has its own operational meaning. A pair of
+inequalities ties them together quantitatively, which says much more than
+that the distance vanishes when the fidelity reaches 1. Apply both to two
+standard channels, and "amplitude damping disturbs a state" turns into a
+number you can compute.
 
-This is also, unglamorously, the vocabulary of a hardware
-datasheet. When a lab reports a two-qubit gate at "99.5% fidelity," that
-number comes from randomized benchmarking: running long random Clifford
-sequences and fitting how a survival probability decays, which is an
-estimate of an average gate fidelity, a close relative of the $F$
-defined below. Google's 2019 "quantum supremacy" claim rested on
+A datasheet uses the same vocabulary. When a lab reports a two-qubit gate at
+"99.5% fidelity," that number typically comes from randomized benchmarking
+or a related protocol:
+running long random Clifford sequences and fitting how a survival
+probability decays, which is an estimate of an average gate fidelity, a
+relative of the square of the $F$ defined below. Google's 2019 "quantum supremacy" claim rested on
 cross-entropy benchmarking, which compares a chip's actual output
-distribution against the ideal circuit's predicted one. Neither of those
-results means anything without the two objects this lesson derives from
-first principles.
+distribution against the ideal circuit's predicted one. Neither result means
+anything without these two quantities.
 
 <ResearchConnection
   title="Cross-entropy benchmarking and the 2019 quantum-supremacy claim"
   source="Google Quantum AI, on the Sycamore processor (2019)"
   url="https://www.nature.com/articles/s41586-019-1666-5"
 >
-  The claim rested on comparing a chip's actual output distribution
-  against the ideal circuit's predicted one. That is the same
-  distinguishability question Helstrom's formula answers below, asked of
-  an entire circuit's output statistics instead of one qubit's state.
+  Comparing a chip's output distribution with the ideal one is a close
+  relative of the distinguishability question Helstrom's formula answers
+  below, asked of an entire circuit's output statistics instead of one
+  qubit's state.
 </ResearchConnection>
 
-## Trace Distance, Uhlmann Fidelity, and Fuchs-van de Graaf
+## Trace distance, Uhlmann fidelity, and Fuchs-van de Graaf
 
 ### Trace distance: definition and variational form
 
 <EquationReveal
   terms={[
-    { id: "D", symbol: "D(ρ,σ)", gloss: "Trace distance, half the trace norm of the difference between two states." },
-    { id: "mu", symbol: "μ_i", gloss: "Eigenvalues of the Hermitian, traceless operator Δ ≡ ρ − σ." },
+    { id: "D", symbol: "$D(\\rho,\\sigma)$", gloss: "trace distance, half the trace norm of the difference between two states," },
+    { id: "mu", symbol: "$\\mu_i$", gloss: "eigenvalues of the Hermitian, traceless operator $\\Delta\\equiv\\rho-\\sigma$." },
   ]}
 >
 
@@ -186,9 +161,8 @@ $$
 
 </EquationReveal>
 
-where $\mu_i$ are the eigenvalues of the Hermitian, traceless operator
-$\Delta\equiv\rho-\sigma$ (traceless since $\text{Tr}\rho=\text{Tr}\sigma=1$).
-Because $\Delta$ is Hermitian it has a spectral decomposition into a
+The trace of $\Delta$ is zero, since $\text{Tr}\rho=\text{Tr}\sigma=1$. Because
+$\Delta$ is Hermitian it also has a spectral decomposition into a
 positive part $\Delta_+$ (projecting onto its non-negative eigenspace)
 and negative part $-\Delta_-$, with $\Delta=\Delta_+-\Delta_-$ and
 $|\Delta|=\Delta_++\Delta_-$. Tracelessness forces
@@ -204,10 +178,10 @@ eigenvalues in $[0,1]$).
 $\Delta$'s non-negative eigenspace.
 
 <DerivationSteps>
-  <DerivationStep annotation="The first inequality drops a non-negative term Tr[PΔ₋] ≥ 0, since P, Δ₋ ≥ 0; the second uses P ≤ I applied to the positive operator Δ₊.">
+  <DerivationStep annotation="The first inequality drops a non-negative term $\text{Tr}[P\Delta_-]\geq0$, since $P,\Delta_-\geq0$; the second uses $P\leq I$ applied to the positive operator $\Delta_+$.">
     $\text{Tr}[P\Delta]=\text{Tr}[P\Delta_+]-\text{Tr}[P\Delta_-]\leq\text{Tr}[P\Delta_+]\leq\text{Tr}[\Delta_+]$
   </DerivationStep>
-  <DerivationStep annotation="Δ₋ lives entirely in Δ's negative eigenspace, orthogonal to Π₊'s range, so Tr[PΔ₋]=0 there; and Δ₊ already lives entirely inside Π₊'s range, so Tr[Π₊Δ₊]=Tr[Δ₊].">
+  <DerivationStep annotation="$\Delta_-$ lives entirely in $\Delta$'s negative eigenspace, orthogonal to $\Pi_+$'s range, so $\text{Tr}[P\Delta_-]=0$ there; and $\Delta_+$ already lives entirely inside $\Pi_+$'s range, so $\text{Tr}[\Pi_+\Delta_+]=\text{Tr}[\Delta_+]$.">
     Equality is achieved exactly at $P=\Pi_+$.
   </DerivationStep>
   <DerivationStep annotation="Combining the bound and the equality case identifies the maximum exactly.">
@@ -215,20 +189,23 @@ $\Delta$'s non-negative eigenspace.
   </DerivationStep>
 </DerivationSteps>
 
-That result hands trace distance an operational meaning it wouldn't have
-as a bare matrix norm: it is exactly twice the largest bias any single
-measurement can achieve when distinguishing $\rho$ from $\sigma$ (the
-**Holevo–Helstrom bound**).
+This gives trace distance an operational meaning, which a bare matrix norm
+wouldn't have: it is twice the largest bias any single measurement can
+achieve when distinguishing $\rho$ from $\sigma$ (the
+**Holevo–Helstrom bound**). For $|0\rangle$ against $|+\rangle$ you can find
+the best measurement by hand: turn the axis below and watch the chance of a
+right guess.
+
+<HelstromAxis />
 
 ### The qubit closed form, and what it is geometrically
 
 For a single qubit, $\Delta=\rho-\sigma$ is a Hermitian $2\times2$
 matrix, so $D(\rho,\sigma)=\frac12(|\mu_1|+|\mu_2|)$ is computed directly
-by this platform's own `eigenvaluesHermitian2x2` applied to $\Delta$: no
-new numerical machinery beyond what "Pure States and Mixed States"
-already built.
+from the two eigenvalues of $\Delta$, using the closed-form $2\times2$
+formula "Pure States and Mixed States" already built.
 
-In one qubit the answer also has a shape. Writing
+For one qubit the answer is also geometric. Writing
 $\rho=\tfrac12(I+\vec r_\rho\cdot\vec\sigma)$ and likewise for $\sigma$,
 the difference is $\Delta=\tfrac12(\vec r_\rho-\vec r_\sigma)\cdot\vec\sigma$,
 a traceless Hermitian matrix whose eigenvalues are
@@ -244,44 +221,25 @@ between two points of the Bloch ball.** The abstract trace norm, the
 Helstrom measurement bias, and a ruler laid across the ball are three
 descriptions of one number.
 
-This is a qubit fact, not a general one. For $d\geq3$ the state space is
-not a ball, its geometry is not Euclidean, and no comparable shortcut
-survives; the trace norm is then irreducibly a spectral computation. Enjoy
-the picture, but do not carry it up in dimension.
+This holds for qubits only. For $d\geq3$ the state space is not a ball, its
+geometry is not Euclidean, and no comparable shortcut survives, so the trace
+norm has to be computed from the spectrum.
 
-<div className="not-prose my-8 rounded-panel border border-border bg-surface-muted/40 p-4">
-  <svg width={236} height={236} viewBox="0 0 236 236" className="mx-auto max-w-full" role="img" aria-label="The x-z cross-section of the Bloch ball, drawn as a circle. Three points are marked. The input state ket plus sits on the circle at the far right, on the equator, because it is pure. Two interior points sit inside: the state after amplitude damping, displaced both inward and upward toward the north pole, and the state after dephasing, displaced straight inward along the equator toward the centre. A straight line segment is drawn from ket plus to each of the two outputs; the length of each segment, halved, is exactly that channel's trace distance from the input.">
-    <line x1={118} y1={18} x2={118} y2={218} className="stroke-border" strokeWidth={1} />
-    <line x1={18} y1={118} x2={218} y2={118} className="stroke-border" strokeWidth={1} />
-    <circle cx={118} cy={118} r={92} className="fill-muted-foreground/5 stroke-muted-foreground" strokeWidth={1.5} strokeDasharray="5 4" />
-    <line x1={px0.cx} y1={px0.cy} x2={pxAD.cx} y2={pxAD.cy} className="stroke-brand" strokeWidth={2} />
-    <line x1={px0.cx} y1={px0.cy} x2={pxDP.cx} y2={pxDP.cy} className="stroke-accent" strokeWidth={2} />
-    <circle cx={px0.cx} cy={px0.cy} r={4.5} className="fill-foreground" />
-    <circle cx={pxAD.cx} cy={pxAD.cy} r={4.5} className="fill-brand" />
-    <circle cx={pxDP.cx} cy={pxDP.cy} r={4.5} className="fill-accent" />
-    <text x={118} y={30} textAnchor="middle" className="fill-muted-foreground text-[10px]">|0⟩</text>
-    <text x={118} y={214} textAnchor="middle" className="fill-muted-foreground text-[10px]">|1⟩</text>
-    <text x={px0.cx - 6} y={px0.cy - 10} textAnchor="end" className="fill-foreground text-[10px]">|+⟩ (pure)</text>
-    <text x={pxAD.cx - 8} y={pxAD.cy - 8} textAnchor="end" className="fill-brand text-[10px]">after damping</text>
-    <text x={pxDP.cx - 8} y={pxDP.cy + 18} textAnchor="end" className="fill-accent text-[10px]">after dephasing</text>
-  </svg>
-</div>
+Here is that ruler for $|+\rangle$ sent through amplitude damping and through
+dephasing of the same strength. Damping pulls $|+\rangle$ inward *and*
+upward, because it has a preferred direction. Dephasing pulls it straight in
+along the equator, because it has none. At strength 0.3 the two trace
+distances are {halfSeparationAD.toFixed(4)} and
+{halfSeparationDP.toFixed(4)}; drag the strength to see how they grow.
 
-Every coordinate above comes from `densityMatrixToBlochVector` applied to
-the density matrices the worked example computes below. Damping pulls
-$|+\rangle$ inward *and* upward, because it has a preferred direction;
-dephasing pulls it straight in along the equator, because it does not.
-Half the length of each drawn segment is that channel's trace distance:
-{halfSeparationAD.toFixed(4)} and {halfSeparationDP.toFixed(4)},
-agreeing with the eigenvalue computation to within
-{blochIdentityResidual.toExponential(1)}.
+<DampingDephasingDistance />
 
 ### Uhlmann fidelity
 
 <EquationReveal
   terms={[
-    { id: "F", symbol: "F(ρ,σ)", gloss: "Uhlmann fidelity, meaning how much two states overlap, in general (possibly mixed) form." },
-    { id: "sqrtrho", symbol: "√ρ", gloss: "The matrix square root of ρ." },
+    { id: "F", symbol: "$F(\\rho,\\sigma)$", gloss: "Uhlmann fidelity, meaning how much two states overlap, in general (possibly mixed) form," },
+    { id: "sqrtrho", symbol: "$\\sqrt\\rho$", gloss: "the matrix square root of $\\rho$." },
   ]}
 >
 
@@ -291,8 +249,8 @@ $$
 
 </EquationReveal>
 
-This looks opaque in general, but reduces immediately when $\rho=|\psi\rangle\langle\psi|$
-is pure: $\sqrt\rho=\rho$ (a rank-1 projector is its own square root), so
+The general expression is awkward to evaluate, but it simplifies at once when
+$\rho=|\psi\rangle\langle\psi|$ is pure: $\sqrt\rho=\rho$ (a rank-1 projector is its own square root), so
 $\sqrt\rho\,\sigma\,\sqrt\rho=|\psi\rangle\langle\psi|\sigma|\psi\rangle\langle\psi|=\big(\langle\psi|\sigma|\psi\rangle\big)|\psi\rangle\langle\psi|$,
 a positive multiple of a rank-1 projector, whose square root is
 $\sqrt{\langle\psi|\sigma|\psi\rangle}\,|\psi\rangle\langle\psi|$. Taking
@@ -302,26 +260,21 @@ $$
 \boxed{F(|\psi\rangle,\sigma) = \sqrt{\langle\psi|\sigma|\psi\rangle}}
 $$
 
-a fully derived shortcut (not cited), and the quantity this
-lesson's own worked example below computes directly from the engine. As
-a sanity check on the general definition: if $\sigma=|\phi\rangle\langle\phi|$
+As a sanity check on the general definition, if $\sigma=|\phi\rangle\langle\phi|$
 is also pure, this further reduces to $F=|\langle\psi|\phi\rangle|$, the
-ordinary state-overlap fidelity used informally throughout this
-platform's earlier courses.
+magnitude of the ordinary state overlap. Earlier courses often quote its
+square, $|\langle\psi|\phi\rangle|^2$, as the fidelity (Crosstalk's
+$\cos^2(\varepsilon/2)$ is one), so check which convention a number uses.
 
-**Uhlmann's theorem**, stated here without proof, since a full
-proof means optimizing over the space of every possible purifying system
-in general dimension, machinery well beyond what this lesson builds
-elsewhere, says $F(\rho,\sigma)=\max_{|\psi\rangle,|\phi\rangle}|\langle\psi|\phi\rangle|$,
+**Uhlmann's theorem** says $F(\rho,\sigma)=\max_{|\psi\rangle,|\phi\rangle}|\langle\psi|\phi\rangle|$,
 the maximum taken over every purification $|\psi\rangle_{AB}$ of $\rho$
 and every purification $|\phi\rangle_{AB}$ of $\sigma$ on a common
-extension $B$. Schmidt Decomposition and Purification proved the
-freedom this maximization ranges over: every purification of a fixed
-$\rho$ differs from any other only by a unitary on $B$, so Uhlmann's
-theorem is precisely "maximize the overlap over that unitary freedom."
-This lesson uses Uhlmann's theorem only as a stated tool (for the proof
-below); the pure-state shortcut boxed above is the form actually used in
-every numerical computation that follows.
+extension $B$. We state it without proof, because the proof optimizes over
+every possible purifying system in general dimension, and we need it only for
+the upper bound below. Schmidt Decomposition and Purification showed what the
+maximization ranges over: every purification of a fixed $\rho$ differs from
+any other only by a unitary on $B$, so Uhlmann's theorem says to maximize the
+overlap over that unitary freedom.
 
 ### The Fuchs–van de Graaf inequalities
 
@@ -332,7 +285,7 @@ $1-F(\rho,\sigma) \leq D(\rho,\sigma) \leq \sqrt{1-F(\rho,\sigma)^2}$.
 Nothing further is assumed: neither state need be pure, they need not
 commute, and the dimension is unrestricted above $1$. The proof of the
 upper bound does need a purifying system $B$ with
-$\dim\mathcal H_B\geq\dim\mathcal H_A$, which the previous lesson
+$\dim\mathcal H_B\geq\dim\mathcal H_A$, which [Schmidt Decomposition and Purification](/lessons/quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification)
 guarantees exists. The upper bound is saturated whenever both states are
 pure, which is the equality case proved first below. Purity is
 sufficient for that saturation but not necessary: any two states with
@@ -341,7 +294,16 @@ orthogonal supports, however mixed, also give $D=1$ and $F=0$.
 **Upper bound, full proof.** First, a pure-state identity: for
 normalized $|\psi\rangle,|\phi\rangle$,
 $D(|\psi\rangle,|\phi\rangle)=\sqrt{1-|\langle\psi|\phi\rangle|^2}$. Proof:
-$\text{Tr}\big[(|\psi\rangle\langle\psi|-|\phi\rangle\langle\phi|)^2\big]=\text{Tr}|\psi\rangle\langle\psi|+\text{Tr}|\phi\rangle\langle\phi|-2\text{Tr}(|\psi\rangle\langle\psi|\phi\rangle\langle\phi|)=2-2|\langle\psi|\phi\rangle|^2$
+
+$$
+\begin{aligned}
+&\text{Tr}\big[(|\psi\rangle\langle\psi|-|\phi\rangle\langle\phi|)^2\big] \\
+&\quad=\text{Tr}|\psi\rangle\langle\psi|+\text{Tr}|\phi\rangle\langle\phi| \\
+&\qquad-2\,\text{Tr}(|\psi\rangle\langle\psi|\phi\rangle\langle\phi|) \\
+&\quad=2-2|\langle\psi|\phi\rangle|^2
+\end{aligned}
+$$
+
 (using $\text{Tr}(AB)=\text{Tr}(BA)$ and $\langle\psi|\psi\rangle=1$). The
 difference of two rank-1 projectors has eigenvalues $\{\mu,-\mu,0,0,\ldots\}$
 (traceless, rank $\leq2$), so $\text{Tr}[(\cdot)^2]=2\mu^2$, giving
@@ -362,11 +324,14 @@ $|\langle\psi|\phi\rangle|=F(\rho,\sigma)$, and apply contractivity to
 $\Lambda=\text{Tr}_B$:
 
 $$
-D(\rho,\sigma) = D\big(\text{Tr}_B|\psi\rangle\langle\psi|,\,\text{Tr}_B|\phi\rangle\langle\phi|\big) \leq D(|\psi\rangle,|\phi\rangle) = \sqrt{1-F(\rho,\sigma)^2} \qquad\blacksquare
+\begin{aligned}
+D(\rho,\sigma) &= D\big(\text{Tr}_B|\psi\rangle\langle\psi|,\,\text{Tr}_B|\phi\rangle\langle\phi|\big) \\
+&\leq D(|\psi\rangle,|\phi\rangle) \\
+&= \sqrt{1-F(\rho,\sigma)^2} \qquad\blacksquare
+\end{aligned}
 $$
 
-**Lower bound: classical case proved in full; quantum case cites one
-lemma.** First, the fully elementary *classical* version: for
+**Lower bound.** First, the elementary *classical* version: for
 probability distributions $p,q$, define
 $D_{cl}(p,q)=\frac12\sum_i|p_i-q_i|$ and $F_{cl}(p,q)=\sum_i\sqrt{p_iq_i}$.
 Since $\sqrt{p_iq_i}\geq\min(p_i,q_i)$ always (as
@@ -375,127 +340,123 @@ $F_{cl}(p,q)\geq\sum_i\min(p_i,q_i)$. And
 $\sum_i\min(p_i,q_i)=1-D_{cl}(p,q)$ (from
 $\sum_i\max+\sum_i\min=\sum_i(p_i+q_i)=2$ and
 $\sum_i\max-\sum_i\min=\sum_i|p_i-q_i|=2D_{cl}$, solved together). So
-$F_{cl}(p,q)\geq1-D_{cl}(p,q)$, i.e. $1-F_{cl}(p,q)\leq D_{cl}(p,q)$,
-proved outright with no unproved steps. To lift this to the quantum
-case: measure both $\rho$ and $\sigma$ with the *same* optimal
-projective measurement $\{\Pi_+,I-\Pi_+\}$ from Helstrom's formula above,
-giving classical distributions $p=(\text{Tr}\,\Pi_+\rho,\,\text{Tr}(I-\Pi_+)\rho)$,
-$q=(\text{Tr}\,\Pi_+\sigma,\,\text{Tr}(I-\Pi_+)\sigma)$ with
-$D_{cl}(p,q)=D(\rho,\sigma)$ exactly, by construction. The one remaining
-step, that quantum fidelity never falls below the classical fidelity
-induced by *any* shared measurement, $F(\rho,\sigma)\geq F_{cl}(p,q)$,
-is a theorem (provable via Uhlmann's theorem plus a
-Cauchy–Schwarz argument on the measurement's Kraus operators) that is
-**cited here, not re-derived**: proving it would require developing POVM
-formalism this platform's engine doesn't otherwise use. Granting it:
-$1-F(\rho,\sigma)\leq1-F_{cl}(p,q)\leq D_{cl}(p,q)=D(\rho,\sigma)$.
+$F_{cl}(p,q)\geq1-D_{cl}(p,q)$, i.e. $1-F_{cl}(p,q)\leq D_{cl}(p,q)$.
+To lift this to the quantum case we **cite one theorem without proof**: the
+fidelity is the smallest classical fidelity that any measurement can
+produce,
+
+$$
+\begin{gathered}
+F(\rho,\sigma)=\min_{\{E_i\}}F_{cl}(p,q), \\
+p_i=\text{Tr}[E_i\,\rho],\quad q_i=\text{Tr}[E_i\,\sigma],
+\end{gathered}
+$$
+
+the minimum running over all measurements (positive operators $E_i$
+summing to $I$), and some measurement attains it. (Proving this takes more
+measurement theory than we have here.) Take $p$ and
+$q$ from an attaining measurement, so that $F_{cl}(p,q)=F(\rho,\sigma)$.
+Their classical distance cannot exceed the quantum one: if $P$ is the sum
+of the $E_i$ with $p_i\geq q_i$, then $0\leq P\leq I$ and
+$D_{cl}(p,q)=\text{Tr}[P(\rho-\sigma)]\leq D(\rho,\sigma)$ by Helstrom's
+formula. Therefore
+$1-F(\rho,\sigma)=1-F_{cl}(p,q)\leq D_{cl}(p,q)\leq D(\rho,\sigma)$.
 $\blacksquare$
 
-## A Sandwich, Not an Identity
+## How tight are the Fuchs-van de Graaf bounds?
 
 <InsightBlock>
-  Fuchs–van de Graaf is a sandwich, not an identity, and the width of the
-  sandwich is the point. Two states can be equally hard to tell apart in
-  one shot and differ substantially in how well a reference system stayed
-  entangled with them.
+  Fuchs–van de Graaf bounds one quantity by the other and leaves a gap.
+  Two states can be equally hard to tell apart in one shot and differ
+  substantially in how well a reference system stayed entangled with them.
 </InsightBlock>
 
 Trace distance answers "how well can a single measurement tell these two
-states apart?", and Helstrom's formula makes that literal rather than
-metaphorical. Fidelity answers something else: "how much do these two
+states apart?", and by Helstrom's formula it answers that literally.
+Fidelity answers something else: "how much do these two
 states overlap?", or, through Uhlmann's theorem, "how well could a
-purifying reference system have stayed entangled with both?" Both vanish
-together and both saturate together, which is why they are often used
-interchangeably; in between they are only loosely tied, which is what the
-inequalities quantify.
+purifying reference system have stayed entangled with both?" They agree on
+the extremes ($D=0$ exactly when $F=1$, and $D=1$ exactly when $F=0$),
+which is why they are often used interchangeably; in between they are only
+loosely tied, which is what the inequalities quantify.
 
-The worked example makes the gap concrete. Amplitude damping at
+You can see the size of the gap in numbers. Amplitude damping on $|{+}\rangle$ at
 $\gamma=$ {gamma} sits at $D=$ {D_AD.toFixed(4)} with the bounds
 {(1 - F_AD).toFixed(4)} and {Math.sqrt(1 - F_AD ** 2).toFixed(4)} on
 either side, so knowing $F$ alone pins $D$ only to within a factor of
 about {(Math.sqrt(1 - F_AD ** 2) / (1 - F_AD)).toFixed(1)}. A datasheet
-that reports one number has reported less than it appears to.
-
-## Two Channels That Look Identical to One State
-
-**Quantify exactly how well this platform's own amplitude-damping and
-dephasing channels preserve $|+\rangle$.**
-
-<QuantumStateDisplay state={plus} label="Input state |+⟩" />
-
-Starting from $\rho_0=|+\rangle\langle+|$ (pure, $F=1$, $D=0$ trivially
-against itself), apply `amplitudeDampingChannel(0.3)` and
-`dephasingChannel(0.3)`, both already built and tested elsewhere in this
-platform:
+that reports only one of the two leaves the other that loose.
 
 <PredictBeforeReveal
-  question="Same strength parameter, 0.3, fed to both channels acting on |+⟩. Which one leaves the state more mixed (lower purity Tr(rho^2))?"
+  question="Amplitude damping and dephasing each act on $|{+}\rangle$ with the same strength, 0.3. Which one leaves the state more mixed (lower purity $\text{Tr}(\rho^2)$)?"
   options={[
-    { label: "Dephasing, since |+⟩ has nothing but coherence, and that is exactly what dephasing removes", value: "dp" },
-    { label: "Amplitude damping, since it changes the state's populations, a bigger structural shift", value: "ad" },
-    { label: "The same either way, since both use strength 0.3", value: "same" },
+    { label: "Dephasing", value: "dp" },
+    { label: "Amplitude damping", value: "ad" },
+    { label: "The same for both", value: "same" },
   ]}
   correctValue="dp"
-  explanation="Dephasing wins the purity comparison (Tr(rho_DP^2) ≈ 0.745 vs Tr(rho_AD^2) ≈ 0.895 below), even though its trace distance from |+⟩ is smaller (D ≈ 0.150 vs D ≈ 0.171). |+⟩ is pure coherence in the computational basis, so a channel that attacks coherence directly (dephasing) costs it more purity per unit of strength than one that only partially damps population toward |0⟩. Trace distance and purity are tracking different things, and this pair is where they come apart."
+  explanation="Dephasing leaves it more mixed ($\operatorname{Tr}(\rho^2) \approx 0.745$ after dephasing vs ≈ 0.895 after amplitude damping), even though its trace distance from $|+\rangle$ is smaller ($D \approx 0.150$ vs $D \approx 0.171$). $|+\rangle$ is pure coherence in the computational basis, so a channel that attacks coherence directly (dephasing) costs it more purity per unit of strength than one that only partially damps population toward $|0\rangle$. Trace distance and purity measure different things, and here they disagree."
 />
 
-<MatrixGrid matrix={rhoAD} label="After amplitude damping, gamma=0.3" compareTo={rhoDP} compareLabel="After dephasing, lambda=0.3" ariaLabel="Density matrices after amplitude damping and after dephasing, both applied to the plus state with strength 0.3" />
+## Worked example: damping and dephasing acting on the plus state
 
-Computed directly via `eigenvaluesHermitian2x2` on $\rho_0-\rho_{AD}$
-(trace distance) and the boxed pure-state fidelity shortcut:
+**Quantify how well amplitude-damping and dephasing channels preserve
+$|+\rangle$.**
+
+Start from the pure state $\rho_0=|+\rangle\langle+|$ and apply amplitude
+damping with $\gamma=0.3$ and dephasing with $\lambda=0.3$:
+
+<MatrixGrid matrix={rhoAD} basis={["0", "1"]} label="After amplitude damping, $\gamma = 0.3$" compareTo={rhoDP} compareLabel="After dephasing, $\lambda = 0.3$" ariaLabel="Density matrices after amplitude damping and after dephasing, both applied to the plus state with strength 0.3" />
+
+From the eigenvalues of $\rho_0-\rho_{\text{out}}$ and the boxed fidelity
+shortcut:
 
 | Channel | $D$ | $F$ | $\text{Tr}(\rho^2)$ | $1-F$ (lower bound) | $\sqrt{1-F^2}$ (upper bound) |
 |---|---|---|---|---|---|
 | Amplitude damping, $\gamma=$ {gamma} | {D_AD.toFixed(4)} | {F_AD.toFixed(4)} | {purityAD.toFixed(4)} | {(1 - F_AD).toFixed(4)} | {Math.sqrt(1 - F_AD ** 2).toFixed(4)} |
 | Dephasing, $\lambda=$ {lambda} | {D_DP.toFixed(4)} | {F_DP.toFixed(4)} | {purityDP.toFixed(4)} | {(1 - F_DP).toFixed(4)} | {Math.sqrt(1 - F_DP ** 2).toFixed(4)} |
 
-Both rows satisfy Fuchs–van de Graaf with room on each side, and the two
-channels rank differently depending on which column is read. Dephasing
-gives the *smaller* trace distance yet the *larger* purity loss. The two
-channels are not interchangeable just because they share a strength
-parameter, and a single scalar "how noisy" figure would have hidden that.
+Both rows satisfy Fuchs–van de Graaf with room on each side, and which
+channel looks noisier depends on the column you read. Dephasing gives the
+*smaller* trace distance yet the *larger* purity loss. Sharing a strength
+parameter doesn't make the channels interchangeable, and a single "how
+noisy" number would hide that.
 
-Sweeping $\gamma$ and plotting $D(\gamma)$ against both bounds shows the
-sandwich holding at every strength rather than at the one value checked
-by hand. Each point on the curve is produced by running
-`amplitudeDampingChannel(gamma)` on $|+\rangle\langle+|$ and measuring
-the result, not by evaluating a formula. The closed forms
-$D(\gamma)=\frac12\sqrt{\gamma^2+(1-\sqrt{1-\gamma})^2}$ and
-$F(\gamma)=\sqrt{\tfrac12(1+\sqrt{1-\gamma})}$ can be derived from the
-Kraus operators by hand, and they agree with the plotted engine output to
-within {closedFormMaxGap.toExponential(1)} across the whole sweep, which
-is the check worth having: derivation and implementation confirming each
-other rather than one standing in for the other.
+For amplitude damping on $|+\rangle$, the Kraus operators give the closed
+forms $D(\gamma)=\frac12\sqrt{\gamma^2+(1-\sqrt{1-\gamma})^2}$ and
+$F(\gamma)=\sqrt{\tfrac12(1+\sqrt{1-\gamma})}$. The curve of $D$ stays
+between its two bounds at every strength from 0 to 1, not only at the
+$\gamma=0.3$ of the table.
 
 <ParametricCurve
   frames={fvgFrames}
   xAxisLabel="damping strength γ"
   yAxisLabel="trace distance and its bounds"
-  ariaLabel="Trace distance D(gamma) for amplitude damping applied to the plus state, sandwiched between the Fuchs-van de Graaf lower bound 1-F(gamma) and upper bound sqrt(1-F(gamma)^2), plotted for gamma from 0 to 1"
+  ariaLabel="Trace distance D(gamma) for amplitude damping applied to the plus state, sandwiched between the Fuchs-van de Graaf lower bound 1-F(gamma) and upper bound √(1 − F(γ)²), plotted for gamma from 0 to 1"
 />
 
-## Applying the Pure-State Shortcut to Mixed States
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Using $F(\rho,\sigma)=\sqrt{\langle\psi|\sigma|\psi\rangle}$ when
 *neither* state is pure.** The boxed shortcut requires $\rho$ (or by
 symmetry $\sigma$) to be pure; for two mixed states, the full
 definition $\text{Tr}\sqrt{\sqrt\rho\,\sigma\,\sqrt\rho}$ is needed, which
-this platform's engine cannot evaluate for a general mixed qubit pair
-(it would require a matrix square root the platform doesn't implement).
+needs a matrix square root of a general mixed qubit state, beyond the
+$2\times2$ closed forms used in this lesson.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating Fuchs–van de Graaf as an equality.** It's a two-sided bound,
 not an identity: the worked example's own numbers ($D\approx0.1708$
-strictly between $0.0417$ and $0.2858$ for amplitude damping) show real
-daylight on both sides for a generic channel; equality on the upper
+strictly between $0.0417$ and $0.2858$ for amplitude damping) leave a
+clear gap on both sides for a generic channel; equality on the upper
 bound holds when both states are pure (proved above) and in the
 orthogonal-support case noted there, and on the lower bound only in
 special cases.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify $D(|\psi\rangle,|\phi\rangle)=\sqrt{1-|\langle\psi|\phi\rangle|^2}$
    directly for $|\psi\rangle=|0\rangle$, $|\phi\rangle=|+\rangle$
@@ -505,31 +466,37 @@ special cases.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $D=1/\sqrt2\approx0.70711$, computed three independent ways, and the
-   upper Fuchs-van de Graaf bound is met exactly.
+   $D=1/\sqrt2\approx0.70711$, which you can get three ways, and the upper
+   Fuchs-van de Graaf bound is met exactly.
 
    **Straight from the definition.** Build $\Delta$ and diagonalize it:
 
    $$
-   \Delta=|0\rangle\langle0|-|{+}\rangle\langle{+}|=\begin{pmatrix}1&0\\0&0\end{pmatrix}-\begin{pmatrix}\tfrac12&\tfrac12\\\tfrac12&\tfrac12\end{pmatrix}=\begin{pmatrix}\tfrac12&-\tfrac12\\-\tfrac12&-\tfrac12\end{pmatrix}.
+   \begin{aligned}
+   \Delta&=|0\rangle\langle0|-|{+}\rangle\langle{+}| \\
+   &=\begin{pmatrix}1&0\\0&0\end{pmatrix}-\begin{pmatrix}\tfrac12&\tfrac12\\\tfrac12&\tfrac12\end{pmatrix} \\
+   &=\begin{pmatrix}\tfrac12&-\tfrac12\\-\tfrac12&-\tfrac12\end{pmatrix}.
+   \end{aligned}
    $$
 
    It is traceless, as it must be, and $\det\Delta=-\tfrac14-\tfrac14=-\tfrac12$,
    so its eigenvalues satisfy $\mu^2=\tfrac12$ and are $\pm1/\sqrt2$. Then
 
    $$
-   D=\tfrac12\left(|\mu_1|+|\mu_2|\right)=\tfrac12\left(\tfrac1{\sqrt2}+\tfrac1{\sqrt2}\right)=\tfrac1{\sqrt2}\approx0.70711.
+   \begin{aligned}
+   D&=\tfrac12\left(|\mu_1|+|\mu_2|\right)=\tfrac12\left(\tfrac1{\sqrt2}+\tfrac1{\sqrt2}\right) \\
+   &=\tfrac1{\sqrt2}\approx0.70711.
+   \end{aligned}
    $$
 
    **From the pure-state identity.** $|\langle0|{+}\rangle|=1/\sqrt2$, so
-   $\sqrt{1-|\langle\psi|\phi\rangle|^2}=\sqrt{1-\tfrac12}=1/\sqrt2$. Agreed.
+   $\sqrt{1-|\langle\psi|\phi\rangle|^2}=\sqrt{1-\tfrac12}=1/\sqrt2$.
 
    **From the Bloch picture.** $\vec r_0=(0,0,1)$ and
    $\vec r_+=(1,0,0)$ are orthogonal unit vectors, so
-   $|\vec r_0-\vec r_+|=\sqrt2$ and $D=\tfrac12\sqrt2=1/\sqrt2$. Agreed
-   again, and this one is worth doing because it shows the two Bloch
-   vectors sitting $90°$ apart while the Hilbert-space angle between the
-   states is $45°$. The Bloch sphere doubles angles, which is the standing
+   $|\vec r_0-\vec r_+|=\sqrt2$ and $D=\tfrac12\sqrt2=1/\sqrt2$. This way
+   also shows that the two Bloch vectors sit $90°$ apart while the
+   Hilbert-space angle between the states is $45°$. The Bloch sphere doubles angles, which is the standing
    reason $|0\rangle$ and $|{+}\rangle$ look "more different" on the sphere
    than their overlap suggests.
 
@@ -540,12 +507,11 @@ special cases.
    \sqrt{1-F^2}=\sqrt{1-\tfrac12}=\tfrac1{\sqrt2}=D,
    $$
 
-   the upper bound saturated on the nose, exactly as the proof of the
-   pure-state identity guarantees it must be. The lower bound is
-   $1-F=1-0.70711=0.29289$, comfortably below $D$, so the sandwich here is
-   $0.2929\leq0.7071\leq0.7071$: tight above, slack below.
+   so the upper bound is saturated, as the pure-state identity guarantees.
+   The lower bound is $1-F=1-0.70711=0.29289$, well below $D$, so here the
+   inequalities read $0.2929\leq0.7071\leq0.7071$: tight above, slack below.
 
-   Two things not to read into the numbers. That $D$ and $F$ both come out
+   Don't read two things into these numbers. That $D$ and $F$ both come out
    $1/\sqrt2$ is a coincidence of this particular pair, holding only when
    $|\langle\psi|\phi\rangle|^2=1-|\langle\psi|\phi\rangle|^2$, that is at
    overlap $1/\sqrt2$ exactly. And $D\approx0.707$ does not mean these
@@ -580,15 +546,12 @@ special cases.
    kills $\Delta_-$, and $\Delta=\Delta_+-\Delta_-=0$. Therefore
    $\rho=\sigma$.
 
-   Note where the work happened. It is tempting to argue "the maximum is
-   zero, but $\mathrm{Tr}[P\Delta]$ could be negative for other $P$, so
-   perhaps $\Delta$ is merely small rather than zero." The reply is that
-   the maximum is *attained*, not approached, and the attaining $P$ reads
-   off the total positive weight of $\Delta$. Nothing about a single
-   cleverly chosen measurement would have sufficed.
+   You might argue that the maximum is zero but $\mathrm{Tr}[P\Delta]$ could
+   be negative for other $P$, so $\Delta$ might only be small. The maximum is
+   *attained*, though, and the attaining $P$ reads off the total positive
+   weight of $\Delta$.
 
-   The physical statement underneath is worth spelling out, because it is
-   stronger than it looks. $\mathrm{Tr}[P\rho]-\mathrm{Tr}[P\sigma]$ is the
+   Physically this says a lot. $\mathrm{Tr}[P\rho]-\mathrm{Tr}[P\sigma]$ is the
    difference in outcome probabilities for the measurement $P$. So $D=0$
    says that *no* measurement, of any kind, on a single copy, gives even an
    infinitesimally different outcome distribution for the two states. What
@@ -597,13 +560,13 @@ special cases.
    The density matrix therefore contains exactly the measurable content and
    nothing more: two different preparation procedures that yield the same
    $\rho$ (an equal mixture of $|0\rangle$ and $|1\rangle$, versus an equal
-   mixture of $|{+}\rangle$ and $|{-}\rangle$) are not merely hard to tell
-   apart, they are the same state.
+   mixture of $|{+}\rangle$ and $|{-}\rangle$) are the same state, however
+   different the recipes.
 
-   Formally, this is the axiom that upgrades trace distance from a
-   pseudo-metric to a genuine metric. Symmetry is obvious from the
-   definition, the triangle inequality follows from Helstrom's variational
-   form, and this question supplies the identity of indiscernibles.
+   Formally, this is what makes trace distance a metric and not only a
+   pseudo-metric. Symmetry is obvious from the definition, the triangle
+   inequality follows from Helstrom's variational form, and this question
+   supplies the identity of indiscernibles.
 
    </details>
 
@@ -615,17 +578,21 @@ special cases.
    <summary>Answer</summary>
 
    $$
-   \sqrt{1-0.3}=\sqrt{0.7}=0.836660,\qquad
+   \begin{gathered}
+   \sqrt{1-0.3}=\sqrt{0.7}=0.836660, \\
    \tfrac12(1+0.836660)=0.918330,
+   \end{gathered}
    $$
 
    $$
-   F=\sqrt{0.918330}=0.9582954,\qquad 1-F=0.0417046\approx0.0417.
+   \begin{gathered}
+   F=\sqrt{0.918330}=0.9582954, \\
+   1-F=0.0417046\approx0.0417.
+   \end{gathered}
    $$
 
-   That matches the table's lower-bound column, and it is worth seeing
-   where the closed form itself comes from, since the question is only
-   arithmetic otherwise. Amplitude damping's Kraus operators are
+   That matches the table's lower-bound column. The closed form itself comes
+   from the Kraus operators. Amplitude damping's are
    $K_0=\mathrm{diag}(1,\sqrt{1-\gamma})$ and
    $K_1=\sqrt\gamma\,|0\rangle\langle1|$. Applying them to
    $\rho_0=|{+}\rangle\langle{+}|=\tfrac12\begin{pmatrix}1&1\\1&1\end{pmatrix}$ gives
@@ -639,10 +606,14 @@ special cases.
    entries:
 
    $$
-   \langle{+}|\rho_{AD}|{+}\rangle=\frac12\cdot\frac12\left[(1+\gamma)+2\sqrt{1-\gamma}+(1-\gamma)\right]=\frac{1+\sqrt{1-\gamma}}{2},
+   \begin{aligned}
+   &\langle{+}|\rho_{AD}|{+}\rangle \\
+   &\quad=\tfrac14\left[(1+\gamma)+2\sqrt{1-\gamma}+(1-\gamma)\right] \\
+   &\quad=\frac{1+\sqrt{1-\gamma}}{2},
+   \end{aligned}
    $$
 
-   with the $\pm\gamma$ terms cancelling, which is why the population
+   with the $\pm\gamma$ terms canceling, which is why the population
    change drops out of the fidelity entirely and only the coherence
    damping $\sqrt{1-\gamma}$ survives. Taking the square root gives the
    boxed $F(\gamma)$.
@@ -650,12 +621,11 @@ special cases.
    Sanity checks on the number. $F$ must lie in $[0,1]$ and be close to $1$
    for a weak channel: $0.958$ is right. The Fuchs-van de Graaf sandwich at
    this $\gamma$ reads $0.0417\leq D\leq0.2858$, and the measured
-   $D=0.1708$ sits strictly inside both, with the upper bound roughly seven
-   times the lower one. That ratio is the concrete form of the lesson's
-   warning that reporting fidelity alone pins down distinguishability only
+   $D=0.1708$ sits strictly inside both, with the upper bound about seven
+   times the lower one. Fidelity alone pins down distinguishability only
    loosely.
 
-   One trap in the arithmetic worth flagging: $\sqrt{1-\gamma}$, not
+   One trap in the arithmetic: $\sqrt{1-\gamma}$, not
    $1-\gamma$. Writing $\tfrac12(1+0.7)=0.85$ and $F=0.922$ produces
    exactly the dephasing row's fidelity instead, which looks plausible and
    is the wrong channel. The square root is there because a Kraus operator
@@ -672,11 +642,11 @@ special cases.
    <summary>Answer</summary>
 
    Entirely consistent. The two quantities measure different things: purity
-   is how far the output sits from the *centre* of the Bloch ball, trace
+   is how far the output sits from the *center* of the Bloch ball, trace
    distance is how far it sits from the *input*. A channel can move a long
    way without moving inward.
 
-   The Bloch picture settles it in two lines, using
+   The Bloch picture shows why, using
    $\mathrm{Tr}(\rho^2)=\tfrac12(1+|\vec r|^2)$ and
    $D=\tfrac12|\vec r_{\rm out}-\vec r_{\rm in}|$, with
    $\vec r_{\rm in}=(1,0,0)$ for $|{+}\rangle$.
@@ -695,8 +665,8 @@ special cases.
    the radial $0.1633$ shortens the vector, so $|\vec r_{AD}|=\sqrt{0.79}=0.8888$
    and purity only falls to $0.895$.
 
-   That is the whole answer: damping travels further but spends most of the
-   trip going sideways. Nearly nine tenths of its motion is a rotation
+   So damping moves the state further, mostly sideways. Nearly nine tenths
+   of its motion is a rotation
    toward the north pole, which changes *which* state you have without
    making it much more mixed.
 
@@ -710,21 +680,20 @@ special cases.
    direction the input had no weight in and which costs no purity by
    itself.
 
-   The extreme case makes the independence undeniable. Take $\gamma=1$:
+   The extreme case shows the two are independent. At $\gamma=1$,
    amplitude damping maps every input to $|0\rangle\langle0|$, so purity
    returns to exactly $1$ while the trace distance from $|{+}\rangle$
-   reaches $1/\sqrt2\approx0.707$, the largest value in the sweep. Maximum
+   reaches $1/\sqrt2\approx0.707$, its largest value for any $\gamma$. Maximum
    disturbance, zero mixing. Purity under damping is therefore not even
    monotonic in $\gamma$: it bottoms out at $\gamma=0.5$ with
    $\mathrm{Tr}(\rho^2)=0.875$ and climbs back to $1$, taking the same
    value $0.9063$ at $\gamma=0.25$ and $\gamma=0.75$.
 
-   So the wrong turn is treating "noisier" as a single ordering. Purity
-   loss, trace distance from the input, and fidelity each rank these two
-   channels differently at the same nominal strength, and none of the three
-   is the definition of noise. This is exactly the failure mode a
-   single-number datasheet invites, and it is why the lesson's table has
-   four columns.
+   The mistake would be to treat "noisier" as a single ordering. At strength
+   $0.3$, purity loss and fidelity both call dephasing the noisier
+   channel, trace distance from the input calls damping the noisier one, and
+   none of the three is the definition of noise. A single-number datasheet
+   invites this mistake.
 
    </details>
 
@@ -738,24 +707,15 @@ special cases.
   telling $\rho$ from $\sigma$ apart.
 - Fidelity $F(\rho,\sigma)=\text{Tr}\sqrt{\sqrt\rho\,\sigma\,\sqrt\rho}$
   reduces to $\sqrt{\langle\psi|\sigma|\psi\rangle}$ when $\rho$ is pure
-  (derived, not cited) and is characterized in general by Uhlmann's
-  theorem as the maximum overlap between purifications.
+  and is characterized in general by Uhlmann's theorem as the maximum
+  overlap between purifications.
 - $1-F\leq D\leq\sqrt{1-F^2}$ (Fuchs–van de Graaf): the upper bound is
   proved in full via purification and contractivity; the lower bound's
-  classical version is proved in full, with only one measurement-monotonicity
-  lemma cited to lift it to the quantum case.
-- Applied to this platform's real channels: amplitude damping at
+  classical version is proved in full, with only one theorem (fidelity is
+  the smallest classical fidelity over all measurements) cited to lift it
+  to the quantum case.
+- Applied to two standard channels: amplitude damping at
   $\gamma=0.3$ gives $D\approx0.1708$, $F\approx0.9583$; dephasing at
   $\lambda=0.3$ gives $D\approx0.1500$, $F\approx0.9220$; both satisfy
-  the derived inequalities, checked numerically and across the
-  full range of $\gamma$.
+  the inequalities, which hold across the full range of $\gamma$.
 
-## From Distinguishability to Channel Structure
-
-<NextDiscovery>
-  [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi)
-  returns to these same two channels from a different angle entirely:
-  instead of asking how much they disturb one input state, it asks what
-  structural property, complete positivity, makes them valid physical
-  channels in the first place.
-</NextDiscovery>

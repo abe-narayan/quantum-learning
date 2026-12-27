@@ -1,27 +1,16 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
-import { LinewidthDiagram } from "@/components/visualizations/LinewidthDiagram";
+import { LinewidthDiagram, TangentTimescale, TimescaleBound } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/operators-observables-measurement/the-energy-time-uncertainty-relation"
 );
 
-export const boundFrame = (deltaEHalves) => ({
-  paramLabel: `ΔE = ${(deltaEHalves / 2).toFixed(2)}`,
-  series: [
-    {
-      label: "ΔE · Δt_A",
-      color: "brand",
-      points: Array.from({ length: 31 }, (_, i) => ({ x: (i / 30) * 3, y: (deltaEHalves / 2) * ((i / 30) * 3) }))
-    }
-  ]
-});
-
 export const lessonMeta = {
   title: "The Energy-Time Uncertainty Relation",
   description:
-    "Deriving Delta E * Delta t >= hbar/2 honestly. Time is not an operator, so this is not a special case of the general commutator bound; it follows instead from Ehrenfest's theorem applied to an arbitrary observable.",
+    "Where $\\Delta E\\,\\Delta t \\ge \\hbar/2$ comes from, given that time is not an operator.",
   course: "operators-observables-measurement",
   module: "the-energy-time-uncertainty-relation",
   order: 1,
@@ -39,12 +28,12 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="There is no time operator">
-  Energy-time uncertainty gets quoted constantly, but it cannot come from
-  a commutator the way position-momentum does. There is no time operator
-  to commute with anything.
+  Sodium's excited $3p$ state lives about 16 ns, and the light it gives off
+  has a natural width of about 10 MHz. A bound linking energy spread to
+  time, $\Delta E\,\Delta t\gtrsim\hbar/2$, sets the scale of that width.
 </LessonHook>
 
-## The one relation with no commutator to lean on
+## Why energy-time uncertainty is different
 
 Every uncertainty relation built so far, $\Delta x\Delta p\ge\hbar/2$,
 the general $\Delta A\Delta B\ge\tfrac12|\langle[A,B]\rangle|$, came from
@@ -52,53 +41,72 @@ a commutator between two *operators*. Energy-time uncertainty,
 $\Delta E\,\Delta t\gtrsim\hbar/2$, is quoted constantly but can't come
 from that same route: in ordinary quantum mechanics (fixed Hamiltonian,
 no relativity), **time is a parameter, not an operator**. There's no
-$\hat t$ to take a commutator with $\hat H$. This lesson derives the
-relation honestly, from a different starting point.
+$\hat t$ to take a commutator with $\hat H$, and the derivation has to start
+somewhere else.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/df/Cmglee_Cambridge_Science_Festival_2016_sodium_lines.jpg"
-  alt="The bright yellow-orange sodium D emission lines (589 nm and 590 nm) produced by salt-soaked wicks burning in a flame"
-  caption="A real emission line, like sodium's D lines shown here, always has some finite width, not a perfectly sharp wavelength: the natural linewidth this lesson's bound predicts for any state with a finite lifetime (a short evolution timescale forces a nonzero energy spread)."
-  credit="Cmglee / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Cmglee_Cambridge_Science_Festival_2016_sodium_lines.jpg"
-  license="CC BY-SA 3.0"
-/>
+## How long does a state take to change?
 
-## Ask how long a change takes instead
+Asking how spread out time is makes no sense here, but you can ask how long
+it takes for a state to visibly change. Define that as a *timescale* (it is
+not an uncertainty in an operator's eigenvalues), and the energy-time
+relation follows from tools you already have, Ehrenfest's theorem and the
+ordinary operator uncertainty bound.
 
-Instead of asking "how spread out is time," ask a question that *does*
-make sense: "how long does it take for this state to visibly change?"
-Define that as a *timescale*, not an uncertainty in an operator's
-eigenvalues, and the energy-time relation falls out of tools you already
-have: Ehrenfest's theorem and the ordinary operator uncertainty bound.
-
-## A timescale first, then the bound that follows
+## Deriving the energy-time relation
 
 ### A timescale for any observable
 
 For an <Term id="observable">observable</Term> $A$ with no explicit time dependence, define its
 **characteristic evolution timescale** in state $|\psi(t)\rangle$ as
 
+<LabeledEquation labels={[
+  { term: "t-dt-spread", symbol: "ΔA", text: "spread of A right now", narrow: "spread of A", side: "above" },
+  { term: "t-dt-rate", symbol: "d⟨A⟩/dt", text: "rate at which its mean moves", narrow: "rate of its mean", side: "below" },
+]}>
+
 $$
-\Delta t_A \equiv \frac{\Delta A}{\left|\,d\langle A\rangle/dt\,\right|}
+\Delta t_A \equiv \frac{\term{t-dt-spread}{\Delta A}}{\left|\,\term{t-dt-rate}{d\langle A\rangle/dt}\,\right|}
 $$
+
+</LabeledEquation>
 
 In words: "how long it takes $\langle A\rangle$ to change by one
 standard deviation, at its current rate of change." A large $\Delta t_A$
 means $\langle A\rangle$ is changing slowly (relative to its own spread);
 a small one means it's changing fast.
 
+To see one, take a qubit with $H=(\hbar\omega/2)X$ that starts in $|0\rangle$,
+so that $\Delta E=\hbar\omega/2$, and watch $A=Z$. Its mean is
+$\langle Z\rangle=\cos\omega t$ and its spread is $\Delta Z=|\sin\omega t|$.
+
+<TangentTimescale />
+
+<PredictBeforeReveal
+  question="Take an extreme case before the general one: a state with $\Delta E = 0$, an exact energy eigenstate. Can the mean $\langle A\rangle$ of any observable change at all?"
+  options={[
+    { label: "Yes, at whatever rate the observable allows", value: "slowly" },
+    { label: "No: every expectation value is frozen", value: "frozen" },
+    { label: "Yes, but only for observables that commute with H", value: "commuting" },
+  ]}
+  correctValue="frozen"
+  explanation="The derivation below passes through $\Delta E\cdot\Delta A \ge (\hbar/2)|d\langle A\rangle/dt|$. Set $\Delta E = 0$ and the left side vanishes, forcing $|d\langle A\rangle/dt| = 0$ for every observable with finite spread. Equivalently, $\Delta t_A=\infty$ for every $A$ with $\Delta A \ne 0$. This is the stationary-state result from Classical to Quantum, rederived from the uncertainty bound and Ehrenfest's theorem."
+/>
+
 ### Applying the general uncertainty bound to $H$ and $A$
 
 <DerivationSteps>
-  <DerivationStep annotation="Apply the general operator uncertainty relation from Expectation Values and Uncertainty to H and this same A.">
+  <DerivationStep annotation="Apply the general operator uncertainty relation from Expectation Values and Uncertainty to $H$ and this same $A$.">
 $$
 \Delta E\,\Delta A \ge \frac12\big|\langle[H,A]\rangle\big|
 $$
   </DerivationStep>
-  <DerivationStep annotation="Ehrenfest's theorem (Wave Packet Dynamics and Dispersion) relates the same commutator directly to A's rate of change, for any observable with no explicit time dependence.">
+  <DerivationStep annotation="Ehrenfest's theorem (Wave Packet Dynamics and Dispersion) relates the same commutator directly to $A$'s rate of change, for any observable with no explicit time dependence.">
 $$
-\frac{d\langle A\rangle}{dt} = \frac{i}{\hbar}\langle[H,A]\rangle \quad\Longrightarrow\quad \big|\langle[H,A]\rangle\big| = \hbar\left|\frac{d\langle A\rangle}{dt}\right|
+\frac{d\langle A\rangle}{dt} = \frac{i}{\hbar}\langle[H,A]\rangle
+$$
+
+$$
+\Longrightarrow\quad \big|\langle[H,A]\rangle\big| = \hbar\left|\frac{d\langle A\rangle}{dt}\right|
 $$
   </DerivationStep>
   <DerivationStep annotation="Substitute this into the uncertainty bound from the first step.">
@@ -106,51 +114,46 @@ $$
 \Delta E\,\Delta A \ge \frac{\hbar}{2}\left|\frac{d\langle A\rangle}{dt}\right|
 $$
   </DerivationStep>
-  <DerivationStep annotation="Divide both sides by |d⟨A⟩/dt| and recognize the definition of Δt_A from above.">
+  <DerivationStep annotation="Divide both sides by $|d\langle A\rangle/dt|$ and recognize the definition of $\Delta t_A$ from above.">
 $$
 \Delta E\,\Delta t_A \ge \frac{\hbar}{2}
 $$
   </DerivationStep>
 </DerivationSteps>
 
-Derived, not asserted, and explicit about what $\Delta t$ means here: not
-an uncertainty in a measured time, but the shortest timescale on which
-*any* observable of the system can change appreciably.
+Here $\Delta t_A$ is not
+an uncertainty in a measured time. The bound says that, for a given
+$\Delta E$, no observable's mean can ever be changing faster than one of its
+current standard deviations per time $\hbar/(2\Delta E)$. It limits the rate
+instant by instant. Because $\Delta A$ itself changes along the way, it does
+not say how long a finite change must take.
 
-<PredictBeforeReveal
-  question="Push the bound you just derived to its extreme: a state with ΔE = 0, an exact energy eigenstate. Can the mean ⟨A⟩ of any observable change at all?"
-  options={[
-    { label: "Yes, but only slowly, at a rate proportional to ΔE", value: "slowly" },
-    { label: "No: every expectation value is frozen", value: "frozen" },
-    { label: "Yes, but only for observables that commute with H", value: "commuting" },
-  ]}
-  correctValue="frozen"
-  explanation="Step 3 of the derivation reads ΔE·ΔA ≥ (ℏ/2)|d⟨A⟩/dt|. Set ΔE = 0 and the left side vanishes, forcing |d⟨A⟩/dt| = 0 for every observable with finite spread. Equivalently, Δt_A = ∞ for every A. This is the stationary-state result from two courses ago, rederived from the uncertainty bound alone, and the next section unpacks that agreement."
-/>
-
-## Sharp energy means everything moves slowly
+## The stationary-state limit
 
 A state with a very sharply defined energy ($\Delta E$ small) must have
-*every* observable's expectation value changing slowly, a large
-$\Delta t_A$ for every choice of $A$. Taken to its limit, this is
-the stationary-state result already known from two earlier courses:
+*every* observable's expectation value changing slowly relative to its own
+spread, a large $\Delta t_A$ for every choice of $A$. Taken to its limit, this is
+the stationary-state result already known from Classical to Quantum:
 
-- **From Classical to Quantum**'s Stationary States lesson: an energy
+- **From [Stationary States](/lessons/quantum-mechanics/classical-to-quantum/stationary-states)**: an energy
   <Term id="eigenvalue-eigenvector">eigenstate</Term> has $\Delta E=0$ exactly.
-- **This relation**, then, demands $\Delta t_A=\infty$ for *every*
-  observable $A$: $\langle A\rangle$ never changes at all.
-- **Directly confirmed**: an energy eigenstate's $|\psi(t)|^2$ (and hence
-  every expectation value built from it) is exactly time-independent,
-  proven in both the finite-dimensional and continuous-position settings
-  already. The energy-time relation and the stationary-state result are
-  not two separate facts. One is the extreme limit of the other.
+- **The energy-time relation** then demands that $\langle A\rangle$ never changes, for
+  *every* observable $A$: $\Delta t_A=\infty$ whenever $\Delta A\neq0$. (When
+  $\Delta A=0$, as for $H$ itself, the ratio is $0/0$ and undefined, though
+  $\langle A\rangle$ is still constant.)
+- **Directly confirmed**: an energy eigenstate changes only by a global
+  phase, which cancels from every expectation value, so $|\psi(t)|^2$ and
+  every $\langle A\rangle$ are exactly time-independent, as shown earlier
+  both for finite-dimensional states and for wavefunctions.
+
+## A short lifetime broadens the line
 
 A short lifetime forces a smeared energy level, and that smearing shows up
 in what gets emitted: the excited level broadens into a band, and the
-emission line built from it broadens with it. This is the natural
-linewidth named in the sodium-D-line photo above.
+emission line built from it broadens with it. This width is called the
+natural linewidth.
 
-The numbers are unforgiving in both directions. Sodium's excited $3p$
+Sodium's excited $3p$
 state lives about $\tau=16$ ns, giving
 $\Delta E \gtrsim \hbar/(2\tau) \approx 3\times10^{-27}$ J, or roughly
 $2\times10^{-8}$ eV. Read as a frequency spread that is $\Delta E/h
@@ -158,13 +161,31 @@ $2\times10^{-8}$ eV. Read as a frequency spread that is $\Delta E/h
 full width at half maximum $1/(2\pi\tau)\approx10$ MHz, is exactly twice
 it. The bound fixes the scale; the factor of two comes from the
 Lorentzian shape an exponentially decaying state emits, and $\Delta E$
-here is the half-width. Against an optical frequency near
+here is the half-width. This half-width is not a standard deviation, which
+for a Lorentzian is infinite, so it is not the $\Delta E$ of the derivation.
+Against an optical frequency near
 $5\times10^{14}$ Hz, that $10$ MHz width makes the line sharp to about
 two parts in $10^{8}$. A state that lived a thousand times more briefly would
-be a thousand times blurrier. Spectroscopic sharpness and long excited
-lifetimes are the same fact.
+be a thousand times blurrier. This natural width is only the floor: in a
+flame, collisions and Doppler shifts broaden sodium's line far more.
 
-<LinewidthDiagram ariaLabel="Two linked panels: an excited energy level drawn as a soft band above a sharp ground state line, and below it a Lorentzian emission-line profile. A slider sets the lifetime delta t sub A; a shorter lifetime widens both the band and the emission peak, a longer lifetime narrows both, with delta E fixed at h-bar over two delta t sub A." />
+<ExternalFigure
+  src="/images/photos/cmglee-cambridge-science-festival-2016-sodium-lines.webp"
+  width={1280}
+  height={853}
+  alt="A lab bench with a row of mounted lenses, a small flame with a wick that runs into a flask of salt water, and a screen on the wall behind"
+  caption="A demonstration of sodium's two D lines, at 589 and 590 nm, made by holding a wick soaked in salt water in a flame. Lines made this way are widened by collisions, Doppler shifts and the optics, far beyond the natural width that the 16 ns lifetime sets."
+  title="Cambridge Science Festival 2016 sodium lines"
+  credit="Cmglee / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Cmglee_Cambridge_Science_Festival_2016_sodium_lines.jpg"
+  license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
+/>
+
+Change the lifetime below and watch the level and its line widen together.
+
+<LinewidthDiagram ariaLabel="An excited energy level drawn as a shaded band above a sharp ground level, with an arrow for the emitted photon, beside a plot of the Lorentzian emission line. A slider sets the lifetime tau. A shorter lifetime widens both the band and the line, and a longer lifetime narrows both." />
 
 ## Testing the bound on explicit numbers
 
@@ -186,21 +207,17 @@ numbers together. Rearranged, $\Delta E=0.5$ forces
 $\Delta t_A = \Delta A/|d\langle A\rangle/dt| \ge \hbar/(2\Delta E) = 1$
 for every observable, and the stated $\Delta t_A = 0.667$ falls short of
 that. The relation constrains which combinations of these quantities can
-occur at all; it is not merely an arithmetic check performed after the
-fact.
+occur at all.
 
-<InteractiveSection title="Find the minimum allowed Δt_A for a given ΔE" description="Drag ΔE and watch the line ΔE · Δt_A sweep. The reference line marks ℏ/2. Everywhere the curve sits below it is physically forbidden, so the crossing point is the minimum Δt_A this ΔE allows. Which way a larger ΔE pushes that minimum is this lesson's own practice question.">
-  <ParametricCurve
-    frames={Array.from({ length: 9 }, (_, i) => boundFrame(i + 1))}
-    sliderLabel="ΔE"
-    referenceLines={[{ y: 0.5, label: "ℏ/2 bound" }]}
-    ariaLabel="A straight line through the origin, the product delta E times delta t sub A plotted against delta t sub A from 0 to 3, with a dashed reference line at 0.5, h-bar over 2. The slider sets delta E from 0.50 to 4.50 in steps of 0.50, which is the line's slope. At delta E = 0.50 the line is shallow and does not reach the dashed line until delta t sub A = 1. At delta E = 4.50 it is steep and crosses at delta t sub A of about 0.11. Everything to the left of a crossing lies below the dashed line and is forbidden."
-  />
-</InteractiveSection>
+The figure draws that floor, $\hbar/(2\Delta E)$, for every energy spread at
+once, with these numbers marked below it. Which way does a larger $\Delta E$
+push the minimum?
 
-## A timescale, not a measured time
+<TimescaleBound />
 
-<Callout type="warning">
+## Common mistakes about Δt
+
+<Callout type="mistake">
 **Treating $\Delta t$ as "the uncertainty in a measured time," the way
 $\Delta x$ is the uncertainty in a measured position.** Time is never a
 measurement outcome with a probability distribution in this framework.
@@ -208,7 +225,7 @@ $\Delta t_A$ is a *timescale derived from* $A$'s dynamics, which is a
 different kind of quantity entirely.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Trying to derive this the same way as $\Delta x\Delta p\ge\hbar/2$,
 via $[\hat E,\hat t]$.** There is no $\hat t$ operator to commute with
 anything in ordinary (non-relativistic, fixed-Hamiltonian) quantum
@@ -216,17 +233,17 @@ mechanics. This is why the derivation had to go through
 Ehrenfest's theorem instead.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. For a stationary state, use this lesson's relation directly (not the
+1. For a stationary state, use the energy-time relation directly (not the
    stationary-state result itself) to argue that $\Delta t_A$ must be
-   infinite for every $A$, given $\Delta E=0$.
+   infinite for every $A$ with $\Delta A\neq0$, given $\Delta E=0$.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Put $\Delta E = 0$ into the bound and there is nowhere for a finite
-   $\Delta t_A$ to hide:
+   Put $\Delta E = 0$ into the bound and no finite $\Delta t_A$ can satisfy
+   it:
 
    $$
    \Delta E\,\Delta t_A \ge \frac{\hbar}{2} \quad\Longrightarrow\quad 0\cdot\Delta t_A \ge \frac{\hbar}{2}
@@ -234,8 +251,9 @@ Ehrenfest's theorem instead.
 
    The left side is zero for any finite $\Delta t_A$, and zero is not
    greater than $\hbar/2$. So no finite value is consistent with the bound,
-   and $\Delta t_A=\infty$ is the only option left. Since $A$ was
-   arbitrary, this holds for every observable at once.
+   and $\Delta t_A=\infty$ is the only option left. This holds for every
+   observable with $\Delta A\neq0$ at once. (If $\Delta A=0$ too, the
+   timescale is $0/0$ and simply not defined.)
 
    It is cleaner, and less reliant on infinity as an arithmetic object, to
    run the argument one step earlier, at the line before the division:
@@ -247,18 +265,15 @@ Ehrenfest's theorem instead.
    With $\Delta E=0$ the left side is exactly zero, so
    $|d\langle A\rangle/dt|=0$ for every $A$ with finite spread. That is
    the substantive conclusion: no expectation value changes, ever. The
-   infinite $\Delta t_A$ is then just $\Delta A/0$ read as a definition,
-   and this route never divides by zero.
+   infinite $\Delta t_A$ is then just $\Delta A/0$, with $\Delta A\neq0$,
+   read as a definition, and this route never divides by zero.
 
-   The question's parenthetical is the point of the exercise, so it is
-   worth saying what it is holding back. The stationary-state result from
-   two courses ago proves the same thing from a completely different
-   direction: an energy eigenstate evolves as
-   $e^{-iE_nt/\hbar}|n\rangle$, a global phase, which cancels out of every
-   squared magnitude. Arriving at the same conclusion from an inequality
-   about spreads, having never mentioned the evolution operator, is a
-   genuine consistency check across three separate derivations in three
-   separate courses. Quoting the earlier result here would have skipped
+   Classical to Quantum proves the same thing from a completely different
+   direction: an energy eigenstate evolves as $e^{-iE_nt/\hbar}|n\rangle$,
+   a global phase, which cancels out of every squared magnitude. Arriving at
+   the same conclusion from an inequality about spreads, having never
+   mentioned the evolution operator, is a consistency check between two
+   separate derivations. Quoting the earlier result here would have skipped
    the check.
 
    One thing not to over-read. $\Delta t_A=\infty$ says the state's
@@ -267,60 +282,52 @@ Ehrenfest's theorem instead.
 
    </details>
 
-2. A state has $\Delta E=2$ (natural units, $\hbar=1$). Find the minimum
+2. A state has $\Delta E=5$ (natural units, $\hbar=1$). Find the minimum
    possible value of $\Delta t_A$ for any observable $A$ in this state.
-   Then suppose that for one particular observable $\Delta A = 0.5$: what
+   Then suppose that for one particular observable $\Delta A = 0.3$: what
    is the largest $|d\langle A\rangle/dt|$ the bound permits, and is that
    ceiling a fact about the state, about that observable, or about both?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $\Delta t_A \ge 0.25$, and with $\Delta A = 0.5$ the rate is capped at
-   $|d\langle A\rangle/dt| \le 2$. The first number is a fact about the
+   $\Delta t_A \ge 0.1$, and with $\Delta A = 0.3$ the rate is capped at
+   $|d\langle A\rangle/dt| \le 3$. The first number is a fact about the
    state alone; the second needs the observable too.
 
    Rearranging the bound gives
 
    $$
-   \Delta t_A \ge \frac{\hbar}{2\,\Delta E} = \frac{1}{2\times2} = 0.25
+   \Delta t_A \ge \frac{\hbar}{2\,\Delta E} = \frac{1}{2\times5} = 0.1
    $$
 
    and since $\Delta E$ is a property of the state, this floor applies to
-   *every* observable of that state simultaneously. Nothing about the
-   system can shift, relative to its own spread, faster than that.
+   *every* observable of that state.
 
    Now convert the timescale into a rate, using the definition
    $\Delta t_A=\Delta A/|d\langle A\rangle/dt|$:
 
    $$
-   \frac{\Delta A}{\left|d\langle A\rangle/dt\right|} \ge 0.25 \quad\Longrightarrow\quad \left|\frac{d\langle A\rangle}{dt}\right| \le \frac{\Delta A}{0.25} = 4\,\Delta A = 4(0.5) = 2
+   \frac{\Delta A}{\left|d\langle A\rangle/dt\right|} \ge 0.1
    $$
 
-   So the ceiling on the raw rate is $2$, and it depends on $\Delta A$.
-   That is the distinction the question is after. A state with $\Delta E=2$
-   forbids any observable from moving by a full standard deviation in less
-   than $0.25$ of time, whatever the observable is. But an observable with
-   a large spread is permitted a correspondingly large raw rate, simply
-   because it has further to travel before it has moved by one $\Delta A$.
-   Doubling $\Delta A$ doubles the permitted $|d\langle A\rangle/dt|$ and
-   leaves the timescale floor untouched.
+   $$
+   \Longrightarrow\quad \left|\frac{d\langle A\rangle}{dt}\right| \le \frac{\Delta A}{0.1} = 10\,\Delta A = 3
+   $$
 
-   The wrong reading is to treat $\Delta t_A \ge 0.25$ as "nothing can
-   change faster than four units per unit time." It says nothing of the
-   kind: rates are not bounded, ratios are. This is why the lesson insists
-   $\Delta t_A$ is a *timescale derived from* $A$'s own dynamics rather
-   than an uncertainty in a measured time, and it is also why the relation
-   survives a rescaling of $A$: replacing $A$ by $10A$ multiplies both
-   $\Delta A$ and $|d\langle A\rangle/dt|$ by $10$, leaving $\Delta t_A$
-   exactly where it was.
+   An observable with a larger spread is permitted a correspondingly larger
+   raw rate, because the bound measures its rate in units of that spread.
+   The state alone bounds only the ratio of rate to spread, which is why the
+   relation survives a rescaling of $A$: replacing $A$ by $10A$ multiplies
+   both $\Delta A$ and $|d\langle A\rangle/dt|$ by $10$ and leaves
+   $\Delta t_A$ where it was.
 
    </details>
 
 3. Explain in one or two sentences why a *short-lived* excited state
-   (one that decays quickly, small $\Delta t$ for some relevant
-   observable) is expected to have a correspondingly large spread in
-   energy, a real, measurable effect called "natural linewidth."
+   (one that decays quickly, small $\Delta t_A$ for some relevant
+   observable $A$) is expected to have a correspondingly large spread in
+   energy, a measurable effect called "natural linewidth."
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -330,36 +337,14 @@ Ehrenfest's theorem instead.
    energy level with a spread emits over a band of frequencies rather than
    at one sharp value.
 
-   Running the lesson's own numbers backwards makes the size concrete.
-   Sodium's excited $3p$ state lives about $\tau=16$ ns, giving
-   $\Delta E\gtrsim\hbar/(2\tau)\approx3\times10^{-27}$ J, around
-   $2\times10^{-8}$ eV, which read as a frequency spread is roughly
-   $5$ MHz. The measured full width at half maximum,
-   $1/(2\pi\tau)\approx10$ MHz, is twice that, the factor coming from the
-   Lorentzian shape an exponentially decaying state emits while
-   $\Delta E$ is the half width. Against an optical frequency near
-   $5\times10^{14}$ Hz that is a line sharp to about two parts in $10^8$,
-   and a state living a thousand times more briefly would be a thousand
-   times blurrier.
-
-   Two clarifications, because this is the relation most often misquoted.
-
-   The lifetime is not literally the $\Delta t_A$ of the derivation. The
-   derivation's timescale is defined for a specific observable as
-   $\Delta A/|d\langle A\rangle/dt|$, whereas a lifetime is a decay
-   constant for an unstable state, and connecting the two rigorously needs
-   machinery this course has not built. What survives without that
-   machinery is the scaling and the order of magnitude, which is what the
-   sodium numbers above check, and it is why the lesson writes
-   $\Delta E\,\Delta t\gtrsim\hbar/2$ with a wavy inequality when talking
-   about lifetimes.
-
-   And nothing here says energy is not conserved during the decay. The
-   spread is in what a measurement of the excited level's energy would
-   return, not a licence for the atom to borrow energy and repay it. The
-   "borrowed energy" story is the standard misreading, and this lesson's
-   derivation contains no such step: it came from an inequality between
-   spreads plus Ehrenfest's theorem, and neither mentions a loan.
+   Two cautions. A lifetime is a decay constant of an unstable state, and it
+   is not literally the $\Delta t_A=\Delta A/|d\langle A\rangle/dt|$ of the
+   derivation. Connecting the two rigorously needs more machinery than has
+   been built here, so what carries over is the scaling and the order of
+   magnitude, which is why lifetimes get the wavy inequality
+   $\Delta E\,\Delta t\gtrsim\hbar/2$. And nothing here lets the atom borrow
+   energy and repay it later: the spread is in what a measurement of the
+   excited level's energy would return.
 
    </details>
 
@@ -374,20 +359,14 @@ Ehrenfest's theorem instead.
 - $\Delta t_A\equiv\Delta A/|d\langle A\rangle/dt|$ is a timescale, not an
   uncertainty in a measured quantity.
 - The relation's extreme limit ($\Delta E=0 \Rightarrow \Delta
-  t_A=\infty$) reproduces the already-proven fact that stationary
-  states never change, a consistency check across three
-  separate derivations in three different courses.
+  t_A=\infty$ for any $A$ with $\Delta A\neq0$) reproduces the already-proven fact that stationary
+  states never change, a consistency check between two separate
+  derivations.
 
 ## Comparing two energy spreads directly
 
-<ChallengePrompt prompt="Two different states have ΔE₁ = 1 and ΔE₂ = 4. Which one is guaranteed to have the shorter minimum Δt_A, and by what factor?">
+<ChallengePrompt prompt="Two different states have ΔE₁ = 1 and ΔE₂ = 4. For an observable A, which state is guaranteed the shorter minimum Δt, and by what factor?">
   Same rearranged bound as before, $\Delta t_A\ge\hbar/(2\Delta E)$, but
   compare two $\Delta E$ values directly instead of computing one
   $\Delta t_A$ in isolation.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Degeneracy in Practice](/lessons/quantum-mechanics/operators-observables-measurement/degeneracy-in-practice) is a single fully worked multi-qubit
-  system pulling together spectral decomposition, compatible observables,
-  and the generalized measurement postulate from earlier in this course.
-</NextDiscovery>

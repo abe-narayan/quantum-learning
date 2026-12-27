@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { PillarScope } from "@/components/field/PillarScope";
-import { Section } from "@/components/ui/Section";
-import { Eyebrow, SectionTitle, Lede } from "@/components/ui/Typography";
-import { ApexHero } from "@/components/apex/ApexHero";
-import { ApexOpenProblems } from "@/components/apex/ApexOpenProblems";
-import { ApexCourseIndex } from "@/components/apex/ApexCourseIndex";
 import Link from "next/link";
-import { DifficultyMark } from "@/components/curriculum/DifficultyMark";
-import { coursesOutsideChain, prerequisiteChain } from "@/components/apex/readiness";
-import { COURSES, getCourse, getCoursesByPillar } from "@/lib/content/curriculum";
+import { FRONTIERS } from "@/components/apex/frontiers";
+import { coursesOutsideChain } from "@/components/apex/readiness";
+import { TrackHead } from "@/components/apex/TrackHead";
+import { LessonRows } from "@/components/curriculum/LessonRow";
+import { courseRowData } from "@/components/curriculum/courseRowData";
+import { getCourseHref } from "@/components/curriculum/courseHref";
+import { Figure } from "@/components/figure/Figure";
+import { MathText } from "@/components/ui/MathText";
+import { ComplexityMap } from "@/components/visualizations/tracks/ComplexityMap";
+import { COURSES, PILLARS, getCourse, getCoursesByPillar, getPillar } from "@/lib/content/curriculum";
 import { getAllLessonsMeta } from "@/lib/content/lessons";
 import { BASE_URL, buildBreadcrumbSchema, buildCourseListSchema, pillarUrl } from "@/lib/structuredData";
 import { buildPageMetadata } from "@/lib/pageMetadata";
@@ -16,9 +17,27 @@ import { buildPageMetadata } from "@/lib/pageMetadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Apex",
   description:
-    "The summit of StudyQuantum: research-depth algorithms, fault tolerance, complexity theory, large-scale simulation and compilation, and a final course in reading and evaluating real quantum-computing research.",
+    "The last track: research-depth algorithms, fault tolerance, complexity theory, large-scale simulation and compilation, and a final course in reading and evaluating quantum-computing research.",
   path: "/apex",
 });
+
+/* What the map cannot draw as a line. */
+const UNPROVED = [
+  {
+    heading: "Believed, not proved",
+    items: [
+      "$\\mathsf{P}\\neq\\mathsf{NP}$",
+      "$\\mathsf{P}\\neq\\mathsf{BQP}$: no fast classical way to factor is known.",
+      "$\\mathsf{NP}\\not\\subseteq\\mathsf{BQP}$: for black-box search, a quantum computer gets only a square-root speedup.",
+    ],
+  },
+  {
+    heading: "Open",
+    items: [
+      "Is $\\mathsf{BQP}\\subseteq\\mathsf{NP}$? Probably not: relative to an oracle, $\\mathsf{BQP}$ isn’t even inside $\\mathsf{PH}$, which contains $\\mathsf{NP}$ (Raz and Tal, 2019). Oracle results don’t settle the question.",
+    ],
+  },
+];
 
 export default async function ApexPage() {
   const lessons = await getAllLessonsMeta();
@@ -30,111 +49,118 @@ export default async function ApexPage() {
     { name: "Apex", url },
   ]);
 
-  // Apex is the last entry in PILLAR_ORDER, so `PillarNext` — the block that
-  // keeps the other five track pages off a dead end by naming the track on
-  // either side — has nothing to render here. § 03 below is this page's
-  // equivalent, and unlike a generic "explore more" it is a real, derived
-  // list: the courses Apex neither contains nor requires. See
-  // `coursesOutsideChain`.
-  const covered = new Set<string>(courses.map((course) => course.slug));
-  for (const entry of prerequisiteChain(courses, lessons)) covered.add(entry.slug);
-  const remaining = coursesOutsideChain(courses, lessons, COURSES).map((entry) => {
-    const full = getCourse(entry.slug);
-    return {
-      ...entry,
-      difficulty: full?.difficulty,
-      estimatedHours: full?.estimatedHours,
-      // "Ready now" against the only reader this section addresses: one who
-      // has finished Apex, and therefore everything Apex requires.
-      ready: (full?.prerequisites ?? []).every((slug) => covered.has(slug)),
-    };
-  });
+  const rows = courseRowData(courses, lessons);
+  const order = rows.flatMap((row) => row.lessons);
+  // Apex is the last track, so the way on is to whatever it never needed.
+  const outside = coursesOutsideChain(courses, lessons, COURSES);
+  const others = PILLARS.map((pillar) => ({
+    title: pillar.title,
+    courses: outside.filter((course) => getCourse(course.slug)!.pillar === pillar.slug),
+  })).filter((track) => track.courses.length > 0);
 
   return (
-    <PillarScope pillar="apex">
+    <div className="wrap pb-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([courseListSchema, breadcrumbSchema]) }}
       />
 
-      <ApexHero courses={courses} lessons={lessons} />
+      <TrackHead
+        title={getPillar("apex")!.title}
+        lede="Research-level algorithms, fault tolerance, complexity theory, simulation and compilation, and then a course on reading research papers."
+        courses={courses}
+        rows={rows}
+      />
 
-      <Section width="wide" aria-labelledby="open-problems-heading">
-        <Eyebrow>§ 01 · At the boundary of what&rsquo;s known</Eyebrow>
-        <SectionTitle id="open-problems-heading" level={2} size="lg" className="mt-3">
-          Open problems at the frontier
-        </SectionTitle>
-        <Lede className="mt-4">
-          Apex&rsquo;s five courses each extend a settled result from earlier in the
-          curriculum to the point where it meets a genuine open question or an
-          active research boundary. What follows is honest about where each
-          one currently stands.
-        </Lede>
-        <div className="mt-10">
-          <ApexOpenProblems courses={courses} lessons={lessons} />
-        </div>
-      </Section>
-
-      <Section width="wide" aria-labelledby="course-index-heading" tight>
-        <Eyebrow>§ 02 · Course index</Eyebrow>
-        <SectionTitle id="course-index-heading" level={2} size="lg" className="mt-3">
-          The five Apex courses
-        </SectionTitle>
-        <Lede className="mt-4">
-          Algorithmic Frontiers, Fault Tolerance Frontiers, Quantum Complexity
-          Theory, and Simulation &amp; Compilation Frontiers each extend a
-          different Mastery or Software thread independently; Research
-          Methods and Synthesis requires all four, and closes the platform.
-        </Lede>
-        <div className="mt-10">
-          <ApexCourseIndex courses={courses} lessons={lessons} />
-        </div>
-      </Section>
-
-      {remaining.length > 0 ? (
-        <Section width="wide" aria-labelledby="after-apex-heading" tight>
-          <Eyebrow>§ 03 · Still open</Eyebrow>
-          <SectionTitle id="after-apex-heading" level={2} size="lg" className="mt-3">
-            What the summit route leaves out
-          </SectionTitle>
-          <Lede className="mt-4">
-            Apex is the deepest line through the curriculum, not the whole of
-            it. {remaining.length} of the {COURSES.length} courses sit outside
-            everything the five above require, so finishing Apex is not
-            finishing StudyQuantum. None of them is a step down; they are the
-            single-particle mechanics the computing route never needs, and the
-            Mastery courses no Apex thread happens to draw on.
-          </Lede>
-          <ul className="mt-8 divide-y divide-border">
-            {remaining.map((entry) => (
-              <li key={entry.slug}>
-                <Link
-                  href={entry.href}
-                  className="group -mx-2 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-(--radius-tight) px-2 py-3 transition-colors hover:bg-surface-muted"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium text-foreground group-hover:text-pillar-text">
-                      {entry.title}
-                    </span>
-                    <span className="block tech-label text-subtle-foreground">
-                      {entry.pillarLabel}
-                      {entry.ready ? " · ready now" : ""}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-3">
-                    {entry.difficulty ? <DifficultyMark difficulty={entry.difficulty} /> : null}
-                    {entry.estimatedHours ? (
-                      <span className="font-tech text-xs text-subtle-foreground">
-                        {entry.estimatedHours}h
-                      </span>
-                    ) : null}
-                  </span>
-                </Link>
-              </li>
+      <Figure
+        caption={
+          <MathText text="A line means that the lower class is proved to sit inside the upper one. None of these inclusions is proved to be strict, so even $\mathsf{P}=\mathsf{PSPACE}$ hasn’t been ruled out." />
+        }
+      >
+        {/* The lists sit beside the map only where that leaves them a readable
+            column. Below it, they pair off side by side. */}
+        <div className="grid items-center gap-x-14 gap-y-6 min-[1300px]:grid-cols-[minmax(0,720px)_minmax(0,1fr)]">
+          <ComplexityMap />
+          <div className="grid items-start gap-x-14 gap-y-6 min-[701px]:grid-cols-2 min-[1300px]:grid-cols-1">
+            {UNPROVED.map(({ heading, items }) => (
+              <div key={heading}>
+                <p className="font-semibold">{heading}</p>
+                <ul className="rows mt-2">
+                  {items.map((item) => (
+                    <li key={item} className="py-2.5 font-serif leading-[1.42]">
+                      <MathText text={item} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-        </Section>
-      ) : null}
-    </PillarScope>
+          </div>
+        </div>
+      </Figure>
+
+      <section aria-labelledby="courses-heading" className="mt-(--gap-section)">
+        <h2 id="courses-heading">Courses</h2>
+        <div className="mt-6">
+          {courses.map((course, index) => {
+            const row = rows[index];
+            const { question, status, grounding } = FRONTIERS.find((entry) => entry.course === course.slug)!;
+            const lesson = lessons.find((l) => l.course === course.slug && l.module === grounding)!;
+            return (
+              <article
+                key={course.slug}
+                id={`course-${course.slug}`}
+                className="grid gap-x-14 gap-y-6 border-t border-ink pt-6 pb-14 min-[1100px]:grid-cols-[minmax(0,min(30rem,50%))_minmax(0,1fr)]"
+              >
+                <div>
+                  <h3>
+                    <Link href={getCourseHref(course.slug)} className="inline-flex min-h-11 items-center underline">
+                      {course.title}
+                    </Link>
+                  </h3>
+                  <p className="small mt-1">
+                    {row.requires.map((line) => (
+                      <span key={line} className="block pl-4 -indent-4">
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                  <p className="lede mt-4">
+                    <MathText text={question} />
+                  </p>
+                  <p className="mt-3 font-serif leading-[1.45] text-pretty">
+                    <b className="font-sans">Status.</b> <MathText text={status} /> See{" "}
+                    <Link href={`/lessons/${lesson.slug}`} className="underline">
+                      {lesson.title}
+                    </Link>
+                    .
+                  </p>
+                </div>
+                <LessonRows lessons={row.lessons} order={order} />
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section aria-labelledby="other-heading" className="mt-(--gap-section)">
+        <h2 id="other-heading">Other courses</h2>
+        <div className="mt-6 grid gap-x-14 gap-y-8 min-[701px]:grid-cols-2 min-[1100px]:grid-cols-3">
+          {others.map((track) => (
+            <div key={track.title}>
+              <h3>{track.title}</h3>
+              <ul className="mt-2">
+                {track.courses.map((course) => (
+                  <li key={course.slug}>
+                    <Link href={course.href} className="flex min-h-11 items-center underline">
+                      {course.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

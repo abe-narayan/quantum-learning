@@ -1,17 +1,15 @@
 "use client";
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
+import { reportHref } from "./reportHref";
 
 interface ComponentErrorBoundaryProps {
   children: ReactNode;
   /**
-   * What failed, in the reader's terms, not the component's. Rendered as the
-   * body line of the fallback: "This concept map failed to load."
+   * What failed, in the reader's terms, not the component's. The first line of
+   * the fallback: "This simulator did not load."
    */
   what: string;
-  /** The uppercase status line above it. Keep it short; it is a `tech-label`. */
-  status?: string;
   /** Optional custom fallback. Receives the caught error and a reset callback. */
   fallback?: (error: Error, reset: () => void) => ReactNode;
 }
@@ -32,9 +30,7 @@ interface ComponentErrorBoundaryState {
  *
  * Error boundaries must be class components; React still has no hook
  * equivalent. This is the generic one. `SimulatorErrorBoundary` wraps it with
- * the instrument-specific copy and is what the 14 simulator wrappers use, so
- * their call sites are unchanged and there is one implementation rather than
- * two that drift.
+ * the simulator sentence and is what the simulator wrappers use.
  */
 export class ComponentErrorBoundary extends Component<
   ComponentErrorBoundaryProps,
@@ -65,19 +61,20 @@ export class ComponentErrorBoundary extends Component<
       }
 
       return (
-        <div
-          role="alert"
-          className="not-prose flex flex-col items-center justify-center gap-3 rounded-panel border border-danger/40 bg-danger/5 p-8 text-center"
-        >
-          <p className="tech-label text-danger">{this.props.status ?? "Fault"}</p>
-          <p className="text-sm font-medium text-foreground">{this.props.what}</p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            An unexpected error interrupted it, most likely a bug on our side rather than anything
-            you did. The rest of the page is unaffected.
-          </p>
-          <Button size="sm" onClick={this.reset}>
-            Try again
-          </Button>
+        <div role="alert" className="note not-prose">
+          <p>{this.props.what}</p>
+          <p>The rest of the page still works.</p>
+          {/* A full reload, not `reset`: React keeps a failed lazy import for
+              good, so rendering it again only throws the same error. The
+              wrapper keeps a direct child of `.note` out of the text face. */}
+          <div className="flex flex-wrap gap-x-6">
+            <button type="button" className="btn-text" onClick={() => window.location.reload()}>
+              Reload the page
+            </button>
+            <a href={reportHref(window.location.pathname)} className="btn-text">
+              Report this error
+            </a>
+          </div>
         </div>
       );
     }

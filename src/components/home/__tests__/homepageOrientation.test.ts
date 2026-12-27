@@ -1,219 +1,173 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-/* Components are constructed with `createElement` rather than JSX, for the
-   reason `src/components/mdx/__tests__/Term.test.ts` documents: vitest's
-   `include` is `src/**\/*.test.ts`, and `.ts` files are not parsed for JSX. */
 import { renderToStaticMarkup } from "react-dom/server";
 
+import Home from "@/app/page";
+import { Footer } from "@/components/layout/Footer";
 import { LESSON_METAS } from "@/lib/content/lessonMeta.generated";
-import { PROBLEM_METAS } from "@/lib/problems/problemMeta.generated";
-import { COURSES, PILLARS, getCoursesByPillar } from "@/lib/content/curriculum";
-import { GLOSSARY_TERMS } from "@/lib/content/glossary";
-import { CONCEPT_NODES } from "@/lib/content/concepts";
-import { PILLAR_ORDER, PILLAR_VISUALS } from "@/lib/design/pillars";
-import { START_LEARNING_HREF } from "@/lib/nav";
+import { COURSES, PILLARS } from "@/lib/content/curriculum";
+import { PILLAR_VISUALS } from "@/lib/design/pillars";
+import { ENTRY_BAR_MATH } from "@/lib/entryBar";
+import { START_LEARNING_HREF, START_LEARNING_SLUG } from "@/lib/nav";
 
-/**
- * ============================================================
- * The homepage's orientation layer has to actually orient
- * ============================================================
- * Measured on the page this replaced, in headless Chrome, at the two widths
- * the site promises to work at:
- *
- *   1440x900  the only actions in the first screen were the hero simulator's
- *             own preset buttons. "Start learning" was below the fold.
- *   375x812   **zero** actions in the first screen.
- *
- * A rendered-page harness (`scripts/audit/orientation.mjs`) is what measures
- * that, and it needs a dev server. What a unit test can pin is the part of the
- * failure that was structural rather than visual, and both halves of it had
- * already shipped once on this site:
- *
- *   1. **A destination that is not reachable.** The contents index is now the
- *      only place on the page where most of the site is named, so a typo in
- *      one `href` silently deletes a whole page from the homepage. The same
- *      class of defect put a `/problems/<slug>` that had never existed into
- *      the audit route list, where every "no findings" it ever produced was
- *      measuring the 404 page. Routes are checked against the registries that
- *      `generateStaticParams` builds from, so agreeing with them is the same
- *      thing as the page existing.
- *
- *   2. **A count typed rather than derived.** CLAUDE.md's standing example is
- *      the hand-typed 549 that rendered on every page against a corpus of 556.
- *      Ten figures are rendered here, and each is asserted against the
- *      registry it has to come from, so a literal pasted in place of a
- *      derivation fails rather than ships.
- *
- * Plus the one thing the whole rebuild exists for: the served markup of the
- * hero carries the primary call to action and says the site is free, without
- * any client JavaScript having run. Both are asserted against
- * `renderToStaticMarkup` output, which is the server payload, not the
- * hydrated page.
+/*
+ * The homepage as served, before any client JavaScript: what a first-time
+ * visitor is told and can do. `scripts/audit/orientation.mjs` measures where
+ * it lands on screen; this pins what is in the HTML.
  */
 
-// The hero mounts two things this test has no use for and cannot render: an
-// async server component that walks the whole curriculum, and a
-// `next/dynamic` client island with `ssr: false` (which contributes nothing
-// to the served HTML anyway, so stubbing it changes nothing about what is
-// being asserted).
-vi.mock("@/components/curriculum/ContinueLearning", () => ({
-  ContinueLearning: () => null,
-}));
-vi.mock("@/components/simulators/wavefunction-explorer/LazyWavefunctionHeroExplorer", () => ({
-  LazyWavefunctionHeroExplorer: () => null,
-}));
+// The search field moves to /search, and there is no router outside the app.
+vi.mock("next/navigation", async (original) => ({ ...(await original()), useRouter: () => ({ push() {} }) }));
 
-const { Hero } = await import("@/components/home/Hero");
-const { EntryChooser } = await import("@/components/home/EntryChooser");
-const { SiteContents } = await import("@/components/home/SiteContents");
+const markup = renderToStaticMarkup(await Home());
 
-/** Routes with no dynamic segment. Kept in step with `src/app/**` by hand,
- *  exactly as `src/lib/design/__tests__/routeInventory.test.ts` does. */
-const STATIC_ROUTES = new Set([
-  "/",
+/** The same page on a build with accounts, with and without email. */
+async function withAccounts(settings: Record<string, string>) {
+  const names = { SUPABASE_URL: "http://x", SUPABASE_PUBLISHABLE_KEY: "p", SUPABASE_SECRET_KEY: "s", ...settings };
+  for (const [name, value] of Object.entries(names)) vi.stubEnv(name, value);
+  const html = renderToStaticMarkup(await Home());
+  vi.unstubAllEnvs();
+  return html;
+}
+
+/** Visible text, one space between runs. */
+const words = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;|\s+/g, " ");
+const text = words(markup);
+
+const linksIn = (html: string) =>
+  [...html.matchAll(/<a\b[^>]*?href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map((match) => ({
+    href: match[1],
+    words: words(match[2]).trim(),
+  }));
+const links = linksIn(markup);
+
+const ROUTES = new Set([
   "/about",
   "/learn",
-  "/lessons",
-  "/simulators",
-  "/problems",
-  "/glossary",
-  "/map",
-  "/current-quantum",
+  ...COURSES.map((course) => `/courses/${course.slug}`),
+  ...PILLARS.map((pillar) => PILLAR_VISUALS[pillar.slug].route),
+  ...LESSON_METAS.map((lesson) => `/lessons/${lesson.slug}`),
 ]);
 
-/** A pillar's landing route is NOT `/${pillar}`; `PILLAR_VISUALS` owns the
- *  mapping, so it is derived here rather than retyped. */
-const PILLAR_ROUTES = new Set(PILLAR_ORDER.map((pillar) => PILLAR_VISUALS[pillar].route));
-const LESSON_ROUTES = new Set(LESSON_METAS.map((lesson) => `/lessons/${lesson.slug}`));
-
-function routeExists(href: string): boolean {
-  const [path] = href.split("#");
-  return STATIC_ROUTES.has(path) || PILLAR_ROUTES.has(path) || LESSON_ROUTES.has(path);
-}
-
-/** Every `href` in a rendered fragment, in document order. */
-function hrefsFrom(markup: string): string[] {
-  return [...markup.matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
-}
-
-/** Renders an async Server Component to the markup a browser would be served.
- *  `renderToStaticMarkup` cannot await a component itself, so the component is
- *  awaited first and only its returned tree is rendered. */
-async function markupOf(component: () => Promise<React.ReactElement>): Promise<string> {
-  return renderToStaticMarkup(await component());
-}
-
-describe("the homepage entry chooser", () => {
-  it("offers four ways in, every one of them a page that exists", async () => {
-    const hrefs = hrefsFrom(await markupOf(EntryChooser));
-
-    // Four cards plus the two links in the closing "already know this?" line.
-    expect(hrefs.length).toBeGreaterThanOrEqual(4);
-    for (const href of hrefs) {
-      expect(routeExists(href), `${href} is not a route this site builds`).toBe(true);
-    }
-    expect(new Set(hrefs).size, "two doors point at the same page").toBe(hrefs.length);
+describe("the homepage, as served", () => {
+  it("has one h1, which says what the site covers", () => {
+    const headings = [...markup.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/g)];
+    expect(headings).toHaveLength(1);
+    expect(words(headings[0][1]).trim()).toBe("Courses in quantum mechanics and quantum computing");
   });
 
-  it("leads with the same lesson every other primary action on the site opens", async () => {
-    const hrefs = hrefsFrom(await markupOf(EntryChooser));
-    expect(hrefs[0]).toBe(START_LEARNING_HREF);
+  it("says what the site is, that it is free and that no account is needed", () => {
+    expect(text).toContain("Lessons and problems, from school algebra to research papers.");
+    expect(text).toContain("Free, with no ads. You don’t need an account.");
   });
 
-  it("keeps a way past the introduction for a reader who already knows the subject", async () => {
-    const hrefs = hrefsFrom(await markupOf(EntryChooser));
-    expect(hrefs).toContain(PILLAR_VISUALS["quantum-mastery"].route);
-    expect(hrefs).toContain(PILLAR_VISUALS.apex.route);
+  it("says nothing of making an account where there are none", () => {
+    expect(text).not.toContain("Make a free account");
+    expect(markup).not.toContain("/account");
+    expect(markup).not.toContain("data-invite");
   });
 
-  it("states what the site assumes, in the one wording that owns that claim", async () => {
-    const markup = await markupOf(EntryChooser);
-    // Not the sentence itself: `lib/entryBar.ts` owns it and `entryBar.test.ts`
-    // pins its fragments. What matters here is that this section is where it
-    // is said, since the hero no longer says it.
-    expect(markup).toContain("school algebra and trigonometry");
-  });
-});
-
-describe("the homepage contents index", () => {
-  it("reaches every major destination in one click", async () => {
-    const hrefs = new Set(hrefsFrom(await markupOf(SiteContents)));
-
-    for (const href of [
-      "/learn",
-      "/lessons",
-      "/problems",
-      "/simulators",
-      "/glossary",
-      "/map",
-      "/current-quantum",
-      PILLAR_VISUALS["quantum-mastery"].route,
-      PILLAR_VISUALS.apex.route,
-      "/about",
-    ]) {
-      expect(hrefs.has(href), `the homepage no longer links to ${href}`).toBe(true);
-    }
+  it.each([
+    [
+      "with email",
+      { RESEND_API_KEY: "r", EMAIL_FROM: "reader@example.com" },
+      "Free, with no ads. Make a free account to track your progress and get study emails, or start without one.",
+    ],
+    [
+      "without email",
+      { ACCOUNTS_PROVIDERS: "google", RESEND_API_KEY: "", EMAIL_FROM: "" },
+      "Free, with no ads. Make a free account to track your progress on every device, or start without one.",
+    ],
+  ])("holds both last lines where there are accounts, %s", async (_, settings, invitation) => {
+    const html = await withAccounts(settings);
+    const box = /<div class="[^"]*free[^"]*">(<script.*?<\/script>)<p class="([^"]*)">(.*?)<\/p><p class="([^"]*)">(.*?)<\/p><\/div>/s.exec(html);
+    expect(box, "one box with the script and the two lines").not.toBeNull();
+    const [, script, plainClass, plain, inviteClass, invite] = box!;
+    // Unmarked as served, so the plain line shows until the script has run.
+    expect(script).toContain('type="text/javascript"');
+    expect(plainClass).toContain("plain");
+    expect(plain).toBe("Free, with no ads. You don’t need an account.");
+    expect(inviteClass).toContain("invite");
+    expect(words(invite).replace(/ ,/g, ",")).toBe(invitation);
+    expect(linksIn(invite)).toEqual([{ href: "/account?next=/", words: "Make a free account" }]);
+    expect(linksIn(html)[0].words).toBe("Start learning");
+    expect(html.match(/Make a free account/g)).toHaveLength(1);
   });
 
-  it("links only to pages that exist, and never twice to the same one", async () => {
-    const hrefs = hrefsFrom(await markupOf(SiteContents));
-    for (const href of hrefs) {
-      expect(routeExists(href), `${href} is not a route this site builds`).toBe(true);
-    }
-    expect(new Set(hrefs).size).toBe(hrefs.length);
+  it("hides the other line from everyone, screen readers included", () => {
+    const css = readFileSync(path.resolve(import.meta.dirname, "../library.module.css"), "utf8").replace(/\s+/g, " ");
+    expect(css).toContain(".free:not([data-invite]) > .invite, .free[data-invite] > .plain { display: none; }");
   });
 
-  it("derives every figure it prints from the registry that owns it", async () => {
-    const markup = await markupOf(SiteContents);
+  it("has one start action, to the first lesson, ahead of everything else on the page", () => {
+    const start = links.filter((link) => link.words === "Start learning");
+    expect(start).toHaveLength(1);
+    expect(start[0].href).toBe(START_LEARNING_HREF);
+    expect(links[0]).toStrictEqual(start[0]);
+    expect(links.map((link) => link.href)).toContain("/learn");
+  });
 
-    for (const figure of [
-      `${COURSES.length} courses`,
-      `${PILLARS.length} tracks`,
-      `${LESSON_METAS.length} lessons`,
-      `${PROBLEM_METAS.length} graded`,
-      `${GLOSSARY_TERMS.length} terms`,
-      `${CONCEPT_NODES.length} concepts`,
-      `${getCoursesByPillar("quantum-mastery").length} courses`,
-      `${getCoursesByPillar("apex").length} courses`,
-    ]) {
-      expect(markup, `"${figure}" is not what the index renders`).toContain(figure);
+  it("sends a search to the results page, without any script", () => {
+    const form = /<form role="search"[^>]*>.*?<\/form>/.exec(markup)?.[0];
+    expect(form).toContain('action="/search"');
+    expect(form).toContain('method="get"');
+    expect(form).toContain('name="q"');
+    expect(form).toContain('type="submit"');
+  });
+
+  it("names the first lesson from the registry, and what it needs", () => {
+    const first = LESSON_METAS.find((lesson) => lesson.slug === START_LEARNING_SLUG)!;
+    expect(text).toContain(`First lesson, ${first.estimatedMinutes} min: ${first.title}`);
+    expect(text).toContain(`Needs only ${ENTRY_BAR_MATH}.`);
+  });
+
+  it("links only to pages that exist, apart from the first figure's source", () => {
+    for (const { href } of links) {
+      if (href.startsWith("https://physicstoday.aip.org/")) continue;
+      expect(ROUTES.has(href), `${href} is not a route this site builds`).toBe(true);
     }
   });
-});
 
-describe("the homepage hero, as served", () => {
-  it("puts the primary call to action in the HTML, with no JavaScript run", async () => {
-    const markup = await markupOf(Hero);
-    const hrefs = hrefsFrom(markup);
-
-    expect(hrefs).toContain(START_LEARNING_HREF);
-    expect(markup).toContain("Start learning");
-    // The secondary action, labelled as browsing rather than as a second
-    // "start": one contract, one primary destination.
-    expect(hrefs).toContain("/learn");
+  it("lists courses of the two starting tracks, with lesson counts taken from the registry", () => {
+    for (const slug of ["quantum-mechanics", "quantum-computing"]) {
+      const listed = COURSES.filter((course) => course.pillar === slug).slice(0, 4);
+      for (const course of listed) {
+        const row = links.find((link) => link.href === `/courses/${course.slug}`);
+        const count = LESSON_METAS.filter((lesson) => lesson.course === course.slug).length;
+        expect(row?.words, course.title).toContain(course.title);
+        expect(row?.words, course.title).toContain(`${count} lessons`);
+      }
+    }
   });
 
-  it("says the site is free, in its own element rather than mid-sentence", async () => {
-    const markup = await markupOf(Hero);
-    // The word on its own, in the display voice, is the whole point: it was
-    // previously a subordinate clause in the second sentence of the second
-    // paragraph, where the measurement found nobody reading it.
-    expect(markup).toMatch(/>Free</);
+  it("says how many courses each starting track has, and links to them", () => {
+    for (const pillar of PILLARS.slice(0, 2)) {
+      const count = COURSES.filter((course) => course.pillar === pillar.slug).length;
+      expect(links).toContainEqual({
+        href: PILLAR_VISUALS[pillar.slug].route,
+        words: `All ${count} ${pillar.title.toLowerCase()} courses`,
+      });
+    }
   });
 
-  it("names both halves of the subject and the price of entry", async () => {
-    const markup = await markupOf(Hero);
-    expect(markup).toContain("Quantum mechanics and quantum computing");
-    expect(markup).toContain("No account");
+  it("names the other four tracks, each a link, and leads to every course", () => {
+    for (const pillar of PILLARS.slice(2)) {
+      expect(links, pillar.title).toContainEqual({ href: PILLAR_VISUALS[pillar.slug].route, words: pillar.title });
+    }
+    expect(text).toContain("build on these two tracks.");
+    expect(links).toContainEqual({ href: "/learn", words: `All ${COURSES.length} courses` });
   });
 
-  it("carries exactly one h1", async () => {
-    const markup = await markupOf(Hero);
-    expect([...markup.matchAll(/<h1[\s>]/g)]).toHaveLength(1);
-  });
-
-  it("derives its scale readouts rather than printing a remembered number", async () => {
-    const markup = await markupOf(Hero);
-    expect(markup).toContain(`>${LESSON_METAS.length}<`);
-    expect(markup).toContain(`>${PROBLEM_METAS.length}<`);
+  it("says who makes it, and the page's footer says where to report a mistake", () => {
+    expect(text).toContain("Made by Abe, a high school student.");
+    expect(links.map((link) => link.href)).toContain("/about");
+    const footer = linksIn(renderToStaticMarkup(createElement(Footer)));
+    expect(footer).toContainEqual({ href: "/report", words: "Report a mistake" });
   });
 });

@@ -29,27 +29,27 @@ export const psiMinusPurityViaIdentity: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "Compute ad-bc first (remember a=d=0 here), then apply the identity.",
+    incorrectFeedback: "Compute $ad-bc$ first (remember $a = d = 0$ here), then apply the identity.",
     nearMisses: [
-      { value: 1, feedback: "Purity 1 would mean qubit A is left in a pure state, so the two qubits are unentangled. You most likely dropped the minus sign on c, which makes ad − bc collapse to 0." },
-      { value: 0.25, feedback: "Check the identity's factor of 2: the impurity is 2|ad−bc|², which is 0.5 here, not 0.25." },
+      { value: 1, feedback: "Purity 1 would mean qubit A is left in a pure state, so the two qubits are unentangled. That needs $ad - bc = 0$, which happens only if the $bc$ term is dropped; here $bc = -0.5$, so $ad - bc = 0.5$." },
+      { value: 0.25, feedback: "Check the identity's factor of 2: the impurity is $2|ad-bc|^2$, which is 0.5 here, not 0.25." },
     ],
   },
   hints: [
-    { text: "ad = 0 since a=d=0 for |Ψ−⟩." },
-    { text: "bc = (1/√2)(-1/√2) = -0.5." },
-    { text: "Combine: ad-bc = -bc, which comes out positive and at its maximal possible size. Substitute into the identity and solve for Tr(ρ_A²), remembering the identity gives the impurity, not the purity itself." },
+    { text: "$ad = 0$ since $a = d = 0$ for $|\\Psi^{-}\\rangle$." },
+    { text: "$bc = (1/\\sqrt{2})(-1/\\sqrt{2}) = -0.5$." },
+    { text: "Combine: $ad-bc = -bc$, which comes out positive and at its maximal possible size. Substitute into the identity and solve for $\\mathrm{Tr}(\\rho_A^2)$, remembering the identity gives the impurity, not the purity itself." },
   ],
   solution: {
     steps: [
       { description: "$ad-bc = 0 - \\left(\\tfrac{1}{\\sqrt2}\\right)\\left(-\\tfrac{1}{\\sqrt2}\\right) = 0.5$." },
       { description: "$1-\\text{Tr}(\\rho_A^2) = 2(0.5)^2 = 0.5$, so $\\text{Tr}(\\rho_A^2)=0.5$." },
     ],
-    finalAnswer: "Tr(ρ_A²) = 0.5: |Ψ−⟩ is maximally entangled, just like the other three Bell states.",
+    finalAnswer: "$\\mathrm{Tr}(\\rho_A^2) = 0.5$: $|\\Psi^{-}\\rangle$ is maximally entangled, just like the other three Bell states.",
   },
   explanation: {
-    correctIdea: "|Ψ−⟩ has |ad-bc|=0.5, the maximum possible, giving the same maximally mixed reduced state as any Bell state.",
-    whyCorrect: "This matches the fact that all four Bell states are maximally entangled, verified directly in this course's engine tests.",
-    whyWrong: ["Forgetting the minus sign in |Ψ−⟩'s definition when computing bc would give ad-bc=0, incorrectly suggesting a product state."],
+    correctIdea: "$|\\Psi^{-}\\rangle$ has $|ad-bc| = 0.5$, the maximum possible, giving the same maximally mixed reduced state as any Bell state.",
+    whyCorrect: "This matches the fact that all four Bell states are maximally entangled: each has $|ad-bc| = 0.5$.",
+    whyWrong: ["Dropping the $bc$ term and computing only $ad$ would give $ad-bc = 0$, incorrectly suggesting a product state. The minus sign in $|\\Psi^{-}\\rangle$ changes the sign of $bc$ but not its size, so $|ad-bc|$ is 0.5 either way."],
   },
 };

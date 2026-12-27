@@ -1,3 +1,5 @@
+import type { SymbolName } from "@/components/figure/Symbols";
+
 export type Pillar =
   | "quantum-mechanics"
   | "quantum-computing"
@@ -14,9 +16,8 @@ export type Difficulty = "foundational" | "intermediate" | "advanced" | "master"
  * data — everywhere `Difficulty` or a value translated onto it is shown).
  * Lives here rather than beside `DifficultyMark` (the component that
  * renders it as a tick ladder) because `structuredData.ts` needs the text
- * too and is a `lib/` module that must not import from `components/`. See
- * docs/UX_REVIEW.md P1-1 — this used to be hand-copied into nine files;
- * import it instead of redeclaring it.
+ * too and is a `lib/` module that must not import from `components/`. It was
+ * once hand-copied into nine files; import it instead of redeclaring it.
  */
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   foundational: "Foundational",
@@ -65,6 +66,8 @@ export type LessonMeta = {
   objectives: string[];
   /** Hand-curated pointers to other lessons with a real, verified connection. */
   related?: { slug: string; note: string }[];
+  /** The symbols the lesson uses, listed as a key under its title. */
+  symbols?: SymbolName[];
 };
 
 /** A lesson's metadata plus the slug derived from its file path. */

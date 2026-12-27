@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { blochStateFromAngles } from "@/lib/quantum/bloch";
-import { BerryPhaseCone } from "@/components/visualizations/BerryPhaseCone";
+import { BerryPhaseCone, LeakageCurve } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase"
@@ -31,14 +31,13 @@ export const berryCurveFrames = [
     paramLabel: "Berry phase γ vs. cone half-angle θ",
     series: [
       {
-        label: "numeric (discretized loop integral)",
-        color: "brand",
+        label: "numeric loop integral",
+        mode: "points",
         points: berryThetaDegrees.map((deg) => ({ x: deg, y: berryPhaseNumeric((deg * Math.PI) / 180) })),
       },
       {
-        label: "−π(1−cosθ)  [= −Ω/2]",
-        color: "accent",
-        points: berryThetaDegrees.map((deg) => ({ x: deg, y: berryPhaseFormula((deg * Math.PI) / 180) })),
+        label: "−π(1−cosθ) = −Ω/2",
+        points: Array.from({ length: 81 }, (_, i) => 10 + 2 * i).map((deg) => ({ x: deg, y: berryPhaseFormula((deg * Math.PI) / 180) })),
       },
     ],
   },
@@ -49,7 +48,7 @@ export const berryPhaseAt60 = berryPhaseNumeric(Math.PI / 3);
 export const lessonMeta = {
   title: "The Adiabatic Theorem and Berry Phase",
   description:
-    "A Hamiltonian that changes slowly enough keeps a system in its instantaneous eigenstate, proved directly from the time-dependent Schrödinger equation. Applied to a spin-1/2 dragged around a cone by a rotating field, the same derivation produces Berry's geometric phase, computed as a discretized loop integral matched to −½ the solid angle traced.",
+    "What happens to a state when its Hamiltonian changes slowly, and the phase left over after a closed loop.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "the-adiabatic-theorem-and-berry-phase",
   order: 1,
@@ -61,56 +60,47 @@ export const lessonMeta = {
     "quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation",
   ],
   objectives: [
-    "Derive the adiabatic theorem from the time-dependent Schrödinger equation, and state the actual slowness condition it requires",
+    "Derive the adiabatic approximation from the time-dependent Schrödinger equation, and state what the adiabatic theorem guarantees and what a local slowness estimate does not",
     "Identify the geometric (Berry) phase as the extra, non-dynamical phase term the adiabatic derivation itself produces",
     "Compute the Berry phase for a spin-1/2 in a slowly rotating field explicitly, and verify it equals minus half the solid angle traced by the field direction",
   ],
   related: [
     {
       slug: "quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment",
-      note: "That lesson's spin-1/2 states, measured along an arbitrary axis, are exactly the instantaneous eigenstates this lesson drags slowly around a loop; the Berry phase is a property of that same family of states this lesson didn't need yet.",
+      note: "That lesson's spin-1/2 states, measured along an arbitrary axis, are the instantaneous eigenstates dragged slowly around a loop here; the Berry phase is a property of that same family of states.",
     },
   ],
 };
 
 <LessonHook eyebrow="A memory with no clock in it">
-  Walk a control field slowly around a loop and bring it back to exactly
-  where it started. The system does not come back unchanged, and what it
-  keeps is a record of the loop's shape.
+  Turn the magnetic field on a spin slowly around a loop and bring it back
+  to where it started. The spin comes back with an extra phase that records
+  the shape of the loop, however long the trip took.
 </LessonHook>
 
-## A Phase That Depends Only on the Path
+## What is Berry's phase?
 
-Holonomic and topological quantum computing build logic gates out of
-the phase this lesson derives: a control field is walked slowly
-around a loop in parameter space, and the qubit picks up a phase that
-depends only on the loop's shape, not on how fast or exactly how it was
-traversed. Gates built this way inherit that same insensitivity, which is
-part of why the geometric phase is treated as a serious resource for
-noise-resistant qubit control. Before
-any of that is usable, though, the phase itself has to be shown to exist,
-and that takes two questions and one answer.
+If a quantum system's Hamiltonian changes over time, but *slowly*, does the
+system simply track along with the instantaneous ground state, the way a
+marble stays near the bottom of a slowly-tilting bowl? And if it does, is
+that all that happens, or does the system remember something about the
+*path* the Hamiltonian took, even after returning exactly to where it
+started? The first question is answered by the **adiabatic theorem**. The
+answer to the second is yes: it keeps a measurable phase, **Berry's
+phase**, named for Michael Berry, who discovered in 1984 that a slowly
+cycled quantum system picks up a geometric phase that depends only on the
+path traced in parameter space.
 
-First: if a quantum system's Hamiltonian changes over time, but *slowly*,
-does the system simply track along with the instantaneous ground state,
-the way a marble stays near the bottom of a slowly-tilting bowl? Second:
-if it does, is that all that happens, or does the system remember
-something about the *path* the Hamiltonian took, even after returning
-exactly to where it started? The first question is the **adiabatic
-theorem**. The second question's answer, yes, it remembers, as a
-measurable phase, is **Berry's phase**, and both come out of the same
-four lines of algebra.
+Geometric and holonomic quantum computing build logic gates out of this
+phase: a control field is walked slowly around a loop in parameter space,
+and the qubit picks up a phase that depends only on the loop's shape, not
+on how fast or exactly how it was traversed. Gates built this way inherit
+that insensitivity, which is part of why the geometric phase is treated as
+a serious resource for noise-resistant qubit control. (Topological quantum
+computing pushes the idea further, braiding anyons so that a gate depends
+only on how their paths wind around one another, not on their shape.)
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/1/10/Michael_Berry%2C_Yerevan_-_Ashtarak%2C_Armenia%2C_FOP-2014%2C_03.09.2014_%28cropped%29.jpg"
-  alt="Michael Berry, cropped to head and shoulders, attending the International Advanced School on Frontiers in Optics and Photonics near Yerevan, Armenia, in September 2014"
-  caption="Sir Michael Berry, who discovered in 1984 that a slowly-cycled quantum system picks up a measurable geometric phase depending only on the path traced in parameter space, the phase this lesson derives and computes for a spin-1/2 dragged around a cone."
-  credit="Vahram Mekhitarian (photo), Jakob Gottfried (crop) / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Michael_Berry,_Yerevan_-_Ashtarak,_Armenia,_FOP-2014,_03.09.2014_(cropped).jpg"
-  license="CC BY-SA 4.0"
-/>
-
-## Leakage Rate, and the Phase That Survives It
+## The adiabatic theorem and the geometric phase
 
 ### Setting up the adiabatic expansion
 
@@ -119,7 +109,7 @@ $H(t)|n(t)\rangle=E_n(t)|n(t)\rangle$, at every fixed $t$ (a well-defined
 notion, since diagonalizing a Hermitian operator at one instant needs no
 information about how it changes).
 
-Two hypotheses go in at this point and are used at every step after it.
+Two hypotheses are used at every step from here on.
 First, the level of interest stays **non-degenerate** along the whole
 path: $E_n(t)\neq E_m(t)$ for every $m\neq n$ and every $t$. That is what
 makes $|n(t)\rangle$ a well-defined ray rather than an arbitrary vector
@@ -127,22 +117,26 @@ in a subspace, and the leakage formula derived below divides by
 $E_n-E_m$, so a level crossing does not merely weaken the theorem; it
 destroys the derivation. Second, $|n(t)\rangle$ can be chosen to depend
 smoothly on $t$, so that $|\dot n\rangle$ exists. The phase of each
-$|n(t)\rangle$ is free at every instant, and the whole geometric-phase
-story is about what that freedom does and does not permit.
+$|n(t)\rangle$ is free at every instant, so the question for the geometric
+phase is what that freedom does and does not permit.
 
 Both hypotheses can be relaxed, at a cost. If the level is degenerate
 throughout, the phase $\gamma_n$ is replaced by a **matrix** acting
 within the degenerate subspace, the non-abelian **Wilczek–Zee
 holonomy** (1984), and the resulting matrices generally do not commute.
-That is the version holonomic quantum computing, named at the outset,
-uses to build multi-qubit gates: a scalar phase alone
-cannot generate a non-trivial gate, but a non-commuting holonomy can.
+Holonomic quantum computing uses this version to build multi-qubit gates. Ordinary scalar Berry phases can build
+gates too: if different basis states pick up different phases, the result
+is a conditional phase gate, demonstrated with NMR in 2000. Gates of that
+kind are all diagonal in one fixed basis, though, while a non-commuting
+holonomy can also mix the states inside the degenerate subspace.
 
 Expand the true state as
 
 $$
-|\psi(t)\rangle = \sum_n c_n(t)\,e^{i\theta_n(t)}\,|n(t)\rangle, \qquad
-\theta_n(t) = -\frac1\hbar\int_0^t E_n(t')\,dt'
+\begin{aligned}
+|\psi(t)\rangle &= \sum_n c_n(t)\,e^{i\theta_n(t)}\,|n(t)\rangle, \\
+\theta_n(t) &= -\frac1\hbar\int_0^t E_n(t')\,dt'
+\end{aligned}
 $$
 
 pulling out the ordinary **dynamical phase** $\theta_n$ explicitly, so
@@ -174,129 +168,143 @@ $$
 \langle m|\dot n\rangle = \frac{\langle m|\dot H|n\rangle}{E_n-E_m}, \qquad m\neq n
 $$
 
-This is the derivation's payoff: the coupling out of $|n(t)\rangle$ into
-any other level $m$ is small whenever $\hbar|\langle m|\dot
-H|n\rangle|\ll|E_n-E_m|^2$, the actual **adiabaticity condition**
-("changes slowly" made precise: slow relative to the energy gap squared,
-not just slow in some vague sense). When this holds throughout the
-evolution, the $n\neq m$ sum above is negligible, and to excellent
-approximation:
+So the coupling out of $|n(t)\rangle$ into any other level $m$ looks small
+whenever $\hbar|\langle m|\dot H|n\rangle|\ll|E_n-E_m|^2$. This is the
+**adiabaticity condition**: "slowly" means slow compared with the energy
+gap squared. It is a useful estimate, but it looks at one instant at a
+time and is not sufficient on its own. If the $n\neq m$ sum above is
+negligible, then to a good approximation:
 
 $$
-\dot c_n = -c_n\langle n|\dot n\rangle \;\Longrightarrow\; c_n(t)=c_n(0)\exp\!\left[-\int_0^t\langle n(t')|\dot n(t')\rangle\,dt'\right]
+\begin{aligned}
+\dot c_n &= -c_n\langle n|\dot n\rangle \;\Longrightarrow\; \\
+c_n(t) &= c_n(0)\exp\!\left[-\int_0^t\langle n(t')|\dot n(t')\rangle\,dt'\right]
+\end{aligned}
 $$
 
-**This is the adiabatic theorem**: a system that starts in $|n(0)\rangle$
-stays in $|n(t)\rangle$ for all $t$, up to a phase, never mixing into any
-other level, provided the gap-squared condition above holds throughout. A
-fully rigorous bound (accounting for the *whole* history, not just the
-instantaneous rate) needs more care than this lesson gives; the mechanism
-above, the actual leakage rate and why it's suppressed, is the substance
-of the argument, presented honestly as a leading-order case rather than a
-complete proof.
+What can be proved is a limit. **This is the adiabatic theorem** (Kato,
+1950). Let the Hamiltonian be $H(t/T)$, where $H(s)$, $0\le s\le1$, is
+twice continuously differentiable and the level $E_n(s)$ stays at least a
+fixed gap away from all the others. A system that starts in $|n\rangle$
+ends at $t=T$ in the level $|n\rangle$ of $H(1)$, up to a phase, with a
+probability of having leaked elsewhere that goes to $0$ as $T\to\infty$:
+the same path, traversed more slowly, leaks less.
 
-### The extra phase is geometric, not dynamical
+**The local condition can hold and the state still leave.** Take
+$H=\tfrac{\hbar\omega_0}{2}\sigma_z+\hbar\varepsilon\cos(\omega_0t)\,\sigma_x$
+with $\varepsilon\ll\omega_0$. At every instant
+$\hbar|\langle m|\dot H|n\rangle|/|E_n-E_m|^2$ is at most
+$\varepsilon/\omega_0$, which is small. But the drive is resonant with the
+gap, so its effect adds up cycle after cycle, and at
+$t\approx\pi/\varepsilon$ a spin that started in the ground state is almost
+entirely in the excited state. This does not contradict the theorem. A
+smaller $\varepsilon$ delays the flip to a later time, by which the drive
+has oscillated more often, so there is no single path $H(s)$ being
+traversed more slowly.
+
+For a spin in a turning field, the case worked below, the leakage can be
+found exactly. Start the spin along a field of precession frequency
+$\omega_0$ and turn the field at $\omega$ on a cone of half-angle $\theta$.
+The largest probability of finding the spin in the other state grows from
+zero with $\omega/\omega_0$. For $\theta=60°$ it is already a quarter at
+$\omega=\omega_0$.
+
+<LeakageCurve ariaLabel="Largest probability of jumping to the other spin state against the ratio of turning frequency to field frequency, for a chosen cone half-angle. It starts at zero and rises, following a dashed parabola for small ratios and leaving it as the ratio approaches one." />
+
+### Why the extra phase is geometric
 
 $\langle n|\dot n\rangle$ is **purely imaginary**: differentiating
 $\langle n|n\rangle=1$ gives $\langle\dot n|n\rangle+\langle
 n|\dot n\rangle=0$, i.e. $\langle n|\dot n\rangle+\overline{\langle
 n|\dot n\rangle}=0$, so its real part vanishes. Write
-$\langle n|\dot n\rangle=i\dot\gamma_n(t)$ for a real function
+$\langle n|\dot n\rangle=-i\dot\gamma_n(t)$ for a real function
 $\gamma_n$. Then $c_n(t)=c_n(0)\,e^{i\gamma_n(t)}$: a real phase, on
 top of the dynamical phase $\theta_n$ already factored out. And
-$\gamma_n(t)=i\int_0^t\langle n(t')|\dot n(t')\rangle\,dt'=i\oint\langle
+$\gamma_n(t)=i\int_0^t\langle n(t')|\dot n(t')\rangle\,dt'=i\int\langle
 n|\nabla_R n\rangle\cdot d\vec R$ (chain rule, $R$ the Hamiltonian's slow
-parameters) depends only on the **path** $R(t)$ traces through parameter
-space, not on how fast it's traversed. This path-dependence, not
-time-dependence, is what makes $\gamma_n$ **geometric**: this is
-**Berry's phase**.
+parameters; around a closed loop the integral is written $\oint$) depends
+only on the **path** $R(t)$ traces through parameter space, not on how fast
+it's traversed. Because it depends on the path and
+not on time, $\gamma_n$ is called **geometric**. It is **Berry's phase**.
 
 ### Berry phase for spin-1/2 in a rotating field
 
 Take $H(t)=-\frac{\hbar\omega_0}2\,\hat n(t)\cdot\vec\sigma$ (a spin-$\tfrac12$
-in a field along a slowly-changing direction $\hat n(t)$, Stern-Gerlach
-and The Bloch Sphere's own machinery), with $\hat n(t)$ tracing a cone of
+in a field along a slowly-changing direction $\hat n(t)$, as in
+Stern-Gerlach and The Bloch Sphere), with $\hat n(t)$ tracing a cone of
 fixed half-angle $\theta$ at azimuthal rate $\dot\phi=\omega\ll\omega_0$
 (the adiabaticity condition here: slow compared to the *constant* energy
 gap $\hbar\omega_0$ between the two instantaneous eigenstates, a
 particularly clean case of the general gap condition above). The
 "spin-up-along-the-field" instantaneous eigenstate is exactly The Bloch
-Sphere's $|+,\hat n\rangle=\cos(\theta/2)|0\rangle+e^{i\phi}\sin(\theta/2)|1\rangle$,
-this platform's own `blochStateFromAngles`.
+Sphere's $|{+},\hat n\rangle=\cos(\theta/2)|0\rangle+e^{i\phi}\sin(\theta/2)|1\rangle$,
+the Bloch-sphere state for angles $(\theta,\phi)$.
 
-Computing $\gamma$ over one full loop ($\phi:0\to2\pi$ at fixed $\theta$)
-as a real discretized loop integral, summing the phase of
-$\langle\psi(t_i)|\psi(t_{i+1})\rangle$ at each small step (computed step
-by step, not read off a formula), and comparing directly to the
-famous closed-form prediction $\gamma=-\tfrac12\Omega$, minus half the
-**solid angle** $\Omega=2\pi(1-\cos\theta)$ the loop encloses on the
-sphere of field directions:
+To compute $\gamma$ over one full loop ($\phi:0\to2\pi$ at fixed $\theta$),
+cut the loop into small steps and add up the phase of
+$\langle\psi(t_i)|\psi(t_{i+1})\rangle$ at each one; $\gamma$ is minus that
+sum. The closed-form prediction to compare with is $\gamma=-\tfrac12\Omega$,
+minus half the **solid angle** $\Omega=2\pi(1-\cos\theta)$ the loop encloses
+on the sphere of field directions.
 
 <PredictBeforeReveal
-  question="Fix the cone half-angle θ and trace the same loop, but this time take twice as long to go around (ω half as fast, still ≪ω₀). What happens to the computed Berry phase γ?"
+  question="Take the cone with $\theta = 60^{\circ}$, where the loop above gives $\gamma = -\pi/2$. Now run the field round the same circle the opposite way. What is $\gamma$?"
   options={[
-    { label: "γ doubles, since the field spends twice as long at every point", value: "doubles" },
-    { label: "γ is cut in half, since the phase accumulates more slowly", value: "halves" },
-    { label: "γ is unchanged, since it depends only on the loop's shape, not its duration", value: "same" },
+    { label: "$-\\pi/2$, as before", value: "same" },
+    { label: "$+\\pi/2$", value: "flipped" },
+    { label: "$0$", value: "zero" },
   ]}
-  correctValue="same"
-  explanation="γ = i∮⟨n|∇_R n⟩·dR is a line integral over the path in parameter space, with no leftover dt anywhere in the integrand; the chain rule that produced it cancelled the time-parametrization out completely. Slow the loop down, speed it up, traverse it unevenly: γ doesn't move. The dynamical phase θ_n, by contrast, does grow with how long the loop takes."
+  correctValue="flipped"
+  explanation="$\gamma = i\oint\langle n|\nabla_R n\rangle\cdot d\vec R$ is a line integral along the path, so running the path backwards reverses every $d\vec R$ and flips the sign. There is no $dt$ anywhere in the integrand: slow the loop down or traverse it unevenly and $\gamma$ doesn't move, while the dynamical phase $\theta_n$ does grow with how long the loop takes."
 />
 
-<InteractiveSection
-  title="Sweep the cone half-angle, watch geometry predict the phase"
-  description="Each point is a full 3000-step loop integral around the cone at that θ, computed directly from real Bloch-sphere states, no formula used in the computation itself. The accent curve is the independent closed-form prediction, −π(1−cosθ). The two curves overlap almost exactly at every θ swept."
->
-  <ParametricCurve
-    frames={berryCurveFrames}
-    xAxisLabel="cone half-angle θ (degrees)"
-    yAxisLabel="Berry phase γ (rad)"
-    ariaLabel="Numerically computed Berry phase versus the closed-form minus one half solid angle formula, as the cone half-angle theta varies from 10 to 170 degrees, showing near-exact agreement"
-  />
-</InteractiveSection>
+Below, the points are the 3000-step loop sum at seven half-angles and the
+line is $-\pi(1-\cos\theta)$.
 
-That plot confirms the numbers agree, but it's an abstract phase-vs-angle
-curve. The geometric object behind $\gamma=-\tfrac12\Omega$ is a
-literal cap on the sphere of field directions:
+<ParametricCurve
+  frames={berryCurveFrames}
+  xAxisLabel="cone half-angle θ (degrees)"
+  yAxisLabel="Berry phase γ (rad)"
+  ariaLabel="Berry phase against cone half-angle from 10 to 170 degrees. Seven computed points lie on the line minus pi times one minus cosine theta, which falls from near zero to near minus two pi."
+/>
+
+The $\Omega$ in $\gamma=-\tfrac12\Omega$ is the area of a cap on the unit
+sphere of field directions.
 
 <InteractiveSection
-  title="The geometric picture: a cone traced on the sphere"
-  description="n̂(t) traces the teal loop at fixed half-angle θ around the cone's axis; the shaded cap is the solid angle it encloses. Drag θ from near 0° (a point, Ω≈0) to near 180° (nearly the whole sphere, Ω≈4π) and watch Ω and γ=−Ω/2 update to match."
+  title="The loop and the cap it encloses"
+  description="The field direction $\hat{n}$ goes round a circle at half-angle $\theta$ from the $z$ axis, and the shaded cap is the solid angle $\Omega$ it encloses. Raise $\theta$ from 0° $(\Omega = 0)$ to 180° (the whole sphere, $\Omega = 4\pi$)."
 >
-  <BerryPhaseCone ariaLabel="A sphere of field directions with a loop traced at a draggable cone half-angle theta around a fixed axis, with the enclosed spherical cap shaded to represent the solid angle Omega, and live-computed values of Omega and the Berry phase gamma equal to minus one half Omega" />
+  <BerryPhaseCone ariaLabel="A sphere of field directions with the z axis, a circular loop at half-angle theta from it, the shaded cap the loop encloses, and an arrow for the field direction n-hat. A slider changes theta and the values of the solid angle and of the Berry phase." />
 </InteractiveSection>
 
-## Geometric, and Measurable
+## Measuring the Berry phase
 
-The geometric phase is real, not a computational artifact: interfering a
-spin (or a photon, where the analogous effect is well-measured) that took
-the loop against one that didn't produces an observable fringe shift. The
-loop returns exactly to its starting field direction, so the dynamical
-phase alone would predict no leftover phase distinguishing "went around
-the loop" from "stayed put"; $\gamma$'s survival despite that shows it is
-a property of the *loop itself*, traced out in parameter space. Neither
-endpoint accounts for it. That is exactly the sense in which it is
-geometric rather than dynamical. The minus sign and
-the factor of $\tfrac12$ both trace back to spin-$\tfrac12$'s specific
-$\cos(\theta/2),\sin(\theta/2)$ half-angle structure, not to any
-arbitrary convention.
+Interfere a spin that went round the loop with one that didn't, and the
+fringes shift. (The analogous effect for photons is well measured.) If the
+arm that stayed put sits in a field of the same strength for the same time,
+the two dynamical phases are equal and cancel in the comparison. The
+difference left over is $\gamma$, even though both arms begin and end with
+the same field direction. Neither endpoint accounts for it; it belongs to
+the *loop itself*, traced out in parameter space, which is what makes it
+geometric. The factor of $\tfrac12$ traces back to spin-$\tfrac12$'s half-angle
+structure, $\cos(\theta/2),\sin(\theta/2)$. The minus sign records a
+choice: this is the state aligned with the field, carried round with
+$\phi$ increasing, and following the anti-aligned state or reversing the
+loop flips it.
 
-## A Spin-Half Dragged Around a Cone
+## Worked example: a cone of half-angle 60°
 
 **Compute the <Term id="adiabatic-theorem-berry-phase">Berry phase</Term> for $\theta=60°$ by hand from the solid-angle
 formula, and compare to the computed loop integral.**
 
 $\Omega=2\pi(1-\cos60°)=2\pi(1-\tfrac12)=\pi$. So
-$\gamma=-\tfrac12\Omega=-\tfrac\pi2\approx-1.5708$, a clean, exactly
-checkable value. The platform's discretized loop integral at
-$\theta=60°$ gives $\gamma\approx-1.5708$ as well. Across all seven
-angles plotted above the largest discrepancy is $4.3\times10^{-7}$, which
-is the residual of chopping the loop into $3000$ finite steps, with no
-disagreement of substance. That is an independent numerical
-confirmation of the closed-form geometric formula, not a restatement
-of it.
+$\gamma=-\tfrac12\Omega=-\tfrac\pi2\approx-1.5708$. A $3000$-step loop sum
+at $\theta=60°$ gives $\gamma\approx-1.5708$ as well. Over the seven angles
+plotted above, the largest difference from the formula is
+$4.3\times10^{-7}$, left over from cutting the loop into $3000$ steps.
 
-## Confusing a Ray With a State
+## Common mistakes
 
 <Callout type="mistake">
 **Thinking the adiabatic theorem guarantees the system returns to
@@ -307,15 +315,16 @@ detectable via interference; "same state" and "same state up to an
 observable relative phase" are different claims.
 </Callout>
 
-<Callout type="warning">
-**Confusing the adiabaticity condition with "just go slowly."** The
-actual condition, $\hbar|\langle m|\dot H|n\rangle|\ll|E_n-E_m|^2$, is
-about the rate of change *relative to the energy gap*: a system with a
-tiny gap needs a much slower sweep than one with a large gap, at the
-*same* literal speed of change.
+<Callout type="mistake">
+**Judging slowness by the speed of change alone.** The estimate
+$\hbar|\langle m|\dot H|n\rangle|\ll|E_n-E_m|^2$ compares the rate of
+change *with the energy gap*: a system with a tiny gap needs a much slower
+sweep than one with a large gap, at the *same* literal speed of change. It
+is still only an estimate. Under a resonant drive it can hold at every
+instant while the spin flips.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the solid angle $\Omega$ and the Berry phase $\gamma$ for
    $\theta=90°$ (the field sweeping exactly along the equator), and
@@ -325,23 +334,24 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    <summary>Answer</summary>
 
    $\Omega=2\pi$ and $\gamma=-\pi$, and at this one angle the discretized
-   loop integral returns $-\pi$ *exactly*, not merely to seven digits.
+   loop sum gives $-\pi$ *exactly*.
 
    The solid angle first:
 
    $$
-   \Omega=2\pi(1-\cos90°)=2\pi(1-0)=2\pi,\qquad \gamma=-\tfrac12\Omega=-\pi\approx-3.1415926536.
+   \begin{aligned}
+   \Omega&=2\pi(1-\cos90°)=2\pi(1-0)=2\pi, \\
+   \gamma&=-\tfrac12\Omega=-\pi\approx-3.1415926536.
+   \end{aligned}
    $$
 
    An equatorial loop bisects the sphere, so it encloses exactly half of
    the full $4\pi$, and the Berry phase is minus a quarter of the total
-   solid angle available. The plot's numeric point at $\theta=90°$ reads
+   solid angle available. The computed point at $\theta=90°$ is
    $-3.1415926536$, agreeing with the closed form to every digit printed.
 
-   That exactness is worth a second look, because at $\theta=60°$ the same
-   3000-step calculation was off by $4.3\times10^{-7}$. Here the residual
-   is zero to machine precision, and there is a reason. The discretized
-   integral sums the argument of $\langle\psi(\phi_i)|\psi(\phi_{i+1})\rangle$
+   At $\theta=60°$ the same 3000-step sum is off by $4.3\times10^{-7}$, so
+   why is the equator exact? The discretized integral sums the argument of $\langle\psi(\phi_i)|\psi(\phi_{i+1})\rangle$
    over $N$ steps of size $\Delta=2\pi/N$, and with
    $|\psi(\phi)\rangle=\cos(\theta/2)|0\rangle+e^{i\phi}\sin(\theta/2)|1\rangle$
    that overlap is
@@ -355,28 +365,29 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    whose argument is $\Delta/2$ on the nose. Summing $N$ of those gives
    $N\Delta/2=\pi$ for *any* number of steps, so the answer is exact even
    at $N=3$. Away from the equator the per-step argument is
-   $\arctan\!\big[\sin^2(\theta/2)\sin\Delta\,/\,(\cos^2(\theta/2)+\sin^2(\theta/2)\cos\Delta)\big]$,
+
+   $$
+   \arctan\frac{\sin^2(\theta/2)\sin\Delta}{\cos^2(\theta/2)+\sin^2(\theta/2)\cos\Delta},
+   $$
+
    which departs from the ideal $\sin^2(\theta/2)\,\Delta$ at order
    $\Delta^3$; $N$ of those leave an $O(\Delta^2)$ residue, which is the
    $4\times10^{-7}$ seen at $N=3000$. Quadrupling $N$ should cut it by
    sixteen, and does.
 
-   The physical content of $\gamma=-\pi$ is the one every treatment of
-   this example stops at: $e^{-i\pi}=-1$, so walking the field once around
+   Physically, $e^{-i\pi}=-1$: walking the field once around
    the equator brings a spin-1/2 back to *minus* its original state. It is
-   the same sign a $2\pi$ rotation produces, arrived at here without
-   rotating the spin at all, only the field it follows.
+   the same sign a $2\pi$ rotation produces, and that is no accident: by
+   following the field, the spin's direction has been carried once around
+   a full circle, though nothing acted on it except the slowly turning
+   field.
 
-   The tempting wrong turn is to call $-1$ a global phase and therefore
+   The tempting move is to call $-1$ a global phase and therefore
    unobservable. It is global only for a system that took the loop in its
    entirety. In the interference measurement the lesson describes, the
    arm that went around the loop is compared against an arm that did not,
    and a relative factor of $-1$ moves the fringes by half a period, which
-   is the largest shift the experiment can produce. The practical
-   complication is the opposite one: the dynamical phase $\theta_n$ is
-   also accumulating during the loop and is generally huge, so a real
-   experiment has to cancel it (spin echo, or running the two arms with
-   opposite loop orientation) before the geometric part is visible.
+   is the largest shift the experiment can produce.
 
    </details>
 
@@ -394,25 +405,22 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    amplitude, which unitary evolution inside a single non-degenerate level
    cannot produce.
 
-   And it cannot appear, for a reason that costs one line. Differentiating
+   It can't appear. Differentiating
    the normalization $\langle n(t)|n(t)\rangle=1$ gives
    $\langle\dot n|n\rangle+\langle n|\dot n\rangle=2\,\mathrm{Re}\langle
-   n|\dot n\rangle=0$. So $\langle n|\dot n\rangle=i\dot\gamma_n$ with
+   n|\dot n\rangle=0$. So $\langle n|\dot n\rangle=-i\dot\gamma_n$ with
    $\gamma_n$ real, and $c_n(t)=c_n(0)e^{i\gamma_n(t)}$ has modulus fixed
-   at $|c_n(0)|$ for all time, exactly as a state that never leaves level
-   $n$ requires.
+   at $|c_n(0)|$ for all time.
 
-   The hypothesis actually being used is worth naming, because it is easy
-   to violate by accident. The argument needs $|n(t)\rangle$ to be
+   The hypothesis used here is easy to violate by accident. The argument needs $|n(t)\rangle$ to be
    normalized at *every* $t$, not just at $t=0$. Feed the same loop
    integral a family of eigenvectors whose norm drifts (what a numerical
    eigensolver hands back if you forget to renormalize each step) and
    $\mathrm{Re}\langle n|\dot n\rangle\neq0$, producing a spurious
-   apparent decay of $c_n$ that has nothing to do with leakage between
+   apparent decay or growth of $c_n$ that has nothing to do with leakage between
    levels. The cure is to renormalize before differencing, not to discard
-   the real part by hand. The discretized computation in this lesson is
-   immune to it for free, since it reads the *argument* of each overlap
-   and never looks at the modulus.
+   the real part by hand. The loop sum used above reads only the *argument*
+   of each overlap, so a drifting norm can't affect it.
 
    </details>
 
@@ -424,16 +432,16 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   It predicts $\gamma\to0$, and quadratically, which is the part worth
-   getting right:
+   It predicts $\gamma\to0$, quadratically:
 
    $$
-   \Omega=2\pi(1-\cos\theta)=4\pi\sin^2(\theta/2)\approx\pi\theta^2,
-   \qquad \gamma=-\tfrac12\Omega\approx-\tfrac{\pi\theta^2}{2}.
+   \begin{aligned}
+   \Omega&=2\pi(1-\cos\theta)=4\pi\sin^2(\theta/2)\approx\pi\theta^2, \\
+   \gamma&=-\tfrac12\Omega\approx-\tfrac{\pi\theta^2}{2}.
+   \end{aligned}
    $$
 
-   Intuition agrees, and the quadratic behaviour is what makes the
-   agreement meaningful. A small cap on a sphere is well approximated by a
+   Intuition agrees. A small cap on a sphere is well approximated by a
    flat disk of radius $\theta$, whose area is $\pi\theta^2$: the phase
    tracks enclosed *area*, not the loop's circumference $2\pi\sin\theta$,
    which vanishes only linearly. Halving the cone angle therefore quarters
@@ -445,7 +453,7 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    at $\theta=10°$, $\gamma\approx-0.0477$, and $\pi\theta^2/2$ with
    $\theta=10°=0.1745$ rad gives $0.0478$.
 
-   The far more interesting limit is the other degenerate one. As
+   The other degenerate limit is more interesting. As
    $\theta\to\pi$ the loop again shrinks to a point, this time around the
    south pole, so the phase must again be unobservable. The formula gives
    $\Omega\to4\pi$ and $\gamma\to-2\pi$, which is not zero but is zero
@@ -454,16 +462,16 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    $\theta=\pi$ came out an exact multiple of $2\pi$. It had to: the same
    physical loop can be regarded as enclosing either the cap of solid
    angle $\Omega$ or its complement $4\pi-\Omega$, with opposite
-   orientation, and the two answers differ by $2\pi$. That ambiguity being
-   invisible is Dirac's monopole quantization condition wearing different
-   clothes, and it is the reason the coefficient in $\gamma=-\tfrac12\Omega$
+   orientation, and the two answers differ by $2\pi$. That ambiguity has to
+   be invisible, which is the argument behind Dirac's monopole quantization
+   condition, and it is why the coefficient in $\gamma=-\tfrac12\Omega$
    cannot be adjusted freely.
 
-   One thing not to conclude: that a small cone makes the geometric phase
-   negligible in practice. It is small per loop, but it is coherent and
+   A small cone doesn't make the geometric phase negligible in practice. It
+   is small per loop, but it is coherent and
    path-dependent rather than random, so $N$ circuits of the same small
-   cone accumulate $N\gamma$. And nothing else obstructs running many of
-   them, since $|\dot{\hat n}|=\omega\sin\theta\to0$ makes the
+   cone accumulate $N\gamma$. Adiabaticity does not stand in the way of
+   running many of them, since $|\dot{\hat n}|=\omega\sin\theta\to0$ makes the
    adiabaticity condition *easier* to satisfy for a narrow cone, not
    harder.
 
@@ -497,13 +505,13 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    $|E_n-E_m|=\hbar\omega_0$. Hence
 
    $$
-   |\langle m|\dot H|n\rangle|=\frac{\hbar\omega_0\,\omega\sin\theta}{2},
-   \qquad
-   |\langle m|\dot n\rangle|=\frac{|\langle m|\dot H|n\rangle|}{|E_n-E_m|}=\frac{\omega\sin\theta}{2}.
+   \begin{aligned}
+   |\langle m|\dot H|n\rangle|&=\frac{\hbar\omega_0\,\omega\sin\theta}{2}, \\
+   |\langle m|\dot n\rangle|&=\frac{|\langle m|\dot H|n\rangle|}{|E_n-E_m|}=\frac{\omega\sin\theta}{2}.
+   \end{aligned}
    $$
 
-   Read that second result carefully, because it names the tempting wrong
-   turn. The leakage *rate* $\langle m|\dot n\rangle$ does not depend on
+   The second result rules out a tempting wrong turn. The leakage *rate* $\langle m|\dot n\rangle$ does not depend on
    $\omega_0$ at all. Raising the field strength enlarges the denominator
    $E_n-E_m$, but it enlarges $\langle m|\dot H|n\rangle$ by precisely the
    same factor, since a stronger field means the Hamiltonian itself is
@@ -512,7 +520,7 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    $\langle m|\dot n\rangle$ predicts, wrongly, that field strength is
    irrelevant.
 
-   The suppression lives one step further on. In the exact equation
+   The suppression comes one step later. In the exact equation
    $\dot c_m=-c_m\langle m|\dot m\rangle-\sum_{n\neq m}c_n\langle m|\dot
    n\rangle e^{i(\theta_n-\theta_m)}$, what matters is not the
    instantaneous rate but the *accumulated* transfer
@@ -531,12 +539,11 @@ tiny gap needs a much slower sweep than one with a large gap, at the
    the gap in the adiabaticity condition
    $\hbar|\langle m|\dot H|n\rangle|\ll|E_n-E_m|^2$ comes from: one power
    converts $\dot H$ into a rate of change of eigenvectors, and the second
-   is the price the rapidly rotating relative dynamical phase charges for
-   letting any of that leakage actually build up.
+   comes from the rapidly rotating relative dynamical phase, which keeps
+   that leakage from building up.
 
-   With the numbers in front of you the stated condition is now exact
-   rather than qualitative: transfer amplitude $\sim\omega\sin\theta/2\omega_0$,
-   so $\omega\ll\omega_0$ suffices for every $\theta$, and a narrow or
+   So the transfer amplitude is $\sim\omega\sin\theta/2\omega_0$ and
+   $\omega\ll\omega_0$ suffices for every $\theta$, and a narrow or
    nearly-polar cone ($\sin\theta$ small) is more forgiving still. Doubling
    $\omega_0$ at fixed $\omega$ halves the leakage amplitude and quarters
    the leaked probability, which is why strong-field, large-gap systems
@@ -548,27 +555,18 @@ tiny gap needs a much slower sweep than one with a large gap, at the
 
 ## Summary
 
-- The adiabatic theorem follows directly from expanding
+- Expanding
   $|\psi(t)\rangle=\sum_nc_n(t)e^{i\theta_n(t)}|n(t)\rangle$ in the
-  Schrödinger equation: inter-level coupling
-  $\langle m|\dot n\rangle=\langle m|\dot H|n\rangle/(E_n-E_m)$ is
-  suppressed whenever $\hbar|\langle m|\dot H|n\rangle|\ll|E_n-E_m|^2$.
+  Schrödinger equation shows the coupling between levels,
+  $\langle m|\dot n\rangle=\langle m|\dot H|n\rangle/(E_n-E_m)$.
+- The adiabatic theorem is a limit: for $H(t/T)$ with a gap that stays
+  open, the leakage goes to $0$ as $T\to\infty$. The local estimate
+  $\hbar|\langle m|\dot H|n\rangle|\ll|E_n-E_m|^2$ is a heuristic, and it
+  fails under resonant driving.
 - The same derivation's $n=m$ term is a purely imaginary
   $\langle n|\dot n\rangle$, giving a real, path-dependent (not
   time-dependent) phase $\gamma_n$: the geometric, or Berry, phase.
 - For spin-$\tfrac12$ dragged around a cone by a slowly rotating field,
-  $\gamma=-\tfrac12\Omega$ ($\Omega$ the solid angle traced), verified
-  here as a real discretized loop integral over real Bloch-sphere
-  states, matching the closed-form prediction to within
-  $4.3\times10^{-7}$ across every angle swept.
-
-## Minimal-Uncertainty States Under the Same Lens
-
-<NextDiscovery>
-  [Coherent and Squeezed States](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/coherent-and-squeezed-states)
-  leaves slow time-dependence for a different route to the classical
-  limit: the oscillator states whose expectation values follow a
-  classical trajectory exactly, and which stay minimum-uncertainty while
-  doing it. Berry phase was geometry in parameter space; this is geometry
-  in phase space.
-</NextDiscovery>
+  $\gamma=-\tfrac12\Omega$ ($\Omega$ the solid angle traced). A $3000$-step
+  loop sum over Bloch-sphere states agrees to within $4.3\times10^{-7}$ at
+  the seven angles plotted.

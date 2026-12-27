@@ -14,12 +14,12 @@ export const fineStructureTwoEffects: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which two physical effects combine to produce hydrogen's fine structure?",
+    prompt: "Which two of the main effects combine to produce hydrogen's fine structure?",
     options: [
       { id: "a", text: "Spin-orbit coupling and a relativistic kinetic energy correction" },
       { id: "b", text: "The Pauli exclusion principle and electron-electron repulsion" },
       { id: "c", text: "Nuclear spin and the Zeeman effect from an external magnetic field" },
-      { id: "d", text: "Centrifugal barrier and the boundary condition u(0)=0" },
+      { id: "d", text: "Centrifugal barrier and the boundary condition $u(0) = 0$" },
     ],
   },
   answer: {
@@ -28,22 +28,22 @@ export const fineStructureTwoEffects: MultipleChoiceProblem = {
     optionFeedback: {
       b: "Exclusion and electron-electron repulsion require more than one electron. Hydrogen has only one, so neither bears on hydrogen's own fine structure.",
       c: "Fine structure needs no external field and no nuclear spin. It arises from the electron's own spin coupling to its orbital motion, and is present with no external field at all.",
-      d: "Both of these are already accounted for in this course's non-relativistic treatment, so neither is one of the corrections fine structure adds.",
+      d: "Both of these are already accounted for in the non-relativistic treatment, so neither is one of the corrections fine structure adds.",
     },
-    defaultIncorrectFeedback: "Fine structure is specifically the combination of spin-orbit coupling and the leading relativistic kinetic-energy correction.",
+    defaultIncorrectFeedback: "Fine structure's two main effects are spin-orbit coupling and the leading relativistic kinetic-energy correction.",
   },
   hints: [
     { text: "One effect involves the electron's spin interacting with its own orbital motion." },
-    { text: "The other comes from replacing p²/2m with the true relativistic kinetic energy expression." },
+    { text: "The other comes from replacing $p^{2}/2m$ with the true relativistic kinetic energy expression." },
     { text: "Neither requires more than one electron or an external field." },
   ],
   solution: {
-    steps: [{ description: "Fine structure is the sum of spin-orbit coupling, the L·S term, and the leading relativistic correction to the kinetic energy. Both are intrinsic to a single electron moving in the Coulomb field." }],
+    steps: [{ description: "The two main effects in fine structure are spin-orbit coupling, the $L\\cdot S$ term, and the leading relativistic correction to the kinetic energy. Both are intrinsic to a single electron moving in the Coulomb field. A complete calculation also includes the Darwin term, of the same order, which affects only $s$ states." }],
     finalAnswer: "Spin-orbit coupling and the leading relativistic kinetic energy correction.",
   },
   explanation: {
     correctIdea: "Both pieces of fine structure are single-electron effects, present in isolated hydrogen with no external field and no second electron.",
-    whyCorrect: "Both corrections come from taking the electron's own relativity seriously: one from the momentum expansion of the relativistic kinetic energy, the other from the field the electron sees in its own rest frame coupling to its spin. Neither needs a second electron or an applied field.",
+    whyCorrect: "Both corrections come from taking the electron's own relativity seriously: one from the momentum expansion of the relativistic kinetic energy, the other from the field the electron sees in its own rest frame coupling to its spin. Neither needs a second electron or an applied field. A complete accounting adds a third term of the same order, the Darwin term, which affects only s states.",
     whyWrong: [
       { optionId: "b", text: "Needs more than one electron. Hydrogen has one, so neither effect has anything to act on." },
       { optionId: "c", text: "Needs an external field. Fine structure is there with the field switched off; the Zeeman effect is a separate, applied-field splitting." },

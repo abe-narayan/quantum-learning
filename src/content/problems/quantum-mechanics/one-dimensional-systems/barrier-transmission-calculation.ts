@@ -14,17 +14,17 @@ export const barrierTransmissionCalculation: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For E = 6, V0 = 3, and barrier width L = 1 (natural units), find the transmission probability T.",
+    prompt: "For $E = 6$, $V_{0} = 3$, and barrier width $L = 1$ (natural units), find the transmission probability T.",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value: 0.95156,
     tolerance: 0.0005,
-    incorrectFeedback: "Compute k2=sqrt(2(E-V0)) first, then T = [1 + V0^2*sin^2(k2*L)/(4*E*(E-V0))]^(-1).",
+    incorrectFeedback: "Compute $k_2=\\sqrt{2(E-V_0)}$ first, then $T = \\left[1 + \\dfrac{V_0^2\\sin^2(k_2L)}{4E(E-V_0)}\\right]^{-1}$.",
     nearMisses: [
-      { value: 0.0484, tolerance: 0.001, feedback: "That is R = 1 − T, the reflection probability. The question asks for transmission." },
-      { value: 1, feedback: "T = 1 happens only on resonance, where sin(k₂L) vanishes. Here k₂L ≈ 2.45 radians, so the sine is nowhere near zero and a little flux reflects." },
+      { value: 0.0484, tolerance: 0.001, feedback: "That is $R = 1 - T$, the reflection probability. The question asks for transmission." },
+      { value: 1, feedback: "$T = 1$ happens only on resonance, where $\\sin(k_{2}L)$ vanishes. Here $k_{2}L \\approx 2.45$ radians, so the sine is nowhere near zero and a little flux reflects." },
     ],
   },
   hints: [
@@ -42,6 +42,6 @@ export const barrierTransmissionCalculation: NumericProblem = {
   explanation: {
     correctIdea: "Away from resonance, transmission is high but not exactly 1 for this moderately thin barrier.",
     whyCorrect: "Direct substitution into the derived closed-form formula.",
-    whyWrong: ["Using the E<V0 tunneling formula (exponential decay) instead of this E>V0 formula would give a qualitatively wrong, and much smaller, answer. The physics differs between the two regimes."],
+    whyWrong: ["Using the $E < V_{0}$ tunneling formula (exponential decay) instead of this $E > V_{0}$ formula would give a qualitatively wrong, and much smaller, answer. The physics differs between the two regimes."],
   },
 };

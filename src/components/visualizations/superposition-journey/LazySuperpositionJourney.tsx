@@ -9,7 +9,7 @@ const SuperpositionJourney = dynamic(
   () => import("./SuperpositionJourney").then((mod) => mod.SuperpositionJourney),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="superposition-journey" variant="standard" />,
   }
 );
 
@@ -27,7 +27,7 @@ export function LazySuperpositionJourney() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <SuperpositionJourney /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <SuperpositionJourney /> : <SimulatorSkeleton name="superposition-journey" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

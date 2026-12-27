@@ -15,8 +15,8 @@ export const whyBerryPhaseIsRateIndependent: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Using the lesson's derivation γ_n(t) = i∫⟨n(t')|ṅ(t')⟩dt', explain why the Berry phase after one full loop depends only on the loop's shape in parameter space, not on how quickly or slowly that loop is traversed, provided the adiabatic condition holds throughout.",
-    placeholder: "Rewrite the time integral as a path integral using the chain rule...",
+      "Using $\\gamma_n(t) = i\\int\\langle n(t')|\\dot n(t')\\rangle\\,dt'$, explain why the Berry phase after one full loop depends only on the loop's shape in parameter space, not on how quickly or slowly that loop is traversed, provided the adiabatic condition holds throughout.",
+    placeholder: "Start from what the integral depends on...",
   },
   answer: {
     type: "conceptual",
@@ -38,27 +38,27 @@ export const whyBerryPhaseIsRateIndependent: ConceptualProblem = {
       },
     ],
     incorrectFeedback:
-      "The formula γ_n = i∫⟨n|ṅ⟩dt still has a dt in it, so the claim cannot be read off; it has to be derived. Rewrite ⟨n|ṅ⟩ using the fact that |n⟩ depends on t only through the Hamiltonian's slow variables, then see what happens to the dt. What is left has no dt in it at all: it runs along the curve drawn in variable space, and the answer should say why an object of that shape cares about the curve and nothing else.",
-    partialFeedback: "Good start. Now join the two halves: say what the rewriting leaves behind once dt has cancelled, and why an object of that form carries no leftover dependence on how long the traversal took.",
+      "The formula $\\gamma_n = i\\int\\langle n|\\dot n\\rangle\\,dt$ still has a dt in it, so the claim cannot be read off; it has to be derived. Rewrite $\\langle n|\\dot n\\rangle$ using the fact that $|n\\rangle$ depends on t only through the Hamiltonian's slow variables, then see what happens to the dt. What is left has no dt in it at all: it runs along the curve drawn in variable space, and the answer should say why an object of that shape cares about the curve and nothing else.",
+    partialFeedback: "Good start. Now join the two halves: say what the rewriting leaves behind once dt has canceled, and why an object of that form carries no leftover dependence on how long the traversal took.",
     modelAnswers: [
       "Use the chain rule to write the time derivative of |n> as dn/dR times dR/dt. The dt cancels against the dR/dt, so the time integral becomes a line integral around the closed path in parameter space. There is no t left anywhere, so the answer is independent of how fast you traverse the loop.",
       "Rewriting in terms of the parameters R turns it into a path integral over the curve, and nothing about the speed survives the rewrite. So the phase depends on the loop's shape and not on the rate.",
     ],
   },
   hints: [
-    { text: "⟨n|ṅ⟩ = ⟨n|∇_R n⟩·(dR/dt), by the chain rule, where R are the Hamiltonian's slowly-varying parameters." },
-    { text: "Substitute that into γ_n and cancel the dt's. What kind of object are you left integrating over?" },
+    { text: "$\\langle n|\\dot n\\rangle = \\langle n|\\nabla_R n\\rangle\\cdot(dR/dt)$, by the chain rule, where R are the Hamiltonian's slowly-varying parameters." },
+    { text: "Substitute that into $\\gamma_n$ and cancel the dt's. What kind of object are you left integrating over?" },
     { text: "An object of that kind depends on the curve drawn in R-space and not on how the curve is parametrised. It is the same fact that makes ordinary work integrals what they are." },
   ],
   solution: {
     steps: [
-      { description: "Write γ_n = i∫₀ᵀ⟨n(t')|ṅ(t')⟩dt', and use the chain rule ṅ = (∂n/∂R)·(dR/dt) for the Hamiltonian's slow parameters R(t)." },
-      { description: "Then γ_n = i∫₀ᵀ⟨n|∂n/∂R⟩·(dR/dt)dt = i∮_C⟨n|∂n/∂R⟩·dR, a genuine path integral over the curve C that R(t) traces in parameter space." },
-      { description: "The explicit dt cancelled entirely: the integral is now a sum over infinitesimal displacements dR along the path, with no reference left to how much time each displacement took." },
-      { description: "So retracing the exact same path C twice as slowly (twice the total T, but the same geometric curve) gives the identical γ_n. Only the loop's shape matters, provided adiabaticity holds throughout so the instantaneous-eigenstate expansion stays valid." },
+      { description: "Write $\\gamma_n = i\\int_0^T\\langle n(t')|\\dot n(t')\\rangle\\,dt'$, and use the chain rule ṅ = $(\\partial n/\\partial R)\\cdot(dR/dt)$ for the Hamiltonian's slow parameters $R(t)$." },
+      { description: "Then $\\gamma_n = i\\int_0^T\\langle n|\\partial n/\\partial R\\rangle\\cdot(dR/dt)\\,dt = i\\oint_C\\langle n|\\partial n/\\partial R\\rangle\\cdot dR$, a path integral over the curve $C$ that $R(t)$ traces in parameter space." },
+      { description: "The explicit dt canceled entirely: the integral is now a sum over infinitesimal displacements dR along the path, with no reference left to how much time each displacement took." },
+      { description: "So retracing the exact same path C twice as slowly (twice the total T, but the same geometric curve) gives the identical $\\gamma_n$. Only the loop's shape matters, provided adiabaticity holds throughout so the instantaneous-eigenstate expansion stays valid." },
     ],
     finalAnswer:
-      "The chain rule converts the time integral i∫⟨n|ṅ⟩dt into a path integral i∮⟨n|∂n/∂R⟩·dR with no leftover dt, so γ_n depends only on the loop's shape in parameter space, not on the traversal speed.",
+      "The chain rule converts the time integral $i\\int\\langle n|\\dot n\\rangle\\,dt$ into a path integral $i\\oint\\langle n|\\partial n/\\partial R\\rangle\\cdot dR$ with no leftover dt, so $\\gamma_n$ depends only on the loop's shape in parameter space, not on the traversal speed.",
   },
   explanation: {
     correctIdea: "This is why Berry's phase is called geometric: it is a property of the curve in parameter space, not a rate, in the same sense that a line integral of a vector field along a fixed path is independent of how fast you walk it.",

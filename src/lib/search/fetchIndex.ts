@@ -1,3 +1,4 @@
+import { unpackIndex, type PackedIndex } from "./pack";
 import type { SearchEntry } from "./types";
 
 /**
@@ -18,8 +19,9 @@ export function fetchSearchIndex(): Promise<SearchEntry[]> {
         if (!response.ok) {
           throw new Error(`Failed to load search index: ${response.status} ${response.statusText}`);
         }
-        return response.json() as Promise<SearchEntry[]>;
+        return response.json() as Promise<PackedIndex>;
       })
+      .then(unpackIndex)
       .catch((error: unknown) => {
         cachedIndex = null;
         throw error;

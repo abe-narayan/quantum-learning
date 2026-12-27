@@ -56,9 +56,9 @@ export const whichVariantStillGives00: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "c",
     optionFeedback: {
-      a: "This concentrates onto $|10\\rangle$ instead (the previous problem in this set works this out directly).",
+      a: "This concentrates onto $|10\\rangle$ instead: $Z$ on qubit 0 turns $|+\\rangle\\otimes|+\\rangle$ into $|-\\rangle\\otimes|+\\rangle$, which the second $H\\otimes H$ sends to $|1\\rangle\\otimes|0\\rangle$.",
       b: "This concentrates onto $|11\\rangle$: $Z\\otimes Z$ turns $|+\\rangle\\otimes|+\\rangle$ into $|-\\rangle\\otimes|-\\rangle$, and $H|-\\rangle=|1\\rangle$ for both factors.",
-      d: "Measuring partway through destroys the superposition the interference depends on. The result is a random definite outcome rather than a guaranteed one, the mistake the lesson's Common Mistakes section warns about.",
+      d: "Measuring qubit 1 partway through destroys the superposition its interference depends on. The result is $|00\\rangle$ or $|01\\rangle$ with equal odds, not a guaranteed $|00\\rangle$, the mistake the lesson's warning about measuring partway through describes.",
     },
     defaultIncorrectFeedback: "Work out what each alternative does to the intermediate $|+\\rangle\\otimes|+\\rangle$ state before the second $H\\otimes H$.",
   },
@@ -80,7 +80,7 @@ export const whichVariantStillGives00: MultipleChoiceProblem = {
     whyWrong: [
       { optionId: "a", text: "Moves the $Z$ to the other qubit, which concentrates onto $|10\\rangle$ rather than $|00\\rangle$." },
       { optionId: "b", text: "Phases both qubits, so both final outcomes flip and the state concentrates onto $|11\\rangle$." },
-      { optionId: "d", text: "Measures partway through, which destroys the superposition the interference depends on. The outcome becomes random rather than certain." },
+      { optionId: "d", text: "Measures qubit 1 partway through, so its final bit becomes a coin flip and $|00\\rangle$ comes out only half the time." },
     ],
   },
 };

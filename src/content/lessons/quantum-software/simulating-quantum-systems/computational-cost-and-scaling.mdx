@@ -9,79 +9,92 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Computational Cost & Scaling",
   description:
-    "Computed exactly, not estimated: state-vector memory is 16×2ⁿ bytes, crossing 1 petabyte around 50 qubits, and per-gate cost scales the same way, since every gate application touches every one of the 2ⁿ amplitudes at least once.",
+    "Why simulating n qubits takes 16 × 2ⁿ bytes, which is 18 petabytes at 50 qubits.",
   course: "simulating-quantum-systems",
   module: "computational-cost-and-scaling",
   order: 1,
   difficulty: "intermediate",
-  estimatedMinutes: 20,
+  estimatedMinutes: 25,
   prerequisites: ["quantum-software/simulating-quantum-systems/state-vector-simulation"],
   objectives: [
     "Compute exact memory requirements for state-vector simulation at a given qubit count",
-    "Explain why each gate application costs O(2ⁿ), and how this compounds over a full circuit",
+    "Explain why each gate application costs $O(2^n)$, and how this compounds over a full circuit",
     "State at what rough qubit count state-vector simulation becomes infeasible on real classical hardware, and why",
   ],
 };
 
 <LessonHook eyebrow="Nature isn't classical, dammit">
-Feynman's 1981 diagnosis of why simulating an n-particle quantum system on an ordinary computer requires resources that grow like 2ⁿ, no matter how clever the algorithm: "If you want to make a simulation of nature, you'd better make it quantum mechanical."
+The full state of 30 qubits fits in about 17 GB of memory. Fifty qubits need about 18 PB, because each added qubit doubles the number of amplitudes a state-vector simulator has to store.
 </LessonHook>
 
-## Feynman's Objection, Costed
+## Why simulating quantum systems is expensive
 
-In 1981, at a keynote co-organized by MIT and IBM, Feynman put his
-finger on the reason a quantum computer might be worth building at all.
-His diagnosis: simulating an $n$-particle quantum system on an ordinary
-computer seems to require resources that grow like $2^n$, no matter how
-clever the algorithm, because the system's state has that many
-independent numbers in it. His proposed fix was blunt: "nature isn't
-classical, dammit, and if you want to make a simulation of nature,
-you'd better make it quantum mechanical." This lesson is the other side
-of that same coin: it puts exact figures on the classical price tag
-Feynman was pointing at, using this platform's own engine as the
-receipts.
+In 1981, at a keynote co-organized by MIT and IBM, Feynman said why a
+quantum computer might be worth building at all. Simulating an
+$n$-particle quantum system on an ordinary computer seems to require
+resources that grow like $2^n$, because the system's state has that many
+independent numbers in it. Nobody has proved that no classical method can
+do better, but no efficient general one is known. His proposed fix was
+blunt, to simulate nature with a machine that is itself quantum
+mechanical: "If you want to make a simulation of nature, you'd better
+make it quantum mechanical."
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/1/1a/RichardFeynman-PaineMansionWoods1984_copyrightTamikoThiel_bw.jpg"
+  src="/images/photos/richardfeynman-painemansionwoods1984-copyrighttamikothiel-bw.webp"
+  width={330}
+  height={380}
   alt="Richard Feynman photographed in 1984 at the Paine Estate in Waltham, Massachusetts, during his consulting work for Thinking Machines Corporation"
-  caption="Feynman in 1984, a few years after his 1981 keynote, consulting for Thinking Machines Corporation on the design of the Connection Machine, a massively parallel classical supercomputer built partly to attack the same simulation problem he'd identified."
-  credit="Photo © Tamiko Thiel"
+  caption="Feynman in 1984, a few years after his 1981 keynote, consulting for Thinking Machines Corporation on the Connection Machine, a massively parallel classical computer that he helped push toward physics simulation."
+  title="Richard Feynman, Paine Mansion Woods, 1984"
+  credit="Tamiko Thiel (© 1984)"
   creditUrl="https://commons.wikimedia.org/wiki/File:RichardFeynman-PaineMansionWoods1984_copyrightTamikoThiel_bw.jpg"
   license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
 />
 
-State-Vector Simulation named the technique this course has used since
-lesson one. Every number below follows from a single fact already built
-into this platform's engine: `applySingleQubitGate` iterates over every
-amplitude in the state (Circuit Representation in Code's underlying
-implementation), an $O(2^n)$ operation, every single time. That is
-Feynman's argument run as code instead of asserted from a podium.
+A state-vector simulator stores all $2^n$ amplitudes, and applying even a single-qubit gate iterates over every one of them, an $O(2^n)$ operation. The memory and time figures both come from those two facts.
 
-## Memory and Time, Both Exponential
+## Memory and time needed for state-vector simulation
+
+<PredictBeforeReveal
+  question="Going from 20 to 30 qubits is only 10 more qubits. Roughly how much more memory does a state-vector simulation need?"
+  options={[
+    { label: "About 10× more", value: "10x" },
+    { label: "About 1000× more", value: "1000x" },
+    { label: "About 1,000,000× more", value: "million" },
+  ]}
+  correctValue="1000x"
+  explanation="Each additional qubit doubles the amplitude count, so 10 more qubits multiplies memory by $2^{10} = 1024$. That's the jump the table below shows: ~16.8 MB at 20 qubits becomes ~17.2 GB at 30, a ~1024× increase from adding ten qubits."
+/>
 
 ### Memory cost
 
 Each complex <Term id="amplitude">amplitude</Term> is two double-precision floats (real and
-imaginary), 8 bytes each: 16 bytes per amplitude. Total memory:
-$16\times2^n$ bytes.
+imaginary), 8 bytes each: 16 bytes per amplitude. The whole state vector
+takes
+
+$$
+M = 16\times2^{n}\ \text{bytes}
+$$
+
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$M$</dt>
+<dd>is the memory for the state vector alone,</dd>
+<dt>$16$</dt>
+<dd>is the number of bytes in one double-precision complex amplitude,</dd>
+<dt>$n$</dt>
+<dd>is the number of qubits.</dd>
+</dl>
+</div>
 
 Production simulators often let you drop to single precision, storing
-each amplitude as two 32-bit floats for 8 bytes instead of 16. It is
-worth knowing what that buys, because the answer is the whole lesson in
-one line: $8\times2^{n+1}=16\times2^n$, so halving the bytes per
-amplitude buys **exactly one more qubit**. Every figure below shifts one
-column and nothing else changes.
-
-<PredictBeforeReveal
-  question="Going from 20 to 30 qubits is only 10 more qubits. Roughly how much more memory does that cost?"
-  options={[
-    { label: "About 10× more", value: "10x" },
-    { label: "About 1000× more (2¹⁰)", value: "1000x" },
-    { label: "About 1,000,000× more", value: "million" },
-  ]}
-  correctValue="1000x"
-  explanation="Each additional qubit doubles the amplitude count, so 10 more qubits multiplies memory by 2¹⁰ = 1024. That's the jump the table below shows: ~16.8 MB at 20 qubits becomes ~17.2 GB at 30, a ~1024× increase from adding a number of qubits you could count on two hands."
-/>
+each amplitude as two 32-bit floats for 8 bytes instead of 16. Since
+$8\times2^{n+1}=16\times2^n$, halving the bytes per amplitude gains you
+**exactly one more qubit**. Every memory figure below halves, and nothing
+else about the scaling changes.
 
 | Qubits | Amplitudes | Memory |
 |---|---|---|
@@ -91,16 +104,12 @@ column and nothing else changes.
 | 50 | ~1.13 quadrillion | ~18.0 PB |
 
 The crossover from "runs on a laptop" (20 qubits) to "needs a serious
-research cluster" (40 qubits) to "exceeds essentially any single
-existing system's storage" (50 qubits) spans just 30 additional qubits.
-This is what "exponential" concretely looks like. The table above shows
-four snapshots; the curve below is every qubit count from 10 to 50,
-each point computed directly from `stateVectorMemoryBytes`, plotted on
-a log scale (a straight line here means *exponential* growth in the
-underlying, un-logged bytes):
+research cluster" (40 qubits) to "needs more memory than almost any supercomputer of the mid-2020s has" (50 qubits) spans just 30 additional qubits.
+Plotted on a log scale, exponential growth is a straight line:
 
 <ParametricCurve
   ariaLabel="State-vector memory (log10 bytes) vs qubit count, 10 to 50 qubits"
+  caption="Memory for a double-precision state vector, 16·2ⁿ bytes, computed at every even qubit count. The dashed lines mark 1 GB (10⁹ bytes) and 1 PB (10¹⁵ bytes)."
   xAxisLabel="qubit count n"
   yAxisLabel="log₁₀(bytes)"
   frames={[
@@ -109,7 +118,6 @@ underlying, un-logged bytes):
       series: [
         {
           label: "log₁₀(memory in bytes)",
-          color: "brand",
           points: Array.from({ length: 21 }, (_, i) => 10 + i * 2).map((n) => ({ x: n, y: Math.log10(stateVectorMemoryBytes(n)) })),
         },
       ],
@@ -121,92 +129,90 @@ underlying, un-logged bytes):
   ]}
 />
 
-Trace the line from 30 qubits: it crosses from gigabyte territory into
-petabyte territory by 50 qubits, the same "narrow 20-qubit span" the
-table already states, now visible as a slope where the table gave four
-isolated rows.
+The line passes 1 GB near 26 qubits and 1 PB near 46.
 
 ### Time cost per gate, and per circuit
 
-Every gate application (Circuit Representation in Code's
-`applySingleQubitGate`/`applyCNOT`) touches every amplitude, an $O(2^n)$
-operation. A full circuit with `numGates` sequential gates costs roughly
-$\text{numGates}\times2^n$ total floating-point operations, computed
-directly by this platform's `estimatedGateFlops`. Combined with
-Scaling Challenges' compounding-fidelity-error result, this is a second,
-independent reason deep circuits are expensive: not just accumulating
-physical error on real hardware, but accumulating classical simulation
-cost too, if simulating instead of running on hardware.
+Every gate application in a state-vector simulator, one qubit or two,
+touches every amplitude, an $O(2^n)$ operation. A full circuit with $N$
+sequential gates costs roughly $N\times2^n$ total floating-point operations
+(counting one operation per amplitude update and ignoring the constant work
+per update). Combined with Scaling Challenges' compounding-fidelity-error result, this is a second, independent reason deep circuits are expensive: the classical simulation cost accumulates gate by gate, alongside the physical error that accumulates on real hardware.
 
-### Where the wall bites
+### How many qubits can be simulated?
 
-State-vector simulation is practical up to roughly 30-40 qubits on
+State-vector simulation is practical up to roughly 30–40 qubits on
 serious classical hardware (well beyond a laptop, but within reach of
 research computing clusters), and essentially impossible beyond about
 50, for any currently existing or plausible near-future classical
 computer. This concrete range is why <Term id="quantum-advantage-supremacy">quantum advantage</Term> experiments
-specifically target circuits in or beyond this regime: it's the qubit
-count at which *no* classical simulation technique (including the more
-sophisticated approaches the rest of this course covers) can
-straightforwardly keep up.
+target circuits in or beyond this regime. Qubit count alone is not
+enough, since a weakly entangled 50-qubit circuit is easy for the tensor
+networks this course covers next, and a circuit built only from Clifford
+gates is easy however entangled it gets. Those experiments therefore use
+circuits that entangle quickly and include non-Clifford gates.
 
-The table's bottom row is what makes "essentially impossible" the right
-phrase rather than a rhetorical one. 18 PB is not a figure anyone
-reaches by fitting more memory to an existing machine. Through the
-mid-2020s the largest supercomputers carried total memory measured in
-single-digit petabytes, so a 50-qubit state vector exceeds the whole
-memory of any one of them, and it buys one state vector with no gate
-applied to it yet.
+18 PB, the bottom row of the table, is not a figure anyone reaches by
+fitting more memory to an ordinary machine. Argonne's Aurora,
+among the largest supercomputers of the mid-2020s, carries about 20 PB
+across more than ten thousand nodes. A 50-qubit state vector would take
+nearly all of its CPU and GPU memory, for one state vector with no gate
+applied to it yet, and 51 qubits would not fit at all.
 
-## A Wall No Implementation Can Move
+## Why the state vector has 2ⁿ entries
 
 This cost is not a limitation of any particular implementation choice.
 It's a direct consequence of quantum mechanics' own structure: an
 $n$-qubit state has $2^n$ independent complex degrees of freedom
 (Mathematical Foundations' tensor-product dimension counting), and
-representing that exactly requires storing all of them. This is, in one
-sense, why quantum computers are potentially powerful at all: classical
-memory cannot compress this information away for a generic state, the
-structural point Feynman was making in 1981, well before there was
-hardware capable of testing it directly.
+representing that exactly requires storing all of them. In one sense this
+is why quantum computers are potentially powerful at all. Classical
+memory cannot compress this information away for a generic state, which
+was Feynman's point in 1981, well before there was hardware that could
+test it.
 
-<ResearchConnection title="Choosing a qubit count to sit past the wall" source="Arute et al., Nature 574, 505-510 (2019)" url="https://www.nature.com/articles/s41586-019-1666-5">
-Google's 2019 Sycamore experiment used 53 qubits specifically: that
-qubit count was chosen to sit just past what any existing supercomputer
-could feasibly state-vector-simulate directly, a concrete instance of
-the wall this lesson computes. IBM subsequently argued a cleverer
-classical technique (not brute-force state-vector storage) could
-approximate the same task using disk space instead of RAM, a real
-dispute that illustrates the point above from the other side: pushing
-past this specific wall means abandoning exact state-vector simulation
-entirely, not just buying a bigger machine.
+The argument is about writing the whole state down. It does not show
+that every question about a circuit needs that much memory: a single
+output amplitude can be computed by summing over paths in memory that
+grows only polynomially, at the price of exponential time. No known
+classical method makes both cheap for a general circuit.
+
+<ResearchConnection title="Google's 53-qubit experiment" source="Arute et al., Nature 574, 505-510 (2019)" url="https://www.nature.com/articles/s41586-019-1666-5">
+Google's 2019 Sycamore experiment ran on 53 qubits. The number was not
+picked for the classical calculation: the chip was built with 54 and one
+did not work. At 53 qubits a double-precision state vector takes about
+144 PB, far more than the RAM of any supercomputer of the day. IBM
+replied that the state need not stay in RAM. Using the disks of its
+Summit machine as well, it estimated that the full state vector could be
+simulated, every amplitude included, in about two and a half days, though
+it did not carry out the run. Disk moves this wall by a few qubits, and
+then the same doubling resumes.
 </ResearchConnection>
 
-## Costing 500 Gates on Thirty-Five Qubits
+## Worked example: 500 gates on 35 qubits
 
 **A circuit runs 500 gates on 35 qubits. Roughly how many floating-point
 operations does exact state-vector simulation require?**
 
 $$
-\text{estimatedGateFlops}(35, 500) = 500\times2^{35} \approx 500\times3.44\times10^{10} \approx1.72\times10^{13}
+\begin{aligned}
+500\times2^{35} &\approx 500\times3.44\times10^{10} \\
+&\approx1.72\times10^{13}
+\end{aligned}
 $$
 
 About 17 trillion operations. On hardware performing $\sim10^{12}$
 operations per second (a fast modern system), this circuit alone would
-take roughly 17 seconds, for JUST 35 qubits and a modest 500 gates,
-illustrating how quickly even "reasonable-sounding" circuit sizes push
-into serious computational cost.
+take roughly 17 seconds, for only 35 qubits and a modest 500 gates.
 
-## Expecting Memory and Time to Fail at Different Sizes
+## Do memory and time run out at the same qubit count?
 
-<Callout type="note">
-**Treating memory and time cost as separate concerns with different
-qubit-count thresholds.** Both scale as $2^n$ from the *same* underlying
-fact (every gate touches every amplitude). They cross into
-"impractical" territory together, not independently.
-</Callout>
+Not necessarily. Both carry the same factor of $2^n$, from the *same*
+underlying fact (every gate touches every amplitude), but memory depends on
+the qubit count alone, while time also grows with the number of gates. A
+deep circuit can be slow at a size that still fits in RAM.
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming better classical hardware (more RAM, faster CPUs) meaningfully
 pushes back the qubit-count wall.** Because the cost is exponential, a
 10× hardware improvement buys only $\log_2(10)\approx3.3$ additional
@@ -214,7 +220,7 @@ qubits, a real but modest gain against exponential growth, not a
 solution to it.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the exact memory (in bytes) for a 25-qubit state-vector
    simulation. Then write that figure as a power of two, and say why the
@@ -224,13 +230,14 @@ solution to it.
    <summary>Answer</summary>
 
    $$
-   16\times2^{25} = 16\times33{,}554{,}432 = 536{,}870{,}912 \text{ bytes}.
+   \begin{aligned}
+   16\times2^{25} &= 16\times33{,}554{,}432 \\
+   &= 536{,}870{,}912 \text{ bytes}.
+   \end{aligned}
    $$
 
-   `stateVectorMemoryBytes(25)` returns exactly 536,870,912. That is
-   $2^{29}$ bytes, or 512 MiB exactly, which is a nice sanity check in
-   itself: $16=2^4$, so $16\times2^{25}=2^{29}$, and every entry in this
-   table is an exact power of two.
+   That is $2^{29}$ bytes, or 512 MiB, because $16=2^4$ and
+   $16\times2^{25}=2^{29}$. Every entry in this table is a power of two.
 
    Where the 16 comes from: one complex amplitude is two
    double-precision floats, real and imaginary, at 8 bytes each. Nothing
@@ -244,13 +251,11 @@ solution to it.
    qubits than this question's, and the answer has moved from "fits in
    RAM without thinking about it" to "needs a serious cluster."
 
-   The wrong turn is a units one, and it is easy to make in either
-   direction. The formula gives *bytes*. Reporting 33.5 million because
+   Mixing up units is the common mistake, and it is easy to make in either direction. The formula gives *bytes*. Reporting 33.5 million because
    you stopped at the amplitude count is off by the factor of 16, and
    reporting 536.9 MB rather than 512 MiB is not wrong but is a different
    convention: decimal megabytes and binary mebibytes differ by about
-   5%, which is worth naming explicitly whenever these figures are
-   compared against a machine's advertised memory.
+   5%, which matters whenever these figures are compared against a machine's advertised memory.
 
    </details>
 
@@ -264,11 +269,14 @@ solution to it.
    <summary>Answer</summary>
 
    $$
-   \text{numGates}\times2^{n} = 1000\times2^{30} = 1000\times1{,}073{,}741{,}824 \approx 1.07\times10^{12}.
+   \begin{aligned}
+   N\times2^{n} &= 1000\times2^{30} \\
+   &= 1000\times1{,}073{,}741{,}824 \\
+   &\approx 1.07\times10^{12}.
+   \end{aligned}
    $$
 
-   `estimatedGateFlops(30, 1000)` returns 1,073,741,824,000, about a
-   trillion floating-point operations.
+   That is about a trillion floating-point operations.
 
    At roughly $10^{12}$ operations per second on a fast modern system,
    that is on the order of a second of compute. Compare the lesson's
@@ -278,23 +286,22 @@ solution to it.
    extra gates multiplied the work by two, and the five fewer qubits
    divided it by $2^5=32$.
 
-   That asymmetry is the thing to take away. The circuit's *depth* enters
-   linearly, so doubling the gate count doubles the work. The *width*
+   The circuit's *depth* enters linearly, so doubling the gate count
+   doubles the work. The *width*
    enters exponentially, so five more qubits multiplies it by 32. A
    simulation that is uncomfortably slow can be rescued by shortening
    the circuit and cannot be rescued by anything at all if the problem
    is the qubit count.
 
-   The reason a single-qubit gate costs $O(2^n)$ rather than $O(1)$ is
-   worth restating, since it is the origin of the whole cost model.
-   `applySingleQubitGate` pairs up every amplitude with its
-   bit-flipped partner and rewrites both, so it reads and writes the
-   entire array. Nothing in the array announces which entries happen to
-   be zero, which is exactly what the lesson's worked 3-qubit Hadamard
+   Why does a single-qubit gate cost $O(2^n)$ and not $O(1)$? The whole
+   cost model comes from the answer. A single-qubit gate pairs up every
+   amplitude with its bit-flipped partner and rewrites both, so it reads
+   and writes the entire array. Nothing in the array announces which entries happen to
+   be zero, as the 3-qubit Hadamard in [State-Vector Simulation](/lessons/quantum-software/simulating-quantum-systems/state-vector-simulation)
    showed: one gate on one qubit, and all eight slots were touched.
 
-   The wrong turn is treating this as a running-time upper bound to be
-   compared against a real profile. It is a leading-order operation
+   Do not read the number as a running-time prediction to compare against
+   a real profile. It is a leading-order operation
    count, and a real simulator's wall-clock time is usually dominated by
    memory bandwidth rather than arithmetic, since it is streaming
    gigabytes through a pipeline that does two multiplies per element. The
@@ -304,7 +311,7 @@ solution to it.
 
 3. If a research group upgrades from a system that can simulate 40
    qubits to one with 1000× more memory, roughly how many additional
-   qubits can they now simulate? Reason the way the cautions above do.
+   qubits can they now simulate? Reason the way the caution above does.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -318,41 +325,35 @@ solution to it.
    \log_2 1000 \approx 9.97 .
    $$
 
-   Checking against the engine rather than the logarithm: 40 qubits needs
+   Checking against the byte counts rather than the logarithm: 40 qubits needs
    17.6 TB, and 49 qubits needs exactly $2^9=512$ times that, which fits
    inside a 1000-fold budget with room to spare. Fifty qubits needs
    $2^{10}=1024$ times, just past it. So nine more qubits is comfortable,
-   the tenth is a near miss, and 49 to 50 is the honest answer.
+   the tenth is a near miss, and 49 to 50 is the range.
 
-   That is the caution's arithmetic run at a larger scale. The lesson
-   notes a 10× hardware improvement buys $\log_2 10\approx3.3$ qubits.
+   A 10× hardware improvement buys $\log_2 10\approx3.3$ qubits.
    Multiplying the improvement by a hundred, from 10× to 1000×, only
-   triples the number of qubits gained, because the buyer is on the
-   wrong side of an exponential. The relationship between resources and
-   capability is logarithmic, and logarithms are unimpressed by large
-   inputs.
+   triples the number of qubits gained, because the gain grows as the
+   logarithm of the resources.
 
-   Put the result next to what it took. A thousandfold memory increase is
-   not an upgrade cycle; it is the difference between a workstation and
-   one of the largest machines in the world. The prize is nine qubits,
-   landing at 49, still below Google's 53-qubit Sycamore experiment,
-   which was chosen at that size precisely to sit past this wall.
+   Compare that gain with what it took. A thousandfold memory increase is
+   the difference between a research cluster and one of the largest
+   machines in the world. It gains nine qubits and lands at 49, still four
+   short of the 53 qubits of Google's Sycamore experiment.
 
-   The wrong turn is to conclude the wall is therefore a hardware-funding
-   problem, solvable by a sufficiently determined institution. Follow the
-   arithmetic one step further: another thousandfold on top of the first
-   buys nine more, reaching 58. Every additional qubit costs as much as
+   So a determined institution cannot fund its way past the wall. Follow the arithmetic one step further: another thousandfold on top of the first buys ten more, reaching 59, since the leftover factor of 1.95 from the first step tips it over. Every additional qubit costs as much as
    everything spent so far. Getting meaningfully past this point means
-   abandoning exact state-vector simulation for something that exploits
-   structure, which is what Tensor Network Methods does and what IBM's
-   response to the Sycamore claim did.
+   abandoning the full state vector for something that exploits
+   structure, which is what Tensor Network Methods does. IBM's reply to
+   the Sycamore claim did not do that: it proposed keeping the whole state,
+   partly on disk, which buys a few more qubits and then meets the same
+   doubling.
 
    </details>
 
 4. Explain, using the tensor-product dimension-counting idea from
    Mathematical Foundations, why $2^n$ growth is a fact about quantum
-   mechanics itself, not an artifact of how this platform's engine
-   happens to be implemented. Then say what that same fact implies about
+   mechanics itself, not an artifact of how any simulator happens to be implemented. Then say what that same fact implies about
    why a quantum computer might beat a classical one.
 
    <details className="answer-reveal">
@@ -369,13 +370,13 @@ solution to it.
    is $2^n$, and a basis for a space of that dimension has $2^n$ vectors,
    so a general state needs $2^n$ complex coefficients to specify it.
 
-   The load-bearing word is **general**. A basis has $2^n$ elements, and a
+   The condition is **general**. A basis has $2^n$ elements, and a
    generic vector has a nonzero component along every one of them. There
    is no smaller set of numbers that determines an arbitrary state,
    because if there were, the space would have had a smaller dimension.
    That is what dimension means.
 
-   So the storage cost is not a choice this engine made. Any exact
+   So the storage cost is not a choice any simulator made. Any exact
    representation of an arbitrary $n$-qubit state, in any language, on
    any machine, using any clever data structure, must be able to
    distinguish $2^n$ independent complex directions. Compression works
@@ -383,8 +384,7 @@ solution to it.
    escape route and precisely the one Tensor Network Methods takes. It is
    not available in general.
 
-   The physical significance runs the other way round, and this is the
-   part worth carrying. That the information *cannot* be compressed away
+   The physical significance runs the other way round. That the information *cannot* be compressed away
    for a generic state is why a quantum computer might be able to
    do something a classical one cannot. If $n$ qubits could always be
    described by, say, $n^2$ classical numbers, a classical machine would
@@ -393,10 +393,9 @@ solution to it.
    readings of one fact, which is what Feynman was pointing at in 1981,
    before any hardware existed to test it.
 
-   Two wrong turns.
+   Two mistakes are common.
 
-   The first is expecting a better data structure to help. Sparse
-   storage, for instance, is a genuine optimization for states with many
+   The first is expecting a better data structure to help. Sparse storage, for instance, is a real optimization for states with many
    zero amplitudes, and generic states do not have many zero amplitudes.
    It saves nothing in the case that sets the wall.
 
@@ -413,20 +412,9 @@ solution to it.
 ## Summary
 
 - Memory cost is exactly $16\times2^n$ bytes; time cost per circuit is
-  roughly $\text{numGates}\times2^n$ operations, both computed directly
-  by this platform's `stateVectorMemoryBytes`/`estimatedGateFlops`.
-- The practical wall sits around 30-40 qubits (serious clusters) to ~50
-  qubits (beyond any existing classical system), a narrow 20-qubit span
+  roughly $\text{numGates}\times2^n$ operations.
+- The practical wall sits around 30–40 qubits (serious clusters) to ~50 qubits (more memory than almost any supercomputer of the mid-2020s has), a narrow 20-qubit span
   covering "easy" to "impossible."
 - This cost is fundamental, coming from the $2^n$ complex amplitudes in
   an $n$-qubit state, the same count Feynman pointed to in 1981. Better
   classical hardware alone cannot fix it.
-
-## Getting Past the Wall, Conditionally
-
-<NextDiscovery>
-[Tensor Network Methods](/lessons/quantum-software/simulating-quantum-systems/tensor-network-methods) push past this wall for a
-specific, important class of circuits: the underlying $2^n$ scaling
-doesn't change, but structure (limited entanglement) that a generic
-state-vector simulator ignores can be exploited directly.
-</NextDiscovery>

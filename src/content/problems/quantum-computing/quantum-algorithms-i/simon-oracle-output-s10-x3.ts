@@ -36,10 +36,10 @@ export const simonOracleOutputS10X3: NumericProblem = {
     value: fOfX,
     tolerance: 0.001,
     incorrectFeedback:
-      "The most common slip is treating $\\oplus$ as ordinary subtraction. XOR works bit by bit with no borrowing: each output bit records whether the two input bits differ. Compute $x\\oplus s$ that way first, convert both candidates to decimal, then take the smaller.",
+      "XOR works bit by bit with no borrowing or carrying: each output bit records whether the two input bits differ. Compute $x\\oplus s$ that way first, convert both candidates to decimal, then take the smaller.",
     nearMisses: [
-      { value: 3, feedback: "3 is x itself. The oracle takes the minimum of the pair {x, x⊕s}, and x⊕s = 1 is the smaller of the two." },
-      { value: 2, feedback: "2 is the hidden string s. The oracle's output is min(x, x⊕s), so XOR x with s first, then compare." },
+      { value: 3, feedback: "3 is $x$ itself. The oracle takes the minimum of the pair {$x$, $x\\oplus s$}, and $x\\oplus s = 1$ is the smaller of the two." },
+      { value: 2, feedback: "2 is the hidden string $s$. The oracle's output is $\\min(x, x\\oplus s)$, so XOR $x$ with $s$ first, then compare." },
     ],
   },
   hints: [
@@ -55,8 +55,8 @@ export const simonOracleOutputS10X3: NumericProblem = {
     finalAnswer: `$f(11) = ${fOfX}$ (binary $01$), pairing with $x=01$, whose $x\\oplus s=11$ gives the same output, confirming the 2-to-1 property for this pair.`,
   },
   explanation: {
-    correctIdea: "f(x)=min(x, x⊕s) always pairs x with x⊕s under the same output value, the defining 2-to-1 structure of Simon's oracle.",
-    whyCorrect: "Checked directly against this platform's actual applySimonOracle implementation, not a hand-evaluated formula.",
-    whyWrong: ["Computing $x\\oplus s$ incorrectly (e.g. treating it as ordinary subtraction rather than bitwise XOR) is the most common source of an incorrect answer here."],
+    correctIdea: "$f(x) = \\min(x, x\\oplus s)$ always pairs $x$ with $x\\oplus s$ under the same output value, the defining 2-to-1 structure of Simon's oracle.",
+    whyCorrect: "Direct evaluation of $\\min(x, x\\oplus s)$ for $x = 11$ and $s = 10$ gives the same value.",
+    whyWrong: ["Reporting $x$ itself or the hidden string $s$ misses the definition: the output is the smaller member of the pair $\\{x, x\\oplus s\\}$."],
   },
 };

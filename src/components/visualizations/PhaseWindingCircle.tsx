@@ -1,205 +1,155 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { FrameSlider } from "./FrameSlider";
-import { PresetToggle } from "./PresetToggle";
+import { useState } from "react";
+import { Segmented, Slider } from "@/components/figure/controls";
+import { Handle } from "@/components/figure/Dial";
+import { Figure } from "@/components/figure/Figure";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { Arrow, Label, Tex } from "@/components/figure/marks";
+import { COLOR, STROKE } from "@/components/figure/spec";
 
-const M_OPTIONS: { label: string; m: number }[] = [
-  { label: "m = 0", m: 0 },
-  { label: "m = 1", m: 1 },
-  { label: "m = 2", m: 2 },
-  { label: "m = 1/2", m: 0.5 },
-  { label: "m = 3/2", m: 1.5 },
-];
+const CHOICES = [
+  { value: "0", label: "m = 0", m: 0 },
+  { value: "1", label: "m = 1", m: 1 },
+  { value: "2", label: "m = 2", m: 2 },
+  { value: "0.5", label: "m = 1/2", m: 0.5 },
+  { value: "1.5", label: "m = 3/2", m: 1.5 },
+] as const;
 
-/** Number of slider steps across one full lap, φ ∈ [0, 2π]. */
-const PHI_STEPS = 96;
-const TWO_PI = 2 * Math.PI;
+type Choice = (typeof CHOICES)[number]["value"];
 
-const VIEW = 220;
-const CENTER = VIEW / 2;
-const RADIUS = 82;
-
-/** How close (in normalized circle units) the tip has to land to the start point to count as "back at start". */
-const SAME_POINT_TOL = 0.02;
-
-function formatMultipleOfPi(value: number): string {
-  const frac = value / Math.PI;
-  return `${frac.toFixed(2)}π`;
-}
+const rad = (degrees: number) => (degrees * Math.PI) / 180;
+const signed = (value: number) => (Math.abs(value) < 5e-3 ? "0.00" : value.toFixed(2).replace("-", "−"));
 
 /**
- * A unit circle with a marker at angle m·φ, tracing the same lap the "Why
- * orbital l must be an integer" argument describes: walk φ once around
- * 0 → 2π and ask whether e^{imφ} comes back to where it started.
- *
- * This is deliberately a self-contained illustrative companion, not a
- * lesson-data-driven plot like `ParametricCurve` — there is no per-lesson
- * physics to thread through, only the m·φ arithmetic, computed directly
- * here (same "owns its own client state" convention as `PathPhasorSum`).
- * The φ slider reuses `FrameSlider`'s scrub pattern; the m selector is the
- * same bordered-pill radiogroup convention `OrbitalShapePlot` established
- * for its l/m buttons.
- *
- * What to notice: scrub φ all the way to 2π. For integer m the marker
- * lands exactly back on the "start" ring (e^{im2π}=1). For half-integer m
- * it lands on the exact opposite side of the circle (e^{iπ}=−1) — the
- * same physical point in space, but the wavefunction disagrees with
- * itself about its value there. That contradiction, not any extra
- * physical law, is what rules half-integer m out for a position-space
- * wavefunction.
+ * Walk once around the z axis (left) and follow e^{imφ} in the complex plane
+ * (right). After a full lap the walker is back; the value is back only for a
+ * whole number m.
  */
 export function PhaseWindingCircle({ ariaLabel }: { ariaLabel: string }) {
-  const [phiIndex, setPhiIndex] = useState(0);
-  const [mIndex, setMIndex] = useState(1); // default to m = 1, the simplest nontrivial case
+  const [choice, setChoice] = useState<Choice>("0.5");
+  const [degrees, setDegrees] = useState(0);
+  const m = CHOICES.find((c) => c.value === choice)!.m;
+  const phi = rad(degrees);
+  const re = Math.cos(m * phi);
+  const im = Math.sin(m * phi);
+  const value = `${signed(re)} ${im < -5e-3 ? "−" : "+"} ${signed(Math.abs(im))} i`;
+  const lap = degrees === 360;
+  const back = Math.abs(re - 1) < 1e-9 || Math.hypot(re - 1, im) < 1e-6;
 
-  const { m } = M_OPTIONS[mIndex];
-  const phi = (phiIndex / PHI_STEPS) * TWO_PI;
-  const angle = m * phi;
+  const sentence = !lap
+    ? `At φ = ${degrees}° the value of the function is ${value}.`
+    : back
+      ? "One full turn: same place, same value, 1. This m is allowed."
+      : "One full turn: same place, but the value is −1 where it was 1. The function has two values at one point, so this m is not allowed.";
 
-  const { tip, tracePath, reVal, imVal, isFullLap, landsAtStart, landsAtAntipode } = useMemo(() => {
-    const traceSamples = Math.max(1, Math.round((phiIndex / PHI_STEPS) * 240));
-    const points = Array.from({ length: traceSamples + 1 }, (_, i) => {
-      const a = (i / Math.max(1, traceSamples)) * angle;
-      return { x: CENTER + RADIUS * Math.cos(a), y: CENTER - RADIUS * Math.sin(a) };
+  function draw({ width, narrow }: Frame) {
+    const cell = width / 2;
+    const r = narrow ? Math.min(62, cell / 2 - 18) : 92;
+    const cy = r + 58;
+    const left = cell / 2;
+    const right = cell * 1.5;
+    const here = [left + r * Math.cos(phi), cy - r * Math.sin(phi)] as const;
+    const tip = [right + r * re, cy - r * im] as const;
+    /* How far the arrow has turned, drawn as a slow spiral so laps stay apart. */
+    const spiral = Array.from({ length: 121 }, (_, i) => {
+      const a = (i / 120) * m * phi;
+      const s = r * (0.24 + 0.09 * (a / (2 * Math.PI)));
+      return `${(right + s * Math.cos(a)).toFixed(2)} ${(cy - s * Math.sin(a)).toFixed(2)}`;
     });
-    const path = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-
-    const re = Math.cos(angle);
-    const im = Math.sin(angle);
-    const tipPoint = { x: CENTER + RADIUS * re, y: CENTER - RADIUS * im };
-
-    // Distance (in units of the radius) from the tip to the start point
-    // (1, 0) and to the antipodal point (-1, 0), used only to phrase the
-    // "what just happened" readout once a full lap has been scrubbed to.
-    const distToStart = Math.hypot(re - 1, im);
-    const distToAntipode = Math.hypot(re + 1, im);
-
+    const axes = (cx: number) => (
+      <g stroke={COLOR.ink} strokeWidth={STROKE.line}>
+        <line x1={cx - r - 8} y1={cy} x2={cx + r + 8} y2={cy} />
+        <line x1={cx} y1={cy - r - 8} x2={cx} y2={cy + r + 8} />
+      </g>
+    );
     return {
-      tip: tipPoint,
-      tracePath: path,
-      reVal: re,
-      imVal: im,
-      isFullLap: phiIndex === PHI_STEPS,
-      landsAtStart: distToStart < SAME_POINT_TOL,
-      landsAtAntipode: distToAntipode < SAME_POINT_TOL,
+      height: cy + r + 26,
+      content: (
+        <>
+          <Label x={left} y={18} anchor="middle">
+            {narrow ? "where you are" : "where you are, seen down z"}
+          </Label>
+          <Label x={right} y={18} anchor="middle">
+            {narrow ? "value there" : "the value of the function there"}
+          </Label>
+          <Tex x={right} y={cy - r - 16} anchor="middle">
+            {"e^{imφ}"}
+          </Tex>
+          {axes(left)}
+          {axes(right)}
+          <circle cx={left} cy={cy} r={r} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.line} />
+          <circle cx={right} cy={cy} r={r} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.line} />
+          <line x1={left} y1={cy} x2={here[0]} y2={here[1]} stroke={COLOR.ink} strokeWidth={STROKE.curve} />
+          <Tex x={left + 10} y={cy + 24} halo="ground">
+            {`φ = ${degrees}°`}
+          </Tex>
+          {degrees > 0 && m > 0 && <path d={`M${spiral.join("L")}`} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.line} />}
+          {/* The starting point, kept as a ring so the return can be checked. */}
+          <circle cx={right + r} cy={cy} r={9} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.outline} />
+          <circle cx={left + r} cy={cy} r={9} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.outline} />
+          <Arrow from={[right, cy]} to={tip} />
+          <circle cx={tip[0]} cy={tip[1]} r={5} fill={COLOR.ink} />
+          <Label x={right + r - 4} y={cy + 26} anchor="middle" muted halo="ground">
+            1
+          </Label>
+          <Label x={right - r + 4} y={cy + 26} anchor="middle" muted halo="ground">
+            −1
+          </Label>
+          <Handle
+            x={here[0]}
+            y={here[1]}
+            directions={[
+              [-Math.sin(phi), -Math.cos(phi)],
+              [Math.sin(phi), Math.cos(phi)],
+            ]}
+            label="Angle φ around the z axis"
+            min={0}
+            max={360}
+            now={degrees}
+            text={`${degrees} degrees`}
+            onDrag={([x, y]) => {
+              const found = ((Math.atan2(cy - y, x - left) * 180) / Math.PI + 360) % 360;
+              let next = Math.round(found / 5) * 5;
+              /* A drag does not jump across the start: it stops at the end it came to. */
+              if (degrees > 270 && next < 90) next = 360;
+              if (degrees < 90 && next > 270) next = 0;
+              setDegrees(next);
+            }}
+            onKey={(key) => {
+              const next = { ArrowUp: degrees + 5, ArrowRight: degrees + 5, ArrowDown: degrees - 5, ArrowLeft: degrees - 5, Home: 0, End: 360 }[key];
+              if (next === undefined) return false;
+              setDegrees(Math.min(360, Math.max(0, next)));
+              return true;
+            }}
+          />
+        </>
+      ),
     };
-  }, [angle, phiIndex]);
-
-  const startPoint = { x: CENTER + RADIUS, y: CENTER };
-
-  const statusText = !isFullLap
-    ? null
-    : landsAtStart
-      ? "Full lap complete: the marker lands exactly back on the start point. e^{im·2π} = 1: single-valued, m is allowed."
-      : landsAtAntipode
-        ? "Full lap complete: the marker lands on the exact opposite point. e^{im·2π} = −1 ≠ 1: the wavefunction disagrees with itself at a point it never left, so this m is not allowed."
-        : "Full lap complete: the marker does not return to the start point.";
+  }
 
   return (
-    <div className="not-prose space-y-3 panel-inset p-4">
-      <div className="overflow-x-auto">
-        {/* Was the bare `ariaLabel` prop, unchanged across every m and every
-            φ — so a screen-reader user scrubbing a full lap heard nothing
-            about the one thing the figure exists to show. The state now
-            rides along with the picture. */}
-        <svg
-          width={VIEW}
-          height={VIEW}
-          viewBox={`0 0 ${VIEW} ${VIEW}`}
-          role="img"
-          aria-label={`${ariaLabel} Unit circle in the complex plane with m = ${m} and φ = ${formatMultipleOfPi(phi)}. The marker sits at angle mφ = ${formatMultipleOfPi(angle)} from the start point.${statusText ? ` ${statusText}` : ""}`}
-        >
-          {/* The unit circle is the figure's entire frame of reference — the
-              claim being made is "does the marker come back to the SAME
-              point on this circle", which is unaskable if the circle isn't
-              visible. Load-bearing, so `--axis` (≥3:1 on every panel depth)
-              rather than `--border` (1.41:1 on `--surface-muted`).
-
-              The two cross-hairs are `--axis` as well, and deliberately not
-              `--axis-grid`, which they briefly were. `--axis-grid` is for
-              *optional background ruling* — the ruling a reader may use and
-              never has to — and sits below 3:1 on purpose (2.21:1 on
-              `--surface-muted` in dark, 1.66:1 on paper). These two lines are
-              not that: they are the real and imaginary axes of the complex
-              plane this figure plots e^{imφ} on, they are named as such by the
-              "Re" and "Im" labels immediately below, and the cos + i·sin
-              readout under the figure asks the reader to connect the marker's
-              horizontal position to a real part and its vertical position to an
-              imaginary one. An axis you label and read components off is an
-              axis. Labelling a line at 4.5:1 that points at a line at 2.2:1 is
-              the specific failure this reverts. They stay subordinate to the
-              unit circle by weight (1 against 1.25) and by the circle's dash,
-              not by being under the perception floor. */}
-          <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" className="stroke-axis" strokeWidth={1.25} strokeDasharray="2 3" />
-          <line x1={CENTER - RADIUS - 8} y1={CENTER} x2={CENTER + RADIUS + 8} y2={CENTER} className="stroke-axis" strokeWidth={1} />
-          <line x1={CENTER} y1={CENTER - RADIUS - 8} x2={CENTER} y2={CENTER + RADIUS + 8} className="stroke-axis" strokeWidth={1} />
-          {/* Axis names. The figure plots e^{imφ} on the complex plane and
-              never said so — a reader who hasn't already internalised
-              "horizontal = real part" had no way to connect the marker's
-              position to the cos + i·sin readout printed underneath. */}
-          {/* "Re" sits on the LEFT arm of the horizontal axis, not the right:
-              the right arm is where the φ = 0 start marker and its label
-              live, and the two collided there. */}
-          <text x={CENTER - RADIUS - 8} y={CENTER - 6} textAnchor="start" fontSize={11} className="fill-axis font-mono">
-            Re
-          </text>
-          <text x={CENTER + 5} y={CENTER - RADIUS - 10} textAnchor="start" fontSize={11} className="fill-axis font-mono">
-            Im
-          </text>
-
-          {/* Start point, φ = 0 */}
-          <circle cx={startPoint.x} cy={startPoint.y} r={5} className="fill-none stroke-foreground" strokeWidth={1.5} />
-          {/* Intrinsic 220-unit SVG with no `w-full`, so viewBox scale is 1.0
-              and 9 authored units painted at a literal 9px. 12 clears the
-              10px floor; "start" is the label the whole "did it come back?"
-              question hangs on, so it is must-read text. Anchored *inward*
-              from the marker — at 12 units the word is ~36 wide and, placed
-              outward from x = 192 in a 220-unit box, ran off the edge. */}
-          <text x={startPoint.x - 9} y={startPoint.y - 10} textAnchor="end" fontSize={12} className="fill-foreground font-mono">
-            start
-          </text>
-
-          {/* Traced path of the marker as φ sweeps 0 → current φ */}
-          <path d={tracePath} fill="none" className="stroke-brand/60" strokeWidth={1.5} />
-
-          {/* Radius line to the current marker */}
-          <line x1={CENTER} y1={CENTER} x2={tip.x} y2={tip.y} className={isFullLap && landsAtAntipode ? "stroke-warning" : "stroke-brand"} strokeWidth={2} />
-          <circle cx={tip.x} cy={tip.y} r={6} className={isFullLap && landsAtAntipode ? "fill-warning" : "fill-brand"} />
-        </svg>
-      </div>
-
-      {/* Was a hand-rolled `role="radiogroup"` / `role="radio"` row: it
-          claimed the radio-group role but had no arrow-key handling and no
-          roving tabindex, so it announced one interaction model and
-          implemented another, and its pills were ~24px tall. `PresetToggle`
-          is that control with the ARIA Authoring Practices pattern already
-          in it at a 44px target. */}
-      <PresetToggle
-        options={M_OPTIONS.map((opt) => ({ label: opt.label }))}
-        index={mIndex}
-        onChange={setMIndex}
-        ariaLabel="Value of m"
+    <Figure
+      panel
+      className="not-prose"
+      caption="The ring marks the starting point in both circles. The spiral inside the right circle only counts how far the arrow has turned; the value itself always lies on the circle."
+    >
+      <FigureCanvas label={`${ariaLabel} Now m = ${m} and φ = ${degrees} degrees. ${sentence}`} draw={draw} widths={[310, 700]} role="group" />
+      <Segmented label="Value of m" value={choice} options={CHOICES} onChange={setChoice} className="mt-4 grid-cols-5 [&>button]:px-1 [&>button]:text-center" />
+      <Slider
+        className="mt-4"
+        label="Angle φ walked around the axis"
+        value={degrees}
+        min={0}
+        max={360}
+        step={5}
+        unit="°"
+        endLabels={["0°", "360°"]}
+        onChange={setDegrees}
       />
-
-      <FrameSlider
-        label="φ (angle walked around the axis)"
-        valueLabel={`φ = ${formatMultipleOfPi(phi)}`}
-        index={phiIndex}
-        max={PHI_STEPS}
-        onChange={setPhiIndex}
-        boxed={false}
-      />
-
-      <p className="text-xs text-muted-foreground">
-        e<sup>imφ</sup> = cos(mφ) + i·sin(mφ) = {reVal.toFixed(2)} {imVal >= 0 ? "+" : "−"} {Math.abs(imVal).toFixed(2)}i,
-        at mφ = {formatMultipleOfPi(angle)}.
+      <p className="small mt-3 min-h-12" aria-live="polite">
+        {sentence}
       </p>
-      {statusText && (
-        <p className={isFullLap && landsAtAntipode ? "text-xs font-medium text-warning" : "text-xs font-medium text-brand"}>
-          {statusText}
-        </p>
-      )}
-    </div>
+    </Figure>
   );
 }

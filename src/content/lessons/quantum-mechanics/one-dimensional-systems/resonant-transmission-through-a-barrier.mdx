@@ -1,6 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { ScatteringStandingWave } from "@/components/visualizations/ScatteringStandingWave";
+import { BarrierReflections, ScatteringStandingWave } from "@/components/visualizations/lazy";
+import { EquationReveal } from "@/components/narrative/EquationReveal";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/one-dimensional-systems/resonant-transmission-through-a-barrier"
@@ -59,6 +60,7 @@ export const barrierWaveXValues = Array.from({ length: 281 }, (_, i) => -3 + (i 
 export const barrierWaveWidths = [0.5, 1.0, Math.PI / resonanceK2, 1.8, 2.2, (2 * Math.PI) / resonanceK2, 3.2];
 export const barrierWaveFrames = barrierWaveWidths.map((L) => ({
   paramLabel: `L = ${L.toFixed(3)}`,
+  energy: resonanceEnergy,
   xValues: barrierWaveXValues,
   potential: barrierWaveXValues.map((x) => barrierPotentialAt(x, L)),
   density: barrierWaveXValues.map((x) => barrierDensityAt(x, L)),
@@ -71,12 +73,12 @@ export const barrierWaveFrames = barrierWaveWidths.map((L) => ({
 export const lessonMeta = {
   title: "Resonant Transmission Through a Barrier",
   description:
-    "Extending the step-potential result to a full barrier reveals something the step alone couldn't: special energies where the barrier becomes perfectly transparent, on the same interference mechanism as anti-reflective optical coatings.",
+    "Why a barrier becomes perfectly transparent at certain energies, as a coated lens does for one color.",
   course: "one-dimensional-systems",
   module: "resonant-transmission-through-a-barrier",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 22,
+  estimatedMinutes: 25,
   prerequisites: [
     "quantum-mechanics/one-dimensional-systems/scattering-off-a-step-potential",
     "quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier",
@@ -89,82 +91,89 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Perfectly transparent, at exact energies">
-  At most energies a barrier partially reflects a particle that
-  classically should sail right over it. At a specific, predictable
-  sequence of energies, it becomes perfectly, exactly transparent.
+  Send particles with energy $E=5$ at a barrier only $V_0=2$ high (natural
+  units). Classically every one of them crosses. Quantum mechanically, part
+  of the beam reflects at most barrier widths, but at a width of about
+  $1.283$ none of it does.
 </LessonHook>
 
-## Above the barrier, where classical physics gets dull
+## Scattering above the barrier top
 
-Tunneling and the Finite Barrier covered $E<V_0$: a barrier taller than
-the particle's energy, crossed only by the exponentially-suppressed
-<Term id="quantum-tunneling">tunneling mechanism</Term>. Now turn the energy up past the top of the
-barrier, to $E>V_0$, and ask what a particle with energy to spare does
-with an obstacle it can plainly clear. Classically the question is dull:
-all of it crosses, every time, and the barrier is no obstacle worth
-mentioning. Quantum mechanics disagrees on both counts. At most energies
-the barrier reflects part of the beam even though the particle "should"
-sail over it. Then, at a specific and predictable sequence of energies,
-the reflection vanishes *completely*: $T=1$, exactly, not approximately.
-Why should a solid obstruction turn perfectly transparent at some
-energies and stay partly reflective at all the others?
+Tunneling and the Finite Barrier covered $E<V_0$, a barrier taller than
+the particle's energy, crossed only by the exponentially suppressed
+<Term id="quantum-tunneling">tunneling mechanism</Term>. Raise the energy past the top of the barrier, to
+$E>V_0$, and the barrier still reflects part of the beam at most
+energies. At a predictable sequence of energies the reflection vanishes
+completely and $T=1$. Why should a solid obstruction turn perfectly
+transparent at some energies and stay partly reflective at all the others?
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/9/90/Reflective_and_anti-reflective_lens.jpg"
-  alt="Side-by-side comparison of an uncoated eyeglass lens showing bright reflections and a lens with an anti-reflective coating that appears almost invisible"
-  caption="An anti-reflective coating cancels reflection at specific wavelengths through the same interference mechanism this lesson derives for a quantum barrier: destructive interference between reflections at two boundaries, tuned so transmission is exactly 1."
+  src="/images/photos/reflective-and-anti-reflective-lens.webp"
+  width={1280}
+  height={1280}
+  alt="One round eyeglass lens over a printed picture of an eye, split down the middle. The left half shows bright reflections of lamps and the right half shows almost none."
+  caption="A demonstration lens: the left half is uncoated and mirrors the lamps, the right half is coated and reflects much less. An anti-reflective coating cancels reflection at a chosen wavelength by destructive interference between reflections at its two surfaces. The two faces of a quantum barrier can cancel reflections the same way."
+  title="Reflective and anti-reflective lens"
   credit="Maximilian Schönherr / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Reflective_and_anti-reflective_lens.jpg"
   license="CC0 1.0 (public domain)"
+  licenseUrl="https://creativecommons.org/publicdomain/zero/1.0/"
+  changes="resized"
 />
 
-## The same three regions, one more boundary
+## A second boundary
 
-A barrier with $E>V_0$ has the *same* three-region structure as the
-step-potential problem, just with a third region (transmitted wave)
-past a *second* boundary. The difference that matters: inside the
-barrier the <Term id="wavefunction">wavefunction</Term> still **oscillates** (not decays, since
-$E>V_0$ there means $k$ is real inside too), unlike the tunneling
-case's exponential decay. Two boundaries also means two reflected waves,
-one from entering the barrier and one from leaving it, and those two can
-interfere with each other. Where they cancel, nothing reflects. That
-cancellation is the resonance.
+A barrier with $E>V_0$ is the step-potential problem with a *second*
+boundary, which makes three regions: the incident side, the barrier, and
+the transmitted side. The difference from tunneling is that inside the
+barrier the <Term id="wavefunction">wavefunction</Term> still **oscillates**, since $E>V_0$ makes $k$
+real there, instead of decaying exponentially. Two boundaries also mean
+two reflected waves, one from entering the barrier and one from leaving
+it, and those two can interfere. Where they cancel, nothing reflects, and
+that cancellation is the resonance.
 
-## The transmission formula, and where it hits one
+## The transmission formula and its resonances
 
 ### The three-region setup
 
 Barrier of height $V_0$, full width $L$, spanning $0$ to $L$; particle
 energy $E>V_0$. Inside the barrier, $k_2=\sqrt{2(E-V_0)}$ (real,
 oscillatory, the key difference from tunneling's $\kappa=\sqrt{2(V_0-E)}$).
+
+<PredictBeforeReveal
+  question="Fix $E=5$ and $V_0=2$, then slowly widen the barrier $L$ from near $0$. What does the transmission probability $T(L)$ do?"
+  options={[
+    { label: "$T$ falls steadily as $L$ grows", value: "monotonic" },
+    { label: "$T$ oscillates but never gets back to $1$", value: "damped" },
+    { label: "$T$ oscillates and keeps returning to exactly $1$", value: "resonant" },
+    { label: "$T$ stays near $1$ at every width", value: "constant" },
+  ]}
+  correctValue="resonant"
+  explanation="The whole $L$-dependence sits in $\sin^2(k_2L)$, which returns to exactly $0$ every time $k_2L$ passes a multiple of $\pi$. At those widths the correction term in the denominator vanishes and $T$ is exactly $1$. Widening the barrier further does not degrade it: the next resonance is just as perfect as the first. Watch for what the curve does between the peaks, too, since a wider barrier is not obviously a more transparent one."
+/>
+
 Matching $\psi,\psi'$ at *both* $x=0$ and $x=L$ (four equations, the same
 kind of boundary-matching used for the step, just doubled) gives, after
 elimination of every <Term id="amplitude">amplitude</Term> except the incident and transmitted ones,
-the standard closed-form result (a longer algebraic exercise than the
-single-step case, not repeated in full here):
+the standard closed-form result (the algebra is longer than for a single
+step, and we skip it):
+
+<EquationReveal terms={[
+  { id: "E", symbol: "$E$", gloss: "the energy of the particle," },
+  { id: "V0", symbol: "$V_0$", gloss: "the height of the barrier, here below $E$," },
+  { id: "L", symbol: "$L$", gloss: "the width of the barrier," },
+  { id: "k2", symbol: "$k_2$", gloss: "the wavenumber inside the barrier." },
+]}>
 
 $$
 \boxed{\;T = \left[1 + \frac{V_0^2\sin^2(k_2L)}{4E(E-V_0)}\right]^{-1}\;}
 $$
 
-This platform's `barrierScatteringTransmission` function implements that
-formula, tested against the $V_0\to0$ limit ($T\to1$, no barrier) and
-against the resonance condition below.
+</EquationReveal>
 
-The formula is worth reading before it is plotted. Only $L$ appears
-inside a $\sin$, and only in the denominator.
-
-<PredictBeforeReveal
-  question="Fix E=5 and V0=2, then slowly widen the barrier L from near 0. What does the transmission probability T(L) do?"
-  options={[
-    { label: "T decreases monotonically as L grows", value: "monotonic" },
-    { label: "T oscillates, occasionally dipping toward 0 but never reaching 1 again", value: "damped" },
-    { label: "T oscillates and touches exactly 1 at a regular sequence of widths", value: "resonant" },
-    { label: "T stays essentially constant near 1 for any width", value: "constant" },
-  ]}
-  correctValue="resonant"
-  explanation="The whole L-dependence sits in sin²(k₂L), which returns to exactly 0 every time k₂L passes a multiple of π. At those widths the correction term in the denominator vanishes and T is exactly 1, not approximately. Widening the barrier further does not degrade it: the next resonance is just as perfect as the first. Watch for what the curve does between the peaks, too, since a wider barrier is not obviously a more transparent one."
-/>
+The formula passes a first check: the $V_0\to0$ limit gives $T\to1$ (no
+barrier). The width $L$ enters only through $\sin^2(k_2L)$, and that term
+sits in the denominator.
 
 ### The resonance condition
 
@@ -174,63 +183,72 @@ $$
 k_2L = n\pi, \qquad n=1,2,3,\ldots
 $$
 
-At these special widths, the barrier is **perfectly transparent**:
-every incident particle transmits and none reflects, despite the barrier
-being, in every other sense, a real obstacle.
+At these special widths, the barrier is **perfectly transparent**.
+Every incident particle transmits and none reflects, even with the
+barrier in the way.
 
-Sweeping barrier width
-$L$ at fixed $E=5,V_0=2$ makes the oscillation, and the resonance peaks
-hitting exactly $T=1$, directly visible:
+Sweep the width $L$ at fixed $E=5,V_0=2$ and you can watch $T$ oscillate,
+with every peak at exactly $T=1$:
 
 <ParametricCurve
   frames={[
-    { paramLabel: `E=${resonanceEnergy}, V0=${resonanceBarrierHeight}`, series: [{ label: "T(L)", color: "brand", points: Array.from({ length: 200 }, (_, i) => ({ x: 0.05 + (i / 199) * (4 - 0.05), y: transmissionAt(0.05 + (i / 199) * (4 - 0.05)) })) }] }
+    { paramLabel: `E = ${resonanceEnergy}, V₀ = ${resonanceBarrierHeight}`, series: [{ label: "T(L)", points: Array.from({ length: 200 }, (_, i) => ({ x: 0.05 + (i / 199) * (4 - 0.05), y: transmissionAt(0.05 + (i / 199) * (4 - 0.05)) })) }] }
   ]}
+  xAxisLabel="barrier width L, natural units"
+  yAxisLabel="transmission probability T"
   ariaLabel="Transmission probability T against barrier width L from 0.05 to 4, at E=5 and V0=2. The curve is a regular wave confined to a narrow band near the top of the axis: it touches exactly 1 at L = 1.283, 2.565 and 3.848, and dips to 0.9375 at L = 0.641, 1.924 and 3.207, never going lower and never going higher than 1. Every peak has the same height and every trough the same depth; the pattern does not decay as L grows."
+  caption="Transmission against barrier width at E = 5 and V₀ = 2. The vertical axis is magnified: it starts above 0.9, not at 0."
 />
 
 Every peak touches exactly $1$, never overshooting, and the peaks repeat
 with spacing $\pi/k_2\approx1.283$ in $L$, the periodicity
-$\sin^2(k_2L)=0$ predicts. Read the troughs as well: at this energy they
-only fall to $T=0.9375$, so a barrier well above which the particle is
-travelling is a weak obstacle at every width, and the resonances are
-sharpening a small effect rather than rescuing transmission from near
-zero. Lower $E$ toward $V_0$ and the troughs deepen sharply, since the
-$4E(E-V_0)$ in the denominator shrinks.
+$\sin^2(k_2L)=0$ predicts. Look at the troughs too: at this energy they
+only fall to $T=0.9375$. A particle traveling well above the barrier top
+meets a weak obstacle at every width, and the resonances only sharpen a
+small effect. Lower $E$ toward $V_0$ and the troughs deepen sharply,
+because the $4E(E-V_0)$ in the denominator shrinks.
 
-That $T(L)$ curve is the aggregate outcome. The mechanism behind each
-peak is the standing wave $|\psi(x)|^2$ forms: oscillating for
-$x<0$ from the incident and reflected waves interfering, oscillating
-again *inside* the barrier from its own two boundary-matched
-components, and flat past $x=L$ where only the transmitted wave
+Behind each peak is the standing wave that $|\psi(x)|^2$ forms. It
+oscillates for $x<0$, where the incident and reflected waves interfere,
+oscillates again *inside* the barrier from its own two boundary-matched
+components, and is flat past $x=L$, where only the transmitted wave
 survives:
 
 <ScatteringStandingWave
   frames={barrierWaveFrames}
   sliderLabel="Barrier width"
-  ariaLabel="Probability density |psi(x)|^2 overlaid on a rectangular barrier of height V0=2 at energy E=5, as the barrier width L is scanned. Past x = L the density is always flat, since only the transmitted wave survives there. Inside the barrier it always oscillates. To the left of x = 0 the density oscillates at non-resonant widths, between about 0.56 and 1.56 at the widest, but at the two resonant widths L = 1.283 and L = 2.565 it is flat at exactly 1 across the whole region, because the reflection has cancelled completely"
+  heightLabel={`V₀ = ${resonanceBarrierHeight}`}
+  caption={<>The probability density |<i>ψ</i>(<i>x</i>)|² above the barrier and the energy <i>E</i> below it. The incident wave has amplitude 1. Both faces of the barrier are perfectly sharp.</>}
+  ariaLabel="Probability density |ψ(x)|² in a panel above a rectangular barrier of height V0=2 at energy E=5, as the barrier width L is scanned. Past x = L the density is always flat, since only the transmitted wave survives there. Inside the barrier it always oscillates. To the left of x = 0 the density oscillates at non-resonant widths, between about 0.56 and 1.56 at the widest, but at the two resonant widths L = 1.283 and L = 2.565 it is flat at exactly 1 across the whole region, because the reflection has canceled completely"
 />
 
 Watch the interior pattern as the slider crosses
-$L=\pi/k_2\approx1.283$ (the first resonance from the Worked Example
-below) and $L=2\pi/k_2\approx2.565$ (the second). At those two
-widths, the oscillation inside the barrier fits precisely one and two
-half-wavelengths, respectively, between $x=0$ and $x=L$, and the
-outside-the-barrier ripple for $x<0$ visibly flattens, the spatial
-picture of $R\to0,T\to1$. At non-resonant widths, the interior pattern
+$L=\pi/k_2\approx1.283$ (the first resonance, worked out below) and
+$L=2\pi/k_2\approx2.565$ (the second). At those two widths, the
+oscillation inside the barrier fits one and two half-wavelengths,
+respectively, between $x=0$ and $x=L$, and the ripple for $x<0$ visibly
+flattens. That is what $R\to0,T\to1$ looks like in space. At non-resonant widths, the interior pattern
 doesn't close up evenly at $x=L$, and some ripple persists for $x<0$.
 
 ## The physics of an anti-reflective coating
 
-This is the quantum-mechanical counterpart of an anti-reflective optical
-coating. A thin film reflects light at both of its surfaces, and at
-specific wavelengths those two reflections destructively interfere,
-cancelling the net reflection. Here the two boundaries of the barrier
-play the role of the film's two surfaces, and the resonance condition
-$k_2L=n\pi$ is the same "round-trip phase is a multiple of $2\pi$"
-condition that governs optical thin-film interference. Light and matter
-agree here because both obey a wave equation matched across a boundary,
-and neither derivation ever asked what kind of wave it was.
+This is the quantum counterpart of thin-film interference in optics. A
+thin film reflects light at both of its surfaces, and at specific
+wavelengths those two reflections destructively interfere, canceling the
+net reflection. Here the two boundaries of the barrier play the role of
+the film's two surfaces. The two reflections have opposite signs (they
+are $r$ and $-r$ from the step result), so they cancel when the round-trip
+phase $2k_2L$ is a multiple of $2\pi$, which is $k_2L=n\pi$. The match
+with a real anti-reflective coating is close but not exact: a coating
+sits between air and glass and is usually a quarter-wave thick, while
+this barrier has the same medium on both sides, which makes it a
+half-wave condition. Light and matter agree on the principle because both
+obey a wave equation matched across boundaries.
+
+The figure below draws the two reflected waves and their sum. Drag the edge of
+the barrier: at $k_2L=\pi$ the two are exact opposites and nothing comes back.
+
+<BarrierReflections />
 
 The effect is engineered on purpose. Resonant tunneling diodes (RTDs)
 use a thin quantum well sandwiched between two barriers, engineered so
@@ -240,15 +258,17 @@ the bias increases, current first rises sharply as electrons sweep
 through the resonance, then *drops* as the bias pushes past it, even
 though the voltage keeps climbing. That drop is negative differential
 resistance, a behavior no ordinary resistor has, and it makes RTDs
-useful in high-frequency oscillators and fast switching circuits. The
-device runs on the same physics as this lesson's single barrier, just
-with two barriers instead of one and the resonance tuned electrically
-instead of by sweeping $L$ by hand.
+useful in high-frequency oscillators and fast switching circuits. It
+is a close relative of the single barrier above: two barriers whose
+interference makes a resonance, tuned with a voltage instead of by
+changing $L$. In an RTD the electron energy sits below the
+barrier tops, so the resonance is a quasi-bound level in the well rather
+than the $E>V_0$ effect derived here.
 
 ## The first resonant width at E = 5
 
-**For $E=5$, $V_0=2$ (natural units), find the barrier width $L$ that
-produces the first resonance, and confirm $T=1$ there.**
+**Example.** For $E=5$, $V_0=2$ (natural units), find the barrier width
+$L$ that produces the first resonance, and confirm $T=1$ there.
 
 $$
 k_2 = \sqrt{2(5-2)} = \sqrt6 \approx 2.4495
@@ -256,191 +276,124 @@ $$
 
 First resonance ($n=1$): $L=\pi/k_2\approx1.2825$. Substituting into the
 transmission formula, $\sin(k_2L)=\sin(\pi)=0$ exactly, so the
-$\sin^2$ term vanishes and $T=1/[1+0]=1$, which this platform's test
-suite for `barrierScatteringTransmission` asserts independently.
+$\sin^2$ term vanishes and $T=1/[1+0]=1$.
 For comparison, at a *non*-resonant width like $L=1$: $k_2L\approx2.449$
-(not a multiple of $\pi$), giving $T\approx0.9736$, still high (a
-narrow barrier relative to the wavelength), but not exactly 1.
+(not a multiple of $\pi$), giving $T\approx0.9736$. That is still high,
+because at this energy $T$ never drops below $0.9375$ at any width.
 
-## Oscillating with width, rather than decaying
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing this formula with the tunneling ($E<V_0$) case.** The
 tunneling regime's transmission falls off roughly as $e^{-2\kappa L}$
-(Tunneling and the Finite Barrier); this regime's oscillates with $L$
-via $\sin^2(k_2L)$ and can reach exactly $1$, qualitatively different
-behavior, because the wavefunction oscillates rather than decays inside
-the barrier.
+(Tunneling and the Finite Barrier). Above the barrier, $T$ oscillates with
+$L$ through $\sin^2(k_2L)$ and can reach exactly $1$. The behavior is
+qualitatively different because the wavefunction oscillates inside the
+barrier instead of decaying.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking resonance requires fine-tuning both $E$ and $L$
 independently.** For a *fixed* barrier ($V_0,L$ given), resonances occur
 at a discrete, predictable sequence of *energies* $E$ satisfying
-$k_2(E)L=n\pi$, an experimentally realistic, adjustable knob (scan the
-incident particle's energy) rather than an impossible-to-achieve
-coincidence.
+$k_2(E)L=n\pi$. An experiment can adjust the energy, so you only need to
+scan the incident particle's energy to find them, with no lucky
+coincidence required.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. For $E=6,V_0=3,L=1$, compute $T$ using the boxed formula. Then find
+1. For $E=4,V_0=3,L=1$, compute $T$ using the boxed formula. Then find
    the nearest resonant width for these $E$ and $V_0$, and say how far
-   $L=1$ actually sits from it.
+   $L=1$ sits from it.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $T\approx0.9516$, and the nearest resonance is at $L\approx1.2825$, so
-   $L=1$ falls about $0.28$ short of it.
+   $T\approx0.646$, and the nearest resonance is at $L\approx2.221$, so
+   $L=1$ falls about $1.22$ short of it.
 
-   Start with the wavenumber inside the barrier:
-
-   $$
-   k_2 = \sqrt{2(E-V_0)} = \sqrt{2(6-3)} = \sqrt6 \approx 2.44949
-   $$
-
-   At $L=1$ that gives $k_2L\approx2.44949$ radians, so
-   $\sin(k_2L)\approx0.63823$ and $\sin^2(k_2L)\approx0.40734$. The
-   prefactor is
+   The wavenumber inside the barrier is
 
    $$
-   \frac{V_0^2}{4E(E-V_0)} = \frac{9}{4(6)(3)} = \frac{9}{72} = 0.125
+   k_2 = \sqrt{2(4-3)} = \sqrt2 \approx 1.41421
+   $$
+
+   At $L=1$ that gives $k_2L\approx1.41421$ radians, so
+   $\sin^2(k_2L)\approx0.97568$. The prefactor is
+
+   $$
+   \frac{V_0^2}{4E(E-V_0)} = \frac{9}{4(4)(1)} = 0.5625
    $$
 
    and therefore
 
    $$
-   T = \left[1 + 0.125(0.40734)\right]^{-1} = \frac{1}{1.050918} \approx 0.95156
+   T = \left[1 + 0.5625(0.97568)\right]^{-1} \approx 0.64565
    $$
 
-   matching the engine's `barrierScatteringTransmission(6, 3, 1)`.
+   $T=1$ requires $\sin(k_2L)=0$, so $L_n=n\pi/\sqrt2\approx2.2214n$. At
+   $L=1$ the phase $k_2L$ is close to $\pi/2$, the worst case, where $T$
+   would be $1/1.5625=0.64$.
 
-   **Where the resonances are.** $T=1$ requires $\sin(k_2L)=0$, so
-   $L_n = n\pi/k_2 = n\pi/\sqrt6 \approx 1.28255n$. The first sits at
-   $L_1\approx1.2825$ and the second at $L_2\approx2.5651$. Our $L=1$ is
-   $0.2825$ below the first, or equivalently $k_2L=2.449$ against the
-   $\pi\approx3.142$ that resonance demands: about $78\%$ of the way
-   there.
-
-   That distance is why $T$ came out at $0.95$ rather than $1$, and it is
-   also why $0.95$ is still high. Read the prefactor: $0.125$ is small, so
-   even at the *worst* width, where $\sin^2=1$, transmission only falls to
-   $1/1.125\approx0.889$. At this energy the barrier is a weak obstacle
-   everywhere, and the resonance is sharpening an already-small effect.
-   Push $E$ down toward $V_0$ and the $4E(E-V_0)$ in the denominator
-   collapses, the prefactor blows up, and the troughs between resonances
-   become deep.
-
-   The slip to watch is evaluating $\sin(k_2L)$ in degrees. In radians
-   $k_2L=2.449$ gives $\sin=0.638$; read as degrees it gives $0.043$, and
-   $T$ comes out at $0.99977$, wrong in the fourth decimal and wrong in
-   its reasoning. Every angle in this formula is a phase, and phases are
-   radians.
+   Watch out for evaluating $\sin(k_2L)$ in degrees. Read that way, the sine
+   is $0.0247$ and $T$ comes out at $0.9997$. Every angle in this formula is
+   a phase, and phases are in radians.
 
    </details>
 
-2. Find the *second* resonant width ($n=2$) for the $E=5,V_0=2$ example
-   above, confirm $T=1$ there, and then say how the whole family of
-   resonant widths would move if the barrier height were doubled to
-   $V_0=4$ at the same energy.
+2. How do the resonant widths of the $E=5$ barrier move if its height is
+   raised from $V_0=2$ to $V_0=4$?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $L_2 = 2\pi/\sqrt6 \approx 2.5651$. Doubling $V_0$ to $4$ pushes every
-   resonant width out to $L_n\approx2.2214n$, spacing them nearly $1.7$
-   times further apart.
-
-   For the original barrier, $k_2=\sqrt{2(5-2)}=\sqrt6\approx2.44949$ and
-   the condition $k_2L=n\pi$ gives
+   They move out, from $L_n\approx1.2825n$ to $L_n\approx2.2214n$, spaced
+   $\sqrt3\approx1.73$ times further apart. At $V_0=4$,
 
    $$
-   L_1 = \frac{\pi}{\sqrt6} \approx 1.28255, \qquad L_2 = \frac{2\pi}{\sqrt6} \approx 2.56510
+   \begin{aligned}
+   k_2 &= \sqrt{2(5-4)} = \sqrt2 \approx 1.41421 \\
+   L_n &= \frac{n\pi}{\sqrt2} \approx 2.22144\,n
+   \end{aligned}
    $$
 
-   exactly twice the first, since the condition is linear in $n$.
-   Confirming $T=1$: $\sin(k_2L_2)=\sin(2\pi)=0$ exactly, so the entire
-   correction term in the denominator vanishes and $T=1/[1+0]=1$. The
-   engine returns $1$ at both widths, not $0.999$: this is an exact
-   cancellation, not a numerical near-miss.
+   A taller barrier leaves the particle less kinetic energy inside it, so its
+   wavelength there is *longer*. The resonance condition asks the barrier to
+   hold a whole number of half wavelengths, and a longer wavelength needs a
+   wider barrier to fit one.
 
-   **Doubling the barrier height.** At $V_0=4$ with $E=5$ still,
-
-   $$
-   k_2 = \sqrt{2(5-4)} = \sqrt2 \approx 1.41421, \qquad L_n = \frac{n\pi}{\sqrt2} \approx 2.22144\,n
-   $$
-
-   so $L_1$ moves from $1.2825$ out to $2.2214$ and every later resonance
-   moves with it. The reason is physical rather than algebraic: a taller
-   barrier leaves the particle less kinetic energy inside it, so it
-   travels more slowly there, so its wavelength inside is *longer*. The
-   resonance condition asks the barrier to hold a whole number of half
-   wavelengths, and a longer wavelength needs a wider barrier to fit one.
-
-   Two consequences follow from the same reading.
-
-   The spacing between consecutive resonances is $\pi/k_2$, independent of
-   $n$: they are evenly spaced, all the way up, which is what the plot's
-   uniform peaks show. It is the *scale* of that spacing that responds to
-   $E$ and $V_0$, never its uniformity.
-
-   And the resonances vanish entirely once $E<V_0$. Then $k_2$ turns
-   imaginary, $\sin(k_2L)$ becomes $i\sinh(\kappa L)$, and the $\sin^2$
-   in the denominator becomes a $\sinh^2$ that only ever grows. There are
-   no zeros left, transmission decays monotonically, and the formula turns
-   smoothly into the tunneling regime the Wave Mechanics course covered.
-   One formula, two behaviours, with $E=V_0$ as the switch.
+   The resonances vanish once $E<V_0$. Then $k_2$ turns imaginary,
+   $\sin(k_2L)$ becomes $i\sinh(\kappa L)$, and $\sin^2$ becomes
+   $-\sinh^2$. That sign cancels the one from $E-V_0<0$, leaving a positive
+   $\sinh^2(\kappa L)$ term that only grows with $L$. Transmission then
+   decays monotonically, and the formula turns smoothly into the tunneling
+   regime the Wave Mechanics course covered.
 
    </details>
 
-3. Explain in one or two sentences why the resonance condition depends
-   only on $k_2L$ (not on $V_0$ or $E$ separately). Connect this to the
-   optical thin-film analogy's "round-trip phase" language. Then say what
-   $V_0$ and $E$ *do* control in the formula, given that they plainly
-   appear in it.
+3. How low does $T$ fall as the width is varied, first for $E=5,V_0=2$ and
+   then for $E=2.5,V_0=2$? What does the difference say about the roles of
+   $V_0$ and $E$?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because resonance is the condition that the term $\sin^2(k_2L)$
-   vanishes, and $E$ and $V_0$ reach that term only through the single
-   combination $k_2L$: the phase the wave accumulates crossing the
-   barrier once. $E$ and $V_0$ appear separately elsewhere in the formula,
-   and what they control there is how *deep the troughs* between
-   resonances get, never where the peaks sit.
-
-   **The round-trip reading.** A wave crossing the barrier and reflecting
-   back off the far boundary accumulates phase $2k_2L$ on the round trip.
-   The two reflected waves, one from each boundary, cancel when that
-   round-trip phase is a whole number of full turns, $2k_2L=2n\pi$, which
-   is $k_2L=n\pi$. That is the same condition an anti-reflective coating
-   is engineered to meet, and the derivation never asked what kind of wave
-   it was: only that it obeys a wave equation and is matched across two
-   boundaries. Light and electrons agree here for that reason rather than
-   by analogy.
-
-   **What $E$ and $V_0$ do control.** Look at where they sit:
+   To $0.9375$ and to about $0.556$. The lowest values come at the widths
+   with $\sin^2(k_2L)=1$, where
 
    $$
-   T = \left[1 + \frac{V_0^2\sin^2(k_2L)}{4E(E-V_0)}\right]^{-1}
+   T_{\min} = \left[1 + \frac{V_0^2}{4E(E-V_0)}\right]^{-1}
    $$
 
-   The prefactor $V_0^2/[4E(E-V_0)]$ multiplies the $\sin^2$, so it sets
-   the *amplitude* of the oscillation without touching its zeros. At the
-   troughs, where $\sin^2=1$, transmission dips to
-   $[1+V_0^2/(4E(E-V_0))]^{-1}$, and that is the number the prefactor
-   governs. For $E=5,V_0=2$ it is $0.9375$, a shallow trough; drive $E$
-   toward $V_0$ and $4E(E-V_0)$ collapses, the prefactor diverges, and the
-   troughs plunge toward zero while the peaks stay pinned at exactly $1$.
-   That is the behaviour the lesson's own $V_0$-slider chart shows: the
-   peak never degrades, only the transmission on either side of it does.
+   At $E=5$ the ratio is $4/60$, giving $15/16$. At $E=2.5$ it is $4/5$,
+   giving $5/9$.
 
-   So the formula separates cleanly into two jobs. $k_2L$ decides *where*
-   the barrier is transparent, and $V_0^2/[4E(E-V_0)]$ decides *how much
-   it matters* to be off resonance. The first is pure interference
-   geometry; the second is the impedance mismatch inherited from the
-   single-step problem.
+   $V_0$ and $E$ set how deep the troughs are, through the impedance mismatch
+   inherited from the single-step problem. Where the peaks sit is decided by
+   $k_2L$ alone, which is interference geometry. Drive $E$ toward $V_0$ and
+   $4E(E-V_0)$ collapses, so the troughs fall toward zero while the peaks stay
+   at $1$.
 
    </details>
 
@@ -455,26 +408,17 @@ coincidence.
 - $T=1$ exactly whenever $k_2L=n\pi$: perfect transmission at discrete
   resonant energies, directly analogous to anti-reflective optical
   coatings.
-- This regime is the complement to Wave Mechanics' tunneling treatment.
-  Together, $E<V_0$ and $E>V_0$ describe scattering off a rectangular
-  barrier at every energy.
+- Together with tunneling ($E<V_0$, from Wave Mechanics), this covers
+  scattering off a rectangular barrier at every energy.
 
-## The spacing between consecutive resonances
+Boundary matching also carries over to three dimensions. Quantum Mastery's
+[Three-Dimensional Scattering and the S-Matrix](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/three-dimensional-scattering-and-the-s-matrix)
+turns the two-boundary matching here into a full partial-wave expansion, with
+phase shifts and the S-matrix.
 
-<ChallengePrompt prompt="The resonance condition gives a whole family of widths L_n = nπ/k2. Does the spacing between consecutive resonant widths, L_(n+1) − L_n, grow, shrink, or stay constant as n increases?">
-  Write $L_{n+1}-L_n$ directly from the boxed condition $k_2L=n\pi$. No
-  new derivation is needed, only algebra on the formula already there.
+## Does more energy bring the resonances closer?
+
+<ChallengePrompt prompt="The resonant widths are Lₙ = nπ/k₂, with spacing π/k₂. If you raise the particle's energy E (barrier height V₀ fixed), do the resonances move closer together or further apart in L?">
+  Write the spacing $L_{n+1}-L_n=\pi/k_2$ and ask how $k_2=\sqrt{2(E-V_0)}$
+  changes as $E$ grows. Think of the wavelength inside the barrier.
 </ChallengePrompt>
-
-<NextDiscovery>
-  The [One-Dimensional Systems Challenge](/lessons/quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge) synthesizes the finite
-  well's bound states and the step/barrier's scattering states into one
-  coherent picture of what changes (and what doesn't) between confined and
-  unconfined 1D quantum systems.
-
-  The same boundary-matching technique used here extends directly to real,
-  three-dimensional scattering: Quantum Mastery's
-  [Three-Dimensional Scattering and the S-Matrix](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/three-dimensional-scattering-and-the-s-matrix)
-  generalizes this lesson's two-boundary matching to a full partial-wave
-  expansion, phase shifts, and the S-matrix.
-</NextDiscovery>

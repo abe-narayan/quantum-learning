@@ -21,7 +21,7 @@ export const synthesisEigenvalueFromTraceDet: NumericProblem = {
     type: "numeric",
     value: 3,
     tolerance: 0.001,
-    incorrectFeedback: "Set up the characteristic equation λ² - tr·λ + det = 0 with the given numbers, then factor. Check your roots: they must add up to the trace and multiply to the determinant.",
+    incorrectFeedback: "Set up the characteristic equation $\\lambda^{2} - \\text{tr}\\,\\lambda + \\det = 0$ with the given numbers, then factor. Check your roots: they must add up to the trace and multiply to the determinant.",
     nearMisses: [
       { value: 1, feedback: "1 is the smaller root. Both roots come from the same factorization; the question asks for the larger." },
       { value: 4, feedback: "4 is the trace, the sum of both eigenvalues rather than one of them." },
@@ -43,6 +43,6 @@ export const synthesisEigenvalueFromTraceDet: NumericProblem = {
   explanation: {
     correctIdea: "Trace and determinant alone determine a 2×2 matrix's characteristic equation, without needing the matrix itself.",
     whyCorrect: "1+3=4 (matches trace) and 1×3=3 (matches determinant): both consistency checks pass.",
-    whyWrong: ["Being Hermitian guarantees the eigenvalues are real, which is why factoring over the reals works cleanly here."],
+    whyWrong: ["Answering 1 reports the smaller root, and 4 reports the trace. Being Hermitian guarantees the eigenvalues are real, which is why factoring over the reals works cleanly here."],
   },
 };

@@ -1,8 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
-import { ComplexityClassDiagram } from "@/components/visualizations/ComplexityClassDiagram";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
+import { ComplexityClassDiagram, FactoringPlacement } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp"
@@ -11,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Complexity Classes: P, NP, and BQP",
   description:
-    "Places BQP within the classical P/NP/PSPACE landscape and sorts every relationship among them into proven, disproven, and still undecided, taking the two directions of NP versus BQP and the status of P versus BQP as its three worked cases.",
+    "Where BQP sits among P, NP and PSPACE, and which of those relations are proven.",
   course: "quantum-complexity-theory",
   module: "complexity-classes-p-np-and-bqp",
   order: 1,
@@ -19,58 +19,45 @@ export const lessonMeta = {
   estimatedMinutes: 65,
   prerequisites: ["quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity"],
   objectives: [
-    "Define P, NP, and BQP precisely as classes of decision problems (with the standard error-bounded/verifier definitions), and state the known containment relationships (P subseteq BQP, P subseteq NP, BQP subseteq PSPACE)",
-    "Explain why 'NP subseteq BQP?' and 'BQP subseteq NP?' are BOTH open questions, and what a positive/negative resolution of each would mean",
-    "State Shor's algorithm's actual complexity-theoretic status honestly and precisely: it shows an integer-factoring problem is in BQP with no known classical polynomial algorithm, but does NOT prove P != BQP (since factoring is not known to be NP-complete, and even a superpolynomial classical hardness proof for factoring remains unproven)",
+    "Define P, NP, and BQP precisely as classes of decision problems (with the standard error-bounded/verifier definitions), and state the known containment relationships ($\\mathsf{P}\\subseteq\\mathsf{BQP}$, $\\mathsf{P}\\subseteq\\mathsf{NP}$, $\\mathsf{BQP}\\subseteq\\mathsf{PSPACE}$)",
+    "Say what is known about '$\\mathsf{NP}\\subseteq\\mathsf{BQP}$?' and '$\\mathsf{BQP}\\subseteq\\mathsf{NP}$?', and what a positive/negative resolution of each would mean",
+    "State Shor's algorithm's complexity-theoretic status: it puts an integer-factoring problem in BQP with no known classical polynomial algorithm",
+    "Does Shor's algorithm prove $\\mathsf{P} \\ne \\mathsf{BQP}$? Give the reason, and say what the algorithm tells us about NP-complete problems",
   ],
   related: [
     {
       slug: "quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity",
-      note: "That lesson built BQP's formal bounded-error, polynomial-time-uniform circuit definition and its majority-vote amplification argument from scratch; this lesson takes that same class as given and places it precisely among P, NP, and PSPACE.",
+      note: "That lesson builds BQP's formal bounded-error, polynomial-time-uniform circuit definition and its majority-vote amplification argument from scratch. Here the same class is placed among P, NP, and PSPACE.",
     },
   ],
 };
 
-<LessonHook eyebrow="Proven, or merely believed?">
-  Exactly three containments among P, NP, and BQP are proven. Three
-  further questions about how they relate have never been resolved in
-  either direction, and one of them is whether quantum computers are
-  more powerful than classical ones at all.
+<LessonHook>
+  In 1994 Peter Shor found a quantum algorithm that factors integers in
+  polynomial time, and no classical algorithm is known that does. People
+  often say this proves that quantum computers are more powerful than
+  classical ones. To judge that, you need to know which relations between
+  the classes have been proved and which are only believed.
 </LessonHook>
 
-## Precision About a Sentence Everyone Repeats
+## Where does BQP sit among the classical classes?
 
-BQP and Oracle Complexity did two things carefully: it gave BQP a formal
-definition, and it proved that Deutsch-Jozsa, Simon's algorithm, and
-Grover's algorithm establish *query*-complexity separations relative to a
-black-box oracle, not unconditional *time*-complexity separations between
-classical and quantum computation. That lesson deliberately stopped there:
-it proved what those specific algorithms do and don't establish, but it
-never placed BQP within the broader classical complexity landscape most
-popular accounts gesture at with a Venn diagram and move on.
+[BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity)
+fixed BQP's definition and showed that Deutsch-Jozsa, Simon's algorithm,
+and Grover's algorithm establish *query*-complexity separations relative
+to a black-box oracle, not unconditional *time*-complexity separations
+between classical and quantum computation.
 
-This lesson does that placement. Among the three classes $\mathsf{P}$,
-$\mathsf{NP}$, and $\mathsf{BQP}$ there are exactly three proven
-containments and exactly three open questions, and conflating a "proven
-containment" with an "open question believed one way" is the single most
-common way popular writing about quantum computing goes wrong. Getting
-this right is also the necessary setup for the rest of this course. QMA
-(quantum verification), the Local Hamiltonian problem, and
-query-complexity lower bounds all live in the open territory this lesson
-maps out.
+For the three classes $\mathsf{P}$, $\mathsf{NP}$, and $\mathsf{BQP}$
+there are three proven containments to learn (two among the classes
+themselves, one putting $\mathsf{BQP}$ inside $\mathsf{PSPACE}$) and
+three further questions about $\mathsf{BQP}$. Popular writing about quantum
+computing most often goes wrong by treating something experts only believe
+as though it were a proven containment.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/1/1d/BQP_complexity_class_diagram.svg"
-  alt="Diagram showing BQP's suspected position relative to P, NP, and PSPACE among complexity classes"
-  caption="BQP's suspected (not proven) position relative to P, NP, and PSPACE. This lesson replaces the loose 'Venn diagram and move on' version of this picture with a statement of which containments are proven theorems and which remain open."
-  credit="Mike1024, based on a diagram by Booyabazooka / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:BQP_complexity_class_diagram.svg"
-  license="Public domain"
-/>
+## What is proven about P, NP, and BQP, and what is open?
 
-## Three Classes, Three Containments, Two Open Questions
-
-### Recap: the three classes, precisely
+### The three classes
 
 <DefinitionBox title="P (deterministic polynomial time)">
 
@@ -102,113 +89,116 @@ polynomial-time-uniform family of quantum circuits $\{C_n\}$, built from
 a fixed universal gate set, such that for input $x$ of length $n$,
 measuring a designated output qubit of $C_n|x\rangle|0\cdots0\rangle$
 outputs $1$ with probability $\geq2/3$ if $x\in L$ and $\leq1/3$ if
-$x\notin L$. (Full formal treatment, including what
-"polynomial-time-uniform" rules out, is in the prerequisite lesson;
-this recap states the definition without re-deriving it.)
+$x\notin L$. (The prerequisite lesson gives the full formal treatment,
+including what "polynomial-time-uniform" rules out.)
 
 </DefinitionBox>
 
-As the prerequisite lesson proved in detail, the specific constants
-$2/3,1/3$ don't matter: running $k$ independent copies of $C_n$ and
-taking the majority vote drives the failure probability down to
-$2^{-\Omega(k)}$ by a Chernoff-Hoeffding bound on sums of independent
-bounded random variables, so *any* pair of constants bounded away from
-$1/2$ defines the identical class $\mathsf{BQP}$, up to polynomial
-overhead in circuit size. That amplification fact is why "the error
-bound is $1/3$" is a convention rather than a substantive commitment.
-The same reasoning applies verbatim to $\mathsf{BPP}$, the classical
-bounded-error analogue.
+As the prerequisite lesson proved, the specific constants $2/3,1/3$
+don't matter: running $k$ independent copies of $C_n$ and taking the
+majority vote drives the failure probability down to $2^{-\Omega(k)}$ by
+a Chernoff-Hoeffding bound on sums of independent bounded random
+variables, so *any* pair of constants bounded away from $1/2$ defines the
+identical class $\mathsf{BQP}$, up to polynomial overhead in circuit
+size. The $1/3$ in the error bound is a convention. The same reasoning
+applies to $\mathsf{BPP}$, the classical bounded-error analogue.
 
 ### The three proven containments
 
-| Containment | Status | Why |
-|---|---|---|
-| $\mathsf{P}\subseteq\mathsf{BQP}$ | **Proven** | Any classical poly-time algorithm can be simulated by a reversible (hence unitary) circuit with only polynomial overhead, then run on a quantum computer that never uses superposition. A classical circuit is a special case of a quantum one. |
-| $\mathsf{P}\subseteq\mathsf{NP}$ | **Proven** | A poly-time decision algorithm for $L$ needs no certificate at all: take $V(x,w)=$ "run the $\mathsf{P}$ algorithm on $x$ and ignore $w$" with the trivial empty certificate. |
-| $\mathsf{BQP}\subseteq\mathsf{PSPACE}$ | **Proven** | A classical algorithm can compute any output amplitude of a poly-size quantum circuit to sufficient precision by summing over computational-basis paths, reusing the same polynomial workspace for each term. That is polynomial *space*, even though the simulation generally takes *exponential time*. |
+**$\mathsf{P}\subseteq\mathsf{BQP}$.** Any classical poly-time algorithm can
+be simulated by a reversible (hence unitary) circuit with only polynomial
+overhead, then run on a quantum computer that never uses superposition. A
+classical circuit is a special case of a quantum one.
 
-The $\mathsf{BQP}\subseteq\mathsf{PSPACE}$ containment is worth
-dwelling on, because it's easy to state carelessly. It does **not** say
-quantum computers are only as powerful as classical ones. It says a
-classical computer with enough *memory* (polynomial) can eventually
-compute what a quantum computer computes, given enough *time*
-(potentially exponential). Space and time are different resources, and
-this containment is a statement about space only. It's also not the
-tightest containment known ($\mathsf{BQP}\subseteq\mathsf{PP}$ is a
-strictly stronger, separately proven fact, cited here, not derived),
-but $\mathsf{PSPACE}$ is the containment this lesson's diagram, and the
-open questions below, actually need.
+**$\mathsf{P}\subseteq\mathsf{NP}$.** A poly-time decision algorithm for $L$
+needs no certificate at all: take $V(x,w)=$ "run the $\mathsf{P}$ algorithm on
+$x$ and ignore $w$" with the trivial empty certificate.
 
-### The genuinely open questions
+**$\mathsf{BQP}\subseteq\mathsf{PSPACE}$.** A classical algorithm can compute
+any output amplitude of a poly-size quantum circuit to sufficient precision by
+summing over computational-basis paths, reusing the same polynomial workspace
+for each term. That is polynomial *space*, even though the simulation generally
+takes *exponential time*.
+
+The containment $\mathsf{BQP}\subseteq\mathsf{PSPACE}$ is easy to state
+carelessly. It does **not** say quantum computers are only as powerful as
+classical ones. It says a classical computer with enough *memory*
+(polynomial) can eventually compute what a quantum computer computes,
+given enough *time* (potentially exponential). Space and time are
+different resources, and this containment is a statement about space
+only. It is also not the tightest containment known, since the strictly
+stronger $\mathsf{BQP}\subseteq\mathsf{PP}$ has been proven too.
+
+### How P, NP and BQP relate
 
 <PredictBeforeReveal
-  question="Three questions remain about how P, NP, and BQP relate: is NP⊆BQP? Is BQP⊆NP? Is P=BQP? Before reading on, predict how many of these three have actually been proven by anyone, true or false, in either direction."
+  question="Take three questions: is NP⊆BQP? Is BQP⊆NP? Is P=BQP? For how many of them has anyone proved an answer, yes or no?"
   options={[
-    { label: "All three, proven one way or the other", value: "all" },
-    { label: "Some proven, some still open", value: "some" },
-    { label: "None: all three are open questions", value: "none" },
+    { label: "All three", value: "all" },
+    { label: "One or two", value: "some" },
+    { label: "None of them", value: "none" },
   ]}
   correctValue="none"
-  explanation="None of the three has been proven either way. NP⊆BQP is widely believed false, on real but black-box-limited evidence, not proof. BQP⊆NP has no consensus belief at all; the one substantial piece of evidence, an oracle separation discussed below, is again black-box-limited. P=BQP is widely believed false, largely on the strength of Shor's algorithm. Belief, however strong, is not proof. Notice the pattern the rest of this lesson makes precise: every piece of evidence anyone has on these three questions lives in the query model, and the relativization barrier says query-model evidence cannot settle any of them."
+  explanation="None of the three has been proven either way. NP⊆BQP is widely believed false, but the evidence is limited to the black-box model and is no proof. BQP⊆NP is generally doubted too, and the formal evidence, the oracle separations discussed below, is again black-box-limited. P=BQP is widely believed false, largely on the strength of Shor's algorithm, which works on an explicit problem rather than a black box but leans on the unproven hardness of factoring. The first two rest on evidence from the query model, which the relativization barrier says cannot settle them, and the third rests on a conjecture."
 />
 
-Three questions about how $\mathsf{P}$, $\mathsf{NP}$, and
-$\mathsf{BQP}$ relate are **not** settled by anything above, or by
-anything currently known in complexity theory. Precision matters more
-here than anywhere else in this course.
+Nothing above, and nothing currently known in complexity theory, settles
+the next three questions.
 
-**(1) Is $\mathsf{NP}\subseteq\mathsf{BQP}$?** This asks whether a
-quantum computer can efficiently solve *every* problem in $\mathsf{NP}$:
-whether some quantum analogue of brute-force certificate search could
-be made polynomial in general, the way Grover's algorithm makes
-unstructured search quadratically faster but not exponentially faster.
-This is **not known**, and it is **widely believed to be false**. The
-evidence is real but limited: the prerequisite lesson's BBBV theorem
-proves that Grover's $\Theta(\sqrt N)$ query complexity is optimal for
-*unstructured black-box search*, meaning no black-box quantum algorithm
-can turn an $N$-item search into anything better than a quadratic
-speedup, for every possible oracle. A later lesson in this course
-(Query Complexity and Lower Bounds) develops this technique further.
-But this is suggestive, not conclusive. An $\mathsf{NP}$-complete
-problem like 3-SAT is not a black box (its clauses are explicit and
-structured), so a black-box lower bound says nothing decisive about
-whether some structure-exploiting quantum algorithm could still solve
-it in polynomial time. $\mathsf{NP}\subseteq\mathsf{BQP}$ is disbelieved
-on the strength of this evidence and the field's decades of failure to
-find such an algorithm, not because anyone has proven it false.
+**(1) Is $\mathsf{NP}\subseteq\mathsf{BQP}$?** Can a quantum computer
+efficiently solve *every* problem in $\mathsf{NP}$? That would need some
+quantum analogue of brute-force certificate search that is polynomial in
+general, and Grover's algorithm makes unstructured search only
+quadratically faster, not exponentially faster. This is **not known**,
+and it is **widely believed to be false**. The evidence is limited. The
+prerequisite lesson's BBBV theorem proves that Grover's $\Theta(\sqrt N)$
+query complexity is optimal for *unstructured black-box search*, meaning
+no black-box quantum algorithm can turn an $N$-item search into anything
+better than a quadratic speedup, for every possible oracle. A later
+lesson in this course (Query Complexity and Lower Bounds) develops the
+technique further. But an $\mathsf{NP}$-complete problem like 3-SAT is
+not a black box (its clauses are explicit and structured), so a black-box
+lower bound says nothing decisive about whether some structure-exploiting
+quantum algorithm could still solve it in polynomial time.
+$\mathsf{NP}\subseteq\mathsf{BQP}$ is disbelieved on the strength of this
+evidence and the field's decades of failure to find such an algorithm,
+not because anyone has proven it false.
 
-**(2) Is $\mathsf{BQP}\subseteq\mathsf{NP}$?** This asks whether every
-quantum algorithm's YES-answer can be checked by an ordinary,
-classical, polynomial-length certificate. Can quantum computation's
+**(2) Is $\mathsf{BQP}\subseteq\mathsf{NP}$?** Can every quantum
+algorithm's YES-answer be checked by an ordinary, classical,
+polynomial-length certificate? In other words, can quantum computation's
 power always be *verified* the $\mathsf{NP}$ way after the fact, even
-when it cannot be *found* that way? This is also **not known**. Unlike
-question (1), there isn't even a strong heuristic argument pointing one
-way. Problems believed to lie in $\mathsf{BQP}$ have no known
+when it cannot be *found* that way? This is also **not known**. As with
+question (1), nothing unrelativized settles it, and the formal evidence
+is a set of oracle separations (below). The hardest problems in
+$\mathsf{BQP}$ (the $\mathsf{BQP}$-complete ones) have no known
 $\mathsf{NP}$-style classical certificate; the natural "certificate,"
 the full quantum computational transcript, isn't classically
 polynomial-length or obviously checkable in polynomial time. But the
 absence of a *known* certificate is not a proof that none exists. This
-question is the direct motivation for this course's next lesson, which
-builds $\mathsf{QMA}$, the class where the certificate itself is allowed
-to be quantum.
+question motivates [QMA and Quantum Verification](/lessons/apex/quantum-complexity-theory/qma-and-quantum-verification),
+where the certificate itself is allowed to be quantum.
 
-One qualification on "not even a strong heuristic argument," because the
-relativized picture has moved and the unrelativized one has not. There is
-now an oracle relative to which $\mathsf{BQP}\not\subseteq\mathsf{PH}$,
-and since $\mathsf{NP}\subseteq\mathsf{PH}$, that oracle also separates
-$\mathsf{BQP}$ from $\mathsf{NP}$. So there is evidence pointing one way
-after all, of the kind this course keeps insisting on scoping:
-evidence in the black-box model, which by the relativization barrier
-cannot on its own settle the unrelativized question. The honest
-statement is therefore narrower than "no argument either way" and wider
-than "believed false": the question is open, and the one real piece of
-evidence bearing on it lives in a model where the answer is known not to
-transfer.
+Oracle separations of $\mathsf{BQP}$ from $\mathsf{NP}$ are old:
+Bernstein and Vazirani's recursive Fourier sampling already yields one,
+from the 1990s. What is much newer is an oracle relative to which
+$\mathsf{BQP}\not\subseteq\mathsf{PH}$ (the polynomial hierarchy, the tower of classes built above $\mathsf{NP}$),
+and since $\mathsf{NP}\subseteq\mathsf{PH}$, that is a far stronger
+separation. All of this is evidence in the black-box model, and by the
+relativization barrier (a proof technique that works unchanged for every
+oracle cannot settle the question) it cannot on its own settle the
+unrelativized question. So it is fair to say that most experts doubt
+$\mathsf{BQP}\subseteq\mathsf{NP}$, but nobody has proven it false, and
+answers in the oracle model need not carry over.
 
 <ResearchConnection
   title="The oracle evidence on question (2)"
-  source="Aaronson, STOC 2010 (arXiv:0910.4698); Aaronson & Ambainis, STOC 2015 (arXiv:1411.5729); Raz & Tal, STOC 2019"
-  url="https://arxiv.org/abs/1411.5729"
+  source="Aaronson, Proc. STOC 2010"
+  url="https://arxiv.org/abs/0910.4698"
+  more={[
+    { source: "Aaronson & Ambainis, Proc. STOC 2015", url: "https://arxiv.org/abs/1411.5729" },
+    { source: "Raz & Tal, Proc. STOC 2019", url: "https://doi.org/10.1145/3313276.3316315" },
+  ]}
 >
   Aaronson introduced the problem, under the name Fourier Checking, and
   conjectured that it could separate $\mathsf{BQP}$ from the polynomial
@@ -217,28 +207,31 @@ transfer.
   quantum algorithm and provably hard for classical ones in the query
   model. Raz and Tal then proved the conjecture, giving the first oracle
   separation of $\mathsf{BQP}$ from
-  $\mathsf{PH}$. Read the three as a case study in how relativized
-  evidence accumulates: a well-chosen problem, a conjecture about it, a
-  proof years later, and a conclusion that is real and still
-  silent about the unrelativized world.
+  $\mathsf{PH}$. Together the three papers show how relativized evidence
+  accumulates: a well-chosen problem, a conjecture about it, a proof years
+  later, and a conclusion that still says nothing about the unrelativized
+  world.
 </ResearchConnection>
 
-**(3) Is $\mathsf{P}=\mathsf{BQP}$?** This asks the most basic question
-of all: do quantum computers give *any* advantage over classical ones
-for deciding languages, given unlimited polynomial time on both sides?
+**(3) Is $\mathsf{P}=\mathsf{BQP}$?** Do quantum computers give *any*
+advantage over classical ones for deciding languages, given unlimited
+polynomial time on both sides?
+(Strictly, a classical computer may also flip coins, so the sharpest
+form of the question is $\mathsf{BPP}$ versus $\mathsf{BQP}$, where
+$\mathsf{BPP}$ is bounded-error classical polynomial time. The two forms
+are expected to have the same answer, because $\mathsf{P}=\mathsf{BPP}$
+is widely believed, though unproven.)
 $\mathsf{P}\neq\mathsf{BQP}$ is **not a proven theorem**. It is
-essentially universally believed, on the strength of Shor's algorithm
-(examined precisely below), but belief, however strong and however
-widely shared among experts, is not proof.
+almost universally believed, on the strength of Shor's algorithm
+(below), and it is still unproven.
 
 <ComplexityClassDiagram
   outer={{ id: "PSPACE", label: "PSPACE" }}
   lensA={{ id: "BQP", label: "BQP" }}
   lensB={{ id: "NP", label: "NP" }}
   core={{ id: "P", label: "P" }}
-  openLabel="NP⊆BQP? / BQP⊆NP?"
-  footnote="Both containments between BQP and NP are open; neither has been proven either way."
-  ariaLabel="A containment diagram: a solid outer boundary labeled PSPACE contains everything drawn. Inside it, two dashed ellipses labeled BQP and NP overlap. A small solid circle labeled P sits inside the region where both ellipses overlap, since P is proven to be a subset of both BQP and NP. The open question NP⊆BQP? / BQP⊆NP? is marked in the overlap; the dashed ellipse outlines signal that their boundaries relative to each other are illustrative only, not a claimed fact."
+  openLabel="NP ⊆ BQP?   BQP ⊆ NP?"
+  ariaLabel="A containment diagram: a solid outer boundary labeled PSPACE contains everything drawn. Inside it, two dashed ellipses labeled BQP and NP overlap. A small solid circle labeled P sits inside the region where both ellipses overlap, since P is proven to be a subset of both BQP and NP. The open questions, whether NP ⊆ BQP and whether BQP ⊆ NP, are written below the two ellipses, which are dashed because how they sit against each other is open."
 />
 
 Everything solid in this diagram is a proven containment:
@@ -256,17 +249,17 @@ The real answer could be that one class contains the other, that they're
 equal, or that they overlap only partially the way it's drawn. That is
 the content of open questions (1) and (2) above.
 
-### Shor's algorithm's actual complexity-theoretic status
+### The complexity status of Shor's algorithm
 
 <PredictBeforeReveal
-  question="Shor's algorithm gives a polynomial-size quantum circuit that factors integers, with no known classical polynomial-time algorithm for the same task. Before reading the precise analysis below, predict: does this prove P ≠ BQP?"
+  question="Shor's algorithm gives a polynomial-size quantum circuit that factors integers, with no known classical polynomial-time algorithm for the same task. Does this prove P ≠ BQP?"
   options={[
-    { label: "Yes, it's an unconditional proof that P ≠ BQP", value: "yes" },
-    { label: "No: strong evidence, but conditional on an unproven assumption", value: "conditional" },
-    { label: "No, factoring says nothing relevant to P vs. BQP at all", value: "irrelevant" },
+    { label: "Yes, it proves P ≠ BQP outright", value: "yes" },
+    { label: "No, it rests on something still unproven", value: "conditional" },
+    { label: "No, factoring has no bearing on P and BQP", value: "irrelevant" },
   ]}
   correctValue="conditional"
-  explanation="Shor's algorithm unconditionally proves factoring is in BQP; that part is a real theorem. But it does NOT prove P ≠ BQP, because that would additionally require factoring ∉ P, and 'factoring has no classical polynomial algorithm' is itself only a conjecture (the RSA security assumption), never proven. So Shor's algorithm is strong conditional evidence for P ≠ BQP, not a separation theorem. The next two sections make the distinction precise."
+  explanation="Shor's algorithm unconditionally proves factoring is in BQP; that part is a theorem. But it does not prove P ≠ BQP, because that would additionally require factoring ∉ P, and 'factoring has no classical polynomial algorithm' is itself only a conjecture (the RSA security assumption), never proven. So Shor's algorithm is strong conditional evidence for P ≠ BQP, not a separation theorem."
 />
 
 <TheoremBox title="What Shor's algorithm proves" provenance="cited">
@@ -275,15 +268,19 @@ Integer factoring, phrased as a decision problem ("does $N$ have a
 nontrivial factor less than $k$?"), is in $\mathsf{BQP}$: there is a
 polynomial-size quantum circuit family that solves it with bounded
 error, via period-finding and the quantum Fourier transform (built and
-run on the factor-15 example in Quantum Algorithms II). No known
+run on the factor-15 example in Quantum Algorithms II).
+
+<TheoremNote>
+
+No known
 classical algorithm solves it in polynomial time.
 
+</TheoremNote>
 </TheoremBox>
 
-This is a genuine, unconditional theorem: it is a proven fact that
-factoring is in $\mathsf{BQP}$. What it is *not* is a proof that
-$\mathsf{P}\neq\mathsf{BQP}$, and the reason requires two separate,
-precise observations, both commonly elided in popular accounts:
+The theorem is unconditional, and it is still *not* a proof that
+$\mathsf{P}\neq\mathsf{BQP}$. Popular accounts often leave out the two
+facts that show why, and what even a proof would leave open.
 
 **Factoring is not known to be $\mathsf{NP}$-complete.** It sits in
 $\mathsf{NP}\cap\mathsf{coNP}$ (both a short factor and a short
@@ -291,98 +288,84 @@ certificate of *no* small factor are known to exist and be efficiently
 checkable), a class widely believed to be strictly easier than the
 $\mathsf{NP}$-complete problems, since an $\mathsf{NP}$-complete problem
 in $\mathsf{coNP}$ would imply $\mathsf{NP}=\mathsf{coNP}$, itself
-believed false. So even a hypothetical proof that factoring has no
-classical polynomial algorithm would say nothing directly about
-$\mathsf{NP}$-complete problems like 3-SAT, and would not resolve
-question (1) above.
+believed false. So factoring's quantum algorithm carries over to no
+$\mathsf{NP}$-complete problem such as 3-SAT. A proof that factoring has
+no classical polynomial algorithm would not change that: because
+factoring is in $\mathsf{NP}$, it would prove
+$\mathsf{P}\neq\mathsf{NP}$, and so that 3-SAT has no classical
+polynomial algorithm either, but it would still leave question (1) above
+open. Among the classes so far, this is where factoring sits:
+
+<FactoringPlacement />
 
 **"Factoring has no classical polynomial-time algorithm" is itself
-unproven.** It is the load-bearing conjecture behind RSA's security:
+unproven.** RSA's security rests on this conjecture:
 widely believed, extensively tested against decades of attempted
 classical attacks, and not remotely proven. No unconditional lower
-bound rules out a fast classical factoring algorithm; nobody has found
-one, which is different from nobody being able to find one in
-principle.
+bound rules out a fast classical factoring algorithm. Nobody has found
+one, and that is no proof that there is none.
 
-So Shor's algorithm's precise, honest status is: **strong conditional
-evidence**, not a theorem, that quantum computers are more powerful
-than classical ones. *Conditional* on the widely-believed-but-unproven
-assumption that factoring is classically hard, Shor's algorithm would
-witness $\mathsf{P}\neq\mathsf{BQP}$ for the specific case of
-factoring. Without that assumption, all that's unconditionally proven
-is "factoring $\in\mathsf{BQP}$, and nobody has found a classical
-polynomial algorithm for it." That is real and important, but a
-different and weaker claim than a separation theorem. Distinguishing "a
-proven theorem" from "strong conditional evidence built on a
-widely-believed but unproven assumption" is the habit this platform's
-later Research Methods course trains as a general skill; this is its
-first, sharpest worked instance.
+So Shor's algorithm is **strong conditional evidence**, and no theorem,
+that quantum computers are more powerful than classical ones.
+*Conditional* on the widely believed but unproven assumption that
+factoring is classically hard, it would witness
+$\mathsf{P}\neq\mathsf{BQP}$ for the specific case of factoring. Without
+that assumption, what is unconditionally proven is that factoring is in
+$\mathsf{BQP}$, and nobody has found a classical polynomial algorithm for
+it. That is important, and it is a weaker claim than a separation
+theorem.
 
-## What Shor's Algorithm Does and Does Not Settle
+## How to check a quantum advantage claim
 
 <InsightBlock>
-  "Quantum computers are more powerful than classical ones" is not one
-  claim but several, and which of P⊆BQP, NP⊆BQP, BQP⊆NP, and P=BQP a
-  given result bears on is what separates a checkable claim from an
-  impressive-sounding one.
+  "Quantum computers are more powerful than classical ones" covers several
+  claims. To check a result, ask which of P⊆BQP, NP⊆BQP, BQP⊆NP, and
+  P=BQP it bears on.
 </InsightBlock>
 
-Complexity theory can look like classification for its own sake
-(sorting problems into labeled boxes), but its actual job is supplying
-the only language precise enough to say what "quantum computers are
-more powerful than classical ones" does and doesn't mean, and to name
-which open questions are the deep ones. Without that language,
-"quantum advantage" claims are unfalsifiable by construction: any
-speedup on any problem sounds equally impressive, whether it resolves a
-decades-old open question or exploits an oracle model that hides the
-one thing that made the problem hard in the first place.
+Take the claim that "a quantum computer solved an $\mathsf{NP}$-complete
+problem exponentially faster than any classical algorithm". If it is
+about an algorithm that solves *every* instance, worst case included, of
+an $\mathsf{NP}$-complete problem in *polynomial* time, with a
+correctness proof, it would establish
+$\mathsf{NP}\subseteq\mathsf{BQP}$ (a famous, open, widely disbelieved
+question) and be a landmark result by any measure. "Exponentially
+faster" alone is not enough: taking $2^{n/10}$ steps where the best
+known classical method takes $2^n$ is an exponential speedup that does
+not put the problem in $\mathsf{BQP}$.
 
-With this lesson's language, a claim like "a quantum computer solved an
-$\mathsf{NP}$-complete problem exponentially faster than any classical
-algorithm" becomes checkable rather than merely impressive-sounding.
-If that claim is about a genuinely *worst-case*, *general* instance of
-an $\mathsf{NP}$-complete problem, with a real correctness proof and a
-real classical lower bound to compare against, it would be direct
-evidence toward $\mathsf{NP}\subseteq\mathsf{BQP}$ (a famous, open,
-widely disbelieved question) and a landmark result by any measure.
-That combination, huge implication plus decades of failed attempts by
-everyone else, is the situation that calls for maximal scrutiny
-of the fine print: is the instance class really general, or secretly
-promise-restricted? Is the comparison against every classical algorithm,
-or just the ones tried so far? Is there an actual proof, or a numerical
-experiment on small instances? This lesson's job was to make it
-possible to ask those questions precisely instead of just intuiting
-that something sounds too good to be true.
+A claim that large, after decades of failed attempts by everyone else,
+calls for the closest reading of the fine print. Is the instance class
+general, or promise-restricted? Is the comparison against every classical
+algorithm, or only the ones tried so far? Is there a proof, or a
+numerical experiment on small instances?
 
-## Taking Apart a Popular Claim
+## Does Shor's algorithm prove quantum computers are more powerful?
 
 **Claim under evaluation:** "Shor's algorithm proves quantum computers
 are more powerful than classical computers."
 
 <DerivationSteps>
-<DerivationStep annotation="Shor's algorithm gives a polynomial-size quantum circuit family that decides integer factoring with bounded error. This half is a proven theorem, not a conjecture.">
+<DerivationStep annotation="Shor's algorithm gives a polynomial-size quantum circuit family that decides integer factoring with bounded error. This half is a proven theorem.">
 What does Shor's algorithm actually establish? Factoring $\in\mathsf{BQP}$, unconditionally.
 </DerivationStep>
-<DerivationStep annotation="A separation P ≠ BQP would additionally require factoring ∉ P, which is the unproven RSA security conjecture, not a theorem.">
+<DerivationStep annotation="A separation $\mathsf P\neq\mathsf{BQP}$ by this route would additionally require factoring $\notin\mathsf P$, which is the unproven RSA security conjecture, not a theorem.">
 Does this alone imply $\mathsf{P}\neq\mathsf{BQP}$? Only if factoring $\notin\mathsf{P}$, which is not proven.
 </DerivationStep>
-<DerivationStep annotation="Factoring sits in NP ∩ coNP, not known to be NP-complete, so any result about it, even an unconditional one, does not transfer to NP-complete problems in general.">
+<DerivationStep annotation="Factoring sits in $\mathsf{NP}\cap\mathsf{coNP}$ and is not known to be NP-complete, so its quantum algorithm does not transfer to NP-complete problems. Even a proof that factoring is classically hard, which would give $\mathsf P\neq\mathsf{NP}$, would leave both containments open.">
 Does it resolve $\mathsf{NP}\subseteq\mathsf{BQP}$ or $\mathsf{BQP}\subseteq\mathsf{NP}$? Neither.
 </DerivationStep>
-<DerivationStep annotation="Separate the conditional claim (real, and strong) from the unconditional one (real, but weaker) instead of collapsing them into one.">
+<DerivationStep>
 The precise conclusion: *conditional* on factoring's classical hardness, Shor's algorithm separates $\mathsf{P}$ from $\mathsf{BQP}$; *unconditionally*, only factoring $\in\mathsf{BQP}$ plus decades of failed classical attempts is proven.
-</DerivationStep>
-<DerivationStep annotation="Longer, and correct: the habit of precision this course's Research Methods material trains as a general skill.">
-Restated claim: Shor's algorithm gives strong conditional evidence, resting on an assumption nobody has proven but real cryptographic infrastructure depends on, that quantum computers are more powerful than classical ones for at least this one specific, practically important problem.
 </DerivationStep>
 </DerivationSteps>
 
-## Containments Read Backwards
+## Common mistakes
 
 <Callout type="mistake">
 **Treating Shor's algorithm as a proof that $\mathsf{P}\neq\mathsf{BQP}$.**
 Shor's algorithm proves quantum computers can factor efficiently; it does
-NOT prove $\mathsf{P}\neq\mathsf{BQP}$ or resolve any of the classical
+not prove $\mathsf{P}\neq\mathsf{BQP}$ or resolve any of the classical
 open complexity questions above. It shows factoring $\in\mathsf{BQP}$
 with no known classical polynomial algorithm: strong conditional
 evidence resting on the unproven assumption that factoring is
@@ -400,7 +383,7 @@ that $\mathsf{NP}\subseteq\mathsf{BQP}$ is unlikely. It is not a proof
 that the containment fails in the unrestricted, non-black-box setting.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. A colleague claims: "Since $\mathsf{P}\subseteq\mathsf{BQP}$ and
    $\mathsf{P}\subseteq\mathsf{NP}$ are both proven, and factoring is a
@@ -438,17 +421,16 @@ that the containment fails in the unrestricted, non-black-box setting.
    **The conclusion would not follow even from a much stronger premise.**
    Suppose someone proved outright that factoring has no classical
    polynomial-time algorithm. That would settle $\mathsf{P}\neq
-   \mathsf{BQP}$, a genuinely enormous result, and $\mathsf{NP}\subseteq
+   \mathsf{BQP}$, an enormous result, and $\mathsf{NP}\subseteq
    \mathsf{BQP}$ would still be exactly as open as it is today. A
    separation between two classes and a containment between two other
    classes are different kinds of statement, and no amount of the first
    produces the second.
 
-   Worth noticing what the argument gets right, because the instinct is
-   not silly. Every step in it is the kind of step that *would* work in a
-   world where these classes were linearly ordered. Complexity classes are
-   not linearly ordered, and expecting them to be is the single most
-   common way that arguments of this shape go wrong.
+   The instinct behind the argument is reasonable, because every step in
+   it *would* work if these classes were linearly ordered. They are not,
+   and expecting them to be is the most common way that arguments of this
+   shape go wrong.
 
    </details>
 
@@ -468,16 +450,14 @@ that the containment fails in the unrestricted, non-black-box setting.
    Complexity theory currently has no superpolynomial lower bound for
    *any* problem in $\mathsf{NP}$ against general classical computation.
    And the specific claim in question is at least as hard as the field's
-   most famous open problem, for a reason that takes one line: the
-   decision version of factoring is in $\mathsf{NP}$, so proving it is
-   not in $\mathsf{P}$ would immediately prove
-   $\mathsf{P}\neq\mathsf{NP}$. Anyone who could establish "no classical
-   polynomial-time factoring algorithm exists" would have settled
-   $\mathsf{P}$ versus $\mathsf{NP}$ on the way past.
+   most famous open problem, for a short reason: the decision version of
+   factoring is in $\mathsf{NP}$, so proving it is not in $\mathsf{P}$
+   would immediately prove $\mathsf{P}\neq\mathsf{NP}$. Anyone who could
+   establish "no classical polynomial-time factoring algorithm exists"
+   would have settled $\mathsf{P}$ versus $\mathsf{NP}$ along the way.
 
-   Which claim does Shor's significance rest on? Split the question,
-   because the honest answer differs by what kind of significance is
-   meant.
+   Which claim does Shor's significance rest on? That depends on which
+   significance you mean.
 
    **Shor's theorem itself rests on neither.** It is unconditional: there
    is a polynomial-size uniform quantum circuit family that factors, so
@@ -487,11 +467,13 @@ that the containment fails in the unrestricted, non-black-box setting.
 
    **Its status as evidence for a quantum speedup rests entirely on the
    second, unproven claim.** "Quantum computers can do something
-   classical ones cannot" is the statement $\mathsf{P}\neq\mathsf{BQP}$,
-   and factoring witnesses that separation only if factoring is genuinely
-   outside $\mathsf{P}$. Absent that, Shor's algorithm is an interesting
+   classical ones cannot" is, once classical computers are allowed coin
+   flips, the statement $\mathsf{BPP}\neq\mathsf{BQP}$, and factoring
+   witnesses that separation only if factoring is outside
+   $\mathsf{BPP}$ (which would put it outside $\mathsf{P}$ too, and give
+   $\mathsf{P}\neq\mathsf{BQP}$). Absent that, Shor's algorithm is an interesting
    quantum algorithm for a problem that might turn out to be classically
-   easy, which would be a disappointment rather than a contradiction.
+   easy, which would be disappointing and would contradict nothing.
 
    **Its cryptographic significance rests on the first, plus deployment.**
    RSA is in use because decades of attack have not produced a fast
@@ -500,8 +482,7 @@ that the containment fails in the unrestricted, non-black-box setting.
    that assumption from a new direction without needing the second claim
    to be true.
 
-   The history is the reason to be careful rather than pedantic here.
-   Primality testing was for a long time in the "no known efficient
+   History shows why this care is more than pedantry. Primality testing was for a long time in the "no known efficient
    deterministic algorithm" category, and in 2002 the AKS algorithm put
    it in $\mathsf{P}$. Nothing broke, because nothing had been built on
    its hardness. Factoring is a different story because a great
@@ -523,7 +504,7 @@ that the containment fails in the unrestricted, non-black-box setting.
    **What it would say directly.** Every language a quantum computer can
    decide would have a short classical certificate for its yes-instances.
    Any quantum advantage could be checked after the fact by a classical
-   verifier, which is a remarkable practical statement and the exact
+   verifier, which would matter a great deal in practice and is the
    opposite of the situation that motivates $\mathsf{QMA}$ in the next
    lesson.
 
@@ -544,9 +525,8 @@ that the containment fails in the unrestricted, non-black-box setting.
    $\mathsf{NP}=\mathsf{coNP}$: a collapse almost nobody expects, since
    it would mean unsatisfiability has short certificates. So the two
    containments cannot comfortably coexist, and proving one would be a
-   serious argument against the other. That is a real deduction rather
-   than an intuition, and it is the sharpest thing this question has to
-   offer.
+   serious argument against the other. This is a deduction, and it is the
+   strongest thing we can say here.
 
    **Why it says nothing about $\mathsf{P}=\mathsf{BQP}$.** There is
    nothing contradictory about $\mathsf{P}\subsetneq\mathsf{BQP}\subseteq
@@ -555,20 +535,18 @@ that the containment fails in the unrestricted, non-black-box setting.
    perfectly consistent for factoring to be in $\mathsf{BQP}$, outside
    $\mathsf{P}$, and inside $\mathsf{NP}$ all at once. A world where
    quantum computers are strictly more powerful than classical ones and
-   every quantum answer is classically checkable is a coherent world, and
-   arguably the one most people would guess we live in.
+   every quantum answer is classically checkable is a coherent world,
+   even if it is not the one most experts would guess we live in.
 
-   **One thing the proof itself would have to be like.** There is an
-   oracle relative to which $\mathsf{BQP}\not\subseteq\mathsf{PH}$, and
+   **What a proof would have to look like.** There is an oracle relative to which $\mathsf{BQP}\not\subseteq\mathsf{PH}$, and
    $\mathsf{NP}\subseteq\mathsf{PH}$, so relative to that oracle
    $\mathsf{BQP}\not\subseteq\mathsf{NP}$. Any proof of
    $\mathsf{BQP}\subseteq\mathsf{NP}$ therefore has to be
    non-relativizing: it cannot go through by simulating one machine with
    another in a way that survives being handed an arbitrary black box.
-   That is not a reason to doubt the statement. It is a constraint on
-   what a proof of it could look like, and the same constraint that makes
-   all three of this lesson's open questions resistant to the techniques
-   that settled the easy containments.
+   This gives no reason to doubt the statement. It does limit what a
+   proof could look like, and the same limit is why all three open
+   questions resist the techniques that settled the easy containments.
 
    </details>
 
@@ -576,31 +554,29 @@ that the containment fails in the unrestricted, non-black-box setting.
 
 ## Summary
 
-- $\mathsf{P}$, $\mathsf{NP}$, and $\mathsf{BQP}$ have exactly three
-  proven containments: $\mathsf{P}\subseteq\mathsf{BQP}$,
-  $\mathsf{P}\subseteq\mathsf{NP}$, and $\mathsf{BQP}\subseteq
-  \mathsf{PSPACE}$ (a space, not time, containment).
+- Three proven containments frame $\mathsf{BQP}$: $\mathsf{P}\subseteq
+  \mathsf{BQP}$ and $\mathsf{P}\subseteq\mathsf{NP}$ among the three
+  classes, and $\mathsf{BQP}\subseteq\mathsf{PSPACE}$ (a space, not
+  time, containment).
 - Whether $\mathsf{NP}\subseteq\mathsf{BQP}$, whether
   $\mathsf{BQP}\subseteq\mathsf{NP}$, and whether $\mathsf{P}=
-  \mathsf{BQP}$ are all genuinely open. The first is widely believed
+  \mathsf{BQP}$ are all open. The first is widely believed
   false, on real but black-box-limited BBBV-style evidence; the second
-  has no strong heuristic pointing either way; the third is widely
+  has only oracle (black-box) evidence; the third is widely
   believed false largely on the strength of Shor's algorithm.
 - Shor's algorithm proves factoring $\in\mathsf{BQP}$ (an
   unconditional theorem), but does not prove $\mathsf{P}\neq
-  \mathsf{BQP}$, because factoring is not known to be
-  $\mathsf{NP}$-complete and its classical hardness is itself an
-  unproven (if widely believed) conjecture.
-- This distinction, a proven theorem versus strong conditional
-  evidence resting on an unproven assumption, is the tool needed to
-  evaluate extraordinary quantum-advantage claims without either
-  dismissing or over-crediting them.
+  \mathsf{BQP}$, because factoring's classical hardness is itself an
+  unproven (if widely believed) conjecture; and since factoring is not
+  known to be $\mathsf{NP}$-complete, Shor's algorithm gives nothing for
+  $\mathsf{NP}$-complete problems. Even a proof of factoring's hardness,
+  which would establish $\mathsf{P}\neq\mathsf{NP}$, would not settle
+  whether $\mathsf{NP}\subseteq\mathsf{BQP}$.
+- To judge a large quantum-advantage claim without dismissing or
+  over-crediting it, separate what is a proven theorem from what is strong
+  conditional evidence resting on an unproven assumption.
 
-## When the Certificate Goes Quantum
-
-<NextDiscovery>
-  [QMA and Quantum Verification](/lessons/apex/quantum-complexity-theory/qma-and-quantum-verification)
-  takes on open question (2) directly: building the class where a
-  *quantum* certificate, not a classical one, is what a poly-time verifier
-  checks, and asking exactly how that changes what's provable.
-</NextDiscovery>
+Next: [QMA and Quantum Verification](/lessons/apex/quantum-complexity-theory/qma-and-quantum-verification),
+which turns the certificate idea behind open question (2) around. In the class
+it builds, a poly-time verifier checks a *quantum* certificate, and the
+question is how that changes what can be proven.

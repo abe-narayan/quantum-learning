@@ -6,25 +6,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AnswerInput } from "@/components/problems/AnswerInput";
 import { SolutionPanel } from "@/components/problems/SolutionPanel";
-import { displayLetters } from "@/components/problems/optionOrder";
 import { prerenderProblemMath, renderSolutionMath } from "@/components/problems/renderProblemMath";
 import type { MultipleChoiceProblem, Solution } from "@/lib/problems/types";
 
 /**
- * The bug these cover, precisely: options are rendered in a seeded shuffle, so
- * an option's authored id ("a", "b", "c", "d" across this corpus) is not the
- * letter shown beside it. Any explanation that spelled a letter into its prose
- * named whichever option used to occupy that slot. The fix routes both the
- * answer list and the solution's cross-references through one map
- * (`displayLetters`), so what is asserted below is not "the chip says B" — it
- * is "the chip says whatever the answer list says, for the same option".
- * Hardcoding an expected letter here would re-create the bug inside the test.
+ * Choices are shown in a seeded shuffle and carry no letters, so a mistake
+ * that belongs to one choice is headed by that choice's own text. What is
+ * asserted below is that the heading is the same rendering as the row in the
+ * answer list, for the same option id.
  */
 
-/** Chosen deliberately: under this seed the shuffle moves *every* option, so
- *  id "b" is not letter B and a test that accidentally asserted the authored
- *  letter would fail. A slug whose shuffle happens to be the identity would
- *  pass these tests while the bug was fully present. */
 const SLUG = "fixture-problem-slug";
 
 const options = [
@@ -62,18 +53,14 @@ function problemWith(whyWrong: MultipleChoiceProblem["explanation"]): MultipleCh
   };
 }
 
-/* `math` rather than `solution`/`explanation`: the panel now takes its prose
-   already rendered to KaTeX HTML, because it is inside the eager client graph
-   of every problem page and importing a renderer there ships 74KB of KaTeX to
-   all 547 of them (see `components/problems/mathRuns.ts`). These helpers go
-   through the real `renderSolutionMath`/`prerenderProblemMath`, so the
-   assertions below still exercise the path the site renders. */
+/* The panel takes its prose already typeset, because it is inside the client
+   graph of every problem page (see `mathRuns.ts`). These helpers go through the
+   real `renderSolutionMath`/`prerenderProblemMath`. */
 function renderPanel(problem: MultipleChoiceProblem, withOptions = true) {
   return renderToStaticMarkup(
     createElement(SolutionPanel, {
       math: renderSolutionMath(problem.solution, problem.explanation),
-      options: withOptions ? problem.question.options : undefined,
-      problemSlug: withOptions ? problem.meta.slug : undefined,
+      optionMath: withOptions ? prerenderProblemMath(problem).options : undefined,
       revealed: true,
       attempted: true,
       onReveal: () => {},
@@ -81,15 +68,13 @@ function renderPanel(problem: MultipleChoiceProblem, withOptions = true) {
   );
 }
 
-/** The answer list as the reader gets it — the ground truth for what letter
- *  sits beside which option id. */
+/** The answer list as the reader gets it. */
 function renderAnswerInput(problem: MultipleChoiceProblem): string {
   return renderToStaticMarkup(
     createElement(AnswerInput, {
       problem,
       optionMath: prerenderProblemMath(problem).options,
-      value: "",
-      onChange: () => {},
+      optionSpoken: prerenderProblemMath(problem).spoken,
       disabled: false,
     })
   );
@@ -100,8 +85,6 @@ function renderGate({ revealed, attempted }: { revealed: boolean; attempted: boo
   return renderToStaticMarkup(
     createElement(SolutionPanel, {
       math: renderSolutionMath(solution, { correctIdea: "The first option is right." }),
-      options,
-      problemSlug: SLUG,
       revealed,
       attempted,
       onReveal: () => {},
@@ -109,23 +92,18 @@ function renderGate({ revealed, attempted }: { revealed: boolean; attempted: boo
   );
 }
 
-describe("SolutionPanel — the reveal gate", () => {
-  /* The rule, which is easy to break in either direction: the panel is ALWAYS
-     present and always says what it holds, because a worked solution nobody
-     can find is the same as no worked solution. Only the reveal is gated —
-     before a first submission the control states the condition instead of
-     firing, so the answer cannot be read past on the way to the answer box. */
+describe("SolutionPanel: the reveal gate", () => {
+  /* The row is always on the page, so a stuck reader knows there is a worked
+     solution. Only the button waits for a first answer. */
 
-  it("is present and describes its contents before any submission", () => {
-    const html = renderGate({ revealed: false, attempted: false });
-    expect(html).toContain("Solution");
-    expect(html).toContain("Every step worked out");
+  it("is on the page before any answer", () => {
+    expect(renderGate({ revealed: false, attempted: false })).toContain("Solution");
   });
 
-  it("states the condition instead of offering a reveal, before any submission", () => {
+  it("states the condition instead of offering a reveal, before any answer", () => {
     const html = renderGate({ revealed: false, attempted: false });
-    expect(html).toContain("Opens after your first submission");
-    expect(html).not.toContain("Reveal full solution");
+    expect(html).toContain("Opens after your first answer.");
+    expect(html).not.toContain("Show the solution");
   });
 
   it("holds nothing back that a reader could read past: no step text before the reveal", () => {
@@ -134,65 +112,54 @@ describe("SolutionPanel — the reveal gate", () => {
     expect(html).not.toContain("The first option.");
   });
 
-  it("offers the reveal unconditionally after one submission, right or wrong", () => {
+  it("offers the reveal after one answer, right or wrong", () => {
     const html = renderGate({ revealed: false, attempted: true });
-    expect(html).toContain("Reveal full solution");
-    expect(html).not.toContain("Opens after your first submission");
-    // Still gated: attempting is what unlocks the control, not the content.
+    expect(html).toContain("Show the solution");
+    expect(html).not.toContain("Opens after your first answer.");
     expect(html).not.toContain("One step.");
   });
 
   it("moves focus to the steps once revealed, since the reveal control unmounts itself", () => {
-    // `tabIndex={-1}` + `.focus()` on the steps list: the button the reader
-    // pressed disappears, and without a landing focus falls to <body>. The
-    // effect itself needs a DOM; what is assertable here is the affordance.
     const html = renderGate({ revealed: true, attempted: true });
     expect(html).toContain('aria-label="Solution steps"');
     expect(html).toMatch(/<ol[^>]*tabindex="-1"/);
     expect(html).toContain("One step.");
   });
+
+  it("leaves the main idea out when the verdict above already says it", () => {
+    const math = renderSolutionMath(solution, { correctIdea: "MAIN-IDEA", whyCorrect: "BECAUSE" });
+    const panel = (ideaShown: boolean) =>
+      renderToStaticMarkup(
+        createElement(SolutionPanel, { math, ideaShown, revealed: true, attempted: true, onReveal: () => {} })
+      );
+    expect(panel(false)).toContain("MAIN-IDEA");
+    expect(panel(true)).not.toContain("MAIN-IDEA");
+    expect(panel(true)).toContain("BECAUSE");
+  });
 });
 
-describe("SolutionPanel — whyWrong option references", () => {
-  it("labels an object-form entry with the letter AnswerInput gives that same option", () => {
-    // The single assertion the whole change exists to make true. `b` is chosen
-    // because it is the id most of the de-lettered corpus points at, and
-    // because under this slug's shuffle it is demonstrably not letter B.
-    const expected = displayLetters(options, SLUG).get("b");
-    expect(expected).toBeDefined();
+describe("SolutionPanel: mistakes tied to a choice", () => {
+  const heading = '<span class="sr-only">About the choice </span>';
+  const rowText = (id: string) => options.find((option) => option.id === id)!.text;
 
-    // Sanity on the fixture itself: the answer list runs A, B, C, D top to
-    // bottom, and the ids sitting under those letters are *not* in authored
-    // order — so `expected` is genuinely a letter other than "B", and this
-    // test would catch a renderer that echoed the id back.
-    const answerHtml = renderAnswerInput(problemWith(undefined));
-    expect([...answerHtml.matchAll(/Option ([A-Z]+): /g)].map((m) => m[1])).toEqual(["A", "B", "C", "D"]);
-    expect([...answerHtml.matchAll(/value="([a-d])"/g)].map((m) => m[1])).not.toEqual(["a", "b", "c", "d"]);
-    expect(expected).not.toBe("B");
-
-    const html = renderPanel(
-      problemWith({
-        correctIdea: "The first option is right.",
-        whyWrong: [{ optionId: "b", text: "confuses the two registers" }],
-      })
-    );
-    expect(html).toContain(`Option ${expected}: `);
-    expect(html).toContain("confuses the two registers");
+  it("heads the entry with the text of the choice it is about", () => {
+    const problem = problemWith({
+      correctIdea: "The first option is right.",
+      whyWrong: [{ optionId: "b", text: "confuses the two registers" }],
+    });
+    expect(renderAnswerInput(problem)).toContain(rowText("b"));
+    const html = renderPanel(problem);
+    const at = html.indexOf(heading);
+    expect(at).toBeGreaterThan(-1);
+    expect(html.slice(at, html.indexOf("confuses the two registers"))).toContain(rowText("b"));
   });
 
-  it("renders the chip visually and the letter for assistive tech separately", () => {
-    const letter = displayLetters(options, SLUG).get("c");
-    const html = renderPanel(
-      problemWith({ correctIdea: "…", whyWrong: [{ optionId: "c", text: "drops the normalization" }] })
-    );
-    // Visible chip: aria-hidden, so the letter is not read out mid-sentence...
-    expect(html).toMatch(new RegExp(`aria-hidden="true"[^>]*>${letter}<`));
-    // ...and an sr-only prefix carries it instead, so the reference is never
-    // visual-only.
-    expect(html).toContain(`<span class="sr-only">Option ${letter}: </span>`);
+  it("letters nothing, in the answer list or in the explanation", () => {
+    const problem = problemWith({ correctIdea: "…", whyWrong: [{ optionId: "c", text: "drops the normalization" }] });
+    expect(renderAnswerInput(problem) + renderPanel(problem)).not.toMatch(/Option [A-D]\b/);
   });
 
-  it("renders a string-form entry as prose, with no chip at all", () => {
+  it("renders a string-form entry as prose, with no heading", () => {
     const html = renderPanel(
       problemWith({
         correctIdea: "…",
@@ -200,29 +167,24 @@ describe("SolutionPanel — whyWrong option references", () => {
       })
     );
     expect(html).toContain("Squaring the amplitude twice");
-    expect(html).not.toContain("sr-only\">Option ");
+    expect(html).not.toContain(heading);
   });
 
   it("falls back to prose alone when the optionId does not resolve", () => {
-    // Content is edited independently of this component — an option renamed,
-    // an entry copied between problems. The failure has to be a missing chip,
-    // never a blank one and never a throw.
     const html = renderPanel(
       problemWith({ correctIdea: "…", whyWrong: [{ optionId: "z", text: "names an option that no longer exists" }] })
     );
     expect(html).toContain("names an option that no longer exists");
-    expect(html).not.toContain("sr-only\">Option ");
+    expect(html).not.toContain(heading);
   });
 
-  it("falls back to prose alone when options/problemSlug are not supplied", () => {
-    // Numeric and conceptual problems take this path: there are no options, so
-    // there is no letter to name, and the entry must still render.
+  it("falls back to prose alone when the choices are not supplied", () => {
     const html = renderPanel(
       problemWith({ correctIdea: "…", whyWrong: [{ optionId: "b", text: "still needs to be readable" }] }),
       false
     );
     expect(html).toContain("still needs to be readable");
-    expect(html).not.toContain("sr-only\">Option ");
+    expect(html).not.toContain(heading);
   });
 
   it("renders mixed string and object entries in authored order", () => {

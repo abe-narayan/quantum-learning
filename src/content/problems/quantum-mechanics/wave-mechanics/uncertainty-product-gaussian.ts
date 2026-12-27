@@ -14,24 +14,24 @@ export const uncertaintyProductGaussian: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "A stationary Gaussian wave packet has position-space width sigma = 2. Using Delta k = 1/(2*sigma), find the uncertainty product Delta x * Delta p (natural units, hbar = 1).",
+    prompt: "A Gaussian wave packet at $t = 0$ has position spread $\\sigma = 2$, meaning $\\sigma$ is the standard deviation of its position probability density. Using $\\Delta k = 1/(2\\sigma)$, find the uncertainty product $\\Delta x\\,\\Delta p$ (natural units, $\\hbar = 1$).",
     inputHint: "a decimal",
   },
   answer: {
     type: "numeric",
     value: 0.5,
     tolerance: 0.001,
-    incorrectFeedback: "Delta x = sigma, and Delta p = Delta k = 1/(2*sigma) in these units. Multiply the two together.",
+    incorrectFeedback: "$\\Delta x = \\sigma$, and $\\Delta p = \\Delta k = 1/(2\\sigma)$ in these units. Multiply the two together.",
     nearMisses: [
-      { value: 4, feedback: "4 is σ², using σ for both factors. Δp is inversely related to σ, so the σ dependence cancels in the product." },
-      { value: 0.25, feedback: "0.25 is Δp on its own. The product multiplies it by Δx = σ = 2." },
-      { value: 1, feedback: "1 would be ħ rather than ħ/2. A Gaussian saturates the bound exactly at ħ/2." },
+      { value: 4, feedback: "4 is $\\sigma^{2}$, using $\\sigma$ for both factors. $\\Delta p$ is inversely related to $\\sigma$, so the $\\sigma$ dependence cancels in the product." },
+      { value: 0.25, feedback: "0.25 is $\\Delta p$ on its own. The product multiplies it by $\\Delta x = \\sigma = 2$." },
+      { value: 1, feedback: "1 would be $\\hbar$ rather than $\\hbar/2$. This Gaussian saturates the bound exactly at $\\hbar/2$." },
     ],
   },
   hints: [
     { text: "Two different widths are in play: the packet's own position width, and the spread of the Fourier components that build it. Decide which one the prompt has handed you." },
-    { text: "For a Gaussian, the position uncertainty is the width parameter itself; and with hbar set to 1, the momentum uncertainty and the wavenumber spread are the same number." },
-    { text: "Now form the product. Sigma appears once above the line and once below it, so check whether the answer can depend on sigma at all." },
+    { text: "For a Gaussian, the position uncertainty is the width parameter itself; and with $\\hbar$ set to 1, the momentum uncertainty and the wavenumber spread are the same number." },
+    { text: "Now form the product $\\Delta x\\,\\Delta p$ and simplify." },
   ],
   solution: {
     steps: [
@@ -42,8 +42,8 @@ export const uncertaintyProductGaussian: NumericProblem = {
     finalAnswer: "$\\Delta x\\,\\Delta p = 0.5$",
   },
   explanation: {
-    correctIdea: "A Gaussian wave packet exactly saturates the minimum uncertainty bound Delta x * Delta p = hbar/2.",
-    whyCorrect: "This matches hbar/2=0.5 exactly (natural units), confirming the Gaussian is a minimum-uncertainty state.",
-    whyWrong: ["Using sigma directly as Delta p (forgetting the inverse relationship Delta k = 1/(2*sigma)) inflates the product well above the true minimum."],
+    correctIdea: "A Gaussian wave packet at $t = 0$, before it has spread, exactly saturates the minimum uncertainty bound $\\Delta x\\,\\Delta p = \\hbar/2$.",
+    whyCorrect: "This matches $\\hbar/2=0.5$ exactly (natural units), confirming the packet is in a minimum-uncertainty state at that instant.",
+    whyWrong: ["Using $\\sigma$ directly as $\\Delta p$ (forgetting the inverse relationship $\\Delta k = 1/(2\\sigma)$) inflates the product well above the true minimum."],
   },
 };

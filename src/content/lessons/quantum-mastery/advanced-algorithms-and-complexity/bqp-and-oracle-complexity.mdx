@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
 import { optimalGroverIterations } from "@/lib/quantum/grover";
 
@@ -8,9 +8,19 @@ export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity"
 );
 
-export const djN = 8;
-export const djClassicalWorstCase = 2 ** (djN - 1) + 1;
-export const djQuantumQueries = 1;
+export const djFailureFrames = [
+  {
+    paramLabel: "",
+    series: [
+      {
+        label: "failure probability",
+        mode: "points",
+        points: Array.from({ length: 10 }, (_, i) => ({ x: i + 1, y: Math.log10(2 ** -i) })),
+      },
+      { label: "k = 8", role: "marker", points: [{ x: 8, y: 0 }] },
+    ],
+  },
+];
 
 export const groverNValues = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 export const groverQuantumIterations = groverNValues.map((n) => optimalGroverIterations(n));
@@ -20,13 +30,12 @@ export const groverCurveFrames = [
     paramLabel: "",
     series: [
       {
-        label: "log₁₀(classical worst case: N = 2ⁿ)",
-        color: "muted",
+        label: "classical worst case, N = 2ⁿ",
+        role: "reference",
         points: groverNValues.map((n, i) => ({ x: n, y: Math.log10(groverClassicalWorstCase[i]) })),
       },
       {
-        label: "log₁₀(quantum: optimalGroverIterations(n)) (BBBV-optimal, Θ(√N))",
-        color: "brand",
+        label: "quantum, Θ(√N)",
         points: groverNValues.map((n, i) => ({ x: n, y: Math.log10(groverQuantumIterations[i]) })),
       },
     ],
@@ -36,12 +45,12 @@ export const groverCurveFrames = [
 export const lessonMeta = {
   title: "BQP and Oracle Complexity",
   description:
-    "A formal definition of BQP, and a precise proof that Deutsch-Jozsa and Simon's algorithm establish oracle-relative separations, not unconditional P-vs-BQP results, plus exactly what Grover's BBBV Ω(√N) lower bound does and does not establish about quantum computational power.",
+    "A definition of BQP, and what a speedup proved with an oracle does and doesn't show.",
   course: "advanced-algorithms-and-complexity",
   module: "bqp-and-oracle-complexity",
   order: 1,
   difficulty: "master",
-  estimatedMinutes: 35,
+  estimatedMinutes: 50,
   prerequisites: [
     "quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope",
     "quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification",
@@ -50,50 +59,60 @@ export const lessonMeta = {
   objectives: [
     "State the formal definition of BQP as a bounded-error, polynomial-time uniform quantum circuit class",
     "Prove precisely that Deutsch-Jozsa's and Simon's algorithms establish oracle-relative query-complexity separations, not unconditional time-complexity separations",
-    "Delimit exactly what the BBBV Ω(√N) lower bound does and does not establish about quantum search, and connect this to the 'provably optimal / promise-dependent / heuristic' taxonomy",
+    "Delimit exactly what the BBBV $\\Omega(\\sqrt{N})$ lower bound does and does not establish about quantum search, and connect this to the 'provably optimal / promise-dependent / heuristic' taxonomy",
   ],
   related: [
     {
       slug: "quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope",
-      note: "That capstone names the 'provably optimal / promise-dependent / heuristic' taxonomy without proving it; this lesson supplies the missing proofs.",
+      note: "That capstone names the 'provably optimal / promise-dependent / heuristic' taxonomy without proving it; this lesson supplies the missing proofs for its first two categories.",
+    },
+    {
+      slug: "apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp",
+      note: "Where BQP's place among classical classes is mapped out, building on the oracle-relative picture proved here.",
+    },
+    {
+      slug: "apex/quantum-complexity-theory/query-complexity-and-lower-bounds",
+      note: "The BBBV bound stated here, followed by the adversary and polynomial methods that prove such lower bounds in general.",
     },
   ],
 };
 
-<LessonHook eyebrow="Query complexity is not time complexity">
-  A quantum algorithm can be provably, exponentially faster at asking an
-  oracle questions and still leave open whether quantum computers are
-  faster at solving problems at all: $\mathsf{BPP} = \mathsf{BQP}$
-  remains unproven either way.
+<LessonHook>
+  Take a function on 8-bit inputs that is promised to be constant or
+  balanced. To say which with certainty, a classical computer may have to
+  call it 129 times, and the Deutsch-Jozsa circuit calls it once. That is a
+  theorem, and it still leaves open whether quantum computers are faster at
+  solving problems at all: whether $\mathsf{BPP} = \mathsf{BQP}$ is
+  unproven either way.
 </LessonHook>
 
-## Making the Taxonomy Rigorous
+## Query complexity and time complexity
 
-The Quantum Algorithms II capstone closed with a three-way taxonomy of
+Which quantum speedups are theorems, and which are artifacts of the oracle model? The [Quantum Algorithms II capstone](/lessons/quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope) closed with a three-way taxonomy of
 quantum advantage claims: "provably optimal" (Grover's), "promise-dependent
-exponential" (Deutsch-Jozsa), "heuristic, no guarantee" (QAOA), but never
-proved why each algorithm belongs in its category. This lesson supplies
-that proof, and along the way makes precise a distinction most popular
-accounts blur completely: the difference between a **query complexity**
-separation (rigorous, but relative to a black-box oracle) and an
+exponential" (Deutsch-Jozsa), "heuristic" (QAOA, with only narrow
+per-depth, per-graph-family ratio results), but never
+proved why each algorithm belongs in its category. The proofs for the first
+two categories are below. The third, "heuristic", records that no such proof
+exists, and nothing here changes that for QAOA. Underneath all three sits a
+distinction most popular accounts blur completely. A **query complexity**
+separation is rigorous, but relative to a black-box oracle. An
 unconditional **time complexity** separation between classical and quantum
-computation (the actual, still-open question of whether $\mathsf{BPP} =
-\mathsf{BQP}$).
+computation is the still-open question of whether $\mathsf{BPP} =
+\mathsf{BQP}$.
 
-One scoping remark before the definitions, because it governs how every
-result below should be read. $\mathsf{BQP}$ is defined over uniform
+$\mathsf{BQP}$ is defined over uniform
 circuit families, which is a statement about concrete, structured
-problems. The separations this lesson proves (Deutsch–Jozsa, Simon's,
+problems. The separations proved below (Deutsch–Jozsa, Simon's,
 Grover/BBBV) are statements about *idealized black-box query access*.
 Those are different claims, and the second is the weaker one: a query
 separation says a quantum machine wins when the only way to learn about
 the input is to ask an oracle, which is not the situation any real
-problem or any real machine is in. The distinction is the subject of the
-relativization discussion at the end, and it is the single most common
-place where a correct theorem gets quoted as a stronger claim than it
-supports.
+problem or any real machine is in. Oracle separations are theorems about the
+oracle model, and they are often quoted as though they were claims about
+unrelativized (oracle-free) complexity.
 
-## Deutsch-Jozsa, Simon, and the Relativization Barrier
+## Definitions and two oracle separations
 
 ### Defining BQP formally
 
@@ -108,7 +127,7 @@ $|x\rangle|0\cdots0\rangle$ and measuring a designated output qubit
 outputs $1$ with probability $\geq2/3$ if $x\in L$, and $\leq1/3$ if
 $x\notin L$.
 
-*Polynomial-time-uniform* is the load-bearing adjective: it demands that
+*Polynomial-time-uniform* is the adjective that matters: it demands that
 a classical polynomial-time Turing machine, given $n$, print the
 description of $C_n$. Drop that clause and the definition stops
 describing computation. A non-uniform family may hard-code a different
@@ -127,27 +146,29 @@ constant bounded away from $1/2$ in the definition gives the same class
 $\mathsf{BQP}$, up to a polynomial overhead in circuit size.
 
 $\mathsf{BPP}$ (classical, randomized, bounded-error polynomial time) is
-defined identically but with classical circuits. Whether
+defined identically but with classical circuits that also receive
+uniformly random input bits, the probabilities being over those bits.
+Whether
 $\mathsf{BPP}=\mathsf{BQP}$ (whether quantum computers are ever more
 powerful than classical ones for *any* decision problem, given unlimited
 polynomial time) is an open question in unrelativized
-complexity theory. Nothing in this course proves an answer either way;
-what this lesson proves is exactly what the algorithms already built
-*do* and *don't* say about it.
+complexity theory. None of the results below proves an answer either way.
+They do fix what the algorithms of the earlier courses *do* and *don't* say
+about it.
 
 ### The oracle / query model
 
 Deutsch-Jozsa, Simon's algorithm, and Grover's algorithm are not analyzed
 in the time-complexity model above. They're analyzed in the **query
 (oracle) model**: the algorithm is given black-box access to an unknown
-function $f$ via an oracle gate (`applyBitOracle`'s
-$|x\rangle|y\rangle\to|x\rangle|y\oplus f(x)\rangle$, from Quantum
-Algorithms I), and its cost is measured purely by the number of oracle
+function $f$ via an oracle gate ($|x\rangle|y\rangle\to|x\rangle|y\oplus f(x)\rangle$, as in
+Quantum Algorithms I), and its cost is measured purely by the number of oracle
 calls (**queries**), with unlimited free classical or quantum computation
 between queries. A **query complexity separation** is a proof that, for
-some specific promise on $f$, quantum algorithms need provably fewer
-queries than classical ones, for *every* possible oracle implementing
-that promise.
+some specific promise on $f$, a quantum algorithm succeeds on *every*
+oracle satisfying the promise with fewer queries than any classical
+algorithm can manage: each classical algorithm that stays below that
+count fails on *some* such oracle.
 
 This is a different, and strictly *weaker*, kind of
 statement than a time-complexity separation. An oracle hides $f$'s
@@ -158,7 +179,7 @@ circuit or formula that any algorithm, classical or quantum, is free to
 analyze directly, not just query. A query lower bound says nothing about
 what's achievable once that extra structure is exposed.
 
-### Deutsch-Jozsa: an exact separation that requires zero error
+### The Deutsch-Jozsa separation needs zero error
 
 **Promise:** $f:\{0,1\}^n\to\{0,1\}$ is either constant or balanced.
 **Claim:** the *exact* (zero-error, worst-case-certain) classical
@@ -166,14 +187,12 @@ deterministic query complexity of deciding which is exactly
 $2^{n-1}+1$, while the exact quantum query complexity is $1$
 (the Deutsch-Jozsa circuit, built and verified in Quantum Algorithms I).
 
-*Proof sketch of the classical lower bound:* a deterministic algorithm
-that queries only $2^{n-1}$ of the $2^n$ inputs cannot yet rule out the
-adversarial case where every unqueried input is assigned to make $f$
-balanced when the queried half looked constant (exactly half of $2^n$
-values seen so far, all equal, is consistent with either promise until
-one more, differently-valued query is seen), so no deterministic
-algorithm can *certify* an answer with fewer than $2^{n-1}+1$ queries in
-the worst case. This is a fully rigorous theorem.
+*Proof:* answer a deterministic algorithm's first $2^{n-1}$ distinct
+queries with $0$. Two functions agree with every one of those answers: the
+constant $0$ function, and the balanced function that is $1$ on every
+input not yet queried. So the algorithm needs at least one more query.
+One more is always enough: after $2^{n-1}+1$ equal answers $f$ cannot be
+balanced, and two different answers show it is not constant.
 
 But it depends entirely on requiring **zero error**. Allow a classical
 algorithm bounded error ($\geq2/3$ success, matching $\mathsf{BQP}$'s own
@@ -181,17 +200,27 @@ standard): query $f$ at $O(1)$ random points. If $f$ is constant, every
 query agrees. If $f$ is balanced, the probability all $k$ random queries
 happen to agree is $2^{-(k-1)}$, exponentially small in $k$, so a
 constant number of random queries already gives bounded-error success.
+Each extra query halves the chance of being fooled:
+
+<ParametricCurve
+  frames={djFailureFrames}
+  referenceLines={[{ y: -2, label: "1% failure" }]}
+  xAxisLabel="random classical queries k"
+  yAxisLabel="log₁₀(failure probability)"
+  caption="The chance that all k random queries agree although f is balanced, on a logarithmic axis. It drops below 1% at k = 8. Certainty at n = 8 takes 129 queries, far off the right edge."
+  ariaLabel="Ten points falling along a straight line on a logarithmic axis, from probability 1 at one query to about 0.002 at ten. A level marks 1% failure and an upright line marks k equals 8, the first point below it."
+/>
+
 <InsightBlock>
   The exponential gap exists only in the exact query model and vanishes
-  entirely once bounded error is allowed on the classical side. This is
-  the precise content behind this course's earlier label
-  "promise-dependent exponential": it isn't just that the promise is
-  contrived, it's that the entire separation is an artifact of demanding
-  classical *certainty*, which quantum interference doesn't need any
-  more of than randomization does.
+  entirely once bounded error is allowed on the classical side. That is what
+  the earlier label "promise-dependent exponential" means: the separation is
+  an artifact of demanding *certainty* from the classical side. The quantum
+  algorithm delivers certainty in one query; a classical algorithm that gives
+  it up needs only a constant number.
 </InsightBlock>
 
-### Simon's algorithm: a separation that survives randomization
+### Simon's separation with bounded error
 
 Simon's problem is a strictly stronger result (proved in the
 prerequisite lesson): for the 2-to-1 promise $f(x)=f(x\oplus
@@ -203,13 +232,13 @@ algorithms are allowed to guess and accept small error. It is an
 exponential separation between randomized classical and quantum query
 complexity, for this specific oracle problem.
 
-### The relativization barrier: what neither result proves
+### The relativization barrier
 
-Both results remain **oracle separations**: formally,
-they show that relative to a specific black-box oracle $O$ implementing
-$f$, $\mathsf{BPP}^O\neq\mathsf{BQP}^O$ (query-complexity analogues,
-more precisely $D^O$ vs. $EQP^O$ for Deutsch-Jozsa and $BPP^O$ vs.
-$BQP^O$-query for Simon's). Baker, Gill, and Solovay's 1975 theorem
+Both results remain **oracle separations**, of different strengths.
+Deutsch-Jozsa separates exact deterministic query complexity from exact
+quantum query complexity, and no more. Only Simon's separation survives
+bounded error, and from it a standard diagonalization (cited) builds an
+oracle $O$ with $\mathsf{BPP}^O\neq\mathsf{BQP}^O$. Baker, Gill, and Solovay's 1975 theorem
 (cited, not re-derived here; the construction is a substantial piece of
 recursion-theoretic machinery on its own) proves, for the analogous
 $P$-vs-$NP$ question, that **oracles exist relative to which $P=NP$, and
@@ -236,9 +265,10 @@ concrete, explicitly-given problems.
   is the actual, still-open question.
 </InsightBlock>
 
-### Grover's algorithm and the BBBV bound: optimal at what, exactly
+### The BBBV lower bound for unstructured search
 
 <TheoremBox title="BBBV lower bound (Bennett–Bernstein–Brassard–Vazirani, 1997)" provenance="cited">
+<TheoremNote>
 
 **Hypotheses.** Fix a search space of $N$ items with exactly one marked.
 The algorithm's only access to the marking predicate is a black-box
@@ -247,16 +277,18 @@ unitaries on arbitrarily many ancillas, all free. No promise about the
 marked item's identity, and no structure in the predicate beyond
 "exactly one input is marked," is available to it.
 
+</TheoremNote>
+
 **Conclusion.** Any such algorithm that succeeds with probability
 $\geq2/3$ on *every* marking oracle requires $\Omega(\sqrt N)$ queries.
-The quantifier is worth reading carefully: the bound is worst-case over
-oracles, meaning that for any algorithm making $o(\sqrt N)$ queries there
+</TheoremBox>
+
+The bound is worst-case over
+oracles: for any algorithm making $o(\sqrt N)$ queries there
 is *some* marking oracle it fails on. It does not say every individual
 oracle is hard (an algorithm told in advance which item is marked needs
 no queries at all); it says no algorithm can be uniformly fast across all
 of them.
-
-</TheoremBox>
 
 Combined with
 Grover's algorithm's constructive $O(\sqrt N)$ upper bound (derived,
@@ -282,21 +314,21 @@ technical analysis on its own):*
     bounded by the algorithm's amplitude on $|x\rangle$ just before that
     query.
   </DerivationStep>
-  <DerivationStep annotation="Cauchy-Schwarz turns the per-query, per-x bound into one bound on the total distinguishing power.">
+  <DerivationStep annotation="Cauchy-Schwarz turns the per-query, per-$x$ bound into one bound on the total distinguishing power.">
     Averaging this bound over all $N$ choices of $x$ and summing over
     $T$ queries shows the total distinguishing power after $T$ queries
     is $O(T/\sqrt N)$.
   </DerivationStep>
-  <DerivationStep annotation="Succeeding with bounded error needs that distinguishing power to be an actual constant, not something shrinking as N grows.">
-    Certainty requires this to be $\Omega(1)$, forcing $T=\Omega(\sqrt
-    N)$.
+  <DerivationStep annotation="Succeeding with bounded error needs that distinguishing power to be an actual constant, not something shrinking as $N$ grows.">
+    Bounded-error success requires this to be $\Omega(1)$, forcing
+    $T=\Omega(\sqrt N)$.
   </DerivationStep>
 </DerivationSteps>
 
 **What BBBV establishes:** no quantum algorithm, however clever, can
 search an *unstructured* $N$-item space (one where the only access to
-its contents is a marking oracle) faster than $\Theta(\sqrt N)$, for
-every possible instance. This is an unconditional theorem in the
+its contents is a marking oracle) with $o(\sqrt N)$ queries and succeed
+on every possible instance. This is an unconditional theorem in the
 query model. **What it does not establish:** that quantum computers
 cannot solve $\mathsf{NP}$-complete problems efficiently in general. A
 concrete $\mathsf{NP}$-complete instance (a 3-SAT formula, say) is not a
@@ -313,74 +345,64 @@ widely disbelieved without proof, as $\mathsf{P}=\mathsf{NP}$ itself).
   frames={groverCurveFrames}
   xAxisLabel="qubits n"
   yAxisLabel="log₁₀(oracle queries)"
-  ariaLabel="log10 of classical worst-case query count N=2^n versus log10 of optimalGroverIterations(n), the real BBBV-matching query count computed by this platform's own Grover engine, plotted against n from 2 to 20 on a log y-axis. The classical curve is an exact straight line of slope log10(2); the quantum curve settles onto a straight line of exactly half that slope from n=4 onward, with a visible kink over the first segment where rounding the iteration count to a whole number (1 iteration at n=2, 3 at n=4) still matters"
+  caption="Oracle queries against the number of qubits n, on a logarithmic axis: the classical worst case 2ⁿ and Grover's optimal iteration count."
+  ariaLabel="log10 of classical worst-case query count N=2ⁿ versus log10 of the optimal Grover iteration count, the BBBV-matching query count from the optimal Grover iteration number, plotted against n from 2 to 20 on a log y-axis. The classical curve is an exact straight line of slope log10(2); the quantum curve settles onto a straight line of exactly half that slope from n=4 onward, with a visible kink over the first segment where rounding the iteration count to a whole number (1 iteration at n=2, 3 at n=4) still matters"
 />
 
-Both curves above come from real arithmetic, log-transformed on the
-$y$-axis only (query count, not $n$): the classical curve is
-$\log_{10}(N)=\log_{10}(2^n)=n\log_{10}2$ exactly, and the quantum curve
-is $\log_{10}$ of `optimalGroverIterations(n)`, this platform's own
-engine, called directly then logged. On a linear axis the quantum curve
-would look flattened near zero for the whole domain shown, since it
-never exceeds a few hundred while the classical curve exceeds a
-million; the log $y$-axis instead turns both into straight lines,
-making $\Theta(\sqrt N)$-vs-$\Theta(N)$ visible as a geometric fact
-rather than an optical illusion of scale: the quantum line's slope is
-half the classical line's slope, since
-$\log_{10}(\sqrt N)=\tfrac12\log_{10}(N)$. One honest caveat about the
-plotted curve, as opposed to the underlying scaling: the engine returns
-a *whole* number of iterations, $\lfloor\tfrac\pi4\sqrt N\rfloor$, so the
-quantum curve is only exactly straight once that rounding stops
-mattering. It is, from $n=4$ on: the measured segment slopes are
-$0.1505=\tfrac12\log_{10}2$ to four decimal places, apart from two
-one-iteration rounding wobbles. Over the very first segment, where the
-count is 1 at $n=2$ and 3 at $n=4$, the rounding is a large fraction of
-the count and the curve visibly bends. That separation is what
-BBBV proves is the best
-*any* black-box quantum algorithm can ever do, not merely what this
-one algorithm happens to achieve.
+The vertical axis is logarithmic. The classical curve is
+$\log_{10}N=\log_{10}(2^n)=n\log_{10}2$. On a linear axis the quantum curve
+would look flattened near zero across the whole range, since it stays below a
+thousand while the classical curve passes a million. On the log axis both
+become straight lines, and the quantum line's slope is half the classical
+one, because $\log_{10}(\sqrt N)=\tfrac12\log_{10}N$. The iteration count is a
+*whole* number, $\lfloor\tfrac\pi4\sqrt N\rfloor$, so the quantum curve is
+only straight once that rounding stops mattering. From $n=4$ on its segment
+slopes are $0.1505=\tfrac12\log_{10}2$ to four decimal places, apart from two
+one-iteration rounding wobbles. Over the first segment, where the count is 1
+at $n=2$ and 3 at $n=4$, the rounding is a large fraction of the count and the
+curve visibly bends. BBBV proves that this separation is the best *any*
+black-box quantum algorithm can ever do.
 
-### The taxonomy, now proven
+### What each result proves
 
-| Algorithm | Kind of claim | What's actually proven | What it does NOT establish |
+| Algorithm | Kind of claim | What's proven | What it doesn't establish |
 |---|---|---|---|
 | Grover's | Provably optimal (black-box model) | $\Theta(\sqrt N)$ query complexity is exactly optimal for unstructured search, matching upper and lower bounds (Grover 1996 + BBBV 1997) | Anything about $\mathsf{NP}\subseteq\mathsf{BQP}$ for structured, non-black-box problems |
 | Deutsch-Jozsa | Promise-dependent, and error-dependent | An exact exponential query gap for zero-error classical algorithms specifically | Any gap at all once classical algorithms are allowed bounded error |
 | Simon's | Oracle-relative, unconditional-in-query-model | An exponential query gap that survives classical randomization ($\Theta(2^{n/2})$ vs. $O(n)$) | $\mathsf{BPP}\neq\mathsf{BQP}$ for ordinary, oracle-free problems (relativization barrier) |
 
-## Interference as the Spent Resource
+## Why query lower bounds can be proved
 
-Interference is the resource every one of these algorithms spends, and
-query counting is the ledger that makes its value precise. But the
-ledger only tracks queries to a black box: it's silent about everything
-a real algorithm gets to do once the box is opened and its contents
-become an ordinary, structured mathematical object. That silence is
-why the model is *provable* at all, not a flaw in it: black-box
-lower bounds are a different, more tractable mathematical
-object than lower bounds against every possible algorithm exploiting
-every possible structure, which is precisely what an unconditional
+All three algorithms get their advantage from interference, and counting
+queries measures how much that advantage is worth. The count only covers
+queries to a black box, though. It's silent about everything a real algorithm
+gets to do once the box is opened and its contents become an ordinary,
+structured mathematical object. That silence is why lower bounds in this
+model can be *proved* at all. A black-box lower bound is a more tractable
+mathematical object than a lower bound against every possible algorithm
+exploiting every possible structure, which is what an unconditional
 $\mathsf{BPP}$-vs-$\mathsf{BQP}$ proof requires, and which nobody
 currently knows how to do for any problem.
 
 <PredictBeforeReveal
-  question="Deutsch-Jozsa needs 2ⁿ⁻¹+1 classical queries for zero-error certainty (129, at n=8). If the classical algorithm is allowed just 1% failure probability instead, how many queries does it need?"
+  question="Deutsch-Jozsa needs $2^{n-1}+1$ classical queries for zero-error certainty (129, at $n = 8$). If the classical algorithm is allowed just 1% failure probability instead, how many queries does it need?"
   options={[
-    { label: "Still close to 129, because dropping certainty barely helps", value: "close" },
+    { label: "Still close to 129", value: "close" },
     { label: "Roughly half, around 65", value: "half" },
     { label: "A small constant, around 8", value: "constant" },
   ]}
   correctValue="constant"
-  explanation="Only 8 random queries. If f is balanced, the probability all k random queries happen to agree (falsely looking constant) is 2^-(k-1), so k=8 already pushes failure below 1%. The exponential Deutsch-Jozsa gap is entirely a demand-for-certainty artifact; it evaporates the moment classical algorithms are allowed the same kind of bounded error BQP already permits quantum ones."
+  explanation="Only 8 random queries. If f is balanced, the probability all k random queries happen to agree (falsely looking constant) is 2¹⁻ᵏ, so k=8 already pushes failure below 1%. The exponential Deutsch-Jozsa gap comes entirely from demanding certainty, and it goes away once classical algorithms are allowed the same kind of bounded error BQP already permits quantum ones."
 />
 
-## Query Counts for the Deutsch-Jozsa Promise
+## Worked example: Deutsch-Jozsa on 8 bits
 
 **For $n=8$, state the exact classical (zero-error) and quantum query
 counts for the Deutsch-Jozsa promise, and explain what changes if the
 classical algorithm is allowed a $1\%$ failure probability.**
 
-Exact classical: $2^{n-1}+1=2^7+1=129$ queries, matching
-`djClassicalWorstCase` above. Exact quantum: $1$ query, `djQuantumQueries`.
+Exact classical: $2^{n-1}+1=2^7+1=129$ queries, as derived
+above. Exact quantum: $1$ query.
 With $1\%$ failure allowed: sample $k$ random inputs; failure requires
 every one of them to agree despite $f$ being balanced, probability
 $2^{-(k-1)}$. Solving $2^{-(k-1)}\leq0.01$ gives $k\geq1+\log_2(100)\approx7.64$,
@@ -388,18 +410,9 @@ so $k=8$ random classical queries already suffice for $99\%$-confidence,
 down from $129$ queries to $8$, purely by relaxing exactness, with *no*
 quantum resource involved at all.
 
-<BarChart
-  bars={[
-    { label: "classical (exact, worst case)", value: djClassicalWorstCase, highlight: false },
-    { label: "quantum (exact, 1 query)", value: djQuantumQueries, highlight: true },
-  ]}
-  maxValue={djClassicalWorstCase}
-  ariaLabel={`Deutsch-Jozsa query counts for n=${djN}, on a linear scale pinned to the classical count: classical exact worst case ${djClassicalWorstCase} versus quantum exact ${djQuantumQueries}, so the quantum bar is a 1/129 sliver`}
-/>
+## Two ways to overread these results
 
-## Reading an Oracle Separation as Unconditional
-
-<Callout type="warning">
+<Callout type="mistake">
 **Treating an oracle separation as proof that $\mathsf{BPP}\neq\mathsf{BQP}$.**
 Simon's algorithm's gap is a rigorous, *unconditional* fact,
 but unconditional within the query-complexity model relative to a
@@ -408,7 +421,7 @@ means no argument of this shape can resolve the un-relativized question,
 which remains open.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Reading "Grover's algorithm is provably optimal" as "no quantum
 algorithm ever beats classical for search-like problems."** BBBV's bound
 is specific to *unstructured*, black-box search. Concrete, structured
@@ -418,7 +431,7 @@ construction. This is the room Shor's algorithm operates in,
 exploiting number-theoretic structure no black-box bound forbids.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $n=12$, compute the exact classical (zero-error) and quantum
    query counts for the Deutsch-Jozsa promise, and the number of random
@@ -442,16 +455,15 @@ exploiting number-theoretic structure no black-box bound forbids.
    $2^{-(k-1)}$, so $2^{-(k-1)}\leq0.01$ requires
    $k\geq1+\log_2100=7.64$, hence $k=8$.
 
-   The number worth staring at is that $8$. It is the *same* $8$ the $n=8$
+   That $8$ is the *same* $8$ the $n=8$
    case produced, and it has to be: $n$ does not appear anywhere in
    $2^{-(k-1)}$. Going from $n=8$ to $n=12$ multiplies the exact classical
-   cost by $16$, from $129$ to $2049$, and leaves the randomized cost
-   completely unmoved. A gap that grows exponentially in one column and is
-   constant in another is the cleanest possible demonstration that the
-   Deutsch-Jozsa separation is about the demand for certainty and not about
-   the problem's difficulty.
+   cost by almost $16$, from $129$ to $2049$, and leaves the randomized cost
+   completely unmoved. One count grows exponentially with $n$ and the other
+   stays put, so the Deutsch-Jozsa separation is about the demand for
+   certainty and not about the problem's difficulty.
 
-   Read alongside the quantum count, the picture is that quantum and
+   Next to the quantum count, quantum and
    randomized classical are both $O(1)$ here, differing by a factor of
    eight, while exact classical is exponential. Deutsch-Jozsa's famous
    exponential speedup is a speedup over a restriction nobody imposes on
@@ -483,7 +495,7 @@ exploiting number-theoretic structure no black-box bound forbids.
    Since BGS produced both $A$ and $B$, no relativizing argument can land
    on either answer.
 
-   The reason this bites is that the standard toolkit relativizes.
+   This rules out a great deal, because the standard toolkit relativizes.
    Simulation and diagonalization, the technique behind the time and space
    hierarchy theorems and behind the undecidability of the halting problem,
    treat a machine as a black box to be run step by step. Attach the same
@@ -495,27 +507,30 @@ exploiting number-theoretic structure no black-box bound forbids.
    The same reasoning transfers to $\mathsf{BPP}$ versus $\mathsf{BQP}$
    because both relativized answers are again realizable: Simon's oracle
    separates them, while any $\mathsf{PSPACE}$-complete oracle collapses
-   both classes onto $\mathsf{PSPACE}$ and makes them equal. Two oracles,
-   two opposite verdicts, same conclusion.
+   both classes onto $\mathsf{PSPACE}$ and makes them equal. The two
+   oracles disagree, so the same conclusion follows.
 
-   Two things this does not say, and both matter for reading the
-   literature. It is not a proof that the questions are unresolvable; it is
-   a proof that one family of techniques cannot resolve them. And
-   non-relativizing techniques genuinely exist: arithmetization, which
+   This is not a proof that the questions are unresolvable; it is
+   a proof that one family of techniques cannot resolve them.
+   Non-relativizing techniques exist: arithmetization, which
    turns Boolean formulas into low-degree polynomials, produced
    $\mathsf{IP}=\mathsf{PSPACE}$, a theorem that is false relative to some
    oracles and therefore could not have been obtained by any relativizing
-   argument. Later barriers, natural proofs and algebrization, were
-   formulated precisely to explain why arithmetization did not go on to
-   settle $\mathsf{P}$ versus $\mathsf{NP}$ either. Relativization is the
-   first wall, not the last one.
+   argument. Two later barriers mark further limits. Natural proofs
+   (Razborov and Rudich) shows that, if strong enough pseudorandom
+   generators exist, a broad class of circuit lower-bound arguments cannot
+   prove $\mathsf{NP}\not\subseteq\mathsf{P/poly}$. Algebrization
+   (Aaronson and Wigderson) was formulated precisely to explain why
+   arithmetization did not go on to settle $\mathsf{P}$ versus
+   $\mathsf{NP}$ either. Relativization is only the first of these
+   barriers.
 
    </details>
 
-3. `optimalGroverIterations(14)` and $N=2^{14}$ are both shown in this
-   lesson's chart. Using BBBV, explain why no future quantum algorithm,
-   no matter how cleverly designed, could ever solve unstructured
-   search on $N=2^{14}$ marked-item instances in, say, $50$ queries
+3. The chart above includes $n=14$, a search space of $N=2^{14}$ items with
+   one of them marked. Using BBBV, explain why no future quantum algorithm,
+   no matter how cleverly designed, could ever solve this unstructured
+   search in, say, $50$ queries
    worst-case, guaranteed for every possible oracle.
 
    <details className="answer-reveal">
@@ -526,25 +541,29 @@ exploiting number-theoretic structure no black-box bound forbids.
    $2/3$ that bounded-error success requires. The threshold sits at $61$
    queries.
 
-   Start with the setting. $N=2^{14}=16384$, so $\sqrt N=128$ and
-   `optimalGroverIterations(14)` returns
+   Here $N=2^{14}=16384$, so $\sqrt N=128$ and Grover's optimal iteration
+   count is
    $\lfloor\tfrac\pi4\cdot128\rfloor=100$. Asking for $50$ is asking for
-   half of Grover's count.
+   half of that.
 
-   Being precise about which theorem does the work matters here, and it is
-   worth separating two claims that get quoted interchangeably. BBBV proves
+   Two claims get quoted interchangeably, and they need separating. BBBV proves
    $T=\Omega(\sqrt N)$, an asymptotic statement with an unstated constant.
    At a single fixed $N$ it forbids nothing on its own, because a constant
    is always compatible with a single data point. What settles the concrete
    question is Zalka's sharpening (1999), which shows Grover's algorithm is
-   *exactly* optimal: for every query budget $T$, no quantum algorithm
-   achieves a higher worst-case success probability than Grover's own
+   *exactly* optimal: for every query budget $T$ up to about
+   $\tfrac\pi4\sqrt N$, where Grover's success probability peaks, no
+   quantum algorithm achieves a higher worst-case success probability than
+   Grover's own
    $\sin^2\big((2T+1)\theta\big)$, where $\sin\theta=1/\sqrt N$.
 
    Evaluate it. With $\theta=\arcsin(1/128)=0.0078126$ rad,
 
    $$
-   T=50:\quad \sin^2(101\theta)=\sin^2(0.78907)=0.5037.
+   \begin{aligned}
+   T=50:\quad \sin^2(101\theta)&=\sin^2(0.78907)\\
+   &=0.5037.
+   \end{aligned}
    $$
 
    So a $50$-query algorithm is right barely more often than a coin flip on
@@ -554,8 +573,8 @@ exploiting number-theoretic structure no black-box bound forbids.
    hence $T\geq61$. At $T=61$ the success probability is $0.6720$, just
    clearing $2/3$; at $T=60$ it is $0.6572$, just short.
 
-   Notice the shape of the guarantee, since it is the part the question's
-   phrase "for every possible oracle" is pointing at. Nothing here says a
+   The question's phrase "for every possible oracle" points at the shape of
+   the guarantee. Nothing here says a
    $50$-query algorithm always fails. An algorithm told in advance which
    item is marked needs zero queries, and any algorithm gets lucky on
    *some* oracles. The bound is worst-case over the $N$ possible marking
@@ -564,8 +583,7 @@ exploiting number-theoretic structure no black-box bound forbids.
    statements about uniformity across instances, and reading them as
    statements about individual instances is the standard misreading.
 
-   The final scope note is the one the lesson keeps returning to. All of
-   this applies to a genuinely unstructured search, where the only handle
+   All of this applies to an unstructured search, where the only handle
    on the problem is oracle calls. A $2^{14}$-element search space that
    arises from a structured problem, a SAT formula or a database with an
    index, is not covered at all.
@@ -586,12 +604,12 @@ exploiting number-theoretic structure no black-box bound forbids.
    **Deutsch-Jozsa, and the step that breaks.** The $2^{n-1}+1$ bound comes
    from an adversary: after $2^{n-1}$ agreeing queries, a balanced function
    consistent with everything seen so far still exists, so a zero-error
-   algorithm *cannot* answer. The load-bearing word is "exists". The moment
+   algorithm *cannot* answer. The argument rests on the word "exists". The moment
    the algorithm is allowed to be wrong one time in a hundred, it no longer
    needs to eliminate that possibility, only to bound its probability, and
    the bound is $2^{-(k-1)}$ after $k$ random queries. The adversary's
-   surviving function is still there; it has simply become
-   exponentially unlikely, and unlikely is now good enough. Nothing about
+   surviving function is still there; it has become
+   exponentially unlikely, which is now good enough. Nothing about
    the argument is repaired by working harder, because the argument was
    never about how hard the problem is. Deutsch-Jozsa's promise makes the
    problem trivially easy on average and hard only at the last, exact
@@ -611,13 +629,12 @@ exploiting number-theoretic structure no black-box bound forbids.
    conclusion is already of the form "succeeds with probability at most
    $\epsilon$". A randomized algorithm allowed to fail a third of the time
    faces exactly the same accounting, because the obstruction is
-   informational rather than logical: the algorithm's transcript genuinely
+   informational rather than logical: the algorithm's transcript
    does not contain the answer, so there is nothing for extra cleverness or
    extra tolerance for error to extract.
 
-   The one-line version: Deutsch-Jozsa is easy on average and hard only in
-   the worst case for exact algorithms, while Simon's problem is hard on
-   average. Only average-case hardness survives the move to bounded error,
+   Simon's problem, by contrast, stays hard on average over the hidden $s$.
+   Only that kind of hardness survives the move to bounded error,
    which is why Simon's separation was the one that mattered historically
    and the one whose period-finding structure Shor's algorithm inherited.
 
@@ -641,16 +658,7 @@ exploiting number-theoretic structure no black-box bound forbids.
   black-box search specifically* (BBBV's matching lower bound), not a
   blanket statement about quantum search on structured problems like
   $\mathsf{NP}$-complete instances.
-- This proves the "provably optimal / promise-dependent /
-  heuristic" taxonomy the Quantum Algorithms II capstone named but left
-  unproven.
-
-## From Query Counts to Real Hamiltonians
-
-<NextDiscovery>
-  [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization)
-  turns from what is provable about query complexity to what is provable
-  about simulating physical time evolution, where the bound is not a
-  separation but an explicit, derived error estimate with a gate count
-  attached.
-</NextDiscovery>
+- This proves the "provably optimal" and "promise-dependent" labels of
+  the taxonomy the [Quantum Algorithms II capstone](/lessons/quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope) named but left
+  unproven. The third label, "heuristic", records that no such proof
+  exists, and nothing above adds one.

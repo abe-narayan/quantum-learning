@@ -30,7 +30,7 @@ export const confusionMatrixCorrection9590: NumericProblem = {
     title: "Correcting a Measured Distribution with a New Confusion Matrix",
     course: "compilation-and-hybrid-algorithms",
     lesson: "quantum-software/compilation-and-hybrid-algorithms/quantum-error-mitigation",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 7,
     problemType: "numeric",
     tags: ["quantum-error-mitigation", "readout-error-mitigation", "confusion-matrix"],
@@ -47,34 +47,34 @@ export const confusionMatrixCorrection9590: NumericProblem = {
     value: pTrue1,
     tolerance: 0.005,
     incorrectFeedback:
-      "First find det(M) = (0.95)(0.90) − (0.10)(0.05), then use M⁻¹ = (1/det)[[0.90,−0.10],[−0.05,0.95]] applied to (0.30,0.70).",
+      "First find $\\det(M) = (0.95)(0.90) -(0.10)(0.05)$, then use $M^{-1} = (1/\\det)$[[0.90,−0.10],[−0.05,0.95]] applied to (0.30,0.70).",
     nearMisses: [
       { value: 0.7, feedback: "0.70 is the raw measured value. Readout correction exists precisely to undo the bias in it." },
       { value: 0.235294, tolerance: 0.005, feedback: "That is the corrected P(true 0), the other component. The two sum to 1." },
-      { value: 0.645, tolerance: 0.005, feedback: "That applies M rather than M⁻¹, simulating a further round of readout noise instead of undoing it." },
+      { value: 0.645, tolerance: 0.005, feedback: "That applies $M$ rather than $M^{-1}$, simulating a further round of readout noise instead of undoing it." },
     ],
   },
   hints: [
-    { text: "det(M) = (0.95)(0.90) − (0.10)(0.05) = 0.855 − 0.005 = 0.850." },
-    { text: "M⁻¹ = (1/0.850) × [[0.90, −0.10], [−0.05, 0.95]]." },
-    { text: "p_true = M⁻¹ p_meas: the second component is (1/0.850) × (−0.05×0.30 + 0.95×0.70)." },
+    { text: "$\\det(M) = (0.95)(0.90) -(0.10)(0.05) = 0.855 - 0.005 = 0.850$." },
+    { text: "$M^{-1} = (1/0.850)$ × [[0.90, −0.10], [−0.05, 0.95]]." },
+    { text: "$p_{\\text{true}} = M^{-1} p_{\\text{meas}}$: the second component is (1/0.850) × (−0.05×0.30 + 0.95×0.70)." },
   ],
   solution: {
     steps: [
-      { description: "Compute the determinant of M.", latex: "\\det M = (0.95)(0.90) - (0.10)(0.05) = 0.850" },
+      { description: "Compute the determinant of M.", latex: "\\begin{aligned} &\\det M \\\\ &= (0.95)(0.90) - (0.10)(0.05) \\\\ &= 0.850 \\end{aligned}" },
       { description: "Invert M using the standard 2×2 formula.", latex: "M^{-1} = \\frac{1}{0.850}\\begin{pmatrix}0.90&-0.10\\\\-0.05&0.95\\end{pmatrix}" },
-      { description: "Apply M⁻¹ to the measured distribution.", latex: "\\vec p_{\\text{true}} = \\frac{1}{0.850}\\begin{pmatrix}0.90(0.30)-0.10(0.70)\\\\-0.05(0.30)+0.95(0.70)\\end{pmatrix} = \\frac{1}{0.850}\\begin{pmatrix}0.20\\\\0.65\\end{pmatrix} \\approx \\begin{pmatrix}0.235\\\\0.765\\end{pmatrix}" },
-      { description: `Check: $M\\vec p_{\\text{true}} \\approx (0.95\\times0.235+0.10\\times0.765,\\ 0.05\\times0.235+0.90\\times0.765) \\approx (0.300, 0.700)$, reproducing $\\vec p_{\\text{meas}}$ and confirming the inversion.` },
+      { description: "Apply $M^{-1}$ to the measured distribution.", latex: "\\begin{aligned} &\\vec p_{\\text{true}} \\\\ &= \\frac{1}{0.850} \\\\ &\\quad \\times\\begin{pmatrix}0.90(0.30)-0.10(0.70)\\\\-0.05(0.30)+0.95(0.70)\\end{pmatrix} \\\\ &= \\frac{1}{0.850}\\begin{pmatrix}0.20\\\\0.65\\end{pmatrix} \\\\ &\\approx \\begin{pmatrix}0.235\\\\0.765\\end{pmatrix} \\end{aligned}" },
+      { description: `Check: $M\\vec p_{\\text{true}} \\approx (0.95\\times0.235+0.10\\times0.765,$ $0.05\\times0.235+0.90\\times0.765)$ $\\approx (0.300, 0.700)$, reproducing $\\vec p_{\\text{meas}}$ and confirming the inversion.` },
     ],
     finalAnswer: `≈ ${pTrue1.toFixed(4)} (equivalently 0.65/0.85 = 13/17)`,
   },
   explanation: {
     correctIdea:
       "This applies the lesson's own confusion-matrix-inversion procedure to a different, less severe misread rate (10% of 1→0 instead of 15%) and a different raw measurement.",
-    whyCorrect: "Inverting the 2×2 confusion matrix and applying it to p_meas undoes the misclassification exactly. Applying M back to the recovered p_true returns the original p_meas, which is the check that the inversion was set up correctly.",
+    whyCorrect: "Inverting the 2×2 confusion matrix and applying it to $p_{\\text{meas}}$ undoes the misclassification exactly. Applying M back to the recovered $p_{\\text{true}}$ returns the original $p_{\\text{meas}}$, which is the check that the inversion was set up correctly.",
     whyWrong: [
       "Reporting the raw measured value (0.70) instead of inverting M skips the point of readout correction. The raw number is precisely what the asymmetric misread rate biases.",
-      "Applying M (instead of M⁻¹) to p_meas runs the correction backward, simulating what an even noisier measurement would look like rather than recovering the true distribution.",
+      "Applying $M$ (instead of $M^{-1}$) to $p_{\\text{meas}}$ runs the correction backward, simulating what an even noisier measurement would look like rather than recovering the true distribution.",
     ],
   },
 };

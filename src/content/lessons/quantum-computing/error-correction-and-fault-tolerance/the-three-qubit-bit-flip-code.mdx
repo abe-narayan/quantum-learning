@@ -2,6 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazySyndromeExplorer } from "@/components/simulators/syndrome-explorer/LazySyndromeExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { RepetitionCrossover } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code"
@@ -10,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Three-Qubit Bit-Flip Code",
   description:
-    "Encoding α|0⟩+β|1⟩ into α|000⟩+β|111⟩ via two CNOTs, extracting a syndrome via two real ancilla qubits and genuine partial measurement, and recovering the exact original state after an X error on any of the three qubits, verified, not just described.",
+    "Encoding a qubit in three, finding an X error without measuring the state, and undoing it.",
   course: "error-correction-and-fault-tolerance",
   module: "the-three-qubit-bit-flip-code",
   order: 1,
@@ -18,8 +19,8 @@ export const lessonMeta = {
   estimatedMinutes: 25,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different"],
   objectives: [
-    "Derive the encoding circuit α|0⟩+β|1⟩ → α|000⟩+β|111⟩ from two CNOTs",
-    "Construct the Z0Z1/Z1Z2 syndrome-extraction circuit and its 4-outcome decode table",
+    "Derive the encoding circuit $\\alpha|0\\rangle +\\beta|1\\rangle \\to \\alpha|000\\rangle +\\beta|111\\rangle$ from two CNOTs",
+    "Construct the $Z_0Z_1$/$Z_1Z_2$ syndrome-extraction circuit and its 4-outcome decode table",
     "Verify the full encode-error-correct cycle recovers the exact original state for every single-qubit X error",
   ],
   related: [
@@ -31,41 +32,51 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="The smallest code that catches it">
-A stray interaction flips a qubit's |0⟩ to |1⟩, and everything computed downstream is wrong. This lesson builds the smallest code that catches it, using nothing beyond CNOT and partial measurement.
+A stray interaction flips a qubit's |0⟩ to |1⟩, and everything computed from it afterwards is wrong. Three physical qubits, a few CNOTs and a partial measurement are enough to catch that flip and undo it.
 </LessonHook>
 
-## The smallest thing that catches one flip
+## What is the smallest code that corrects a bit flip?
 
-Bit flips happen. This lesson builds the smallest code that catches one: a
-single $X$ error on any of three <Term id="physical-qubit">physical qubits</Term>, detected and reversed.
+The code detects and reverses a single $X$ error on any of its three
+<Term id="physical-qubit">physical qubits</Term>, using only CNOT and
+partial measurement from earlier courses. What makes it a code is *which*
+qubits get connected to which.
 
-Notice what it will need, and what it will not. CNOT and partial
-measurement, both built and tested in earlier courses. No new gate, no new
-postulate, nothing this track has not already derived. The whole content
-of the code is *which* qubits get connected to which, and that is what the
-circuit below encodes.
-
-Here is the entire scheme in one picture. The first two CNOTs spread one
-logical qubit across three physical ones; the next four write two parity
-checks into a pair of ancillas; then only the ancillas are measured.
+The first two CNOTs spread one logical qubit across three physical ones, the
+next four write two parity checks into a pair of ancillas (extra qubits used
+only to read out the checks), and then only the ancillas are measured.
 
 <StaticCircuitDiagram
-  numQubits={5}
+  wires={[
+    { in: "|ψ⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩", out: "s₁", name: "ancilla 3" },
+    { in: "|0⟩", out: "s₂", name: "ancilla 4" },
+  ]}
   instructions={[
     { gate: "CNOT", targets: [0, 1] },
     { gate: "CNOT", targets: [0, 2] },
+    { gate: "BOX", targets: [0, 1, 2], label: "E" },
     { gate: "CNOT", targets: [0, 3] },
     { gate: "CNOT", targets: [1, 3] },
     { gate: "CNOT", targets: [1, 4] },
     { gate: "CNOT", targets: [2, 4] },
-    { gate: "MEASURE", targets: [3] },
-    { gate: "MEASURE", targets: [4] },
+    [
+      { gate: "MEASURE", targets: [3] },
+      { gate: "MEASURE", targets: [4] },
+    ],
   ]}
-  ariaLabel="Five-qubit circuit for the three-qubit bit-flip code. Qubits 0 to 2 are data, qubits 3 and 4 are ancillas. Two CNOTs from qubit 0 onto qubits 1 and 2 encode the logical state. Then CNOTs from qubits 0 and 1 onto ancilla 3, and from qubits 1 and 2 onto ancilla 4, write the two parity checks. Only the two ancillas are measured; the three data qubits are never measured."
+  stages={[
+    { name: "encode", from: 0, to: 2 },
+    { name: "checks", from: 3, to: 8 },
+  ]}
+  ariaLabel="The three-qubit bit-flip code with its two checks."
+  caption="Qubits 0 to 4 from the top: three data qubits, then two ancillas. The box E marks where an X error may strike one of the data qubits, between encoding and the checks. Only the ancillas are measured."
 />
 
-The data wires reach the end unmeasured. That is the point of the whole
-construction, and everything below explains why it works.
+The data wires reach the end unmeasured, which is what lets the encoded
+superposition survive the check.
 
 ## Encode, extract a syndrome, decode, correct
 
@@ -75,14 +86,18 @@ Starting from a single <Term id="logical-qubit">logical qubit</Term> $\alpha|0\r
 qubit 0, with two fresh qubits at $|0\rangle$:
 
 $$
-(\alpha|0\rangle+\beta|1\rangle)|00\rangle = \alpha|000\rangle+\beta|100\rangle \xrightarrow{\text{CNOT}(0,1)} \alpha|000\rangle+\beta|110\rangle \xrightarrow{\text{CNOT}(0,2)} \alpha|000\rangle+\beta|111\rangle
+\begin{aligned}
+&(\alpha|0\rangle+\beta|1\rangle)|00\rangle\\
+&\quad= \alpha|000\rangle+\beta|100\rangle\\
+&\quad\xrightarrow{\text{CNOT}(0,1)} \alpha|000\rangle+\beta|110\rangle\\
+&\quad\xrightarrow{\text{CNOT}(0,2)} \alpha|000\rangle+\beta|111\rangle
+\end{aligned}
 $$
 
-Each CNOT copies qubit 0's value into a fresh qubit, not cloning the
-*superposition* (which <Term id="no-cloning-theorem">no-cloning</Term> forbids), only entangling the fresh
-qubits' computational-basis value with qubit 0's, term by term. The
-result, $\alpha|000\rangle+\beta|111\rangle$, is `encodeBitFlipCode`'s
-exact output.
+Each CNOT copies qubit 0's computational-basis value into a fresh qubit,
+term by term. That entangles the fresh qubits with qubit 0; it doesn't clone
+the *superposition*, which <Term id="no-cloning-theorem">no-cloning</Term>
+forbids. The result is $\alpha|000\rangle+\beta|111\rangle$.
 
 ### The syndrome
 
@@ -91,8 +106,8 @@ CNOTs into them: $\text{CNOT}(0,3),\text{CNOT}(1,3)$ puts qubit 0
 $\oplus$ qubit 1's value onto ancilla 3; $\text{CNOT}(1,4),\text{CNOT}(2,4)$
 puts qubit 1 $\oplus$ qubit 2's value onto ancilla 4. For the *unerrored*
 codeword both parities are $0$, since all three data bits agree in each
-term of the superposition. Measuring the two ancillas (a real partial
-measurement, via `measureQubit`, as built in Quantum Gates & Circuits)
+term of the superposition. Measuring the two ancillas (a partial
+measurement, as built in Quantum Gates & Circuits)
 gives a **syndrome** $(s_1,s_2)$ without measuring the three data qubits.
 
 ### The decode table
@@ -107,24 +122,24 @@ involving that qubit flip:
 | $(1,1)$ | qubit 1 |
 | $(0,1)$ | qubit 2 |
 
-`decodeBitFlipSyndrome` implements exactly this table. Applying $X$ to
+Applying $X$ to
 the indicated qubit (or nothing, for $(0,0)$) restores the original
-encoded state exactly, verified directly for every one of the four
-cases, on an arbitrary $\alpha,\beta$, not just checked once.
+encoded state exactly in each of the four
+cases, for arbitrary $\alpha,\beta$.
 
 <PredictBeforeReveal
-  question="Inject an X error on qubit 1 of α|000⟩+β|111⟩, then measure the two syndrome ancillas. With what probability does the outcome come out (1,1)?"
+  question="Inject an X error on qubit 1 of $\alpha|000\rangle +\beta|111\rangle$, then measure the two syndrome ancillas. With what probability does the outcome come out (1,1)?"
   options={[
     { label: "1/2, the way any measurement on a superposition comes out", value: "half" },
-    { label: "|β|², since the syndrome has to track which branch the state is in", value: "beta-squared" },
+    { label: "$|\\beta|^2$, since the syndrome has to track which branch the state is in", value: "beta-squared" },
     { label: "1/4, one of the four table entries drawn at random", value: "quarter" },
     { label: "1, on every single run", value: "certain" },
   ]}
   correctValue="certain"
-  explanation="After the error the state is α|010⟩+β|101⟩. Ancilla 3 reads q0⊕q1, which is 0⊕1=1 in the first branch and 1⊕0=1 in the second; ancilla 4 reads q1⊕q2, which is 1 in both branches too. The two branches agree on both ancillas, so (1,1) comes out with certainty, on every run, whatever α and β are. That determinism is the whole safety argument in one line: an outcome that was certain in advance carries no information about the state, and a measurement that learns nothing cannot collapse anything."
+  explanation="After the error the state is $\alpha|010\rangle +\beta|101\rangle$. Ancilla 3 reads $q_0\oplus q_1$, which is $0\oplus 1 = 1$ in the first branch and $1\oplus 0 = 1$ in the second; ancilla 4 reads $q_1\oplus q_2$, which is 1 in both branches too. The two branches agree on both ancillas, so (1,1) comes out with certainty, on every run, whatever $\alpha$ and $\beta$ are. This is why the check is safe: an outcome that was certain in advance carries no information about the state, and a measurement that learns nothing can't collapse anything."
 />
 
-<InteractiveSection title="Syndrome (1,1) points straight at qubit 1" description="Inject an X error on qubit 1. Watch both syndrome bits light up as (1,1). Confirm the decode table points at qubit 1, then check the recovered state's amplitude table matches the original exactly.">
+<InteractiveSection title="Syndrome (1,1) points straight at qubit 1" description="Try qubit 1 first. Its syndrome (1,1) is the table's entry for that qubit, and the last row of kets should match the first.">
   <LazySyndromeExplorer mode="bit-flip" />
 </InteractiveSection>
 
@@ -136,56 +151,60 @@ $(0,0)$, so measuring it reveals nothing about whether the state leans
 toward $|000\rangle$ or $|111\rangle$, which is to say nothing about
 $\alpha$ versus $\beta$.
 
-That is the whole trick, and it is worth stating as a general principle:
-a measurement extracts only what its outcomes distinguish. Design the
+The idea generalizes: a measurement
+extracts only what its outcomes distinguish. Design the
 measurement so the outcomes are identical across the branches you want to
 protect, and the protected structure survives.
 
-## Three qubits doing what one cannot
+## What the code costs in qubits
 
-Three physical qubits, entangled, do what no single qubit can: hold one
-logical qubit's information so that a bit flip on any one of the three is
-both detectable and reversible, with nobody ever looking at the protected
-superposition.
+You've spent three physical qubits on one logical qubit, plus two ancillas,
+to survive one error of one type. This is why fault tolerance is expensive:
+surviving any single-qubit error with the Shor code takes nine qubits.
 
-The cost is visible in the same sentence. Three physical qubits for one
-logical one, plus two ancillas, to survive one error of one type. That
-ratio is the reason fault tolerance is expensive, and it gets worse before
-it gets better.
+What you get back depends on how often qubits flip. Let each data qubit flip
+independently with probability $p$, and take the checks and the correction to
+be perfect. The code then fails only when two or three qubits flip:
+
+$$
+P_{\text{fail}}=3p^2(1-p)+p^3=3p^2-2p^3
+$$
+
+A bare qubit fails with probability $p$.
+
+<RepetitionCrossover />
 
 ## Tracing an error on the middle qubit
 
-**Trace the correction cycle for an $X$ error on qubit 1.**
-
-Encoded state: $\alpha|000\rangle+\beta|111\rangle$. After $X$ on qubit 1:
-$\alpha|010\rangle+\beta|101\rangle$. Syndrome extraction: ancilla 3
-picks up qubit0$\oplus$qubit1 $=0\oplus1=1$ for both terms (checking
+The middle qubit sits in both checks, so an $X$ error there moves both
+syndrome bits. The encoded state is $\alpha|000\rangle+\beta|111\rangle$,
+and after $X$ on qubit 1 it is
+$\alpha|010\rangle+\beta|101\rangle$. In syndrome extraction, ancilla 3
+picks up qubit 0 $\oplus$ qubit 1 $=0\oplus1=1$ for both terms (checking
 $|010\rangle$: $0\oplus1=1$; $|101\rangle$: $1\oplus0=1$), so syndrome bit
-$s_1=1$ with certainty. Ancilla 4 picks up qubit1$\oplus$qubit2
+$s_1=1$ with certainty. Ancilla 4 picks up qubit 1 $\oplus$ qubit 2
 $=1\oplus0=1$ (both terms again), so $s_2=1$. Syndrome $(1,1)\to$ qubit 1,
-matching the decode table exactly. Applying $X$ to qubit 1 gives back
-$\alpha|000\rangle+\beta|111\rangle$, the original encoded state,
-confirmed by direct engine computation to floating-point precision.
+matching the decode table. Applying $X$ to qubit 1 gives back
+$\alpha|000\rangle+\beta|111\rangle$, the original encoded state.
 
-## Measuring the data destroys the data
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Measuring the data qubits directly to check for errors.** That collapses
 $\alpha|000\rangle+\beta|111\rangle$ onto $|000\rangle$ or $|111\rangle$
 and destroys the encoded superposition, which is the failure mode syndrome
 extraction exists to avoid.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Expecting this code to correct a phase-flip ($Z$) error.** It doesn't.
 A $Z$ error on any data qubit leaves every parity unchanged (the
 relative sign between $|000\rangle$ and $|111\rangle$ isn't something
 $Z_0Z_1$ or $Z_1Z_2$-style parity checks detect), so this code is silent
-to it. The next lesson builds the code that catches this case, and the one
-after that combines the two.
+to it. [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) builds the code that catches this case, and [The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both) combines the two.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Trace the correction cycle for an $X$ error on qubit 0, computing both
    syndrome bits from the actual computational-basis terms.
@@ -210,8 +229,7 @@ after that combines the two.
    $q_1\oplus q_2$. On $|100\rangle$ that is $0\oplus0=0$; on
    $|011\rangle$ it is $1\oplus1=0$. So $s_1=1$ and $s_2=0$.
 
-   Both branches agreeing is not a coincidence and it is the reason the
-   whole scheme is safe. $X_0$ flips the same bit in both terms, so it
+   The two branches agree for a reason, and it is why the scheme is safe. $X_0$ flips the same bit in both terms, so it
    changes both parities in the same way, and the two ancillas come out
    $(1,0)$ with probability $1$ rather than at random. An outcome that
    was certain before the measurement carries no information about
@@ -253,14 +271,13 @@ after that combines the two.
    sends $(0,1)$ to qubit 2, and $X_2$ restores
    $\alpha|000\rangle+\beta|111\rangle$.
 
-   Placed beside the other two traces, the table stops looking like a
-   list to memorize. Qubit 0 sits in only the first check, so it moves
+   Put this beside the other two single flips and the table stops looking
+   like a list to memorize. Qubit 0 sits in only the first check, so it moves
    only $s_1$. Qubit 2 sits in only the second check, so it moves only
-   $s_2$. Qubit 1 sits in both, so it moves both. Three distinguishable
-   patterns, plus $(0,0)$ for no error, and two ancillas are exactly
-   enough. That "exactly" is also a warning: with all four syndrome
-   values already spoken for, the code has no capacity left for anything
-   heavier, which is what question 4 runs into.
+   $s_2$. Qubit 1 sits in both, so it moves both. That gives three distinct
+   patterns plus $(0,0)$ for no error, which is all two ancillas can hold.
+   With all four syndrome values spoken for, the code has no capacity left
+   for anything heavier, which is what question 4 runs into.
 
    </details>
 
@@ -294,15 +311,15 @@ after that combines the two.
    which is orthogonal to it. That is the largest error a single logical
    qubit can suffer, and the code cannot see it at all.
 
-   It is worth being precise about what this costs the code, because the
-   usual shorthand overstates its strength. Against $X$ errors alone the
+   Be careful when you quote this code's distance, because the usual
+   shorthand overstates its strength. Against $X$ errors alone the
    three-qubit code has distance 3: it takes three flips to move one
    codeword to another. As a general quantum code, which is what a
    distance figure normally means, its distance is $1$, because $Z_0$ is a
    weight-1 operator that commutes with both stabilizers and still acts
    nontrivially on the encoded state. One qubit's worth of the wrong kind
-   of noise defeats it. The next lesson fixes the blind spot by rotating
-   the basis, and the one after that stacks the two constructions so that
+   of noise defeats it. [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) fixes the blind spot by rotating
+   the basis, and [The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both) stacks the two constructions so that
    neither blind spot survives.
 
    </details>
@@ -315,9 +332,8 @@ after that combines the two.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The guarantee is gone, and the failure is not a shrug but an own goal:
-   the code reliably converts a two-qubit error into a complete logical
-   bit flip.
+   The guarantee is gone. Worse, the code reliably turns a two-qubit error
+   into a complete logical bit flip.
 
    Each syndrome bit is a parity, so a check whose two qubits are *both*
    hit flips twice and reads as clean. Take the three cases in turn,
@@ -335,14 +351,16 @@ after that combines the two.
    the register ends up with all three flipped:
 
    $$
-   X_0X_1X_2\big(\alpha|000\rangle+\beta|111\rangle\big)
-   = \alpha|111\rangle+\beta|000\rangle.
+   \begin{aligned}
+   &X_0X_1X_2\big(\alpha|000\rangle+\beta|111\rangle\big)\\
+   &\quad= \alpha|111\rangle+\beta|000\rangle.
+   \end{aligned}
    $$
 
    That is the logical $X$. The syndrome afterwards is $(0,0)$, so the
    code reports success on a state whose logical bit has been flipped.
 
-   The tempting wrong turn is to read this as a decoder bug that a
+   It is tempting to read this as a decoder bug that a
    cleverer table would fix. It is not. Two ancillas give four syndromes
    and there are already four things to distinguish, so the three
    weight-2 errors have nowhere to go. $X_0X_1$ and $X_2$ produce
@@ -351,18 +369,18 @@ after that combines the two.
    $X_2$ gives $\alpha|001\rangle+\beta|110\rangle$ while $X_0X_1$ gives
    $\alpha|110\rangle+\beta|001\rangle$, the same two terms with
    $\alpha$ and $\beta$ exchanged. The two differ by exactly $X_0X_1X_2$,
-   the logical $X$, which is why guessing wrong here is not a small
-   error but the largest one available. The decoder's
+   the logical $X$, so a wrong guess here costs the largest error
+   available. The decoder's
    choice of $X_2$ is the right one, in fact, in the sense that it is the
    more likely explanation whenever single flips are more common than
    double flips. It is a maximum-likelihood guess that is sometimes
    wrong.
 
-   That last observation is worth following one step further, because it
-   is the seed of the whole threshold story. Take flips to be
+   Take that last observation one step further and you get the idea of a
+   threshold. Take flips to be
    independent with probability $p$ per data qubit, and take the
    syndrome extraction and the recovery gate to be free of error
-   themselves, which is the assumption doing the most work here. Then
+   themselves, which is the biggest assumption here. Then
    the code fails when two or three qubits flip:
 
    $$
@@ -371,11 +389,10 @@ after that combines the two.
 
    Compare that to the bare qubit's $p$. The encoding helps exactly when
    $3p^2-2p^3<p$, which rearranges to $(2p-1)(p-1)>0$ and so to
-   $p<\tfrac12$. Below that crossover, redundancy buys you something.
-   Above it, you have added more places for errors to happen than the
-   code can repair, and encoding makes the qubit worse. The capstone
-   lesson takes this shape and calls it a threshold, with one warning
-   attached: a real threshold sits orders of magnitude lower than
+   $p<\tfrac12$. Below that crossover, redundancy helps. Above it, you have
+   added more places for errors to happen than the code can repair, and
+   encoding makes the qubit worse. The capstone calls this shape a
+   threshold. A real threshold sits orders of magnitude lower than
    $\tfrac12$, because there the checking circuitry is faulty too, and
    the crossover arrives as soon as the checks inject errors faster than
    they remove them.
@@ -388,18 +405,10 @@ after that combines the two.
 
 - Encoding: two CNOTs turn $\alpha|0\rangle+\beta|1\rangle$ into
   $\alpha|000\rangle+\beta|111\rangle$.
-- Syndrome extraction uses two ancilla qubits and an actual partial
-  measurement; the data qubits' superposition is never directly touched.
+- Syndrome extraction uses two ancilla qubits and a partial measurement;
+  the data qubits' superposition is never directly touched.
 - The 4-entry decode table identifies which (if any) qubit had an $X$
-  error; applying $X$ to that qubit exactly restores the original state,
-  verified for every case, not merely argued.
-- This code is silent to $Z$ errors entirely, a real, documented
-  limitation the next lesson's dual code addresses.
-
-## The same machinery, conjugated
-
-<NextDiscovery>
-[The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) is the dual construction: identical
-machinery, conjugated by Hadamard, protecting against exactly the error
-type this lesson's code misses.
-</NextDiscovery>
+  error; applying $X$ to that qubit restores the original state, verified
+  for every case.
+- This code is completely silent to $Z$ errors, a limitation that
+  [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) addresses.

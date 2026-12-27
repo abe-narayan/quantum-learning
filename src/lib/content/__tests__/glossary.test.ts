@@ -2,8 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { COURSES, PILLARS } from "../curriculum";
+import { CONCEPT_NODES } from "../concepts";
 import {
+  GLOSSARY_ENTRIES,
   GLOSSARY_TERMS,
+  SAME_AS,
   START_HERE_IDS,
   TERM_RELATIONS,
   getGlossaryTerm,
@@ -128,6 +131,22 @@ describe("glossary integrity", () => {
     }
     const duplicates = [...seen].filter(([, count]) => count > 1).map(([id]) => id);
     expect(duplicates, `duplicate glossary ids: ${duplicates.join(", ")}`).toEqual([]);
+  });
+
+  it("lists a concept and its term once, with the concept id as a second anchor", () => {
+    const concepts = new Set(CONCEPT_NODES.map((node) => node.id));
+    for (const [alias, id] of Object.entries(SAME_AS)) {
+      expect(concepts, `"${alias}" is not a concept`).toContain(alias);
+      expect(GLOSSARY_ENTRIES.filter((entry) => entry.aliases.includes(alias)).map((entry) => entry.id)).toEqual([id]);
+    }
+    // Every id still lands somewhere on the page, and no list points at a row it lacks.
+    const anchors = GLOSSARY_ENTRIES.flatMap((entry) => [entry.id, ...entry.aliases]);
+    expect(anchors.sort()).toEqual(GLOSSARY_TERMS.map((term) => term.id).sort());
+    const listed = new Set(GLOSSARY_ENTRIES.map((entry) => entry.id));
+    for (const entry of GLOSSARY_ENTRIES) {
+      expect(entry.relatedIds).not.toContain(entry.id);
+      for (const id of entry.relatedIds) expect(listed).toContain(id);
+    }
   });
 
   it("every id is kebab-case", () => {
@@ -257,7 +276,8 @@ describe("glossary integrity", () => {
     const unplaceable: string[] = [];
     const misordered: string[] = [];
 
-    for (const term of GLOSSARY_TERMS) {
+    // The listed entries too: a merged one carries two lists of lessons.
+    for (const term of [...GLOSSARY_TERMS, ...GLOSSARY_ENTRIES]) {
       for (const slug of term.lessonSlugs) {
         if (!CURRICULUM_ORDER.has(slug)) unplaceable.push(`${term.id} -> ${slug}`);
       }
@@ -414,6 +434,25 @@ describe("glossary integrity", () => {
       "wavefunction",
     ]) {
       expect(getGlossaryTerm(id), `beginner glossary entry "${id}" went missing`).toBeDefined();
+    }
+  });
+  it("no definition carries markdown emphasis that nothing renders", () => {
+    // Paired *asterisks* or _underscores_ show as literal characters in the
+    // glossary, the lesson popovers and the map panel. A lone `*` (the complex
+    // conjugate in a formula) is fine; only a pair around a word is flagged.
+    const emphasis = /(?<![\w*])\*[^\s*][^*\r\n]*?\*(?![\w*])|(?<![\w_])_[A-Za-z][A-Za-z ]*_(?![\w_])/;
+    const offenders = GLOSSARY_TERMS.flatMap((term) =>
+      [term.definition, term.short ?? ""].filter((text) => emphasis.test(text)).map(() => term.id)
+    );
+    expect(offenders, `markdown emphasis in: ${offenders.join(", ")}`).toEqual([]);
+  });
+
+  it("every term has one short sentence that fits a closed row", () => {
+    for (const term of GLOSSARY_TERMS) {
+      expect(term.short, `"${term.id}" has no short line`).toBeTruthy();
+      expect(term.short.length, `"${term.id}" short is too long for one line`).toBeLessThanOrEqual(85);
+      expect(term.short, `"${term.id}" short is not one sentence`).toMatch(/^[^.!?]+\.$/);
+      expect(term.short, `"${term.id}" short has an em dash`).not.toContain("—");
     }
   });
 });

@@ -1,21 +1,28 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { barrierScatteringTransmission, stepPotentialScattering } from "@/lib/quantum/scattering";
+import { BoundAndFree } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge"
 );
 
 export const challengeBarrierWidth = 1.2825;
-export const challengeBarrierHeights = [1, 2, 3, 4];
-export const challengeEnergyRange = (v0) => Array.from({ length: 120 }, (_, i) => v0 + 0.05 + (i / 119) * 8);
+export const challengeBarrierHeights = [4, 6, 8, 10];
+export const challengeEnergyMax = 15;
+export const challengeEnergyRange = (v0) =>
+  Array.from({ length: 200 }, (_, i) => v0 + 0.05 + (i / 199) * (challengeEnergyMax - v0 - 0.05));
 export const challengeTransmissionFrames = challengeBarrierHeights.map((v0) => ({
-  paramLabel: `V0 = ${v0}`,
+  paramLabel: `V₀ = ${v0}`,
   series: [
     {
       label: "T(E)",
-      color: "brand",
       points: challengeEnergyRange(v0).map((e) => ({ x: e, y: barrierScatteringTransmission(e, v0, challengeBarrierWidth) })),
+    },
+    {
+      label: "E = V₀ + 3",
+      role: "marker",
+      points: [{ x: v0 + 3, y: 0 }, { x: v0 + 3, y: 1 }],
     },
   ],
 }));
@@ -30,7 +37,7 @@ export const synthesisResonanceErrPct = (Math.abs(1 - synthesisBarrierT) / synth
 export const lessonMeta = {
   title: "One-Dimensional Systems Challenge",
   description:
-    "A synthesis capstone connecting the finite well's bound states to the step and barrier's scattering states, and to every 1D potential the two courses have now solved, bound or unbound, exactly or numerically.",
+    "Problems that compare the finite well's bound states with scattering from a step and a barrier.",
   course: "one-dimensional-systems",
   module: "one-dimensional-systems-challenge",
   order: 1,
@@ -44,43 +51,37 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Every standard 1D potential, in one picture">
-Between Wave Mechanics and this course, every standard 1D potential from the opening chapters of a quantum mechanics textbook has now been solved, bound states and scattering states alike. This capstone puts them in one picture.
+<LessonHook eyebrow="The 1D potentials, in one picture">
+A finite well with half-width $a=1$ and depth $V_0=5$ (natural units) binds a particle at three energies, about $-4.30$, $-2.31$ and $-0.002$. Above $E=0$ it scatters particles of any energy. The other one-dimensional potentials from Wave Mechanics and this course do only one of those two things.
 </LessonHook>
 
-## A complete inventory, after two courses
-
-Two courses of one-dimensional quantum mechanics leave a complete
-inventory: the infinite well (exactly, closed form), the
-<Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> (exactly, closed form, by two independent methods),
-<Term id="quantum-tunneling">tunneling</Term> through a barrier below its height (approximately, but with a
-precise, derived exponential estimate), the finite well's bound states
-(exactly characterized, solved numerically), and scattering off a step
-or barrier above its height (exactly, closed form, with a real
-resonance phenomenon).
-
-## Recap: Every 1D System Solved So Far
+## The one-dimensional systems so far
 
 | System | Bound or scattering? | Solution method |
 |---|---|---|
 | Infinite square well | Bound only | Closed form (boundary conditions alone) |
-| Harmonic oscillator | Bound only | Closed form (two independent derivations) |
-| Finite square well | Bound only | Transcendental equation, solved numerically |
-| Barrier, $E<V_0$ | Scattering only | Approximate (exponential estimate), exact via simulation |
+| <Term id="quantum-harmonic-oscillator">Harmonic oscillator</Term> | Bound only | Closed form (two independent derivations) |
+| Finite square well, $E<0$ | Bound | Transcendental equation, solved numerically |
+| Barrier, $E<V_0$ (<Term id="quantum-tunneling">tunneling</Term>) | Scattering only | Exponential estimate $e^{-2\kappa L}$ when the barrier is thick (the exact result has a $\sinh$ in place of the $\sin$ of the resonant formula, not derived here) |
 | Step / barrier, $E>V_0$ | Scattering only | Closed form (plane-wave matching) |
 
-Every bound-state system has a **discrete** spectrum (the infinite
-well's and oscillator's infinite ladders, the finite well's small finite
-set); every scattering system has a **continuous** spectrum (any
-$E>V_0$ is an allowed scattering energy). The bound/continuous split is
-general, not a coincidence of these five examples: it comes from whether
-the boundary conditions at infinity are restrictive enough to pick out
-isolated energies.
+Bound states have a **discrete** spectrum (the infinite well's and
+oscillator's infinite ladders, the finite well's small finite set).
+Scattering states have a **continuous** one: a barrier or step scatters a
+particle at every energy above the potential's value far away. The finite
+well has both, though only its bound half has been solved here. The split
+comes from the boundary conditions at infinity, which either pick out
+isolated energies or do not.
+
+The finite well shows both. Move the energy in the figure and watch what the
+wavefunction does far from the well.
+
+<BoundAndFree />
 
 ## Problems that span both courses
 
 <PredictBeforeReveal
-  question="A finite well is made deeper and deeper (V0 grows, half-width a fixed). What happens to its total number of bound states?"
+  question="A finite well is made deeper and deeper ($V_0$ grows, half-width $a$ fixed). What happens to its total number of bound states?"
   options={[
     { label: "It stays fixed at whatever it started at", value: "fixed" },
     { label: "It grows at first, then saturates at some maximum", value: "saturates" },
@@ -88,39 +89,26 @@ isolated energies.
     { label: "It grows without bound, adding one state at a time", value: "grows" },
   ]}
   correctValue="grows"
-  explanation="It grows without limit, one state at a time. Counting them is a matter of counting curve crossings, which Worked Example 1 below does. The endpoint is worth noting now: as V0→∞ the count diverges, which is how the finite well recovers the infinite well's endless ladder rather than contradicting it."
+  explanation="It grows without limit, one state at a time. Each new state is a new crossing of the two curves, as the worked problem on deeper wells below explains. As $V_0 \to \infty$ the count diverges, which is how the finite well recovers the infinite well's endless ladder."
 />
 
-**1. A finite well is made deeper and deeper (larger $V_0$, fixed
-width). What happens to its number of bound states, and why, using the
-graphical picture from Solving the Finite Well Numerically?**
+**Off resonance.** A particle scatters off a barrier at an energy away
+from resonance (neither $E\gg V_0$ nor near any $k_2L=n\pi$). Which
+earlier result, the step's or the resonance's, better estimates its
+transmission probability? Make the comparison quantitative.
 
-The number of bound states grows. The quarter-circle
-$\kappa=\sqrt{2V_0-k^2}$ has radius $\sqrt{2V_0}$, growing with $V_0$.
-It eventually sweeps past more and more branches of the (fixed) tangent
-and cotangent curves, adding one new bound state each time it crosses
-another branch. This is the mechanism behind the earlier
-observation that a shallow well supports few states while a very deep
-one approaches the infinite well's endless ladder.
+Neither is exact, but at the energy worked out below, the step result is
+much closer, because each face of the barrier reflects like a step.
+The step value is not a floor, though. The two reflections interfere, so as the phase
+$k_2L$ varies, $T$ runs from $1$ at a resonance down to
+$[1+V_0^2/(4E(E-V_0))]^{-1}$, which is well under the step value. The
+resonance condition is useful for predicting where $T$ peaks, not for a
+generic energy.
 
-**2. A particle scatters off a barrier at an energy away from resonance
-(neither $E\gg V_0$ nor near any $k_2L=n\pi$). Which earlier result, the
-step's or the resonance's, better estimates its transmission
-probability? Make the comparison quantitative.**
-
-Neither is exact, but the step-potential intuition is the better starting
-point: away from a resonance, the barrier's transmission is dominated by
-the same kind of impedance mismatch that produces step reflection, just
-computed for two boundaries instead of one. The resonance condition is a
-special, narrow enhancement layered on top of that baseline behavior,
-useful for predicting where $T$ peaks, not for a generic energy.
-
-The engine functions this lesson already imports settle it with real
-numbers. Take $E=6$, $V_0=4$, and the same barrier width $L=1.2825$ as
-the chart below (the nearest resonance sits at $E=7$, where
-$k_2L=\pi$). `stepPotentialScattering(6, 4)` gives the one-boundary
-baseline, and `barrierScatteringTransmission(6, 4, 1.2825)` the exact
-two-boundary answer:
+Put numbers in. Take $E=6$, $V_0=4$, and the same barrier width
+$L=1.2825$ as the chart below (the nearest resonance sits at $E=7$, where
+$k_2L=\pi$). The single-step formula gives the one-boundary baseline, and
+the full barrier formula the exact two-boundary answer:
 
 | Estimate | $T$ at $E=6$ |
 |---|---|
@@ -131,106 +119,101 @@ two-boundary answer:
 The step baseline misses the exact value by about
 {synthesisStepErrPct.toFixed(1)}%; carrying the resonance's $T=1$ over
 to this off-peak energy misses by about
-{synthesisResonanceErrPct.toFixed(1)}%. The two-boundary interference
-correction is real but small at this energy, while the resonance
-enhancement is not present at all away from its peak.
+{synthesisResonanceErrPct.toFixed(1)}%. Interference between the two
+boundaries sets $T$ at every energy. At this one it leaves $T$ a little
+below the step value and well short of the resonant $1$, although the same
+$E$ and $V_0$ can give as little as $0.75$ at another width.
 
 <InteractiveSection
-  title="Slide V0, watch the resonance hold its height"
-  description="Slide the barrier height V0 and watch T(E). One resonance falls inside each frame's energy window, always at E = V0 + 3, and it touches T = 1 exactly however tall the barrier is: the peak's height never degrades, only the transmission on either side of it does. That contrast is the mechanism behind Worked Example 2's comparison between resonant and off-resonant energies."
+  title="Transmission against energy"
+  description="Choose a barrier height $V_0$. The peak stays at $T = 1$, at $E = V_0 + 3$, and the dips on either side of it deepen as $V_0$ grows."
 >
   <ParametricCurve
     frames={challengeTransmissionFrames}
-    sliderLabel="Barrier height V0"
+    sliderLabel="Barrier height V₀"
+    xAxisLabel="energy E, natural units"
+    yAxisLabel="transmission probability T"
     referenceLines={[{ y: 1, label: "T = 1 (resonance)" }]}
-    ariaLabel="Transmission probability T against energy E for a barrier of fixed width 1.2825, with a slider stepping the height V0 through 1, 2, 3 and 4. Each frame starts at the threshold E just above V0 and runs 8 units higher, and each contains exactly one resonance, a single touch of the dashed T=1 line at E = V0 + 3. The second resonance would sit at E = V0 + 12, off the right edge. Raising V0 makes the barrier bite harder at threshold without moving the peak's height: at V0=1 the curve starts at 0.57, reaches 1 at E=4, and never falls below 0.99 afterwards, while at V0=4 it starts at only 0.25, reaches 1 at E=7, and sags to 0.95 before ending at 0.97."
+    ariaLabel="Transmission probability T against energy E for a barrier of fixed width 1.2825, with a slider stepping the height V0 through 4, 6, 8 and 10. Each curve starts just above E = V0, runs to E = 15, and touches the dashed T = 1 line once, at E = V0 + 3, where an upright line marks it. The second resonance, at E = V0 + 12, is off the right edge. A taller barrier leaves the peak at 1 and lowers the curve around it. At the start T falls from 0.25 at V0 = 4 to 0.11 at V0 = 10. Past the peak it sags to 0.94 at V0 = 4, 0.90 at V0 = 6, 0.85 at V0 = 8 and 0.83 at V0 = 10."
   />
 </InteractiveSection>
 
-**3. Both the finite well and the barrier ($E>V_0$) involve the *same*
-oscillatory-inside-a-region behavior. Why does one produce a discrete
-spectrum and the other a continuum?**
+**Deeper wells.** Using the graphical picture from Solving the Finite
+Well Numerically, explain what a deeper well (larger $V_0$, fixed width)
+does to the number of bound states.
+
+The quarter-circle
+$\kappa=\sqrt{2V_0-k^2}$ has radius $\sqrt{2V_0}$, growing with $V_0$.
+It eventually sweeps past more and more branches of the (fixed) tangent
+and cotangent curves, adding one new bound state each time it crosses
+another branch. That is why a shallow well supports few states while a
+very deep one approaches the infinite well's endless ladder.
+
+**Discrete or continuous.** Both the finite well and the barrier
+($E>V_0$) involve the *same* oscillatory-inside-a-region behavior. Why
+does one produce a discrete spectrum and the other a continuum?
 
 The finite well requires the wavefunction to *also* decay (not oscillate)
 outside on *both* sides, a much more restrictive requirement,
 satisfiable only at special, discrete energies (the transcendental
-equation's roots). The barrier's scattering state is oscillatory on
-*both* outer sides too, a propagating wave rather than a decaying one.
+equation's roots). The barrier's scattering state oscillates on *both*
+outer sides, as a propagating wave instead of a decaying one.
 Any energy is compatible with *some* valid oscillatory solution outside,
 so nothing forces discreteness.
 
-## Why one formula could never cover both
+## Bound and scattering states need different methods
 
-<Callout type="note">
+<Callout type="mistake">
 **Expecting a single unified formula to cover both regimes.** Bound
 states and scattering states are different kinds of mathematical
 problems (an <Term id="eigenvalue-eigenvector">eigenvalue</Term> condition vs. a boundary-value problem with a
-continuous parameter). The curriculum deliberately built separate tools
-for each rather than forcing an artificial unification.
+continuous parameter), and each needs its own tools.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating "numerically solved" as less rigorous than "closed form."**
 The finite well's bisection-derived energy is as correct, to machine
-precision, as the barrier's closed-form transmission formula.
-The difference is which tool the underlying mathematics demands, not
-which one is more trustworthy.
+precision, as the barrier's closed-form transmission formula. The
+mathematics of each problem decides which tool you need, and both answers
+can be trusted equally.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Using the recap table, identify which of the five systems is the only
-   one whose solution method combined *both* a closed-form derivation and
-   an approximate/numerical cross-check within the same course. (Hint:
-   revisit the Tunneling lesson's approach.)
+1. Using the table above, identify which of the five systems is the only
+   one whose closed-form derivation delivered just the scaling, with a
+   numerical cross-check in the same course reporting the actual values.
+   (Hint: revisit the Tunneling lesson's approach.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    The barrier below its height, $E<V_0$: the tunneling row.
 
-   It is the only row whose entry names two methods of different kinds.
-   The derivation is closed form as far as it goes: solving
-   $\psi''=\kappa^2\psi$ inside the barrier and matching at both edges
-   gives the transmission scale $e^{-2\kappa a}$ analytically, with
-   $\kappa=\sqrt{2m(V_0-E)}/\hbar$ written down exactly. What it does not
-   give is the exact transmission, because the algebraic prefactor was not
-   carried through, so the lesson cross-checks against the Wavefunction
-   Explorer, which evolves a real packet and reports
-   $P(\text{transmitted})$ and $P(\text{reflected})$ numerically. Analytic
-   scaling plus numerical value, in the same lesson.
+   Solving $\psi''=\kappa^2\psi$ inside the barrier and matching at both
+   edges gives the transmission scale $e^{-2\kappa L}$, with
+   $\kappa=\sqrt{2m(V_0-E)}/\hbar$, but the algebraic prefactor was not
+   carried through. The Tunneling lesson therefore turns to the
+   Wavefunction simulator, which evolves a wave packet and shows the share
+   that got through and the share on the near side.
 
-   Compare each of the other four to see why none qualifies.
+   The other four rows leave no such gap. The infinite well, the oscillator,
+   the step and the over-the-barrier case are solved completely in closed
+   form. The oscillator
+   also has two derivations, ladder operators and a Gaussian substitution,
+   which is a cross-check between two exact methods. The finite well is solved numerically by bisection, with the
+   infinite-well limit $k\to\pi/(2a)$ as a check, so there the numbers come
+   first and the closed form only tests them.
 
-   The infinite well is closed form and nothing else; the numbers are
-   exact and there is nothing left to cross-check against. The harmonic
-   oscillator has two derivations, ladder operators and a Gaussian
-   substitution, but both are closed form, so it is a cross-check between
-   two exact methods rather than between an exact one and an approximate
-   one. The step and the over-the-barrier case are closed form outright,
-   with $R+T=1$ verified as an algebraic identity rather than numerically.
-
-   The finite well is the interesting near-miss and worth ruling out
-   explicitly. It is solved numerically, by bisection, and it *is*
-   cross-checked against a closed form: the $V_0\to\infty$ limit reduces
-   the transcendental equation to the infinite well's exact
-   $k\to\pi/(2a)$. But the direction is reversed. There the primary answer
-   is numerical and the closed form is a limiting check on it, whereas the
-   question asks for a primary derivation that is closed form with the
-   numerics playing the checking role. The hint settles which one is
-   meant.
-
-   The general point behind the question is that the two kinds of method
-   are complements, not a hierarchy. The Common Mistakes note at the top
-   of this lesson says it directly: a bisection root is correct to machine
-   precision, and which tool a problem demands is a fact about the
-   equation, not about how much the answer can be trusted.
+   The two kinds of method complement each other. A bisection root is
+   correct to machine precision, and which tool a problem needs depends on
+   the equation, not on how much the answer can be trusted.
 
    </details>
 
 2. If a well were deep enough to support exactly 3 even-parity bound
    states, roughly how many times would the growing quarter-circle from
-   Worked Example 1 need to cross a tangent branch?
+   the deeper-wells problem above need to cross a tangent branch?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -238,9 +221,8 @@ which one is more trustworthy.
    Three times: one crossing per even-parity state, since each root of
    $k\tan(ka)=\kappa$ *is* one bound state.
 
-   The counting is worth making precise, because "roughly" hides an exact
-   condition. The even branches of $k\tan(ka)$ start at $ka=0,\pi,2\pi,
-   \ldots$ and each diverges upward a quarter period later, at
+   The word "roughly" hides an exact condition. The even branches of $k\tan(ka)$ start at $ka=0,\pi,2\pi,
+   \ldots$ and each diverges upward half a period later, at
    $ka=\pi/2,3\pi/2,5\pi/2$. The quarter circle
    $\kappa=\sqrt{2V_0-k^2}$ runs from $(0,\sqrt{2V_0})$ down to
    $(\sqrt{2V_0},0)$, so its reach along the $k$ axis is $\sqrt{2V_0}$.
@@ -257,42 +239,43 @@ which one is more trustworthy.
    V_0 > \frac{2\pi^2}{a^2}
    $$
 
-   which at $a=1$ is $V_0>19.74$. The earlier worked well, $a=1$ with
-   $V_0=5$, is the cautionary case for this criterion. Its reach
+   which at $a=1$ is $V_0>19.74$. The well worked earlier, $a=1$ with
+   $V_0=5$, shows how close the call can be. Its reach
    $\sqrt{2V_0}=3.1623$ clears the second even branch's start at
    $\pi=3.1416$ by two hundredths, so it carries *two* even states rather
-   than one, the second of them barely bound at $E\approx-0.002$. A margin
-   that thin is exactly what a drawn graph cannot resolve, which is why the
-   inequality above is worth having in symbols.
+   than one, the second of them barely bound at $E\approx-0.002$. A drawn
+   graph can't resolve a margin that thin, which is why you want the
+   inequality in symbols.
 
-   Two refinements keep the count honest.
+   Two refinements make the count exact.
 
    Each branch is crossed *once*, not more. The tangent branch rises
-   monotonically from zero to infinity across its quarter period while the
+   monotonically from zero to infinity on its interval while the
    quarter circle falls monotonically, so they meet at most once per
-   branch. That monotonicity is what turns "count the crossings" into a
-   reliable method rather than a picture.
+   branch. That monotonicity is why counting crossings is a reliable
+   method.
 
    And the question asks only about *even* states. The odd states satisfy
    $-k\cot(ka)=\kappa$, whose branches interleave with the even ones,
-   starting at $ka=\pi/2,3\pi/2,5\pi/2,\ldots$. A well with *exactly* three
-   even states has $\sqrt{2V_0}\,a$ just past $2\pi\approx6.28$, which
-   clears the odd branches at $\pi/2$ and $3\pi/2$ but falls well short of
-   the third at $5\pi/2\approx7.85$. So it holds two odd states, five in
-   total, alternating even, odd, even, odd, even up the ladder. The general
-   count agrees: a well of half-width $a$ and depth $V_0$ holds
-   $\lceil2a\sqrt{2V_0}/\pi\rceil$ bound states, and here that argument is
-   $4^{+}$, giving $5$. Counting one parity and reporting it as the total
-   is the error to avoid, and so is assuming the two parities contribute
-   equally.
+   starting at $ka=\pi/2,3\pi/2,5\pi/2,\ldots$. Take a well that has just
+   reached three even states, with $\sqrt{2V_0}\,a$ a little past
+   $2\pi\approx6.28$. It clears the odd branches at $\pi/2$ and $3\pi/2$
+   but falls short of the third at $5\pi/2\approx7.85$, so it holds two
+   odd states and five in total, alternating even, odd, even, odd, even up
+   the ladder. (Deepen it until $\sqrt{2V_0}\,a$ passes $5\pi/2$ and a
+   third odd state appears, for six in total, before the fourth even state
+   arrives at $3\pi$.) The general count agrees: a well of half-width $a$
+   and depth $V_0$ holds $\lceil2a\sqrt{2V_0}/\pi\rceil$ bound states, and
+   here that argument is $4^{+}$, giving $5$. Don't report one parity's
+   count as the total, or assume the two parities contribute equally.
 
    </details>
 
-3. A future course extends these tools to 3 spatial dimensions (e.g.
-   the Hydrogen Atom). Which single idea from *this* course, bound vs.
-   continuous spectra, do you expect to reappear essentially unchanged,
-   and which technique (transcendental-equation bisection, plane-wave
-   matching) do you expect will need the most rework?
+3. A later course extends these tools to 3 spatial dimensions (the
+   hydrogen atom, for example). Do you expect the split between bound and
+   continuous spectra to reappear essentially unchanged, and which
+   technique (transcendental-equation bisection, plane-wave matching) do
+   you expect will need the most rework?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -306,19 +289,20 @@ which one is more trustworthy.
    decay in every direction is over-constrained, and only isolated
    energies satisfy it, while a state allowed to oscillate out to infinity
    is not, and every energy above the threshold works. That argument never
-   mentioned how many dimensions there are. Hydrogen bears it out exactly:
+   mentioned how many dimensions there are. Hydrogen bears it out:
    $E<0$ gives the discrete Rydberg ladder, $E>0$ gives a continuum of
    ionized scattering states, and the two meet at $E=0$ where the electron
    is just barely free.
 
    **What transfers.** Separating a central potential into radial and
    angular parts leaves a one-dimensional equation in $r$, with an
-   effective potential that includes a centrifugal term. That is this
-   course's problem in a new variable: match the solution's behaviour at
-   the origin and at infinity, get a transcendental condition on the
-   energy, and bisect. The root-finder does not care that $r$ came from
-   three dimensions, which is why the same bisection strategy is reused
-   again in the WKB lesson later in this track.
+   effective potential that includes a centrifugal term. That is the
+   one-dimensional problem again in a new variable: match the solution's behavior at
+   the origin and at infinity to get a condition on the energy. Where that
+   condition has no closed form, bisection still applies, and the
+   root-finder does not care that $r$ came from three dimensions. (Hydrogen
+   itself happens to be solvable in closed form. The WKB lesson later in
+   this track reuses bisection on a quantization condition that is not.)
 
    **What needs rework.** Plane-wave matching. In one dimension a
    scattering problem has two channels, left-moving and right-moving, so
@@ -329,14 +313,11 @@ which one is more trustworthy.
    the incident wave into angular-momentum components, solve each one
    radially, and describe the whole result by a *phase shift* per partial
    wave rather than by one reflection amplitude. Quantum Mastery's
-   three-dimensional scattering lesson is where that reconstruction
-   happens, and it is a genuine rebuild rather than a relabelling.
+   three-dimensional scattering lesson does that rebuild.
 
-   The pattern is the same one the Wave Mechanics capstone found for its
-   own numerical machinery: what generalizes is the physical
-   classification and the one-dimensional radial reduction, and what
-   breaks is anything that assumed there were only two directions to go
-   in.
+   The Wave Mechanics capstone arrived at the same radial reduction from
+   the numerical side, pushed there by the cost of a three-dimensional
+   grid.
 
    </details>
 
@@ -344,25 +325,15 @@ which one is more trustworthy.
 
 ## Summary
 
-- Every 1D potential solved across Wave Mechanics and this course splits
-  cleanly into bound (discrete spectrum) or scattering (continuous
-  spectrum) systems, a general distinction rather than a feature of any
-  one potential.
+- Every 1D potential solved across Wave Mechanics and this course has
+  bound states (discrete spectrum), scattering states (continuous
+  spectrum) or, like the finite well, both. The distinction is general.
 - The finite well (bound, numerical) and the barrier (scattering, closed
-  form) are complementary case studies in *how* to solve a system when
-  no single method (purely algebraic, purely numerical) suffices for
-  everything.
-- Resonant transmission is a new phenomenon this course introduced, with
-  a direct, non-coincidental analogy to classical wave optics.
+  form) show that no single method, purely algebraic or purely numerical,
+  solves everything.
+- Resonant transmission is new here, the matter-wave counterpart of
+  thin-film interference in optics.
 
-## One dimension short of an atom
-
-<NextDiscovery>
-This completes **One-Dimensional Systems**. Everything solved here lived
-on a line, which is one dimension short of an atom. The next steps deeper
-into the Quantum Mechanics track, **Angular Momentum & Spin** and
-**The Hydrogen Atom**, add the two missing dimensions. What comes with
-them is angular momentum, an idea with no one-dimensional counterpart at
-all, working alongside a radial equation you will recognize: it is the
-bound-state problem of this course, in a new variable.
-</NextDiscovery>
+An atom needs two more dimensions than any of these potentials. With them comes
+angular momentum, which has no one-dimensional counterpart, and a radial
+equation that is the one-dimensional bound-state problem in a new variable.

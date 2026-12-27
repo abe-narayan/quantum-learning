@@ -27,13 +27,13 @@ export const ladderLoweringCoefficient: NumericProblem = {
       {
         value: Math.sqrt(3),
         tolerance: 0.01,
-        feedback: "√3 uses the level you land on. The rule takes its n from the level the operator acts on.",
+        feedback: "$\\sqrt{3}$ uses the level you land on. The rule takes its $n$ from the level the operator acts on.",
       },
       { value: 4, feedback: "4 is n itself, still sitting under the root. The rule takes the square root of it." },
       {
         value: Math.sqrt(5),
         tolerance: 0.01,
-        feedback: "√5 is the raising coefficient √(n+1), which belongs to a†|4⟩. Lowering reads n, not n+1.",
+        feedback: "$\\sqrt{5}$ is the raising coefficient $\\sqrt{n+1}$, which belongs to $a^{\\dagger}|4\\rangle$. Lowering reads $n$, not $n+1$.",
       },
     ],
   },
@@ -54,7 +54,7 @@ export const ladderLoweringCoefficient: NumericProblem = {
     whyCorrect:
       "The rule reads the occupation of the state it is handed, which is why applying $a$ to $|0\\rangle$ contributes a factor of $\\sqrt0$ and returns nothing at all. That vanishing factor is exactly what terminates the ladder from below and puts a floor under the spectrum.",
     whyWrong: [
-      "Using √3, the level the state lands on, instead of √4, the level it starts on, is the most common slip, and it is the one that would break the ladder's termination at n=0.",
+      "Using $\\sqrt{3}$, the level the state lands on, instead of $\\sqrt{4}$, the level it starts on, is the most common slip, and it is the one that would break the ladder's termination at $n = 0$.",
     ],
   },
 };

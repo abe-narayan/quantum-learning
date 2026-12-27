@@ -28,16 +28,16 @@ export const bellStateOutcomeProbability: NumericProblem = {
     value: probabilityOf11,
     tolerance: 0.01,
     incorrectFeedback:
-      "Only basis terms with nonzero amplitude can be measured. Check the amplitude on |11⟩.",
+      "Only basis terms with nonzero amplitude can be measured. Check the amplitude on $|11\\rangle$.",
     nearMisses: [
-      { value: 0.25, feedback: "0.25 spreads probability across all four two-qubit outcomes. |01⟩ and |10⟩ have zero amplitude here, so only two outcomes share the total." },
-      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "1/√2 is the amplitude. The Born rule squares it to get a probability." },
+      { value: 0.25, feedback: "0.25 spreads probability across all four two-qubit outcomes. $|01\\rangle$ and $|10\\rangle$ have zero amplitude here, so only two outcomes share the total." },
+      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "$1/\\sqrt{2}$ is the amplitude. The Born rule squares it to get a probability." },
     ],
   },
   hints: [
-    { text: "Which basis terms appear in |Φ+⟩ with nonzero amplitude?" },
-    { text: "The amplitude on |11⟩ is 1/√2, the same as on |00⟩." },
-    { text: "Apply the Born rule to that amplitude: P = |amplitude|²." },
+    { text: "Which basis terms appear in $|\\Phi^{+}\\rangle$ with nonzero amplitude?" },
+    { text: "The amplitude on $|11\\rangle$ is $1/\\sqrt{2}$, the same as on $|00\\rangle$." },
+    { text: "Apply the Born rule to that amplitude: $P = |\\text{amplitude}|^2$." },
   ],
   solution: {
     steps: [
@@ -50,11 +50,11 @@ export const bellStateOutcomeProbability: NumericProblem = {
     finalAnswer: "$P(11) = 0.5$",
   },
   explanation: {
-    correctIdea: "Only the |00⟩ and |11⟩ terms have nonzero amplitude in |Φ+⟩, and they're equal in magnitude.",
+    correctIdea: "Only the $|00\\rangle$ and $|11\\rangle$ terms have nonzero amplitude in $|\\Phi^{+}\\rangle$, and they're equal in magnitude.",
     whyCorrect:
       "The Born rule applies to a multi-qubit state the way it does to a single qubit: square the amplitude of the outcome in question.",
     whyWrong: [
-      "Assuming all four two-qubit outcomes (00, 01, 10, 11) are equally likely (25% each) ignores that |01⟩ and |10⟩ have zero amplitude in this particular state.",
+      "Assuming all four two-qubit outcomes (00, 01, 10, 11) are equally likely (25% each) ignores that $|01\\rangle$ and $|10\\rangle$ have zero amplitude in this particular state.",
     ],
   },
 };

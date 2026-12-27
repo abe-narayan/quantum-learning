@@ -5,8 +5,8 @@ import { NAV_ITEMS, PROBLEM_COUNT_TOKEN, navDescription } from "@/lib/nav";
 import { PROBLEM_COUNT, SITE_DESCRIPTION } from "@/lib/structuredData";
 import { LESSON_METAS } from "@/lib/content/lessonMeta.generated";
 import { SIMULATOR_COUNT } from "@/components/home/siteFigures";
-import { getCoursesByPillar } from "@/lib/content/curriculum";
-import type { Pillar } from "@/lib/content/types";
+import { PILLARS, getCoursesByPillar } from "@/lib/content/curriculum";
+import { PILLAR_VISUALS } from "@/lib/design/pillars";
 
 /**
  * ============================================================
@@ -86,20 +86,14 @@ describe("the site's problem count", () => {
   /**
    * `SITE_DESCRIPTION` is the most-rendered string on the site: `layout.tsx`,
    * `manifest.ts`, `opengraph-image.tsx` and the JSON-LD all read it, so it
-   * appears on every one of the 830 routes. It states three totals, and only
-   * the problem count was interpolated; the lesson and simulator figures are
-   * typed literals.
+   * appears on every one of the 830 routes. It states three totals. They were
+   * once typed literals, which is exactly how a hand-typed 549 shipped against
+   * a corpus of 556 and a hand-typed 213 against 218; all three now interpolate
+   * `LESSON_COUNT`, `SIMULATOR_COUNT` and `PROBLEM_COUNT`.
    *
-   * Both are correct today, and neither can simply become
-   * `${LESSON_METAS.length}`: the note on `SIMULATOR_COUNT` in `lib/nav.ts`
-   * explains that importing it there would drag a registry across a bundle
-   * boundary, and the same reasoning applies to the lesson registry. That is a
-   * good reason to keep a literal. It is not a reason to leave it unpinned,
-   * which is exactly how a hand-typed 549 shipped against a corpus of 556 and
-   * a hand-typed 213 against 218.
-   *
-   * This test costs nothing, because it runs in Node where both registries are
-   * free to import.
+   * These tests re-count independently, so a regression to a typed literal, or
+   * a derivation that drifts from the registry, fails here. They cost nothing,
+   * because they run in Node where both registries are free to import.
    */
   it("states a lesson count that matches the registry", () => {
     expect(
@@ -118,176 +112,95 @@ describe("the site's problem count", () => {
   });
 
   /**
-   * `opengraph-image.tsx` carries its own second copy of the same sentence, in
-   * two places: the `alt` export and the rendered card. It correctly
-   * interpolates `PROBLEM_COUNT` and correctly explains in its own comment why
-   * a hand-kept figure is a bad idea, and then types the lesson and simulator
-   * numbers by hand anyway. This is the social-preview card, so a stale figure
-   * there is the version that gets pasted into chat apps and search results.
+   * `opengraph-image.tsx` used to carry its own second copy of the same
+   * sentence with the lesson and simulator numbers typed by hand ("219
+   * lessons, 14 simulators"). This is the social-preview card, so a stale
+   * figure there is the version that gets pasted into chat apps and search
+   * results. It now interpolates all three counts from `structuredData.ts`;
+   * this pins that, and fails if a typed numeral comes back.
    */
-  it("keeps the OpenGraph card's own copy of the counts in step", () => {
+  it("keeps the OpenGraph card's counts derived, not typed", () => {
     const source = readFileSync(
       path.join(process.cwd(), "src/app/opengraph-image.tsx"),
       "utf8"
     );
-    const claims = [...source.matchAll(/(\d+) lessons, (\d+) simulators/g)];
-
+    expect(source).toContain("${LESSON_COUNT} lessons, ${SIMULATOR_COUNT} simulators");
+    const code = source.replace(/^\s*\/\/.*$/gm, "");
     expect(
-      claims.length,
-      "found no 'N lessons, M simulators' phrase in opengraph-image.tsx; the " +
-        "matcher has rotted, or the card no longer states those counts"
-    ).toBeGreaterThan(0);
-
-    const wrong = claims
-      .filter(
-        ([, lessons, simulators]) =>
-          Number(lessons) !== LESSON_METAS.length || Number(simulators) !== SIMULATOR_COUNT
-      )
-      .map(([phrase]) => phrase);
-
-    expect(
-      wrong,
-      `the OpenGraph card states counts that no longer match the corpus ` +
-        `(${LESSON_METAS.length} lessons, ${SIMULATOR_COUNT} simulators)`
+      [...code.matchAll(/\d+ (lessons|simulators|problems)/g)].map(([m]) => m),
+      "a hand-typed count is back in the OpenGraph card"
     ).toEqual([]);
   });
 
   /**
-   * The three counts that are spelled out as a word rather than a numeral.
+   * No simulator count may be spelled out as a word in source.
    *
    * `SITE_DESCRIPTION` above is pinned because it interpolates a digit, which
-   * is easy to match. These three do not: `nav.ts` says "Fourteen simulators",
-   * and `/simulators` says "Fourteen quantum simulators" in its metadata and
-   * "Fourteen live instruments" on the page. Nothing checked any of them.
-   *
-   * They are typed out for a real reason rather than through carelessness.
-   * `SIMULATOR_COUNT` derives itself by building the search index, and `nav.ts`
-   * is imported by `Navbar`, a client component in the root layout, so
-   * importing the constant there would drag `lib/search` into every page's
-   * bundle and break the client-boundary budget. The literal has to stay.
-   *
-   * What does not have to stay is the drift. A test file is under no such
-   * constraint, so it can import both and hold them together. This is the
-   * failure `CLAUDE.md` records as having already shipped once: a hand-typed
-   * 549 against a corpus of 556, rendered on every page. Adding a fifteenth
-   * simulator would otherwise leave three surfaces quietly saying Fourteen.
+   * is easy to match. A count written as a word is not: `nav.ts` said
+   * "Fourteen simulators" and `/simulators` said "Fourteen quantum simulators"
+   * and "Fourteen live instruments" while the bench had fifteen, and nothing
+   * checked any of them. This kind of failure has shipped before (a hand-typed
+   * 549 against a corpus of 556), so the
+   * rule is now that no non-test `.ts` or `.tsx` states the figure as a word at
+   * all: it is either a derived numeral or absent. Comments are stripped, since
+   * they name the old wording when they explain the change.
    */
-  it("keeps every spelled-out simulator count in step with SIMULATOR_COUNT", () => {
-    const NUMBER_WORDS = [
-      "zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
-      "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
-      "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
-    ];
-    const expected = NUMBER_WORDS[SIMULATOR_COUNT];
-    expect(
-      expected,
-      `SIMULATOR_COUNT is ${SIMULATOR_COUNT}, outside this test's number-word ` +
-        "list. Extend NUMBER_WORDS."
-    ).toBeDefined();
-
-    // Comments are not scanned: `nav.ts` explains the arrangement in prose that
-    // names the other two literals, and matching that would be a false find.
+  it("spells no simulator count as a word anywhere in src", () => {
+    const pattern =
+      /\b(Twelve|Thirteen|Fourteen|Fifteen|Sixteen|Seventeen)\s+(?:quantum\s+)?(?:simulators|live instruments)\b/gi;
     const stripComments = (source: string) =>
       source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
 
-    const surfaces = ["src/lib/nav.ts", "src/app/simulators/page.tsx"];
-    const claims: string[] = [];
-    const wrong: string[] = [];
+    // Guards the matcher against rotting into a test that can never fail.
+    expect("Fourteen quantum simulators and Fifteen live instruments".match(pattern)).toHaveLength(2);
 
-    for (const relative of surfaces) {
-      const source = stripComments(
-        readFileSync(path.join(process.cwd(), relative), "utf8")
-      );
-      const pattern = new RegExp(
-        `\\b(${NUMBER_WORDS.join("|")})\\s+(?:quantum\\s+)?(?:simulators|live instruments)\\b`,
-        "gi"
-      );
-      for (const match of source.matchAll(pattern)) {
-        claims.push(`${relative}: "${match[0]}"`);
-        if (match[1].toLowerCase() !== expected) wrong.push(`${relative}: "${match[0]}"`);
+    const srcRoot = path.resolve(import.meta.dirname, "../..");
+    const found: string[] = [];
+    const visit = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "__tests__") visit(full);
+        } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
+          for (const match of stripComments(readFileSync(full, "utf8")).matchAll(pattern)) {
+            found.push(`${path.relative(srcRoot, full)}: "${match[0]}"`);
+          }
+        }
       }
-    }
+    };
+    visit(srcRoot);
 
     expect(
-      claims.length,
-      "found no spelled-out simulator count in nav.ts or /simulators; either " +
-        "they now interpolate the constant (in which case delete this test) or " +
-        "the matcher has rotted and is passing vacuously"
-    ).toBeGreaterThanOrEqual(3);
-
-    expect(
-      wrong,
-      `these surfaces spell a simulator count that is no longer right. ` +
-        `SIMULATOR_COUNT is ${SIMULATOR_COUNT}, so they should read "${expected}".`
+      found,
+      `a simulator count is spelled as a word; derive it from SIMULATOR_COUNT (${SIMULATOR_COUNT}) or drop it`
     ).toEqual([]);
   });
 
   /**
-   * The same failure, one tier up: spelled-out course counts for Apex and
-   * Mastery.
-   *
-   * Found by a reviewer checking the claim that "every printed figure on the
-   * homepage is derived from a registry", which was overstated. Four
-   * reader-facing sentences hand-type the number five: Apex's landing page and
-   * its hero both say "five courses", and Mastery's page and the homepage's
-   * index row both say "Five self-contained structures". All four are correct
-   * today and none of them is pinned, which is precisely the state
-   * "Fourteen simulators" was in before the test above.
-   *
-   * These are spelled out for readability rather than for a bundle constraint,
-   * so they could in principle interpolate. They read better as words, and a
-   * test costs nothing, so the words stay and the drift does not.
+   * The same failure, one tier up: a spelled-out course count on a track page
+   * or in a track description. Those sentences used to say "five courses" by
+   * hand. None does now, so there is nothing to find; any that comes back must
+   * state the number the curriculum has.
    */
-  it("keeps every spelled-out course count in step with the curriculum", () => {
-    const NUMBER_WORDS = [
-      "zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
-      "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
-      "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
-    ];
-    const word = (n: number) => NUMBER_WORDS[n];
+  it("keeps every spelled-out course count of a track in step with the curriculum", () => {
+    const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+    const counted = new RegExp(`(?<![\\w-])(${NUMBER_WORDS.join("|")})\\s+(?:[a-z-]+\\s+)?courses\\b`, "gi");
+    const wrongCounts = (text: string, count: number) =>
+      [...text.matchAll(counted)]
+        .filter((match) => match[1].toLowerCase() !== NUMBER_WORDS[count])
+        .map((match) => match[0]);
 
-    // What each sentence is counting, and which pillar answers it.
-    const CLAIMS: { file: string; phrase: string; pillar: Pillar }[] = [
-      { file: "src/app/apex/page.tsx", phrase: "courses", pillar: "apex" },
-      { file: "src/components/apex/ApexHero.tsx", phrase: "courses", pillar: "apex" },
-      {
-        file: "src/app/mastery/page.tsx",
-        phrase: "self-contained structures",
-        pillar: "quantum-mastery",
-      },
-      {
-        file: "src/components/home/SiteContents.tsx",
-        phrase: "self-contained structures",
-        pillar: "quantum-mastery",
-      },
-    ];
+    // The matcher itself: it sees a wrong count and lets the right one pass.
+    expect(wrongCounts("Apex has five courses.", 4)).toEqual(["five courses"]);
+    expect(wrongCounts("Five short courses close the track.", 5)).toEqual([]);
 
     const stripComments = (source: string) =>
       source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
-
-    const found: string[] = [];
-    const wrong: string[] = [];
-
-    for (const { file, phrase, pillar } of CLAIMS) {
-      const expected = word(getCoursesByPillar(pillar).length);
-      const source = stripComments(readFileSync(path.join(process.cwd(), file), "utf8"));
-      const pattern = new RegExp(`\\b(${NUMBER_WORDS.join("|")})\\s+${phrase}\\b`, "gi");
-      for (const match of source.matchAll(pattern)) {
-        found.push(`${file}: "${match[0]}"`);
-        if (match[1].toLowerCase() !== expected) {
-          wrong.push(`${file}: "${match[0]}" but ${pillar} has ${expected} courses`);
-        }
-      }
+    for (const pillar of PILLARS) {
+      const page = path.join(process.cwd(), "src/app", PILLAR_VISUALS[pillar.slug].route, "page.tsx");
+      const text = `${stripComments(readFileSync(page, "utf8"))}\n${pillar.description}`;
+      expect(wrongCounts(text, getCoursesByPillar(pillar.slug).length), pillar.slug).toEqual([]);
     }
-
-    expect(
-      found.length,
-      "found no spelled-out course count in the Apex or Mastery copy; either " +
-        "it now interpolates (delete this test) or the matcher has rotted and " +
-        "is passing vacuously"
-    ).toBeGreaterThanOrEqual(CLAIMS.length);
-
-    expect(wrong, "a tier states a course count its curriculum no longer has").toEqual([]);
   });
 
   it("is what the Problems nav item renders", () => {

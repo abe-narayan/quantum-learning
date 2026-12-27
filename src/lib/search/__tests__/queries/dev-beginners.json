@@ -1,0 +1,516 @@
+[
+ {
+  "q": "where do i start",
+  "best": [
+   "/start",
+   "/courses/qubits-and-quantum-states",
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit"
+  ],
+  "why": "placement page or the beginner course"
+ },
+ {
+  "q": "beginner",
+  "best": [
+   "/start",
+   "/courses/qubits-and-quantum-states",
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit"
+  ],
+  "why": "wants an entry point"
+ },
+ {
+  "q": "i know nothing about physics",
+  "best": [
+   "/start",
+   "/courses/qubits-and-quantum-states",
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit"
+  ],
+  "why": "needs the no-prior-physics way in"
+ },
+ {
+  "q": "what math do i need",
+  "best": [
+   "/courses/mathematical-foundations",
+   "/start",
+   "/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics"
+  ],
+  "why": "prerequisites"
+ },
+ {
+  "q": "is it free",
+  "best": [
+   "/about",
+   "/teachers"
+  ],
+  "why": "cost and accounts"
+ },
+ {
+  "q": "do i get a certificate",
+  "best": [
+   "/about"
+  ],
+  "why": "About says none is awarded"
+ },
+ {
+  "q": "who made this website",
+  "best": [
+   "/about"
+  ],
+  "why": "author and checking"
+ },
+ {
+  "q": "can i use this with my class",
+  "best": [
+   "/teachers"
+  ],
+  "why": "teacher page"
+ },
+ {
+  "q": "practice questions",
+  "best": [
+   "/problems",
+   "/practice",
+   "/problems/weekly"
+  ],
+  "why": "wants problems"
+ },
+ {
+  "q": "games",
+  "best": [
+   "/simulators",
+   "/simulators/circuit-builder",
+   "/simulators/chsh-bell-test"
+  ],
+  "why": "something to play with"
+ },
+ {
+  "q": "what is quantum physics",
+  "best": [
+   "/start",
+   "/courses/classical-to-quantum",
+   "/mechanics",
+   "/courses/qubits-and-quantum-states"
+  ],
+  "why": "broad introduction"
+ },
+ {
+  "q": "what does quantum mean",
+  "best": [
+   "/glossary#quantization",
+   "/glossary#quantum-state",
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+   "/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well"
+  ],
+  "why": "discreteness, plain definition"
+ },
+ {
+  "q": "schrodingers cat",
+  "best": [
+   "/lessons/quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
+   "/glossary#superposition"
+  ],
+  "why": "the cat is treated in the decoherence lesson"
+ },
+ {
+  "q": "shrodinger cat alive or dead",
+  "best": [
+   "/lessons/quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
+   "/glossary#superposition"
+  ],
+  "why": "misspelled; same need"
+ },
+ {
+  "q": "can something be in two places at once",
+  "best": [
+   "/glossary#superposition",
+   "/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability",
+   "/glossary#double-slit-experiment",
+   "/lessons/quantum-mechanics/classical-to-quantum/superposition-interference-and-phase"
+  ],
+  "why": "superposition in everyday words"
+ },
+ {
+  "q": "0 and 1 at the same time",
+  "best": [
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+   "/glossary#superposition",
+   "/glossary#qubit"
+  ],
+  "why": "popular description of a qubit"
+ },
+ {
+  "q": "what is a qubit",
+  "best": [
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+   "/glossary#qubit"
+  ],
+  "why": "direct"
+ },
+ {
+  "q": "difference between a bit and a qubit",
+  "best": [
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+   "/glossary#qubit"
+  ],
+  "why": "direct"
+ },
+ {
+  "q": "spooky action at a distance",
+  "best": [
+   "/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
+   "/glossary#entanglement",
+   "/glossary#bells-theorem",
+   "/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement"
+  ],
+  "why": "Einstein's phrase for entanglement"
+ },
+ {
+  "q": "linked particles",
+  "best": [
+   "/glossary#entanglement",
+   "/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
+   "/simulators/chsh-bell-test"
+  ],
+  "why": "entanglement without the word"
+ },
+ {
+  "q": "can you send messages faster than light",
+  "best": [
+   "/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation",
+   "/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
+   "/glossary#entanglement"
+  ],
+  "why": "no-signalling question"
+ },
+ {
+  "q": "was einstein wrong",
+  "best": [
+   "/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
+   "/current-quantum#bell-1964-epr-paradox-inequality",
+   "/current-quantum#nobel-prize-2022-bell-tests",
+   "/glossary#bells-theorem"
+  ],
+  "why": "Einstein against Bell tests"
+ },
+ {
+  "q": "can you teleport a person",
+  "best": [
+   "/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation",
+   "/glossary#quantum-teleportation",
+   "/current-quantum#first-quantum-teleportation-1997"
+  ],
+  "why": "what teleportation does and does not move"
+ },
+ {
+  "q": "double slit experiment",
+  "best": [
+   "/glossary#double-slit-experiment",
+   "/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability"
+  ],
+  "why": "famous experiment"
+ },
+ {
+  "q": "is light a wave or a particle",
+  "best": [
+   "/glossary#double-slit-experiment",
+   "/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability",
+   "/glossary#photon"
+  ],
+  "why": "wave and particle behaviour"
+ },
+ {
+  "q": "why does looking at something change it",
+  "best": [
+   "/glossary#wavefunction-collapse",
+   "/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability",
+   "/glossary#measurement"
+  ],
+  "why": "observer effect"
+ },
+ {
+  "q": "heisenberg uncertainty principle",
+  "best": [
+   "/glossary#heisenberg-uncertainty-principle",
+   "/lessons/quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty",
+   "/lessons/quantum-mechanics/classical-to-quantum/position-and-momentum"
+  ],
+  "why": "famous name"
+ },
+ {
+  "q": "can you walk through a wall",
+  "best": [
+   "/glossary#quantum-tunneling",
+   "/lessons/quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier",
+   "/simulators/wavefunction-explorer"
+  ],
+  "why": "tunneling"
+ },
+ {
+  "q": "what does an atom really look like",
+  "best": [
+   "/simulators/hydrogen-orbital-explorer",
+   "/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
+   "/glossary#hydrogen-atom"
+  ],
+  "why": "orbital pictures"
+ },
+ {
+  "q": "why do atoms only give off certain colors",
+  "best": [
+   "/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
+   "/glossary#hydrogen-atom"
+  ],
+  "why": "spectral lines and energy levels"
+ },
+ {
+  "q": "why is the periodic table shaped like that",
+  "best": [
+   "/lessons/quantum-mechanics/identical-particles/multi-electron-atoms-introduction",
+   "/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle",
+   "/glossary#pauli-exclusion-principle"
+  ],
+  "why": "electron shells"
+ },
+ {
+  "q": "do electrons actually spin",
+  "best": [
+   "/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems",
+   "/lessons/quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment",
+   "/glossary#stern-gerlach-experiment",
+   "/glossary#angular-momentum-spin"
+  ],
+  "why": "what spin is"
+ },
+ {
+  "q": "is anything truly random",
+  "best": [
+   "/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability",
+   "/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
+   "/current-quantum#quantinuum-certified-randomness-2025",
+   "/glossary#born-rule"
+  ],
+  "why": "quantum randomness"
+ },
+ {
+  "q": "parallel universes",
+  "best": [
+   "/lessons/quantum-mechanics/advanced-quantum-mechanics/capstone-operators-and-paths",
+   "/lessons/quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition"
+  ],
+  "why": "only the interpretation discussion covers it"
+ },
+ {
+  "q": "imaginary numbers",
+  "best": [
+   "/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics",
+   "/lessons/quantum-mechanics/mathematical-foundations/complex-numbers-for-physics",
+   "/glossary#complex-number",
+   "/lessons/quantum-mechanics/classical-to-quantum/why-complex-amplitudes"
+  ],
+  "why": "school-level wording for complex numbers"
+ },
+ {
+  "q": "what is a quantum computer",
+  "best": [
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+   "/courses/qubits-and-quantum-states",
+   "/computing"
+  ],
+  "why": "basic definition"
+ },
+ {
+  "q": "are quantum computers faster than normal computers",
+  "best": [
+   "/lessons/quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage",
+   "/glossary#quantum-advantage-supremacy",
+   "/lessons/apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims"
+  ],
+  "why": "speedup limits"
+ },
+ {
+  "q": "what is inside a quantum computer",
+  "best": [
+   "/lessons/quantum-hardware/physical-qubit-platforms/capstone-comparing-qubit-platforms",
+   "/courses/physical-qubit-platforms",
+   "/lessons/quantum-hardware/physical-qubit-platforms/superconducting-qubits",
+   "/hardware"
+  ],
+  "why": "hardware overview"
+ },
+ {
+  "q": "why do quantum computers need to be so cold",
+  "best": [
+   "/lessons/quantum-hardware/control-and-readout/cryogenic-systems",
+   "/glossary#dilution-refrigerator"
+  ],
+  "why": "refrigeration"
+ },
+ {
+  "q": "why do quantum computers make mistakes",
+  "best": [
+   "/lessons/quantum-hardware/noise-decoherence-and-scaling/sources-of-noise",
+   "/glossary#noise-decoherence",
+   "/glossary#decoherence",
+   "/lessons/quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different"
+  ],
+  "why": "noise"
+ },
+ {
+  "q": "quantom computer for dummies",
+  "best": [
+   "/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+   "/courses/qubits-and-quantum-states",
+   "/start"
+  ],
+  "why": "misspelled beginner request"
+ },
+ {
+  "q": "can i program a quantum computer",
+  "best": [
+   "/lessons/quantum-software/programming-quantum-computers/writing-your-first-circuit",
+   "/simulators/circuit-builder",
+   "/courses/programming-quantum-computers"
+  ],
+  "why": "first circuit"
+ },
+ {
+  "q": "python",
+  "best": [
+   "/lessons/quantum-software/programming-quantum-computers/quantum-sdks-overview",
+   "/lessons/quantum-software/programming-quantum-computers/writing-your-first-circuit",
+   "/courses/programming-quantum-computers"
+  ],
+  "why": "coding tools"
+ },
+ {
+  "q": "encryption",
+  "best": [
+   "/glossary#qkd-bb84",
+   "/lessons/quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
+   "/glossary#shors-algorithm",
+   "/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding"
+  ],
+  "why": "breaking or protecting secrets"
+ },
+ {
+  "q": "will quantum computers break my passwords",
+  "best": [
+   "/glossary#shors-algorithm",
+   "/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding",
+   "/current-quantum#nist-post-quantum-cryptography-standards-2024",
+   "/current-quantum#shors-algorithm-1994"
+  ],
+  "why": "Shor's threat"
+ },
+ {
+  "q": "bitcoin",
+  "best": [
+   "/glossary#shors-algorithm",
+   "/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding",
+   "/current-quantum#shors-algorithm-1994",
+   "/current-quantum#cat-qubit-rsa-2048-estimate-2026"
+  ],
+  "why": "nearest honest answer is Shor versus public-key codes"
+ },
+ {
+  "q": "unhackable internet",
+  "best": [
+   "/lessons/quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
+   "/glossary#qkd-bb84",
+   "/current-quantum#china-integrated-quantum-communication-network-2021"
+  ],
+  "why": "quantum key distribution"
+ },
+ {
+  "q": "how to factor big numbers",
+  "best": [
+   "/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding",
+   "/glossary#shors-algorithm",
+   "/lessons/quantum-computing/quantum-algorithms-ii/worked-example-factoring-15"
+  ],
+  "why": "Shor in plain words"
+ },
+ {
+  "q": "searching faster",
+  "best": [
+   "/glossary#grovers-algorithm",
+   "/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-oracle-and-diffusion",
+   "/simulators/grover-explorer"
+  ],
+  "why": "Grover without the name"
+ },
+ {
+  "q": "google willow chip",
+  "best": [
+   "/current-quantum#google-willow-below-threshold-2024"
+  ],
+  "why": "news item"
+ },
+ {
+  "q": "google says quantum supremacy",
+  "best": [
+   "/current-quantum#google-sycamore-quantum-supremacy-2019",
+   "/glossary#quantum-advantage-supremacy"
+  ],
+  "why": "news phrase"
+ },
+ {
+  "q": "nobel prize quantum",
+  "best": [
+   "/current-quantum#nobel-prize-2025-circuit-tunneling",
+   "/current-quantum#nobel-prize-2022-bell-tests"
+  ],
+  "why": "news"
+ },
+ {
+  "q": "latest quantum news",
+  "best": [
+   "/current-quantum"
+  ],
+  "why": "recent developments page"
+ },
+ {
+  "q": "cat qubits",
+  "best": [
+   "/current-quantum#aws-ocelot-cat-qubits-2025",
+   "/current-quantum#cat-qubit-rsa-2048-estimate-2026"
+  ],
+  "why": "news term, not Schrodinger"
+ },
+ {
+  "q": "most accurate clock ever",
+  "best": [
+   "/current-quantum#thorium-229-nuclear-clock-2026"
+  ],
+  "why": "nuclear clock news"
+ },
+ {
+  "q": "string theory",
+  "best": [],
+  "why": "not covered",
+  "none": true
+ },
+ {
+  "q": "what happens inside a black hole",
+  "best": [],
+  "why": "no black hole or gravity content",
+  "none": true
+ },
+ {
+  "q": "is time travel possible",
+  "best": [],
+  "why": "not covered",
+  "none": true
+ },
+ {
+  "q": "higgs boson god particle",
+  "best": [],
+  "why": "no particle physics",
+  "none": true
+ },
+ {
+  "q": "quantum healing",
+  "best": [],
+  "why": "not physics taught here; say so plainly",
+  "none": true
+ }
+]

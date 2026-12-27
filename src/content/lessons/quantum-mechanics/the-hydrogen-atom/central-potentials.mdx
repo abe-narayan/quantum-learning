@@ -2,6 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { OrbitalShapePlot } from "@/components/visualizations/OrbitalShapePlot";
+import { EquipotentialCompare } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/the-hydrogen-atom/central-potentials"
@@ -10,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Central Potentials",
   description:
-    "Proving [H,L²]=[H,Lz]=0 for any potential depending only on r: the single fact that lets hydrogen's angular part reuse Angular Momentum & Spin's spherical harmonics without any new derivation.",
+    "Why a potential that depends only on r conserves angular momentum, and what that says about hydrogen.",
   course: "the-hydrogen-atom",
   module: "central-potentials",
   order: 1,
@@ -19,43 +20,27 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/angular-momentum-and-spin/capstone-from-abstract-algebra-to-the-hydrogen-atom"],
   objectives: [
     "Define a central potential and identify hydrogen's Coulomb potential as one",
-    "Explain why [H,L²]=[H,Lz]=0 for any central potential, at the level of what depends on angle vs. radius",
-    "State why this lets energy eigenstates be chosen as simultaneous L², Lz eigenstates",
+    "Explain why $[H,L^2]=[H,L_z]=0$ for any central potential, at the level of what depends on angle vs. radius",
+    "State why this lets energy eigenstates be chosen as simultaneous $L^2$, $L_z$ eigenstates",
   ],
 };
 
 <LessonHook eyebrow="One commutator, three unrelated potentials">
-  Hydrogen, a spherical well, and a 3D harmonic oscillator share nothing
-  as potentials. Their angular wavefunctions are nevertheless built from
-  the same handful of functions, and one commutator explains why.
+  The hydrogen atom, the finite spherical well and the 3D <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> have
+  potentials that look nothing alike. Solve all three and each wavefunction
+  factors into a radial piece times an angular piece, and the angular piece is
+  always one of the same functions $Y_l^m$, whichever $V(r)$ you picked.
 </LessonHook>
 
-## Different potentials, the same angular functions
+## Angular wavefunctions in central potentials
 
-Hydrogen, the finite spherical well, and the 3D <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> look
-nothing alike as potentials, yet every one of them factors into a radial
-piece times an angular piece, and the angular piece is always one of the
-same functions $Y_l^m$, whichever $V(r)$ you picked. Three unrelated
-potentials do not agree by accident, so there should be a reason, and the
-reason turns out to have nothing to do with hydrogen. It is about
-rotations.
+Potentials this different share their angular functions because of rotations,
+and the reason has nothing to do with hydrogen in particular. Angular Momentum
+& Spin's capstone showed that hydrogen's wavefunction separates as
+$R(r)Y_l^m(\theta,\varphi)$, with the angular part already solved. It left
+open why the separation is allowed, and the answer is a commutator.
 
-Angular Momentum & Spin's capstone gave the punchline, that hydrogen's
-wavefunction separates as $R(r)Y_l^m(\theta,\varphi)$ with the angular
-part already solved. What that lesson did not establish is why the
-separation is legitimate. This one does, and the whole argument fits in
-a commutator.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Noether.jpg"
-  alt="A portrait photograph of mathematician Emmy Noether, taken around 1900"
-  caption="Emmy Noether, whose 1918 theorem ties every continuous symmetry to a conserved quantity: a rotationally symmetric potential conserves angular momentum classically, and forces [H,L²]=[H,Lz]=0 quantum mechanically, the operator-language version of the same fact proved below."
-  credit="Unknown photographer, c. 1900–1910, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Noether.jpg"
-  license="Public domain"
-/>
-
-## Kepler's second law, and why it holds
+## Kepler's second law as a rotation symmetry
 
 A planet orbiting the sun sweeps out equal areas in equal times, Kepler's
 second law, and the textbook reason is that gravity, like the Coulomb
@@ -66,53 +51,58 @@ below is the same idea in operator language. A potential that only cares
 about distance from the origin, never direction, can't tell the
 difference between "before" and "after" you rotate the whole system
 around it. Rotating the electron's position doesn't change how far it is
-from the proton, so it can't change its potential energy either. That's
-the entire argument in one sentence: rotating everything is a symmetry
-of $V(r)$, and whenever some operation is a symmetry of the Hamiltonian,
-the operator that *generates* that operation, here, angular momentum,
-has to commute with $H$. Nothing more exotic than that is needed.
+from the proton, so it can't change its potential energy either. Rotating
+everything is a symmetry of $V(r)$, and whenever some operation is a
+symmetry of the Hamiltonian, the operator that *generates* that operation,
+here angular momentum, has to commute with $H$.
 
-## What depends on angle, and what does not
+## Why $H$ commutes with angular momentum
 
-### Central potentials
+### Definition of a central potential
 
 A potential is **central** if it depends only on the distance from the
 origin, $V(r)$, never on direction. Hydrogen's electron-proton Coulomb
 attraction, $V(r)=-\dfrac{e^2}{4\pi\epsilon_0 r}$, has this form: it knows
 how far the electron is from the nucleus and nothing about which way.
 
-### Why H commutes with L² and Lz
+Compare $x^2+y^2+z^2$, which is central, with $x^2+y^2$, which isn't. On the
+$x$-$z$ plane the equipotentials of the first are circles around the origin,
+and those of the second are straight vertical lines. Turn the dot below about
+the origin and watch which potential notices.
 
-The Hamiltonian is $H=\dfrac{p^2}{2m}+V(r)$. $L_z=xp_y-yp_x$ (Angular
-Momentum & Spin, Lesson 1) is built entirely from position and momentum
-components. The load-bearing step is that $V(r)$, depending only on the
-radial distance $r=\sqrt{x^2+y^2+z^2}$, commutes with $L_z$: rotating
-about the $z$-axis leaves $r$ untouched, since a rotation preserves
-distance from the origin by definition, and $L_z$ is the generator of
-that rotation. That last clause is imported rather than re-derived here;
-Angular Momentum & Spin established it.
+<EquipotentialCompare />
 
-Anyone who would rather see the cancellation than trust the symmetry can
-have it in two lines, using only $[p_x,x]=[p_y,y]=-i\hbar$ and the fact
-that a momentum commutes with every coordinate along a different axis:
+### The commutator of $H$ with $L_z$ and $\vec L^{\,2}$
+
+The Hamiltonian is $H=\dfrac{p^2}{2m}+V(r)$. $L_z=xp_y-yp_x$ ([Angular Momentum Commutation Relations](/lessons/quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations)) is built entirely from position and momentum
+components. The key fact is that $V(r)$ depends only on the radial distance
+$r=\sqrt{x^2+y^2+z^2}$, so it commutes with $L_z$: rotating about the
+$z$-axis leaves $r$ untouched, since a rotation preserves distance from the
+origin by definition, and $L_z$ is the generator of that rotation (Angular
+Momentum & Spin showed this).
+
+You can also check it by direct calculation, using only
+$[p_x,x]=[p_y,y]=-i\hbar$ and the fact that a momentum commutes with every
+coordinate along a different axis:
 
 $$
-[L_z, r^2] = [xp_y, y^2] - [yp_x, x^2] = x(-2i\hbar y) - y(-2i\hbar x) = 0
+\begin{aligned}
+{[L_z, r^2]} &= [xp_y, y^2] - [yp_x, x^2] \\
+&= x(-2i\hbar y) - y(-2i\hbar x) = 0
+\end{aligned}
 $$
 
 since $xp_y$ commutes with $x^2$ and $z^2$, and $yp_x$ with $y^2$ and
 $z^2$. The two surviving terms are the same quantity with opposite signs.
-Notice that the cancellation turned on $x$ and $y$ entering $r^2$ with
-equal weight, which is the algebra's version of "no direction is
-special."
+The cancellation works because $x$ and $y$ enter $r^2$ with equal weight,
+which is the algebra's way of saying that no direction is special.
 
-The kinetic term $p^2/2m$ commutes with $L_z$ too, for the same kind of
-reason: $L_z$ generates rotations, and rotations don't change how "spread
-out" a wavefunction's momentum is, only its direction. Both pieces of $H$
-separately commute with $L_z$, so $[H,L_z]=0$. The identical argument
+The kinetic term $p^2/2m$ commutes with $L_z$ too, because a rotation turns
+the momentum vector without changing its length (worked out below). Both
+pieces of $H$ commute with $L_z$, so $[H,L_z]=0$. The identical argument
 (rotations about any axis preserve $r$) gives $[H,\vec L^{\,2}]=0$ too.
 
-### Why this matters: simultaneous eigenstates
+### Simultaneous eigenstates of $H$, $\vec L^{\,2}$ and $L_z$
 
 Operators, Observables & Measurement proved that commuting <Term id="hermitian-operator">Hermitian</Term>
 operators share a common eigenbasis. Since $H$, $\vec L^{\,2}$, and $L_z$
@@ -120,134 +110,117 @@ all mutually commute, energy <Term id="eigenvalue-eigenvector">eigenstates</Term
 satisfy $\vec L^{\,2}\psi=l(l+1)\hbar^2\psi$ and $L_z\psi=m\hbar\psi$,
 which means the angular part of any such $\psi$ has to be one of Angular
 Momentum & Spin's $Y_l^m(\theta,\varphi)$ functions, already derived and
-verified there, with no new angular calculation needed here.
+verified there.
 
 <PredictBeforeReveal
-  question="Swap hydrogen's Coulomb potential for a 3D harmonic oscillator's V(r)=½mω²r², keeping the same (l, m). Does the angular shape |Y_l^m|² plotted below change?"
+  question="Swap hydrogen's Coulomb potential for a 3D harmonic oscillator's $V(r)=\frac{1}{2}m\omega^2r^2$, keeping the same $(l, m)$. Does the angular shape of the energy eigenstate change?"
   options={[
-    { label: "Yes, a different V(r) gives a different angular shape", value: "changes" },
-    { label: "Only the l=0 shape stays the same; l>0 shapes change", value: "l0-only" },
-    { label: "No: the shape depends on (l, m) alone, never on V(r)", value: "same" },
+    { label: "Yes, a different $V(r)$ gives a different angular shape", value: "changes" },
+    { label: "Only the $l=0$ shape stays the same; $l>0$ shapes change", value: "l0-only" },
+    { label: "No: the shape depends on $(l, m)$ alone, never on $V(r)$", value: "same" },
   ]}
   correctValue="same"
-  explanation="Look back at what the commutator argument actually used. [H,L²]=[H,Lz]=0 was established from V depending on r alone, and nowhere from the particular way it depends on r. Swap in any other central potential and every step goes through untouched, so the angular factor is still one of these same Y_l^m. What does change is the radial factor R(r), which is not plotted here and is where hydrogen and an oscillator part company completely."
+  explanation="The commutator argument used only that $V$ depends on $r$ alone, never the particular way it depends on $r$. Swap in any other central potential and every step goes through, so the angular factor is still one of these same $Y_l^m$. What changes is the radial factor $R(r)$, and that is where hydrogen and an oscillator part company completely."
 />
 
-So the shapes below are the *only* angular shapes any central potential's
-energy eigenstates can take, whatever $V(r)$'s radial form:
+<OrbitalShapePlot ariaLabel="A polar cross-section of the angular density |Yₗᵐ|² for every l from 0 to 2 and every m. At l=0 it is a plain circle: the density is the same in every direction. At l=1, m=0 it is two lobes stacked along the vertical z axis with a pinch to zero across the equator; at l=1, m=±1 the same pair of lobes lies flat in the equatorial plane instead, zero along z; spun about the z axis in three dimensions, that pair is a ring. At l=2, m=0 there are two long lobes along z plus a small equatorial ring; at m=±1, four lobes tilted between the axes; at m=±2, two flattened equatorial lobes pinched to zero along z, a flat ring in three dimensions." />
 
-<OrbitalShapePlot ariaLabel="A polar cross-section of the angular density |Y_l^m|² for a chosen (l, m), with nine choices from l=0 up to l=2. At l=0 it is a plain circle: the density is the same in every direction. At l=1, m=0 it is two lobes stacked along the vertical z axis with a pinch to zero across the equator; at l=1, m=±1 the same pair of lobes lies flat in the equatorial plane instead, zero along z. At l=2, m=0 there are two long lobes along z plus a small equatorial ring; at m=±1, four lobes tilted between the axes; at m=±2, a single flattened equatorial disc." />
+These are the angular shapes that energy eigenstates of any central potential
+can be chosen to have, whatever $V(r)$'s radial form.
 
-## Nothing here is special to hydrogen
+## Showing that $p^2$ commutes with $L_z$
 
-None of this is special to hydrogen. *Any* central potential, a 3D
-harmonic oscillator or a finite spherical well included, separates the
-same way and for the same reason: rotational symmetry of $V(r)$ guarantees
-$H$ commutes with the generators of rotation. Hydrogen is the one case
-this course solves in full, at $V(r)=-e^2/4\pi\epsilon_0r$.
+The calculation for $p^2=p_x^2+p_y^2+p_z^2$ runs like the one for $r^2$,
+with coordinates and momenta trading places. Only two terms survive, and
+$[x,p_x^2]=2i\hbar p_x$, with the same for $y$:
 
-## Commuting p-squared with Lz, without expanding
+$$
+\begin{aligned}
+{[L_z, p^2]} &= [xp_y, p_x^2] - [yp_x, p_y^2] \\
+&= (2i\hbar p_x)\,p_y - (2i\hbar p_y)\,p_x = 0
+\end{aligned}
+$$
 
-**Confirm $[p^2, L_z]=0$ using only that $p^2=p_x^2+p_y^2+p_z^2$ is
-rotationally symmetric (built the same way from $p_x,p_y,p_z$ as $r^2$
-is from $x,y,z$), without expanding every term explicitly.**
-
-$L_z$ generates rotation about $z$ acting identically on any vector
-built symmetrically from $(x,y,z)$ or $(p_x,p_y,p_z)$: $r^2=x^2+y^2+z^2$
-and $p^2=p_x^2+p_y^2+p_z^2$ have the *same* rotational structure (a sum
-of squares of all three Cartesian components), so whatever argument
-shows $[L_z,r^2]=0$ (rotation preserves distance) applies identically to
-$[L_z,p^2]=0$ (rotation preserves total momentum magnitude); both are
-rotationally invariant scalars, and $L_z$, generating rotations, commutes
-with any rotationally invariant quantity by definition.
+The two momentum components commute with each other, so the terms cancel.
 
 ## Which potentials fail the central test
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming this separation works for *any* potential.** It specifically
 requires $V$ to depend only on $r$: a potential like $V(x,y,z)=xyz$ or
 even $V=x^2$ alone (not $x^2+y^2+z^2$) is *not* central, and $H$ would
 not commute with $L_z$ or $\vec L^{\,2}$ for such a potential.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking $[H,L_z]=0$ means $H$ and $L_z$ are the same operator, or that
 energy determines $m$.** It means they *can* be simultaneously
-diagonalized: energy eigenstates are highly degenerate in $m$ because
-$H$ doesn't depend on $m$ at all (only on $n$, and, before fine
-structure, not even on $l$) for the Coulomb potential specifically.
+diagonalized. For any central potential the energy levels are degenerate
+in $m$, because no direction is preferred and so the energy cannot
+depend on $m$. For the Coulomb potential specifically, and before fine
+structure, it does not depend on $l$ either, only on $n$.
 </Callout>
 
-## Practice Questions
+## Does the argument care which axis?
 
-1. Is $V(x,y,z)=x^2+y^2+z^2$ (the 3D harmonic oscillator) a central
-   potential? Justify using the definition.
+<ChallengePrompt prompt="Do the other two components of angular momentum commute with H too?">
+  The commutator argument above proves $[H,L_z]=0$ using rotations about the
+  $z$ axis. Does the same argument show $[H,L_x]=0$ and $[H,L_y]=0$, or is $z$
+  somehow special? Retrace the rotation argument with the rotation axis
+  relabeled. Does any step of it depend on which axis was chosen?
+</ChallengePrompt>
+
+## Practice questions
+
+1. An oscillator has its own frequency along each axis,
+   $V=\tfrac12 m(\omega_x^2x^2+\omega_y^2y^2+\omega_z^2z^2)$. Is it a
+   central potential? When does it become one?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Yes. The definition asks whether $V$ can be written as a function of
-   $r$ alone, and this one is $r^2$ on the nose:
+   It is central only when the three frequencies are equal. Then
+   $V=\tfrac12m\omega^2r^2$ depends on $r$ alone, the commutator argument
+   applies, and the energy eigenstates can be given the same $Y_l^m$ angular
+   factors hydrogen has.
 
-   $$
-   x^2+y^2+z^2 = \left(\sqrt{x^2+y^2+z^2}\right)^2 = r^2
-   $$
-
-   Two points at the same distance from the origin get the same potential
-   energy, whichever directions they lie in, so the commutator argument
-   applies unchanged and this oscillator's energy eigenstates carry the
-   same $Y_l^m$ angular factors hydrogen does.
-
-   The word carrying the weight is *isotropic*, and it is easy to lose.
-   The physical oscillator is $V=\tfrac12m\omega^2r^2$, one frequency for
-   all three directions. Give the three axes different stiffnesses,
-
-   $$
-   V = \tfrac12 m\left(\omega_x^2x^2 + \omega_y^2y^2 + \omega_z^2z^2\right)
-   $$
-
-   and it is still a sum of squares, still perfectly solvable, and no
-   longer central unless the three frequencies are equal. A point on the
-   $x$ axis and a point at the same distance along $y$ now sit at
-   different energies, so no function of $r$ alone reproduces it,
-   $[H,\vec L^{\,2}]\neq0$, and the wavefunctions are products of
-   one-dimensional Hermite functions rather than anything angular. "Sum of
-   squares" is not the test. "Depends on $r$ and nothing else" is.
+   With unequal frequencies, say $\omega_x\neq\omega_y$, a point on the $x$
+   axis and a point at the same distance along $y$ sit at different
+   energies, so no function of $r$ alone reproduces $V$, and
+   $[H,\vec L^{\,2}]\neq0$. The oscillator can still be solved, with
+   wavefunctions that are products of one-dimensional Hermite functions.
+   Being a sum of squares, or being solvable, doesn't make a potential
+   central.
 
    </details>
 
-2. Is $V(x,y,z)=x^2+y^2$ (no $z$-dependence, but not full 3D symmetry) a
-   central potential? Why or why not?
+2. The potential $V=x^2+y^2$ keeps part of the rotational symmetry. Which
+   of the quantum numbers $l$ and $m$ can still label its energy
+   eigenstates?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   No. It fails the definition at a single pair of points. Take
-   $(0,0,5)$ and $(5,0,0)$: both sit at $r=5$, yet the first has $V=0$ and
-   the second has $V=25$. A function of $r$ alone cannot assign two
-   different values to the same $r$.
-
-   What it is instead is *axially* symmetric: $x^2+y^2=\rho^2$ is the
-   squared distance from the $z$ axis, not from the origin, so $V$ is
-   unchanged by rotations about $z$ and changed by rotations about $x$ or
-   $y$. That partial symmetry has a precise consequence worth tracing,
-   because it is not all-or-nothing.
+   $m$ can and $l$ cannot. $x^2+y^2=\rho^2$ is the squared distance from the
+   $z$ axis, not from the origin: $(0,0,5)$ and $(5,0,0)$ both sit at $r=5$,
+   yet $V$ is $0$ at one and $25$ at the other. So $V$ is unchanged by
+   rotations about $z$ and changed by rotations about $x$ or $y$.
 
    $[H,L_z]=0$ still holds, since $L_z$ generates exactly the rotations
    this potential does respect. So $m$ survives as a good quantum number
    and energy eigenstates can still be chosen with definite $L_z$.
 
-   $[H,L_x]$ and $[H,L_y]$ do not vanish, so
-   $\vec L^{\,2}=L_x^2+L_y^2+L_z^2$ does not commute with $H$ either, and
+   $[H,L_x]$ and $[H,L_y]$ do not vanish, and here neither does
+   $[H,\vec L^{\,2}]$: the potential is $r^2\sin^2\theta$, and $\vec
+   L^{\,2}$ differentiates with respect to $\theta$. So
    $l$ stops being a good quantum number. Energy eigenstates of this
    potential are generally superpositions of different $l$ at fixed $m$,
    and the wavefunction does not separate as $R(r)Y_l^m$. Cylindrical
    coordinates work; spherical ones do not.
 
-   This is the useful way to hold the whole topic: how much symmetry $V$
-   has decides how many labels the states get. Full rotational symmetry
-   buys both $l$ and $m$; axial symmetry buys $m$ only; no symmetry buys
-   neither.
+   How much symmetry $V$ has decides how many labels the states get. Full
+   rotational symmetry gives both $l$ and $m$, axial symmetry gives $m$
+   only, and no symmetry gives neither.
 
    </details>
 
@@ -259,27 +232,23 @@ structure, not even on $l$) for the Coulomb potential specifically.
    <summary>Answer</summary>
 
    Because commuting is what makes a shared eigenbasis *available*, so
-   without it no energy eigenstate could carry a definite $m$ at all,
-   while with it you still have to go and choose that basis, since a
+   without it there is no complete set of energy eigenstates that all
+   carry a definite $m$, while with it you still have to go and choose
+   that basis, since a
    degenerate energy level also contains superpositions of different $m$
    that are perfectly good energy eigenstates with no definite $m$
    whatsoever.
 
-   The gap is worth seeing concretely. Hydrogen's $n=2$ level holds four
+   Hydrogen's $n=2$ level holds four
    degenerate states, among them $\psi_{2,1,+1}$ and $\psi_{2,1,-1}$. Any
    combination $a\psi_{2,1,+1}+b\psi_{2,1,-1}$ is still an eigenstate of
    $H$ with the same energy, because $H$ acts as one number on the whole
-   degenerate subspace. It is not an eigenstate of $L_z$: measuring $L_z$
+   degenerate subspace. With both $a$ and $b$ nonzero it is not an
+   eigenstate of $L_z$: measuring $L_z$
    on it returns $+\hbar$ or $-\hbar$ at random. The real $p_x$ and $p_y$
-   orbitals that chemistry draws are precisely such combinations, and they
-   have no definite $m$.
-
-   So the correct statement of the theorem is "the eigenbasis can be
-   chosen simultaneous," not "every energy eigenstate is automatically an
-   $L_z$ eigenstate." Reading the second into the first is the standard
-   error, and degeneracy is where it bites. When the spectrum is
-   nondegenerate the two statements coincide, which is why the difference
-   is easy to go years without noticing.
+   orbitals that chemistry draws are such combinations, and they have no
+   definite $m$. When no level is degenerate, every energy eigenstate does have
+   a definite $m$, so it's easy to go years without noticing the difference.
 
    </details>
 
@@ -295,24 +264,24 @@ structure, not even on $l$) for the Coulomb potential specifically.
    one basis, and says nothing about how $H$'s numbers vary across that
    basis.
 
-   In fact $l$-dependent energies are the normal case and hydrogen is the
-   exception. Any central potential that is not $1/r$ (or the isotropic
-   oscillator) gives $E_{n,l}$ depending on both labels, while the
-   separation into $R_{n,l}(r)Y_l^m$ still holds perfectly. You can see it
+   In fact $l$-dependent energies are the normal case. The $1/r$ potential
+   and the isotropic oscillator are the well-known exceptions, and a
+   generic central potential gives $E_{n,l}$ depending on both labels, while
+   the separation into $R_{n,l}(r)Y_l^m$ still holds. You can see it
    without leaving the periodic table: in every atom past hydrogen, the
    inner electrons screen the nucleus, the outer electron feels something
    that is central but no longer pure $1/r$, and $2s$ and $2p$ split apart
-   in energy. That splitting is why lithium's chemistry is not helium's,
-   and nothing about it disturbs $[H,\vec L^{\,2}]=0$, which still holds
+   in energy. That splitting is why lithium's third electron, shut out of
+   the full $1s$ level by the Pauli principle, settles in $2s$ rather than
+   $2p$, and nothing about it disturbs $[H,\vec L^{\,2}]=0$, which still holds
    for the screened central potential.
 
-   The converse case makes the same point from the other side and is
-   worth having. Put a hydrogen atom in a magnetic field along $z$. The
+   A magnetic field shows the same thing from the other side. Put a hydrogen atom in a magnetic field along $z$. The
    Hamiltonian gains a term proportional to $L_z$, which still commutes
    with $L_z$, so $[H,L_z]=0$ survives and $m$ remains a good quantum
    number. The energies now depend on $m$ and the level splits into
-   $2l+1$ lines. That is the Zeeman effect, and it is a commuting pair
-   with eigenvalue dependence, in plain sight.
+   $2l+1$ sublevels. That is the Zeeman effect: $H$ and $L_z$ commute and
+   the energy still depends on $m$.
 
    What *would* contradict $[H,\vec L^{\,2}]=0$ is a state with definite
    $l$ evolving into a mixture of different $l$, or a level whose
@@ -334,16 +303,3 @@ structure, not even on $l$) for the Coulomb potential specifically.
 - This lets energy eigenstates be chosen as simultaneous $H$, $\vec
   L^{\,2}$, $L_z$ eigenstates, forcing the angular part to be one of
   Angular Momentum & Spin's already-derived $Y_l^m$ functions.
-
-## Does the argument care which axis?
-
-<ChallengePrompt prompt="The commutator argument above proves [H,Lz]=0 using rotations about the z-axis specifically. Does the same argument show [H,Lx]=0 and [H,Ly]=0 too, or is z somehow special?">
-  Retrace the rotation argument with the rotation axis relabeled. Does
-  any step of it depend on which axis was chosen?
-</ChallengePrompt>
-
-<NextDiscovery>
-  [The Radial Equation](/lessons/quantum-mechanics/the-hydrogen-atom/the-radial-equation) uses this separation to reduce
-  hydrogen's full 3D Schrödinger equation to a single ordinary differential
-  equation in $r$ alone.
-</NextDiscovery>

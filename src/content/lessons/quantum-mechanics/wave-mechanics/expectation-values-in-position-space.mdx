@@ -3,6 +3,7 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
 import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
 import { createGrid, Wavefunction1D } from "@/lib/quantum/wavefunction";
+import { TopHatSpread } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/expectation-values-in-position-space"
@@ -11,12 +12,11 @@ export const practiceProblems = getProblemMetaForLesson(
 export const spreadGrid = createGrid(256, 0.05);
 export const narrowPacket = Wavefunction1D.gaussianPacket(spreadGrid, { center: 0, width: 0.5, momentum: 0 });
 export const widePacket = Wavefunction1D.gaussianPacket(spreadGrid, { center: 0, width: 1.5, momentum: 0 });
-export const densitySeries = (psi, color) => {
+export const densitySeries = (psi) => {
   const density = psi.probabilityDensity();
   const spread = Math.sqrt(psi.variancePosition());
   return {
     label: `Δx = ${spread.toFixed(2)}`,
-    color,
     points: spreadGrid.x
       .map((x, i) => ({ x, y: density[i] }))
       .filter((p) => p.x >= -5 && p.x <= 5)
@@ -25,42 +25,14 @@ export const densitySeries = (psi, color) => {
 export const spreadFrames = [
   {
     paramLabel: "",
-    series: [densitySeries(narrowPacket, "brand"), densitySeries(widePacket, "accent")]
+    series: [densitySeries(narrowPacket), densitySeries(widePacket)]
   }
-];
-
-export const topHatDensityFrames = [
-  {
-    paramLabel: "",
-    series: [
-      {
-        label: "|ψ(x)|² (top-hat, L = 1)",
-        color: "brand",
-        points: [
-          { x: -0.2, y: 0 },
-          { x: 0, y: 0 },
-          { x: 0, y: 1 },
-          { x: 1, y: 1 },
-          { x: 1, y: 0 },
-          { x: 1.2, y: 0 },
-        ],
-      },
-      {
-        label: "⟨x⟩ = L/2",
-        color: "warning",
-        points: [
-          { x: 0.5, y: 0 },
-          { x: 0.5, y: 1 },
-        ],
-      },
-    ],
-  },
 ];
 
 export const lessonMeta = {
   title: "Expectation Values in Position Space",
   description:
-    "Turning the abstract ⟨A⟩ = ⟨ψ|A|ψ⟩ from the last course into concrete integrals over ψ(x), and deriving position variance and the shape of the uncertainty it measures.",
+    "Averages and spreads as integrals over ψ(x).",
   course: "wave-mechanics",
   module: "expectation-values-in-position-space",
   order: 1,
@@ -68,38 +40,34 @@ export const lessonMeta = {
   estimatedMinutes: 20,
   prerequisites: ["quantum-mechanics/wave-mechanics/probability-density-and-normalization"],
   objectives: [
-    "Derive ⟨x⟩ and ⟨x²⟩ as integrals from the abstract expectation-value postulate",
-    "Compute position variance and connect it to the engine's variancePosition() implementation",
-    "Generalize to ⟨f(x)⟩ for an arbitrary function of position",
+    "Derive $\\langle x\\rangle$ and $\\langle x^2\\rangle$ as integrals from the abstract expectation-value postulate",
+    "Compute the position variance, including for a Gaussian packet, and check it numerically",
+    "Generalize to $\\langle f(x)\\rangle$ for an arbitrary function of position",
   ],
 };
 
-<LessonHook eyebrow="The sum becomes an integral">
-The last course defined ⟨A⟩ = ⟨ψ|A|ψ⟩ for a finite-dimensional observable, computed as a sum over basis states. This lesson makes that same definition concrete for position, where the sum becomes an integral.
+<LessonHook>
+Prepare the same wavefunction a thousand times, measure where the particle is
+each time, and average the thousand positions. The number you get can be
+predicted from $\psi(x)$ before anyone measures anything.
 </LessonHook>
 
-## One more observable, taken to the continuum
-
-Take the finite-dimensional average $\langle A\rangle=\sum_i a_i|c_i|^2$
-and let the basis label become continuous: the sum over outcomes turns
-into an integral over $x$. That is the same continuum-limit move as the
-last two lessons, now applied to a specific, extremely useful
-observable: position itself.
-
-## Multiply each outcome by its probability, again
+## The average position
 
 If $|\psi(x)|^2$ is the probability density of finding the particle at
 $x$, then the *average* position, over many identical measurements, is the
-probability-weighted average of $x$: the same "multiply each outcome by
-its probability and sum" recipe from the first probability lesson of the
-last course, with the sum turned into an integral.
+probability-weighted average of $x$. It's the same "multiply each outcome by
+its probability and sum" recipe from [From Classical to Quantum Probability](/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability),
+where the average was $\langle A\rangle=\sum_i a_i|c_i|^2$, a sum over basis
+states. When the basis label becomes continuous, as in What Is a Wavefunction?,
+that sum over outcomes turns into an integral over $x$.
 
 ## From the abstract postulate to an integral over x
 
 ### Deriving $\langle x\rangle$ from the abstract postulate
 
 Starting from $\langle x\rangle = \langle\psi|\hat x|\psi\rangle$ (with
-$\hat x$ the position operator, formally defined in the next lesson as
+$\hat x$ the position operator, formally defined in [The Position and Momentum Operators](/lessons/quantum-mechanics/wave-mechanics/the-position-and-momentum-operators) as
 "multiply by $x$"), inserting the position-basis expansion
 $|\psi\rangle=\int\psi(x)|x\rangle dx$ and using
 $\langle x|x'\rangle=\delta(x-x')$ collapses the double integral to a
@@ -119,13 +87,21 @@ $$
 
 and, more generally, for *any* function $f(x)$ of position,
 
+<EquationReveal
+  terms={[
+    { id: "f", symbol: "$f(x)$", gloss: "any quantity that depends only on position, such as $x$, $x^2$ or $V(x)$," },
+    { id: "density", symbol: "$|\\psi(x)|^2$", gloss: "the probability density that weights each position." },
+  ]}
+>
+
 $$
 \langle f(x)\rangle = \int f(x)\,|\psi(x)|^2\,dx
 $$
 
-This is how the engine computes `expectationPotential(V)` (the
-case $f = V$) and, via a discretized Riemann sum over the grid,
-`expectationPosition()` (the case $f(x)=x$).
+</EquationReveal>
+
+On a numerical grid this becomes a Riemann sum over the grid points:
+$f=V$ gives $\langle V\rangle$ and $f(x)=x$ gives $\langle x\rangle$.
 
 ### Position variance
 
@@ -135,26 +111,26 @@ $$
 (\Delta x)^2 = \langle x^2\rangle - \langle x\rangle^2
 $$
 
-measures how spread out the position probability density is.
-`Wavefunction1D.variancePosition()` computes this quantity. For the
-Gaussian wave packets this course builds constantly, $\Delta x$ *is* the
-packet's `width` parameter by construction: a packet built with
-`width` $=w$ has `variancePosition()` equal to $w^2$, verified numerically
-in the engine's test suite.
+measures how spread out the position probability density is. For the
+Gaussian wave packets used here, $\Delta x$ is the
+packet's width parameter $w$ by construction: a packet built with width
+$w$ has $(\Delta x)^2=w^2$, which a numerical grid reproduces to within
+discretization error.
 
 Watch that symbol, because two conventions are in play and they differ by
-a factor of $\sqrt2$. The engine's `width` is the standard deviation of the
-density itself, so its envelope carries $e^{-(x-x_0)^2/4w^2}$. The
-analytic Gaussians written out in this course's prose use the other common
-convention, $\psi\propto e^{-x^2/2\sigma^2}$, whose density is
-$e^{-x^2/\sigma^2}$ and whose spread is therefore $\Delta x = \sigma/\sqrt2$
-rather than $\sigma$. Both are standard, and they name the same packet only
-when $w = \sigma/\sqrt2$. Practice question 1 works the second convention
-through in full, so compare its answer against $\sigma$, not against `width`.
+a factor of $\sqrt2$. The simulator's width $w$ is the standard deviation of the
+density itself, so its envelope carries $e^{-(x-x_0)^2/4w^2}$, and the
+free-particle and momentum-space lessons write their $\sigma$ the same way.
+Other analytic Gaussians here, including the one in Probability
+Density and Normalization and the one in the practice questions below, use
+the other common convention, $\psi\propto e^{-x^2/2\sigma^2}$, whose density
+is $e^{-x^2/\sigma^2}$ and whose spread is therefore
+$\Delta x = \sigma/\sqrt2$ rather than $\sigma$. Both are standard, and they
+name the same packet only when $w = \sigma/\sqrt2$.
 
 <InteractiveSection
-  title="Widen σ, predict ⟨x⟩ and Δx before checking"
-  description="Widen the Gaussian preset's σ. Predict how ⟨x⟩ and Δx change, then check the readout.">
+  title="Widen the packet"
+  description="Predict what raising the Packet width $(\Delta x)$ slider will do to $\langle x\rangle$ and to the shaded $\langle x\rangle \pm \Delta x$ band, then try it and check the Mean position readout and the plot.">
   <LazyWavefunctionExplorer showMeanSpreadOverlay />
 </InteractiveSection>
 
@@ -169,24 +145,34 @@ mean and standard deviation, because that is what these are.
 
 Two packets can therefore agree on $\langle x\rangle$ and disagree
 completely about what a measurement will return. Both densities below are
-centred at $x=0$, so both have $\langle x\rangle = 0$, and no measurement
+centered at $x=0$, so both have $\langle x\rangle = 0$, and no measurement
 of the mean alone would separate them:
 
 <ParametricCurve
   frames={spreadFrames}
-  xAxisLabel="position x"
+  xAxisLabel="position x, natural units"
   yAxisLabel="probability density |ψ(x)|²"
-  ariaLabel="Two Gaussian probability densities plotted on the same axes, both centred at x equals zero. The narrower one is tall and concentrated near the origin; the wider one is about a third as tall and spreads out several units in each direction. Both enclose the same total area of one."
+  ariaLabel="Two Gaussian probability densities plotted on the same axes, both centered at x equals zero. The narrower one is tall and concentrated near the origin; the wider one is about a third as tall and spreads out several units in each direction. Both enclose the same total area of one."
 />
 
 The narrow packet has one third the spread and, because both integrate to
-$1$, three times the peak height. $\langle x\rangle$ is blind
-to the difference; $\Delta x$ is what reports it. This is why a state is
-never adequately summarized by its mean, and why the next lesson's
-uncertainty relation is a statement about $\Delta x$ rather than about
-$\langle x\rangle$.
+$1$, three times the peak height. $\langle x\rangle$ can't see the
+difference, but $\Delta x$ can. It is also $\Delta x$, together with
+$\Delta p$, that the uncertainty relation in The Position and Momentum
+Operators bounds.
 
 ## Mean and spread of a top-hat
+
+<PredictBeforeReveal
+  question="A particle's density is flat on $[0,L]$, so $\langle x\rangle$ sits at the middle. How does the average of the square, $\langle x^2\rangle$, compare with the square of the average, $\langle x\rangle^2$?"
+  options={[
+    { label: "$\\langle x^2\\rangle$ is smaller", value: "smaller" },
+    { label: "The two are equal", value: "equal" },
+    { label: "$\\langle x^2\\rangle$ is larger", value: "larger" },
+  ]}
+  correctValue="larger"
+  explanation="The integral below gives $\langle x^2\rangle = L^2/3$, larger than $\langle x\rangle^2 = L^2/4$. Squaring weights the outer parts of the distribution more heavily than the middle, so averaging the square always beats squaring the average for any spread-out distribution. The excess is no accident: $\langle x^2\rangle  -\langle x\rangle^2 = L^2/3 - L^2/4 = L^2/12$ is the variance, and it can only vanish for a distribution with no spread at all."
+/>
 
 **For the top-hat $\psi(x)=1/\sqrt L$ on $[0,L]$, find $\langle x\rangle$
 and $\Delta x$.**
@@ -197,17 +183,6 @@ $$
 
 by symmetry, as expected: the midpoint of a uniform distribution.
 
-<PredictBeforeReveal
-  question="⟨x⟩ = L/2, so ⟨x⟩² = L²/4. When you now compute ⟨x²⟩ for the same top-hat, how will it compare to L²/4?"
-  options={[
-    { label: "Smaller than L²/4", value: "smaller" },
-    { label: "Equal to L²/4: squaring and averaging commute here", value: "equal" },
-    { label: "Larger than L²/4", value: "larger" },
-  ]}
-  correctValue="larger"
-  explanation="The integral below gives ⟨x²⟩ = L²/3, larger than ⟨x⟩² = L²/4. Squaring weights the outer parts of the distribution more heavily than the middle, so averaging the square always beats squaring the average for any spread-out distribution. The excess is no accident: ⟨x²⟩ − ⟨x⟩² = L²/3 − L²/4 = L²/12 is the variance, and it can only vanish for a distribution with no spread at all."
-/>
-
 $$
 \langle x^2\rangle = \int_0^L x^2\cdot\frac1L\,dx = \frac{L^2}{3}
 $$
@@ -217,37 +192,29 @@ $$
 $$
 
 matching the well-known variance of a continuous uniform distribution,
-here derived from the <Term id="born-rule">Born rule</Term>, not imported from classical statistics.
+here computed from the <Term id="born-rule">Born rule</Term>.
 
-<ParametricCurve
-  frames={topHatDensityFrames}
-  xAxisLabel="position x"
-  yAxisLabel="probability density |ψ(x)|²"
-  ariaLabel="Top-hat probability density, flat at 1/L on [0, L] with L = 1, with a vertical line marking the mean at x = L/2"
-/>
+<TopHatSpread />
 
-The density is flat, so the marked mean sits in the middle by
-symmetry: as much probability weight sits to the left of $\langle
-x\rangle$ as to the right, the same "balance point" reading as a center
-of mass with uniform density, which is what $\int x\,|\psi(x)|^2\,dx$
-computes.
+The density is flat, so the marked mean sits in the middle by symmetry.
+$\int x\,|\psi(x)|^2\,dx$ is the balance point of the density, the same
+formula as the center of mass of a uniform rod.
 
-## Squaring the average against averaging the square
+## Why ⟨x²⟩ is not ⟨x⟩²
 
-<Callout type="warning">
+<Callout type="mistake">
 **Computing $\langle x^2\rangle$ as $\langle x\rangle^2$.** These are
 generally different (equal only for a state with zero variance, which no
-normalizable wavefunction has). Squaring the average is not the same as
-averaging the square.
+normalizable wavefunction has).
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the weight $|\psi(x)|^2$ isn't $\psi(x)$.** The expectation
 integral always carries the *probability density* as its weight, which
 for complex $\psi$ means $\psi^*\psi$, not $\psi$ or $\psi^2$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For the Gaussian $\psi(x) = (\pi\sigma^2)^{-1/4}e^{-x^2/(2\sigma^2)}$
    centered at the origin, what is $\langle x\rangle$ by symmetry alone,
@@ -264,32 +231,18 @@ for complex $\psi$ means $\psi^*\psi$, not $\psi$ or $\psi^2$.
    $-x$ as at $x$. Multiplying an even function by the odd function $x$
    gives an odd integrand, and the integral of an odd function over a
    symmetric interval is zero, because the contribution from every $x>0$ is
-   cancelled exactly by its mirror at $-x$.
+   canceled exactly by its mirror at $-x$.
 
    $$
    \langle x\rangle = \int_{-\infty}^{\infty} x\,|\psi(x)|^2\,dx = 0
    $$
 
-   The physical reading is that the density is balanced about the origin,
-   so its centre of mass sits there, in the same sense that a symmetric
-   object balances at its midpoint.
-
-   Two guards on this argument, since parity shortcuts are easy to
-   over-apply.
-
-   The symmetry has to be of $|\psi|^2$, not of $\psi$. That is automatic
-   when $\psi$ is even, and it is also automatic when $\psi$ is *odd*: a
-   negative sign disappears under the squared magnitude. The first excited
-   state of a symmetric well is odd and still has $\langle x\rangle=0$. So
-   "odd wavefunction" does not defeat the argument, and it is worth
-   checking which function you are claiming symmetry of.
-
-   The shortcut settles $\langle x\rangle$ and nothing else. $\langle
-   x^2\rangle$ has an even integrand, so no cancellation occurs and it is
-   emphatically nonzero: for this Gaussian it is $\sigma^2/2$, giving
-   $\Delta x = \sigma/\sqrt2$. Concluding that a centred state has no
-   spread because it has no mean is the error the next question and the
-   two densities plotted above are both aimed at.
+   The argument needs $|\psi|^2$ to be even, so an odd $\psi$ works too, since
+   the sign disappears under the squared magnitude: the first excited state of
+   a symmetric well is odd and still has $\langle x\rangle=0$. The argument
+   settles $\langle x\rangle$ and nothing else: $\langle x^2\rangle$ has an
+   even integrand, and for this Gaussian it is $\sigma^2/2$, giving
+   $\Delta x = \sigma/\sqrt2$.
 
    </details>
 
@@ -304,12 +257,10 @@ for complex $\psi$ means $\psi^*\psi$, not $\psi$ or $\psi^2$.
    \langle V(x)\rangle = \int_{-\infty}^{\infty} V(x)\,|\psi(x)|^2\,dx
    $$
 
-   Substitute $f=V$ and stop. This is what the engine's
-   `expectationPotential(V)` computes, as a Riemann sum of
-   $V(x_i)|\psi(x_i)|^2\Delta x$ over the grid.
+   Substitute $f=V$ and stop. On a grid it is the Riemann sum of
+   $V(x_i)|\psi(x_i)|^2\Delta x$ over the grid points.
 
-   The reason this substitution is legitimate is worth making explicit,
-   because it is the one thing that does not generalize. The formula
+   This substitution is legitimate for a reason that does not generalize. The formula
    $\langle f(x)\rangle=\int f|\psi|^2dx$ holds because $\hat x$ is
    *diagonal* in the position basis: it acts by multiplication, so
    $f(\hat x)$ also acts by multiplication, and the general sandwich
@@ -317,26 +268,24 @@ for complex $\psi$ means $\psi^*\psi$, not $\psi$ or $\psi^2$.
    the two factors of $\psi$ combining into the density. Any function of
    position alone inherits this, and $V(x)$ is one.
 
-   Now the boundary of the trick. The analogous move for momentum is
+   Momentum is where this stops working. The analogous move for it is
    wrong:
 
    $$
    \langle p\rangle \ne \int p\,|\psi(x)|^2\,dx
    $$
 
-   which is not even a sensible expression, since there is no $p$ in the
-   integrand to integrate. $\hat p$ is not diagonal in the position basis;
+   which has no meaning, because $p$ is not a function of $x$ and there is
+   nothing to weight by $|\psi(x)|^2$. $\hat p$ is not diagonal in the position basis;
    it differentiates. Its expectation value is
    $\int\psi^*\left(-i\hbar\,d\psi/dx\right)dx$, where the operator sits
    *between* the two factors and cannot be pulled out to meet the density.
    The same applies to $\langle H\rangle$, whose kinetic part carries a
    second derivative.
 
-   So the correct summary is narrower than the formula looks: expectation
-   values become plain density-weighted averages exactly for observables
-   that are functions of position. Everything else has to keep the operator
-   sandwiched, which is why the engine computes $\langle p\rangle$ by
-   transforming to momentum space rather than by weighting $|\psi(x)|^2$.
+   So a numerical code cannot get $\langle p\rangle$ by weighting
+   $|\psi(x)|^2$: it applies the derivative between the two factors, or
+   transforms to momentum space first.
 
    </details>
 
@@ -365,8 +314,8 @@ for complex $\psi$ means $\psi^*\psi$, not $\psi$ or $\psi^2$.
    The physical content is that a position eigenstate does not exist as a
    state of the theory. What plays that role is the Dirac delta
    $\delta(x-\bar x)$, and it is not a function in $L^2(\mathbb{R})$ at
-   all: it has no finite norm, and the earlier lesson introduced it only as
-   something defined by what it does inside an integral. Squeezing a real
+   all: it has no finite norm, and What Is a Wavefunction? introduced it only as
+   something defined by what it does inside an integral. Squeezing a
    wavefunction narrower and narrower drives $\Delta x$ toward zero without
    ever reaching it, exactly as the momentum-eigenstate discussion in
    Free-Particle Wave Packets does at the other end.
@@ -377,12 +326,6 @@ for complex $\psi$ means $\psi^*\psi$, not $\psi$ or $\psi^2$.
    uncertainty relation, which forbids $\Delta x$ and $\Delta p$ from both
    being small at once. The result here forbids $\Delta x = 0$ on its own,
    for reasons of normalizability, before any commutator is mentioned.
-
-   Notice this is also what rescues the callout above. The warning says
-   $\langle x^2\rangle$ and $\langle x\rangle^2$ are equal "only for a
-   state with zero variance," and the point of this question is that the
-   exception is empty: for every genuine state the two really are
-   different, and the gap between them is a strictly positive number.
 
    </details>
 
@@ -396,16 +339,5 @@ for complex $\psi$ means $\psi^*\psi$, not $\psi$ or $\psi^2$.
 - $\langle x\rangle$ and $(\Delta x)^2=\langle x^2\rangle-\langle
   x\rangle^2$ are the mean and variance of the position probability
   density, just as for any probability distribution.
-- The engine's `expectationPosition()`, `variancePosition()`, and
-  `expectationPotential()` are direct, discretized implementations of
-  these integrals.
-
-## The operator this lesson took on trust
-
-<NextDiscovery>
-This lesson took $\hat x$ on trust as "multiply by $x$." [The Position and
-Momentum Operators](/lessons/quantum-mechanics/wave-mechanics/the-position-and-momentum-operators)
-defines it properly, builds $\hat p$ alongside it, and shows where the
-$[x,p]=i\hbar$ commutator the last course deferred comes from once both
-operators are written in position space.
-</NextDiscovery>
+- On a grid these integrals become Riemann sums, so $\langle x\rangle$,
+  $(\Delta x)^2$ and $\langle V\rangle$ are direct to compute numerically.

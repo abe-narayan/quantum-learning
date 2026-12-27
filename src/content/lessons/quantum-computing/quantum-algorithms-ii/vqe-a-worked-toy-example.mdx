@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
-import { CostLandscapeHeatmap } from "@/components/visualizations/CostLandscapeHeatmap";
+import { BlochEnergy, CostLandscapeHeatmap } from "@/components/visualizations/lazy";
 import { PAULI_X, PAULI_Z } from "@/lib/quantum/gates";
 import { runVqe, exactGroundStateEnergy, costFunction } from "@/lib/quantum/vqe";
 
@@ -12,12 +12,14 @@ export const practiceProblems = getProblemMetaForLesson(
 export const toyHamiltonian = PAULI_Z.scale(0.6).add(PAULI_X.scale(0.8));
 export const toyVqeResult = runVqe(toyHamiltonian, 80);
 export const toyGroundEnergy = exactGroundStateEnergy(toyHamiltonian);
+export const toyVqePath = toyVqeResult.history.map((_, k) => runVqe(toyHamiltonian, k).params);
+export const toyLandscapeLevels = [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
 
 export const toyLandscapeSteps = 17;
 export const toyLandscapeGrid = Array.from({ length: toyLandscapeSteps }, (_, i) => {
   const theta = (i / (toyLandscapeSteps - 1)) * 2 * Math.PI;
   return Array.from({ length: toyLandscapeSteps }, (_, j) => {
-    const phi = (j / (toyLandscapeSteps - 1)) * 2 * Math.PI;
+    const phi = (j / (toyLandscapeSteps - 1)) * 2 * Math.PI - Math.PI / 2;
     return { theta, phi, value: costFunction(toyHamiltonian, { theta, phi }) };
   });
 });
@@ -26,7 +28,7 @@ export const toyLandscapeBestCell = toyLandscapeGrid.flat().reduce((best, cell) 
 export const lessonMeta = {
   title: "VQE: A Worked Toy Example",
   description:
-    "Running the hybrid optimization loop end to end on H=0.6Z+0.8X, watching the cost function descend toward the true ground energy, and confirming convergence to 6 decimal places against the exact eigenvalue.",
+    "Running VQE on H=0.6Z+0.8X: the cost falls to the true ground energy and matches the exact eigenvalue to 6 decimal places.",
   course: "quantum-algorithms-ii",
   module: "vqe-a-worked-toy-example",
   order: 1,
@@ -38,24 +40,27 @@ export const lessonMeta = {
     "Compute a Hamiltonian's exact ground energy in closed form and compare it to VQE's result",
     "Explain what the pattern-search optimizer's shrinking step size represents physically",
   ],
+  related: [
+    {
+      slug: "apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules",
+      note: "Where VQE is aimed in practice: molecular ground-state energies, and how it compares with phase estimation.",
+    },
+  ],
 };
 
-<LessonHook eyebrow="Checking the other direction">
-Proving an algorithm can't be wrong in one direction is one thing. Proving it actually lands close to the right answer is another. This lesson checks the other direction directly: run the real optimizer on a specific Hamiltonian and see how close it actually gets.
+<LessonHook eyebrow="How close does it get?">
+The ground energy of $H=0.6Z+0.8X$ is exactly $-1$. Start an optimizer at an energy of $0.8$, let it adjust two circuit angles, and see how close to $-1$ it gets.
 </LessonHook>
 
-## A guarantee about what cannot happen
+## Does VQE reach the ground energy?
 
-The last lesson showed <Term id="vqe">VQE</Term>'s cost function cannot dip below the true
-ground energy. That is a guarantee about what the algorithm cannot do, and
-a guarantee of that shape is compatible with the algorithm being useless:
+[The Variational Principle and Ansatz Circuits](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits) showed that <Term id="vqe">VQE</Term>'s cost function cannot dip below the true
+ground energy. That alone doesn't make the algorithm useful, since
 a program that always returns $+1000$ also never falls below the floor.
+The test is whether the optimizer gets close, on a <Term id="hamiltonians-time-evolution">Hamiltonian</Term> whose
+exact answer can be computed independently.
 
-So this lesson checks the other direction. A specific <Term id="hamiltonians-time-evolution">Hamiltonian</Term>, the
-real optimizer, its real convergence history, and the exact answer computed
-independently for comparison.
-
-## One Hamiltonian, the exact answer, and the descent
+## VQE for H = 0.6Z + 0.8X
 
 ### The Hamiltonian and its exact answer
 
@@ -63,41 +68,40 @@ $$
 H = 0.6\,Z + 0.8\,X
 $$
 
-Both coefficients chosen so $\sqrt{0.6^2+0.8^2}=1$ exactly: for any
+The coefficients are chosen so that $\sqrt{0.6^2+0.8^2}=1$ exactly. For any
 Hamiltonian of the form $aX+bY+cZ$, the eigenvalues are exactly
 $\pm\sqrt{a^2+b^2+c^2}$ (a standard fact about <Term id="pauli-matrices">Pauli</Term> combinations,
-consistent with this platform's `eigenvaluesHermitian2x2` giving the
-closed-form quadratic solution directly). So $E_0=-1$ here, exactly,
-computed independently via `exactGroundStateEnergy`, not asserted.
+consistent with the closed-form quadratic solution for a $2\times2$ matrix, below). So $E_0=-1$ here, exactly,
+computed independently of the optimizer.
+
+On the Bloch sphere this $H$ is a direction in the x–z plane, $0.8$ along x and
+$0.6$ along z. The energy of a state is the component of its Bloch vector along
+that direction, so the ground state is the point opposite to it, and the state
+$|+\rangle$ on the x axis has energy $0.8$.
+
+<BlochEnergy x={0.8} z={0.6} start={Math.PI / 2} />
 
 ### Running the optimizer
 
 <PredictBeforeReveal
-  question="runVqe(H, 80) allows up to 80 pattern-search iterations. Given the ansatz here is fully expressive for this single qubit, do you expect the run to use close to the full 80-iteration budget, or stop well short of it?"
+  question="The VQE run below allows up to 80 pattern-search iterations. Given the ansatz here is fully expressive for this single qubit, do you expect the run to use close to the full 80-iteration budget, or stop well short of it?"
   options={[
     { label: "It uses close to all 80 iterations to converge tightly", value: "full" },
     { label: "It stops well short, once its step size shrinks enough", value: "early" },
     { label: "It stops immediately, since the starting point is already optimal", value: "immediate" },
   ]}
   correctValue="early"
-  explanation="The run halts after 28 iterations, fewer than half the 80-iteration budget, once its step size shrinks below 1e-6. That is a second stopping condition, separate from the iteration cap, and it is the one that ends this run. Worth noticing because on a real problem the iteration cap usually is the binding constraint, and hitting it means you stopped early rather than converged."
+  explanation="The run halts after 28 iterations, fewer than half the 80-iteration budget, once its step size shrinks below $1e-6$. That is a second stopping condition, separate from the iteration cap, and it is the one that ends this run. On a real problem the iteration cap usually is the binding constraint, and hitting it means you stopped early rather than converged."
 />
 
-`runVqe(H, 80)` starts at $(\theta,\varphi)=(\pi/2,0)$ (the state
-$|+\rangle$) and allows *up to* 80 pattern-search steps, but 80 is only a
-ceiling on what may run rather than a count of what does: the loop has a second, real
-halting condition, stopping as soon as its step size shrinks to $10^{-6}$
-or below. For this Hamiltonian that threshold is hit after just 28
-iterations (`toyVqeResult.history.length - 1`), so the run exits fewer
-than halfway to its 80-step budget without ever coming close to using it.
-The cost history decreases monotonically (proven structurally: the
-optimizer only ever accepts a strictly better candidate, checked directly
-in this course's tests) and converges to an energy within $10^{-12}$ of
-$-1$, far tighter than any practical purpose requires. The shrinking step
-size, not the iteration cap, is what ends the run.
+The run starts at $(\theta,\varphi)=(\pi/2,0)$ (the state
+$|+\rangle$) and allows *up to* 80 pattern-search steps. It also stops as
+soon as its step size shrinks to $10^{-6}$ or below. Because the optimizer
+only ever accepts a strictly better candidate, the cost decreases
+monotonically, and it converges to an energy within $10^{-12}$ of
+$-1$, far tighter than any practical purpose requires.
 
-This is the actual history array `runVqe` returned for this exact
-Hamiltonian, with nothing smoothed for the picture:
+Here is the cost at each iteration:
 
 <ParametricCurve
   frames={[
@@ -106,74 +110,81 @@ Hamiltonian, with nothing smoothed for the picture:
       series: [
         {
           label: "cost (⟨ψ(θ,φ)|H|ψ(θ,φ)⟩)",
-          color: "brand",
           points: toyVqeResult.history.map((cost, iteration) => ({ x: iteration, y: cost }))
         }
       ]
     }
   ]}
   referenceLines={[{ y: toyGroundEnergy, label: "E₀" }]}
+  xAxisLabel="VQE iteration"
+  yAxisLabel="cost ⟨ψ(θ,φ)|H|ψ(θ,φ)⟩"
   ariaLabel="VQE cost function versus iteration, converging to the exact ground energy"
 />
 
 Every step either strictly improves the cost or shrinks the search step,
-and the curve never dips below the dashed $E_0$ line, which is what the
-variational principle from the last lesson guarantees.
+and the curve never dips below $E_0=-1$, the bottom edge of the plot, which
+is what the variational principle guarantees.
 
-### The landscape underneath that descent
+### The cost landscape
 
-The curve above shows cost against iteration count, one number per step. It
-does not show the terrain the pattern search was walking across: the
-two-parameter surface $\langle\psi(\theta,\varphi)|H|\psi(\theta,\varphi)\rangle$
-it was descending. Unlike the last lesson's $H=Z$, whose energy ignores
+The curve above shows one number per step. The pattern search itself was
+moving downhill on a two-parameter surface,
+$\langle\psi(\theta,\varphi)|H|\psi(\theta,\varphi)\rangle$. Unlike $H=Z$ in [The Variational Principle and Ansatz Circuits](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits), whose energy ignores
 $\varphi$ altogether, this Hamiltonian has an off-diagonal $X$ term, so
-both parameters move the cost and the landscape is a genuine surface
+both parameters move the cost and the landscape is a surface
 rather than a curve extruded sideways:
 
 <CostLandscapeHeatmap
   grid={toyLandscapeGrid}
+  levels={toyLandscapeLevels}
+  path={toyVqePath}
+  thetaLabel="θ, radians"
+  phiLabel="φ, radians"
   exactMin={toyGroundEnergy}
-  ariaLabel="Heatmap of the cost function for H=0.6Z+0.8X over a 17 by 17 grid of theta and phi, both ranging from 0 to 2 pi, with the grid's lowest cell marked and compared to the exact ground energy"
+  ariaLabel="Contour map of the cost function for H=0.6Z+0.8X with theta from 0 to 2 pi and phi from minus pi/2 to 3 pi/2. It has two minima of depth −1, one near theta 4.07 at phi = 0 and one near theta 2.21 at phi = pi. The optimizer starts at theta = pi/2, phi = 0 and steps along the line phi = 0 to the first of them."
 />
 
-The grid's own darkest-green cell sits at $\theta\approx$
+Because the optimizer never changed $\varphi$, its steps run along the line
+$\varphi=0$. The lowest grid point, marked with a ring, sits at $\theta\approx$
 {toyLandscapeBestCell.theta.toFixed(2)}, $\varphi\approx$
 {toyLandscapeBestCell.phi.toFixed(2)}, giving $\langle H\rangle\approx$
-{toyLandscapeBestCell.value.toFixed(4)} (close to, but not exactly on,
+{toyLandscapeBestCell.value.toFixed(4).replace("-", "−")} (close to, but not exactly on,
 the true floor $-1$, since a $17\times17$ grid can't land on the exact
-continuous optimum). That is a genuinely *different* point from where
-`runVqe` actually converged, $\theta\approx$
+continuous optimum). The optimizer
+converged to $\theta\approx$
 {toyVqeResult.params.theta.toFixed(2)}, $\varphi\approx$
-{toyVqeResult.params.phi.toFixed(2)}, itself reaching energy
-{toyVqeResult.energy.toFixed(4)}, which is $-1$ to four decimal places.
-Two different search strategies, an exhaustive grid and an adaptive local
-one, landing in two different corners of the same surface, both close to
-the same floor: the multiple-minimizers point the second note below makes
-concrete, not a contradiction between them.
+{toyVqeResult.params.phi.toFixed(2)}, reaching energy
+{toyVqeResult.energy.toFixed(4).replace("-", "−")}, which is $-1$ to four decimal places.
+The two parameter pairs need not agree and still describe the same
+physics: $(\theta,\varphi)$ and $(2\pi-\theta,\ \varphi+\pi)$ prepare the same state,
+so over $\theta\in[0,2\pi]$ the ansatz covers the Bloch sphere twice, and
+the ring is only a grid point near one of the two copies of the
+minimum. The exhaustive coarse grid and the adaptive local search still end
+near the same floor.
 
 ### Reading the convergence
 
 The optimizer's step size started at $0.5$ radians and halved every time
-no candidate direction improved the cost, a direct, visible signal of
-approaching a local (here, also global, since the ansatz is fully
-expressive) minimum: a smooth cost function's gradient shrinks toward zero
+no candidate direction improved the cost, a sign that it is
+approaching a local minimum (here the global one, because $\langle H\rangle$
+has only one minimum on the Bloch sphere): a smooth cost function's gradient shrinks toward zero
 near a minimum, so smaller and smaller steps are needed before any
 direction shows further improvement.
 
-## The whole idea at its smallest working scale
+## What carries over to larger systems
 
-This is the whole VQE idea at its smallest working scale. A quantum circuit
+A quantum circuit
 measures an energy, a classical loop nudges the circuit's parameters toward
-a lower one, and the variational principle means the search always
-approaches the answer from above.
+a lower one, and the variational principle means the search can only come
+at the answer from above.
 
-Scaling it up changes the difficulty but not the shape. The two things that
+On more qubits the loop stays the same. The two things that
 get harder are building an ansatz expressive enough to contain a good state
 (here trivial, since two angles cover the whole Bloch sphere) and
 optimizing over many more parameters without stalling. Both are open
 research problems; neither shows up in a single qubit.
 
-## The eigenvalues, by quadratic formula
+## The eigenvalues from the quadratic formula
 
 **Verify $H$'s eigenvalues directly via the quadratic formula, without
 citing the general $\sqrt{a^2+b^2+c^2}$ shortcut.**
@@ -182,35 +193,36 @@ $H=\begin{pmatrix}0.6&0.8\\0.8&-0.6\end{pmatrix}$ (since
 $Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, $X=\begin{pmatrix}0&1\\1&0\end{pmatrix}$).
 Trace $=0$, determinant $=(0.6)(-0.6)-(0.8)(0.8)=-0.36-0.64=-1$.
 Eigenvalues solve $\lambda^2-0\lambda-1=0$, i.e. $\lambda^2=1$, giving
-$\lambda=\pm1$, exactly $E_0=-1$, matching both the shortcut formula and
-`exactGroundStateEnergy`'s direct output.
+$\lambda=\pm1$, exactly $E_0=-1$, matching the shortcut formula.
 
-## How many steps convergence actually took
+## Convergence and parameter uniqueness
 
-<Callout type="note">
+<Callout type="mistake">
 **Expecting VQE to converge in one or two iterations.** Even for this
-simple, fully expressive single-qubit case, meaningful convergence took
-dozens of pattern-search steps. Larger, more realistic ansätze typically
+simple, fully expressive single-qubit case, the energy is still $0.12$
+above the floor after four pattern-search steps. The fifth brings it within
+$2\times10^{-6}$, and most of the remaining steps only halve the step size.
+Larger, more realistic ansätze typically
 need many more, and are far more prone to getting stuck in poor local
-regions of the cost landscape (an active, ongoing challenge in real VQE
-research this toy example is too simple to exhibit).
+regions of the cost landscape (an active challenge in VQE research that
+one qubit is too simple to show).
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming the found parameters $(\theta,\varphi)$ are unique.** Multiple
 parameter settings can give the same ground state (global phase, or
 different $\varphi$ values when $\theta=0$ or $\pi$ make the state
-insensitive to $\varphi$). The *energy* converges reliably; the exact
-parameter values found can vary between runs with different starting
-points.
+insensitive to $\varphi$). From most starting points the *energy*
+converges reliably; the exact parameter values found can vary between runs
+with different starting points.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $H=0.6Z+0.8X$'s *maximum* eigenvalue (the highest-energy
    state) directly from the quadratic formula. Then say which
    $(\theta,\varphi)$ reaches it, and why the variational principle says
-   nothing whatsoever about an optimizer's ability to find it.
+   nothing at all about an optimizer's ability to find it.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -225,28 +237,28 @@ points.
    $$
 
    The maximum eigenvalue is $+1$. This matches the Pauli shortcut
-   $\pm\sqrt{a^2+b^2+c^2}=\pm\sqrt{0.36+0.64}=\pm1$, and
-   `exactGroundStateEnergy` returns $-1$ for the other root.
+   $\pm\sqrt{a^2+b^2+c^2}=\pm\sqrt{0.36+0.64}=\pm1$, with $-1$ the ground energy.
 
    The maximizing parameters follow from the Bloch picture. The ansatz
    state has Bloch vector $(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$
    and $\langle H\rangle = 0.6\cos\theta + 0.8\sin\theta\cos\varphi$, which
    is maximized by pointing along $(0.8, 0, 0.6)$: that is $\varphi=0$ and
-   $\theta=\arccos(0.6)=0.9273$. `costFunction` at those parameters returns
+   $\theta=\arccos(0.6)=0.9273$. The energy at those parameters is
    $+1.000000000$. The minimum sits antipodally at
-   $\theta=\arccos(-0.6)=2.2143$, $\varphi=\pi$, where the engine returns
+   $\theta=\arccos(-0.6)=2.2143$, $\varphi=\pi$, where the energy is
    $-1.000000000$.
 
-   The variational principle says nothing about reaching the maximum
-   because it is a statement about a *lower* bound only:
-   $\langle\psi|H|\psi\rangle\geq E_0$ for every state. It provides no
-   ceiling, no guarantee of convergence toward anything, and no
-   information about the top of the spectrum. If you wanted the maximum
-   you would minimize $-H$ instead, and then the principle would apply to
-   $-H$'s ground energy, which is $-1$ times this $+1$.
+   The variational principle says nothing about reaching the maximum.
+   Stated for $H$ it is a *lower* bound only,
+   $\langle\psi|H|\psi\rangle\geq E_0$ for every state. Applied to $-H$,
+   whose ground energy is $-1$ times this $+1$, it does give a ceiling,
+   $\langle H\rangle\leq 1$, which is why you would minimize $-H$ to find
+   the maximum. But a bound, in either direction, is no guarantee that a
+   search converges to anything.
 
-   The wrong turn is inferring from "the optimizer converged to $-1$, the
-   exact ground energy" that it would converge equally well to the top. It
+   Inferring from "the optimizer converged to $-1$, the
+   exact ground energy" that it would converge equally well to the top is
+   unjustified. It
    would, for this Hamiltonian, but only because the landscape here is a
    single smooth hill with one maximum and one minimum. Nothing in the
    variational principle underwrites that, and on a landscape with local
@@ -264,36 +276,37 @@ points.
    Pattern search only ever looks one step in each parameter direction,
    accepts a move if it strictly improves the cost, and shrinks the step
    when nothing does. It has no gradient, no memory, and no model of the
-   landscape: every decision is made from the immediate neighbourhood of
+   landscape: every decision is made from the immediate neighborhood of
    where it currently stands. So the starting point sets which
-   neighbourhood it explores first, and therefore the entire path it
+   neighborhood it explores first, and therefore the entire path it
    takes.
 
-   The two starting points differ in cost and in direction. `costFunction`
-   gives $0.6$ at $(0,0)$, the state $|0\rangle$, and $0.8$ at
+   The two starting points differ in cost and in direction. The energy
+   is $0.6$ at $(0,0)$, the state $|0\rangle$, and $0.8$ at
    $(\pi/2,0)$, the state $|+\rangle$, so the default start is actually
    the *worse* of the two by $0.2$. It also sits at a different place on
    the sphere relative to the target at $\theta=2.214$, $\varphi=\pi$, so
    the sequence of accepted steps and the number of step-size reductions
-   both change. The engine's default run halts after $28$ iterations with
+   both change. The default run halts after $28$ iterations with
    energy $-0.9999999999993878$.
 
-   For this Hamiltonian the destination is the same either way, and it is
-   worth being clear about why: $\langle H\rangle = 0.6\cos\theta+0.8\sin\theta\cos\varphi$
-   has exactly one minimum and one maximum on the sphere, with no local
-   traps anywhere between them. A greedy method that only ever moves
-   downhill cannot get stuck on a landscape with a single basin, so the
-   starting point changes the route and not the endpoint.
+   For this Hamiltonian the destination is the same from these two starts:
+   $\langle H\rangle = 0.6\cos\theta+0.8\sin\theta\cos\varphi$
+   has exactly one minimum and one maximum on the sphere, so the starting
+   point changes the route and not the endpoint. That is not guaranteed
+   from every start, because the search moves in $(\theta,\varphi)$ rather
+   than on the sphere. At $(\pi,\pi/2)$, the state $|1\rangle$ with cost
+   $-0.6$, changing $\varphi$ does nothing and changing $\theta$ either way
+   raises the cost, so the search stays stuck there.
 
-   The general case is the opposite, and that is what the question is
-   pointing at. Multi-qubit ansätze produce landscapes with many local
+   The general case is the opposite. Multi-qubit ansätze produce landscapes with many local
    minima, and a greedy local search converges to whichever basin it
    started in. That is why real VQE runs use multiple random restarts and
    why the reported energy is an upper bound on the achievable one rather
    than an estimate of $E_0$.
 
-   The wrong turn is expecting a lower starting cost to guarantee a better
-   final answer. Here the *higher* start, $|+\rangle$, is the platform's
+   A lower starting cost does not guarantee a better
+   final answer. Here the *higher* start, $|+\rangle$, is the
    default and converges fine, and on a rugged landscape a promising start
    can sit inside a shallow local basin while a worse one sits in the
    global basin. Starting cost predicts nothing about final cost.
@@ -310,25 +323,25 @@ points.
    $|-\rangle$.
 
    $X$'s eigenvalues are $\pm1$ with eigenstates $|\pm\rangle$, so the
-   ground state is $|-\rangle$ with energy $-1$;
-   `exactGroundStateEnergy(X)` returns $-1$. For the parameters, the
+   ground state is $|-\rangle$ with energy $-1$.
+   For the parameters, the
    ansatz is $R_z(\varphi)R_y(\theta)|0\rangle$: $\theta=\pi/2$ produces
    $|+\rangle$, and $R_z(\pi)=\mathrm{diag}(e^{-i\pi/2},e^{i\pi/2})=\mathrm{diag}(-i,i)$
    turns it into $\tfrac{1}{\sqrt2}(-i|0\rangle+i|1\rangle)=-i\,|-\rangle$,
-   which is $|-\rangle$ up to a global phase. The engine's amplitudes at
-   those parameters are $(-0.7071i,\ +0.7071i)$ and `costFunction` returns
+   which is $|-\rangle$ up to a global phase. The amplitudes at
+   those parameters are $(-0.7071i,\ +0.7071i)$ and the energy is
    $-1$ exactly.
 
    In Bloch terms this is simpler: $\langle X\rangle = \sin\theta\cos\varphi$,
    minimized at $-1$ when $\sin\theta=1$ and $\cos\varphi=-1$, that is
    $\theta=\pi/2$ and $\varphi=\pi$, the $-x$ pole. Note that $\varphi$
    matters here, unlike the $H=Z$ case where the energy $\cos\theta$
-   ignores $\varphi$ entirely. A Hamiltonian with an off-diagonal term is
-   what makes the second parameter do any work at all, which is exactly
-   why the lesson's landscape picture for $0.6Z+0.8X$ is two-dimensional
-   and the previous lesson's for $H=Z$ was effectively one-dimensional.
+   ignores $\varphi$ entirely. It takes an off-diagonal term in the
+   Hamiltonian to make the second parameter matter at all, which is
+   why the landscape for $0.6Z+0.8X$ is two-dimensional
+   and the one in [The Variational Principle and Ansatz Circuits](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits) for $H=Z$ was effectively one-dimensional.
 
-   The wrong turn is answering $\theta=\pi/2,\varphi=0$, which gives
+   Answering $\theta=\pi/2,\varphi=0$ gives
    $|+\rangle$ and energy $+1$: the *maximum*, off by the full width of the
    spectrum. The sign of $\cos\varphi$ is the entire difference between the
    best and worst states here, and it is invisible if you reason only about
@@ -336,7 +349,7 @@ points.
 
    </details>
 
-4. The lesson's optimizer accepted a candidate only if it strictly
+4. The optimizer above accepted a candidate only if it strictly
    improved the cost (by more than $10^{-12}$). Why is a small positive
    threshold like this necessary, rather than requiring *any* improvement,
    however tiny?
@@ -355,21 +368,21 @@ points.
    making no real progress.
 
    A threshold comfortably above the noise floor turns "improved" into a
-   decision the arithmetic can actually support. Double precision carries
+   decision the arithmetic can support. Double precision carries
    about $16$ significant digits, so differences below roughly $10^{-15}$
    on order-one quantities are indistinguishable from rounding; $10^{-12}$
-   sits a few orders above that, small enough not to stop genuine progress
-   and large enough that anything accepted is real.
+   sits a few orders above that, small enough not to stop real progress
+   and large enough that nothing accepted is rounding noise.
 
    The threshold also gives the algorithm its guarantee. Because every
    accepted move improves the cost by at least $10^{-12}$ and the cost is
    bounded below by $E_0$, the number of acceptances is finite, so the
-   loop terminates. The lesson's run bears this out: it stops after $28$
+   loop terminates. The run above bears this out: it stops after $28$
    iterations when the step size falls below $10^{-6}$, well short of the
    $80$-iteration ceiling, and reaches $-0.9999999999993878$, within about
    $6\times10^{-13}$ of exact.
 
-   The wrong turn is reading the threshold as a tolerance on the *answer*.
+   Reading the threshold as a tolerance on the *answer* is a mistake.
    It is a tolerance on whether a step counts as progress, and it is much
    tighter than the accuracy anyone needs from the final energy. Confusing
    the two leads people to loosen it in the hope of faster convergence,
@@ -382,24 +395,15 @@ points.
 ## Summary
 
 - $H=0.6Z+0.8X$ has exact ground energy $-1$, confirmed independently via
-  both the quadratic formula and this platform's closed-form eigensolver.
-- `runVqe` converges to within $10^{-12}$ of this exact value after just 28
+  both the quadratic formula and a closed-form eigensolver.
+- The optimizer converges to within $10^{-12}$ of this exact value after just 28
   pattern-search iterations, halted early by its step-size shrinking below
   $10^{-6}$, well short of the 80-iteration budget it was allowed, with a
   monotonically decreasing cost history throughout.
-- Shrinking step sizes are a direct signal of approaching a local (here,
-  global) minimum of a smooth cost landscape.
+- Shrinking step sizes usually signal that the search is closing in on a
+  minimum (here, the global one) of a smooth cost landscape.
 
-## The same loop, pointed at a different problem
-
-<NextDiscovery>
-[QAOA and Combinatorial Optimization](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization) is a structurally similar
-hybrid loop applied to an entirely different kind of problem: finding a
-good graph cut rather than a ground-state energy.
-
-Later, in the Quantum Mastery track, [Barren Plateaus and Variational
-Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability)
-scales this lesson's single-qubit ansatz pattern up to several qubits
-and shows, with real measured numbers, why training gets exponentially
-harder as it does.
-</NextDiscovery>
+[Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability),
+later in the Quantum Mastery track, scales this single-qubit ansatz up to
+several qubits and shows numerically why training gets exponentially harder as
+it does.

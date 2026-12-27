@@ -4,7 +4,7 @@ import { applySingleQubitGate, applyCNOT, HADAMARD, PAULI_X, PAULI_Z } from "@/l
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { CircuitDiagramExplorer } from "@/components/visualizations/CircuitDiagramExplorer";
+import { AmplitudeGrid, CircuitDiagramExplorer, SuperdenseTimeline } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/superdense-coding"
@@ -13,7 +13,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Superdense Coding",
   description:
-    "How a pre-shared Bell pair lets Alice send Bob two classical bits by sending only one qubit: the teleportation circuit, encoded forward and decoded in reverse.",
+    "How a shared Bell pair lets Alice send two classical bits with one qubit.",
   course: "quantum-gates-and-circuits",
   module: "superdense-coding",
   order: 1,
@@ -38,6 +38,13 @@ export const superdenseMessages = [
 
 export const encodedStates = superdenseMessages.map((msg) => msg.encode(bellPair));
 
+export const encodedRows = ["00: I", "01: X", "10: Z", "11: Z then X"].map((name, i) => ({
+  name,
+  amplitudes: encodedStates[i].amplitudes.map((a) => a.re),
+}));
+
+export const basisStrings = [0, 1, 2, 3].map((i) => encodedStates[0].basisLabel(i));
+
 export const decode = (state) => applySingleQubitGate(applyCNOT(state, 0, 1), HADAMARD, 0);
 
 export const decodedStates = encodedStates.map(decode);
@@ -46,9 +53,9 @@ export const noEntanglementStart = applySingleQubitGate(StateVector.zero(2), HAD
 export const noEntanglementDecoded = decode(noEntanglementStart);
 
 export const encodeGatesByMessage = {
-  "00": [],
-  "01": [{ gate: "X", targets: [0] }],
-  "10": [{ gate: "Z", targets: [0] }],
+  "00": [{ gate: "BOX", targets: [0], label: "I" }, []],
+  "01": [{ gate: "X", targets: [0] }, []],
+  "10": [{ gate: "Z", targets: [0] }, []],
   "11": [{ gate: "Z", targets: [0] }, { gate: "X", targets: [0] }],
 };
 
@@ -68,10 +75,14 @@ export const circuitFramesByMessage = superdenseMessages.map((msg) => ({
     ...encodeGatesByMessage[msg.label],
     { gate: "CNOT", targets: [0, 1] },
     { gate: "H", targets: [0] },
-    { gate: "MEASURE", targets: [0] },
-    { gate: "MEASURE", targets: [1] },
+    [{ gate: "MEASURE", targets: [0] }, { gate: "MEASURE", targets: [1] }],
   ],
-  ariaLabel: `Superdense coding circuit for message ${msg.label}: H then CNOT prepare the Bell pair, ${encodeDescriptionByMessage[msg.label]} encodes the message on qubit 0, CNOT then H decode, then both qubits are measured`,
+  stages: [
+    { name: "Bell pair", from: 0, to: 2 },
+    { name: "Alice encodes", from: 2, to: 4 },
+    { name: "Bob decodes", from: 4, to: 7 },
+  ],
+  ariaLabel: `Superdense coding circuit for message ${msg.label}: H then CNOT prepare the Bell pair, ${encodeDescriptionByMessage[msg.label]} to qubit 0 to encode the message, CNOT then H decode, then both qubits are measured`,
 }));
 
 export const superdenseFrames = [
@@ -79,60 +90,56 @@ export const superdenseFrames = [
     paramLabel: `Message ${msg.label} (entangled pair)`,
     bars: decodedStates[i]
       .probabilities()
-      .map((p, j) => ({ label: `|${decodedStates[i].basisLabel(j)}⟩`, value: p, caption: p.toFixed(2) })),
+      .map((p, j) => ({ label: `|${decodedStates[i].basisLabel(j)}⟩`, value: p })),
   })),
   {
     paramLabel: "No entanglement (product state)",
     bars: noEntanglementDecoded
       .probabilities()
-      .map((p, j) => ({ label: `|${noEntanglementDecoded.basisLabel(j)}⟩`, value: p, caption: p.toFixed(2) })),
+      .map((p, j) => ({ label: `|${noEntanglementDecoded.basisLabel(j)}⟩`, value: p })),
   },
 ];
 
 <LessonHook eyebrow="The same circuit, run in reverse">
-One qubit carrying two classical bits sounds impossible, and it would be, if not for a pre-shared entangled pair that did part of the work in advance.
+Alice wants to send Bob two classical bits, and the channel between them will carry a single qubit, once. Measured on its own, a qubit yields at most one bit. She can still get both bits across, because the two of them shared an entangled pair before she had anything to say.
 </LessonHook>
 
-## Dead on arrival, until the pair is counted
+## Can one qubit carry two bits?
 
-Alice needs to send Bob two classical bits, and the channel between them
-will carry a single qubit, once. Measured on its own, one qubit yields at
-most one bit, so the plan looks dead on arrival.
-
-What rescues it is a resource distributed before the message existed: a
-shared <Term id="bell-states">Bell pair</Term>. Teleportation used that same resource, plus one CNOT,
+The resource that makes this work is a shared <Term id="bell-states">Bell pair</Term>, handed out before
+the message existed. Teleportation used the same resource, plus one CNOT,
 one Hadamard, two measurements, and two classical bits, to move an unknown
-qubit state. This lesson runs nearly the same circuit backwards, for the
-opposite purpose. Instead of spending <Term id="entanglement">entanglement</Term> and two classical bits
-to move a quantum state, Alice spends entanglement and one qubit to move
-two classical bits, and Bob recovers them exactly.
+qubit state. Superdense coding runs nearly the same circuit backwards.
+Teleportation spends <Term id="entanglement">entanglement</Term> and two classical bits to move a quantum
+state; here Alice spends entanglement and one qubit to move two classical
+bits, and Bob recovers them exactly.
 
-Keep an eye on the bookkeeping. The claim is not that one qubit carries two
-bits of information out of nowhere. Half the pair had to be delivered to
-Bob at some earlier point, and that delivery is where the second bit's
-worth of transmission was paid for.
+The second bit does not come out of nowhere. Half the pair had to be
+delivered to Bob at some earlier point, and that delivery is where the second
+bit's worth of transmission was paid for.
 
-## Where the two bits are actually stored
+## Where the two bits are stored
 
 Start from a Bell pair, held half by Alice and half by Bob. Alice picks
 one of four fixed single-qubit gates, applies it to her half alone, and
 physically mails Bob that one qubit. Bob, now holding both halves, runs a
 single circuit and reads both bits off the pair with certainty. Nothing
-about that sequence is approximate or probabilistic once Bob's qubit
+about that sequence is approximate or probabilistic once Alice's qubit
 arrives: the four outcomes are perfectly distinguishable, the same way the
 four Bell states always have been.
 
-The question worth carrying through the derivation is where the two bits
-are stored between Alice's gate and Bob's decode.
+The puzzle is where those two bits sit after Alice's gate and before Bob's
+decode. Neither qubit holds them by itself. They are stored in how Alice's
+qubit and Bob's qubit are related.
 
-## Four gates, four Bell states, one decode
+## The superdense coding protocol
 
 ### The setup: a shared Bell pair
 
-Exactly as in Quantum Teleportation, Alice and Bob share a Bell pair
+As in [Quantum Teleportation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation), Alice and Bob share a Bell pair
 prepared in advance, $H$ on qubit 0 then $\text{CNOT}(0,1)$:
 
-<QuantumStateDisplay state={bellPair} label="The shared pair, |Φ⁺⟩ = (|00⟩+|11⟩)/√2. Alice holds qubit 0, Bob holds qubit 1." />
+<QuantumStateDisplay state={bellPair} name="$|\Phi^+\rangle$" label="The shared pair. Alice holds qubit 0, Bob holds qubit 1." />
 
 ### Alice encodes two bits into her one qubit
 
@@ -147,23 +154,27 @@ send, and nothing at all to Bob's:
 | $10$ | $Z$ | $\vert\Phi^-\rangle$ |
 | $11$ | $Z$ then $X$ | $-\vert\Psi^-\rangle$ |
 
-This is the four-row table Quantum Teleportation used for *Bob's*
-correction, applied here by *Alice*, deliberately rather than as a
-correction for a random measurement outcome. Computing all four with the
-real engine:
+Quantum Teleportation used this four-row table for *Bob's* correction (there
+the $11$ row applies $X$ before $Z$, which differs only by an overall sign).
+Here *Alice* applies it, on purpose, with no random measurement outcome to
+correct. The four joint states are:
 
-<div className="not-prose my-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <QuantumStateDisplay state={encodedStates[0]} label="00 → I" />
-  <QuantumStateDisplay state={encodedStates[1]} label="01 → X" />
-  <QuantumStateDisplay state={encodedStates[2]} label="10 → Z" />
-  <QuantumStateDisplay state={encodedStates[3]} label="11 → Z then X" />
-</div>
+<AmplitudeGrid
+  rows={encodedRows}
+  columns={basisStrings}
+  rowName="bits: gate"
+  columnName="amplitude on each basis state"
+  values
+  label="Grid of the four joint states after Alice's gate. Message 00 has plus 0.71 on 00 and on 11. Message 01 has plus 0.71 on 01 and on 10. Message 10 has plus 0.71 on 00 and minus 0.71 on 11. Message 11 has minus 0.71 on 01 and plus 0.71 on 10."
+  caption="The joint state after Alice's gate, one row per message. A filled disc is a positive amplitude, a ring a negative one. Alice holds the first digit of each column, Bob the second."
+/>
 
-All four are distinct, mutually orthogonal states (the fourth
+All four are distinct, mutually orthogonal states: two rows either share no
+column, or share both columns and differ in one sign. (The fourth
 carries an overall $-1$ phase, unobservable on its own and irrelevant to
-what follows). Alice now sends Bob her one qubit, qubit 0, over an ordinary
-quantum channel. That's the entire transmission: **one qubit**, regardless
-of which of the four messages she's sending.
+what follows.) Alice now sends Bob her one qubit, qubit 0, over an ordinary
+quantum channel. **One qubit** is all she transmits, whichever of the four
+messages she's sending.
 
 <PredictBeforeReveal
   question="Alice's qubit has just arrived. Before running any decode circuit, Bob measures that qubit on its own, in the computational basis. What does he see?"
@@ -174,24 +185,17 @@ of which of the four messages she's sending.
     { label: "Nothing at all, since measuring it would destroy the message first", value: "nothing" },
   ]}
   correctValue="random"
-  explanation="0 or 1 with probability 1/2, and the distribution is exactly the same for all four messages: qubit 0 of |Φ+⟩, |Ψ+⟩, |Φ−⟩ and −|Ψ−⟩ all give 50/50. The two bits are not written on the qubit that travelled. They are written in how that qubit relates to the one Bob already had, which is why the decode circuit below has to act on both qubits at once, and why no measurement Bob could have made before Alice's qubit arrived would have told him anything either."
+  explanation="0 or 1 with probability 1/2, and the distribution is exactly the same for all four messages: qubit 0 of $|\Phi^{+}\rangle$, $|\Psi^{+}\rangle$, $|\Phi^{-}\rangle$ and $-|\Psi^{-}\rangle$ all give 50/50. The two bits are not written on the qubit that traveled. They are written in how that qubit relates to the one Bob already had, which is why the decode circuit below has to act on both qubits at once, and why no measurement Bob could have made before Alice's qubit arrived would have told him anything either."
 />
 
-### Bob decodes: the teleportation circuit, reversed
+### Bob decodes with a Bell-basis measurement
 
 Bob now holds both qubits. Quantum Teleportation's mid-protocol step
 applied $\text{CNOT}(0,1)$ then $H$ on qubit 0 to *disentangle* a message
 qubit from a Bell pair before measuring. Bob runs that same circuit here,
 and because $H$ and $\text{CNOT}$ are each their own inverse, this is
 the adjoint of the $H$-then-$\text{CNOT}$ circuit that built the
-Bell pair in the first place:
-
-<div className="not-prose my-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <QuantumStateDisplay state={decodedStates[0]} label="Decoded 00" />
-  <QuantumStateDisplay state={decodedStates[1]} label="Decoded 01" />
-  <QuantumStateDisplay state={decodedStates[2]} label="Decoded 10" />
-  <QuantumStateDisplay state={decodedStates[3]} label="Decoded 11" />
-</div>
+Bell pair in the first place.
 
 Every one of the four decodes to the corresponding computational basis
 state with probability 1 (the $11$ case lands on $-\vert11\rangle$, same
@@ -200,70 +204,64 @@ measures both qubits and reads off the two bits Alice sent, every
 time, with no ambiguity.
 
 Here is the whole protocol as one circuit. Step through Alice's four
-possible messages below and watch only the middle of the circuit change:
-zero, one, or two gates depending on which two bits she's sending. The
-preparation at the start and Bob's decode at the end never move.
+possible messages below and watch only the middle of the circuit change: an
+$I$ box (do nothing), one gate or two, depending on which two bits she's
+sending. The preparation at the start and Bob's decode at the end never move.
 
-<InteractiveSection title="Step through all four messages" description="Scrub across the four messages Alice can send. The H-then-CNOT preparation (start) and CNOT-then-H decode (end) stay fixed; only the encoding gates in between change, zero gates for 00, growing to two for 11.">
-  <CircuitDiagramExplorer frames={circuitFramesByMessage} sliderLabel="Message" />
+<InteractiveSection title="The protocol as one circuit" description="The H-then-CNOT preparation at the start and Bob's CNOT-then-H decode at the end stay fixed. Only Alice's gates between them change: an I box (do nothing) for 00, two gates for 11. Both wires are drawn from preparation onward, so the trip of Alice's qubit to Bob is not shown.">
+  <CircuitDiagramExplorer frames={circuitFramesByMessage} sliderLabel="Message" zeroed />
 </InteractiveSection>
 
 The first two gates are the $H$-then-$\text{CNOT}$ preparation from the
 section above. The last two gates before measurement, Bob's decode, are
 $\text{CNOT}$-then-$H$: the same two gates as the preparation, in
-the opposite order. That mirror-image relationship is why the
-decode undoes the preparation regardless of how many gates Alice's
-encoding step inserted in between.
+the opposite order. Because the two halves mirror each other, the decode is
+still the inverse of the preparation, whatever Alice's encoding step inserts
+in between.
 
-### Why the pair has to be entangled, not merely in superposition
+### Why superposition alone is not enough
 
 This only works because Alice's gate acts on a qubit that starts
 *entangled* with Bob's, not merely in superposition. Replace the true Bell
-pair with the unentangled product state $\vert+\rangle\otimes\vert0\rangle$
+pair with the unentangled product state $\vert{+}\rangle\otimes\vert0\rangle$
 (qubit 0 measured alone is still $50/50$, exactly as it was, but qubit 1 is
 no longer correlated with it), leave Alice's gate at $I$ (message $00$),
-and run Bob's identical decode circuit:
-
-<QuantumStateDisplay state={noEntanglementDecoded} label="Bob's decode circuit applied to a product state instead of a Bell pair" />
-
+and run Bob's identical decode circuit.
 Instead of landing on $\vert00\rangle$ with certainty, Bob gets a uniform
-$25\%$ chance of each of the four outcomes: no information survives.
-Superposition on Alice's qubit alone was never the resource; the
-entanglement between the two qubits is.
+$25\%$ chance of each of the four outcomes (the fifth setting of the chart
+below), and the same is true whichever
+of the four gates Alice applies, so this decoder tells him nothing. (A
+different measurement on Alice's qubit could still recover one bit, as any
+lone qubit can carry, but never two.)
+The protocol runs on the entanglement between the two qubits. Superposition
+on Alice's qubit alone does not supply it.
 
-<InteractiveSection title="Compare all four messages, and the entanglement-free failure case" description="Scrub through the four real messages Alice can send with a genuine shared Bell pair, each recovered by Bob with certainty, then the fifth frame: the identical decode circuit run on a qubit pair that was never entangled in the first place. Watch the sharp single-outcome bars collapse into a flat, uninformative 25 percent each.">
+<InteractiveSection title="Bob's outcomes, with and without entanglement" description="Over a shared Bell pair each of the four messages gives one certain outcome. The fifth setting runs the same decode circuit on two qubits that were never entangled, and the four outcomes are flat at 25 percent each.">
   <BarChartExplorer
+    xName="decoded outcome"
+    yName="probability"
+    percent
     frames={superdenseFrames}
     sliderLabel="Message / entanglement"
-    ariaLabel="Bob's decoded measurement probabilities over the four two-bit outcomes 00, 01, 10, 11, for each of Alice's four real messages sent over a genuine shared Bell pair, plus a fifth comparison case using an unentangled product state"
+    ariaLabel="Bob's decoded measurement probabilities over the four two-bit outcomes 00, 01, 10, 11, for each of Alice's four messages sent over a shared Bell pair, plus a fifth comparison case using an unentangled product state"
     maxValue={1}
   />
 </InteractiveSection>
 
-Every bar above comes from the platform's own `applySingleQubitGate`,
-`applyCNOT`, and `.probabilities()`, run on Alice's four real encodings
-and Bob's real decode circuit, not a picture of what they're claimed to
-do. The final, flat frame is the same engine applied to a deliberately
-unentangled input, making the necessity of entanglement a computed result
-rather than an assertion.
+## Does superdense coding break the Holevo bound?
 
-## The Holevo bound, respected on both counts
-
-No communication law is broken here. The <Term id="holevo-quantity">Holevo bound</Term> limits how much
-classical information a *single* qubit can carry *on its own* to one bit;
-superdense coding respects it once the accounting includes both qubits the
-protocol uses. Distributing the Bell pair required sending one qubit (from
+No. The <Term id="holevo-quantity">Holevo bound</Term> limits how much classical information a *single*
+qubit can carry *on its own* to one bit, and superdense coding respects it
+once both of the protocol's qubits are counted. Distributing the Bell pair required sending one qubit (from
 whoever prepared it to whichever of Alice or Bob did not have it), and the
 message required a second, Alice's. Two qubits of quantum communication
 carried two classical bits: one bit per qubit on average, which is what
-Holevo demands.
+Holevo demands. Laid out in time, the two qubits look like this.
 
-What superdense coding buys is timing. The entanglement-distributing qubit
-can be sent long before Alice knows what she wants to say, so at the moment
-of the message only one additional qubit has to move.
+<SuperdenseTimeline />
 
 <InsightBlock>
-Superdense coding does not beat the one-bit-per-qubit bound. It moves half the cost earlier in time, to a moment when nobody yet knows what the message will be.
+Superdense coding does not beat the one-bit-per-qubit bound. It moves half the cost earlier in time, to a moment when nobody yet knows what the message will be: the entanglement-distributing qubit can be sent long before Alice decides what to say.
 </InsightBlock>
 
 ## Verifying one row of the table by hand
@@ -273,28 +271,39 @@ half of $\vert\Phi^+\rangle=\frac{1}{\sqrt2}(\vert00\rangle+\vert11\rangle)$
 gives $-\vert\Psi^-\rangle$, and that Bob's decode circuit recovers
 $\vert11\rangle$.**
 
-Apply $Z$ to qubit 0 first: $Z\vert0\rangle=\vert0\rangle$ and
-$Z\vert1\rangle=-\vert1\rangle$, so
-$\frac{1}{\sqrt2}(\vert00\rangle+\vert11\rangle)\to\frac{1}{\sqrt2}(\vert00\rangle-\vert11\rangle)=\vert\Phi^-\rangle$.
-Then apply $X$ to qubit 0: $X\vert0\rangle=\vert1\rangle$ and
-$X\vert1\rangle=\vert0\rangle$, so
-$\frac{1}{\sqrt2}(\vert00\rangle-\vert11\rangle)\to\frac{1}{\sqrt2}(\vert10\rangle-\vert01\rangle)=-\frac{1}{\sqrt2}(\vert01\rangle-\vert10\rangle)=-\vert\Psi^-\rangle$,
-matching `encodedStates[3]` above exactly.
+Apply $Z$ to qubit 0 first, which leaves $\vert0\rangle$ alone and sends
+$\vert1\rangle$ to $-\vert1\rangle$. Then apply $X$ to qubit 0, which swaps
+$\vert0\rangle$ and $\vert1\rangle$.
 
-For the decode, apply $\text{CNOT}(0,1)$ to
-$-\frac{1}{\sqrt2}(\vert01\rangle-\vert10\rangle)$: the $\vert01\rangle$
-term has control qubit $0$, so target qubit 1 is untouched, staying
-$\vert01\rangle$; the $\vert10\rangle$ term has control qubit $1$, so
-target flips, $\vert10\rangle\to\vert11\rangle$. Result:
-$-\frac{1}{\sqrt2}(\vert01\rangle-\vert11\rangle)$. Now apply $H$ to qubit
-0: on the $\vert0\rangle$-control terms, $H\vert0\rangle=\frac{1}{\sqrt2}(\vert0\rangle+\vert1\rangle)$
-contributes to $\vert01\rangle$; on the $\vert1\rangle$-control term,
-$H\vert1\rangle=\frac{1}{\sqrt2}(\vert0\rangle-\vert1\rangle)$ contributes
-to $-\vert11\rangle$. Collecting terms exactly cancels every amplitude
-except $-\vert11\rangle$, matching `decodedStates[3]` above: Bob measures
-$11$ with certainty, up to the unobservable overall minus sign.
+$$
+\begin{aligned}
+\vert\Phi^+\rangle &\xrightarrow{\;Z\;} \frac{1}{\sqrt2}(\vert00\rangle-\vert11\rangle) = \vert\Phi^-\rangle \\
+&\xrightarrow{\;X\;} \frac{1}{\sqrt2}(\vert10\rangle-\vert01\rangle) = -\vert\Psi^-\rangle
+\end{aligned}
+$$
 
-## She sends exactly one qubit
+That is the fourth row of the grid above.
+
+For the decode, start from
+$-\vert\Psi^-\rangle=-\frac{1}{\sqrt2}(\vert01\rangle-\vert10\rangle)$ and
+apply $\text{CNOT}(0,1)$. The $\vert01\rangle$ term has control qubit $0$, so
+it stays $\vert01\rangle$. The $\vert10\rangle$ term has control qubit $1$, so
+its target flips to give $\vert11\rangle$. Then apply $H$ to qubit 0, using
+$H\vert0\rangle=\frac{1}{\sqrt2}(\vert0\rangle+\vert1\rangle)$ and
+$H\vert1\rangle=\frac{1}{\sqrt2}(\vert0\rangle-\vert1\rangle)$.
+
+$$
+\begin{aligned}
+-\vert\Psi^-\rangle &\xrightarrow{\;\text{CNOT}\;} -\frac{1}{\sqrt2}(\vert01\rangle-\vert11\rangle) \\
+&\xrightarrow{\;H\;} -\tfrac12(\vert01\rangle+\vert11\rangle)+\tfrac12(\vert01\rangle-\vert11\rangle) \\
+&= -\vert11\rangle
+\end{aligned}
+$$
+
+The $\vert01\rangle$ terms cancel, and Bob measures $11$ with certainty, up to
+the unobservable overall minus sign.
+
+## Common misconceptions
 
 <Callout type="warning">
 **"Alice sends two qubits."** She sends exactly one: her own half of the
@@ -315,12 +324,11 @@ speed; nothing about entanglement changes that.
 **"Bob can decode by measuring his qubit alone, without waiting for
 Alice's."** Before Alice's qubit arrives, Bob holds only half of an
 entangled pair; measuring it alone gives a uniformly random bit no matter
-what gate Alice applied; see Bell States and Entanglement for why either
-half of an entangled pair, measured on its own, is a uniformly random bit. The two bits only become readable once both qubits are back
+what gate Alice applied, as in [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement). The two bits only become readable once both qubits are back
 together for the joint decode circuit.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify the $01$ row: show that applying $X$ to qubit 0 of
    $\vert\Phi^+\rangle$ gives $\vert\Psi^+\rangle$, and that Bob's decode
@@ -342,27 +350,30 @@ together for the joint decode circuit.
    $\vert11\rangle$. That leaves
 
    $$
-   \frac{\vert01\rangle+\vert11\rangle}{\sqrt2} = \frac{\vert0\rangle+\vert1\rangle}{\sqrt2}\otimes\vert1\rangle = \vert+\rangle\otimes\vert1\rangle .
+   \begin{aligned}
+   \frac{\vert01\rangle+\vert11\rangle}{\sqrt2} &= \frac{\vert0\rangle+\vert1\rangle}{\sqrt2}\otimes\vert1\rangle \\
+   &= \vert{+}\rangle\otimes\vert1\rangle .
+   \end{aligned}
    $$
 
-   The CNOT has done the essential work: the state is a product again, and
-   qubit 1 already carries the second bit. Now $H$ on qubit 0 sends
-   $\vert+\rangle$ to $\vert0\rangle$, giving $\vert01\rangle$ exactly. The
-   engine returns probabilities $[0,1,0,0]$.
+   After the CNOT the state is a product again, and qubit 1 already carries
+   the second bit. Now $H$ on qubit 0 sends $\vert{+}\rangle$ to
+   $\vert0\rangle$, giving $\vert01\rangle$. The probabilities are
+   $[0,1,0,0]$.
 
-   Watching the entanglement disappear at the CNOT is the clearest way to
-   see why the decode is the preparation circuit run backwards. Preparation
+   The entanglement disappears at the CNOT, which shows why the decode is the
+   preparation circuit run backwards. Preparation
    was $H$ then CNOT, taking a product state to a Bell state. Decoding is
    CNOT then $H$, taking a Bell state back to a product state. Each gate is
    its own inverse, so reversing the order inverts the whole circuit, and
-   Alice's gate in the middle survives as a relabelling of which product
+   Alice's gate in the middle survives as a relabeling of which product
    state you come back to.
 
-   The wrong turn is applying the CNOT to the whole state as if it acted on
-   qubit 0. It leaves qubit 0 alone in every term; what changes is qubit 1.
-   A student who flips the control instead reaches
-   $\vert11\rangle$ and $\vert00\rangle$, then finds the $H$ does not
-   produce a definite answer, which is the symptom rather than the cause.
+   A common mistake is to apply the CNOT as if it changed qubit 0. It leaves
+   qubit 0 alone in every term; what changes is qubit 1. If you swap control
+   and target you get $\vert11\rangle$ and $\vert10\rangle$, and then the $H$
+   no longer produces a definite answer. That failure is the symptom, and the
+   swapped control is the cause.
 
    </details>
 
@@ -387,30 +398,27 @@ together for the joint decode circuit.
    change that, because $(U\otimes I)$ leaves her in the same
    $4$-dimensional space she started in.
 
-   So the four Bell states are not one clever choice among many. They are a
-   complete orthonormal basis of the space, which is the maximum a
-   two-qubit system offers, and the protocol is optimal rather than merely
-   ingenious. Scaling up says the same thing: sharing $n$ entangled pairs
-   and sending $n$ qubits transmits $2n$ bits, never more.
+   The four Bell states form a complete orthonormal basis of that space, and
+   no two-qubit system offers more orthogonal states than that, which makes
+   the protocol optimal. Scaling up gives the same answer: sharing $n$
+   entangled pairs and sending $n$ qubits transmits $2n$ bits, never more.
 
-   The $Y$ check is the useful test of whether the reasoning is really
-   about orthogonality rather than about the specific gate names. Since
-   $Y = iXZ$, applying $Y$ to Alice's half gives $i$ times what $Z$-then-$X$
+   $Y$ tests whether the argument rests on orthogonality or on the particular
+   gate names. Since $Y = iXZ$, applying $Y$ to Alice's half gives $i$ times what $Z$-then-$X$
    gives, so the joint state is $-i\vert\Psi^-\rangle$ and Bob decodes to
-   $-i\vert11\rangle$: message $11$, engine confirmed, identical to the
-   $ZX$ row. The overall phase is unobservable, so $Y$ is not a fifth
-   message; it is the fourth message written differently. Alice's real
-   freedom is a choice of four mutually orthogonal *directions*, and phases
-   along those directions buy nothing.
+   $-i\vert11\rangle$: message $11$, identical to the $ZX$ row. The overall
+   phase is unobservable, so $Y$ is not a fifth message; it is the fourth
+   message written differently. Alice is free to choose among four mutually
+   orthogonal *directions*, and phases along those directions carry no
+   message.
 
-   The wrong turn is to reason that a continuum of unitaries must give a
-   continuum of messages, since Alice has three real parameters to play
-   with and could surely encode more than two bits in them. She can indeed
-   produce a continuum of distinct joint states. What she cannot do is make
-   more than four of them mutually orthogonal, and without orthogonality
+   It's tempting to argue that Alice has three real parameters to play with,
+   and that a continuum of unitaries must give a continuum of messages. She can
+   indeed produce a continuum of distinct joint states. What she cannot do is
+   make more than four of them mutually orthogonal, and without orthogonality
    Bob's decoding stops being certain. Near-orthogonal states can be
-   distinguished most of the time, which is a real and studied setting, but
-   it is no longer the exact protocol this lesson derives.
+   distinguished most of the time, and that setting has been studied, but it is
+   no longer the exact protocol above.
 
    </details>
 
@@ -435,8 +443,8 @@ together for the joint decode circuit.
    At the moment the message exists, superdense coding moves $2$ classical
    bits for the price of $1$ qubit, twice what a lone qubit could carry
    unaided. Teleportation moves a full qubit state for the price of $2$
-   classical bits and no quantum channel at all, which is the more
-   remarkable of the two, since a qubit state is a pair of continuous
+   classical bits and no quantum channel at all. That is the more
+   surprising of the two, since a qubit state is a pair of continuous
    amplitudes and $2$ classical bits are nowhere near enough to describe
    them. Both are paid for out of a shared resource that was banked before
    anyone knew what the message would be. The two protocols are near
@@ -454,12 +462,11 @@ together for the joint decode circuit.
    per qubit was never violated at any point; superdense coding only moves
    half the cost earlier in time.
 
-   The wrong turn is describing superdense coding as "sending two bits with
-   one qubit" full stop, without the earlier shipment in the ledger. Stated
-   that way it does contradict the Holevo bound, and a reader who accepts
-   it has been taught something false. The correct claim is a scheduling
-   claim: two qubits total, one of which can be sent at a convenient
-   moment long before the message exists.
+   Watch the phrase "sending two bits with one qubit". Without the earlier
+   shipment in the ledger it does contradict the Holevo bound, and anyone who
+   accepts it that way has been taught something false. The correct version is
+   about scheduling: two qubits in total, one of which can be sent at a
+   convenient moment long before the message exists.
 
    </details>
 
@@ -487,35 +494,37 @@ together for the joint decode circuit.
    so, using $(\cos\theta\pm\sin\theta)^2 = 1 \pm \sin 2\theta$,
 
    $$
-   P(00) = \frac{1+\sin 2\theta}{2}, \qquad P(10) = \frac{1-\sin 2\theta}{2}, \qquad P(01) = P(11) = 0 .
+   \begin{gathered}
+   P(00) = \frac{1+\sin 2\theta}{2} \\
+   P(10) = \frac{1-\sin 2\theta}{2} \\
+   P(01) = P(11) = 0 .
+   \end{gathered}
    $$
 
    At $\theta = \pi/4$ the pair is $\vert\Phi^+\rangle$ and $\sin 2\theta = 1$,
    giving $P(00) = 1$: the protocol as derived, exact. At $\theta = \pi/8$,
    $\sin 2\theta = \tfrac{1}{\sqrt2}$, giving $P(00) \approx 0.854$ and
-   $P(10) \approx 0.146$. Bob is wrong about one bit in seven, and no
-   change to his decode circuit repairs it. The engine confirms both, and
-   reports the pair's entanglement entropy at $\theta = \pi/8$ as $0.601$
-   bits rather than the full $1$ bit.
+   $P(10) \approx 0.146$. Bob reads Alice's first bit wrong about one time
+   in seven, and no change to his decode circuit repairs it. At
+   $\theta = \pi/8$ the pair's entanglement entropy is $0.601$ bits, short of
+   the full $1$ bit.
 
-   That is the comparison the question is after. Bob's success tracks the
-   entanglement in the pair, not the superposition in Alice's qubit. Push
-   to $\theta = 0$ and the pair is $\vert00\rangle$, with no entanglement
-   at all, and the formula gives $P(00) = P(10) = \tfrac12$: Bob learns
-   Alice's second bit for free, since qubit 1 is definitely $\vert0\rangle$
-   in that case, and nothing whatsoever about her first. Entanglement is
-   not a switch that is on or off. It is a quantity, and the protocol's
-   fidelity degrades continuously with it.
+   Bob's success tracks the entanglement in the pair, not the superposition in
+   Alice's qubit. Push to $\theta = 0$ and the pair is $\vert00\rangle$, with
+   no entanglement at all, and the formula gives $P(00) = P(10) = \tfrac12$:
+   Bob learns Alice's second bit for free, since qubit 1 is definitely
+   $\vert0\rangle$ in that case, and nothing about her first. Entanglement
+   comes in amounts, and the protocol's fidelity degrades continuously with it.
 
-   The wrong turn is expecting the failure to look like the lesson's
-   entanglement-free frame, a flat $25\%$ on all four outcomes. That frame
-   used $\vert+\rangle\otimes\vert0\rangle$, a different unentangled state,
-   whose superposition on qubit 0 is what smears Bob's readout across all
-   four outcomes. The $\theta = 0$ case here has no superposition either,
-   so two of the four outcomes stay at zero. Two different product states,
-   two different failure patterns, and neither carries any information
-   about Alice's first bit. That is the sign that the missing ingredient in
-   both cases is the same one, and it is not superposition.
+   You might expect the failure to look like the entanglement-free frame above,
+   a flat $25\%$ on all four outcomes. That frame used
+   $\vert{+}\rangle\otimes\vert0\rangle$, a different unentangled state, whose
+   superposition on qubit 0 is what smears Bob's readout across all four
+   outcomes. The $\theta = 0$ case here has no superposition either, which is
+   why two of the four outcomes stay at zero. The two product states fail in
+   different patterns, and in neither does Bob's readout say anything about
+   Alice's first bit. The missing ingredient is the same in both cases, and it
+   is not superposition.
 
    </details>
 
@@ -526,31 +535,19 @@ together for the joint decode circuit.
 - Alice applies one of four fixed gates, $I$, $X$, $Z$, or $Z$ then $X$,
   to her half of a pre-shared Bell pair, chosen by the two classical bits
   she wants to send, and transmits only that one qubit.
-- The four resulting joint states are exactly the four Bell states (one up
-  to an unobservable global phase), computed directly and shown to be
-  mutually distinguishable.
+- The four resulting joint states are the four Bell states (one up to an
+  unobservable global phase), and they are mutually distinguishable.
 - Bob's decode circuit, $\text{CNOT}(0,1)$ then $H$ on qubit 0, is the
   exact inverse of the $H$-then-$\text{CNOT}$ circuit that built the pair,
   and recovers both bits with certainty.
 - Removing the entanglement (a product state whose qubit 0 still measures
   $50/50$ on its own) collapses Bob's result to a flat, uninformative $25\%$
-  per outcome, a computed demonstration that entanglement, not mere
-  superposition, is the resource superdense coding spends.
+  per outcome. The resource superdense coding spends is entanglement, and
+  superposition alone is not enough.
 - No communication bound is violated: counting the Bell-pair-distributing
   qubit alongside the message qubit, two qubits of quantum communication
   carried two classical bits, which is Holevo's limit.
 
-## The same toolkit with no entanglement at all
-
-<NextDiscovery>
-A related protocol built from the same toolkit, single-qubit gates and
-measurement, but with no shared entanglement at all, is [BB84: Quantum
-Key Distribution](/lessons/quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution): where superdense coding uses one entangled pair to
-send twice the classical information a single qubit could otherwise carry,
-BB84 uses no entanglement to let two parties detect, rather than prevent,
-anyone trying to read their qubits in transit.
-
-This protocol is re-derived in the density-matrix/channel formalism,
-including an exact, computed success-probability formula for a dephased
-shared Bell pair, in [Rigorous Teleportation and Superdense Coding](/lessons/quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding).
-</NextDiscovery>
+[Rigorous Teleportation and Superdense Coding](/lessons/quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding)
+derives this protocol again with density matrices and channels, including an
+exact success-probability formula for a dephased shared Bell pair.

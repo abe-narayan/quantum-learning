@@ -1,42 +1,20 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { createGrid } from "@/lib/quantum/wavefunction";
-import { finiteSquareWellPotential, finiteSquareWellGroundStateEnergy } from "@/lib/quantum/potentials";
-import { PotentialDiagram } from "@/components/visualizations/PotentialDiagram";
+import { finiteSquareWellGroundStateEnergy } from "@/lib/quantum/potentials";
+import { FiniteWellStates, LayeredWell } from "@/components/visualizations/lazy";
+import { EquationReveal } from "@/components/narrative/EquationReveal";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/one-dimensional-systems/the-finite-square-well-setting-up-the-equation"
 );
 
-export const finiteWellGrid = createGrid(256, 0.1);
-export const finiteWellShape = finiteSquareWellPotential(finiteWellGrid, 2, 4);
-
-export const finiteWellGroundEnergy = finiteSquareWellGroundStateEnergy(2, 4);
-export const finiteWellK = Math.sqrt(2 * (finiteWellGroundEnergy + 4));
-export const finiteWellKappa = Math.sqrt(-2 * finiteWellGroundEnergy);
-export const finiteWellAmplitudeB = Math.cos(finiteWellK * 2) * Math.exp(finiteWellKappa * 2);
-export const finiteWellRawWavefunction = finiteWellGrid.x.map((x) =>
-  Math.abs(x) <= 2 ? Math.cos(finiteWellK * x) : finiteWellAmplitudeB * Math.exp(-finiteWellKappa * Math.abs(x))
-);
-export const finiteWellNormSquared = finiteWellRawWavefunction.reduce(
-  (sum, psi) => sum + psi * psi * finiteWellGrid.dx,
-  0
-);
-export const finiteWellWavefunction = finiteWellRawWavefunction.map((psi) => psi / Math.sqrt(finiteWellNormSquared));
-export const finiteWellDepth = 4;
-export const finiteWellWavefunctionScale = finiteWellDepth / 4;
-export const finiteWellWavefunctionOverlay = finiteWellWavefunction.map(
-  (psi) => finiteWellGroundEnergy + psi * finiteWellWavefunctionScale
-);
-
 export const finiteWellHalfWidths = [1, 2, 3];
-export const finiteWellDepths = Array.from({ length: 40 }, (_, i) => 0.5 + (i / 39) * 49);
+export const finiteWellDepths = Array.from({ length: 40 }, (_, i) => 0.5 + (i / 39) ** 2 * 49);
 export const finiteWellKFrames = finiteWellHalfWidths.map((a) => ({
   paramLabel: `a = ${a}`,
   series: [
     {
       label: "k (ground state)",
-      color: "brand",
       points: finiteWellDepths.map((v0) => ({
         x: v0,
         y: Math.sqrt(2 * (finiteSquareWellGroundStateEnergy(a, v0) + v0)),
@@ -44,7 +22,7 @@ export const finiteWellKFrames = finiteWellHalfWidths.map((a) => ({
     },
     {
       label: "π/(2a), infinite-well limit",
-      color: "muted",
+      role: "reference",
       points: [
         { x: finiteWellDepths[0], y: Math.PI / (2 * a) },
         { x: finiteWellDepths[finiteWellDepths.length - 1], y: Math.PI / (2 * a) },
@@ -56,7 +34,7 @@ export const finiteWellKFrames = finiteWellHalfWidths.map((a) => ({
 export const lessonMeta = {
   title: "The Finite Square Well: Setting Up the Equation",
   description:
-    "Unlike the infinite well's hard walls, a finite-depth well lets the wavefunction leak into the classically forbidden region. Deriving the resulting transcendental quantization condition from boundary matching alone.",
+    "How the wavefunction leaks into the walls, and the equation for the energies that follows.",
   course: "one-dimensional-systems",
   module: "the-finite-square-well-setting-up-the-equation",
   order: 1,
@@ -68,75 +46,84 @@ export const lessonMeta = {
   ],
   objectives: [
     "Write the three-region solution for a finite square well's bound states",
-    "Apply continuity of psi and psi' to derive the even-parity transcendental quantization condition",
+    "Apply continuity of $\\psi$ and $\\psi'$ to derive the even-parity transcendental quantization condition",
     "Explain why this equation has no closed-form solution, unlike the infinite well's",
   ],
 };
 
 <LessonHook eyebrow="Finite walls cost you the closed form">
-The infinite square well's walls are an idealization: no real potential is infinite. Make the walls finite and the <Term id="wavefunction">wavefunction</Term> stops vanishing at the boundary, which costs you the closed-form answer.
+No real potential is infinite. Molecular beam epitaxy grows semiconductor structures a few atomic layers thick that act as wells of finite depth. In a finite well the <Term id="wavefunction">wavefunction</Term> no longer vanishes at the walls. That change costs you the closed-form answer of the infinite well.
 </LessonHook>
 
-## Swapping hard walls for walls that leak
+## From the infinite well to the finite well
 
-This lesson swaps the infinite well's hard walls for walls of finite
-depth $V_0$, and the wavefunction responds by leaking into them. The
-Tunneling and the Finite Barrier lesson already showed *why* a classically
-forbidden region allows a nonzero, exponentially decaying wavefunction
-rather than a zero one; this lesson applies that same mechanism to a
-*bound* state instead of a barrier.
+Give the walls a finite depth $V_0$ and the wavefunction leaks into them.
+Tunneling and the Finite Barrier showed *why* a classically forbidden
+region allows a nonzero, exponentially decaying wavefunction rather than
+a zero one, and the same mechanism now acts on a *bound* state instead of
+a barrier.
+
+One such structure is a thin layer of gallium arsenide (GaAs) grown between
+layers of aluminum gallium arsenide (AlGaAs). A conduction electron has less
+energy in the GaAs than on either side, so along the growth direction it
+meets a well of finite depth.
+
+<LayeredWell />
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/1/16/Molecular_beam_epitaxy_system.jpg"
-  alt="A researcher at Sandia National Laboratories standing beside a molecular beam epitaxy (MBE) system used to grow layered semiconductor crystal structures"
-  caption="A real finite square well: molecular beam epitaxy grows semiconductor heterostructures a few atomic layers thick, physically realizing the finite-depth potential well this lesson derives the quantization condition for."
-  credit="U.S. Department of Energy (ENERGY.GOV) / Sandia National Laboratories"
+  src="/images/photos/molecular-beam-epitaxy-system.webp"
+  width={1280}
+  height={971}
+  alt="A researcher in a white coat and cap taking notes beside a large metal vacuum system bristling with ports, tubes and flanges"
+  caption="A molecular beam epitaxy system at Sandia National Laboratories. It grows a semiconductor crystal a few atomic layers at a time, and a thin layer with a narrower band gap, set between layers with a wider one, is a finite square well for the electrons in it."
+  title="Molecular beam epitaxy system"
+  credit="U.S. Department of Energy"
   creditUrl="https://commons.wikimedia.org/wiki/File:Molecular_beam_epitaxy_system.jpg"
   license="Public domain"
+  changes="resized"
 />
 
-## Oscillating inside, decaying outside
+## What a bound state looks like
 
 Picture the well the same way as before, a dip in potential energy from
 $-a$ to $a$, but now only $V_0$ deep, not infinitely deep. A particle
 with energy $E$ satisfying $-V_0<E<0$ (bound, but not infinitely
-confined) has real oscillatory behavior *inside* the well and
-exponentially decaying behavior *outside* it, on both sides. At
-$x=\pm a$ the wavefunction is no longer forced to zero; it is only
-small.
+confined) has a wavefunction that oscillates *inside* the well and decays
+exponentially *outside* it, on both sides. At $x=\pm a$ the wavefunction
+is no longer forced to zero; it's just small there.
 
-## Three regions, matched at the boundary
+These bound states, with their separate energies, are the $E<0$ part of the
+answer. For every $E>0$ the same equation also has solutions, which keep
+oscillating out to infinity on both sides, so the energy there is continuous.
+Which kind you have depends on how $E$ compares with $V$ far away, wherever you
+happen to look. A bound state has one energy, inside the well and in its tails.
 
-### Three regions, two kinds of solution
+## Solving the well region by region
 
-Take the well as $V(x)=-V_0$ for $|x|<a$, $V(x)=0$ for $|x|>a$ (matching
-this platform's `finiteSquareWellPotential` convention exactly). Concretely,
+### The wavefunction inside and outside the well
+
+Take the well as $V(x)=-V_0$ for $|x|<a$, $V(x)=0$ for $|x|>a$. Concretely,
 for $a=2$, $V_0=4$:
 
-<PotentialDiagram
-  xValues={[...finiteWellGrid.x]}
-  potential={finiteWellShape}
-  wavefunction={finiteWellWavefunctionOverlay}
-  energyLine={finiteWellGroundEnergy}
-  ariaLabel="A finite square well of depth 4 and half-width 2, flat at V=0 outside and V=-4 inside, with the ground-state energy level and its wavefunction overlaid riding that level: a cosine bump inside the well smoothly meeting decaying exponential tails outside at x=-2 and x=2"
-/>
+<FiniteWellStates />
 
 Solving the boxed transcendental equation below for this well's
 parameters gives a ground-state energy of $E_0\approx-3.778$ (in these
-natural units): only slightly above the well floor at $-4$, consistent
-with a state that is bound but leaks substantially into the classically
-forbidden region on either side.
+natural units): only slightly above the well floor at $-4$. The state sits
+deep in the well, so only about $1\%$ of its probability (both sides
+together) lies in the classically forbidden region. The second state shown, $E_1\approx-3.120$, is
+odd and puts about $4\%$ of its probability outside.
 
-Unlike the infinite well's vertical walls, this dip has finite depth,
-which is what makes the outside region merely *unlikely* rather than
-strictly forbidden. A bound state has $-V_0<E<0$. Define
+A bound state has $-V_0<E<0$. Define
 
 $$
-k \equiv \sqrt{2(E+V_0)} \quad(\text{inside, oscillatory}), \qquad \kappa \equiv \sqrt{-2E} \quad(\text{outside, decaying})
+\begin{aligned}
+k &\equiv \sqrt{2(E+V_0)} \quad(\text{inside, oscillatory}) \\
+\kappa &\equiv \sqrt{-2E} \quad(\text{outside, decaying})
+\end{aligned}
 $$
 
-(natural units, $\hbar=m=1$, matching every potential this platform's
-engine works in). Inside the well, the time-independent Schrödinger
+(natural units, $\hbar=m=1$). Inside the well, the time-independent Schrödinger
 equation gives $\psi''=-k^2\psi$ (oscillatory, exactly as in the infinite
 well); outside, $\psi''=\kappa^2\psi$ (decaying, exactly as in the
 classically forbidden region of the Tunneling lesson). The physically
@@ -160,27 +147,35 @@ $$
 
 Continuity of $\psi$ and $\psi'$ at $x=a$ (required for the Schrödinger
 equation's second derivative to stay well-defined, the same requirement
-used in the Tunneling lesson):
+used in the Tunneling lesson) gives two equations, the first from $\psi$
+and the second from $\psi'$:
 
 $$
-A\cos(ka) = B\,e^{-\kappa a} \qquad\text{(continuity of $\psi$)}
-$$
-
-$$
--Ak\sin(ka) = -B\kappa\,e^{-\kappa a} \qquad\text{(continuity of $\psi'$)}
+\begin{aligned}
+A\cos(ka) &= B\,e^{-\kappa a} \\
+-Ak\sin(ka) &= -B\kappa\,e^{-\kappa a}
+\end{aligned}
 $$
 
 Dividing the second equation by the first eliminates both unknown
 amplitudes $A,B$ entirely:
 
+<EquationReveal terms={[
+  { id: "k", symbol: "$k$", gloss: "the wavenumber inside the well, where the wavefunction oscillates," },
+  { id: "kappa", symbol: "$\\kappa$", gloss: "the rate at which the wavefunction decays outside it," },
+  { id: "a", symbol: "$a$", gloss: "the half-width of the well." },
+]}>
+
 $$
 \boxed{\;k\tan(ka) = \kappa\;}
 $$
 
+</EquationReveal>
+
 This is the **transcendental quantization condition** for even-parity
 bound states. (The odd-parity case, using $\psi=A\sin(kx)$ inside,
-gives the companion equation $-k\cot(ka)=\kappa$ by an identical
-matching argument, not derived in full here, but the same mechanism.)
+gives the companion equation $-k\cot(ka)=\kappa$ by the same matching
+argument.)
 
 ### Why this has no closed form
 
@@ -194,33 +189,31 @@ solvable in closed form ($kL=n\pi$) *because* the outside region was
 forbidden outright, which removed the $\kappa$ side of the equation
 altogether.
 
-## Deeper or wider, and more tightly bound
+## How depth and width change the bound states
 
-The transcendental equation packages a real physical trade-off: a deeper
-or wider well (larger $V_0$ or $a$) pushes $k\tan(ka)$ and $\kappa$ into
-agreement at a lower (more negative) $E$, a more tightly bound state,
-matching intuition. One consequence is easy to miss: **a finite well
-supports only finitely many bound states** (possibly just one), unlike
-the infinite well's infinite ladder. That's a directly testable,
-qualitatively different prediction from the systems already solved.
+In the transcendental equation, a deeper or wider well (larger $V_0$ or
+$a$) pushes $k\tan(ka)$ and $\kappa$ into agreement at a lower (more
+negative) $E$. That is a more tightly bound state, as you would expect. A
+**finite well also supports only finitely many bound states** (possibly
+just one), unlike the infinite well's infinite ladder.
 
 <PredictBeforeReveal
-  question="Hold the half-width a fixed and let the well get deeper and deeper (V0 → ∞). What happens to the ground-state wavenumber k?"
+  question="Hold the half-width $a$ fixed and let the well get deeper and deeper ($V_0 \to \infty$). What happens to the ground-state wavenumber $k$?"
   options={[
-    { label: "k grows without bound", value: "diverges" },
-    { label: "k climbs toward π/(2a) and levels off there", value: "levels" },
-    { label: "k shrinks toward 0", value: "shrinks" },
-    { label: "k stays fixed no matter how deep the well gets", value: "fixed" },
+    { label: "$k$ grows without bound", value: "diverges" },
+    { label: "$k$ climbs toward $\\pi/(2a)$ and levels off there", value: "levels" },
+    { label: "$k$ shrinks toward $0$", value: "shrinks" },
+    { label: "$k$ stays fixed no matter how deep the well gets", value: "fixed" },
   ]}
   correctValue="levels"
-  explanation="Worked out below: as V0 → ∞, κ → ∞ forces tan(ka) → ∞, which happens at ka → π/2, i.e. k → π/(2a). That is the infinite well's own ground-state wavenumber. Drag the slider in the interactive further down and watch finiteSquareWellGroundStateEnergy trace out that approach for each half-width a."
+  explanation="As $V_0 \to \infty$, $\kappa \to \infty$ forces $\tan(ka) \to \infty$, which happens as $ka \to \pi/2$, so $k \to \pi/(2a)$. That is the infinite well's own ground-state wavenumber. The slider further down shows the same approach for each half-width $a$."
 />
 
-## Recovering the infinite well as the walls rise
+## The infinite-well limit
 
-**Confirm that as $V_0\to\infty$ (with $a$ fixed), the transcendental
-equation forces $k\to\pi/(2a)$, the infinite well's ground-state
-wavenumber.**
+**Example.** Take the limit $V_0\to\infty$ (with $a$ fixed) of the
+transcendental equation and compare it with the infinite well's ground
+state.
 
 Adding the squares of the two definitions above gives
 $k^2+\kappa^2=2(E+V_0)+(-2E)=2V_0$, so $\kappa=\sqrt{2V_0-k^2}$. As
@@ -230,39 +223,37 @@ The equation $k\tan(ka)=\kappa$ then forces $\tan(ka)\to\infty$, which
 happens exactly when $ka\to\pi/2$, i.e. $k\to\pi/(2a)$. Comparing to the infinite well's
 formula $k_n=n\pi/(2a)$ for a well of full width $2a$ (Infinite Square
 Well lesson, relabeled to this well's centered convention): that is the
-$n=1$ case, the ground state. The finite well's transcendental equation
-reduces to the already-solved infinite-well result in the appropriate
-limit, which is the consistency check any correct generalization has to
-pass.
+$n=1$ case, the ground state.
 
 <InteractiveSection
-  title="Slide a, watch k bend toward the infinite-well line"
-  description="Slide the well's half-width a and watch the ground-state wavenumber k bend toward the dashed π/(2a) line as the well deepens. That is the infinite-well limit the Worked Example derives, checked here against finiteSquareWellGroundStateEnergy at every depth along the curve."
+  title="Ground-state k against well depth"
+  description="Choose a half-width a. As the well deepens, $k$ rises toward the dashed line at $\pi/(2a)$, the infinite-well value. Each point is a numerical solution of the quantization condition."
 >
   <ParametricCurve
     frames={finiteWellKFrames}
     sliderLabel="Half-width a"
+    xAxisLabel="well depth V₀, natural units"
+    yAxisLabel="ground-state wavenumber k"
     ariaLabel="Ground-state wavenumber k against well depth V0, from 0.5 to 49.5, with a flat dashed line at the infinite-well value pi/(2a). Each frame shows k rising steeply at first and then flattening under that line without touching it. At half-width a=1 the dashed line is at 1.571 and k climbs from 0.739 to 1.427. At a=2 the line drops to 0.785 and k runs 0.515 to 0.748. At a=3 the line is at 0.524 and k runs 0.390 to 0.507. The wider the well, the lower the ceiling but the closer the curve gets to it: 91 percent of the limit at a=1 against 97 percent at a=3."
   />
 </InteractiveSection>
 
-## k and kappa are one unknown, not two
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting that $k$ and $\kappa$ both depend on the same $E$.** They
 look like two independent variables in the boxed equation, but
 $k=\sqrt{2(E+V_0)}$ and $\kappa=\sqrt{-2E}$ are both functions of the
-*one* unknown energy: the equation has exactly one unknown, not two.
+*one* unknown energy, so the equation has one unknown, not two.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming odd and even states satisfy the same transcendental
-equation.** They don't. $k\tan(ka)=\kappa$ is specifically the
-even-parity condition; the odd-parity one has a cotangent instead, with
-a different sign.
+equation.** $k\tan(ka)=\kappa$ is only the even-parity condition. The
+odd-parity one has a cotangent instead, with a different sign.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Derive the odd-parity matching conditions explicitly (using
    $\psi=A\sin(kx)$ inside, $\psi=\pm Be^{\mp\kappa x}$ outside for
@@ -296,23 +287,25 @@ a different sign.
    Ak\cos(ka) = -B\kappa\,e^{-\kappa a}
    $$
 
-   Divide the second by the first. Both unknown amplitudes cancel, exactly
-   as in the even case:
+   Divide the second by the first. Both unknown amplitudes cancel, just as
+   in the even case:
 
    $$
-   \frac{Ak\cos(ka)}{A\sin(ka)} = \frac{-B\kappa e^{-\kappa a}}{B e^{-\kappa a}} \quad\Longrightarrow\quad k\cot(ka) = -\kappa \quad\Longrightarrow\quad -k\cot(ka) = \kappa \;\checkmark
+   \begin{aligned}
+   \frac{Ak\cos(ka)}{A\sin(ka)} &= \frac{-B\kappa e^{-\kappa a}}{B e^{-\kappa a}} \\
+   \Longrightarrow\quad k\cot(ka) &= -\kappa \\
+   \Longrightarrow\quad -k\cot(ka) &= \kappa \;\checkmark
+   \end{aligned}
    $$
 
-   Two features are worth pausing on.
-
-   The minus sign is not decoration and not a slip. $\kappa>0$ always, so
-   the equation demands $\cot(ka)<0$, which happens only for
+   Keep the minus sign. Since $\kappa>0$ always, the equation demands
+   $\cot(ka)<0$, which happens only for
    $ka\in(\pi/2,\pi)$ and its later analogues. The even condition
    $k\tan(ka)=\kappa$ instead demands $\tan(ka)>0$, putting its solutions
    in $(0,\pi/2)$ and its analogues. Even and odd states therefore live on
    *interleaved* stretches of the $k$ axis, which is why the bound states
-   alternate parity as you climb the ladder, exactly as the infinite
-   well's $\sin(n\pi x/L)$ alternate.
+   alternate parity as you climb the ladder, just as the infinite well's
+   $\sin(n\pi x/L)$ alternate.
 
    The odd solutions can fail to exist. The even branch reaches all the way
    down to $k\to0$, where $k\tan(ka)\to0$ and the quarter circle
@@ -320,7 +313,7 @@ a different sign.
    which is the content of question 3. The odd branch does not start until
    $ka=\pi/2$, so if $\sqrt{2V_0}\,a<\pi/2$ the quarter circle never
    reaches it and there is no odd bound state at all. A shallow enough
-   well binds exactly one particle state, and it is even.
+   well binds exactly one state, and it is even.
 
    </details>
 
@@ -333,44 +326,46 @@ a different sign.
    <summary>Answer</summary>
 
    $k$ is small. The binding energy $|E|$ is also small in absolute terms,
-   because the well is shallow, but relative to the well's own depth the
-   state is *tightly* bound, and that is where the two quantities move in
-   opposite directions.
+   because the well is shallow. Whether the state is tightly bound relative
+   to the well's own depth is a separate question, settled by
+   $a\sqrt{V_0}$. Widening at fixed depth pushes the state towards the
+   floor, and there the two quantities move in opposite directions.
 
    **Why $k$ is small.** Two separate pressures push it down. Wide: the
-   even condition's first branch runs over $ka\in(0,\pi/2)$, so every
-   solution obeys $k<\pi/(2a)$, and a large $a$ lowers that ceiling
+   even condition's first branch runs over $ka\in(0,\pi/2)$, so the
+   ground-state solution obeys $k<\pi/(2a)$, and a large $a$ lowers that ceiling
    directly. Shallow: $k^2+\kappa^2=2V_0$, so $k\le\sqrt{2V_0}$, and a
-   small $V_0$ lowers that ceiling too. Whichever is smaller does the
-   binding, and both are small here. Running the platform's bisection at
+   small $V_0$ lowers that ceiling too. The lower ceiling is the one that
+   limits $k$, and both are low here. Bisection at
    $a=5$, $V_0=0.1$ gives $k\approx0.214$; at $a=1$, $V_0=0.1$ it is
-   $\approx0.410$. Widening the well halved the wavenumber, as predicted.
+   $\approx0.410$. Widening the well roughly halved the wavenumber, as predicted.
 
-   **What that says about $|E|$, carefully.** The two are linked by
+   **What that says about $|E|$.** The two are linked by
 
    $$
    |E| = V_0 - \frac{k^2}{2}
    $$
 
-   which is the definition $k=\sqrt{2(E+V_0)}$ rearranged. Read it and
-   the two effects separate cleanly.
+   which is the definition $k=\sqrt{2(E+V_0)}$ rearranged, and it
+   separates the two effects.
 
    At *fixed* $V_0$, a smaller $k$ means a *larger* $|E|$: the state sits
    closer to the well's floor and is more tightly bound. That is the
-   widening effect, and it is why the answers above give $|E|=0.077$ at
+   widening effect, and it is why the bisection values above give $|E|=0.077$ at
    $a=5$ against $|E|=0.016$ at $a=1$, both at $V_0=0.1$: the wider well
    binds nearly $77\%$ of its own depth where the narrow one binds $16\%$.
    So $|E|$ moves *against* $k$ here.
 
    Lowering $V_0$ pushes both down at once, since $|E|\le V_0$ caps the
    binding energy outright. That is the shallowing effect, and it is why
-   the absolute binding energy is tiny in this regime whatever the width.
+   the absolute binding energy is tiny in this regime. It takes the
+   fraction down too: at fixed $a$, a very shallow well has
+   $|E|\approx2a^2V_0^2$, so $|E|/V_0$ tends to zero with the depth.
 
-   The reading to avoid is "small $k$ means weakly bound." It does not.
-   Small $k$ means a long wavelength inside the well, which is what a
-   low-lying state looks like; how *weakly* bound it is depends on how
-   much of $V_0$ is left over, and in the widening case that fraction goes
-   up. The absolute answer here is "weakly bound" only because $V_0$
+   Don't read "small $k$" as "weakly bound". A small $k$ means a long
+   wavelength inside the well, which is what a low-lying state looks like.
+   How *weakly* bound it is depends on how much of $V_0$ is left over, and
+   in the widening case that fraction goes up. The absolute answer here is "weakly bound" only because $V_0$
    itself is small.
 
    </details>
@@ -384,7 +379,7 @@ a different sign.
 
    Because the two sides of $k\tan(ka)=\kappa$ start on opposite sides of
    each other and both are continuous, so they must cross somewhere in
-   between. The Intermediate Value Theorem does the rest.
+   between. This is the Intermediate Value Theorem.
 
    Define $g(k)=k\tan(ka)-\kappa(k)$ with $\kappa(k)=\sqrt{2V_0-k^2}$, and
    look at the ends of the interval $k\in(0,\sqrt{2V_0})$ where bound
@@ -412,19 +407,19 @@ a different sign.
    the origin, at zero height, no matter what, while the quarter circle
    begins at a strictly positive height for any nonzero depth.
 
-   Two boundaries on the claim, both worth carrying.
+   There are two limits on the claim.
 
-   It is a statement about *one* dimension. The same argument fails in
-   three dimensions, where a sufficiently shallow spherically symmetric
-   well genuinely has no bound state at all: the radial equation's
+   The first is that it is a statement about *one* dimension. The same
+   argument fails in three dimensions, where a sufficiently shallow spherically symmetric
+   well has no bound state at all: the radial equation's
    effective boundary condition at the origin kills the analogue of the
    branch that starts at zero. That is why the deuteron being only barely
-   bound is a fact worth remarking on, and why the one-dimensional
+   bound is notable, and why the one-dimensional
    intuition should not be exported.
 
-   And "at least one" is exactly right. The count is finite: the quarter
-   circle has radius $\sqrt{2V_0}$ and can only reach finitely many
-   tangent and cotangent branches, so a finite well never has the infinite
+   The second is that the count is finite. The quarter circle has radius
+   $\sqrt{2V_0}$ and can only reach finitely many tangent and cotangent
+   branches, so a finite well never has the infinite
    well's endless ladder. Deepening the well adds states one at a time,
    which is how the infinite ladder is recovered in the limit.
 
@@ -440,14 +435,4 @@ a different sign.
   $k=\sqrt{2(E+V_0)}$, $\kappa=\sqrt{-2E}$) is transcendental: no
   algebraic solution for $E$ exists.
 - As $V_0\to\infty$, the equation reduces to the infinite well's
-  closed-form ground-state result, a consistency check across two
-  courses' derivations.
-
-## Solving it anyway
-
-<NextDiscovery>
-This lesson stopped at an equation nobody can solve by hand.
-[Solving the Finite Well Numerically](/lessons/quantum-mechanics/one-dimensional-systems/solving-the-finite-well-numerically)
-finds the bound-state energy anyway, for concrete well parameters, and
-compares the answer against the infinite-well limit derived above.
-</NextDiscovery>
+  closed-form ground-state result, as it should.

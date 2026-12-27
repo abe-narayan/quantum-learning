@@ -1,5 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { VariationalLoop } from "@/components/visualizations/lazy";
 import { PAULI_Z } from "@/lib/quantum/gates";
 import { costFunction, exactGroundStateEnergy } from "@/lib/quantum/vqe";
 import { eigenvaluesHermitian2x2 } from "@/lib/quantum/densityMatrix";
@@ -15,7 +16,7 @@ export const zExcitedEnergy = Math.max(zEigenA, zEigenB);
 export const lessonMeta = {
   title: "The Variational Principle and Ansatz Circuits",
   description:
-    "Every state's energy expectation value sits above the true ground energy, a short, complete proof that motivates a different kind of quantum algorithm: search over circuit parameters with a classical optimizer, rather than a fixed sequence of gates.",
+    "No state has an average energy below the ground energy, so an optimizer can search for the lowest one.",
   course: "quantum-algorithms-ii",
   module: "the-variational-principle-and-ansatz-circuits",
   order: 1,
@@ -23,8 +24,8 @@ export const lessonMeta = {
   estimatedMinutes: 25,
   prerequisites: ["quantum-computing/quantum-algorithms-ii/worked-example-factoring-15"],
   objectives: [
-    "Prove the variational principle: ⟨ψ|H|ψ⟩ ≥ E₀ for any normalized |ψ⟩, given an H with a discrete spectrum bounded below",
-    "Define an ansatz circuit and explain what 'expressive enough' means precisely",
+    "Prove the variational principle: $\\langle\\psi|H|\\psi\\rangle \\ge E_0$ for any normalized $|\\psi\\rangle$, given an $H$ with a discrete spectrum bounded below",
+    "Explain what limits an ansatz: which states it can and cannot reach",
     "Contrast the hybrid quantum-classical algorithm structure with Shor's fixed-circuit structure",
   ],
   related: [
@@ -36,27 +37,25 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Run, measure, adjust, run again">
-VQE and QAOA do not run a fixed circuit once and stop, the way Shor's algorithm does. They run a parameterized circuit again and again, with a classical optimizer steering the parameters between runs.
+Take a quantum circuit with a couple of adjustable angles. Measure the energy of the state it prepares, let a classical computer change the angles, and run it again, over and over. How low can the energy go?
 </LessonHook>
 
-## Run once, or run and steer
+## How variational algorithms differ from Shor's
 
-Shor's algorithm is a fixed sequence of gates, run once, with classical
-post-processing at the end. **<Term id="vqe">VQE (the variational quantum eigensolver)</Term>**
+Shor's algorithm is a fixed sequence of gates, repeated only a few times,
+with classical post-processing at the end. **<Term id="vqe">VQE (the variational quantum eigensolver)</Term>**
 and **QAOA** work differently: a parameterized circuit runs many times,
 with a *classical optimizer* adjusting its parameters between runs to
 improve a measured quantity.
 
-Handing the steering wheel to an optimizer raises an obvious worry. What
-stops it from wandering somewhere meaningless and reporting a number that
-looks good? The answer is a theorem, proved below in four lines, which says
-the quantity being minimized has a hard floor at the true ground energy. An
-optimizer can fail to reach the floor. It cannot fall through it, and a
-reported value below it means a bug rather than a discovery.
+What stops the optimizer from wandering somewhere meaningless and reporting
+a number that looks good? When the quantity is an energy, a theorem puts a
+hard floor under it at the true ground energy. The optimizer can fail
+to reach that floor, but it can't fall through it.
 
-## The principle, the ansatz, and the loop between them
+## The variational principle and the hybrid loop
 
-### The variational principle, proved
+### Proof of the variational principle
 
 Let $H$ be a Hermitian <Term id="hamiltonians-time-evolution">Hamiltonian</Term> with eigenvalues
 $E_0\le E_1\le\cdots$ and corresponding orthonormal eigenstates
@@ -65,7 +64,11 @@ normalized state $|\psi\rangle$ can be written in this eigenbasis:
 $|\psi\rangle=\sum_ic_i|\phi_i\rangle$, with $\sum_i|c_i|^2=1$. Then:
 
 $$
-\langle\psi|H|\psi\rangle = \sum_i|c_i|^2E_i \geq \sum_i|c_i|^2E_0 = E_0\sum_i|c_i|^2 = E_0
+\begin{aligned}
+\langle\psi|H|\psi\rangle &= \sum_i|c_i|^2E_i \\
+&\geq \sum_i|c_i|^2E_0 \\
+&= E_0\sum_i|c_i|^2 = E_0
+\end{aligned}
 $$
 
 using $E_i\geq E_0$ for every $i$ in the inequality step. So, for $H$ with
@@ -77,43 +80,41 @@ value up, while weight spread among degenerate ground states costs
 nothing). This is the
 **variational principle**: the ground energy is a lower bound on every
 state's energy expectation value, so minimizing that expectation over any
-family of states approaches $E_0$ from above and cannot overshoot below.
+family of states can only come down toward $E_0$ from above and cannot overshoot below.
 
 ### The ansatz and the hybrid loop
 
-An **<Term id="ansatz">ansatz</Term>** is a parameterized circuit $|\psi(\vec\theta)\rangle$. This
-platform's single-qubit VQE uses
+An **<Term id="ansatz">ansatz</Term>** is a parameterized circuit $|\psi(\vec\theta)\rangle$. The
+single-qubit VQE here uses
 $|\psi(\theta,\varphi)\rangle=R_z(\varphi)R_y(\theta)|0\rangle$, which
 reaches *every* point on the Bloch sphere as $\theta,\varphi$ vary, so it
 can represent the exact ground state of *any* single-qubit Hamiltonian,
 not merely approximate it. The **hybrid loop**: measure
-$\langle\psi(\vec\theta)|H|\psi(\vec\theta)\rangle$ on the quantum device
-(via `costFunction`, reusing `expectationValue` directly), feed that
+$\langle\psi(\vec\theta)|H|\psi(\vec\theta)\rangle$ on the quantum device,
+feed that
 number to a classical optimizer, get updated parameters, repeat.
-`runVqe` implements this with pattern search: try a step in each parameter
+The optimizer here is a pattern search: try a step in each parameter
 direction, keep whichever improves the cost, shrink the step when nothing
-does. Simple, but a real optimizer rather than a hardcoded answer.
+does. It is a simple method that knows nothing about the answer.
+
+<VariationalLoop />
 
 ### Why the variational principle matters for an imperfect optimizer
 
-The variational principle guarantees `runVqe`'s output energy is at least
-$E_0$, however badly the optimizer performs and however few iterations it
-runs. That is a safety property, and this course's tests assert it directly:
-after running the optimizer on $H=0.3Z+0.9X$ they require
-`result.energy >= exact - 1e-6`.
+The bound holds however badly the optimizer performs and however few
+iterations it runs. For $H=0.3Z+0.9X$, no exact expectation value can come
+out below $E_0=-\sqrt{0.9}\approx-0.949$, so a smaller number means a bug in
+the circuit or the cost function, never a better answer. A sampled estimate
+from finitely many shots is different, and can land below $E_0$ by a few
+standard errors without any bug.
 
-The asymmetry is worth stating plainly. The optimizer can fail to *reach*
-$E_0$, and often does. It cannot report a value *below* $E_0$, so a number
-under the floor is evidence of a bug in the ansatz, the cost function, or
-the optimizer, and never of a better answer.
-
-## Built for a different hardware regime
+## Why these algorithms suit near-term hardware
 
 VQE and QAOA are built for a different regime than Shor's algorithm. They
 accept imperfect answers, an approximate ground energy or a near-optimal
-cut, and buy much shallower circuits with that concession. Shallow circuits
-are what present-day hardware can actually finish before decoherence sets
-in, which is why this family is the leading candidate for near-term
+cut, and in exchange need much shallower circuits. Shallow circuits
+are what present-day hardware can finish before decoherence sets
+in, which is why this family is a leading candidate for near-term
 ("<Term id="nisq">NISQ</Term>", covered in the capstone) devices that cannot yet run Shor's deep
 circuits reliably.
 
@@ -126,65 +127,55 @@ $Z|+\rangle=|-\rangle$, and
 $\langle+|Z|+\rangle=\langle+|-\rangle=0$ (an even, $50/50$ mix of the two
 eigenvalues under this particular state). $E_0=-1$ for $H=Z$, and indeed
 $0\geq-1$: the variational principle holds, though this particular
-$\theta,\varphi$ is far from optimal (the true minimizer is
-$\theta=\pi,\varphi=0$, giving $|1\rangle$, energy exactly $-1$). Placed
-on the actual energy spectrum, the inequality is a picture, not just an
-arithmetic check: the trial value has nowhere to go but at or above the
-floor $E_0$ sets. That isn't special to $\theta=\pi/2$.
+$\theta,\varphi$ is far from optimal (the minimum is at $\theta=\pi$,
+where the state is $|1\rangle$ up to a phase for any $\varphi$ and the
+energy is exactly $-1$). The bound isn't special to $\theta=\pi/2$.
 
 <PredictBeforeReveal
-  question="Sweep θ across its entire range, 0 to 2π (φ=0 fixed), for H=Z. Does the trial energy ⟨ψ(θ)|Z|ψ(θ)⟩ ever dip below E₀=−1 anywhere along the way?"
+  question="Sweep $\theta$ across its entire range, 0 to $2\pi$ ($\varphi = 0$ fixed), for $H = Z$. Does the trial energy $\langle\psi(\theta)|Z|\psi(\theta)\rangle$ ever dip below $E_0 = -1$ anywhere along the way?"
   options={[
     { label: "Yes, briefly, near the far side of the sweep", value: "dips" },
     { label: "No: it touches −1 once and stays at or above it everywhere else", value: "floor" },
     { label: "No: it stays strictly above −1 everywhere, never touching it", value: "never-touches" },
   ]}
   correctValue="floor"
-  explanation="The variational principle is a non-strict inequality, so equality is possible, and it happens exactly when the trial state coincides with the true ground state. For this ansatz that occurs once, at θ=π (giving |1⟩, energy −1). Everywhere else the curve sits strictly above the floor. The plot below is the proof rendered as a picture rather than a separate claim."
+  explanation="The variational principle is a non-strict inequality, so equality is possible, and it happens exactly when the trial state coincides with the true ground state. For this ansatz that occurs once, at $\theta = \pi$ (giving $|1\rangle$, energy −1). Everywhere else the curve sits strictly above the floor. The plot below shows the bound for this one Hamiltonian; the proof above is what covers every H."
 />
 
-Sweeping $\theta$ across its *entire* range shows the trial energy
-staying at or above $E_0$ everywhere, never dipping below it even once:
+Here is the whole sweep of $\theta$:
 
-<InteractiveSection title="Never below the floor, touching it once" description="The whole sweep is drawn at once, θ running left to right from 0 to 2π. The curve touches the E₀ line at θ=π, the true minimizer, and never crosses below it anywhere else, which is what the variational principle guarantees.">
-  <ParametricCurve
-    frames={[{
-      paramLabel: "⟨ψ|H|ψ⟩ vs θ (φ=0 fixed)",
-      series: [{
-        label: "⟨ψ(θ)|Z|ψ(θ)⟩",
-        color: "brand",
-        points: Array.from({ length: 61 }, (_, i) => ({ x: (i / 60) * 2 * Math.PI, y: costFunction(PAULI_Z, { theta: (i / 60) * 2 * Math.PI, phi: 0 }) }))
-      }]
-    }]}
-    referenceLines={[{ y: zGroundEnergy, label: "E₀ (floor)" }, { y: zExcitedEnergy, label: "E₁" }]}
-    ariaLabel="Trial energy expectation value versus theta for H=Z, showing the curve never dropping below the E0 reference line"
-  />
-</InteractiveSection>
+<ParametricCurve
+  frames={[{
+    paramLabel: "⟨ψ|H|ψ⟩ vs θ (φ=0 fixed)",
+    series: [{
+      label: "⟨ψ(θ)|Z|ψ(θ)⟩",
+      points: Array.from({ length: 61 }, (_, i) => ({ x: (i / 60) * 2 * Math.PI, y: costFunction(PAULI_Z, { theta: (i / 60) * 2 * Math.PI, phi: 0 }) }))
+    }]
+  }]}
+  referenceLines={[{ y: zGroundEnergy, label: "E₀ (floor)" }, { y: zExcitedEnergy, label: "E₁" }]}
+  xAxisLabel="θ (radians)"
+  yAxisLabel="energy ⟨ψ(θ)|Z|ψ(θ)⟩"
+  caption="The energy of the trial state for H = Z, with φ = 0. It touches the floor E₀ = −1 at θ = π and stays above it everywhere else."
+  ariaLabel="Trial energy expectation value versus theta for H=Z, showing the curve never dropping below the E0 reference line"
+/>
 
-## A lower reading is not automatically better
+## Can any ansatz reach the ground state?
 
-<Callout type="warning">
-**Believing a lower measured energy is always more trustworthy.** The
-variational principle says the *true* minimum is a hard floor. If an
-implementation ever reports an energy below the Hamiltonian's actual
-smallest eigenvalue, that is evidence of a bug rather than a discovery.
-</Callout>
-
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming any ansatz can represent any Hamiltonian's ground state.**
-This platform's specific $R_z R_y$ single-qubit ansatz can (it spans the
+The $R_z R_y$ single-qubit ansatz here can (it spans the
 whole Bloch sphere), but a poorly chosen or insufficiently expressive
 ansatz for a larger system can systematically fail to reach $E_0$ no
-matter how well the classical optimizer runs, a real and active
+matter how well the classical optimizer runs, an active
 limitation of VQE in practice.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Prove the variational principle's equality case: show that if
    $|\psi\rangle=|\phi_0\rangle$ exactly, $\langle\psi|H|\psi\rangle=E_0$.
-   Then say why the *converse* (equality forces $|\psi\rangle=|\phi_0\rangle$)
-   needs the extra hypothesis that $E_0$ is non-degenerate, with an
+   Then say why the *converse* (equality forces $|\psi\rangle=|\phi_0\rangle$,
+   up to a global phase) needs the extra hypothesis that $E_0$ is non-degenerate, with an
    example where it fails.
 
    <details className="answer-reveal">
@@ -200,7 +191,7 @@ limitation of VQE in practice.
    Equivalently and more directly, $H|\phi_0\rangle=E_0|\phi_0\rangle$ by
    definition of an eigenstate, so
    $\langle\phi_0|H|\phi_0\rangle=E_0\langle\phi_0|\phi_0\rangle=E_0$ using
-   normalization. Either route is two lines.
+   normalization.
 
    The converse needs non-degeneracy because the inequality step in the
    proof, $\sum_i|c_i|^2E_i \geq \sum_i|c_i|^2E_0$, is tight for any term
@@ -212,20 +203,15 @@ limitation of VQE in practice.
    are $-1$ and $-1$. Every normalized $|\psi\rangle$ gives
    $\langle\psi|H|\psi\rangle=-1=E_0$, so equality holds universally while
    $|\psi\rangle$ is completely unconstrained. The correct general
-   statement, which the lesson gives, is that equality holds exactly when
+   statement is that equality holds exactly when
    $|\psi\rangle$ lies in $H$'s ground *eigenspace*, and that eigenspace is
    one-dimensional only when $E_0$ is non-degenerate.
 
-   This matters for VQE rather than being a pedantic footnote. An
+   This matters for VQE. An
    optimizer that reaches the floor has found *a* ground state, and with
    degeneracy there is no guarantee about which one, which is exactly the
    situation in molecular problems with symmetry. The energy is still
    right; any property computed from the returned state may not be.
-
-   The wrong turn is proving only the direction the question opens with
-   and treating the biconditional as obvious. The forward direction is the
-   easy half and says nothing about whether a low energy certifies a good
-   state, which is the half an optimizer's user actually needs.
 
    </details>
 
@@ -245,24 +231,11 @@ limitation of VQE in practice.
    $-Z=\mathrm{diag}(-1,1)$. Applying it to $|0\rangle$ gives
    $-|0\rangle$, eigenvalue $-1$; applying it to $|1\rangle$ gives
    $+|1\rangle$, eigenvalue $+1$. So the ground state of $-Z$ is
-   $|0\rangle$. `costFunction` confirms it: at $(\theta,\varphi)=(0,0)$ the
-   energy is $-1.000000$, and at $(\pi,0)$, the state $|1\rangle$, it is
-   $+1.000000$. `exactGroundStateEnergy(-Z)` returns $-1$.
+   $|0\rangle$.
 
-   The contrast with the lesson's worked example is the whole point of the
-   question. For $H=Z$ the minimizer is $\theta=\pi$, the state
-   $|1\rangle$, and flipping the Hamiltonian's sign flips which pole is
-   the ground state without changing $E_0$ at all. In Bloch terms,
-   $\langle\psi|(\pm Z)|\psi\rangle=\pm\cos\theta$, minimized at
-   $\theta=\pi$ for $+Z$ and at $\theta=0$ for $-Z$: the energy landscape
-   is reflected, not shifted.
-
-   The wrong turn is assuming the ground state is always $|1\rangle$
-   because it was for $H=Z$ in the lesson. The eigenvalue $-1$ is a
-   property of the Hamiltonian; which state carries it is a separate
-   question that has to be read off the matrix each time. Checking is one
-   line, $H|0\rangle$ versus $H|1\rangle$, and it is worth doing before
-   trusting any intuition about "the lower state".
+   For $H=Z$ the minimizer was $\theta=\pi$, the state $|1\rangle$. In Bloch
+   terms $\langle\psi|(\pm Z)|\psi\rangle=\pm\cos\theta$, so flipping the
+   sign of $H$ moves the ground state to the other pole and leaves $E_0=-1$.
 
    </details>
 
@@ -276,7 +249,10 @@ limitation of VQE in practice.
    Start from the expansion and subtract the floor term by term:
 
    $$
-   \langle\psi|H|\psi\rangle - E_0 = \sum_i|c_i|^2E_i - E_0\sum_i|c_i|^2 = \sum_i|c_i|^2\,(E_i-E_0)
+   \begin{aligned}
+   \langle\psi|H|\psi\rangle - E_0 &= \sum_i|c_i|^2E_i - E_0\sum_i|c_i|^2 \\
+   &= \sum_i|c_i|^2\,(E_i-E_0)
+   \end{aligned}
    $$
 
    using $\sum_i|c_i|^2=1$ to rewrite $E_0$ as a weighted sum. Every term
@@ -287,7 +263,7 @@ limitation of VQE in practice.
    $c_j=0$. A single nonzero $c_j$ with $j\neq0$ contributes
    $|c_j|^2(E_j-E_0)>0$ and the total is strictly positive.
 
-   The quantitative version is more useful than the yes-or-no one. The
+   You can also say how much higher. The
    excess energy above the floor is exactly
    $\sum_{i\neq0}|c_i|^2(E_i-E_0)$: a weighted average of the excitation
    gaps, weighted by how much of the state sits in each excited level. So
@@ -298,19 +274,16 @@ limitation of VQE in practice.
 
    That relationship is also why VQE is more forgiving than it looks.
    Energy is *quadratic* in the amplitude error near the minimum: an
-   overlap error of $\varepsilon$ in amplitude gives an energy error of
-   order $\varepsilon^2$, so a state that is $99\%$ correct reports an
-   energy far closer than $1\%$ off. The flip side is the one to worry
-   about: a good energy is weak evidence of a good state.
-
-   The wrong turn is arguing from a single example, say $|+\rangle$ for
-   $H=Z$ giving $0>-1$, and calling it done. That shows the inequality
-   holds once; the sum above shows why it cannot fail, and identifies
-   degeneracy as the exact circumstance under which the strictness is lost.
+   unwanted amplitude $\varepsilon$ on an excited state raises the energy
+   by $\varepsilon^2$ times that state's excitation energy, so an
+   amplitude error of $0.1$ costs only $1\%$ of it. Read the other way,
+   it is a warning: an energy error $\delta E$ only limits the
+   unwanted amplitude to $\sqrt{\delta E/\Delta}$, so when the gap
+   $\Delta$ is small a good energy says little about the state.
 
    </details>
 
-4. Why does this platform's ansatz needing only 2 real parameters
+4. Why does the ansatz above needing only 2 real parameters
    ($\theta,\varphi$) to span every single-qubit state not generalize
    automatically to larger systems? (Hint: how many real parameters does a
    general $n$-qubit pure state need?)
@@ -342,17 +315,11 @@ limitation of VQE in practice.
    still says the reported energy is at least $E_0$, but it no longer says
    the minimum over the ansatz family is anywhere near $E_0$.
 
-   There is a second, less obvious cost worth naming. Many expressive
+   There is a second cost. Many expressive
    randomly-initialized ansätze suffer *barren plateaus*, where the cost
    landscape's gradients vanish exponentially in $n$, so the optimizer has
    nothing to follow. Expressivity and trainability pull against each
    other, and choosing an ansatz is choosing where to sit between them.
-
-   The wrong turn is reading the single-qubit case as a proof of concept
-   that scales. It is a proof that the machinery is correct, verified end
-   to end, and it is silent on the one question that decides whether VQE
-   is useful: whether a polynomially-sized ansatz can reach a chemically
-   accurate state for a molecule anyone cares about.
 
    </details>
 
@@ -366,17 +333,7 @@ limitation of VQE in practice.
 - An ansatz circuit parameterizes a family of trial states; the hybrid
   loop alternates quantum expectation-value measurement with classical
   parameter updates.
-- This platform's single-qubit ansatz is exactly expressive enough to
-  reach any single-qubit ground state, verified directly instead of merely
-  argued.
-- The variational principle guarantees the optimizer's output energy is
-  never below the true ground energy, a genuine safety check built into
-  this course's own tests.
-
-## The loop, run on a concrete Hamiltonian
-
-<NextDiscovery>
-[VQE: A Worked Toy Example](/lessons/quantum-computing/quantum-algorithms-ii/vqe-a-worked-toy-example) runs the full hybrid optimization
-loop on one concrete Hamiltonian, $H=0.6Z+0.8X$, and checks the energy it
-converges to against the exact ground-state value.
-</NextDiscovery>
+- The single-qubit ansatz $R_zR_y$ is expressive enough to
+  reach any single-qubit ground state.
+- The variational principle guarantees the optimizer's exact output energy is
+  never below the true ground energy, a safety check on any implementation.

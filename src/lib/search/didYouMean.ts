@@ -1,4 +1,6 @@
+import { lexiconOf, soundsOf } from "./lexicon";
 import { matchesAllTokens, type SearchableEntry } from "./match";
+import { normalWord } from "./words";
 
 /**
  * The recovery pass: what to search for when the strict pass found nothing.
@@ -11,10 +13,10 @@ import { matchesAllTokens, type SearchableEntry } from "./match";
  * search is how a reader recovers when they are lost, so it is the one surface
  * that must always offer a next move.
  *
- * So the fuzziness lives here instead, as a *second* pass that runs only after
- * the strict pass has already returned nothing. Nothing in this module is on
- * the common path: no distance is computed, and the vocabulary below is never
- * even built, for a query that found results.
+ * So the fuzziness lives here: `correctWord` reads one word that stands nowhere
+ * on the site as the one it was meant to be, and ./rank.ts answers with it at
+ * once. `suggestCorrection` offers a whole query spelt right, where that still
+ * found nothing.
  *
  * Pure and dependency-free for the same reason `match.ts` is — it must never
  * pull the glossary corpus into the client bundle (see
@@ -36,13 +38,20 @@ const MIN_CORRECTABLE_LENGTH = 4;
  * token, two once the token is long enough that two edits are still a small
  * fraction of it ("entanglemnt" -> "entanglement" is two).
  */
-const MAX_DISTANCE_SHORT = 1;
-const MAX_DISTANCE_LONG = 2;
-const LONG_TOKEN_LENGTH = 7;
+const LONG_TOKEN_LENGTH = 8;
+/** From here on a letter that should be double is not counted as missing. */
+const MIN_DOUBLED_LENGTH = 7;
+/** From here on a last word is long enough to be recognized half typed. */
+const HALF_TYPED_LENGTH = 7;
 
-function maxDistanceFor(token: string): number {
-  return token.length >= LONG_TOKEN_LENGTH ? MAX_DISTANCE_LONG : MAX_DISTANCE_SHORT;
-}
+/** With more unknown words than this a query is not misspelt, it is about
+ *  something else, and each word costs a pass over the vocabulary. */
+export const MAX_CORRECTED_WORDS = 6;
+
+/** Longer than any word of the site by more than the distance allowed. */
+const LONGEST_WORD = 40;
+
+const maxDistanceFor = (token: string) => (token.length >= LONG_TOKEN_LENGTH ? 2 : 1);
 
 /**
  * Optimal string alignment distance (Levenshtein plus adjacent transposition)
@@ -59,116 +68,113 @@ function maxDistanceFor(token: string): number {
  * callers only ever compare against the threshold.
  */
 export function boundedEditDistance(a: string, b: string, max: number): number {
-  if (a === b) return 0;
   if (Math.abs(a.length - b.length) > max) return max + 1;
-  if (a.length === 0) return b.length;
-  if (b.length === 0) return a.length;
-
-  // Three rolling rows: the transposition case needs the row before last.
-  let twoAgo: number[] = [];
-  let previous: number[] = Array.from({ length: b.length + 1 }, (_, index) => index);
-  let current: number[] = new Array<number>(b.length + 1);
-
+  const rows = [Array.from({ length: b.length + 1 }, (_, at) => at)];
   for (let i = 1; i <= a.length; i += 1) {
-    current[0] = i;
-    let rowBest = current[0];
+    const [before, row] = [rows[i - 1], [i]];
+    let least = i;
     for (let j = 1; j <= b.length; j += 1) {
-      const substitutionCost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let value = Math.min(
-        current[j - 1] + 1, // insertion
-        previous[j] + 1, // deletion
-        previous[j - 1] + substitutionCost // substitution
+      const swapped = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
+      row[j] = Math.min(
+        row[j - 1] + 1,
+        before[j] + 1,
+        before[j - 1] + Number(a[i - 1] !== b[j - 1]),
+        swapped ? rows[i - 2][j - 2] + 1 : Infinity
       );
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        value = Math.min(value, twoAgo[j - 2] + 1); // transposition
-      }
-      current[j] = value;
-      if (value < rowBest) rowBest = value;
+      least = Math.min(least, row[j]);
     }
-    // Every remaining row can only add to the best value on this one, so once
-    // the whole row is past the threshold no completion can come back under it.
-    if (rowBest > max) return max + 1;
-    twoAgo = previous;
-    previous = current;
-    current = new Array<number>(b.length + 1);
+    // Every row below can only add to the least of this one.
+    if (least > max) return max + 1;
+    rows.push(row);
   }
-
-  const distance = previous[b.length];
-  return distance > max ? max + 1 : distance;
+  return Math.min(rows[a.length][b.length], max + 1);
 }
 
-/** A corpus word and how many entry titles it appears in — the frequency is
- *  the tie-breaker when two candidates sit at the same distance. */
-type VocabularyWord = { word: string; count: number };
+const VOWEL = /[aeiouy]/;
+/** Letters that sound alike, in either order. Not s and t, which do so only
+ *  before "ion": a sensor is no tensor. */
+const SOUNDS_LIKE = new Set(["ck", "cq", "kq", "cs", "sz", "cz", "fp", "gj", "dt", "vw", "iy"]);
+const KEY_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 
-/**
- * Built from **titles only**, not descriptions. A title word is a name the
- * corpus chose; a description word is prose, and correcting a typo onto a word
- * that happens to appear in one paragraph somewhere produces a suggestion that
- * is technically reachable and reads as nonsense. Titles also keep the
- * vocabulary small enough (a few thousand words over the real 1,073-entry
- * index) that a full scan per zero-result keystroke is not worth optimising
- * further.
- */
-export function buildSuggestionVocabulary(entries: SearchableEntry[]): VocabularyWord[] {
-  const counts = new Map<string, number>();
-  for (const candidate of entries) {
-    // Split on the same class boundary `acronymOf` uses, so "bra-ket" and
-    // "|0⟩" contribute their word parts rather than one unmatchable blob.
-    const seen = new Set<string>();
-    for (const word of candidate.foldedTitle.split(/[^\p{L}\p{N}]+/u)) {
-      if (word.length < MIN_CORRECTABLE_LENGTH || seen.has(word)) continue;
-      seen.add(word);
-      counts.set(word, (counts.get(word) ?? 0) + 1);
-    }
-  }
-  return [...counts.entries()].map(([word, count]) => ({ word, count }));
+function areNeighbors(a: string, b: string): boolean {
+  return KEY_ROWS.some((row) => Math.abs(row.indexOf(a) - row.indexOf(b)) === 1 && row.includes(a) && row.includes(b));
 }
 
+function soundAlike(a: string, b: string): boolean {
+  return a === b || SOUNDS_LIKE.has(a + b) || SOUNDS_LIKE.has(b + a);
+}
+
+/** Whether a slip or a guess at the spelling turns one into the other, where
+ *  both begin with the same sound. "Games" and "gates" are one letter apart and
+ *  two different words. */
+function isSlip(typed: string, word: string): boolean {
+  // In a short word only a letter that is hard to hear is left out: a bank is
+  // not "blank", but "qbit" is a qubit.
+  if (typed.length < 5 && word.length > typed.length)
+    return /[aeiouych]/.test(word[[...word].findIndex((letter, at) => letter !== typed[at])]);
+  // In a long word one wrong letter leaves no doubt.
+  if (typed.length !== word.length || typed.length >= LONG_TOKEN_LENGTH) return true;
+  const changed = [...typed].flatMap((letter, at) => (letter === word[at] ? [] : [at]));
+  if (changed.length !== 1) return true;
+  const [a, b] = [typed[changed[0]], word[changed[0]]];
+  // Two consonants far apart make another word, as in "phonon" and "photon".
+  return VOWEL.test(a) || VOWEL.test(b) || soundAlike(a, b) || areNeighbors(a, b);
+}
+
+/** What a word of the site looks like to `correctWord` (see ./lexicon.ts). */
+type KnownWord = { raw: string; normal: string; sounds: string[]; names: number };
+
 /**
- * The vocabulary is derived from the prepared index, which the overlay holds
- * for the life of the page, so cache it against that array rather than
- * rebuilding it on every keystroke of a failing query ("entanglm",
- * "entanglme", "entanglmen" are three zero-result renders in a row while
- * someone types one wrong word). A `WeakMap` so a replaced index is not kept
- * alive by its own cache entry.
+ * The word a misspelt one was meant to be, sure enough to answer with it at
+ * once, or `null`. Call it only for a word that stands nowhere on the site: a
+ * word that does is never replaced.
  *
- * Populated lazily, on first use — which is the first zero-result query of the
- * session, and never at all for a reader whose searches all land.
+ * The last word may still be half typed, so it is also held against the start
+ * of longer words, more strictly.
  */
-const vocabularyCache = new WeakMap<SearchableEntry[], VocabularyWord[]>();
-
-function vocabularyFor(entries: SearchableEntry[]): VocabularyWord[] {
-  const cached = vocabularyCache.get(entries);
-  if (cached) return cached;
-  const built = buildSuggestionVocabulary(entries);
-  vocabularyCache.set(entries, built);
-  return built;
-}
-
-/** The closest vocabulary word to `token`, or `null` when nothing is close
- *  enough. Ties go to the word that heads more titles, then to the
- *  alphabetically first, so the same query always suggests the same thing. */
-function nearestWord(token: string, vocabulary: VocabularyWord[]): string | null {
-  if (token.length < MIN_CORRECTABLE_LENGTH) return null;
-  const max = maxDistanceFor(token);
-  let best: string | null = null;
+export function correctWord(typed: string, words: KnownWord[], last: boolean): string | null {
+  if (typed.length > LONGEST_WORD) return null;
+  // Also as typed: "clamis" loses its last letter to the rule for plurals.
+  const [normal, ...others] = soundsOf(typed.replaceAll("'", ""), normalWord(typed));
+  if (normal.length < MIN_CORRECTABLE_LENGTH) return null;
+  const max = maxDistanceFor(normal);
+  let best: KnownWord | null = null;
   let bestDistance = max + 1;
-  let bestCount = 0;
-  for (const { word, count } of vocabulary) {
-    const distance = boundedEditDistance(token, word, max);
-    if (distance > max) continue;
+  for (const word of words) {
+    if (word.names === 0 || word.normal.length < MIN_CORRECTABLE_LENGTH || !/^\p{L}/u.test(word.normal)) continue;
+    const [sound] = word.sounds;
+    // "Simetry" is one letter from "symmetry" to the ear, and two on paper.
+    const sounds = normal.length >= MIN_DOUBLED_LENGTH ? word.sounds.flatMap((b) => [b, b.replace(/(.)\1/g, "$1")]) : word.sounds;
+    let distance = max + 1;
+    for (const a of [normal, ...others]) {
+      for (const b of sounds) {
+        // The first letter rules most words out, at next to no cost.
+        if (!soundAlike(a[0], b[0])) continue;
+        const apart = boundedEditDistance(a, b, max);
+        if (apart < distance && isSlip(a, b)) distance = apart;
+      }
+    }
+    if (last && distance > max && soundAlike(normal[0], sound[0]) && normal.length >= HALF_TYPED_LENGTH && sound.length > normal.length) {
+      const start = sound.slice(0, normal.length);
+      // Behind every whole word, and one slip at most.
+      if (boundedEditDistance(normal, start, 1) <= 1 && isSlip(normal, start)) distance = max + 0.5;
+    }
+    if (distance > max + 0.5) continue;
     if (
       distance < bestDistance ||
-      (distance === bestDistance &&
-        (count > bestCount || (count === bestCount && best !== null && word < best)))
+      (distance === bestDistance && best !== null && (word.names - best.names || (word.raw < best.raw ? 1 : -1)) > 0)
     ) {
       best = word;
       bestDistance = distance;
-      bestCount = count;
     }
   }
-  return best;
+  return best?.raw ?? null;
+}
+
+/** Whether a word whose root is on the site is a misspelling of `word`
+ *  ("entanglment", "hamiltonion") and not a form of its own ("entangled"). */
+export function isMisspelling(typed: string, word: string): boolean {
+  return typed.at(-1) === word.at(-1) && boundedEditDistance(typed, word, 1) === 1;
 }
 
 /**
@@ -188,31 +194,18 @@ function nearestWord(token: string, vocabulary: VocabularyWord[]): string | null
  *
  * Call only when the strict pass returned nothing.
  */
-export function suggestCorrection(
-  tokens: string[],
-  entries: SearchableEntry[]
-): string | null {
-  if (tokens.length === 0 || entries.length === 0) return null;
-
+export function suggestCorrection(tokens: string[], entries: SearchableEntry[]): string | null {
+  const answers = (asked: string[]) => entries.some((candidate) => matchesAllTokens(candidate, asked));
   // Which tokens are individually unanswerable. A query can return zero
   // because two good words never co-occur ("grover hamiltonian"), and that is
-  // not a spelling problem — there is nothing to correct, so we say nothing.
-  const failing = tokens.filter(
-    (token) => !entries.some((candidate) => matchesAllTokens(candidate, [token]))
-  );
-  if (failing.length === 0) return null;
-
-  const vocabulary = vocabularyFor(entries);
-  const corrections = new Map<string, string>();
-  for (const token of failing) {
-    const replacement = nearestWord(token, vocabulary);
-    if (replacement === null) return null;
-    corrections.set(token, replacement);
-  }
-
-  const corrected = tokens.map((token) => corrections.get(token) ?? token);
-  if (corrected.every((token, index) => token === tokens[index])) return null;
-
-  const answerable = entries.some((candidate) => matchesAllTokens(candidate, corrected));
-  return answerable ? corrected.join(" ") : null;
+  // not a spelling problem: there is nothing to correct, so we say nothing.
+  const { words } = lexiconOf(entries);
+  let unknown = 0;
+  const corrected = tokens.map((token) => {
+    if (answers([token])) return token;
+    unknown += 1;
+    return unknown > MAX_CORRECTED_WORDS ? null : correctWord(token, words, false);
+  });
+  const isSure = corrected.every((token) => token !== null) && corrected.join(" ") !== tokens.join(" ");
+  return isSure && answers(corrected) ? corrected.join(" ") : null;
 }

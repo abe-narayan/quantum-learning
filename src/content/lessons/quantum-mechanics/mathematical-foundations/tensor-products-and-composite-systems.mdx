@@ -5,7 +5,10 @@ import { Matrix } from "@/lib/quantum/matrix";
 import { Complex } from "@/lib/quantum/complex";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { EquationReveal } from "@/components/narrative/EquationReveal";
+import { KroneckerStack, ParameterCount } from "@/components/visualizations/lazy";
+import { MatrixGrid } from "@/components/visualizations/MatrixGrid";
+import { Figure } from "@/components/figure/Figure";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/tensor-products-and-composite-systems"
@@ -13,19 +16,19 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const subsystemPresets = [
   {
-    label: "X ⊗ I (gate on qubit 0 only)",
+    label: "$X\\otimes I$ (gate on qubit 0 only)",
     panels: [
-      { label: "X", cells: matrixToCells(PAULI_X) },
-      { label: "I", cells: matrixToCells(IDENTITY) },
-      { label: "X ⊗ I", cells: matrixToCells(PAULI_X.tensor(IDENTITY)) }
+      { label: "$X$", cells: matrixToCells(PAULI_X), basis: ["0", "1"] },
+      { label: "$I$", cells: matrixToCells(IDENTITY), basis: ["0", "1"] },
+      { label: "$X\\otimes I$", cells: matrixToCells(PAULI_X.tensor(IDENTITY)), basis: ["00", "01", "10", "11"] }
     ]
   },
   {
-    label: "I ⊗ X (gate on qubit 1 only)",
+    label: "$I\\otimes X$ (gate on qubit 1 only)",
     panels: [
-      { label: "I", cells: matrixToCells(IDENTITY) },
-      { label: "X", cells: matrixToCells(PAULI_X) },
-      { label: "I ⊗ X", cells: matrixToCells(IDENTITY.tensor(PAULI_X)) }
+      { label: "$I$", cells: matrixToCells(IDENTITY), basis: ["0", "1"] },
+      { label: "$X$", cells: matrixToCells(PAULI_X), basis: ["0", "1"] },
+      { label: "$I\\otimes X$", cells: matrixToCells(IDENTITY.tensor(PAULI_X)), basis: ["00", "01", "10", "11"] }
     ]
   }
 ];
@@ -39,22 +42,10 @@ export const bellCoeffMatrix = new Matrix([
   [new Complex(0), new Complex(Math.SQRT1_2)]
 ]);
 
-export const tensorCountingM = 2;
-
-export const tensorCountingFrame = (n) => ({
-  paramLabel: `n = ${n}, m = ${tensorCountingM}`,
-  bars: [
-    { label: "n+m-1 (product-state params)", value: n + tensorCountingM - 1 },
-    { label: "nm = dim(V⊗W)", value: n * tensorCountingM, highlight: true },
-  ],
-});
-
-export const tensorCountingFrames = Array.from({ length: 7 }, (_, i) => tensorCountingFrame(i + 2));
-
 export const lessonMeta = {
   title: "Tensor Products and Composite Systems",
   description:
-    "How the state space of two systems combines into one: the construction for general (not just equal) dimensions, and a dimension-counting argument for why entanglement is the generic case.",
+    "How the state spaces of two systems combine, and why most states of the pair are entangled.",
   course: "mathematical-foundations",
   module: "tensor-products-and-composite-systems",
   order: 1,
@@ -69,51 +60,42 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-computing/quantum-gates-and-circuits/tensor-products",
-      note: "The qubit-specific case of this exact construction, worked out first for two-dimensional factors before this lesson generalizes it.",
+      note: "The same construction for qubits, where both factors are two-dimensional.",
     },
   ],
 };
 
-<Callout type="note">
-If you've completed the Quantum Computing track, you've already met tensor
-products applied specifically to qubits, in that track's Tensor Products
-lesson. This lesson develops the same construction for vector spaces of
-any dimension, and adds a general argument for why entanglement is
-unavoidable rather than a special feature of two-qubit systems.
-</Callout>
-
 <LessonHook eyebrow="Entanglement is the generic case">
-  Entanglement is not a delicate, rare effect physicists engineer with
-  difficulty. A dimension count shows it is the *generic* state of any
-  combined system. Product states are the special case.
+  Two qubits together need 4 complex amplitudes. Choosing a state for each
+  qubit separately gives a family with only about 3 free complex parameters,
+  so most joint states can't be built that way. They are entangled, and product
+  states are the special case. That is a statement about the space of states,
+  and it doesn't say which states are easy to prepare in a lab.
 </LessonHook>
 
-## Two systems, described together
+## Combining two systems
 
-Two separate physical systems, two electrons, two qubits, a particle and
-a measuring device, need to be describable *together*, as one combined
-system, without losing the ability to describe superpositions across
-them. Simply pairing up states the way a Cartesian product would (treat
+Two electrons, two qubits, or a particle and a measuring device have to be
+describable *together*, as one combined system, including superpositions that
+span both of them. Pairing up states the way a Cartesian product would (treat
 "system A in state $i$, system B in state $j$" as one of $nm$ classical
-combinations) throws away the one thing that makes the theory quantum:
-the ability to superpose across the two systems. The construction that keeps
-that structure is the **<Term id="tensor-product">tensor product</Term>**.
+combinations) throws away what makes the theory quantum, the ability to
+superpose across the two systems. The construction that keeps that structure
+is the **<Term id="tensor-product">tensor product</Term>**.
 
-Schrödinger named the phenomenon in 1935, calling it *Verschränkung*, and
-described it as "the characteristic trait of quantum mechanics" rather
-than a wrinkle in it. This lesson shows why that emphasis was warranted:
-the failure to factor is not an exotic case; it is what a dimension count
-predicts for almost every state.
+In 1935 Schrödinger named the phenomenon *Verschränkung*, or entanglement,
+and called it "the characteristic trait of quantum mechanics". The dimension
+count below shows that it is no corner case, since almost every state of a
+combined system fails to factor.
 
-## When nm stops being a count and becomes a dimension
+## The state space of a composite system
 
 Classically, two systems with $n$ and $m$ possible states have $nm$
-possible joint states, full stop, nothing more to say. Quantum
-mechanically, that count of $nm$ becomes the *dimension of a vector
-space*, not the number of allowed outcomes, and a <Term id="vector-space">vector space</Term> of
-dimension $nm$ contains vastly more than just $nm$ <Term id="basis">basis</Term> combinations. It
-contains every superposition of them too. That extra room is where
-entanglement lives.
+possible joint states, and that is the end of the count. In quantum mechanics
+$nm$ is the *dimension of a vector space*. It is not the number of allowed
+states, because a <Term id="vector-space">vector space</Term> of dimension $nm$ holds
+the $nm$ <Term id="basis">basis</Term> combinations and every superposition of them
+too. Entanglement lives in that extra room.
 
 ## Construction, bilinearity, and the dimension count
 
@@ -134,15 +116,26 @@ and $|v\rangle=\sum_j v_j|f_j\rangle$ is defined by requiring
 **bilinearity**, linearity in each argument separately:
 
 $$
-(a|u_1\rangle+b|u_2\rangle)\otimes|v\rangle = a(|u_1\rangle\otimes|v\rangle) + b(|u_2\rangle\otimes|v\rangle)
+\begin{aligned}
+(a|u_1\rangle+b|u_2\rangle)\otimes|v\rangle
+&= a(|u_1\rangle\otimes|v\rangle) \\
+&\quad + b(|u_2\rangle\otimes|v\rangle)
+\end{aligned}
 $$
 
 and similarly in the second slot. Applying this to the basis expansions
 gives the concrete formula:
 
+<EquationReveal
+  terms={[
+    { id: "uv", symbol: "$u_iv_j$", gloss: "the coefficient of one joint basis state: a component of u times a component of v," },
+    { id: "ef", symbol: "$|e_i\\rangle\\otimes|f_j\\rangle$", gloss: "the joint basis vector for the pair $(i,j)$. There are $nm$ of them." },
+  ]}
+>
 $$
 |u\rangle\otimes|v\rangle = \sum_{i,j} u_iv_j\, |e_i\rangle\otimes|f_j\rangle
 $$
+</EquationReveal>
 
 For coordinate vectors, this is the **Kronecker product**: list every
 product $u_iv_j$, in the order that runs through all of $j$ for each fixed
@@ -150,13 +143,26 @@ $i$ before moving to the next $i$. Concretely, for $u=(1,2)\in\mathbb{C}^2$
 and $v=(0,1,-1)\in\mathbb{C}^3$:
 
 $$
-u\otimes v = (1\cdot0,\ 1\cdot1,\ 1\cdot(-1),\ 2\cdot0,\ 2\cdot1,\ 2\cdot(-1)) = (0,1,-1,0,2,-2) \in \mathbb{C}^6
+\begin{aligned}
+u\otimes v &= (1\cdot0,\ 1\cdot1,\ 1\cdot(-1), \\
+&\qquad 2\cdot0,\ 2\cdot1,\ 2\cdot(-1)) \\
+&= (0,1,-1,0,2,-2) \in \mathbb{C}^6
+\end{aligned}
 $$
 
-matching $\dim(\mathbb{C}^2\otimes\mathbb{C}^3)=2\cdot3=6$. This
-construction doesn't care that $u$ and $v$ have different dimensions, or
-that neither is $2$. The qubit case ($\mathbb{C}^2\otimes\mathbb{C}^2$)
-is the smallest, most familiar example, not the general rule.
+matching $\dim(\mathbb{C}^2\otimes\mathbb{C}^3)=2\cdot3=6$. The order of the
+factors sets the order of the entries. In $u\otimes v$ the result is one copy
+of $v$ for each component of $u$; in $v\otimes u$ it is one copy of $u$ for
+each component of $v$.
+
+<InteractiveSection title="Copies of one vector, scaled by the other" description="Switch the order of the factors. Each bracket marks one copy of the second vector, multiplied by one component of the first. Both orders give six entries, arranged differently.">
+  <KroneckerStack />
+</InteractiveSection>
+
+The construction works the same way whatever the dimensions of $u$ and $v$,
+equal or not. The smallest example is the qubit case
+$\mathbb{C}^2\otimes\mathbb{C}^2$, which the Quantum Computing track works
+through in [Tensor Products](/lessons/quantum-computing/quantum-gates-and-circuits/tensor-products).
 
 ### The inner product on a tensor product space
 
@@ -181,16 +187,16 @@ and extended linearly to the rest of the space. This is what "apply a gate
 to qubit 0 only, leaving qubit 1 alone" means, if you've seen quantum
 circuits: $A\otimes I$ acting on the whole two-qubit space.
 
-<InteractiveSection title="See which qubit the gate actually hits" description="Toggle which qubit Pauli-X targets. X ⊗ I and I ⊗ X are both real 4×4 matrices built from the same two 2×2 pieces, but their nonzero entries land in different positions. The ordering of the tensor product is what encodes which subsystem a gate acts on.">
+<InteractiveSection title="Which qubit does the gate act on?" description="Toggle which qubit Pauli-X targets. $X\otimes  I$ and $I\otimes  X$ are both real 4×4 matrices built from the same two 2×2 pieces, but their nonzero entries land in different positions. The ordering of the tensor product is what encodes which subsystem a gate acts on.">
   <MatrixGridExplorer
     presets={subsystemPresets}
     ariaLabel="Toggle which qubit a Pauli-X gate targets to see the resulting four by four tensor product matrix change"
   />
 </InteractiveSection>
 
-### Why not every vector is a simple product: a dimension count
+### Why most vectors are not simple products
 
-Everything above sets up a single counting argument. A simple
+A simple
 tensor $|u\rangle\otimes|v\rangle$ is specified by choosing a direction
 for $|u\rangle$ (up to scale, $n-1$ free complex parameters) and a
 direction for $|v\rangle$ ($m-1$ free parameters) and one overall scale,
@@ -200,54 +206,42 @@ two qubits, $nm=4$ against $n+m-1=3$; for two 3-level systems, $nm=9$
 against $n+m-1=5$. So **the simple tensors form only a small slice of
 the whole space**, and a generic vector in $V\otimes W$ *cannot* be
 written as $|u\rangle\otimes|v\rangle$ for any single choice of $u,v$.
-That failure to factor is exactly what **entanglement** is: not a strange
-exception, but the mathematically generic situation, with product states
-as the special, measure-zero case.
+That failure to factor is what **entanglement** is, so mathematically the
+entangled states are the generic ones and product states are a special,
+measure-zero case.
 
 <InsightBlock>
-  This counting is also the reason simulating quantum systems on a
-  classical computer is hard. If every state factored, you could store
+  This counting is also why storing a general quantum state on a
+  classical computer is expensive. If every state factored, you could store
   $N$ subsystems ($N$ counts subsystems here, not dimensions) by storing
   each one separately, at a cost growing linearly in $N$. Because a
   generic state does not factor, you have to store all $nm\cdots$
   coefficients of the full product space, which for $N$ qubits is $2^N$
-  numbers: the memory required doubles with each qubit added.
+  numbers: the memory required doubles with each qubit added. Some
+  entangled states are far cheaper to store, so this alone does not prove
+  that simulation is hard.
 </InsightBlock>
 
-If you've seen the Bell state
-$\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ proven non-factorizable by
-direct contradiction in the Quantum Computing track, this dimension count
-is the structural reason that kind of proof was always going to succeed:
-there is not enough room in the space of simple products to reach every
-vector.
+The count shows that some vectors have no factorization without saying which
+ones. For a given state you still have to check, as below for the Bell state.
 
-<InteractiveSection title="Watch the gap widen" description="Drag the subsystem dimension n from 2 to 8, holding the other subsystem fixed at m=2. The product-state parameter count n+m-1 climbs by 1 each step you take in n, while dim(V⊗W)=nm climbs by m=2 each step, twice as fast, so the gap between the two bars keeps widening as n grows: a direct picture of simple tensors becoming a shrinking slice of the whole space.">
-  <BarChartExplorer
-    frames={tensorCountingFrames}
-    sliderLabel="subsystem dimension n (with m = 2 fixed)"
-    ariaLabel="Bar chart comparing the product-state parameter count n+m-1 against dim(V tensor W)=nm as n varies from 2 to 8 with m fixed at 2, showing the gap between the two bars widen as n grows"
-    maxValue={16}
-  />
+<InteractiveSection title="The gap widens" description="Each step in n adds m dimensions to the composite space (discs) but only one parameter to the product states (rings), so the two counts separate as either system grows. Change m to see the slope change. Both counts are of complex parameters, before normalization and global phase are removed.">
+  <ParameterCount />
 </InteractiveSection>
 
-## A postulate, confirmed by every experiment
+## The tensor product postulate
 
 Composite quantum systems are described by the tensor product of their
 parts' state spaces. This is itself a postulate of quantum mechanics,
-confirmed by every experiment ever run on multi-particle systems, rather
-than a consequence of anything more basic. Take that postulate seriously
-and the dimension count from earlier tells you what to expect: a typical
-vector in a large composite space is entangled, with a product state as
-the rare exception, not the delicate, hard-to-prepare object it's often
-made out to be.
+tested by many experiments on multi-particle systems, and not a
+consequence of anything more basic. Whether an experiment can prepare and
+protect a given entangled state is a separate question, and for large systems
+it is a hard one.
 
 ## Is the Bell state a simple tensor?
 
-**Is $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ a simple tensor
-$|u\rangle\otimes|v\rangle$ for some $u,v\in\mathbb{C}^2$?**
-
 <PredictBeforeReveal
-  question="Before working it out algebraically: is (|00⟩+|11⟩)/√2 expressible as u⊗v for some single-qubit u, v?"
+  question="Before working it out algebraically: is $(|00\rangle +|11\rangle)/\sqrt{2}$ expressible as $u\otimes v$ for some single-qubit $u$, $v$?"
   options={[
     { label: "Yes, some u, v work", value: "yes" },
     { label: "No, no u, v work", value: "no" },
@@ -255,55 +249,57 @@ $|u\rangle\otimes|v\rangle$ for some $u,v\in\mathbb{C}^2$?**
     { label: "Can't tell without trying every u, v", value: "unsure" },
   ]}
   correctValue="no"
-  explanation="No u, v work, for any complex entries. This is the Bell state, the standard example of entanglement. The dimension-counting argument above already told you to expect this: simple tensors are a thin slice of a 4-dimensional space, and this particular vector misses that slice. The elimination below shows where the attempt breaks down."
+  explanation="No u, v work, for any complex entries. This is the Bell state, the standard example of entanglement. The dimension-counting argument above already told you to expect this: simple tensors are a thin slice of a 4-dimensional space, and this particular vector misses that slice."
 />
 
-Suppose it were, with $u=(u_0,u_1)$, $v=(v_0,v_1)$. Then $u\otimes v =
+Suppose it were a simple tensor, with $u=(u_0,u_1)$, $v=(v_0,v_1)$. Then $u\otimes v =
 (u_0v_0,\ u_0v_1,\ u_1v_0,\ u_1v_1)$, and matching against
 $\frac{1}{\sqrt2}(1,0,0,1)$ requires $u_0v_0=\tfrac1{\sqrt2}$,
 $u_0v_1=0$, $u_1v_0=0$, $u_1v_1=\tfrac1{\sqrt2}$. From $u_0v_1=0$: either
 $u_0=0$ (then $u_0v_0=0\ne\tfrac1{\sqrt2}$, contradiction) or $v_1=0$
 (then $u_1v_1=0\ne\tfrac1{\sqrt2}$, also a contradiction). No $u,v$ work,
-confirming, by direct computation this time rather than dimension
-counting alone, that this state is entangled.
+so this particular state is entangled.
 
 ### A faster test for two qubits
 
 That elimination generalizes into a check you can run by eye. Write a
 two-qubit state's four coefficients $c_{00},c_{01},c_{10},c_{11}$ as a
-$2\times2$ array, with the first qubit's index labelling the row:
+$2\times2$ array, with the first qubit's index labeling the row:
 
+<Figure caption="The four coefficients of two states, arranged with the first qubit choosing the row and the second the column. Entries are rounded to two decimals.">
 <MatrixGrid
   matrix={productCoeffMatrix}
-  label="|0⟩⊗|+⟩ coefficients"
+  basis={{ rows: ["$|0\\rangle$", "$|1\\rangle$"], cols: ["$|0\\rangle$", "$|1\\rangle$"] }}
+  label="$|0\rangle\otimes|{+}\rangle$ coefficients"
   compareTo={bellCoeffMatrix}
   compareLabel="Bell state coefficients"
-  ariaLabel="Two two-by-two coefficient arrays side by side. The left one, for the product state, has 0.71 in both entries of its top row and zeros in its bottom row. The right one, for the Bell state, has 0.71 on the two diagonal entries and zeros off the diagonal."
+  ariaLabel="Two two-by-two coefficient arrays side by side. The first, for the product state, has 0.71 in both entries of its top row and zeros in its bottom row. The second, for the Bell state, has 0.71 on the two diagonal entries and zeros off the diagonal."
 />
+</Figure>
 
-If the state factors as $u\otimes v$, then $c_{ij}=u_iv_j$, so the second
-row of the array is $u_1/u_0$ times the first: the two rows are
-proportional, and the determinant $c_{00}c_{11}-c_{01}c_{10}$ vanishes.
+If the state factors as $u\otimes v$, then $c_{ij}=u_iv_j$, so the two rows
+of the array are $u_0$ and $u_1$ times the same pair $(v_0,v_1)$. The rows
+are proportional and the determinant $c_{00}c_{11}-c_{01}c_{10}$ vanishes.
 The left array passes that test, $(0.71)(0)-(0.71)(0)=0$, and indeed
 $|0\rangle\otimes|+\rangle$ factors by construction. The right array gives
-$(0.71)(0.71)-0=0.5\ne0$, so no $u,v$ can reproduce it, which is the
-elimination above compressed into a single number.
+$(0.71)(0.71)-0=0.5\ne0$, so no $u,v$ can reproduce it. That is the
+elimination above in a single number.
 
-That number has a name once you meet it again: $2|c_{00}c_{11} -
-c_{01}c_{10}|$ is the **concurrence** of a two-qubit *pure* state, a
-standard measure of how entangled it is (mixed states, which this course
-has not met yet, get a longer definition that reduces to this one). It
-runs from $0$ for every product state to $1$ for the Bell state above.
+Twice its magnitude, $2|c_{00}c_{11} - c_{01}c_{10}|$, is called the
+**concurrence** of a two-qubit *pure* state and is a standard measure of how
+entangled the state is (mixed states need a longer definition that reduces to
+this one). It runs from $0$ for every product state to $1$ for the Bell state
+above.
 
-## Kronecker ordering, and the product assumption
+## Common mistakes
 
 <Callout type="mistake">
 **Assuming every vector in a tensor product space is automatically a
-simple product.** As just shown, most aren't; that's the entire content
-of entanglement.
+simple product.** Most aren't, and the ones that aren't are the entangled
+states.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Getting the Kronecker ordering backwards.** This course (matching the
 Quantum Computing track's convention) always lists the first system's
 index as the more significant one: hold the first index at $0$ and run
@@ -313,7 +309,7 @@ $u\in\mathbb{C}^2$ that reads $(u_0v_0,\ u_0v_1,\ \ldots,\ u_1v_0,\
 u_1v_1,\ \ldots)$, never the other way round.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. What is $\dim(V\otimes W)$ if $V$ has dimension $5$ and $W$ has
    dimension $2$?
@@ -330,17 +326,17 @@ u_1v_1,\ \ldots)$, never the other way round.
    $\{|v_i\rangle\otimes|w_j\rangle\}$ has $5\times2 = 10$ members, and they are
    independent and spanning.
 
-   The answer to reject is 7. Adding dimensions is what happens for a **direct
-   sum** $V\oplus W$, which is the space of pairs "either a $V$ vector or a $W$
-   vector, side by side". The tensor product is the space of *joint* states, and
-   the difference between the two is the difference between a system that is in
-   one subsystem or the other and a system that has both at once.
+   A tempting wrong answer is 7. Adding dimensions is what happens for a
+   **direct sum** $V\oplus W$, the space of pairs $(v,w)$, a $V$ vector and a
+   $W$ vector side by side. The tensor product is the space of *joint* states.
+   A direct sum describes one system whose alternatives are those of $V$
+   together with those of $W$, and a tensor product describes two systems that
+   are both there at once.
 
-   This one multiplication is the origin of the whole difficulty of simulating
-   quantum systems. Each additional qubit multiplies the dimension by 2 rather
-   than adding 1, so $n$ qubits need $2^n$ complex amplitudes, and a classical
-   machine storing them runs out of memory somewhere around 50 qubits. Nothing
-   subtler than "dimensions multiply" is required to see it.
+   This one multiplication is behind the cost of simulating quantum systems
+   naively. Each additional qubit multiplies the dimension by 2 rather than
+   adding 1, so $n$ qubits need $2^n$ complex amplitudes, and a classical
+   machine storing them runs out of memory somewhere around 50 qubits.
 
    </details>
 
@@ -358,21 +354,26 @@ u_1v_1,\ \ldots)$, never the other way round.
    in $u$'s order:
 
    $$
-   u\otimes v = \left(u_1 v_1,\ u_1 v_2,\ u_2 v_1,\ u_2 v_2,\ u_3 v_1,\ u_3 v_2\right) = (1\cdot2,\ 1\cdot1,\ 0\cdot2,\ 0\cdot1,\ -1\cdot2,\ -1\cdot1).
+   \begin{aligned}
+   u\otimes v &= (u_1 v_1,\ u_1 v_2,\ u_2 v_1, \\
+   &\qquad u_2 v_2,\ u_3 v_1,\ u_3 v_2) \\
+   &= (1\cdot2,\ 1\cdot1,\ 0\cdot2, \\
+   &\qquad 0\cdot1,\ -1\cdot2,\ -1\cdot1).
+   \end{aligned}
    $$
 
-   Two checks are available without redoing the products. The dimension must be
-   $3\times2 = 6 \checkmark$. And norms multiply on simple tensors:
+   You can check this two ways without redoing the products. The dimension must
+   be $3\times2 = 6 \checkmark$. And norms multiply on simple tensors:
    $\|u\| = \sqrt2$, $\|v\| = \sqrt5$, and
    $\|u\otimes v\| = \sqrt{4+1+0+0+4+1} = \sqrt{10} = \sqrt2\cdot\sqrt5 \checkmark$.
 
-   The mistakes worth naming are both about ordering. Producing
+   There are two mistakes to watch for. The first is ordering: producing
    $(2,1,0,0,-2,-1)$ requires $u$'s index to run *slowly* and $v$'s to run
    *fast*; letting them run the other way gives $v\otimes u$, a different
-   vector. And componentwise multiplication, which would need the two vectors to
-   have the same length and is not defined here at all, is a different operation
-   entirely. The tensor product produces every pairwise product, which is why
-   the output is longer than either input rather than the same length.
+   vector. The second is componentwise multiplication, which would need the two
+   vectors to have the same length and is not defined here at all. The tensor
+   product takes every pairwise product, so its output is longer than either
+   input.
 
    </details>
 
@@ -385,7 +386,10 @@ u_1v_1,\ \ldots)$, never the other way round.
    Yes. Factor the first qubit out:
 
    $$
-   \frac{1}{\sqrt2}\left(|00\rangle-|01\rangle\right) = |0\rangle\otimes\frac{1}{\sqrt2}\left(|0\rangle-|1\rangle\right) = |0\rangle\otimes|-\rangle,
+   \begin{aligned}
+   \frac{1}{\sqrt2}\left(|00\rangle-|01\rangle\right) &= |0\rangle\otimes\frac{1}{\sqrt2}\left(|0\rangle-|1\rangle\right) \\
+   &= |0\rangle\otimes|-\rangle,
+   \end{aligned}
    $$
 
    so $u = |0\rangle = (1,0)$ and $v = |-\rangle = \tfrac{1}{\sqrt2}(1,-1)$.
@@ -393,9 +397,9 @@ u_1v_1,\ \ldots)$, never the other way round.
    The factoring is available because both terms share the same first qubit.
    Every basis term has $|0\rangle$ in the first slot, so the first qubit is in
    a definite state, and only the second is doing anything. This is a product
-   state: measuring qubit 1 always gives 0 and tells you nothing about qubit 2,
-   and measuring qubit 2 gives $0$ or $1$ with probability $\tfrac12$ each,
-   independently.
+   state: measuring the first qubit always gives 0 and tells you nothing about
+   the second, and measuring the second gives $0$ or $1$ with probability
+   $\tfrac12$ each, independently.
 
    The systematic test, for cases where the factoring is not obvious: write the
    amplitudes as a $2\times2$ grid indexed by (first qubit, second qubit),
@@ -406,16 +410,17 @@ u_1v_1,\ \ldots)$, never the other way round.
 
    and check its determinant. A simple tensor has amplitude
    $c_{ij} = u_i v_j$, which makes the grid a rank-1 outer product, so its
-   determinant vanishes. Here $\tfrac12\left[(1)(0)-(-1)(0)\right] = 0$: simple.
+   determinant vanishes. The converse also holds: a $2\times2$ grid with zero
+   determinant has rank at most 1, so it is such a product.
+   Here $\tfrac12\left[(1)(0)-(-1)(0)\right] = 0$: simple.
    Run the same test on the Bell state $\tfrac{1}{\sqrt2}(|00\rangle+|11\rangle)$
    and the grid is $\tfrac{1}{\sqrt2}\begin{pmatrix}1&0\\0&1\end{pmatrix}$ with
    determinant $\tfrac12 \ne 0$: entangled.
 
-   The trap in this question is the minus sign, which makes the state resemble
-   the Bell-like $\tfrac{1}{\sqrt2}(|00\rangle-|11\rangle)$ at a glance. That
-   one *is* entangled. What matters is not the sign but which slots vary: here
-   only the second index changes between the two terms, there both change
-   together.
+   The minus sign can make this state look like the Bell-like
+   $\tfrac{1}{\sqrt2}(|00\rangle-|11\rangle)$ at a glance, and that one *is*
+   entangled. The sign isn't what decides it. Here only the second index changes
+   between the two terms, and there both change together.
 
    </details>
 
@@ -426,12 +431,11 @@ u_1v_1,\ \ldots)$, never the other way round.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the total dimension grows like a product while the family of product
-   states grows like a sum, so the gap between them widens.
+   The total dimension grows like a product and the family of product states
+   grows like a sum, so the gap between them widens.
 
-   Put the two cases side by side using the counts from this lesson,
-   $\dim(V\otimes W) = nm$ against roughly $n+m-1$ parameters for a simple
-   tensor:
+   Compare $\dim(V\otimes W) = nm$ with the roughly $n+m-1$ parameters of a
+   simple tensor in the two cases.
 
    For two qubits, $n=m=2$: the space has dimension $4$, and product states form
    a family with about $3$ parameters. The shortfall is $1$.
@@ -441,24 +445,22 @@ u_1v_1,\ \ldots)$, never the other way round.
    $81$.
 
    So in the two-qubit case product states are a 3-parameter slice of a
-   4-dimensional space, a thin slice but not a negligible one. In the
+   4-dimensional space, only one dimension short but still of measure zero. In the
    ten-level case they are a 19-parameter slice of a 100-dimensional space, and
    almost every direction you could move in leads out of the product family into
    an entangled state.
 
-   The asymmetry has one source. Specifying a product state means specifying
-   each subsystem separately, and separate descriptions add up. Specifying a
-   general joint state means giving an amplitude for every *combination* of
-   subsystem states, and combinations multiply. Addition never keeps pace with
-   multiplication, and the gap between them is precisely the room entanglement
-   occupies.
+   Specifying a product state means specifying each subsystem separately, and
+   separate descriptions add up. Specifying a general joint state means giving
+   an amplitude for every *combination* of subsystem states, and combinations
+   multiply. The sum falls behind the product, and the gap between them is the
+   room entanglement occupies.
 
-   One caution about "more room". Both families are infinite sets, so this is
-   not a claim that one contains more states than the other in any
-   counting sense; it is a statement about *dimension*, the number of
-   independent knobs. The right mental image is a surface inside a solid, not a
-   small pile next to a large one, and as the dimensions grow the surface
-   becomes vanishingly thin relative to the solid it sits in.
+   Both families are infinite sets, so "room" here is not a count of how many
+   states each one contains. It is a statement about
+   *dimension*, the number of independent knobs. Picture a surface inside a
+   solid. As the dimensions grow, the surface falls further and further short
+   of the dimension of the solid it sits in.
 
    </details>
 
@@ -467,23 +469,16 @@ u_1v_1,\ \ldots)$, never the other way round.
 ## Summary
 
 - $\dim(V\otimes W) = \dim(V)\cdot\dim(W)$, for spaces of any dimension,
-  not just equal ones, and not just qubits.
+  equal or not, qubits or not.
 - The tensor product is bilinear; on coordinates it's the Kronecker
   product, and inner products multiply on simple tensors.
 - $A\otimes I$ represents an operator acting on one subsystem only.
 - Dimension counting shows simple tensors are a small slice of $V\otimes
-  W$ in general: entanglement is the generic case, not a special one.
+  W$ in general, so entanglement is the generic case.
 
-## One term vanishing, and what is left
+## Challenge: unequal amplitudes
 
 <ChallengePrompt prompt="Is 0.6|00⟩+0.8|11⟩ (unequal-magnitude coefficients, unlike the worked example's equal 1/√2 split) a simple tensor? And in the limit where one coefficient shrinks to 0, does the answer change?">
   Same coefficient-matching method as the worked example. For the limit,
   think about what state is left over once one term vanishes entirely.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Probability and Quantum States](/lessons/quantum-mechanics/mathematical-foundations/probability-and-quantum-states) assembles every tool from
-  this course, unit vectors, Hermitian observables, eigenvalues, the
-  bra-ket formalism, into the actual postulates connecting the mathematics
-  to physical predictions.
-</NextDiscovery>

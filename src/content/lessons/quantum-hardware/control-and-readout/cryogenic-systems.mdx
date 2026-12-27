@@ -1,23 +1,20 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { thermalPhotonOccupation } from "@/lib/quantum/thermalPhysics";
-import { DilutionRefrigeratorDiagram } from "@/components/visualizations/DilutionRefrigeratorDiagram";
+import {
+  DilutionRefrigeratorDiagram,
+  HeliumLoopDiagram,
+  ThermalOccupationPlot,
+} from "@/components/visualizations/lazy";
 import { AnnotatedFigure } from "@/components/narrative/AnnotatedFigure";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/control-and-readout/cryogenic-systems"
 );
 
-export const QUBIT_FREQUENCY_HZ = 5e9;
-export const T_MIN_K = 0.01;
-export const T_MAX_K = 5;
-export const logTAt = (i) => Math.log10(T_MIN_K) + (i / 59) * (Math.log10(T_MAX_K) - Math.log10(T_MIN_K));
-export const occupationYAt = (i) => Math.log10(thermalPhotonOccupation(QUBIT_FREQUENCY_HZ, 10 ** logTAt(i)));
-
 export const lessonMeta = {
   title: "Cryogenic Systems",
   description:
-    "Why superconducting and spin qubits need millikelvin cooling, made precise: the Bose-Einstein occupation n̄=1/(exp(ħω/k_BT)-1) for a 5 GHz qubit is ~10⁻⁷ at 15 mK and exceeds 1000 at room temperature, fixing exactly where a qubit stops having a reliable ground state. The computed reason dilution refrigerators exist.",
+    "Why a 5 GHz qubit needs millikelvin cooling, worked out from the Bose-Einstein formula.",
   course: "control-and-readout",
   module: "cryogenic-systems",
   order: 1,
@@ -25,47 +22,60 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-hardware/physical-qubit-platforms/capstone-comparing-qubit-platforms"],
   objectives: [
-    "State the thermal photon occupation formula and explain what a large vs. small n̄ means physically for a qubit",
-    "Compute n̄ for a realistic qubit frequency at several temperatures and identify why 4K alone is insufficient",
+    "State the thermal photon occupation formula and explain what a large vs. small $\\bar{n}$ means physically for a qubit",
+    "Compute $\\bar{n}$ for a realistic qubit frequency at several temperatures and decide whether cooling to 4 K is enough",
     "Describe a dilution refrigerator's staged cooling at a conceptual level",
   ],
   related: [
     {
       slug: "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
-      note: "The Bose-Einstein occupation formula this lesson computes describes the thermal population of that lesson's equally-spaced ħω energy ladder, the reason a qubit needs millikelvin cooling to sit reliably in its ground state.",
+      note: "The equally spaced ħω energy ladder whose thermal population the Bose-Einstein formula gives, which is why a qubit needs millikelvin cooling to sit reliably in its ground state.",
     },
   ],
 };
 
 <LessonHook eyebrow="Colder than deep space">
-The leftover glow of the Big Bang keeps empty intergalactic space at about 2.7 K. A <Term id="dilution-refrigerator">dilution refrigerator</Term>'s mixing chamber runs colder than that: typically 10-20 mK, on the order of two hundred times colder than anywhere you could take a thermometer outside a laboratory.
+The leftover glow of the Big Bang keeps empty intergalactic space at about 2.7 K. A <Term id="dilution-refrigerator">dilution refrigerator</Term>'s mixing chamber runs colder than that: typically 10–20 mK, more than a hundred times colder than that glow.
 </LessonHook>
 
-## Why Millikelvin, and Not Merely Cold
+## Why millikelvin temperatures are needed
 
-Physical Qubit Platforms mentioned superconducting and <Term id="spin-qubits">spin qubits</Term>
-operate at millikelvin temperatures almost in passing. That number is
-worth stopping on. This lesson works out why a chip needs to sit
-that cold: not "cold is generally good for delicate things," but a
-specific, computable physical requirement.
+Superconducting qubits and <Term id="spin-qubits">spin qubits</Term>
+operate at millikelvin temperatures, as you saw in Physical Qubit
+Platforms. To see why a chip needs to be that cold, count the
+thermal photons occupying the qubit's mode.
 
 <AnnotatedFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/IBM_Quantum_System_One.jpg/1280px-IBM_Quantum_System_One.jpg"
+  src="/images/photos/ibm-quantum-system-one.webp"
   alt="An IBM Quantum System One, showing the gold-colored, chandelier-like stack of a dilution refrigerator's staged cooling plates enclosed in its glass case"
-  caption="An IBM Quantum System One's dilution refrigerator, photographed at IBM's TJ Watson Research Center. The nested gold stages are the staged cooling this lesson describes, room temperature down to the millikelvin mixing chamber where the qubit chip sits."
+  caption="An IBM Quantum System One's dilution refrigerator, photographed at IBM's TJ Watson Research Center. The stacked gold plates run from room temperature down to the millikelvin mixing chamber where the qubit chip sits."
   aspect="aspect-[6144/8160]"
   pins={[
     { id: "flange", x: 50, y: 15, label: "Top mounting flange: the vacuum can's room-temperature perimeter, where the whole assembly attaches to its support frame." },
     { id: "upper-stage", x: 32, y: 30, label: "An upper cooling stage, wrapped in braided copper thermal straps and coax wiring on its way down to the colder plates below." },
-    { id: "stack", x: 68, y: 58, label: "The nested gold plates: each stage is colder, smaller, and closer to the center than the one above it, the staged cooling this lesson describes." },
-    { id: "mixing-chamber", x: 50, y: 91, label: "The bottommost, smallest plate is the mixing chamber, the coldest stage, where the qubit chip itself is bolted down and wired." },
+    { id: "stack", x: 68, y: 58, label: "The gold plates: each stage is colder than the one above it." },
+    { id: "mixing-chamber", x: 48, y: 82, label: "The qubit chip, mounted just below the lowest gold plate. That plate is the mixing chamber, the coldest stage, and the chip is thermally anchored to it and wired with coaxial cables." },
   ]}
+  title="IBM Quantum System One"
   credit="Onri Jay Benally / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:IBM_Quantum_System_One.jpg"
   license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="resized"
 />
 
-## Thermal Occupation, Computed
+## How many thermal photons?
+
+<PredictBeforeReveal
+  question="Liquid helium boils at 4.2 K, cold enough to freeze every other element solid. At 4 K, about how many thermal photons does the mode of a 5 GHz qubit hold on average?"
+  options={[
+    { label: "About 0.1", value: "tenth" },
+    { label: "About 1", value: "one" },
+    { label: "About 16", value: "sixteen" },
+  ]}
+  correctValue="sixteen"
+  explanation="The mean number, written $\bar{n}$, is about 16.2 at 4 K, far more than one photon. Thermal noise is still randomizing which level the qubit sits in before any gate runs. That is why dilution refrigerators push further, to the 10–20 mK range, instead of stopping at the comparatively easy-to-reach 4 K stage."
+/>
 
 ### Thermal photon occupation
 
@@ -77,9 +87,9 @@ photons occupying that mode follows the **Bose-Einstein distribution**:
 
 <EquationReveal
   terms={[
-    { id: "n", symbol: "n̄", gloss: "The mean number of thermal photons occupying the qubit's mode." },
-    { id: "hw", symbol: "ħω", gloss: "The qubit's transition energy: Planck's constant times its frequency." },
-    { id: "kT", symbol: "k_BT", gloss: "The thermal energy scale at temperature T: Boltzmann's constant times T." },
+    { id: "n", symbol: "$\\bar n$", gloss: "the mean number of thermal photons occupying the qubit's mode," },
+    { id: "hw", symbol: "$\\hbar\\omega$", gloss: "the qubit's transition energy: Planck's constant times its frequency," },
+    { id: "kT", symbol: "$k_BT$", gloss: "the thermal energy scale at temperature $T$: Boltzmann's constant times $T$." },
   ]}
 >
 $$
@@ -92,21 +102,10 @@ the reliable, well-defined starting point a qubit computation needs. $\bar n\gtr
 no computation happening yet, thermal noise has already randomized which
 level the system sits in, before any gate is applied.
 
-<PredictBeforeReveal
-  question="Liquid helium boils at 4.2 K, cold enough to freeze every other element solid. For a 5 GHz qubit, is 4 K cold enough to get n̄ below 1 (a reliably well-defined ground state)?"
-  options={[
-    { label: "Yes, 4 K is comfortably cold enough", value: "yes" },
-    { label: "No, n̄ is still well above 1 at 4 K", value: "no" },
-    { label: "It sits right on the n̄=1 crossover", value: "crossover" },
-  ]}
-  correctValue="no"
-  explanation="n̄≈16.2 at 4 K, over an order of magnitude too warm. Thermal noise is still randomizing which level the qubit sits in before any gate runs. That is why dilution refrigerators push further, to the 10-20 mK range, instead of stopping at the comparatively easy-to-reach 4 K stage."
-/>
-
-### The numbers, computed directly
+### Thermal occupation at 5 GHz
 
 For a representative 5 GHz superconducting qubit frequency,
-`thermalPhotonOccupation` gives:
+the Bose-Einstein formula gives:
 
 | Temperature | $\bar n$ |
 |---|---|
@@ -115,50 +114,18 @@ For a representative 5 GHz superconducting qubit frequency,
 | 4 K (simple cryocooler) | $\approx16.2$ |
 | 300 K (room temperature) | $\approx1250$ |
 
-Two things jump out of this table. Room temperature is wildly unusable
-($\bar n\sim1000$, thousands of thermal photons per mode). More
-subtly, **4 K, right around liquid helium's own boiling point (4.2 K)
-and cold enough to freeze every other element solid, is still nowhere
-near cold enough** ($\bar n\approx16$, over an order of magnitude too
-warm). That's why dilution refrigerators push further, to the
-$10$-$20$ mK range, instead of stopping at the comparatively
-easy-to-reach 4 K stage.
+Room temperature is hopeless ($\bar n\sim1000$, more than a thousand
+thermal photons in the mode). Cooling to 4 K, as in the prediction above,
+cuts $\bar n$ by about 77 times and still leaves it well above 1. Only the
+two millikelvin rows are below 1.
 
-The table samples four points; the underlying curve (computed the same
-way, `thermalPhotonOccupation` swept continuously over temperature) shows
-the crossover is a smooth exponential rather than a cliff, with the horizontal
-axis plotted as $\log_{10}(T/\text{K})$ and the vertical axis as
-$\log_{10}(\bar n)$ so both the $10^{-7}$ and $10^3$ ends stay visible on
-the same plot:
+Sweeping the same formula continuously over temperature shows that the
+crossover is smooth, with no cliff. Both scales are
+logarithmic, so that values as small as $10^{-7}$ and as large as
+$10$ fit on one plot:
 
-<InteractiveSection title="Cross the n̄=1 line" description="Drag the temperature slider up from 15 mK and read where the vertical accent marker meets the n̄(T) curve. That meeting point sits far below the dashed n̄=1 line at the 100 mK stop and lands almost exactly on it at 350 mK, which is the crossover the worked example below derives by hand. Every stop past it is already above 1, and all of them are still colder than the 4 K stage.">
-  <ParametricCurve
-    frames={[0.015, 0.05, 0.1, 0.35, 1, 2, 4].map((temperatureK) => ({
-      paramLabel:
-        (temperatureK >= 1 ? `T = ${temperatureK.toFixed(0)} K` : `T = ${(temperatureK * 1000).toFixed(0)} mK`) +
-        ` (n̄ ≈ ${
-          thermalPhotonOccupation(QUBIT_FREQUENCY_HZ, temperatureK) >= 0.01
-            ? thermalPhotonOccupation(QUBIT_FREQUENCY_HZ, temperatureK).toFixed(2)
-            : thermalPhotonOccupation(QUBIT_FREQUENCY_HZ, temperatureK).toExponential(1)
-        })`,
-      series: [
-        { label: "n̄(T)", color: "brand", points: Array.from({ length: 60 }, (_, i) => ({ x: logTAt(i), y: occupationYAt(i) })) },
-        {
-          label: "current T",
-          color: "accent",
-          points: [
-            { x: Math.log10(temperatureK), y: Math.min(...Array.from({ length: 60 }, (_, i) => occupationYAt(i))) },
-            { x: Math.log10(temperatureK), y: Math.max(...Array.from({ length: 60 }, (_, i) => occupationYAt(i))) }
-          ]
-        }
-      ]
-    }))}
-    sliderLabel="Temperature"
-    xAxisLabel="log₁₀(T / K)"
-    yAxisLabel="log₁₀(n̄)"
-    referenceLines={[{ y: 0, label: "n̄ = 1" }]}
-    ariaLabel="Log-log plot of thermal photon occupation versus temperature for a 5 GHz qubit, with a movable temperature marker"
-  />
+<InteractiveSection title="Cross the $\bar{n} = 1$ line" description="Drag the temperature up from 15 mK. The point sits far below the dashed $\bar{n} = 1$ line at the 100 mK stop and lands almost exactly on it at 350 mK, which is the crossover the worked example below derives by hand. Every stop past it is already above 1, including 1 K and 2 K, which are still colder than the 4 K stage. Each step up the left scale is a factor of 1000.">
+  <ThermalOccupationPlot />
 </InteractiveSection>
 
 ### Staged cooling
@@ -166,36 +133,33 @@ the same plot:
 A dilution refrigerator cools in stages: roughly room temperature, then
 two stages of a mechanical **pulse-tube cryocooler**, a first stage at
 roughly $50$ K anchoring the outer radiation shield, and a second at
-$\sim4$ K, and finally the dilution stage itself (a different
+$\sim4\text{ K}$, and finally the dilution stage itself (a different
 cooling mechanism, based on the physics of mixing two
 isotopes of helium) reaching the millikelvin range. Modern "dry"
-fridges, including every machine photographed in this course, cool
+fridges, including the IBM system pictured above, cool
 those upper stages this way, with no cryogenic liquids to refill;
 older "wet" systems used a liquid-nitrogen bath at $77$ K for the same
-radiation-shield job, which is why many diagrams (including the one
-below) still carry that label. Each stage is progressively harder to build and more expensive
-to operate, a real engineering reason systems don't just try to jump
-straight to millikelvin in one step.
+radiation-shield job, which is why many diagrams still carry that
+label. Each stage is harder to build and more
+expensive to run than the one before, which is one reason a system doesn't
+jump straight to millikelvin in one step.
 
-The dilution stage itself isn't one step either: it further splits into a
-**still** ($\sim0.7$-$1$ K, where the helium mixture is distilled and the
-first heavy filtering of control lines happens), a **cold plate**
-($\sim100$ mK, the same 100 mK checkpoint already in the table above,
-with $\bar n\approx0.10$), and finally the **mixing chamber** ($10$-$20$
-mK, matching this lesson's $15$ mK dilution-fridge-base figure), where the
-qubit chip itself is mounted:
+The dilution stage isn't a single step either. It splits into a **still**
+(about 0.7–1 K, where the helium mixture is distilled), a **cold plate**
+(about 100 mK, the 100 mK row of the table, with $\bar n\approx0.10$), and
+finally the **mixing chamber** (10–20 mK, which includes the table's
+15 mK base temperature), where the qubit chip itself is mounted:
 
-<DilutionRefrigeratorDiagram ariaLabel="Vertical cross-section of a dilution refrigerator's cooling stages, from 300 K room temperature down through the radiation shield (labeled 77 K here; around 50 K in a modern dry fridge), the 4 K pulse-tube stage, the still, the cold plate, and the 10-20 mK mixing chamber where the qubit chip sits" />
+<DilutionRefrigeratorDiagram />
 
-Each plate is progressively colder and physically smaller, nested inside
-the one above it; hardware gets placed at whichever stage its own
-temperature tolerance allows, cheapest (room temperature) components as
-far out as possible, and only the qubit chip itself at the very
-coldest, hardest-to-reach stage.
+Each plate is colder than the one above it, and in the closed fridge a set
+of nested radiation shields surrounds the cold stages. Hardware goes at
+whichever stage its temperature tolerance allows, with the cheapest (room
+temperature) components as far out as possible and only the qubit chip at
+the coldest, hardest-to-reach stage.
 
-What removes heat at the bottom is a form of evaporative
-cooling, with a twist: the "evaporation" happens into another liquid.
-Cooled far enough, a mixture of the two helium isotopes separates into
+At the bottom, heat is removed by a form of evaporative cooling in which
+the "evaporation" happens into another liquid. Cooled far enough, a mixture of the two helium isotopes separates into
 two liquid phases, a concentrated ³He-rich phase floating on a dilute
 phase that is mostly ⁴He with a small dissolved fraction of ³He. In
 the **mixing chamber**, the boundary between the two phases sits right
@@ -206,71 +170,75 @@ dilute phase keeps accepting ³He even in the
 millikelvin range, so this evaporation-into-a-liquid keeps pumping
 heat where ordinary evaporation would have long since stalled. The
 **still** is what keeps the cycle going: warmed to its
-$\sim0.7$-$1$ K operating point, it preferentially boils ³He (the more
+operating point of about 0.7–1 K, it preferentially boils ³He (the more
 volatile isotope) out of the dilute phase, and room-temperature pumps
-circulate that ³He back around the loop, down through the **cold
-plate**'s pre-cooling stage, to re-condense and cross the phase
-boundary again.
+push that ³He gas back into the fridge. It is re-condensed on the way down,
+before it reaches the still, then cooled further by heat exchangers past the
+still and the **cold plate** before it crosses the phase boundary again.
 
-## The Gap Between 4 K and 15 mK
+<HeliumLoopDiagram />
 
-The 4 K vs. 15 mK gap in the table above is the single most important
-number in this lesson: it's not a matter of "colder is nicer," but a
-specific, computed threshold. $\bar n$ crosses from safely below 1 to
-well above 1 somewhere in that gap, which is why the last,
-hardest cooling stage (the dilution refrigerator itself, not just a
-simpler mechanical cryocooler) is unavoidable for this class of qubit.
+## Is 4 K cold enough?
 
-## The Temperature Where One Photon Arrives
+No. Between the 15 mK and 4 K rows of the table, $\bar n$ goes from safely
+below 1 to well above 1. That threshold is why the last and hardest cooling
+stage, the dilution refrigerator itself, is unavoidable for this class of
+qubit. A mechanical cryocooler alone won't get there.
 
-**At what rough temperature does $\bar n=1$ for a 5 GHz qubit?**
+## At what temperature is the occupation equal to 1?
 
-Setting $\bar n=1$: $\exp(\hbar\omega/k_BT)=2$, so
-$T=\hbar\omega/(k_B\ln2)$. With $\omega=2\pi\times5\times10^9\text{ Hz}$:
+For a 5 GHz qubit, setting $\bar n=1$ gives $\exp(\hbar\omega/k_BT)=2$, so
+$T=\hbar\omega/(k_B\ln2)$. With $\omega=2\pi\times5\times10^9\text{ rad/s}$:
 
 $$
-T = \frac{(1.055\times10^{-34})(2\pi\times5\times10^9)}{(1.381\times10^{-23})(\ln2)} \approx 0.35\text{ K} = 350\text{ mK}
+\begin{aligned}
+T &= \frac{(1.055\times10^{-34})(2\pi\times5\times10^9)}{(1.381\times10^{-23})(\ln2)} \\
+&\approx 0.35\text{ K} = 350\text{ mK}
+\end{aligned}
 $$
 
-Consistent with the table: at $100$ mK, $\bar n\approx0.10$ (below 1);
-by $4$ K, $\bar n\approx16$ (well above 1). The crossover sits
-somewhere in between, matching this estimate.
+This agrees with the table, where $\bar n\approx0.10$ at $100$ mK
+(below 1) and $\bar n\approx16$ by $4$ K (well above 1), so the crossover
+has to be in between.
 
-## Assuming Liquid Helium Is Cold Enough
+## Common mistakes about cryogenic temperatures
 
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking any cryogenic temperature is "cold enough."** As the table
 shows, 4 K, cold enough to freeze nearly every other gas solid, still
 gives $\bar n\approx16$, more than an order of magnitude too warm for
 reliable qubit operation.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming higher qubit frequency always makes thermal noise worse.**
-The formula shows the opposite: HIGHER $\omega$ at fixed $T$ gives a
-SMALLER $\bar n$ (larger $\hbar\omega/k_BT$ makes the exponential
+The formula shows the opposite: a higher $\omega$ at fixed $T$ gives a
+smaller $\bar n$ (larger $\hbar\omega/k_BT$ makes the exponential
 larger). This is part of why qubit designs favor GHz-scale transition
 frequencies rather than much lower ones.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $\bar n$ for a 5 GHz qubit at 50 mK, and state whether this is
-   "safe" ($\bar n\ll1$) by this lesson's standard.
+   "safe" ($\bar n\ll1$).
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    $$
-   \frac{\hbar\omega}{k_BT} = \frac{(1.055\times10^{-34})(2\pi\times5\times10^{9})}{(1.381\times10^{-23})(0.05)} \approx 4.80, \qquad \bar n = \frac{1}{e^{4.80}-1} \approx 8.3\times10^{-3}.
+   \begin{aligned}
+   \frac{\hbar\omega}{k_BT} &= \frac{(1.055\times10^{-34})(2\pi\times5\times10^{9})}{(1.381\times10^{-23})(0.05)} \\
+   &\approx 4.80, \\
+   \bar n &= \frac{1}{e^{4.80}-1} \approx 8.3\times10^{-3}.
+   \end{aligned}
    $$
 
-   Checked against the engine, `thermalPhotonOccupation(5e9, 0.05)`
-   returns $0.008304$. So yes, it clears the lesson's bar: $\bar n$ is
+   So yes, by the $\bar n\ll1$ standard it is safe. $\bar n=0.008304$,
    about $1/120$, comfortably below 1, and 50 mK sits well on the cold
    side of the 350 mK crossover.
 
-   It is worth reading the number rather than just the verdict, because
+   Read the number rather than just the verdict, because
    "safe" hides a lot of range. The dilution fridge base of 15 mK gives
    $\bar n\approx1.1\times10^{-7}$. Moving from 15 mK to 50 mK, barely a
    factor of three in temperature, costs almost five orders of magnitude
@@ -289,17 +257,16 @@ frequencies rather than much lower ones.
    specified at 10 to 20 mK rather than at the loosest temperature that
    technically passes.
 
-   The wrong turn to avoid is reaching for a linear intuition: 50 mK is
-   about three times 15 mK, so surely $\bar n$ is about three times
-   worse. It is roughly 74,000 times worse. Nothing about this formula is
-   linear in $T$.
+   You might expect 50 mK, about three times 15 mK, to give an $\bar n$
+   about three times worse. It is roughly 74,000 times worse, because
+   nothing about this formula is linear in $T$.
 
    </details>
 
 2. Using the worked example's method, estimate the temperature at which
    $\bar n=1$ for a 10 GHz qubit (double the frequency). Is it higher or
    lower than the 5 GHz case's 350 mK, and does this match the
-   frequency-dependence stated in Common Mistakes?
+   frequency-dependence stated in the second common mistake above?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -310,72 +277,72 @@ frequencies rather than much lower ones.
    $T=\hbar\omega/(k_B\ln2)$. With $\omega=2\pi\times10\times10^{9}$:
 
    $$
-   T = \frac{(1.055\times10^{-34})(2\pi\times10\times10^{9})}{(1.381\times10^{-23})(\ln 2)} \approx 0.69\text{ K} = 690\text{ mK}.
+   \begin{aligned}
+   T &= \frac{(1.055\times10^{-34})(2\pi\times10\times10^{9})}{(1.381\times10^{-23})(\ln 2)} \\
+   &\approx 0.69\text{ K} = 690\text{ mK}.
+   \end{aligned}
    $$
 
-   Confirmed: `thermalPhotonOccupation(10e9, 0.6924)` returns exactly
-   1.0.
+   Check: at 10 GHz and 0.6924 K the formula gives 1.00.
 
-   The doubling is not a coincidence and is worth extracting as a
-   general fact. In the crossover formula $T$ appears linearly in
-   $\omega$, so the $\bar n=1$ temperature is strictly proportional to
+   The doubling is general. In the crossover formula $T$ appears linearly
+   in $\omega$, so the $\bar n=1$ temperature is strictly proportional to
    the qubit frequency. More generally, $\bar n$ depends on $\omega$ and
    $T$ only through their ratio, so any two operating points with the
-   same $\omega/T$ have identical thermal occupation. Doubling the
-   frequency buys exactly a doubling of the temperature you are allowed
-   to run at.
+   same $\omega/T$ have identical thermal occupation. Double the frequency
+   and the temperature you are allowed to run at doubles too.
 
-   **Does it match Common Mistakes?** Yes, and it is the same statement
-   read from the other side. Common Mistakes says a *higher* $\omega$ at
+   **Does it match?** Yes, and it is the same statement
+   read from the other side. The mistake above says a *higher* $\omega$ at
    fixed $T$ gives a *smaller* $\bar n$, because $\hbar\omega/k_BT$ grows
    and the exponential in the denominator grows with it. Here the
    quantity held fixed is $\bar n=1$ instead of $T$, so the extra
    headroom shows up as a warmer permitted temperature rather than as a
    smaller occupation. Both are the same monotonicity.
 
-   Sanity check against the table's fixed points: at 4 K the 5 GHz qubit
+   Check against the table: at 4 K the 5 GHz qubit
    has $\bar n\approx16.2$, and the 10 GHz qubit has $\bar
    n\approx7.84$, comfortably smaller as predicted. At 100 mK the 5 GHz
    qubit has $\bar n\approx0.0998$ and the 10 GHz qubit
-   $\approx0.0083$, and notice that this last number is precisely the 5
-   GHz value at 50 mK from question 1. Same ratio $\omega/T$, same
-   answer.
+   $\approx0.0083$. That last number is the 5 GHz value at 50 mK from
+   question 1, because the ratio $\omega/T$ is the same.
 
-   The wrong turn worth naming is the intuition that a higher-frequency
-   qubit is "more energetic" and therefore more thermally exposed. The
-   opposite is true, and the reason is the thermal bath's point of view:
-   a bigger $\hbar\omega$ is a *more expensive* quantum for the bath to
-   supply at a given $k_BT$, so it supplies one less often.
+   It is tempting to think a higher-frequency qubit is "more energetic"
+   and therefore more thermally exposed. The opposite is true. From the
+   thermal bath's point of view, a bigger $\hbar\omega$ is a *more
+   expensive* quantum to supply at a given $k_BT$, so it supplies one less
+   often.
 
    </details>
 
-3. Why is reaching 4K comparatively "easy" while continuing to 15mK is
-   comparatively "hard"? What does this lesson say motivates a
-   multi-stage cooling design instead of one big cooling step?
+3. Why is reaching 4 K comparatively "easy" while continuing to 15 mK is
+   comparatively "hard"? What motivates a multi-stage cooling design
+   instead of one big cooling step?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Two different reasons, and it is worth keeping them apart: the first
-   is about mechanism, the second about cost.
+   There are two separate reasons, one about mechanism and one about cost.
 
    **4 K is reached by a machine; 15 mK needs a different physical
    process.** A mechanical pulse-tube cryocooler compresses and expands
    ordinary helium gas in a closed cycle, plugs into the wall, and holds
-   its second stage near 4 K indefinitely with nothing to refill. Below
-   about 1 K that approach stops working, because ordinary evaporative
-   cooling of liquid helium stalls: the vapour pressure over the liquid
-   falls exponentially as it cools, so there are eventually no atoms
-   leaving to carry heat away. The dilution stage is a different
+   its second stage near 4 K indefinitely with nothing to refill. With
+   ordinary helium-4 as its working gas, a pulse tube bottoms out near
+   2 K, where helium-4's superfluid transition gets in the way of the gas
+   cycle. Pumping on a bath of liquid helium, so that it evaporates, gets
+   somewhat colder but stalls too: the vapor pressure over the liquid
+   falls exponentially as it cools, so there are eventually almost no
+   atoms leaving to carry heat away. The dilution stage is a different
    mechanism entirely, evaporation into another *liquid* rather than into
-   vapour. Cooled far enough, a ³He/⁴He mixture separates into a
+   vapor. Cooled far enough, a ³He/⁴He mixture separates into a
    concentrated ³He phase floating on a dilute one, and every ³He atom
    crossing the boundary absorbs heat. That keeps working in the
    millikelvin range because the dilute phase keeps accepting ³He even as
-   $T\to0$, where ordinary evaporation has long since given up. So the
-   step from 4 K to 15 mK is not "the same cooler, turned up." It is a
-   different physical process, requiring the still, the cold plate, the
-   mixing chamber and a circulating ³He loop.
+   $T\to0$, where ordinary evaporation has long since given up. So you
+   don't get from 4 K to 15 mK by turning the same cooler up. It takes a
+   different physical process, with the still, the cold plate, the mixing
+   chamber and a circulating ³He loop.
 
    **Cooling power collapses as it gets colder.** A pulse tube removes
    watts at 4 K. A mixing chamber removes hundreds of microwatts at 100
@@ -384,8 +351,8 @@ frequencies rather than much lower ones.
    reaches the bottom of the fridge is therefore catastrophic in a way
    the same milliwatt at 4 K is not.
 
-   **Which is what motivates the stages.** The lesson puts it as an
-   engineering cost tradeoff, and the mechanism is heat interception.
+   **Which is what motivates the stages.** Staging is an engineering cost
+   tradeoff, and it works by intercepting heat.
    Radiation from the room and conduction down the coaxial control lines
    both have to be stopped, and the cheapest place to stop any watt of it
    is at the warmest stage that can absorb it. So the 50 K shield
@@ -395,24 +362,24 @@ frequencies rather than much lower ones.
    same rule: everything sits at the warmest stage its own tolerance
    allows, and only the qubit chip itself goes all the way down.
 
-   The wrong turn is imagining one very powerful cooler could do the
-   whole job in a single step. The Carnot bound alone will not settle
-   this, and it is worth being careful about why. A reversible cascade
+   One very powerful cooler could not do the
+   whole job in a single step, though the Carnot bound alone will not
+   settle why. A reversible cascade
    of stages has exactly the same efficiency as one reversible jump, so
-   thermodynamics does not favour staging by itself. What it does supply
+   thermodynamics does not favor staging by itself. What it does supply
    is the scale of the bill: lifting heat from 15 mK to a 300 K room has
    a Carnot coefficient of performance of
    $T_c/(T_h-T_c)\approx5\times10^{-5}$, so even a perfect machine spends
    about 20 mW of work per microwatt removed at the bottom, and real
    dilution units fall orders of magnitude short of Carnot. The case for
-   staging is the two arguments above it: no single working fluid spans
+   staging rests on two other things: no single working fluid spans
    300 K to 15 mK, and the heat intercepted at a warm stage never reaches
    the cold one, where removing it would be thousands of times more
    expensive.
 
    </details>
 
-4. If a research group discovered a qubit design with a much LOWER
+4. If a research group discovered a qubit design with a much *lower*
    transition frequency (say, 500 MHz instead of 5 GHz), would this make
    the cryogenic requirement easier or harder to meet, holding
    temperature fixed? Use the formula to justify your answer.
@@ -420,24 +387,28 @@ frequencies rather than much lower ones.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **Much harder,** and by a margin that would put the design out of
-   reach of a standard dilution refrigerator.
+   **Much harder,** and by a margin that means cooling alone, in a
+   standard dilution refrigerator, would no longer prepare its ground
+   state.
 
    Everything is in the exponent. Dropping the frequency by a factor of
    ten drops $\hbar\omega/k_BT$ by a factor of ten, and $\bar n$ depends
    on that ratio exponentially. At the fridge base of 15 mK:
 
    $$
-   \bar n(5\text{ GHz}, 15\text{ mK}) \approx 1.1\times10^{-7}, \qquad \bar n(500\text{ MHz}, 15\text{ mK}) \approx 0.253.
+   \begin{aligned}
+   \bar n(5\text{ GHz}, 15\text{ mK}) &\approx 1.1\times10^{-7}, \\
+   \bar n(500\text{ MHz}, 15\text{ mK}) &\approx 0.253.
+   \end{aligned}
    $$
 
-   Both from `thermalPhotonOccupation`. That is a factor of about
-   $2.2\times10^{6}$ worse, from a tenfold change in frequency, and
-   $0.253$ is not $\ll1$ by any reading. A qubit sitting at the coldest
-   place in the building would spend roughly a fifth of its idle time
-   thermally excited.
+   That is a factor of about $2.2\times10^{6}$ worse, from a tenfold change in frequency, and
+   $0.253$ is not $\ll1$ by any reading. A two-level qubit sitting at the
+   coldest place in the building would spend roughly a sixth of its idle
+   time thermally excited, since its excited-state population is
+   $\bar n/(2\bar n+1)$.
 
-   The crossover formula makes the same point more cleanly. $T$ for
+   The crossover formula shows the same thing. $T$ for
    $\bar n=1$ is proportional to $\omega$, so a 500 MHz qubit crosses
    $\bar n=1$ at
 
@@ -445,27 +416,26 @@ frequencies rather than much lower ones.
    T = \frac{346\text{ mK}}{10} \approx 34.6\text{ mK},
    $$
 
-   which is *below* nothing at all: a mixing chamber at 15 mK is colder
-   than that, so the qubit is technically under its crossover. Being just
-   under $\bar n=1$ is not the standard, though. To recover the same
+   which is above the mixing chamber's 15 mK, so the qubit is still under
+   its crossover. Being just under $\bar n=1$ is not the standard, though. To recover the same
    $1.1\times10^{-7}$ that a 5 GHz qubit enjoys at 15 mK you would need
    the same ratio $\omega/T$, which means 1.5 mK. That is roughly a
    factor of ten below the base temperature of a standard commercial
    dilution refrigerator, and it is not a matter of buying a bigger one.
+   Real low-frequency qubits get round this by resetting actively: a
+   fluxonium qubit at 14 MHz has been initialised with 97% fidelity by
+   pumping it through its higher levels.
 
-   That scaling relation is the compact way to hold all of this. $\bar n$
-   is a function of $\omega/T$ alone, so lowering the frequency by a
-   factor $k$ demands lowering the temperature by the same factor $k$ to
-   stay where you were.
+   All of this comes down to one scaling relation. $\bar n$ is a function
+   of $\omega/T$ alone, so lowering the frequency by a factor $k$ demands
+   lowering the temperature by the same factor $k$ to stay where you were.
 
-   The wrong turn is a plausible-sounding one: a lower-frequency qubit is
-   a lower-energy, gentler, less demanding device, so surely it is easier
-   on the fridge. Lower energy is exactly the problem. A cheap quantum is
-   one the thermal bath can afford to supply often. This is the same fact
-   as Common Mistakes' warning, run in the unfavourable direction, and it
-   is a real design constraint rather than a curiosity: it is part of why
-   superconducting qubit frequencies sit in the gigahertz range instead
-   of somewhere more convenient for the control electronics.
+   A lower-frequency qubit can sound gentler and less demanding, but its
+   lower energy is the problem, because a cheap quantum is one the thermal
+   bath can afford to supply often. This is the frequency mistake above run
+in the unfavorable direction. It is a design constraint, and part of why
+   superconducting qubit frequencies sit in the gigahertz range instead of
+   somewhere more convenient for the control electronics.
 
    </details>
 
@@ -480,16 +450,7 @@ frequencies rather than much lower ones.
   (safe), but already $\approx16$ at 4 K. 4 K alone is insufficient,
   which is why dilution refrigerators exist as a distinct, harder cooling
   stage.
-- Staged cooling (room temp → ~50 K → 4 K → millikelvin) reflects real
-  engineering cost tradeoffs, not an arbitrary design choice; the final
-  dilution stage works by ³He "evaporating" across a liquid-liquid
-  phase boundary in the mixing chamber, with the still pumping ³He
-  around the loop.
-
-## What Comes Down the Fridge
-
-<NextDiscovery>
-[Control Electronics](/lessons/quantum-hardware/control-and-readout/control-electronics) covers how microwave pulses are
-generated and delivered to drive the qubits this lesson keeps
-cold enough to use.
-</NextDiscovery>
+- Staged cooling (room temp → ~50 K → 4 K → millikelvin) comes from
+  engineering cost tradeoffs. The final dilution stage works by ³He
+  "evaporating" across a liquid-liquid phase boundary in the mixing
+  chamber, with the still pumping ³He around the loop.

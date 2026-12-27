@@ -1,21 +1,21 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
+import { TheoremNote } from "@/components/mdx/TheoremBox";
+import { GelfandTriple, SpreadingPackets } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space"
 );
 
 export const dirichletKernel = (q, L) => (Math.abs(q) < 1e-9 ? L / Math.PI : Math.sin(q * L) / (Math.PI * q));
-export const qValues = Array(241).fill(0).map((_, i) => -6 + (i / 240) * 12);
+export const qValues = Array(1201).fill(0).map((_, i) => -6 + (i / 1200) * 12);
 export const sincLValues = [5, 20, 80];
 export const sincFrames = sincLValues.map((L) => ({
   paramLabel: `L = ${L}`,
   series: [
     {
-      label: "D_L(q) = sin(qL)/(πq)",
-      color: "brand",
+      label: "sin(qL)/(πq)",
       points: qValues.map((q) => ({ x: q, y: dirichletKernel(q, L) })),
     },
   ],
@@ -41,117 +41,68 @@ export const maxAreaDeviationPercent =
 export const lessonMeta = {
   title: "Continuous Spectra and Rigged Hilbert Space",
   description:
-    "Momentum Space and the Fourier Transform used |p⟩ constantly and correctly, but ⟨p|p⟩ literally diverges: |p⟩ is not, and cannot be, a vector in L²(ℝ). Building the Gelfand triple Φ ⊂ H ⊂ Φ′ is what makes every one of those earlier calculations rigorous rather than a useful fiction.",
+    "What |p⟩ is, given that its norm diverges and it isn't in the Hilbert space.",
   course: "hilbert-space-and-spectral-theory",
   module: "continuous-spectra-and-rigged-hilbert-space",
   order: 3,
   difficulty: "master",
-  estimatedMinutes: 30,
+  estimatedMinutes: 40,
   prerequisites: [
     "quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators",
     "quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform",
   ],
   objectives: [
-    "Derive directly that the momentum eigenfunction φₚ(x)=exp(ipx/ħ) has infinite L² norm, hence is not a Hilbert-space vector",
-    "Build the Gelfand triple Φ ⊂ H ⊂ Φ′ and state precisely what kind of object |p⟩ actually is",
-    "Verify ⟨p|p′⟩=δ(p−p′) as a delta-sequence limit, not an asserted identity",
+    "Derive directly that the momentum eigenfunction $\\phi_{p}(x) = \\exp(ipx/\\hbar)$ has infinite $L^2$ norm, hence is not a Hilbert-space vector",
+    "Build the Gelfand triple $\\Phi \\subset  H\\subset \\Phi '$ and state precisely what kind of object $|p\\rangle$ actually is",
+    "Verify $\\langle p|p'\\rangle = \\delta(p-p')$ as a delta-sequence limit, not an asserted identity",
   ],
   related: [
     {
       slug: "quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform",
-      note: "Every plane-wave manipulation in that lesson is made rigorous here: the Gelfand triple is what |p⟩ and ∫|p⟩⟨p|dp=I mean, once 'vector in H' is no longer available as the reading.",
+      note: "The Gelfand triple makes every plane-wave step in that lesson rigorous: it is what |p⟩ and ∫|p⟩⟨p|dp=I mean once 'vector in H' is no longer available.",
     },
   ],
 };
 
-<LessonHook eyebrow="A state that isn't a vector">
-  $|p\rangle$ is not, and cannot be, an element of $L^2(\mathbb R)$:
-  its overlap with itself is formally $\delta(0)$, and $\delta(0)$ is
-  not a number. This lesson builds the structure in which $|p\rangle$ is
-  a fully legitimate object anyway, of a different kind entirely.
+<LessonHook>
+  Take the overlap of the momentum state $|p\rangle$ with itself and you
+  get $\delta(0)$, which is not a number. So $|p\rangle$ is not, and
+  cannot be, an element of $L^2(\mathbb R)$.
 </LessonHook>
 
-## A Plane Wave That Is Not a State
+## Why is a plane wave not a state?
 
 Momentum Space and the Fourier Transform used $\phi_p(x)=e^{ipx/\hbar}$
 as "the momentum eigenstate," expanded arbitrary states in it, and
 relied on completeness, $\int|p\rangle\langle p|\,dp=I$, without a second
 thought, and every physical prediction that came out of it was correct.
-This lesson doesn't patch over the resulting mathematical crack; it
-builds <Term id="rigged-hilbert-space">the precise structure, the **rigged Hilbert space**</Term>, and shows
-exactly what breaks (and why) if you try to force $|p\rangle$ into
-$\mathcal H$ itself.
+The <Term id="rigged-hilbert-space">**rigged Hilbert space**</Term> is the
+structure in which $|p\rangle$ is a legitimate object of a different kind,
+and it also shows what breaks, and why, if you try to force $|p\rangle$
+into $\mathcal H$ itself.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Izrail_Gel%27Fand.jpg"
-  alt="Israel Gelfand, photographed in 1955"
-  caption="The Gelfand triple Φ ⊂ H ⊂ Φ′ this lesson builds to make sense of |p⟩ as a generalized eigenvector, rather than a Hilbert-space vector, is Gelfand's own construction, later completed by the Gelfand–Maurin theorem cited here."
-  credit="Konrad Jacobs, Oberwolfach Photo Collection / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Izrail_Gel%27Fand.jpg"
-  license="CC BY-SA 2.0 DE"
-/>
+## The Gelfand triple
 
-## Three Nested Spaces, Not One
-
-Picture three nested spaces instead of one: a small, extremely
+Use three spaces, each inside the next: a small, extremely
 well-behaved space $\Phi$ of "nice" test functions (smooth, rapidly
 decaying) sitting inside the ordinary Hilbert space $\mathcal
 H=L^2(\mathbb R)$, which itself sits inside a much larger space $\Phi'$
 of **generalized functions** (distributions) that only need to pair
 sensibly against the nice functions in $\Phi$, not be square-integrable
-themselves. $|p\rangle$ lives in the outermost space $\Phi'$: too rough
-around the edges (never decaying) to belong to $\mathcal H$, but
+themselves. $|p\rangle$ lives in the outermost space $\Phi'$: it never
+decays, so it does not belong to $\mathcal H$, but it is
 perfectly well-defined as a linear functional acting on the nice
 functions in $\Phi$.
 
-The picture below makes that nesting concrete, with one example object
-anchored in each of the three spaces, drawn directly from this lesson:
-a smooth, rapidly-decaying test function innermost in $\Phi$, the
-normalizable wave packet $\psi(x)=\int c(p)\phi_p(x)\,dp$ in $\mathcal H$, and
-the plane wave $|p\rangle$ (together with $\delta(p-p')$ itself)
-outermost in $\Phi'$, too rough to ever join $\mathcal H$.
+The figure puts an example object in each: a smooth, rapidly decaying
+test function innermost in $\Phi$, the normalizable wave packet
+$\psi(x)=\int c(p)\phi_p(x)\,dp$ in $\mathcal H$, and outermost in $\Phi'$
+the plane wave $|p\rangle$ together with $\delta(p-p')$, neither of which
+can get into $\mathcal H$.
 
-<ScrollableFigure label="The Gelfand triple drawn as three nested regions">
-  <svg width={620} height={340} viewBox="0 0 620 340" role="img" aria-label="Three concentric regions showing the Gelfand triple. Outermost: Phi-prime, the space of distributions, containing the plane wave phi sub p of x equals e to the i p x over h-bar, that is the momentum eigenstate ket p, together with the delta function delta of p minus p-prime. Middle: the Hilbert space H equals L-two of the reals, containing the normalizable wave packet psi of x equals the integral of c of p times phi sub p of x d p, which has finite norm even though no single phi sub p does. Innermost: Phi, the Schwartz space of smooth, rapidly-decaying test functions.">
-    <text x={170} y={22} textAnchor="middle" className="fill-foreground text-[12px] font-semibold">
-      The Gelfand triple: three nested spaces
-    </text>
+<GelfandTriple />
 
-    <circle cx={170} cy={185} r={135} className="fill-muted-foreground/5 stroke-border" strokeWidth={1.5} strokeDasharray="7 5" />
-    <circle cx={170} cy={185} r={90} className="fill-accent/10 stroke-accent" strokeWidth={1.5} />
-    <circle cx={170} cy={185} r={42} className="fill-brand/15 stroke-brand" strokeWidth={2} />
-
-    <text x={170} y={185} textAnchor="middle" className="fill-brand text-[13px] font-semibold">Φ</text>
-    <text x={170} y={107} textAnchor="middle" className="fill-accent text-[13px] font-semibold">H</text>
-    <text x={170} y={62} textAnchor="middle" className="fill-muted-foreground text-[13px] font-semibold">Φ′</text>
-
-    <line x1={302} y1={72} x2={215} y2={90} className="stroke-muted-foreground" strokeWidth={1} />
-    <text x={310} y={68} className="fill-muted-foreground text-[11px] font-semibold">
-      Φ′ (distributions / generalized functions)
-    </text>
-    <text x={310} y={84} className="fill-foreground text-[9.5px] font-mono">
-      φ_p(x) = e^(ipx/ħ) ≡ |p⟩,  δ(p−p′)
-    </text>
-
-    <line x1={302} y1={135} x2={230} y2={140} className="stroke-accent" strokeWidth={1} />
-    <text x={310} y={131} className="fill-accent text-[11px] font-semibold">
-      H = L²(ℝ) (square-integrable functions)
-    </text>
-    <text x={310} y={147} className="fill-foreground text-[9.5px] font-mono">
-      ψ(x) = ∫ c(p) φ_p(x) dp  (finite norm)
-    </text>
-
-    <line x1={302} y1={198} x2={200} y2={190} className="stroke-brand" strokeWidth={1} />
-    <text x={310} y={194} className="fill-brand text-[11px] font-semibold">
-      Φ (Schwartz space of test functions)
-    </text>
-    <text x={310} y={210} className="fill-foreground text-[9.5px] font-mono">
-      ψ: smooth, rapidly-decaying
-    </text>
-  </svg>
-</ScrollableFigure>
-
-## The Gelfand Triple, Built
+## Constructing the rigged Hilbert space
 
 ### $|p\rangle$ is not in $L^2(\mathbb R)$
 
@@ -162,17 +113,14 @@ $$
 \int_{-\infty}^{\infty}|\phi_p(x)|^2\,dx=\int_{-\infty}^{\infty}1\,dx=\infty
 $$
 
-a direct, one-line computation, not a subtle one: $\phi_p\notin
-L^2(\mathbb R)$, full stop. This is a harder failure mode than the
+so $\phi_p\notin L^2(\mathbb R)$. This fails more badly than the
 vanishing-at-infinity issue Hilbert Spaces and Self-Adjointness dealt
 with: $\phi_p$ doesn't even decay, let alone vanish; $|\phi_p|^2$ is a
 nonzero constant everywhere on the line.
 
-So $\hat p$ has no eigenvectors, and yet the previous lesson's PVM
+So $\hat p$ has no eigenvectors, and yet the PVM of [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)
 assigns it a spectrum filling all of $\mathbb R$. Both statements are
-true, which means "spectrum" cannot mean "set of eigenvalues" here. It
-is worth having the definition of the spectrum in full before going
-further.
+true, so "spectrum" cannot mean "set of eigenvalues" here. It means this:
 
 <DefinitionBox title="Spectrum, and its three parts">
 
@@ -192,8 +140,7 @@ fails:
   arbitrarily close to satisfying the eigenvalue equation, and converging
   to nothing in $\mathcal H$.
 - **Residual spectrum** $\sigma_r$: $A-\lambda$ is injective but its range
-  is not dense. For a self-adjoint $A$ this set is **empty**, which is
-  one of the quieter dividends of self-adjointness.
+  is not dense. For a self-adjoint $A$ this set is **empty**.
 
 </DefinitionBox>
 
@@ -206,32 +153,42 @@ one. The approximate eigenvectors are concrete: fix a smooth bump
 $\chi$ supported on $[-1,1]$, and set
 $\psi_L(x)=\chi(x/L)e^{ipx/\hbar}/\|\chi(\cdot/L)\|$. Then
 $(\hat p-p)\psi_L=-i\hbar\,\chi'(x/L)e^{ipx/\hbar}/(L\|\chi(\cdot/L)\|)$,
-whose norm is $O(1/L)\to0$, while $\psi_L$ itself spreads out and
-converges to no $L^2$ function at all. Every $\psi_L$ is a legitimate
-state; their limit is not. The rest of this lesson builds the space where
-that limit does have a home.
+whose norm is $O(1/L)\to0$, while $\psi_L$ itself spreads out and thins:
+it converges to no state, and paired against any test function it goes to
+zero. Strip off the normalization and take $\chi(0)=1$, and
+$\chi(x/L)e^{ipx/\hbar}$ does tend to something, the plane wave
+$e^{ipx/\hbar}$. Every $\psi_L$ is a legitimate state; the plane wave
+they are imitating is not. It does have a home in the space $\Phi'$ built
+below. Widen the packet below and watch its error fall like $1/L$ while the
+packet itself thins away.
+
+<SpreadingPackets />
 
 ### $\langle p|p'\rangle=\delta(p-p')$, derived as a limit
 
 The standard identity $\langle p|p'\rangle=\delta(p-p')$ (using
-normalization $\phi_p(x)=e^{ipx/\hbar}/\sqrt{2\pi\hbar}$) isn't an
-assertion; it's the limit of a hand-computable sequence.
-Truncate the overlap integral to a finite box $[-L,L]$ (natural units
+normalization $\phi_p(x)=e^{ipx/\hbar}/\sqrt{2\pi\hbar}$) is the limit of
+a sequence you can compute by hand. Truncate the overlap integral to a finite box $[-L,L]$ (natural units
 $\hbar=1$):
 
 $$
-\int_{-L}^{L}\frac{1}{2\pi}e^{i(p-p')x}\,dx=\frac{1}{2\pi}\left[\frac{e^{i(p-p')x}}{i(p-p')}\right]_{-L}^{L}=\frac{\sin\big((p-p')L\big)}{\pi(p-p')}\equiv D_L(p-p')
+\begin{aligned}
+\int_{-L}^{L}\frac{e^{i(p-p')x}}{2\pi}\,dx
+&=\frac{1}{2\pi}\left[\frac{e^{i(p-p')x}}{i(p-p')}\right]_{-L}^{L}\\
+&=\frac{\sin\big((p-p')L\big)}{\pi(p-p')}\\
+&\equiv D_L(p-p')
+\end{aligned}
 $$
 
-a fully elementary antiderivative computation. $D_L(q)\equiv\sin(qL)/(\pi
+Here $D_L(q)\equiv\sin(qL)/(\pi
 q)$ (with $D_L(0)=L/\pi$, the removable-singularity value) is the
 **Dirichlet kernel**. Its peak height $L/\pi$ grows and its main lobe's
 width shrinks like $1/L$ as $L\to\infty$, so the whole kernel piles up
-into an ever-narrower spike at $q=0$. What that piling-up does to the
-total area is the question the whole delta-sequence claim turns on:
+into an ever-narrower spike at $q=0$. Whether this is a delta function
+depends on what happens to the total area as it piles up:
 
 <PredictBeforeReveal
-  question="As L grows and the Dirichlet kernel's peak shoots up toward L/π while its width shrinks like 1/L, what happens to the total area under the curve?"
+  question="As $L$ grows and the Dirichlet kernel's peak shoots up toward $L/\pi$ while its width shrinks like $1/L$, what happens to the total area under the curve?"
   options={[
     { label: "It grows without bound, same as the peak", value: "grows" },
     { label: "It shrinks toward 0, same as the width", value: "shrinks" },
@@ -243,30 +200,24 @@ total area is the question the whole delta-sequence claim turns on:
 
 <ParametricCurve
   frames={sincFrames}
-  xAxisLabel="q"
-  yAxisLabel="D_L(q)"
+  xAxisLabel="wavenumber q, natural units"
+  yAxisLabel="sin(qL)/(πq)"
   sliderLabel="Truncation half-width L"
+  initialFrame={1}
+  caption="The Dirichlet kernel at three truncations L, on one vertical scale, over |q| ≤ 6."
   ariaLabel="The Dirichlet kernel sin(qL) over pi q at truncation half-widths L=5, 20 and 80, sharpening into a delta function as L grows. All three frames share one vertical scale set by the tallest peak, 80/pi which is about 25.5, so the L=5 curve is a low ripple near the axis and the L=80 curve is a tall narrow spike"
 />
 
-The three frames share a single vertical scale, fixed by the tallest peak
-across all of them, so the growth in height is a real comparison and not
-an artifact of each frame being restretched to fill the box. The price is
-that the $L=5$ frame reads as a low ripple: its peak of $1.59$ really is
-one sixteenth of the $L=80$ frame's $25.5$, and that is the
-point of the figure. Nothing is clipped at any $L$ shown.
-
-Simpson quadrature of $D_L(q)$ across the plotted range, computed at
-module scope, gives areas
-{sincAreas.map((area) => area.toFixed(4)).join(", ")} at
-$L=5,20,80$: within {maxAreaDeviationPercent.toFixed(2)}% of $1$ in the
-worst case, with the residual coming from truncating at $|q|=6$ rather
-than integrating the whole line. Over the same three values the peak
-height climbs as
-$L/\pi=$ {sincPeaks.map((peak) => peak.toFixed(2)).join(", ")}. Fixed
-area, rising peak, narrowing lobe: that is what $D_L\to\delta$ means, and
-it is what makes $\langle p|p'\rangle=\delta(p-p')$ a limit statement
-rather than a hand-wave.
+On that shared scale the $L=5$ curve is a low ripple, with a peak of $1.59$,
+one sixteenth of the $25.5$ at $L=80$. Over $|q|\le6$ the areas are
+{sincAreas.map((area) => area.toFixed(4)).join(", ")} at $L=5,20,80$, within
+{maxAreaDeviationPercent.toFixed(2)}% of $1$, the difference coming from the
+cut at $|q|=6$. Meanwhile the peak climbs as
+$L/\pi=$ {sincPeaks.map((peak) => peak.toFixed(2)).join(", ")}. The area
+stays fixed while the peak rises and the lobe narrows, which is the picture
+behind $D_L\to\delta$. The precise statement is that
+$\int D_L(q)f(q)\,dq\to f(0)$ for every test function $f$, and in that sense
+$\langle p|p'\rangle=\delta(p-p')$ is a limit.
 
 ### The Schwartz space $\Phi$
 
@@ -278,8 +229,7 @@ Fourier analysis): it's dense in $L^2(\mathbb R)$ (so nothing physical is
 lost by restricting to it), and it's invariant under both the Fourier
 transform and multiplication/differentiation by polynomials, meaning
 $\hat x,\hat p$, and every polynomial combination of them, map $\mathcal
-S$ back into $\mathcal S$. That closure property is what a
-"space of test functions" needs to be useful.
+S$ back into $\mathcal S$. A space of test functions needs that closure to be useful.
 
 ### The dual space $\Phi'$ and the Gelfand triple
 
@@ -298,8 +248,9 @@ $$
 
 $|p\rangle$ is defined as the element of $\Phi'$ acting by
 $\langle p|\psi\rangle\equiv\int\phi_p^*(x)\psi(x)\,dx=\tilde\psi(p)$
-(the Fourier transform of $\psi$, evaluated at $p$) for every
-$\psi\in\Phi$, a perfectly well-defined, finite number for every nice
+(the Fourier transform of $\psi$, evaluated at $p$, with the normalized
+$\phi_p(x)=e^{ipx/\hbar}/\sqrt{2\pi\hbar}$ of the delta identity above)
+for every $\psi\in\Phi$, a perfectly well-defined, finite number for every nice
 $\psi$ (the defining integral converges because $\psi$ is Schwartz,
 decaying faster than $\phi_p$'s constant magnitude needs), even though
 $\langle p|p\rangle$ itself (pairing $|p\rangle$ against itself, which
@@ -310,171 +261,180 @@ states $\psi$, while never being a vector of $\mathcal H$ itself.
 ### The Gelfand–Maurin theorem
 
 <TheoremBox title="Gelfand–Maurin (nuclear spectral theorem)" provenance="cited">
+<TheoremNote>
 
 **Hypotheses.** $\mathcal H$ is a separable Hilbert space; $A$ is
 self-adjoint on it; $\Phi\subset D(A)$ is a **nuclear** space, dense in
-$\mathcal H$, invariant under $A$ ($A\Phi\subseteq\Phi$), and continuously
-embedded. The Schwartz space $\mathcal S(\mathbb R)$ satisfies all of
+$\mathcal H$, mapped continuously into itself by $A$ ($A\Phi\subseteq\Phi$),
+and continuously embedded. The Schwartz space $\mathcal S(\mathbb R)$ satisfies all of
 these for $\hat x$ and $\hat p$, which is why it was the right choice of
 $\Phi$ above.
 
+</TheoremNote>
+
 **Conclusion.** $A$ has a complete set of generalized eigenvectors
-$\{|\lambda\rangle\}\subset\Phi'$ with $\lambda$ ranging over $\sigma(A)$,
-and every $\psi\in\Phi$ decomposes as
+$\{|\lambda,k\rangle\}\subset\Phi'$, where $\lambda$ ranges over
+$\sigma(A)$ and $k$ counts the independent ones at the same $\lambda$, and
+every $\psi\in\Phi$ decomposes as
 
 $$
-\psi = \int_{\sigma(A)} d\mu(\lambda)\,\langle\lambda|\psi\rangle\,|\lambda\rangle
+\psi = \int_{\sigma(A)} d\mu(\lambda)\sum_k\langle\lambda,k|\psi\rangle\,|\lambda,k\rangle
 $$
 
-against a spectral measure $\mu$. The equality holds in the
+against a spectral measure $\mu$.
+</TheoremBox>
+
+For $\hat p$ one $k$ is enough. For $H=\hat p^{\,2}/2m$ each $E>0$ needs
+two, the momenta $\pm\sqrt{2mE}$. The equality is stated in the
 $\Phi,\Phi'$ pairing sense: both sides, tested against any
-$\varphi\in\Phi$, agree. It is *not* a norm-convergent expansion in
-$\mathcal H$, and it does not assert that any $|\lambda\rangle$ is a
-vector.
+$\varphi\in\Phi$, agree. It does *not* assert that any $|\lambda,k\rangle$
+is a vector of $\mathcal H$. Over a continuous spectrum it is not one,
+and only superpositions over a range of $\lambda$ are.
 
-Nuclearity is the hypothesis doing the real work, and it is the one
+Nuclearity is the hypothesis the argument uses, and it is the one
 usually skipped. Without it the generalized eigenvectors need not exist.
 Gelfand–Vilenkin, *Generalized Functions* IV; Maurin (1968).
 
-</TheoremBox>
+This is the rigorous content of "$\int|p\rangle\langle p|\,dp=I$" read as
+an expansion in the kets $|p\rangle$, each of which means something only
+when paired against a test function. The integrated statement
+$\int|\tilde\psi(p)|^2dp=\|\psi\|^2$ does hold for every
+$\psi\in\mathcal H$: it is Plancherel's theorem, and it is the
+completeness $E(\mathbb R)=I$ of the momentum PVM.
 
-This is the rigorous content of "$\int|p\rangle\langle p|\,dp=I$": not a
-completeness relation in $\mathcal H$, but a decomposition valid whenever
-both sides are paired against a test function.
+## Can a momentum eigenstate be normalized?
 
-## A Contradiction, Not an Inconvenience
-
-Insisting $|p\rangle\in\mathcal H$ leads to a direct contradiction, not
-just an inconvenience: normalization in $\mathcal H$ would require
-$\langle p|p\rangle=1$ (finite), but the honest computation above gives
-$\delta(0)$, undefined/infinite. There is no consistent way to patch
-this within $\mathcal H$ itself: the resolution has to be the different
-kind of object built here, not a rescaled or regularized version of the
-same kind of object. Physically this is right: no real
+Insisting $|p\rangle\in\mathcal H$ leads to a direct contradiction:
+normalization in $\mathcal H$ would require
+$\langle p|p\rangle=1$ (finite), but the computation above gives
+$\delta(0)$, undefined/infinite. Nothing inside $\mathcal H$ can patch
+this. A rescaled or regularized $|p\rangle$ is still the same kind of
+object, and a different kind is needed. That matches the physics: no
 measurement apparatus resolves momentum to infinite precision. What gets
 measured is always a wave packet, built by integrating $|p\rangle$
 against a nice (Schwartz, or at least $L^2$) weighting function,
 landing back in $\mathcal H$ every time. $|p\rangle$ itself is the
-idealized limit those packets approach, never a state any real
-experiment prepares.
+idealized limit those packets approach, and no experiment ever prepares
+it.
 
-## The Delta Normalization as a Limit
+## The area under the Dirichlet kernel
 
-**Confirm the Dirichlet kernel's total area is exactly $1$ for every
-$L$, directly.**
+The total area is exactly $1$ for every $L$, and a substitution shows it:
 
 $$
-\int_{-\infty}^\infty D_L(q)\,dq=\int_{-\infty}^\infty\frac{\sin(qL)}{\pi q}\,dq=\frac{1}{\pi}\int_{-\infty}^\infty\frac{\sin(u)}{u}\,du=\frac1\pi\cdot\pi=1
+\begin{aligned}
+\int_{-\infty}^\infty D_L(q)\,dq&=\int_{-\infty}^\infty\frac{\sin(qL)}{\pi q}\,dq\\
+&=\frac{1}{\pi}\int_{-\infty}^\infty\frac{\sin(u)}{u}\,du\\
+&=\frac1\pi\cdot\pi=1
+\end{aligned}
 $$
 
 using the substitution $u=qL$ (so $dq=du/L$, and the $L$'s cancel
 exactly, independent of $L$) and the standard Dirichlet integral
 $\int_{-\infty}^\infty\mathrm{sinc}(u)\,du=\pi$ (cited, a classical
 result usually proved by contour integration, outside this course's
-scope). This is why the numerical check above found
-$\approx1$ at every tested $L$: it is not converging *to* $1$ as $L$
-grows, but is *exactly* $1$ for every finite $L$ already. Only the
-kernel's *shape* (narrowing, sharpening) changes with $L$, not its total
-area, which is the precise mathematical content of "$D_L\to\delta$."
+scope). That's why the areas above came out near $1$ at every $L$: the
+area doesn't converge to $1$ as $L$ grows, it is $1$ at every finite $L$,
+and only the kernel's shape changes. Unit area is not by itself what
+"$D_L\to\delta$" means: that is the statement $\int D_L(q)f(q)\,dq\to f(0)$
+for every test function $f$.
 
-## Treating a Plane Wave as a Lesser Vector
+## Common mistakes
 
 <Callout type="mistake">
 **Saying "$|p\rangle$ is in $\mathcal H$, just with infinite norm."**
 That's a contradiction in terms: $\mathcal H$'s defining condition is
-finite norm; an object with undefined/infinite norm is not a
-lower-quality $\mathcal H$-vector; it's a different *kind* of object
-entirely (an element of $\Phi'$), and needs the different mathematical
-treatment this lesson builds.
+finite norm, and an object with undefined or infinite norm is not a
+lower-quality $\mathcal H$-vector. It's a different *kind* of object, an
+element of $\Phi'$, with its own mathematical treatment.
 </Callout>
 
-<Callout type="warning">
-**Treating $\int|p\rangle\langle p|\,dp=I$ as an ordinary
-$\mathcal H$-completeness relation**, the direct continuum analogue of
-$\sum_i|e_i\rangle\langle e_i|=I$. It's the same idea, but the
-equality only makes sense in the $\Phi,\Phi'$ pairing sense (both sides
-tested against a nice $\psi\in\Phi$): the Gelfand–Maurin theorem, not a
-finite- or even infinite-dimensional Hilbert-space identity by itself.
+<Callout type="mistake">
+**Reading $\int|p\rangle\langle p|\,dp=I$ as a sum of projectors in
+$\mathcal H$**, the literal continuum copy of
+$\sum_i|e_i\rangle\langle e_i|=I$. The identity is true on all of
+$\mathcal H$ (Plancherel), but $|p\rangle\langle p|$ is not a projector
+there, because $|p\rangle$ is not in $\mathcal H$: a single term means
+something only through the $\Phi,\Phi'$ pairing. Only integrals over a
+range of $p$, such as $E(\Delta)=\int_\Delta|p\rangle\langle p|\,dp$, are
+projectors.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Explain, using the definition $\int_{-L}^{L}$, why truncating the
-   momentum-eigenstate overlap integral to a finite box is what turns an
-   undefined (divergent) expression into a well-defined function
-   $D_L(q)$ of $L$ and $q$.
+1. Explain why truncating the momentum-eigenstate overlap integral to
+   $\int_{-L}^{L}$ is what turns an undefined (divergent) expression into
+   a well-defined function $D_L(q)$ of $L$ and $q$.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Start by being precise about what is wrong with the untruncated
-   integral, because "divergent" is the wrong word for it and the wrong
-   word points at the wrong fix. The antiderivative is
+   First, "divergent" is the wrong word for the untruncated integral, and
+   it points at the wrong fix. The antiderivative is
    $e^{iqx}/(iq)$, and as $x\to+\infty$ that expression does not grow: it
    has constant modulus $1/|q|$ and simply circles the same circle
    forever. So $\int_{-\infty}^{\infty}e^{iqx}dx$ is not infinite, it is
    *undefined*. There is no limit to take, in either direction, and no
    amount of rescaling produces one.
 
-   Truncation removes exactly that step. Evaluating the antiderivative at
+   Truncation removes that step. Evaluating the antiderivative at
    the finite points $\pm L$ instead of at $\pm\infty$ asks it only for
    values it actually has:
 
    $$
-   D_L(q)=\frac{1}{2\pi}\left[\frac{e^{iqx}}{iq}\right]_{-L}^{L}=\frac{e^{iqL}-e^{-iqL}}{2\pi iq}=\frac{\sin(qL)}{\pi q}.
+   \begin{aligned}
+   D_L(q)&=\frac{1}{2\pi}\left[\frac{e^{iqx}}{iq}\right]_{-L}^{L}\\
+   &=\frac{e^{iqL}-e^{-iqL}}{2\pi iq}=\frac{\sin(qL)}{\pi q}.
+   \end{aligned}
    $$
 
    What comes out is an ordinary real-valued function of two finite
-   arguments, and every question one wants to ask can now be asked of it
-   and answered: peak height $D_L(0)=L/\pi$, main lobe half-width $\pi/L$,
+   arguments, and you can answer any question about it: peak height $D_L(0)=L/\pi$, main lobe half-width $\pi/L$,
    total area exactly $1$ at every $L$ by the substitution $u=qL$.
 
    The delta is then *defined* as the limit of this family, and the limit
    is taken in the pairing, not pointwise:
    $\lim_{L\to\infty}\int D_L(q)f(q)\,dq=f(0)$ for every test function
-   $f$. That distinction is not pedantry. At any fixed $q\ne0$,
+   $f$. At any fixed $q\ne0$,
    $\sin(qL)/(\pi q)$ oscillates forever between $\pm1/(\pi|q|)$ as $L$
    grows and has no pointwise limit either, while at $q=0$ it runs off to
    infinity. The family converges nowhere as functions, and everywhere as
    functionals. That is why $\delta$ has to live in $\Phi'$
    rather than in any space of functions.
 
-   The wrong turn is treating $L$ as an error parameter, reading $D_L$ as
-   an approximation to $\delta$ that gets better and would be exact at
-   $L=\infty$. The area is $1$ at every finite $L$ already, exactly and
-   not approximately, so there is no error being driven down; only the
-   shape changes. $L$ is not an approximation knob, it is the thing that
-   makes the object exist.
+   Reading the unit area as meaning that $D_L$ already acts as
+   $\delta$ at finite $L$ is wrong. The area is $1$ at every finite $L$,
+   but $\int D_L(q)f(q)\,dq$ in general differs from $f(0)$, and that
+   error is what goes to zero as $L\to\infty$. $D_L$ is an approximation
+   to $\delta$, and the unit area only says that it makes no error when
+   $f$ is constant.
 
-   A second wrong turn is suspecting the answer depends on the regulator,
-   as if a box cutoff were an arbitrary choice smuggling itself into the
-   result. Regulate instead with $e^{-\varepsilon|x|}$ and you get
+   Truncation is not the only way to regulate the integral. Damp it with
+   $e^{-\varepsilon|x|}$ and you get
    $\frac{1}{2\pi}\int e^{iqx-\varepsilon|x|}dx=\frac{\varepsilon}{\pi(q^2+\varepsilon^2)}$,
    a Lorentzian rather than a sinc, with a completely different shape and
    the same total area $1$ and the same distributional limit. That
-   Lorentzian is the delta-sequence the next lesson's Sokhotski-Plemelj
-   identity runs on. Two regulators, two families, one limit: the check
-   that the limit means something.
+   Lorentzian is the delta-sequence the Sokhotski-Plemelj
+   identity in [Green's Functions and Resolvents](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents) runs on. Two different regulators give the same limit, which is a check that the
+   limit means something.
 
    </details>
 
 2. The Schwartz space $\mathcal S(\mathbb R)$ is closed under both the
-   Fourier transform and multiplication by $x$. Why is *both* of these
-   properties necessary for $\Phi$ to be a sensible "test function"
-   space for a theory that uses both $\hat x$ and $\hat p$?
+   Fourier transform and multiplication by $x$. Which of these does a
+   "test function" space $\Phi$ actually need for a theory that uses both
+   $\hat x$ and $\hat p$, and what is the other one for?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The Gelfand-Maurin hypothesis names the requirement exactly:
+   The Gelfand-Maurin hypothesis names the requirement:
    $A\Phi\subseteq\Phi$, invariance under the operator. A test space is
    only useful if applying the theory's operators never throws you out of
    it, because otherwise a matrix element can be defined and its
    continuation undefined.
 
-   Take the two failures one at a time.
-
-   Closed under Fourier but not under multiplication by $x$: then
+   Take multiplication first. Without closure under it,
    $\hat x\psi=x\psi(x)$ leaves $\Phi$. Immediately
    $\langle p|\hat x|\psi\rangle$ has no meaning, because $|p\rangle$ is
    defined only by its pairing against elements of $\Phi$ and
@@ -484,44 +444,34 @@ finite- or even infinite-dimensional Hilbert-space identity by itself.
    $V(\hat x)=\tfrac12m\omega^2\hat x^2$ is already outside the
    framework.
 
-   Closed under multiplication by $x$ but not under Fourier: then
-   $\Phi$ works in the position representation and collapses in the
-   momentum one. The Fourier transform $\tilde\psi$ is not some auxiliary
-   object here; by the definition given above, $\langle p|\psi\rangle
-   =\tilde\psi(p)$ *is* the pairing. If $\tilde\psi\notin\Phi$ then the
-   momentum-space wavefunction is not a test function, so the same
-   construction cannot be run a second time in the $p$ representation,
-   and $\hat p$ has no invariant test space of its own.
+   For $\hat p=-i\hbar\,d/dx$ the requirement is closure under
+   differentiation, which is not the same thing as closure under the
+   Fourier transform. The two are related, because the transform trades
+   decay for smoothness: $\widehat{x\psi}\propto d\tilde\psi/dp$ and
+   $\widehat{\psi'}\propto p\tilde\psi$. So a space closed under
+   multiplication by $x$ and under $d/dx$ has momentum-space
+   wavefunctions closed under $d/dp$ and under multiplication by $p$.
+   Nothing there requires the two representations to use the same space.
 
-   The deeper point is that these are not two independent conditions
-   bolted together. The Fourier transform trades decay for smoothness:
-   $\widehat{x\psi}\propto d\tilde\psi/dp$ and
-   $\widehat{\psi'}\propto p\tilde\psi$. So "closed under multiplication
-   by $x$" in one representation *is* "closed under differentiation" in
-   the other. Schwartz space is defined by demanding decay faster than
-   every power together with derivatives of every order, which is exactly
-   the self-dual pair of conditions, and that self-duality is why
-   $\mathcal S$ is Fourier-invariant at all. One requirement, seen from
-   two sides.
+   The test case is $C_c^\infty(\mathbb R)$, the smooth compactly
+   supported functions. It is dense in $L^2$, nuclear, and closed under
+   both differentiation and multiplication by $x$, so it meets the
+   Gelfand-Maurin hypotheses for $\hat x$ and $\hat p$ and is a
+   legitimate choice of $\Phi$. Yet it is not Fourier-invariant: a nonzero
+   compactly supported function has a Fourier transform that extends to an
+   entire function, and an entire function cannot vanish on an open set
+   without vanishing identically, so $\tilde\psi$ is never compactly
+   supported.
 
-   The wrong turn is answering "we use both $\hat x$ and $\hat p$, so we
-   need both properties," which restates the question without saying what
-   breaks. The sharper way to see the point is to try the most natural
-   competitor. $C_c^\infty(\mathbb R)$, the smooth compactly supported
-   functions, is dense in $L^2$, nuclear, and closed under both
-   differentiation and multiplication by $x$, so it passes every test
-   except one: a nonzero compactly supported function has a Fourier
-   transform that extends to an entire function, and an entire function
-   cannot vanish on an open set without vanishing identically, so
-   $\tilde\psi$ is never compactly supported. $C_c^\infty$ is not
-   Fourier-invariant, and that single failure is what disqualifies it. It
-   is the cleanest evidence that the property the question isolates is
-   doing real work rather than being listed for symmetry.
+   So Fourier invariance is what the Schwartz space adds for convenience.
+   One space then serves both representations, $\psi$ and $\tilde\psi$
+   are test functions of the same kind, and the Fourier transform extends
+   to all of $\Phi'$.
 
    </details>
 
 3. A physically prepared wave packet $\psi(x)=\int c(p)\phi_p(x)\,dp$
-   with $c(p)$ a smooth, compactly-supported function is an honest
+   with $c(p)$ a smooth, compactly-supported function is an
    $L^2(\mathbb R)$ vector, even though each individual $\phi_p$ isn't.
    Explain, in terms of the Dirichlet-kernel worked example, why
    integrating over many $|p\rangle$'s can land back in $\mathcal H$ even
@@ -531,15 +481,19 @@ finite- or even infinite-dimensional Hilbert-space identity by itself.
    <summary>Answer</summary>
 
    The mechanism is interference, and the Dirichlet kernel is that
-   interference in its purest form. Better still, it is not merely
-   analogous to this question: it is literally an instance of it.
+   interference in its purest form. It is also an instance of this very
+   question.
 
    Take the crudest possible weight, $c(p)=\mathbf1_{[-L,L]}(p)/\sqrt{2\pi}$,
    with the lesson's normalization $\phi_p(x)=e^{ipx}/\sqrt{2\pi}$ in
    natural units. Then
 
    $$
-   \psi(x)=\int c(p)\,\phi_p(x)\,dp=\frac{1}{2\pi}\int_{-L}^{L}e^{ipx}\,dp=\frac{\sin(Lx)}{\pi x}=D_L(x).
+   \begin{aligned}
+   \psi(x)&=\int c(p)\,\phi_p(x)\,dp\\
+   &=\frac{1}{2\pi}\int_{-L}^{L}e^{ipx}\,dp\\
+   &=\frac{\sin(Lx)}{\pi x}=D_L(x).
+   \end{aligned}
    $$
 
    That is the same integral the lesson evaluated for the truncated
@@ -555,39 +509,43 @@ finite- or even infinite-dimensional Hilbert-space identity by itself.
    \|D_L\|^2=\int_{-\infty}^{\infty}\frac{\sin^2(Lx)}{\pi^2x^2}\,dx=\frac{L}{\pi},
    $$
 
-   finite for every finite $L$. Dense midpoint quadrature over
-   $|x|\le4000$ returns $0.31828$, $0.63659$ and $1.59152$ at $L=1,2,5$,
-   against $L/\pi=0.31831$, $0.63662$, $1.59155$. The same number arrives
+   finite for every finite $L$. Numerically, midpoint quadrature over
+   $|x|\le4000$ gives $0.31828$, $0.63659$ and $1.59152$ at $L=1,2,5$,
+   against $L/\pi=0.31831$, $0.63662$, $1.59155$. The same number comes
    independently from Plancherel, since the transform in this
    normalization is unitary and
    $\|c\|^2=\int_{-L}^{L}\frac{dp}{2\pi}=\frac{L}{\pi}$, which is the
    general statement: $\|\psi\|_{L^2(dx)}=\|c\|_{L^2(dp)}$, so the packet
    is in $\mathcal H$ precisely when the weight is, and $c$ smooth with
-   compact support is very comfortably in $L^2(dp)$.
+   compact support is in $L^2(dp)$.
 
-   What bought the decay was giving up on a single $p$. Different $p$'s
+   The decay comes from giving up on a single $p$. Different $p$'s
    rotate their phases at different rates in $x$, so once $|x|$ is large
    enough that $px$ varies by many radians across the support of $c$, the
    integral over $p$ cancels against itself. The width of the support sets
-   how fast that happens. Compact support alone already buys enough decay
-   for $L^2$ membership, and it is only just enough: the box weight decays
-   like $1/|x|$, which is square-integrable and not integrable. Making
-   $c$ additionally *smooth* upgrades the decay to faster than every
-   power, landing $\psi$ in $\Phi$ rather than merely in $\mathcal H$.
+   how fast that happens. A bounded weight on a bounded support already
+   gives enough decay for $L^2$ membership, and here it is only just
+   enough: the box weight decays like $1/|x|$, which is square-integrable
+   and not integrable. Making $c$ *smooth* as well upgrades the decay to
+   faster than every power, landing $\psi$ in $\Phi$ rather than merely in
+   $\mathcal H$.
 
-   The wrong turn is the triangle inequality:
-   $\|\psi\|\le\int|c(p)|\,\|\phi_p\|\,dp$, which is $\infty$ because
-   every $\|\phi_p\|$ is, and concluding that the packet cannot be
-   normalizable. The inequality is true and the conclusion does not
-   follow, because $\infty$ is an upper bound and upper bounds do not
-   forbid anything. It fails to be tight for a specific and instructive
-   reason: taking absolute values inside the integral discards every
-   phase, and phase cancellation was the entire mechanism.
+   It is tempting to apply the triangle inequality,
+   $\|\psi\|\le\int|c(p)|\,\|\phi_p\|\,dp$, note that the right side is
+   $\infty$ because every $\|\phi_p\|$ is, and conclude that the packet
+   cannot be normalizable. The inequality is true and the conclusion does
+   not follow, because $\infty$ is an upper bound and upper bounds do not
+   forbid anything. It isn't tight because taking absolute values inside
+   the integral discards every phase, and phase cancellation was the
+   mechanism.
 
-   A second thing worth getting right rather than avoiding: computing
+   A second point: computing
 
    $$
-   \|\psi\|^2=\iint c^*(p)c(p')\langle p|p'\rangle\,dp\,dp'=\int|c(p)|^2dp,
+   \begin{aligned}
+   \|\psi\|^2&=\iint c^*(p)c(p')\langle p|p'\rangle\,dp\,dp'\\
+   &=\int|c(p)|^2dp,
+   \end{aligned}
    $$
 
    using $\langle p|p'\rangle=\delta(p-p')$ is legitimate, and it
@@ -595,8 +553,8 @@ finite- or even infinite-dimensional Hilbert-space identity by itself.
    function $c$, which is exactly the $\Phi,\Phi'$ pairing it is defined
    by. What is illegitimate is the same move with $c$ concentrated on a
    single $p$, which asks for $\delta(0)$. The delta is safe against test
-   functions and undefined against itself, and that one sentence is most
-   of what the rigged Hilbert space is for.
+   functions and undefined against itself, and keeping those two apart is
+   most of what the rigged Hilbert space is for.
 
    </details>
 
@@ -608,22 +566,14 @@ finite- or even infinite-dimensional Hilbert-space identity by itself.
   derivation that $|p\rangle\notin L^2(\mathbb R)$.
 - $\langle p|p'\rangle=\delta(p-p')$ is the $L\to\infty$ limit of the
   truncated overlap $D_L(p-p')=\sin((p-p')L)/(\pi(p-p'))$, a
-  delta-sequence: total area exactly $1$ for every $L$, sharpening
-  toward a spike as $L$ grows.
+  delta-sequence: its integral against a test function $f$ tends to
+  $f(0)$, with total area exactly $1$ for every $L$ and a spike that
+  sharpens as $L$ grows.
 - The Gelfand triple $\Phi\subset\mathcal H\subset\Phi'$ (Schwartz
   functions inside $L^2$ inside distributions) is where $|p\rangle$
   lives, a well-defined linear functional on $\Phi$, never a
   vector of $\mathcal H$ itself.
-- The Gelfand–Maurin theorem (cited) makes
-  $\int|p\rangle\langle p|\,dp=I$ fully rigorous, as a $\Phi,\Phi'$
-  pairing identity.
-
-## The Spectrum, Read Off a Resolvent
-
-<NextDiscovery>
-  [Green's Functions and Resolvents](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents)
-  puts the split just defined to computational use. The resolvent
-  $(E-H)^{-1}$ has poles exactly on the point spectrum and a branch cut
-  exactly along the continuous spectrum, so a single analytic function of
-  complex energy carries both parts of $\sigma(H)$ at once.
-</NextDiscovery>
+- The Gelfand–Maurin theorem (cited) makes the expansion
+  $\int|p\rangle\langle p|\,dp=I$ rigorous, with each $|p\rangle$ read
+  through the $\Phi,\Phi'$ pairing. The integrated identity holds on all
+  of $\mathcal H$ (Plancherel).

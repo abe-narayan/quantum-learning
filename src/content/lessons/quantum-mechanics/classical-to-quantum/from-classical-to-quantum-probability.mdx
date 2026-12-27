@@ -1,8 +1,9 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
 import { LazyWaveInterference } from "@/components/visualizations/wave-interference/LazyWaveInterference";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { PathPhasors, SlitCurves } from "@/components/visualizations/lazy";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability"
@@ -11,65 +12,88 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "From Classical to Quantum Probability",
   description:
-    "The double-slit experiment, worked with real numbers: why no probability distribution over a hidden definite path can reproduce quantum interference, and what has to replace it.",
+    "The double-slit experiment in numbers, and why adding probabilities gives the wrong pattern.",
   course: "classical-to-quantum",
   module: "from-classical-to-quantum-probability",
   order: 1,
   difficulty: "foundational",
   estimatedMinutes: 25,
+  symbols: ["instrument", "classical"],
   prerequisites: ["quantum-mechanics/classical-to-quantum/classical-states-and-observables"],
   objectives: [
     "State the classical addition rule for mutually exclusive probabilities",
     "Show, with a worked calculation, that combining amplitudes before squaring can violate that rule",
-    "Explain why this rules out any hidden-definite-path explanation of interference",
+    "Explain why this rules out a one-definite-slit explanation in which each particle ignores the other slit",
   ],
 };
 
 <LessonHook eyebrow="Open both slits, and they stop arriving">
   Open a second slit and, at some spots on the screen, particles stop
   arriving. Either slit alone would have put them there; opening both
-  sends the count to zero. No story about a hidden definite path
-  survives that.
+  sends the count to zero. A story where each particle takes one
+  definite slit, unaffected by whether the other is open, cannot
+  produce that.
 </LessonHook>
 
-## The phenomenon Feynman called impossible
+## The double-slit experiment
 
 Richard Feynman once called the <Term id="double-slit-experiment">double-slit experiment</Term> "a phenomenon
 which is impossible, absolutely impossible, to explain in any classical
-way, and which has in it the heart of quantum mechanics." That's a bold
-claim for an experiment simple enough to set up with a laser pointer and
-two closely-spaced slits cut in foil. This lesson works through the
-actual numbers behind that claim.
+way, and which has in it the heart of quantum mechanics." That is a lot to
+say about an experiment you can set up with a laser pointer and two closely
+spaced slits cut in foil.
 
-The last lesson pinned down what classical probability is: it always
-describes ignorance about one underlying definite fact. The double-slit
-pattern is the concrete case where that definition breaks down, not
-through any subtlety in how the ignorance gets described, but in the raw
-measured numbers themselves.
+Can classical probability, which always describes ignorance about one
+underlying definite fact (as [Classical States and Observables](/lessons/quantum-mechanics/classical-to-quantum/classical-states-and-observables) defined it), account for the double-slit pattern?
+It cannot, and the measured numbers show it directly. The fringes themselves
+are easy to see, because sunlight makes them.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Double_slit_interference.png"
-  alt="A row of alternating bright and dark vertical bands cast by sunlight, brightest at the centre of the row and fading toward both edges, with the dark gaps between bands as wide as the bright ones"
-  caption="A real double-slit interference pattern, produced here by sunlight passing through two slits about 1 cm long and 0.5 mm apart. The dark bands are the ones no hidden-definite-path story can account for: light reaches them through either slit alone, and stops when both are open."
+  src="/images/photos/double-slit-interference.webp"
+  width={1280}
+  height={1375}
+  alt="A row of alternating bright and dark vertical bands cast by sunlight, brightest at the center of the row and fading toward both edges, with the dark gaps between bands as wide as the bright ones"
+  caption="A real double-slit interference pattern, produced here by sunlight passing through two slits about 1 cm long and 0.5 mm apart. The dark bands cannot be explained if each particle of light takes one slit and is unaffected by the other: light reaches them through either slit alone, and stops when both are open."
+  title="Double slit interference"
   credit="Aleksandr Berdnikov / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Double_slit_interference.png"
   license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
 />
 
-## One particle at a time, and still a fringe
+## What happens when particles go through one at a time?
 
-Fire particles, electrons, photons, even large molecules, one at a
-time at a screen with two narrow slits, and record where each one lands.
-Common sense says: each particle goes through slit 1 or slit 2 (maybe you
-don't know which, but *something* definite happens), and the pattern that
+Fire particles (electrons, photons, even large molecules) one at a
+time at a screen <Sym name="instrument" /> behind two narrow slits, and record where each one lands.
+Common sense says that each particle goes through slit 1 or slit 2 (maybe
+you don't know which, but *something* definite happens), so the pattern that
 builds up should be the sum of "pattern with only slit 1 open" and
-"pattern with only slit 2 open." That's not what happens. The actual
-pattern has bright and dark fringes, bands where particles land far more
+"pattern with only slit 2 open." That's not what happens. The pattern that
+builds up has bright and dark fringes, bands where particles land far more
 or less often than either single-slit pattern alone would predict, some
 spots going almost completely dark even though *both* slits are open and
 either one alone would have put particles there.
 
-## Add the amplitudes first, then square
+Akira Tonomura's group watched this happen with electrons, using an electron
+biprism in place of two slits. Each electron leaves a single dot, and the
+fringes only appear once many dots have piled up.
+
+<ExternalFigure
+  src="/images/photos/double-slit-experiment-results-tonomura-four.webp"
+  width={960}
+  height={561}
+  alt="Four photographs of the same detector screen, labelled b to e. In b a few hundred white dots are scattered with no visible pattern; in c the dots are dense but still look random; in d faint vertical bands begin to show; in e clear bright and dark vertical fringes cross the whole screen."
+  caption="Single electrons building up an interference pattern. The electron biprism, a fine filament inside an electron microscope, splits each electron's wave onto two paths, playing the part of the two slits. Panels b to e show 200, 6000, 40000 and 140000 electrons."
+  title="Double-slit experiment results"
+  credit="Akira Tonomura and Belsazar / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tonomura_four.jpg"
+  license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
+/>
+
+## Adding amplitudes before squaring
 
 ### The classical prediction
 
@@ -82,12 +106,11 @@ P(\text{land at } x) = P_1(\text{land at } x) + P_2(\text{land at } x)
 $$
 
 where $P_1, P_2$ are the probabilities with only that one slit open. This
-is just the classical addition rule from the last lesson, applied to two
-alternatives. It doesn't matter *what* hidden fact determines which slit a
+is the classical addition rule <Sym name="classical" /> for two alternatives. It doesn't matter *what* hidden fact determines which slit a
 given particle used, or whether you know it. As long as some definite
 fact exists, probabilities of exclusive alternatives add.
 
-### The actual rule: add amplitudes, then square
+### The quantum rule: add amplitudes, then square
 
 Experimentally, the correct prediction instead assigns a complex
 **<Term id="amplitude">amplitude</Term>** to each path, $\psi_1$ for slit 1, $\psi_2$ for slit 2,
@@ -102,21 +125,30 @@ $|\psi_1|^2 + |\psi_2|^2$ in general. Expanding the square directly
 shows why:
 
 $$
-|\psi_1+\psi_2|^2 = (\psi_1+\psi_2)^*(\psi_1+\psi_2) = |\psi_1|^2+|\psi_2|^2+\underbrace{\psi_1^*\psi_2+\psi_2^*\psi_1}_{\text{cross terms}}
+\begin{aligned}
+|\psi_1+\psi_2|^2 &= (\psi_1+\psi_2)^*(\psi_1+\psi_2) \\
+&= |\psi_1|^2+|\psi_2|^2 \\
+&\quad +\underbrace{\psi_1^*\psi_2+\psi_2^*\psi_1}_{\text{cross terms}}
+\end{aligned}
 $$
 
-The cross terms are the entire story: the classical addition rule has no
-such term at all, while $\lvert\psi_1+\psi_2\rvert^2$ always carries one,
-and its size and sign are set by the <Term id="global-relative-phase">relative phase</Term> between the two
+The difference is all in the cross terms. The classical addition rule has
+none, while $\lvert\psi_1+\psi_2\rvert^2$ always has them, and their size
+and sign are set by the <Term id="global-relative-phase">relative phase</Term> between the two
 amplitudes. Where the cross terms are positive, the pattern brightens
 past the classical prediction (**constructive interference**); where
 they're negative, it dims, potentially to zero even though both
 individual probabilities are positive (**destructive interference**).
 
-### A concrete calculation
+The curves below put all of this on one screen, with each slit alone, their
+classical sum <Sym name="classical" /> and both slits together.
+
+<SlitCurves />
+
+### Two equal amplitudes at any phase
 
 Take two equal-magnitude contributions, $\psi_1=0.5$ and $\psi_2 =
-0.5e^{i\theta}$, and compare the classical sum to the actual quantum rule
+0.5e^{i\theta}$, and compare the classical sum with the quantum rule
 as $\theta$ varies:
 
 | $\theta$ | $\lvert\psi_1\rvert^2+\lvert\psi_2\rvert^2$ (classical) | $\lvert\psi_1+\psi_2\rvert^2$ (quantum) |
@@ -136,51 +168,59 @@ points on that sweep, and the bright and dark bands are where it tops out
 and bottoms out.
 
 <PredictBeforeReveal
-  question="At θ = π/2 (a quarter-cycle relative phase, neither in nor out of phase), how should the quantum prediction |ψ1+ψ2|² compare to the classical prediction |ψ1|²+|ψ2|²?"
+  question="The table skips $\theta = 2\pi/3$ (a third of a turn past in-phase, short of opposite phase), with the same two amplitudes of 0.5. How should the quantum prediction $|\psi_{1}+\psi_{2}|^2$ compare to the classical 0.5?"
   options={[
-    { label: "Quantum is larger (constructive)", value: "larger" },
-    { label: "Quantum is smaller (destructive)", value: "smaller" },
-    { label: "They're exactly equal", value: "equal" },
+    { label: "Larger than 0.5", value: "larger" },
+    { label: "Smaller than 0.5, but not zero", value: "smaller" },
+    { label: "Exactly zero", value: "zero" },
   ]}
-  correctValue="equal"
-  explanation="The cross terms ψ1*ψ2+ψ2*ψ1 vanish at a quarter-cycle relative phase, so the two predictions coincide: that is the θ = π/2 row in the table above, 0.5 either way. It is the one angle where interference has no net effect on the total, not because it is absent but because its two contributions cancel each other."
+  correctValue="smaller"
+  explanation="The cross term is $2(0.5)(0.5)\cos(2\pi/3) = -0.25$, so the quantum prediction is 0.5 - 0.25 = 0.25. Past the quarter-turn the cross term turns negative, so the pattern dims below the classical value, but only $\theta = \pi$ reaches zero."
 />
 
 <InteractiveSection
-  title="What path 1 and path 2 physically look like"
-  description="This is the literal physical picture behind ψ₁ and ψ₂ above: S₁ and S₂ are the two slits, each emitting a coherent wave toward the screen. The screen intensity at each point is the squared magnitude of the sum of the two waves there, exactly |ψ₁+ψ₂|², not the sum of the two individual intensities. Watch how the fringe pattern on the screen builds up from these two overlapping waves before moving to the abstract amplitude picture below.">
-  <LazyWaveInterference tryThisHint="Stop at φ = π/3 ≈ 1.047: the readout should show I/4A² = 0.750, the same partial constructive interference this lesson's worked example finds at θ = π/3, where two amplitudes of magnitude 0.6 held a third of a half-turn apart give a quantum probability (1.08) that exceeds the classical prediction (0.72)." />
+  title="Two slits as two wave sources"
+  description="$S_1$ and $S_2$ are the two slits behind $\psi_1$ and $\psi_2$ above, each sending a coherent wave toward the screen. The screen intensity at each point is the squared magnitude of the sum of the two waves there, $|\psi_1+\psi_2|^2$, which is different from the sum of the two individual intensities. Watch the fringes on the screen form where the two waves overlap.">
+  <LazyWaveInterference initialPhase={1.05} tryThisHint="At φ = 1.05, close to π/3, I/4A² is 0.749 (0.750 at π/3 itself). The worked example below puts two amplitudes of magnitude 0.6 at that phase and gets |ψ₁+ψ₂|² = 1.08, against 0.72 for |ψ₁|²+|ψ₂|²." />
 </InteractiveSection>
 
-<InteractiveSection
-  title="Sweep the phase, and read the combined probability"
-  description="Set the relative phase to π (opposite phase), read the combined probability, and compare it against the two individual amplitudes, neither of which is zero. That's the θ=π row above, live. Now sweep the phase slowly back from π to 0, watching where the combined probability sits relative to the classical value at each step.">
-  <LazyComplexAmplitudeExplorer />
-</InteractiveSection>
+The same sum can be drawn with arrows. Each amplitude is a point in the
+complex plane, and adding them means laying the second arrow from the tip of
+the first. Turn it and watch the three rows of the table go by.
+
+<PathPhasors />
 
 ### Why no hidden definite path explains this
 
-Suppose, to save the classical picture, each particle really does travel
-through exactly one slit, definitely, and you're merely ignorant of
-which. Then the classical addition rule from the last lesson has to hold.
+Suppose, to save the classical picture, that each particle does travel
+through one definite slit and you merely don't know which. Suppose also that a particle that used slit 1 lands with the same
+statistics $P_1$ whether or not slit 2 is open. Then the classical addition rule has to hold.
 It holds for *any* probability distribution over any hidden variables
 whatsoever, as long as the underlying event ("used slit 1" vs. "used slit
-2") is genuinely one-or-the-other. The $\theta=\pi$ row above is the
+2") is one-or-the-other. The $\theta=\pi$ row above is the
 direct contradiction: the observed probability is exactly zero at a point
 where each individual slit, alone, would place particles there with
-positive probability. No redistribution of hidden ignorance changes that
-row's arithmetic. The amplitude-based rule isn't an alternative
-description of the same physics. It's required by the actual numbers.
+positive probability. No choice of hidden variables changes the arithmetic
+in that row.
 
-## Run with molecules, not just electrons
+What the data rules out is therefore the conjunction: one definite slit
+per particle, and a slit-1 particle that is blind to the other slit. Give
+up the second part and a definite-path story can survive. Bohmian
+mechanics does that, with a guiding wave that passes through both
+slits. Using the amplitude rule doesn't require settling which
+interpretation is right.
 
-The experiment has been run, not merely imagined, with electrons,
-neutrons, whole atoms, and molecules built from hundreds of atoms, fired
-one particle at a time. The fringes build up dot by dot, and each dot
-lands where the amplitude rule says it should.
+## Which particles interfere, and what happens if you watch the slits?
 
-Now push on the setup. Nothing in the argument above required you to stay
-ignorant of which slit the particle used; the classical rule assumed only
+The experiment has been done with electrons, neutrons, whole atoms and
+molecules, through double slits or through
+gratings with many slits. With electrons, and with molecules of up to 114
+atoms, the fringes have been watched building up dot by dot, and the dots
+pile up where the amplitude rule says they should. Molecules of nearly
+2000 atoms interfere too, in a multi-grating interferometer.
+
+Nothing in the argument above required you to stay ignorant of which slit
+the particle used; the classical rule assumed only
 that some definite fact existed, known or not. So put a detector at the
 slits and find out which one it was.
 
@@ -192,19 +232,20 @@ slits and find out which one it was.
     { label: "They vanish, and the two single-slit patterns just add", value: "vanish" },
   ]}
   correctValue="vanish"
-  explanation="The screen goes classical: P = P1 + P2, the rule the fringes had been violating. This is not the detector being clumsy. Any apparatus that makes the which-path fact available, however gentle, erases the interference, and discarding the record before it can be read brings the fringes back. Which-path information and interference cannot coexist."
+  explanation="The screen goes classical: $P = P_{1} + P_{2}$, the rule the fringes had been violating. This is not the detector being clumsy. Any apparatus that makes the which-path fact available, however gentle, erases the interference. Fringes can return only if that information is coherently erased before it is read, and then only in correlated subsets of the data."
 />
 
-So which-path information is not free bookkeeping laid over an unchanged
-process. Learning the path changes what the screen shows. That is a claim
-about what measurement is, not about how good detectors are, and the
-lessons on the postulates return to it.
+Finding out the path is a measurement, and what a measurement does to a
+state is something [The Postulates of Quantum Mechanics](/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics) returns to.
 
-## Two amplitudes sixty degrees apart
+## Worked example: two paths with a 60 degree relative phase
 
 **Two paths contribute amplitudes $\psi_1 = 0.6$ and $\psi_2 =
-0.6e^{i\pi/3}$. Find the quantum probability and compare to the classical
-prediction.**
+0.6e^{i\pi/3}$. Find the quantum prediction and compare it to the
+classical one.**
+
+These are relative weights at one point on the screen, not yet normalized
+to probabilities, so they can pass 1.
 
 Classical: $|\psi_1|^2+|\psi_2|^2 = 0.36+0.36=0.72$.
 
@@ -212,7 +253,10 @@ Quantum: $\psi_2 = 0.6(\cos 60° + i\sin 60°) = 0.3+0.3\sqrt3\,i \approx
 0.3+0.5196i$. Then $\psi_1+\psi_2 \approx 0.9+0.5196i$, and
 
 $$
-|\psi_1+\psi_2|^2 \approx 0.9^2+0.5196^2 \approx 0.81+0.27=1.08
+\begin{aligned}
+|\psi_1+\psi_2|^2 &\approx 0.9^2+0.5196^2 \\
+&\approx 0.81+0.27=1.08
+\end{aligned}
 $$
 
 The quantum prediction ($1.08$) exceeds the classical one ($0.72$),
@@ -220,25 +264,25 @@ partial constructive interference, consistent with $\theta=\pi/3$ sitting
 between the fully-constructive ($\theta=0$) and neutral ($\theta=\pi/2$)
 cases from the table above.
 
-## Exact and reproducible, one particle at a time
+## Two wrong explanations of interference
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming interference is just "small effects averaging out weirdly."**
-It's exact, reproducible, single-particle-at-a-time behavior, not a
-statistical artifact, and it can send a probability all the
-way to zero at a spot where two positive contributions individually
-placed particles.
+It is no statistical artifact. It's exact and reproducible, it shows up
+with one particle at a time, and it can send a probability all the way to
+zero at a spot where either slit alone would put particles.
 </Callout>
 
-<Callout type="note">
-**Believing a not-yet-invented, more clever hidden variable could still
-rescue the classical addition rule.** The contradiction shown above uses
-only the *actually measured* probabilities and the classical addition
-axiom. It doesn't depend on any specific guess about what the hidden
-variable might be.
+<Callout type="mistake">
+**Believing a cleverer hidden variable could still rescue the classical
+addition rule.** The contradiction uses only the *measured*
+probabilities and the addition axiom, so no choice of hidden variable
+rescues the rule. A hidden-variable theory can still reproduce the
+fringes, but only by giving up the assumption that each particle ignores
+the other slit.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $\psi_1=0.4$ and $\psi_2=0.4e^{i\pi}$, compute the quantum
    probability and compare it to the classical prediction.
@@ -249,8 +293,8 @@ variable might be.
    Quantum: $0$. Classical: $0.32$.
 
    Start by turning the phase factor into a number. $e^{i\pi} = -1$
-   (Euler's formula at half a turn), so $\psi_2 = -0.4$ exactly, with no
-   imaginary part at all.
+   (Euler's formula at half a turn), so $\psi_2 = -0.4$, with no
+   imaginary part.
 
    Quantum rule, amplitudes first:
 
@@ -264,21 +308,20 @@ variable might be.
    |\psi_1|^2+|\psi_2|^2 = 0.16+0.16 = 0.32
    $$
 
-   This is the $\theta=\pi$ row of the lesson's table, run with magnitude
-   $0.4$ instead of $0.5$. It is the row that does the arguing. Each path
-   alone would land particles here $16\%$ of the time. Open both and the
+   This is the $\theta=\pi$ row of the table above, with magnitude $0.4$
+   instead of $0.5$, and it is the row that breaks the classical rule. Each
+   path alone would land particles here $16\%$ of the time. Open both and the
    count goes to zero. There is no assignment of probabilities to "used
    slit 1" and "used slit 2" that produces $0$ from two positive numbers,
    because $P_1+P_2 = 0$ forces $P_1=P_2=0$, contradicting the
    single-slit measurements.
 
-   The specific wrong turn to watch for is computing
+   A tempting slip is computing
    $|\psi_1|^2 + |\psi_2 e^{i\pi}|^2$ and announcing that the phase
-   "cancels out" because $|e^{i\pi}|=1$. That is true, and it is exactly
-   why the classical answer is stuck at $0.32$ regardless of $\theta$.
-   The magnitude of $\psi_2$ never changed. What changed is the direction
-   $\psi_2$ points when it is added to $\psi_1$, and addition happens
-   before the magnitude is taken, not after.
+   "cancels out" because $|e^{i\pi}|=1$. That is true, and it is why the
+   classical answer stays at $0.32$ for any $\theta$. The magnitude of
+   $\psi_2$ never changed, but its direction did, and the two amplitudes
+   are added before any magnitude is taken.
 
    </details>
 
@@ -293,7 +336,10 @@ variable might be.
    $e^{i\pi/2} = i$, so $\psi_2 = 0.3i$ and
 
    $$
-   \psi_1+\psi_2 = 0.3+0.3i, \qquad |\psi_1+\psi_2|^2 = 0.3^2+0.3^2 = 0.18
+   \begin{aligned}
+   \psi_1+\psi_2 &= 0.3+0.3i \\
+   |\psi_1+\psi_2|^2 &= 0.3^2+0.3^2 = 0.18
+   \end{aligned}
    $$
 
    The classical prediction is $|\psi_1|^2+|\psi_2|^2 = 0.09+0.09 = 0.18$
@@ -302,22 +348,22 @@ variable might be.
    Do not read that agreement as "no interference happened here." The
    cross terms are still there in the algebra; they are
    $\psi_1^*\psi_2+\psi_2^*\psi_1 = (0.3)(0.3i) + (-0.3i)(0.3) =
-   0.09i - 0.09i = 0$. Two nonzero contributions cancelled each other
+   0.09i - 0.09i = 0$. Two nonzero contributions canceled each other
    because they are complex conjugates and a purely imaginary number plus
    its conjugate is zero. Interference is present and its net effect is
    nil, which is a different statement from interference being absent.
 
    Geometrically this is the right angle. Adding two perpendicular
    vectors of length $0.3$ gives a hypotenuse whose squared length is the
-   sum of the squared legs, and Pythagoras is precisely the statement that
-   the cross term vanishes. Every other angle breaks the right triangle
-   and the two predictions separate again.
+   sum of the squared legs, and Pythagoras says the cross term vanishes.
+   Every other angle breaks the right triangle and the two predictions
+   separate again.
 
-   This is the $\theta=\pi/2$ row of the table, and it is the row students
-   most often use to conclude that the quantum and classical rules "mostly
-   agree and differ only in edge cases." The parametric sweep in the next
-   lesson shows the opposite: agreement happens at two isolated angles out
-   of a full turn, and everywhere else the two curves are apart.
+   This is the $\theta=\pi/2$ row of the table, the row students most often
+   use to conclude that the quantum and classical rules "mostly agree and
+   differ only in edge cases." They agree at only two isolated angles in a
+   full turn, and everywhere else the two curves are apart, as the curves
+   above show.
 
    </details>
 
@@ -343,26 +389,32 @@ variable might be.
    is $2\,\mathrm{Re}(\psi_1^*\psi_2)$. With $\psi_1$ real and positive
    and $\psi_2 = |\psi_2|e^{i\theta}$, that is
    $2|\psi_1||\psi_2|\cos\theta$. At $\theta=\pi/2$, $\cos\theta = 0$ and
-   the entire bracket vanishes, leaving exactly the classical expression.
+   the entire bracket vanishes, leaving the classical expression.
 
    So the quantum rule does not contradict the classical rule at every
    angle. It contains it as the special case where the relative phase
-   happens to sit at a quarter turn. The lesson's claim is stronger and
-   narrower than "the classical rule is wrong": the classical rule is a
-   fixed number, the quantum rule is a curve, and the curve passes through
-   that number twice per turn.
+   happens to sit at a quarter turn. So the claim is stronger and narrower
+   than "the classical rule is wrong": the classical rule gives one fixed
+   number, the quantum rule gives a curve in $\theta$, and the curve passes
+   through that number twice per turn.
 
    The wrong version of this answer is "the cross terms cancel because
    $\psi_1$ and $\psi_2$ have equal magnitudes." Equal magnitudes have
    nothing to do with it. Run the same expansion with $\psi_1=0.6$ and
    $\psi_2=0.2e^{i\pi/2}$: the cross term is $2(0.6)(0.2)\cos(\pi/2)=0$
-   again, and the predictions agree again, at $0.40$ this time. What
-   makes the term vanish is the angle, and only the angle. Equal
-   magnitudes matter for a different question, whether destructive
+   again, and the predictions agree again, at $0.40$ this time. Only
+   the angle makes the term vanish. Equal magnitudes matter for a
+   different question, whether destructive
    interference can reach exactly zero, which is what the challenge below
    is about.
 
    </details>
+
+<ChallengePrompt prompt="Every example above uses equal-magnitude amplitudes. For ψ1=0.6 and ψ2=0.3 (different magnitudes this time) at θ=π (opposite phase), does the combined probability still drop all the way to zero?">
+  Redo the same $|\psi_1+\psi_2|^2$ calculation. Does perfect
+  cancellation require the two magnitudes to match, or does any
+  opposite-phase pair cancel completely?
+</ChallengePrompt>
 
 <PracticeLinks problems={practiceProblems} />
 
@@ -374,23 +426,8 @@ variable might be.
   \lvert\psi_1+\psi_2\rvert^2$, which can range from double the classical
   value to exactly zero depending on relative phase.
 - This numerically contradicts the classical rule at specific, calculable
-  points, ruling out any hidden-definite-path explanation, not merely
-  disfavoring one.
+  points. It rules out any explanation where each particle takes one
+  definite slit and is unaffected by the other slit being open.
 - Which-path measurement destroys the interference and restores the
-  classical rule, a genuine physical effect, not a limitation of
-  detectors.
-
-## Does cancellation need matching magnitudes?
-
-<ChallengePrompt prompt="Every example above uses equal-magnitude amplitudes. For ψ1=0.6 and ψ2=0.3 (different magnitudes this time) at θ=π (opposite phase), does the combined probability still drop all the way to zero?">
-  Redo the same $|\psi_1+\psi_2|^2$ calculation. Does perfect
-  cancellation require the two magnitudes to match, or does any
-  opposite-phase pair cancel completely?
-</ChallengePrompt>
-
-<NextDiscovery>
-  [Why Complex Amplitudes?](/lessons/quantum-mechanics/classical-to-quantum/why-complex-amplitudes) asks the sharper question this
-  lesson's arithmetic sets up: why *complex* numbers specifically, rather
-  than ordinary signed real ones, are what's required to make this rule
-  work in general.
-</NextDiscovery>
+  classical rule. This is a physical effect, and it doesn't come from
+  detectors being imperfect.

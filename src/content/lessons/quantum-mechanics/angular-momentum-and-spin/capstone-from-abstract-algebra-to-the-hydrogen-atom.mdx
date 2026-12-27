@@ -9,15 +9,17 @@ export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/angular-momentum-and-spin/capstone-from-abstract-algebra-to-the-hydrogen-atom"
 );
 
+export const hydrogenMKets = (l) => Array.from({ length: 2 * l + 1 }, (_, i) => String(l - i).replace("-", "−"));
+
 export const hydrogenPresetForL = (l) => ({
-  label: `l = ${l}  (${2 * l + 1} degenerate m-states)`,
+  label: `$l = ${l}$ (${2 * l + 1} degenerate $m$-states)`,
   panels: [
-    { label: "Lz (diagonal m·ħ eigenvalues)", cells: matrixToCells(angularMomentumZ(l)), highlightDiagonal: true },
-    { label: "L² = l(l+1)ħ²·I (same for every m)", cells: matrixToCells(totalAngularMomentumSquared(l)), highlightDiagonal: true }
+    { label: "$L_z/ħ$ (diagonal, eigenvalues $m$)", cells: matrixToCells(angularMomentumZ(l)), highlightDiagonal: true, basis: hydrogenMKets(l) },
+    { label: "$L^2/ħ^2 = l(l+1)\\,I$ (same for every $m$)", cells: matrixToCells(totalAngularMomentumSquared(l)), highlightDiagonal: true, basis: hydrogenMKets(l) }
   ]
 });
 
-export const hydrogenLValues = [0, 1, 2, 3];
+export const hydrogenLValues = [1, 2, 3];
 export const hydrogenPresets = hydrogenLValues.map(hydrogenPresetForL);
 
 export const mStateCount = (l) => angularMomentumZ(l).rows;
@@ -28,15 +30,14 @@ export const shellDegeneracy = (n) =>
 export const hydrogenShells = [1, 2, 3, 4];
 
 export const hydrogenShellLevels = hydrogenShells.map((n) => ({
-  label: `n = ${n}: ${shellDegeneracy(n)} degenerate states (l = 0..${n - 1})`,
+  label: `n = ${n}: ${shellDegeneracy(n)} ${shellDegeneracy(n) === 1 ? "state" : "states"}`,
   energy: hydrogenEnergyLevel(n),
-  highlight: n === 1,
 }));
 
 export const lessonMeta = {
   title: "Capstone: From Abstract Algebra to the Hydrogen Atom",
   description:
-    "A synthesis of this course's six lessons (commutation relations, ladder operators, spherical harmonics, spin, Stern-Gerlach, and addition of angular momentum) and a precise preview of exactly which pieces the next course reuses to solve a real three-dimensional atom.",
+    "How the results of this course fit together, and which of them hydrogen needs.",
   course: "angular-momentum-and-spin",
   module: "capstone-from-abstract-algebra-to-the-hydrogen-atom",
   order: 1,
@@ -50,55 +51,49 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="One continuous argument, six lessons long">
-This course built one continuous argument. A commutation relation forced a discrete spectrum; the spectrum produced explicit functions and an explicit 2×2 case, spin-½; and that case turned out to be sitting inside this platform's oldest and most-used machinery all along.
+<LessonHook>
+A $p$ subshell of hydrogen holds three orbital states, six once you count spin, and their angular shapes are fixed. All of that follows from one commutator, $[L_x,L_y]=i\hbar L_z$, before the Hydrogen Atom course writes down a single differential equation.
 </LessonHook>
 
-## From an identity with no obvious payload
+## Where the course started
 
-Six lessons ago the only thing on the table was $[L_x,L_y]=i\hbar L_z$,
-an identity about operators with no obvious physical payload. It forced
-$j$ to be an integer or a half-integer, which produced the explicit
-$Y_l^m$ functions on one branch and the $2\times2$ spin-$\tfrac12$ case on
-the other.
+The starting point was $[L_x,L_y]=i\hbar L_z$, an identity about operators
+with no obvious physical content. It forced $j$ to be an integer or a
+half-integer, which produced the explicit $Y_l^m$ functions on one branch
+and the $2\times2$ spin-$\tfrac12$ case on the other.
 
-This capstone puts the chain in one place and then does something more
-useful than summarizing: it shows how much of the hydrogen atom is
-already finished before the next course writes down a single differential
-equation.
-
-## The chain, one line per link
-
-### The logical chain, in one line each
+## The argument so far
 
 1. $\vec L=\vec r\times\vec p$ and the canonical commutators give
-   $[L_x,L_y]=i\hbar L_z$ (Lesson 1).
+   $[L_x,L_y]=i\hbar L_z$ ([Angular Momentum Commutation Relations](/lessons/quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations)).
 2. Ladder operators $J_\pm=J_x\pm iJ_y$, built from that commutator alone,
-   force $j=0,\tfrac12,1,\tfrac32,\dots$ and $m=-j,\dots,j$ (Lesson 2).
+   force $j=0,\tfrac12,1,\tfrac32,\dots$ and $m=-j,\dots,j$ ([Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum)).
 3. Single-valuedness under $\varphi\to\varphi+2\pi$ restricts *orbital*
    $l$ to integers only, giving the explicit $Y_l^m(\theta,\varphi)$
-   (Lesson 3).
-4. $j=\tfrac12$, exempt from that restriction, *is* this platform's
-   Pauli-matrix qubit engine (Lesson 4), and it is what Stern and Gerlach
-   photographed (Lesson 5).
-5. Combining two spin-$\tfrac12$ particles reproduces the Bell states,
-   built years earlier in this curriculum for unrelated reasons
-   (Lesson 6).
+   ([Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics)).
+4. $j=\tfrac12$, exempt from that restriction, *is* the Pauli-matrix qubit
+   of Qubits & Quantum States ([Spin-1/2 Systems](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems)), and it is what Stern and Gerlach
+   photographed ([The Stern-Gerlach Experiment](/lessons/quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment)).
+5. Combining two spin-$\tfrac12$ particles produces the singlet and the
+   $m=0$ triplet, which are the Bell states $|\Psi^-\rangle$ and
+   $|\Psi^+\rangle$ built earlier in Quantum Gates & Circuits for
+   unrelated reasons
+   ([Addition of Angular Momentum](/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum)).
 
-Read that chain backwards and it is one long consequence of a single
-commutator. Nothing physical was added after step 1 except the
-single-valuedness requirement in step 3, and that requirement is
-geometric rather than dynamical.
+The whole chain is a consequence of a single commutator. Beyond step 1,
+it needed only the single-valuedness requirement in step 3, which is
+geometric rather than dynamical, and the experimental fact that electrons
+carry $j=\tfrac12$.
 
-### What the Hydrogen Atom course reuses directly
+## What the Hydrogen Atom course reuses
 
-A hydrogen atom's Hamiltonian, $H=\frac{p^2}{2m}-\frac{e^2}{4\pi\epsilon_0r}$,
-depends only on the *distance* $r$ from the nucleus, not the direction:
-a **central potential**. For any central potential, $\vec L^{\,2}$ and
-$L_z$ both commute with $H$ (a fact the next course proves, building on
+In a hydrogen atom's Hamiltonian, $H=\frac{p^2}{2m}-\frac{e^2}{4\pi\epsilon_0r}$,
+the potential depends only on the *distance* $r$ from the nucleus, not the
+direction: a **central potential**. For any central potential, $\vec L^{\,2}$ and
+$L_z$ both commute with $H$ (a fact the Hydrogen Atom course proves, building on
 this course's operators), so energy eigenstates can be chosen as
 simultaneous eigenstates of $H$, $\vec L^{\,2}$, and $L_z$. The angular
-part of every hydrogen wavefunction is therefore one of this course's
+part of each such state is therefore one of this course's
 $Y_l^m(\theta,\varphi)$ functions, unchanged, with only a
 still-to-be-found radial function $R(r)$ in front of it:
 
@@ -106,27 +101,36 @@ $$
 \psi_{n,l,m}(r,\theta,\varphi) = R_{n,l}(r)\,Y_l^m(\theta,\varphi)
 $$
 
-That is why this course had to come first. The angular half of the
-hydrogen problem is finished, by Lesson 3, before the next course writes
-down a radial equation.
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$n$</dt>
+<dd>numbers the energy level,</dd>
+<dt>$l, m$</dt>
+<dd>fix $\vec L^{\,2}$ and $L_z$,</dd>
+<dt>$R_{n,l}$</dt>
+<dd>depends on the distance alone and on the potential,</dd>
+<dt>$Y_l^m$</dt>
+<dd>depends on the direction alone and is the same for every central potential.</dd>
+</dl>
+</div>
 
-The payoff is not only qualitative. Every $m$ at a given $l$ shares the
-same $\vec L^{\,2}$ <Term id="eigenvalue-eigenvector">eigenvalue</Term> $l(l+1)\hbar^2$, and $H$ for a central
-potential is built from $r$ and $\vec L^{\,2}$ alone.
+So the angular half of the hydrogen problem is already solved, by
+[Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics), and what is left is the radial
+equation.
 
 <PredictBeforeReveal
-  question="For a fixed l, the 2l+1 states with different m all share the same L² eigenvalue. Does H (which depends only on r and L²) distinguish between them?"
+  question="States with the same $l$ and different $m$ are oriented differently in space. In a central potential, can the orientation change the energy?"
   options={[
-    { label: "No: all 2l+1 are exactly degenerate", value: "degenerate" },
-    { label: "Yes, each m gets a different energy", value: "different" },
-    { label: "Only m=0 has a different energy from the rest", value: "m0-special" },
+    { label: "No: all $2l+1$ are exactly degenerate", value: "degenerate" },
+    { label: "Yes, each $m$ gets a different energy", value: "different" },
+    { label: "Only $m=0$ has a different energy from the rest", value: "m0-special" },
   ]}
   correctValue="degenerate"
-  explanation="H for a central potential depends on r and L² and never on Lz, and every m at a fixed l carries the identical L² eigenvalue l(l+1)ħ². H therefore cannot tell the m states apart, and all 2l+1 come out at one energy. The matrix comparison below shows this directly: Lz's diagonal changes as you step through the states while L² does not move. Break the symmetry, for instance by switching on a magnetic field, and the degeneracy splits; that is the Zeeman effect."
+  explanation="$H$ for a central potential depends on $r$, the radial momentum and $L^2$, never on $L_z$, and every $m$ at a fixed $l$ carries the identical $L^2$ eigenvalue $l(l+1)\hbar^2$. $H$ therefore cannot tell the $m$ states apart, and all $2l+1$ come out at one energy. The matrix comparison below shows this directly: $L_z$'s diagonal changes as you step through the states while $L^2$ does not move. Break the symmetry, for instance by switching on a magnetic field, and the degeneracy splits; that is the Zeeman effect."
 />
 
-Those $2l+1$ states must therefore be degenerate, and counting them gives
-the size of each hydrogen shell without solving anything:
+Hydrogen's energies turn out to depend only on $n$ (the accident described below), so a shell $n$ collects every $l$ from $0$ to $n-1$ at one energy, and counting the states gives the size of each shell:
 
 <EnergyLevelDiagram
   levels={hydrogenShellLevels}
@@ -136,19 +140,19 @@ the size of each hydrogen shell without solving anything:
 
 The degeneracy counts are $1, 4, 9, 16$: the sum $\sum_{l=0}^{n-1}(2l+1)$
 evaluates to $n^2$, and each $2l+1$ in that sum is the dimension of an
-angular momentum multiplet from Lesson 2. This course supplies every
-number in the labels. The next course supplies only the *positions* of
-the lines, through $E_n$, which is where the radial equation earns its
-keep.
+angular momentum multiplet from [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum). The multiplet sizes come from the algebra. Which $l$ values share a shell,
+and the *positions* of the lines, through $E_n$, come from the radial
+equation.
 
-One honest caveat: the $n^2$ counting above ignores electron spin, which
-Lesson 4 showed doubles every count to $2n^2$. That factor of two is what
-makes the periodic table's rows come out $2, 8, 8, 18$ rather than
-$1, 4, 4, 9$.
+One caveat: the $n^2$ counting above ignores electron spin, which
+[Spin-1/2 Systems](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems) showed doubles every count to $2n^2$. That factor of two doubles every
+subshell capacity, so the periodic table's row lengths come out $2, 8, 8, 18$
+rather than $1, 4, 4, 9$. Which subshell fills when is a separate question, taken up in the Identical
+Particles course.
 
 <InteractiveSection
-  title="Step through l, watch L² ignore m entirely"
-  description="Step through l = 0, 1, 2, 3. L² on the right is l(l+1) times the identity, one number repeated down the diagonal no matter which m you are looking at, which is why every m-state at a given l shares an energy. Lz on the left shows the 2l+1 distinct m eigenvalues those degenerate states nevertheless carry. Degenerate in energy does not mean identical."
+  title="$L^2$ and $L_z$ at fixed $l$"
+  description="Step through $l = 1, 2, 3$. $L^2$ on the right is $l(l+1)\hbar^2$ times the identity, one number repeated down the diagonal no matter which $m$ you are looking at, which is why every $m$-state at a given $l$ shares an energy. $L_z$ on the left shows the $2l+1$ distinct $m$ eigenvalues those states still carry, so states with the same energy are still different states."
 >
   <MatrixGridExplorer
     presets={hydrogenPresets}
@@ -158,40 +162,43 @@ $1, 4, 4, 9$.
 
 ## Why a central potential always separates
 
-Splitting a three-dimensional problem into radial and angular pieces is
-not a trick that happens to work for hydrogen. It follows from the
-potential depending on $r$ alone, which makes $\vec L^{\,2}$, $L_z$ and
-$H$ commute and therefore share an eigenbasis. Any $V(r)$ gets the same
-treatment: the three-dimensional oscillator, a nucleus modelled as a
-uniform sphere, a quantum dot with rotational symmetry.
+The split into radial and angular pieces follows from the potential
+depending on $r$ alone, which makes $\vec L^{\,2}$, $L_z$ and $H$ commute
+and therefore share an eigenbasis. Any $V(r)$ gets the same treatment: the
+three-dimensional oscillator, a nucleus modeled as a uniform sphere, a
+quantum dot with rotational symmetry.
 
 What hydrogen adds is an accident. Its energies depend only on $n$ and
-not on $l$, so the $2l+1$ states of different $l$ within one shell are
+not on $l$, so states of different $l$ within one shell are
 degenerate too, which is a stronger statement than anything this course
 proved. That extra degeneracy is specific to the $1/r$ potential and
 breaks the moment the potential deviates from it, which is exactly what
 happens in every atom heavier than hydrogen.
 
-## Predicting a spherical harmonic with no radial work
+## The angular part of the hydrogen ground state
 
 **Given that hydrogen's ground state has $l=0$, predict which spherical
 harmonic appears in its wavefunction, without solving any radial
 equation.**
 
-$l=0$ allows exactly one $m$ value, $m=0$, from Lesson 2's $2l+1$ count.
+$l=0$ allows exactly one $m$ value, $m=0$, from the $2l+1$ count of [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum).
 The ground state's angular part is therefore $Y_0^0=\frac{1}{2\sqrt\pi}$,
 a constant. So the hydrogen ground state has **no angular dependence at
 all**: it is spherically symmetric, and that was settled without touching
 a radial equation.
 
-The prediction is testable in the ordinary way. A spherically symmetric
-ground state has no electric dipole moment and no preferred axis, so
-hydrogen in its ground state cannot be oriented by a weak field. The next
-course reaches the same conclusion from the Schrödinger equation.
+You can test this. A spherically symmetric
+ground state has no permanent electric dipole moment and no preferred axis
+in space, so a weak electric field finds nothing permanent in ground-state
+hydrogen to turn. A magnetic field is another matter, because the
+electron's spin still has a direction: in 1927 Phipps and Taylor sent
+ground-state hydrogen atoms through a Stern-Gerlach magnet and saw the beam
+divide in two. The next course reaches the same spherical ground state from
+the Schrödinger equation.
 
-## None of this is specific to hydrogen
+## Two misconceptions
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming this course's results only apply to hydrogen specifically.**
 The angular momentum algebra applies to *any* central potential (a
 uniform sphere, a 3D <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>, any $V(r)$); hydrogen is the
@@ -199,14 +206,14 @@ next course's specific example, not the scope of what this course
 proved.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking the radial equation still needs to determine the angular
-shape.** It doesn't: Lesson 3 already fully determined
+shape.** It doesn't: [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) already fully determined
 $Y_l^m(\theta,\varphi)$; the radial equation's only job is finding
 $R_{n,l}(r)$ and the resulting energy levels.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $l=1$, list all allowed $m$ values and state how many distinct
    spherical harmonics could appear in an $l=1$ hydrogen state's angular
@@ -217,7 +224,7 @@ $R_{n,l}(r)$ and the resulting energy levels.
 
    $m=-1,\ 0,\ +1$, so three: $Y_1^{-1}$, $Y_1^{0}$, $Y_1^{+1}$.
 
-   The count is Lesson 2's $2l+1$, which came from the ladder running
+   The count is the $2l+1$ of [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum), which came from the ladder running
    from $-l$ to $+l$ in unit steps. All three carry the same
    $\vec L^{\,2}$ eigenvalue $2\hbar^2$ and the same radial factor
    $R_{n,1}(r)$, so at the level of energy they are indistinguishable:
@@ -233,7 +240,7 @@ $R_{n,l}(r)$ and the resulting energy levels.
 
    </details>
 
-2. Explain, using only the logical chain above (not the next course's
+2. Explain, using only the logical chain above (not the Hydrogen Atom course's
    content), why you can already predict the ground state has no angular
    dependence before solving any Schrödinger equation.
 
@@ -244,21 +251,19 @@ $R_{n,l}(r)$ and the resulting energy levels.
    option is a constant.
 
    The chain, in order. A central potential makes $H$, $\vec L^{\,2}$ and
-   $L_z$ commute, so every energy eigenstate can be written
+   $L_z$ commute, so the energy eigenstates can all be chosen in the form
    $\psi=R(r)\,Y_l^m(\theta,\varphi)$ with the angular factor drawn from
-   Lesson 3's list. At $l=0$, Lesson 2's count gives $2l+1=1$ allowed $m$
-   value, namely $m=0$. Lesson 3 supplies that single function
+   the list in [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics). At $l=0$, the $2l+1$ count gives $2l+1=1$ allowed $m$
+   value, namely $m=0$. [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) supplies that single function
    explicitly: $Y_0^0=1/(2\sqrt\pi)$, a number with no $\theta$ or
    $\varphi$ in it. So $\psi=R(r)/(2\sqrt\pi)$ depends on distance alone.
    No radial equation was solved, and none needed to be: the radial
    equation determines $R(r)$, and $R(r)$ is not where angular dependence
    could hide.
 
-   Being straight about what the chain does and does not deliver. Given
-   $l=0$, the conclusion is airtight. The chain does not by itself
-   establish that the *ground state* is the $l=0$ one, and that step is
-   worth making explicit rather than smuggling in. It costs one
-   observation and still no solving: separating the Schrödinger equation
+   One step needs care. Given $l=0$, the conclusion is airtight, but the
+   chain does not by itself establish that the *ground state* is the $l=0$
+   one. That takes one more observation, and still no solving: separating the Schrödinger equation
    for a central potential leaves a radial problem whose effective
    potential carries the centrifugal term $\hbar^2l(l+1)/(2\mu r^2)$
    ($\mu$ the mass, written this way to keep $m$ free for the magnetic
@@ -267,18 +272,20 @@ $R_{n,l}(r)$ and the resulting energy levels.
    every radius, which raises every energy level with it, so the lowest
    state of all must sit at $l=0$.
 
-   The prediction has teeth. A spherically symmetric ground state has no
-   preferred axis and no permanent electric dipole moment, so hydrogen in
-   its ground state cannot be oriented by a weak static field. That is a
-   laboratory statement, arrived at from a commutation relation and a
-   counting argument.
+   The prediction can be tested. A spherically symmetric ground state has no
+   preferred axis in space and no permanent electric dipole moment, so a
+   weak static electric field has nothing permanent in ground-state hydrogen
+   to line up. That is a laboratory statement, arrived at from a commutation
+   relation and a counting argument. It is a statement about the spatial
+   state only: the electron's spin can still be oriented by a magnetic
+   field.
 
    </details>
 
-3. If a central potential problem had $l=2$ as its ground-state angular
-   momentum (unlike hydrogen, whose ground state has $l=0$), how many
-   different $m$-degenerate states would share that same energy, from
-   angular momentum alone?
+3. Take the lowest $l=2$ level of some central potential. It cannot be the
+   ground state, which has $l=0$ by the argument above, but how many
+   different $m$-degenerate states share that same energy, from angular
+   momentum alone?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -286,14 +293,14 @@ $R_{n,l}(r)$ and the resulting energy levels.
    Five: $2l+1=5$ at $l=2$, with $m=-2,-1,0,1,2$.
 
    The reasoning does not touch the potential's shape. $H$ for a central
-   potential is built from $r$ and $\vec L^{\,2}$ and never contains
-   $L_z$, and all five $m$ states share the identical $\vec L^{\,2}$
+   potential is built from $r$, the radial momentum and $\vec L^{\,2}$ and
+   never contains $L_z$, and all five $m$ states share the identical $\vec L^{\,2}$
    eigenvalue $6\hbar^2$, so $H$ has nothing to tell them apart with.
    Whatever the radial problem turns out to be, its answer is the same
    for all five.
 
-   "From angular momentum alone" is the phrase carrying the weight, and
-   it marks the boundary of the claim. Five is a *lower* bound on the
+   The words "from angular momentum alone" set the limit of the claim.
+   Five is a *lower* bound on the
    degeneracy, not the full count. Hydrogen exceeds it: its energies
    happen to depend only on $n$ and not on $l$, so different $l$ values
    pile into the same level and the shell degeneracy climbs to $n^2$.
@@ -315,42 +322,40 @@ $R_{n,l}(r)$ and the resulting energy levels.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   There is no single correct answer here, so what follows is one
-   defensible choice worked through, not a key to check yours against. If
-   you picked something else and can say what the argument was and where
-   it stopped being obvious, that is the whole exercise.
+   There is no single correct answer. Here is one choice worked through; if
+   you picked something else, check that you can say what the argument was
+   and where it stopped being obvious.
 
    The choice: half-integer angular momentum falls out of a counting
    argument that never mentions rotation, space, or spin.
 
-   The reason it lands hard is that the ingredients are so thin.
-   Lesson 2 has a ladder whose rungs are one unit apart, pinned at $+j$
+   It is surprising because so little goes in.
+   The ladder of [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum) has rungs one unit apart, pinned at $+j$
    on top and $-j$ at the bottom, and closure requires the descent from
    one end to land on the other, so $2j$ is a whole number. Nothing in
    that says $2j$ must be *even*. The odd cases survive, and they are
    half-integer $j$. A structural argument about a finite ladder,
-   available to anyone who has never heard of an electron, predicts the
-   existence of a kind of angular momentum that no rotating object can
+   available to anyone who has never heard of an electron, leaves room
+   for a kind of angular momentum that no single orbiting particle can
    have.
 
-   Then Lesson 3 supplies the constraint that separates the two families
+   Then [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) supplies the constraint that separates the two families
    and does it geometrically: a position-space wavefunction has to be
    single-valued, which kills the odd cases for orbital motion. So the
-   half-integers are not merely permitted; they are permitted *and*
-   excluded from everything made of motion through space, which leaves a
-   labelled gap. Lesson 4 finds the electron sitting in it.
+   half-integers are permitted by the algebra and excluded for orbital
+   motion, which leaves a labeled gap. [Spin-1/2 Systems](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems) finds the electron sitting in it.
 
-   Other strong candidates, for calibration. The singlet state, derived
+   There are other good choices. The singlet state, derived
    by asking which two-spin combination has zero total angular momentum,
    turning out to be the Bell state $|\Psi^-\rangle$ that Quantum Gates &
-   Circuits had already built from a Hadamard and a CNOT: two questions
-   with no visible relationship and one answer. A $2\pi$ rotation
+   Circuits had already built from circuit gates: two questions with no
+   visible relationship and one answer. A $2\pi$ rotation
    returning a spin-$\tfrac12$ state multiplied by $-1$, which sounds like
    an artefact of notation until you learn it was measured with a neutron
    interferometer in 1975. And the plainest one: the Pauli matrices, in
-   use since Course 1 as abstract qubit machinery, are the $j=\tfrac12$
-   case of this course's construction, so the Bloch sphere was always a
-   picture of a physical direction in a laboratory.
+   use since Qubits & Quantum States as abstract qubit machinery, are the $j=\tfrac12$
+   case of this course's construction, so the Bloch sphere is a
+   picture of a spin direction whenever the qubit is a spin.
 
    </details>
 
@@ -358,7 +363,7 @@ $R_{n,l}(r)$ and the resulting energy levels.
 
 ## Summary
 
-- This course's six lessons form one continuous derivation: commutation
+- The course forms one continuous derivation: commutation
   relations → quantized spectrum → explicit spherical harmonics → the
   spin-$\tfrac12$ special case → its experimental confirmation → two-spin
   combination.
@@ -366,17 +371,8 @@ $R_{n,l}(r)$ and the resulting energy levels.
   angular parts, with the angular part being exactly this course's
   $Y_l^m$ functions, no new derivation needed for that piece.
 - The $n^2$ degeneracy of each hydrogen shell is $\sum_{l=0}^{n-1}(2l+1)$,
-  built entirely from multiplet dimensions this course derived, and it
+  built from the multiplet dimensions this course derived together with hydrogen's $l$-independent energies, and it
   doubles to $2n^2$ once spin is included.
-- The singlet/Bell-state identity from Lesson 6 connects this course to
-  Quantum Gates & Circuits by an equality between vectors, not by
-  resemblance.
-
-## The radial equation, next
-
-<NextDiscovery>
-This completes **Angular Momentum & Spin**. Next: **The Hydrogen Atom**,
-which solves the radial equation this capstone previewed, completing the
-first fully three-dimensional solved system in this platform's
-Quantum Mechanics track.
-</NextDiscovery>
+- The singlet is the same vector as the Bell state $|\Psi^-\rangle$, shown
+  in [Addition of Angular Momentum](/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum), which links this course to Quantum Gates &
+  Circuits.

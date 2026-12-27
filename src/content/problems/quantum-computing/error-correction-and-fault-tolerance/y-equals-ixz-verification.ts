@@ -20,7 +20,7 @@ export const yEqualsIxzVerification: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Compute (iXZ)'s (0,1) matrix entry's imaginary part, and confirm it matches Y's known (0,1) entry, -i.",
+    prompt: "Multiply the Pauli matrices X and Z, then multiply the result by i. What is the imaginary part of the (0,1) entry (row 0, column 1) of iXZ? Compare it with the (0,1) entry of the Pauli matrix Y.",
     inputHint: "as a decimal",
   },
   answer: {
@@ -29,8 +29,8 @@ export const yEqualsIxzVerification: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Compute XZ's (0,1) entry first, then multiply by i. A positive answer means Z's minus sign went missing; an answer of zero means the factor of i was dropped or the wrong entry was read.",
     nearMisses: [
-      { value: 1, feedback: "The sign is off. Z's (1,1) entry is −1, and that minus survives into (XZ)₀₁ = −1, so the imaginary part of i(−1) is −1." },
-      { value: 0, feedback: "A zero imaginary part would mean the entry is real. Multiplying the real number (XZ)₀₁ by i makes it purely imaginary; read off its coefficient." },
+      { value: 1, feedback: "The sign is off. Z's (1,1) entry is −1, and that minus survives into $(XZ)_{01} = -1$, so the imaginary part of $i(-1)$ is −1." },
+      { value: 0, feedback: "A zero imaginary part would mean the entry is real. Multiplying the real number $(XZ)_{01}$ by i makes it purely imaginary; read off its coefficient." },
     ],
   },
   hints: [
@@ -40,14 +40,14 @@ export const yEqualsIxzVerification: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "(XZ)₀₁ = 0(0)+1(-1) = -1." },
-      { description: "(iXZ)₀₁ = i(-1) = -i." },
+      { description: "$(XZ)_{01} = 0(0)+1(-1) = -1$." },
+      { description: "$(iXZ)_{01} = i(-1) = -i$." },
     ],
     finalAnswer: "-1 (imaginary part of -i)",
   },
   explanation: {
     correctIdea: "Y's standard (0,1) entry is exactly -i, matching iXZ's computed value.",
     whyCorrect: "Direct matrix multiplication confirms the identity Y=iXZ entry by entry.",
-    whyWrong: ["Computing XZ correctly but forgetting the i factor would give -1 instead of the correct -i for this entry."],
+    whyWrong: ["Computing $XZ$ correctly but forgetting the i factor would leave the real entry -1, whose imaginary part is 0 instead of the correct -1."],
   },
 };

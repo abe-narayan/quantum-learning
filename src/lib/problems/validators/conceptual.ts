@@ -5,6 +5,7 @@ import {
   type Problem,
 } from "../types";
 import type { ValidationResult } from "./types";
+import { canonicalizeNotation } from "./notation";
 
 /**
  * ============================================================================
@@ -35,6 +36,11 @@ import type { ValidationResult } from "./types";
  * ---------------------------------------------------------------------------
  * 2. HOW A PHRASE MATCHES
  * ---------------------------------------------------------------------------
+ * Submission and phrases are first brought to one spelling of their notation
+ * (`canonicalizeNotation`: "ρ†", "rho^dagger" and "$\rho^\dagger$" all read
+ * "rho dagger"; "⟨ψ|" reads "<psi|"; "HZH = X" reads "hzh=x"), so list a
+ * formula once, in whichever form reads best.
+ *
  * `normalize()` lowercases, expands contractions ("doesn't" -> "does not",
  * "can't" -> "can not"), replaces everything outside `[a-z0-9 ]` with a space,
  * and collapses whitespace. Then, in order:
@@ -143,6 +149,12 @@ import type { ValidationResult } from "./types";
  *     "however", "instead", "actually", "in fact", ...). That is what keeps
  *     "It is not true that the state is separable. In fact the amplitudes do
  *     not factor" correct while "It is not true that <model answer>" is not.
+ *
+ *     A FALSITY frame is harder to close than an attribution one. "It is not
+ *     true that A looks like B, but C differs. But D." denies all of it, so
+ *     "but" does not end it. An outright correction does: "actually" or "in
+ *     fact" set off by punctuation, or a sentence opening "however" or
+ *     "instead".
  *
  *     Because a frame is a judgement about a whole sentence and not about one
  *     phrase, an answer that WOULD have been correct but for a frame is graded
@@ -336,6 +348,11 @@ const CONTRAST_MARKERS = new Set([
   "although",
   "though",
 ]);
+
+/** What ends a sentence, as opposed to a clause. */
+const SENTENCE_END_PUNCTUATION = /[.;!?\n—]/;
+/** ...and what merely sets a connective off from what came before it. */
+const SET_OFF_PUNCTUATION = /[,:.;!?\n—]/;
 
 /** "in fact", "in reality", "in truth" — the same reset, spelled as a bigram. */
 const CONTRAST_BIGRAM_HEAD = "in";
@@ -778,12 +795,19 @@ const DISTANCING_MARKERS = new Set([
  * cannot tell is whether they meant to. Asking is the honest move.
  */
 const FRAMED_FEEDBACK =
-  "You have named the right ideas, but the sentence around them says they are false or puts them in someone else's mouth, so it does not assert anything. Say plainly what is true and it will count.";
+  "The checker found the key phrases inside wording it reads as denying them or giving them as someone else's view. Say plainly what is true and it will count.";
 
 /** Shown when the submission is the answer key's own vocabulary and nothing
  *  else. Same reasoning: the student may well know this, so ask for a claim. */
 const UNPREDICATED_FEEDBACK =
-  "That is a list of key words rather than an answer. Put them into a sentence that says how they fit together and it will count.";
+  "To the checker this reads as a list of key words. Say how they fit together and it will count.";
+
+/** The headings say what the phrase match did. It does not read the argument,
+ *  so none of them is a verdict on the answer. */
+const FOUND = "Key ideas found";
+const SOME_MISSING = "Some key ideas not found";
+const ALL_MISSING = "Key ideas not found";
+const NOT_COUNTED = "Not counted yet";
 
 const NEGATORS = new Set([
   "not",
@@ -843,14 +867,13 @@ export function validateConceptual(
   rawAnswer: string,
   context?: ConceptualContext
 ): ValidationResult {
-  const rawLower = rawAnswer.trim().toLowerCase();
-  if (rawLower === "") {
-    return { status: "incorrect", message: "Write a short answer before submitting." };
+  if (rawAnswer.trim() === "") {
+    return { status: "incorrect", message: "Write a short answer first.", unread: true };
   }
 
   const submission = analyzeSubmission(rawAnswer);
   if (submission.tokens.length === 0) {
-    return { status: "incorrect", message: "Write a short answer before submitting." };
+    return { status: "incorrect", message: "Write a short answer first.", unread: true };
   }
 
   const groups = answer.requiredConceptGroups;
@@ -858,24 +881,32 @@ export function validateConceptual(
   const unmatched = groups.filter((_group, index) => !satisfied[index]);
   const matchedCount = groups.length - unmatched.length;
 
+  // A proof written in symbols says every idea at once and in no words, so it
+  // is matched as written and needs no sentence around it.
+  const proven = (answer.symbolicProofs ?? []).some((parts) =>
+    parts.every((part) => notationMatches(submission, phraseShape(part), EMPTY_INDEX_SET))
+  );
+  const complete = proven || unmatched.length === 0;
+
   // A submission that is substantially a verbatim copy of the problem's own
   // prompt, hints, or feedback is not an answer, however many groups its
   // borrowed words happen to satisfy. Checked only when it would otherwise
   // change the verdict, so the cost is paid on correct-looking answers alone.
-  if (unmatched.length === 0 && isEcho(submission, context)) {
+  if (complete && isEcho(submission, context)) {
     return {
       status: matchedCount > 1 ? "partial" : "incorrect",
+      heading: NOT_COUNTED,
       message:
-        "That repeats the question and the hints back rather than answering them. Say the idea again in your own words and it will count.",
+        "The checker found mostly wording from the question and the hints. Say the idea again in your own words and it will count.",
     };
   }
 
-  if (unmatched.length === 0) {
+  if (complete) {
     // §4. Every idea is present; is any of it actually claimed?
-    if (!isPredicated(predicationSignal(groups, submission))) {
-      return { status: "partial", message: UNPREDICATED_FEEDBACK };
+    if (!proven && !isPredicated(predicationSignal(groups, submission))) {
+      return { status: "partial", heading: NOT_COUNTED, message: UNPREDICATED_FEEDBACK };
     }
-    return { status: "correct", message: "That covers the key idea." };
+    return { status: "correct", heading: FOUND, message: "That covers the key idea." };
   }
 
   // §3(b). The ideas are all there and a framing negation is the only thing
@@ -884,27 +915,25 @@ export function validateConceptual(
   // it says what it sees and asks, rather than calling a possibly-right
   // student wrong.
   if (submission.framed.size > 0 && groupsSatisfiedBy(groups, unframed(submission)).every(Boolean)) {
-    return { status: "partial", message: FRAMED_FEEDBACK };
+    return { status: "partial", heading: NOT_COUNTED, message: FRAMED_FEEDBACK };
   }
 
   // Exactly one idea is blocking correctness and its group names what to
   // say about that: surface the targeted message instead of the generic
   // partial/incorrect feedback.
+  const heading = matchedCount > 0 ? SOME_MISSING : ALL_MISSING;
   if (unmatched.length === 1) {
     const missingFeedback = groupMissingFeedback(unmatched[0]);
     if (missingFeedback !== undefined) {
-      return { status: matchedCount > 0 ? "partial" : "incorrect", message: missingFeedback };
+      return { status: matchedCount > 0 ? "partial" : "incorrect", heading, message: missingFeedback };
     }
   }
 
   if (matchedCount > 0) {
-    return {
-      status: "partial",
-      message: answer.partialFeedback ?? "You're partly there, but part of the idea is missing.",
-    };
+    return { status: "partial", heading, message: answer.partialFeedback ?? "Part of the idea was not found." };
   }
 
-  return { status: "incorrect", message: answer.incorrectFeedback };
+  return { status: "incorrect", heading, message: answer.incorrectFeedback };
 }
 
 /** Everything in a problem that is shown to a student who has not solved it. */
@@ -982,6 +1011,18 @@ export function predicationSignal(groups: ConceptGroup[], submission: Submission
       for (const span of matchSpans(submission.tokens, shape, expected, submission.framed)) {
         for (const hit of span.hits) covered[hit] = true;
       }
+      // Notation with no word-level match ("λ²") covers the tokens it sits on,
+      // or a list of symbols would count as the student's own words.
+      if (shape.rawOnly && shape.expandedRaw !== "") {
+        const text = submission.loweredText;
+        for (let at = indexOfAtWordStart(text, shape.expandedRaw, 0); at !== -1; ) {
+          const end = at + shape.expandedRaw.length;
+          submission.tokenOffsets.forEach((offset, i) => {
+            if (offset < end && offset + submission.tokens[i].length > at) covered[i] = true;
+          });
+          at = indexOfAtWordStart(text, shape.expandedRaw, at + 1);
+        }
+      }
     }
   }
   let freeTokens = 0;
@@ -1051,13 +1092,13 @@ export function normalize(text: string): string {
 }
 
 /**
- * Lowercase and expand contractions, keeping every other character in place.
- * Separated out from `normalize` because clause segmentation needs the
+ * One spelling of the notation, lowercased, contractions expanded, punctuation
+ * intact. Separated out from `normalize` because clause segmentation needs the
  * punctuation that `normalize` throws away, and it has to see exactly the same
  * token stream `normalize` produces or the two would index differently.
  */
 function expandContractions(text: string): string {
-  let lowered = text.toLowerCase();
+  let lowered = canonicalizeNotation(text);
   for (const [pattern, replacement] of CONTRACTIONS) lowered = lowered.replace(pattern, replacement);
   return lowered;
 }
@@ -1097,14 +1138,14 @@ export type Submission = {
 
 export function analyzeSubmission(rawAnswer: string): Submission {
   const loweredText = expandContractions(rawAnswer);
-  const { tokens, tokenOffsets, clauseStarts } = segment(loweredText);
+  const { tokens, tokenOffsets, clauseStarts, sentenceStarts, setOff } = segment(loweredText);
   return {
-    rawLower: rawAnswer.trim().toLowerCase(),
+    rawLower: canonicalizeNotation(rawAnswer),
     normalized: tokens.join(" "),
     tokens,
     loweredText,
     tokenOffsets,
-    framed: framedTokens(tokens, clauseStarts),
+    framed: framedTokens(tokens, clauseStarts, sentenceStarts, setOff),
   };
 }
 
@@ -1124,6 +1165,10 @@ type Segmented = {
   /** Token indices at which a clause begins; always starts with 0 when there
    *  is at least one token, and is strictly increasing. */
   clauseStarts: number[];
+  /** The clause starts that also begin a new sentence. */
+  sentenceStarts: ReadonlySet<number>;
+  /** Tokens with punctuation of any kind, a comma included, in front of them. */
+  setOff: ReadonlySet<number>;
 };
 
 /**
@@ -1137,6 +1182,8 @@ function segment(loweredText: string): Segmented {
   const tokens: string[] = [];
   const tokenOffsets: number[] = [];
   const clauseStarts: number[] = [];
+  const sentenceStarts = new Set<number>();
+  const setOff = new Set<number>();
   const pattern = /[a-z0-9]+/g;
   let previousEnd = 0;
   let match: RegExpExecArray | null;
@@ -1149,10 +1196,14 @@ function segment(loweredText: string): Segmented {
     // opening a contrast reset in the middle of a corpus model answer and
     // reopening that answer to framing negation.
     const spaced = /\s/.test(gap);
+    // The "!" of "!=" is an operator, not the end of anything.
+    const punctuation = gap.replace(/!=/g, "");
+    if (spaced && SENTENCE_END_PUNCTUATION.test(punctuation)) sentenceStarts.add(index);
+    if (spaced && SET_OFF_PUNCTUATION.test(punctuation)) setOff.add(index);
     const breaksHere =
       index === 0 ||
       (spaced &&
-        (CLAUSE_BREAK_PUNCTUATION.test(gap) ||
+        (CLAUSE_BREAK_PUNCTUATION.test(punctuation) ||
           CONTRAST_MARKERS.has(match[0]) ||
           (match[0] === CONTRAST_BIGRAM_HEAD && startsContrastBigram(loweredText, pattern.lastIndex))));
     if (breaksHere) clauseStarts.push(index);
@@ -1160,7 +1211,7 @@ function segment(loweredText: string): Segmented {
     tokenOffsets.push(match.index);
     previousEnd = match.index + match[0].length;
   }
-  return { tokens, tokenOffsets, clauseStarts };
+  return { tokens, tokenOffsets, clauseStarts, sentenceStarts, setOff };
 }
 
 /** Is the next token after `from` one of "fact" / "reality" / "truth", making
@@ -1177,31 +1228,61 @@ function startsContrastBigram(loweredText: string, from: number): boolean {
  * therefore discarded.
  *
  * Forward frames (falsity, attribution) open inside a clause and stay open
- * across sentence boundaries until a contrast connective closes them.
+ * across sentence boundaries until a contrast connective closes them (for a
+ * falsity frame, only an outright correction).
  * A contentless repudiation clause scopes BACKWARDS over everything before it.
  */
-function framedTokens(tokens: string[], clauseStarts: number[]): ReadonlySet<number> {
+function framedTokens(
+  tokens: string[],
+  clauseStarts: number[],
+  sentenceStarts: ReadonlySet<number>,
+  setOff: ReadonlySet<number>
+): ReadonlySet<number> {
   if (clauseStarts.length === 0) return EMPTY_INDEX_SET;
   const framed = new Set<number>();
-  let open = false;
+  let open: FrameKind | undefined;
   for (let c = 0; c < clauseStarts.length; c += 1) {
     const start = clauseStarts[c];
     const end = c + 1 < clauseStarts.length ? clauseStarts[c + 1] : tokens.length;
 
-    if (isContrastReset(tokens, start)) open = false;
+    if (isContrastReset(tokens, start)) {
+      const closes = open !== "falsity" || isCorrection(tokens, start, setOff, sentenceStarts);
+      if (closes) open = undefined;
+    }
 
     if (isBareRepudiation(tokens, start, end)) {
       for (let i = 0; i < start; i += 1) framed.add(i);
-      open = false;
+      open = undefined;
       continue;
     }
 
-    const scopeStart = open ? start : frameScopeStart(tokens, start, end);
-    if (scopeStart === undefined) continue;
-    for (let i = scopeStart; i < end; i += 1) framed.add(i);
-    open = true;
+    const frame = open ? { at: start, kind: open } : frameScopeStart(tokens, start, end);
+    if (frame === undefined) continue;
+    for (let i = frame.at; i < end; i += 1) framed.add(i);
+    open = frame.kind;
   }
   return framed.size === 0 ? EMPTY_INDEX_SET : framed;
+}
+
+type FrameKind = "falsity" | "report";
+
+/**
+ * Does this connective offer what follows as the truth? "Actually" and "in
+ * fact" do, once punctuation sets them off ("to actually build it" does not);
+ * "however" and "instead" do at the start of a sentence.
+ */
+function isCorrection(
+  tokens: string[],
+  start: number,
+  setOff: ReadonlySet<number>,
+  sentenceStarts: ReadonlySet<number>
+): boolean {
+  if (tokens[start] === "however" || tokens[start] === "instead") return sentenceStarts.has(start);
+  return (
+    setOff.has(start) &&
+    (tokens[start] === "actually" ||
+      (tokens[start] === CONTRAST_BIGRAM_HEAD && CONTRAST_BIGRAM_TAIL.has(tokens[start + 1] ?? "")))
+  );
 }
 
 function isContrastReset(tokens: string[], start: number): boolean {
@@ -1213,14 +1294,18 @@ function isContrastReset(tokens: string[], start: number): boolean {
  * Where a frame opened in this clause starts scoping, or `undefined` if the
  * clause opens no frame.
  */
-function frameScopeStart(tokens: string[], start: number, end: number): number | undefined {
+function frameScopeStart(
+  tokens: string[],
+  start: number,
+  end: number
+): { at: number; kind: FrameKind } | undefined {
   const headEnd = Math.min(end, start + FRAME_HEAD_TOKENS);
 
   // Falsity frame: "... false / myth / not true ... that <claim>".
   for (let i = start; i < headEnd; i += 1) {
     if (!declaresFalsity(tokens, i, headEnd)) continue;
     for (let t = i + 1; t < headEnd; t += 1) {
-      if (tokens[t] === "that" && t + 1 < end) return t + 1;
+      if (tokens[t] === "that" && t + 1 < end) return { at: t + 1, kind: "falsity" };
     }
     break;
   }
@@ -1230,7 +1315,7 @@ function frameScopeStart(tokens: string[], start: number, end: number): number |
     if (!DISOWNING_ADVERBS.has(tokens[i])) continue;
     let scope = i + 1;
     if (tokens[scope] === "that") scope += 1;
-    if (scope < end) return scope;
+    if (scope < end) return { at: scope, kind: "report" };
   }
 
   // Attribution frame: "<distancing> ... <attribution verb> [that] <claim>".
@@ -1243,7 +1328,7 @@ function frameScopeStart(tokens: string[], start: number, end: number): number |
     if (!hasDistance) return undefined;
     let scope = i + 1;
     if (tokens[scope] === "that") scope += 1;
-    return scope < end ? scope : undefined;
+    return scope < end ? { at: scope, kind: "report" } : undefined;
   }
 
   return undefined;
@@ -1288,15 +1373,20 @@ function isBareRepudiation(tokens: string[], start: number, end: number): boolea
 
 export type PhraseShape = {
   raw: string;
-  /** `raw` lowercased: what the raw-notation path compares against. */
+  /** `raw` in canonical notation: what the raw-notation path compares against. */
   rawLower: string;
   /** `rawLower` with contractions expanded, so a notation phrase carrying an
    *  apostrophe can be located in `Submission.loweredText`. */
   expandedRaw: string;
   normalized: string;
   tokens: string[];
-  /** Contains a character outside `[a-z0-9 ]` — tried as raw text first. */
+  /** Contains a character outside `[a-z0-9 ]` once canonical — tried as raw
+   *  text first. */
   isNotation: boolean;
+  /** Found as written or not at all: an anchor with no word to match on, or
+   *  an equation between one- and two-letter symbols ("a=b"), whose letters
+   *  alone would match almost any sentence. */
+  rawOnly: boolean;
   /**
    * Raw text is the only thing this phrase can meaningfully test: either it
    * normalizes to nothing at all ("⁴", "±", "ρ"), or normalization has eaten
@@ -1333,11 +1423,17 @@ const shapeCache = new Map<string, PhraseShape>();
 export function phraseShape(phrase: string): PhraseShape {
   const cached = shapeCache.get(phrase);
   if (cached) return cached;
-  const rawLower = phrase.toLowerCase();
+  const rawLower = canonicalizeNotation(phrase);
   const expandedRaw = expandContractions(phrase);
   const normalized = normalize(phrase);
   const tokens = normalized.split(" ").filter(Boolean);
   const isNotation = /[^a-z0-9 ]/.test(rawLower);
+  // `isAnchor` and `isDegenerate` describe what the author typed, which is what
+  // the lint holds them to: "ρ" and "p²" stay declarable notation even though
+  // the matcher now reads them as "rho" and "p^2".
+  const authored = phrase.toLowerCase();
+  const authoredTokens = authored.replace(/[^a-z0-9\s]+/g, " ").split(/\s+/).filter(Boolean);
+  const isAnchor = authoredTokens.length === 0;
   const shape: PhraseShape = {
     raw: phrase,
     rawLower,
@@ -1345,8 +1441,11 @@ export function phraseShape(phrase: string): PhraseShape {
     normalized,
     tokens,
     isNotation,
-    isAnchor: normalized === "",
-    isDegenerate: isNotation && isDegenerateResidue(tokens),
+    isAnchor,
+    isDegenerate: /[^a-z0-9 ]/.test(authored) && isDegenerateResidue(authoredTokens),
+    rawOnly:
+      (isAnchor && (isNotation || !/[a-z]/.test(rawLower))) ||
+      (rawLower.includes("=") && tokens.every((token) => token.length <= 2)),
     isNegative: tokens.some((token) => NEGATORS.has(token)),
   };
   shapeCache.set(phrase, shape);
@@ -1366,7 +1465,7 @@ export function phraseMatches(
   //     raw substring match is what let "symmetrize" be found inside
   //     "antisymmetrize" and "correct" inside "incorrect".
   if (shape.isNotation && notationMatches(submission, shape, expected)) return true;
-  if (shape.isAnchor) return false;
+  if (shape.rawOnly) return false;
 
   // (b)/(c) In-order token subsequence with prefix/stem tolerance and a gap
   //          cap; short tokens must land whole rather than as a prefix.
@@ -1455,7 +1554,7 @@ function* matchSpans(
   framed: ReadonlySet<number> = EMPTY_INDEX_SET
 ): Generator<MatchSpan> {
   const phraseTokens = shape.tokens;
-  if (phraseTokens.length === 0) return;
+  if (phraseTokens.length === 0 || shape.rawOnly) return;
   for (let start = 0; start < tokens.length; start += 1) {
     if (!tokensMatch(tokens[start], phraseTokens[0])) continue;
     if (framed.has(start)) continue;

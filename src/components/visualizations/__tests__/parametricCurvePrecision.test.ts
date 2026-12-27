@@ -17,8 +17,7 @@ import { ParametricCurveView, type CurveFrame } from "@/components/visualization
  * double precision — `{"x":3.8523489932885906,"y":-0.9880153329307066}`,
  * ~55 bytes a point — and 39% of the site's heaviest document (1,565KB) was
  * decimal places no renderer reads: the view emits its path with
- * `toFixed(1)` in a 480 x 220 viewBox and its tick labels with
- * `toPrecision(3)`.
+ * two decimals of a pixel and its tick labels short.
  *
  * That argument is only worth anything if the rounding is invisible, so this
  * file renders each figure both ways and compares the markup. Two assertions,
@@ -29,21 +28,21 @@ import { ParametricCurveView, type CurveFrame } from "@/components/visualization
  *     which sets the plot width), must be byte-identical. This is the one
  *     that catches the interesting failures: an earlier version of the
  *     rounding relabelled a y axis from "2.6×10⁻⁷" to "0" and handed the plot
- *     58 extra viewBox units.
+ *     58 extra units of plot width.
  *   - **Geometry is within the renderer's own resolution.** Not byte-equal:
- *     a coordinate already sitting near a `toFixed(1)` boundary can be
+ *     a coordinate already sitting near a rounding boundary can be
  *     rounded across it, and then the emitted number moves by exactly one
  *     step. One step is the smallest difference this component can express
- *     at all — 0.1 viewBox units, about 0.15 CSS pixels on the widest desktop
- *     figure — so "no more than one step" is the strongest statement that is
+ *     at all, a hundredth of a pixel,
+ *     so "no more than one step" is the strongest statement that is
  *     true, and a stronger one would be false rather than safer.
  *
  * The cases are the real corpus shapes, not invented ones: each is the domain
  * that broke a previous attempt.
  */
 
-/** The view's `toFixed(1)`, i.e. the smallest difference it can emit. */
-const RENDER_STEP = 0.1;
+/** The view prints two decimals of a pixel: the smallest difference it can emit. */
+const RENDER_STEP = 0.01;
 
 function frame(paramLabel: string, series: CurveFrame["series"]): CurveFrame {
   return { paramLabel, series };
@@ -57,7 +56,6 @@ const CROSS_SECTION: CurveFrame[] = [
   frame("hard-sphere s-wave cross section, a = 1", [
     {
       label: "σ₀(ka) / (4πa²)",
-      color: "brand",
       points: Array.from({ length: 200 }, (_, i) => {
         const ka = 0.02 + (i / 199) * (4 - 0.02);
         return { x: ka, y: Math.sin(-ka) ** 2 / (ka * ka) };
@@ -74,16 +72,14 @@ const RADIAL_WAVE: CurveFrame[] = Array.from({ length: 8 }, (_, i) => {
   const ka = 0.02 + (i / 7) * (4 - 0.02);
   const rPoints = Array.from({ length: 150 }, (_, j) => (j / 149) * 7);
   return frame(`ka = ${ka.toFixed(2)}`, [
-    { label: "free wave", color: "muted", points: rPoints.map((r) => ({ x: r, y: Math.sin(ka * r) })) },
+    { label: "free wave", role: "reference", points: rPoints.map((r) => ({ x: r, y: Math.sin(ka * r) })) },
     {
       label: "actual wave",
-      color: "brand",
       points: rPoints.map((r) => ({ x: r, y: r < 1 ? 0 : Math.sin(ka * r - ka) })),
     },
     {
       label: "hard wall (r = a)",
-      color: "warning",
-      excludeFromDomain: true,
+      role: "apparatus",
       points: [
         { x: 1, y: -1.4 },
         { x: 1, y: 1.4 },
@@ -99,7 +95,6 @@ const NARROW_DOMAIN: CurveFrame[] = [
   frame("ε = 0.10", [
     {
       label: "F(ε)",
-      color: "brand",
       points: Array.from({ length: 60 }, (_, i) => {
         const x = (i / 59) * 0.25;
         return { x, y: Math.cos(x / 2) ** 2 };
@@ -114,7 +109,6 @@ const TINY_MAGNITUDES: CurveFrame[] = [
   frame("ħ-scale amplitudes", [
     {
       label: "|A|",
-      color: "brand",
       points: Array.from({ length: 60 }, (_, i) => {
         const x = (i / 59) * 2;
         return { x: x * 1e-27, y: Math.exp(-x * x) * 1.0545718e-27 };
@@ -184,7 +178,7 @@ describe.each(CASES)("rounding %s", (_name, frames) => {
     // names the cause rather than the symptom.
     const flat = (fs: CurveFrame[]) =>
       fs
-        .flatMap((f) => f.series.filter((s) => !s.excludeFromDomain))
+        .flatMap((f) => f.series.filter((s) => s.role !== "apparatus"))
         .flatMap((s) => s.points);
     const bounds = (points: Array<{ x: number; y: number }>) => ({
       xMin: Math.min(...points.map((p) => p.x)),

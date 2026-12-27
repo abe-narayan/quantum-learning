@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const whyPHatNeedsI: ConceptualProblem = {
   meta: {
     slug: "why-p-hat-needs-i",
-    title: "Why the Momentum Operator Needs a Factor of i",
+    title: "The Factor of i in the Momentum Operator",
     course: "wave-mechanics",
     lesson: "quantum-mechanics/wave-mechanics/the-position-and-momentum-operators",
     difficulty: "intermediate",
@@ -15,7 +15,7 @@ export const whyPHatNeedsI: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "In one or two sentences, explain why p-hat = -i*hbar*d/dx needs the factor of i, using the Hermiticity requirement from Mathematical Foundations.",
+      "In one or two sentences, explain why $\\hat p = -i\\hbar\\,d/dx$ needs the factor of i, using the Hermiticity requirement from Mathematical Foundations.",
     placeholder: "Explain why the factor of i is required...",
   },
   answer: {
@@ -30,13 +30,13 @@ export const whyPHatNeedsI: ConceptualProblem = {
           "Say what a valid observable has to be, and what property of its measured values that requirement exists to guarantee.",
       },
       {
-        phrases: ["plain derivative", "d/dx alone", "anti-hermitian", "not hermitian without i"],
+        phrases: ["plain derivative", "d/dx alone", "anti-hermitian", "not hermitian without i", "antihermitian", "bare derivative", "derivative alone", "derivative on its own", "derivative by itself", "derivative is not hermitian", "sign flip", "flips the sign", "integration by parts"],
         missingFeedback:
           "You have the requirement. Now test the bare derivative against it: say what it is on its own, and what the extra factor does about that.",
       },
     ],
-    incorrectFeedback: "You justified the i by units, or by matching the plane-wave answer e^(ikx). Neither forces it: any real multiple of d/dx carries the same units, and a constant can be absorbed into k. The constraint comes from what a measurement is allowed to hand back.",
-    partialFeedback: "You have one half. The other half is a specific calculation: integrate by parts and compare the integral of f* (dg/dx) with the integral of (df/dx)* g. The sign that comes back is what rules the bare derivative out.",
+    incorrectFeedback: "Units alone do not force the i: $\\hbar\\,d/dx$ carries the units of momentum with or without it. Matching the plane wave $e^{ikx}$ does fix it, as the lesson shows, but this question asks for the argument from Hermiticity, which starts from what a measurement is allowed to hand back.",
+    partialFeedback: "You have one half. The other half is a specific calculation: integrate by parts and compare the integral of $f^*\\,(dg/dx)$ with the integral of $(df/dx)^*\\, g$. The sign that comes back is what rules the bare derivative out.",
     modelAnswers: [
       "Momentum is an observable, so it must be hermitian in order to have real eigenvalues. The plain derivative is anti-hermitian, not hermitian on its own; multiplying by -i converts it into a hermitian operator, which is why the factor is not optional.",
       "Observables are hermitian, and d/dx alone is not: it is anti-hermitian. The factor of i is exactly what fixes that, so the eigenvalues come out real.",
@@ -44,7 +44,7 @@ export const whyPHatNeedsI: ConceptualProblem = {
   },
   hints: [
     { text: "Momentum is something you measure, and every measured value is a real number. That is already a constraint on the operator before you write it down." },
-    { text: "Test the bare d/dx against that constraint: integrate f* (dg/dx) by parts over the whole line, with f and g vanishing at infinity." },
+    { text: "Test the bare $d/dx$ against that constraint: integrate $f^*\\,(dg/dx)$ by parts over the whole line, with $f$ and $g$ vanishing at infinity." },
     { text: "The boundary term drops and you are left with the same integral carrying a minus sign in front. Ask what constant factor out front would cancel that minus once it is conjugated." },
   ],
   solution: {
@@ -52,11 +52,11 @@ export const whyPHatNeedsI: ConceptualProblem = {
       { description: "Observables must be Hermitian, to guarantee real eigenvalues (measurable outcomes)." },
       { description: "Integration by parts shows $d/dx$ alone is anti-Hermitian; multiplying by $-i$ flips it into the Hermitian condition." },
     ],
-    finalAnswer: "The factor of i converts the anti-Hermitian plain derivative into a Hermitian operator, as required for p-hat to be a valid observable.",
+    finalAnswer: "The factor of i converts the anti-Hermitian plain derivative into a Hermitian operator, as required for $\\hat p$ to be a valid observable.",
   },
   explanation: {
-    correctIdea: "Momentum must be a valid observable, which means Hermitian, and only -i*hbar*d/dx (not a bare derivative) satisfies that.",
-    whyCorrect: "This is the lesson's integration-by-parts calculation: the boundary term vanishes and the sign flip from d/dx becomes the correct Hermitian match once multiplied by -i.",
+    correctIdea: "Momentum must be a valid observable, which means Hermitian, and only $-i\\hbar\\,d/dx$ (not a bare derivative) satisfies that.",
+    whyCorrect: "This is the lesson's integration-by-parts calculation: the boundary term vanishes and the sign flip from $d/dx$ becomes the correct Hermitian match once multiplied by -i.",
     whyWrong: ["Saying 'it's needed to match units' is incomplete: units alone do not force a complex factor. The reason is the Hermiticity requirement for real, measurable eigenvalues."],
   },
 };

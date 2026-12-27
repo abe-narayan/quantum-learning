@@ -158,7 +158,7 @@ describe("worked-answer reveals", () => {
   });
 
   it("answers every lesson that asks practice questions", () => {
-    const heading = /^#{2,}\s*Practice Questions?\s*$/m;
+    const heading = /^#{2,}\s*Practice questions?\s*$/im;
 
     const asking = files.filter((file) => heading.test(file.source));
     expect(

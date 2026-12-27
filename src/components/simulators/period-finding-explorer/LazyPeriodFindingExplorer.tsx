@@ -9,7 +9,7 @@ const PeriodFindingExplorer = dynamic(
   () => import("./PeriodFindingExplorer").then((mod) => mod.PeriodFindingExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="period-finding-explorer" variant="standard" />,
   }
 );
 
@@ -22,7 +22,7 @@ export function LazyPeriodFindingExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <PeriodFindingExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <PeriodFindingExplorer /> : <SimulatorSkeleton name="period-finding-explorer" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

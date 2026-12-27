@@ -24,8 +24,8 @@ export const stationaryProbabilityCheck: NumericProblem = {
     tolerance: 0.001,
     incorrectFeedback: "An energy eigenstate only ever accumulates an overall phase, and a pure phase never changes any measurement probability. If your answer varies with t, you are treating the state as a superposition of different energies, which it is not.",
     nearMisses: [
-      { value: 0.5, feedback: "0.5 is what a Z eigenstate gives when measured in the X basis, or what a two-energy superposition averages to. Here the measurement basis contains the state itself." },
-      { value: 0, feedback: "0 is the probability of the orthogonal outcome |0⟩. The prompt asks for the outcome the system started in." },
+      { value: 0.5, feedback: "0.5 is what a Z eigenstate gives when measured in the X basis. Here the measurement basis contains the state itself." },
+      { value: 0, feedback: "0 is the probability of the orthogonal outcome $|0\\rangle$. The prompt asks for the outcome the system started in." },
     ],
   },
   hints: [
@@ -42,7 +42,7 @@ export const stationaryProbabilityCheck: NumericProblem = {
   },
   explanation: {
     correctIdea: "This is the defining property of a stationary state: probabilities never change.",
-    whyCorrect: "The state vector accrues phase but stays proportional to |1⟩ forever, so measuring in the |1⟩ basis always gives certainty.",
+    whyCorrect: "The state vector accrues phase but stays proportional to $|1\\rangle$ forever, so measuring in the $|1\\rangle$ basis always gives certainty.",
     whyWrong: ["Assuming the probability decays or oscillates confuses this with a superposition of different energy eigenstates, which does precess."],
   },
 };

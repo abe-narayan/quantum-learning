@@ -5,11 +5,10 @@ import { describe, expect, it } from "vitest";
 /**
  * No em dashes in reader-facing content.
  *
- * This is a house rule in `CLAUDE.md` and it has been enforced by nothing but
- * grep, which is how it failed the first time. Getting the corpus to zero took
- * two rounds and 386 corrections, because a fork's "none remaining" self-report
- * was wrong for 22 files. A rule that is real enough to spend 386 edits on is
- * real enough to have a test.
+ * This is a house rule of the site's writing. Checked by grep alone it failed:
+ * getting the corpus to zero took two rounds and 386 corrections, because a
+ * first report of "none remaining" was wrong for 22 files. A rule that is real
+ * enough to spend 386 edits on is real enough to have a test.
  *
  * Two scopes, drawn where the line can be drawn honestly.
  *
@@ -75,6 +74,7 @@ const CONTENT_ROOT = path.join(process.cwd(), "src/content");
 function collect(dir: string): string[] {
   const found: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "(dev-lessons)") continue; // development-only routes
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) found.push(...collect(full));
     else if (/\.(mdx|ts)$/.test(entry.name)) found.push(full);
@@ -90,6 +90,7 @@ const SRC_ROOT = path.join(process.cwd(), "src");
 function collectUi(dir: string): string[] {
   const found: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "(dev-lessons)") continue; // development-only routes
     if (entry.name === "__tests__") continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) found.push(...collectUi(full));
@@ -104,6 +105,7 @@ const uiFiles = collectUi(SRC_ROOT);
 function collectLogic(dir: string): string[] {
   const found: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "(dev-lessons)") continue; // development-only routes
     if (entry.name === "__tests__") continue;
     const full = path.join(dir, entry.name);
     // `src/content` is already covered in full by the first check.

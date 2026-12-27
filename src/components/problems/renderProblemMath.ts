@@ -1,6 +1,11 @@
-import katex from "katex";
+import { renderMathOrSource } from "@/lib/math/renderMath.mjs";
+import { curlQuotes } from "@/lib/mdx/remarkCurlyQuotes.mjs";
+import { feedbackWording } from "@/lib/problems/validators";
+import { promptToPlain } from "@/lib/promptText";
 import {
+  WIDE_MATH_CHARS,
   splitMathSegments,
+  typesetRuns,
   type ExplanationMath,
   type MathRuns,
   type ProblemMath,
@@ -9,103 +14,149 @@ import {
 import { whyWrongText, type Explanation, type Problem, type Solution } from "@/lib/problems/types";
 
 /**
- * ============================================================
- * The one place problem math meets KaTeX
- * ============================================================
- * The problem-side twin of `src/lib/mdx/rehypeKatexHtml.mjs`: it renders each
- * equation to a KaTeX HTML **string** so the browser gets the markup and not
- * the 268KB renderer. Lessons get that from the MDX pipeline; problems are
- * plain data, so they get it from here, called from a Server Component
- * (`ProblemView`) before anything crosses the client boundary.
+ * Problem math, typeset on the server. Lessons get theirs from the MDX
+ * pipeline; problems are plain strings, so they get it here, and the client
+ * components are handed markup (see `mathRuns.ts`). Nothing that reaches a
+ * browser may import this file.
  *
- * **Error semantics are `MathText`/`KatexMath`'s, unchanged and deliberately
- * so.** Both rendered with `throwOnError: false, strict: false`, which means
- * malformed TeX degrades to KaTeX's own red `.katex-error` markup and a
- * problem page never fails to render because one `$…$` is wrong. That is NOT
- * what `rehypeKatexHtml` does — it renders with `throwOnError: true` first so
- * it can report a build-time `file.message` against the source position, then
- * retries leniently — and the difference is correct rather than accidental:
- * the plugin has a vfile and an authored MDX position to attach a warning to,
- * this has neither (it runs per-page during static generation, from data with
- * no position information). Raising a hard error here would turn one bad
- * character in one of 547 content files into a failed build with no location.
- * The *rendered* result of the two paths on malformed input is the same
- * lenient markup either way; only the build-time diagnostic differs.
- *
- * Every function here is pure, so it is equally correct on the server (where
- * `/problems/[slug]` calls it) and in the browser (where `CourseCheckpoint`
- * does, from inside its own already-lazy chunk).
+ * TeX that does not parse shows its source and never fails a page. The corpus
+ * test in `lib/math` fails on it first.
  */
 
-/** KaTeX options, byte-identical to what `MathText` and `KatexMath` passed.
- *  Shared so the two can never drift apart mid-corpus. */
-const KATEX_OPTIONS = { throwOnError: false, strict: false } as const;
+/** One authored string, prose with inline `$…$`, as runs. */
+export function renderMathRuns(text: string): MathRuns {
+  return typesetRuns(curlQuotes(text), ({ source, wide }, touching) => ({
+    html: renderMathOrSource(source.slice(1, -1), touching),
+    wide,
+  }));
+}
+
+/** A stacked fraction. Set inline it has digits under 16 px. */
+const STACKED = /\\[dt]?frac/;
+
+/** Runs with their stacked fractions at full size, so no digit drops under
+ *  16 px. For choices, hints and the solution. */
+const renderFullSize = (text: string) =>
+  renderMathRuns(
+    text.replace(/\$([^$]+)\$/g, (run, tex: string) =>
+      STACKED.test(tex) ? `$\\displaystyle ${tex.replaceAll("\\tfrac", "\\frac")}$` : run
+    )
+  );
+
+export type QuestionBlock = { runs: MathRuns } | { display: string };
 
 /**
- * Renders one authored string — prose with inline `$…$` — into runs.
- * Equivalent by construction to what `MathText` did in the browser: same
- * split, same KaTeX call, same options.
+ * A prompt as blocks: prose with its inline math, and on a line of its own any
+ * formula with a stacked fraction that is an equation or too long for a
+ * sentence. The punctuation after such a formula goes with it.
  */
-export function renderMathRuns(text: string): MathRuns {
-  return splitMathSegments(text).map((segment) =>
-    segment.math
-      ? {
-          html: katex.renderToString(segment.source.slice(1, -1), {
-            ...KATEX_OPTIONS,
-            displayMode: false,
-          }),
-          wide: segment.wide,
-        }
-      : { text: segment.source }
+export function renderQuestion(prompt: string): QuestionBlock[] {
+  const blocks: QuestionBlock[] = [];
+  const segments = splitMathSegments(prompt);
+  let inline = "";
+  const flush = () => {
+    if (inline.trim()) blocks.push({ runs: renderMathRuns(inline.trim()) });
+    inline = "";
+  };
+
+  for (let i = 0; i < segments.length; i += 1) {
+    const { source, math } = segments[i];
+    const tex = source.slice(1, -1);
+    if (!math || !STACKED.test(tex) || !(/=|\\approx/.test(tex) || source.length > WIDE_MATH_CHARS)) {
+      inline += source;
+      continue;
+    }
+    const next = segments[i + 1];
+    const after = next && !next.math ? (next.source.match(/^[.,;:?]/)?.[0] ?? "") : "";
+    if (after) segments[i + 1] = { ...next, source: next.source.slice(1) };
+    flush();
+    blocks.push({ display: renderDisplayMath(after ? `${tex}\\text{${after}}` : tex) });
+  }
+  flush();
+  return blocks;
+}
+
+/** A piece of a title that is math. Most are words with a bra, a ket, Greek, an
+ *  index, a power, a root or a relation (Barlow has no good shapes for most of
+ *  these). */
+const TITLE_MATH = new RegExp(
+  [
+    // An equation typed with spaces around its "=".
+    /(?<!\S)(?:\[[^[\]]*\]|\S+) = \S+/,
+    // A bracket is never split: "[Lz, L²]", "[[n,k,d]]", "[Jx,Jy] − iJz".
+    /\[{1,2}[^[\]]*\]{1,2}[^\s[]*(?: [+−] [^\s[]+)?/,
+    /[^\s]*[⟨⟩⊗≤≥≠=√α-ωΑ-Ω₀-₉⁰-⁹¹²³⁻][^\s]*/,
+    // "P(x)", "Rz(1.3)", "Lz".
+    /(?<![A-Za-z])(?:(?:P|R[xyz])\([^()\s]*\)|[LJS][xyz](?![A-Za-z]))/,
+  ]
+    .map((piece) => piece.source)
+    .join("|"),
+  "g"
+);
+
+const count = (text: string, char: string) => text.split(char).length - 1;
+
+function titleTex(word: string): string {
+  return word
+    .replace(/\|([^|⟨⟩]*)⟩/g, (_, label: string) => `|${label.replace(/[+−↑↓]/g, "{$&}")}⟩`)
+    .replace(/⟩/g, "\\rangle ")
+    .replace(/⟨/g, "\\langle ")
+    // Names of gates and transforms are set upright. A product of one-letter
+    // gates such as HZH is left italic, like its factors and the lessons.
+    .replace(/\b(?![HXYZ]+\b)([A-Z]{2,}|R[xyz]|Tr)\b/g, "\\operatorname{$1}")
+    .replace(/(?<![A-Za-z\\])(sin|cos|tan|exp|log|ln)(?![A-Za-z])/g, "\\$1 ")
+    .replace(/([LJS])([xyz])(?![A-Za-z])/g, "$1_$2")
+    .replace(/√(\w+)/g, "\\sqrt{$1}")
+    // K₀† is typed on one line; in math the dagger is raised.
+    .replace(/†/g, "^{\\dagger}")
+    .replace(/μs/g, "\\,\\mu\\mathrm{s}");
+}
+
+/**
+ * A plain-string title with curly quotes and its math typeset. The plain string
+ * stays for `<title>` and search.
+ */
+export function renderTitle(title: string): MathRuns {
+  return renderMathRuns(
+    curlQuotes(title).replace(TITLE_MATH, (word) => {
+      // Punctuation, a possessive or a sentence's own bracket stays outside.
+      const match = /^(\(*)(.*?)((?:['’]s)?[,;:.?!]*)$/.exec(word) as RegExpExecArray;
+      const lead = match[1];
+      let core = match[2];
+      let tail = match[3];
+      while (core.endsWith(")") && count(core, ")") > count(core, "(")) {
+        core = core.slice(0, -1);
+        tail = `)${tail}`;
+      }
+      // The hyphen of "π-Pulse" is not a minus sign.
+      const hyphen = core.search(/-[A-Za-z]{3}/);
+      if (hyphen > 0) {
+        tail = core.slice(hyphen) + tail;
+        core = core.slice(0, hyphen);
+      }
+      // "Target=4" is words, and half a bracket is not an equation.
+      if (core.includes("=") && (/[A-Za-z]{4,} ?=/.test(core) || count(core, "(") !== count(core, ")"))) {
+        return word;
+      }
+      return `${lead}$${titleTex(core)}$${tail}`;
+    })
   );
 }
 
-const DISPLAY_OPEN = '<span class="katex-display">';
-const DISPLAY_OPEN_FOCUSABLE = '<span class="katex-display" tabindex="0">';
-
-/** Renders a display-mode equation — a solution step's `latex` — to the HTML
- *  string `KatexMath` used to compute client-side.
- *
- *  The `tabindex="0"` is not decoration. `globals.css` §6 gives
- *  `.katex-display` `overflow-x: auto`, and a scroll container is focusable by
- *  default only in Firefox — so without it a keyboard-only reader sees the left
- *  edge of a wide solution equation and has no way to reach the rest (WCAG
- *  2.1.1). It has to sit on `.katex-display` itself rather than on a wrapper,
- *  because arrow keys scroll the focused element's *own* scroll container and
- *  an outer box that cannot scroll just forwards the keystroke to the document.
- *
- *  This is the **third** copy of that injection, and the duplication is forced
- *  rather than sloppy: `src/lib/mdx/rehypeKatexHtml.mjs` is a build-time `.mjs`
- *  plugin that cannot import TypeScript, and `src/components/ui/KatexMath.tsx`
- *  is `"use client"` — importing from it here would pull a client module into
- *  the server-only path whose entire purpose is keeping the 268KB KaTeX runtime
- *  out of the problem-page bundle. What keeps the three honest is that they all
- *  call the same `katex` package with `displayMode: true`, plus
- *  `__tests__/renderedMath.test.ts`, which renders every authored solution step
- *  through both this path and the live `KatexMath` component and asserts the
- *  markup matches byte for byte. That test is how this comment stops being a
- *  promise and starts being enforced.
- *
- *  No `role` and no `aria-label`, matching the other two: KaTeX already emits a
- *  MathML tree for assistive tech, and naming the container flattens the
- *  equation to that one string. */
+/** A solution step's display equation, without the box around it. */
 export function renderDisplayMath(tex: string): string {
-  const html = katex.renderToString(tex, { ...KATEX_OPTIONS, displayMode: true });
-  return html.startsWith(DISPLAY_OPEN)
-    ? DISPLAY_OPEN_FOCUSABLE + html.slice(DISPLAY_OPEN.length)
-    : html;
+  return renderMathOrSource(tex, { display: true });
 }
 
 function renderExplanationMath(explanation: Explanation): ExplanationMath {
   return {
-    correctIdea: renderMathRuns(explanation.correctIdea),
-    whyCorrect: explanation.whyCorrect ? renderMathRuns(explanation.whyCorrect) : null,
-    // The `optionId` survives rendering; the letter it will be *shown* under
-    // does not exist yet, because it depends on the display shuffle that
-    // `SolutionPanel` derives from the problem slug.
+    correctIdea: renderFullSize(explanation.correctIdea),
+    whyCorrect: explanation.whyCorrect ? renderFullSize(explanation.whyCorrect) : null,
+    // The `optionId` survives rendering, so that the panel can head the entry
+    // with that choice.
     whyWrong: (explanation.whyWrong ?? []).map((entry) => ({
       optionId: typeof entry === "string" ? null : entry.optionId,
-      text: renderMathRuns(whyWrongText(entry)),
+      text: renderFullSize(whyWrongText(entry)),
     })),
   };
 }
@@ -115,18 +166,17 @@ function renderExplanationMath(explanation: Explanation): ExplanationMath {
 export function renderSolutionMath(solution: Solution, explanation?: Explanation): SolutionMath {
   return {
     steps: solution.steps.map((step) => ({
-      description: renderMathRuns(step.description),
+      description: renderFullSize(step.description),
       latexHtml: step.latex ? renderDisplayMath(step.latex) : null,
     })),
-    finalAnswer: renderMathRuns(solution.finalAnswer),
+    finalAnswer: renderFullSize(solution.finalAnswer),
     explanation: explanation ? renderExplanationMath(explanation) : null,
   };
 }
 
-/** Does this authored string carry at least one complete inline run? The same
- *  delimiter pair `splitMathSegments` splits on, asked as a yes/no question so
- *  the feedback map can skip the ~97% of the corpus that is plain prose. */
-const HAS_INLINE_MATH = /\$[^$]+\$/;
+/** Does this authored string have inline math or emphasis? The rest is plain
+ *  prose, which the feedback map skips. */
+const HAS_MARKUP = /\$[^$]+\$|\*\*/;
 
 /**
  * Every feedback string this problem could hand back that was **authored**.
@@ -148,7 +198,8 @@ const HAS_INLINE_MATH = /\$[^$]+\$/;
  * fourth answer type or a second targeted-feedback slot.
  */
 function authoredFeedback(problem: Problem): string[] {
-  return [...authoredIncorrectFeedback(problem), ...authoredCorrectFeedback(problem)];
+  const wrong = authoredIncorrectFeedback(problem).map((message) => feedbackWording(message, problem.answer.type));
+  return [...wrong, ...authoredCorrectFeedback(problem)];
 }
 
 /**
@@ -198,10 +249,67 @@ function authoredIncorrectFeedback(problem: Problem): string[] {
 export function renderFeedbackMath(problem: Problem): Record<string, MathRuns> {
   const rendered: Record<string, MathRuns> = {};
   for (const message of authoredFeedback(problem)) {
-    if (!HAS_INLINE_MATH.test(message)) continue;
+    if (!HAS_MARKUP.test(message)) continue;
     rendered[message] = renderMathRuns(message);
   }
   return rendered;
+}
+
+/** How a screen reader says the signs of `promptToPlain`'s output, in order:
+ *  bras and kets first, while their bars are still there. */
+const SAID: readonly [RegExp, string][] = [
+  [/⟨([^|⟨⟩]*)\|([^|⟨⟩]*)⟩/g, " bra $1 ket $2 "],
+  [/\|([^|⟨⟩]*)⟩/g, " ket $1 "],
+  [/⟨([^|⟨⟩]*)\|/g, " bra $1 "],
+  [/⟨([^|⟨⟩]*)⟩/g, " the mean of $1 "],
+  [/‖([^‖]*)‖/g, " norm of $1 "],
+  [/†/g, " dagger "],
+  [/\^\(?∘\)?/g, " degrees "],
+  [/\^/g, " to the "],
+  [/√/g, " root "],
+  [/\//g, " over "],
+  [/\+/g, " plus "],
+  [/[−-]/g, " minus "],
+  [/=/g, " equals "],
+  [/⊗/g, " tensor "],
+  [/·/g, " times "],
+];
+
+const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/** A run of raised signs: "Φ⁺" is "Φ plus", "x²" is "x squared", "10⁻³" is
+ *  "10 to the minus 3". */
+function raised(run: string): string {
+  if (run === "⁺") return " plus ";
+  if (run === "⁻") return " minus ";
+  if (run === "²") return " squared ";
+  const plain = [...run].map((c) => (c === "⁻" ? "minus " : c === "⁺" ? "plus " : RAISED.indexOf(c))).join("");
+  return ` to the ${plain} `;
+}
+
+/** A string with math, as words, for an accessible name. */
+export function spoken(text: string): string {
+  return splitMathSegments(text)
+    .map(({ source, math }) =>
+      math
+        ? SAID.reduce((said, [sign, word]) => said.replace(sign, word), promptToPlain(source)).replace(
+            /[⁰¹²³⁴-⁹⁻⁺]+/g,
+            raised
+          )
+        : source
+    )
+    .join("")
+    .replace(/\*\*/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/ ([,.;:?])/g, "$1")
+    .replace(/\bthe mean the mean of\b/g, "the mean of")
+    .trim();
+}
+
+/** `spoken`, for the strings that have math. The rest are named well enough by
+ *  their own text. */
+export function spokenMath(text: string): string | undefined {
+  return splitMathSegments(text).some((segment) => segment.math) ? spoken(text) : undefined;
 }
 
 /**
@@ -213,8 +321,7 @@ export function renderFeedbackMath(problem: Problem): Record<string, MathRuns> {
  * round trip inside the click that also has to move keyboard focus onto the
  * revealed content. Measured across all 547 problems, the rendered payload
  * adds ~568 bytes gzip to the average page (median 163B, max 2.8KB) against
- * the 74.1KB gzip of `katex.min.js` it removes from the eager client bundle
- * of every one of them.
+ * the cost of a renderer in the eager client bundle of every one of them.
  *
  * Rendering the gated content up front leaks nothing that was not already in
  * the page: `ProblemView` is handed the whole `Problem` — hints, worked
@@ -229,20 +336,29 @@ export function renderFeedbackMath(problem: Problem): Record<string, MathRuns> {
  * averaged across the whole corpus. Rendering it on demand was never an
  * option: it is wanted in the same frame as the wrong answer that asked for
  * it, and a `Feedback` that could render math would be a `Feedback` that
- * imports KaTeX.
+ * imports a renderer.
  */
 export function prerenderProblemMath(problem: Problem): ProblemMath {
-  const options =
-    problem.question.type === "multiple-choice"
-      ? Object.fromEntries(
-          problem.question.options.map((option) => [option.id, renderMathRuns(option.text)])
-        )
-      : {};
+  const choices = problem.question.type === "multiple-choice" ? problem.question.options : [];
+  const feedback = renderFeedbackMath(problem);
 
   return {
-    options,
-    hints: problem.hints.map((hint) => renderMathRuns(hint.text)),
+    options: Object.fromEntries(choices.map((option) => [option.id, renderFullSize(option.text)])),
+    spoken: Object.fromEntries(
+      choices.flatMap((option) => {
+        const said = spokenMath(option.text);
+        return said ? [[option.id, said]] : [];
+      })
+    ),
+    hints: problem.hints.map((hint) => renderFullSize(hint.text)),
+    hintSpoken: problem.hints.map((hint) => spokenMath(hint.text) ?? null),
     solution: renderSolutionMath(problem.solution, problem.explanation),
-    feedback: renderFeedbackMath(problem),
+    feedback,
+    feedbackSpoken: Object.fromEntries(
+      Object.keys(feedback).flatMap((message) => {
+        const said = spokenMath(message);
+        return said ? [[message, said]] : [];
+      })
+    ),
   };
 }

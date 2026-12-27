@@ -1,11 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { getAllLessonSlugs, getAllLessonsMeta, loadLesson } from "../lessons";
-// (Pipeline note: lesson MDX compiles through rehypeKatexHtml — see
-// vitest.config.mts — which replaced rehype-katex for build-memory reasons.)
-import { getCourse, getModule } from "../curriculum";
+import { loadLesson } from "../lessonModules";
+import { getAllLessonSlugs, getAllLessonsMeta } from "../lessons";
+// (Pipeline note: lesson MDX compiles through rehypeMath, which emits each
+// formula as one string for build-memory reasons; see vitest.config.mts.)
+import { getCourse } from "../curriculum";
 
 /** The loaded-lesson shape, derived from `loadLesson` rather than imported:
- *  `LessonModule` is deliberately module-private in ../lessons.ts, and a test
+ *  `LessonModule` is deliberately module-private in ../lessonModules.ts, and a test
  *  is not a reason to widen a module's public API. */
 type LoadedLesson = Awaited<ReturnType<typeof loadLesson>>;
 
@@ -115,7 +116,7 @@ describe("lesson corpus integrity", () => {
       const course = getCourse(courseSlug);
       expect(course, `lesson "${slug}" references unknown course "${courseSlug}"`).toBeDefined();
 
-      const courseModule = getModule(courseSlug, moduleSlug);
+      const courseModule = course?.modules.find((candidate) => candidate.slug === moduleSlug);
       expect(
         courseModule,
         `lesson "${slug}" references unknown module "${moduleSlug}" in course "${courseSlug}"`

@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const rydbergBlockadeMechanism: MultipleChoiceProblem = {
   meta: {
     slug: "rydberg-blockade-mechanism",
-    title: "What Does Rydberg Blockade Actually Do?",
+    title: "What Does Rydberg Blockade Do?",
     course: "physical-qubit-platforms",
     lesson: "quantum-hardware/physical-qubit-platforms/neutral-atoms",
     difficulty: "intermediate",
@@ -43,7 +43,7 @@ export const rydbergBlockadeMechanism: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Blockade is an energy-level shift that lasts only while the first atom is excited, which is what makes it a conditional interaction and so a source of entanglement.",
-    whyCorrect: "A Rydberg atom's enormous dipole shifts its neighbour's levels far enough that a drive which was resonant a moment ago no longer is. The neighbour's response therefore depends on whether the first atom is excited, and a conditional response is precisely what an entangling gate needs.",
+    whyCorrect: "A Rydberg atom's enormous dipole shifts its neighbor's levels far enough that a drive which was resonant a moment ago no longer is. The neighbor's response therefore depends on whether the first atom is excited, and a conditional response is precisely what an entangling gate needs.",
     whyWrong: [
       { optionId: "b", text: "Turns a level shift into a mechanical push. The atoms do not move; their level structure does." },
       { optionId: "c", text: "Puts the mechanism in the trapping light rather than in the atoms' internal states." },

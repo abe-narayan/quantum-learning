@@ -14,24 +14,24 @@ export const finiteWellGroundStateCalculation: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For a finite well with half-width a = 2 and depth V0 = 3 (natural units), find the ground-state energy E (relative to V=0 outside).",
+    prompt: "For a finite well with half-width $a = 2$ and depth $V_{0} = 3$ (natural units), find the ground-state energy E (relative to $V = 0$ outside).",
     inputHint: "a negative decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value: -2.788155,
     tolerance: 0.001,
-    incorrectFeedback: "This has no closed form, so the transcendental equation has to be solved numerically by bisection: find k where tan(k*a) = sqrt(2*V0-k^2)/k, then E = k^2/2 - V0.",
+    incorrectFeedback: "This has no closed form, so the transcendental equation has to be solved numerically by bisection: find $k$ where $\\tan(ka) = \\sqrt{2V_0-k^2}/k$, then $E = k^2/2 - V_0$.",
     nearMisses: [
-      { value: 2.788155, tolerance: 0.001, feedback: "The sign is wrong. A bound state sits below the V = 0 asymptote outside the well, so its energy is negative on this reference." },
-      { value: Math.PI ** 2 / (2 * 16), tolerance: 0.005, feedback: "That is the infinite well's ground state for the same width, which ignores V₀ entirely. A finite well leaks into the walls, lowering k and hence the energy." },
-      { value: -3, feedback: "−3 is the well's floor. The ground state sits above it by the zero-point energy k²/2." },
+      { value: 2.788155, tolerance: 0.001, feedback: "The sign is wrong. A bound state sits below the $V = 0$ asymptote outside the well, so its energy is negative on this reference." },
+      { value: Math.PI ** 2 / (2 * 16), tolerance: 0.005, feedback: "That is the infinite well's ground state for the same width, which ignores $V_{0}$ entirely. A finite well leaks into the walls, lowering $k$ and hence the energy." },
+      { value: -3, feedback: "−3 is the well's floor. The ground state sits above it by the zero-point energy $k^{2}/2$." },
     ],
   },
   hints: [
-    { text: "This cannot be solved algebraically. Use the bisection method from this lesson." },
-    { text: "Bisect on g(k) = k*tan(k*a) - sqrt(2*V0 - k^2), staying on the first tangent branch where k*a < pi/2." },
-    { text: "Once you have k, convert it to an energy with E = k^2/2 - V0. Both terms matter: the answer sits above the well floor at -3." },
+    { text: "This cannot be solved algebraically. Use the bisection method." },
+    { text: "Bisect on $g(k) = k\\tan(ka) - \\sqrt{2V_0 - k^2}$, staying on the first tangent branch where $ka < \\pi/2$." },
+    { text: "Once you have $k$, convert it to an energy with $E = k^2/2 - V_0$. Both terms matter: the answer sits above the well floor at -3." },
   ],
   solution: {
     steps: [
@@ -42,7 +42,7 @@ export const finiteWellGroundStateCalculation: NumericProblem = {
   },
   explanation: {
     correctIdea: "This is a numerical result; no closed-form shortcut exists.",
-    whyCorrect: "Matches this platform's tested finiteSquareWellGroundStateEnergy function.",
-    whyWrong: ["Using the infinite-well formula instead (E_1 = pi^2/(2*(2a)^2) ≈ 0.308, ignoring V0 entirely) confuses the two systems. The finite well requires the transcendental equation, not the infinite well's closed form."],
+    whyCorrect: "Bisecting the quantization condition on the first tangent branch gives $k \\approx 0.6509$, and the energy follows from $E = k^{2}/2 - V_{0}$.",
+    whyWrong: ["Using the infinite-well formula instead ($E_1 = \\pi^2/(2(2a)^2) \\approx 0.308$, ignoring $V_0$ entirely) confuses the two systems. The finite well requires the transcendental equation, not the infinite well's closed form."],
   },
 };

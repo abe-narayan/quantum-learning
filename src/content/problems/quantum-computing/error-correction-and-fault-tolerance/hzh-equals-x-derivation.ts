@@ -14,7 +14,7 @@ export const hzhEqualsXDerivation: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Starting from HXH=Z and H²=I, derive HZH=X algebraically (without recomputing the matrix product from scratch).",
+    prompt: "Starting from $HXH=Z$ and $H^2=I$, derive $HZH=X$ algebraically (without recomputing the matrix product from scratch).",
     placeholder: "Left- and right-multiply both sides of HXH=Z by H...",
   },
   answer: {
@@ -36,13 +36,13 @@ export const hzhEqualsXDerivation: ConceptualProblem = {
       // collapses and X is what is left. "ixi" is a whole token a student only
       // writes after doing the substitution.
       {
-        phrases: ["ixi", "i x i", "(hh)x(hh)", "collapse", "cancel", "drop out", "drops out", "dropped out", "disappear", "vanish", "leaves x", "leaving x", "left with x", "left side is x", "left hand side is x", "lhs is x", "gives x", "you get x", "get x back", "becomes x", "reduces to x", "just x", "outer h", "outer hadamard", "two adjacent h", "adjacent h", "the pair of h"],
+        phrases: ["ixi", "i x i", "(hh)x(hh)", "collapse", "cancel", "drop out", "drops out", "dropped out", "disappear", "vanish", "leaves x", "leaving x", "left with x", "left side is x", "left hand side is x", "lhs is x", "gives x", "you get x", "get x back", "becomes x", "reduces to x", "just x", "outer h", "outer hadamard", "two adjacent h", "adjacent h", "the pair of h", "hh=i"],
         missingFeedback:
-          "You set the equation up correctly but stopped before reading it. Say what happens to the two H's that now sit next to each other at each end, and what single matrix is left standing on that side.",
+          "You set the equation up correctly but stopped before reading it. Say what happens to the two $H$’s that now sit next to each other at each end, and what single matrix is left standing on that side.",
       },
     ],
-    incorrectFeedback: "You recomputed the matrix product, which the question asks you not to do. Treat HXH=Z as an equation you are allowed to operate on from both sides, and pick the operation that moves Z into the middle.",
-    partialFeedback: "You made the right first move. Now clear the outer gates using what H composed with itself gives, and read the result off.",
+    incorrectFeedback: "Multiplying out the matrices would settle it, but the question asks for a route that does not. Treat $HXH=Z$ as an equation you are allowed to operate on from both sides, and pick the operation that moves $Z$ into the middle.",
+    partialFeedback: "You made the right first move. Now clear the outer gates using what $H$ composed with itself gives, and read the result off.",
     modelAnswers: [
       "HXH=Z. Apply H on the left and H on the right of both sides: H(HXH)H = HZH. The left side is (HH)X(HH) = IXI = X. So X = HZH.",
       "Multiply both sides of HXH=Z by H on the left and on the right. On the left the two pairs of H's cancel, because H is its own inverse, so you are left with X, and the right side is HZH. Hence HZH = X.",
@@ -50,20 +50,19 @@ export const hzhEqualsXDerivation: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "You want an equation with Z between two H's. What can you do to each side of the equation you were given to arrange that?" },
-    { text: "Having done it, group the H's that now sit next to each other on the left-hand side." },
-    { text: "Two adjacent H's collapse to something. Use that fact at both ends and read off what is left standing beside Z." },
+    { text: "You want an equation with $Z$ between two $H$’s. What can you do to each side of the equation you were given to arrange that?" },
+    { text: "Having done it, group the $H$’s that now sit next to each other on the left-hand side." },
+    { text: "Two adjacent $H$’s collapse to something. Use that fact at both ends and read off what is left standing beside $Z$." },
   ],
   solution: {
     steps: [
-      { description: "H(HXH)H = HZH, i.e. (HH)X(HH) = HZH." },
-      { description: "Since HH=I: IXI = HZH, so X = HZH." },
+      { description: "$H(HXH)H = HZH$, i.e. $(HH)X(HH) = HZH$." },
+      { description: "Since $HH=I$: $IXI = HZH$, so $X = HZH$." },
     ],
-    finalAnswer: "HZH = X, derived directly from HXH=Z and H²=I.",
+    finalAnswer: "Multiply $HXH=Z$ by $H$ on both sides: $H(HXH)H=HZH$. Since $H^2=I$ the left side is $(HH)X(HH)=X$, so $HZH=X$.",
   },
   explanation: {
-    correctIdea: "This algebraic shortcut avoids a second full matrix multiplication, reusing the already-established identity.",
-    whyCorrect: "Matches the direct matrix computation (HZH=X) exactly, confirming the shortcut is valid.",
-    whyWrong: ["Simply asserting HZH=X by symmetry without the derivation skips exactly what this question asks for."],
+    correctIdea: "Multiply both sides of $HXH=Z$ by $H$ on the left and on the right. Because $H^2=I$, the outer pairs cancel and $X=HZH$.",
+    whyWrong: ["Simply asserting $HZH=X$ by symmetry without the derivation skips exactly what this question asks for."],
   },
 };

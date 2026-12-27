@@ -14,7 +14,7 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "For H=0.6Z+0.8X, use its trace (0) and determinant (−1) to find its eigenvalues via the characteristic equation λ²−(trace)λ+(det)=0, without using the general √(a²+b²+c²) shortcut.",
+    prompt: "For $H=0.6Z+0.8X$, use its trace (0) and determinant ($-1$) to find its eigenvalues via the characteristic equation $\\lambda^2-(\\text{trace})\\,\\lambda+(\\det)=0$, without using the general $\\sqrt{a^2+b^2+c^2}$ shortcut.",
     placeholder: "Substitute trace=0, det=-1 into the characteristic equation...",
   },
   answer: {
@@ -41,7 +41,7 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
         },
       },
     ],
-    incorrectFeedback: "You reached for the √(a²+b²+c²) shortcut the prompt rules out, or read the answer off the Pauli coefficients. Use the route asked for: substitute the two given numbers into the degree-two equation and solve it.",
+    incorrectFeedback: "The prompt rules out the $\\sqrt{a^2+b^2+c^2}$ shortcut and reading the answer off the Pauli coefficients. Use the route asked for: substitute the two given numbers into the degree-two equation and solve it.",
     partialFeedback: "Now state the two resulting eigenvalues.",
     modelAnswers: [
       "Put trace 0 and determinant -1 into the characteristic equation: lambda^2 - 0*lambda + (-1) = 0, so lambda squared equals 1. That gives lambda = +1 and -1, so E0 = -1.",
@@ -55,14 +55,14 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "λ² − (0)λ + (−1) = 0, i.e. λ² = 1." },
-      { description: "λ = +1 or λ = −1." },
+      { description: "$\\lambda^2 -(0)\\lambda  +(-1) = 0$, i.e. $\\lambda^2 = 1$." },
+      { description: "$\\lambda = +1$ or $\\lambda = -1$." },
     ],
-    finalAnswer: "Eigenvalues are +1 and −1, so E₀=−1. This matches both the shortcut formula and the engine's direct output.",
+    finalAnswer: "The characteristic equation is $\\lambda^2-1 = 0$, so the eigenvalues are +1 and −1 and $E_0 = -1$, matching the shortcut formula.",
   },
   explanation: {
     correctIdea: "The trace-and-determinant method is a completely general way to find 2×2 eigenvalues, independent of any Pauli-specific shortcut.",
-    whyCorrect: "This is exactly the general method eigenvaluesHermitian2x2 implements internally, applied here by hand.",
-    whyWrong: ["Using the √(a²+b²+c²) shortcut without deriving it from the characteristic equation skips exactly what this question asks for."],
+    whyCorrect: "This is the general method a numerical 2×2 eigensolver uses, applied here by hand.",
+    whyWrong: ["Using the $\\sqrt{a^2+b^2+c^2}$ shortcut without deriving it from the characteristic equation skips exactly what this question asks for."],
   },
 };

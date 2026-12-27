@@ -1,4 +1,5 @@
 import type { Matrix } from "./matrix";
+import type { StateVector } from "./state";
 
 /** Structurally satisfied by `Complex` and by any plain `{re, im}` data (e.g. after crossing a Server→Client boundary). */
 export type ComplexLike = { re: number; im: number };
@@ -22,6 +23,33 @@ export function formatAmplitudeLatex(value: ComplexLike, digits = 2): string {
 
   const sign = im >= 0 ? "+" : "-";
   return `${re.toFixed(digits)} ${sign} ${Math.abs(im).toFixed(digits)}i`;
+}
+
+/**
+ * A state as a sum of kets, written the way a textbook writes it: a coefficient
+ * of 1 is left out, and 1/√2 and 1/2 (real or imaginary, either sign) are
+ * fractions. Any other amplitude is bracketed, as `formatAmplitudeLatex` prints it.
+ */
+export function formatKetLatex(state: StateVector): string {
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+  let sum = "";
+  state.amplitudes.forEach(({ re, im }, index) => {
+    if (re * re + im * im < 1e-9) return;
+    const imaginary = near(re, 0);
+    const part = imaginary ? im : re;
+    const unit = imaginary ? "i" : "";
+    const size = Math.abs(part);
+    let written: string | undefined;
+    if (imaginary || near(im, 0)) {
+      if (near(size, 1)) written = unit;
+      else if (near(size, Math.SQRT1_2)) written = `\\tfrac{${unit || 1}}{\\sqrt2}`;
+      else if (near(size, 0.5)) written = `\\tfrac{${unit || 1}}{2}`;
+    }
+    const minus = written !== undefined && part < 0;
+    sum += sum ? (minus ? " - " : " + ") : minus ? "-" : "";
+    sum += `${written ?? `(${formatAmplitudeLatex({ re, im })})`}|${state.basisLabel(index)}\\rangle`;
+  });
+  return sum;
 }
 
 /** Formats a matrix as a LaTeX `pmatrix`, entry by entry, using `formatAmplitudeLatex`. */

@@ -7,7 +7,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Term } from "@/components/mdx/Term";
+import { RenderedScrollableMathText } from "@/components/problems/RenderedMathText";
+import { renderDefinition } from "@/lib/content/definitionMath";
 import { GLOSSARY_TERMS } from "@/lib/content/glossary";
+import { curlQuotes } from "@/lib/mdx/remarkCurlyQuotes.mjs";
 
 /**
  * `Term` is exercised for real across the lesson corpus by
@@ -17,23 +20,13 @@ import { GLOSSARY_TERMS } from "@/lib/content/glossary";
  * free-text title), and that a real id renders without throwing and carries
  * both the glossary definition and a link back to the full entry.
  */
-/**
- * React escapes `&`, `<`, `>`, `"` and `'` on the way into static markup, so a
- * definition containing any of them can never appear verbatim in the output.
- * Asserting on the raw string made these tests depend on which entry happens to
- * sort first in GLOSSARY_TERMS and on whether that entry's prose happens to be
- * punctuation-free: adding a term with an earlier title, or an apostrophe to the
- * current first one, broke the test for a reason that had nothing to do with
- * `Term`. Escaping here pins what the component actually owes the reader.
- */
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;");
+/** The whole gloss as `Term` owes it to the reader: the entry's own words, with
+ *  any `$...$` in them typeset rather than printed. */
+function panelText(term: (typeof GLOSSARY_TERMS)[number]): string {
+  const runs = renderDefinition(curlQuotes(term.short ?? term.definition));
+  return renderToStaticMarkup(createElement(RenderedScrollableMathText, { runs }));
 }
+
 describe("Term", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -91,7 +84,7 @@ describe("Term", () => {
       const term = GLOSSARY_TERMS[0];
       const html = renderToStaticMarkup(createElement(Term, { id: term.id, children: "the term" }));
 
-      expect(html).toContain(escapeHtml(term.definition));
+      expect(html).toContain(panelText(term));
       expect(html).toContain('type="checkbox"');
     });
   });
@@ -101,7 +94,7 @@ describe("Term", () => {
     const html = renderToStaticMarkup(createElement(Term, { id: term.id, children: "the term" }));
 
     expect(html).toContain("the term");
-    expect(html).toContain(escapeHtml(term.definition));
+    expect(html).toContain(panelText(term));
     expect(html).toContain(`/glossary#${term.id}`);
   });
 
@@ -112,13 +105,10 @@ describe("Term", () => {
   });
 
   /**
-   * The accessible-name contract. A screen-reader rotor / forms list shows a
-   * control's name, role and state and nothing else — no surrounding
-   * sentence — so each gloss has to name itself completely. Role is stuck at
-   * "checkbox" (see the component docstring for why every alternative was
-   * rejected), which makes the name the whole fix, and the name is the
-   * `<label>`'s text content: the phrase, the canonical glossary title, and
-   * a show/hide verb that CSS swaps with the reveal.
+   * The name and description. The control is named by the phrase alone, which
+   * is hidden from reading order beside it, so that the sentence is heard once.
+   * What it opens, and the canonical glossary title where the phrase differs,
+   * are its description.
    *
    * Titles are matched against a plain-ASCII entry so the assertions compare
    * against literal HTML rather than fighting React's entity escaping.
@@ -126,18 +116,22 @@ describe("Term", () => {
   const PLAIN_TITLE_TERM = GLOSSARY_TERMS.find((entry) => /^[A-Za-z0-9 ]+$/.test(entry.title));
 
   describe("accessible name", () => {
-    it("names the control with the canonical glossary title when the prose phrase differs", () => {
+    it("is the phrase, read once", () => {
+      const term = GLOSSARY_TERMS[0];
+      const html = renderToStaticMarkup(createElement(Term, { id: term.id, children: "the term" }));
+      const [, labelledby] = /type="checkbox"[^>]*aria-labelledby="([^"]+)"/.exec(html) ?? [];
+
+      expect(html).toContain(`<dfn id="${labelledby}" aria-hidden="true" class="not-italic">the term</dfn>`);
+    });
+
+    it("describes the control with the canonical glossary title when the prose phrase differs", () => {
       expect(PLAIN_TITLE_TERM).toBeDefined();
       const term = PLAIN_TITLE_TERM!;
       const html = renderToStaticMarkup(
         createElement(Term, { id: term.id, children: "a phrase the author chose instead" })
       );
 
-      // Both halves of the CSS-swapped name are in the markup; `:has(:checked)`
-      // picks which one is `display: none` (and so which one is excluded from
-      // the name) at read time.
-      expect(html).toContain(`${term.title}: show glossary definition`);
-      expect(html).toContain(`${term.title}: hide glossary definition`);
+      expect(html).toContain(`${term.title}: glossary definition`);
       expect(html).toContain("a phrase the author chose instead");
     });
 
@@ -150,8 +144,8 @@ describe("Term", () => {
         createElement(Term, { id: term.id, children: term.title.toLowerCase() })
       );
 
-      expect(html).toContain(", show glossary definition");
-      expect(html).not.toContain(`${term.title}: show glossary definition`);
+      expect(html).toContain(">glossary definition<");
+      expect(html).not.toContain(`${term.title}: glossary definition`);
     });
 
     it("falls back to including the title when children are not a plain string", () => {
@@ -164,7 +158,7 @@ describe("Term", () => {
         })
       );
 
-      expect(html).toContain(`${term.title}: show glossary definition`);
+      expect(html).toContain(`${term.title}: glossary definition`);
     });
   });
 
@@ -182,11 +176,9 @@ describe("Term", () => {
       const html = renderToStaticMarkup(createElement(Term, { id: term.id, children: "the term" }));
 
       expect(html).toContain('type="checkbox"');
-      // `aria-expanded` is valid on role="checkbox" but nothing here can ever
-      // change it — CSS cannot write ARIA and the toggle flips a DOM property,
-      // not an attribute — so a hard-coded value would announce the wrong
-      // state half the time. Same for re-roling to a button, which would
-      // promise Enter-activation a checkbox doesn't honour.
+      // Without scripts nothing can keep `aria-expanded` true to the box, and a
+      // checkbox does not answer Enter as a button would. `TermKeys` adds the
+      // role, the state and the key together once scripts run.
       expect(html).not.toContain("aria-expanded");
       expect(html).not.toContain('role="button"');
     });

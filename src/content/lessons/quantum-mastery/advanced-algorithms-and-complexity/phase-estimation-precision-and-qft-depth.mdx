@@ -45,7 +45,6 @@ export const qpeDeltaFrames = qpeDeltaSweep.map((delta) => {
       label: String(m),
       value: probs[m * 2 + 1],
       highlight: m === qpeB,
-      caption: m === qpeB ? `${(pOfB * 100).toFixed(1)}%` : undefined,
     })),
   };
 });
@@ -130,25 +129,61 @@ export const aqftCurveFrames = [
   {
     paramLabel: "",
     series: [
-      { label: "log₁₀(operator-norm AQFT error)", color: "brand", mode: "points", points: aqftResults.filter((r) => r.opError > 0).map((r) => ({ x: r.cutoff, y: Math.log10(r.opError) })) },
-      { label: "log₁₀(derived bound 2πt/2^m)", color: "muted", points: aqftResults.map((r) => ({ x: r.cutoff, y: Math.log10(r.bound) })) },
+      { label: "measured error", mode: "points", points: aqftResults.filter((r) => r.opError > 0).map((r) => ({ x: r.cutoff, y: Math.log10(r.opError) })) },
+      { label: "bound 2πt/2ᵐ", role: "reference", points: aqftResults.map((r) => ({ x: r.cutoff, y: Math.log10(r.bound) })) },
     ],
   },
 ];
 
 export const gateCountN = 20;
-export const gateCountExact = (gateCountN * (gateCountN - 1)) / 2;
-export const gateCountAQFTm = 5;
-export const gateCountAQFT = (() => {
+
+export function aqftGatesKept(t, m) {
   let kept = 0;
-  for (let q = 0; q < gateCountN; q++) kept += Math.max(Math.min(gateCountAQFTm, gateCountN - q) - 1, 0);
+  for (let q = 0; q < t; q++) kept += Math.max(Math.min(m, t - q) - 1, 0);
   return kept;
-})();
+}
+
+export const aqftTradeFrames = [
+  {
+    paramLabel: "",
+    series: [
+      {
+        label: "certified error",
+        mode: "points",
+        points: Array.from({ length: gateCountN - 1 }, (_, i) => ({
+          x: aqftGatesKept(gateCountN, i + 1),
+          y: Math.log10((2 * Math.PI * gateCountN) / 2 ** (i + 1)),
+        })),
+      },
+      { label: "m = 5", role: "marker", points: [{ x: aqftGatesKept(gateCountN, 5), y: 0 }] },
+      { label: "m = 11", role: "marker", points: [{ x: aqftGatesKept(gateCountN, 11), y: 0 }] },
+    ],
+  },
+];
+
+export const qpeOffsets = Array.from({ length: qpeN }, (_, i) => i - qpeN / 2);
+export const qpeTailFrames = [
+  {
+    paramLabel: "",
+    series: [
+      {
+        label: "exact P(m)",
+        mode: "points",
+        points: qpeOffsets.map((j) => ({ x: j, y: Math.log10(closedFormProb(qpePhi, qpeB + j, qpeT)) })),
+      },
+      {
+        label: "bound",
+        role: "reference",
+        points: qpeOffsets.map((j) => ({ x: j, y: j === 0 ? NaN : Math.log10(1 / (4 * (Math.abs(j) - 0.5) ** 2)) })),
+      },
+    ],
+  },
+];
 
 export const lessonMeta = {
   title: "Phase Estimation Precision and QFT Depth",
   description:
-    "Derives the exact closed-form measurement probability of quantum phase estimation for a phase not exactly representable in n bits: the 4/π² success guarantee and a tail-probability bound, both proved from elementary geometric-series algebra, plus exact QFT gate counts and an approximate QFT's provable error bound.",
+    "How well phase estimation works when the phase doesn't fit in n bits, and how many gates its QFT needs.",
   course: "advanced-algorithms-and-complexity",
   module: "phase-estimation-precision-and-qft-depth",
   order: 4,
@@ -160,46 +195,47 @@ export const lessonMeta = {
   ],
   objectives: [
     "Derive the exact closed-form measurement probability of QPE for an arbitrary (not necessarily exactly representable) phase, via geometric series",
-    "Prove the 4/π² worst-case success probability guarantee and a per-outcome tail-probability bound from that closed form",
+    "Prove the $4/\\pi^2$ worst-case success probability guarantee and a per-outcome tail-probability bound from that closed form",
     "Count the exact QFT gate cost and a provable error bound for an approximate QFT that drops small-angle controlled-phase gates",
   ],
 };
 
-<LessonHook eyebrow="What a real factoring circuit pays for">
-  Phase estimation is the subroutine that turns "find the period of a
-  modular exponential function" into "read off a phase," which is the
-  entire mechanism behind Shor's algorithm. Every gate this lesson
-  counts, and every bit of precision its bounds guarantee, is a real
-  resource cost.
+<LessonHook>
+  Run phase estimation with $t=5$ precision qubits on an eigenphase
+  $\varphi=1/3$. No 5-bit number equals $1/3$, so the register can't land on
+  one outcome with certainty. The nearest one, $11$ (for $11/32$), comes up
+  about 68% of the time, and the other 31 outcomes share the rest.
 </LessonHook>
 
-## The Case the Earlier Derivation Skipped
+## Phases that do not fit in t bits
 
 Quantum Phase Estimation was derived, in Quantum Algorithms I, only for
 phases $\varphi$ exactly representable in $t$ bits, a clean but
 special case where the precision register lands on a single basis state
 with certainty. Every real phase encountered in practice (an
 eigenphase of a physically realistic Hamiltonian, say) is almost
-never exactly representable in any finite register. This lesson derives
-what happens then, exactly, and separately asks the QFT's own
-circuit-engineering question: how much does the QFT cost to
-build, and what does an engineer get to trade away to build a cheaper
-approximation?
+never exactly representable in any finite register, so what happens then has
+to be worked out. There is a second question too, about the QFT's own
+circuit: how much does it cost to build, and what does an engineer get to
+trade away to build a cheaper approximation?
 
-It is worth naming what rides on this. Shor's factoring algorithm is,
+Phase estimation turns "find the period of a modular exponential function"
+into "read off a phase". Shor's factoring algorithm is,
 underneath its number-theoretic dressing, an application of the
 phase-estimation machinery analyzed below: the QFT reads a periodicity
-off as a phase, and everything that determines whether factoring is
-practical (how many ancilla qubits, how deep the QFT, how many rotations
-survive truncation) is a consequence of <Term id="quantum-phase-estimation-precision">the precision and depth bounds
-derived here</Term>. The bounds are not preliminaries to the interesting part.
-They are the resource cost of the interesting part.
+off as a phase, and how many ancilla qubits that takes, how deep the QFT
+is, and how many rotations survive truncation are all consequences of
+<Term id="quantum-phase-estimation-precision">the precision and depth bounds
+derived here</Term>. They are not the whole resource cost of the
+algorithm. Most of Shor's gates go into the modular exponentiation that
+the controlled unitaries implement (Shor, 1997), which needs far more of
+them than the $O(t^2)$ QFT.
 
-## A Worst-Case Guarantee and an Exact Gate Count
+## Success probability and gate count
 
 ### The exact closed-form measurement probability
 
-Following the earlier lesson's derivation up to the point just before
+Following the derivation in [Quantum Phase Estimation](/lessons/quantum-computing/quantum-algorithms-i/quantum-phase-estimation) up to the point just before
 measurement, the precision register's state (for *any* $\varphi$, exact
 or not) is $\frac1{\sqrt N}\sum_{x=0}^{N-1}e^{2\pi i\varphi x}|x\rangle$,
 $N=2^t$. Applying the inverse QFT and reading off the amplitude on
@@ -207,59 +243,103 @@ outcome $m$ (using $\text{QFT}^\dagger|x\rangle=\frac1{\sqrt N}\sum_m
 e^{-2\pi imx/N}|m\rangle$):
 
 <DerivationSteps>
-  <DerivationStep annotation="Read off the amplitude on outcome m by applying the inverse QFT to the pre-measurement state; the resulting sum is a finite geometric series in x with ratio e^(2πiε).">
+  <DerivationStep annotation="Read off the amplitude on outcome $m$ by applying the inverse QFT to the pre-measurement state; the resulting sum is a finite geometric series in $x$ with ratio $\exp(2\pi i\varepsilon)$.">
     $$
-    \text{amp}(m) = \frac1N\sum_{x=0}^{N-1}e^{2\pi ix(\varphi-m/N)} = \frac1N\sum_{x=0}^{N-1}e^{2\pi i\varepsilon x}, \qquad \varepsilon\equiv\varphi-\frac mN
+    \begin{aligned}
+\text{amp}(m) &= \frac1N\sum_{x=0}^{N-1}e^{2\pi ix(\varphi-m/N)} \\
+&= \frac1N\sum_{x=0}^{N-1}e^{2\pi i\varepsilon x}, \\
+\varepsilon&\equiv\varphi-\frac mN
+\end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Evaluate the geometric series in closed form, then apply the identity 1 − e^(iθ) = −2ie^(iθ/2)sin(θ/2) to both the numerator and denominator.">
+  <DerivationStep annotation="Evaluate the geometric series in closed form, then apply the identity $1-\exp(i\theta)=-2i\exp(i\theta/2)\sin(\theta/2)$ to both the numerator and denominator.">
     $$
-    \text{amp}(m) = \frac1N\cdot\frac{1-e^{2\pi i\varepsilon N}}{1-e^{2\pi i\varepsilon}} = \frac1N\,e^{i\pi\varepsilon(N-1)}\,\frac{\sin(\pi\varepsilon N)}{\sin(\pi\varepsilon)}
+    \begin{aligned}
+    \text{amp}(m) &= \frac1N\cdot\frac{1-e^{2\pi i\varepsilon N}}{1-e^{2\pi i\varepsilon}} \\
+    &= \frac1N\,e^{i\pi\varepsilon(N-1)}\,\frac{\sin(\pi\varepsilon N)}{\sin(\pi\varepsilon)}
+    \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Square the amplitude's magnitude to get the measurement probability; the phase factor e^(iπε(N−1)) drops out.">
+  <DerivationStep annotation="Square the amplitude's magnitude to get the measurement probability; the phase factor $\exp(i\pi\varepsilon(N-1))$ drops out.">
     $$
-    P(m) = \frac1{N^2}\,\frac{\sin^2(\pi\varepsilon N)}{\sin^2(\pi\varepsilon)}, \qquad \varepsilon=\varphi-\frac mN
+    \begin{gathered}
+    P(m) = \frac1{N^2}\,\frac{\sin^2(\pi\varepsilon N)}{\sin^2(\pi\varepsilon)}, \\
+    \varepsilon=\varphi-\frac mN
+    \end{gathered}
     $$
   </DerivationStep>
 </DerivationSteps>
 
-This is a fully derived closed form, valid for *every* $\varphi$, exact or not
-(when $\varepsilon=0$ exactly, this reduces to $P=1$ by direct limit,
-recovering the earlier lesson's exact case). Checked directly against
-`phaseEstimation`, this platform's real engine, for $\varphi=1/3$ (not
-exactly representable in any finite number of bits) at $t=3,5,8$: the
-formula and the engine agree to within $10^{-15}$ at *every* outcome,
-floating-point roundoff, not approximation error.
+The closed form holds for *every* $\varphi$, exact or not (when
+$\varepsilon=0$ it reduces to $P=1$ by direct limit, recovering the exactly
+representable case). A state-vector simulation of the circuit for
+$\varphi=1/3$ (not exactly representable in any finite number of bits) at
+$t=3,5,8$ agrees with it to within $10^{-15}$ at *every* outcome, which is
+floating-point roundoff.
 
-### The 4/π² worst-case success guarantee, derived
+### The 4/π² worst-case guarantee
 
 Let $b=\text{round}(\varphi N)$ (the best $t$-bit estimate) and
 $\delta=\varphi N-b\in[-\tfrac12,\tfrac12]$ (so $\varepsilon=\delta/N$
-for $m=b$). Bound $P(b)$ from below using two elementary inequalities:
+for $m=b$). Bound $P(b)$ from below with the elementary inequality
 $\sin x\leq x$ for the denominator (so $\sin^2(\pi\delta/N)\leq
 \pi^2\delta^2/N^2$):
 
 <DerivationSteps>
-  <DerivationStep annotation="Apply sin x ≤ x to the denominator sin²(πδ/N) ≤ π²δ²/N², which bounds P(b) below by the sinc function evaluated at δ.">
+  <DerivationStep annotation="Apply $\sin x\leq x$ to the denominator $\sin^2(\pi\delta/N)\leq\pi^2\delta^2/N^2$, which bounds $P(b)$ below by the sinc function evaluated at $\delta$.">
     $$
-    P(b) = \frac1{N^2}\frac{\sin^2(\pi\delta)}{\sin^2(\pi\delta/N)} \geq \frac{\sin^2(\pi\delta)}{\pi^2\delta^2} = \left(\frac{\sin(\pi\delta)}{\pi\delta}\right)^2
+    \begin{aligned}
+    P(b) &= \frac1{N^2}\frac{\sin^2(\pi\delta)}{\sin^2(\pi\delta/N)} \\
+    &\geq \frac{\sin^2(\pi\delta)}{\pi^2\delta^2} = \left(\frac{\sin(\pi\delta)}{\pi\delta}\right)^2
+    \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="sinc(δ) = sin(πδ)/(πδ) is even and decreases monotonically on δ ∈ [0, 1/2] (a standard elementary-calculus fact, cited here), so its minimum on δ ∈ [−1/2, 1/2] occurs at |δ| = 1/2, where sinc(1/2) = sin(π/2)/(π/2) = 2/π.">
+  <DerivationStep annotation="$\text{sinc}(\delta)=\sin(\pi\delta)/(\pi\delta)$ is even and decreases monotonically on $\delta\in[0,1/2]$ (a standard elementary-calculus fact, cited here), so its minimum on $\delta\in[-1/2,1/2]$ occurs at $|\delta|=1/2$, where $\text{sinc}(1/2)=\sin(\pi/2)/(\pi/2)=2/\pi$.">
     $$
     P(b) \geq \left(\frac2\pi\right)^2 = \frac4{\pi^2} \approx 0.4053
     $$
   </DerivationStep>
 </DerivationSteps>
 
-**for every possible $\varphi$ and every $t$**, a derived
-worst-case guarantee, not an average-case or typical-case statement.
+This holds **for every possible $\varphi$ and every $t$**. It is a
+worst-case guarantee, not a statement about typical phases.
 
-### A per-outcome tail-probability bound, derived
+<BarChartExplorer
+  xName="precision-register outcome m"
+  yName="probability"
+  frames={qpeDeltaFrames}
+  sliderLabel="Offset from the best estimate (δ)"
+  ariaLabel={`Measurement probability distribution with t=5 precision qubits (N=32) as delta sweeps from 0 to 0.5, holding the best t-bit estimate fixed at outcome ${qpeB}, showing the spike at outcome ${qpeB} flatten from certainty down to the derived 4 over pi squared worst-case floor`}
+  maxValue={1}
+/>
 
-For $j=m-b\neq0$ an integer offset from the best estimate,
-$\varepsilon=(\delta-j)/N$, and $\sin(\pi(\delta-j))=\sin(\pi\delta)
+Move $\delta$ from $0$ to $\tfrac12$ above (outcome $b=11$ held fixed,
+$N=32$). At $\delta=0$, $\varphi$ is exactly representable and the
+distribution is a single certain spike, $P(b)=1$. As $\delta$ grows the
+spike spreads probability into neighboring outcomes and $P(b)$ falls
+monotonically, as $\text{sinc}(\delta)$ predicts, bottoming out
+at $\delta=\tfrac12$ with $P(b)\approx0.406$, matching the derived floor
+$4/\pi^2\approx0.4053$ to within the finite-$N$ gap between $\sin x$ and
+$x$ (the inequality used in the derivation, which only becomes an
+equality as $N\to\infty$). Every value the slider shows stays
+$\geq4/\pi^2$, and the worst case is at the worst offset
+$\delta=\pm\tfrac12$.
+
+For comparison, at $\varphi=1/3,t=5$ ($N=32$) the best estimate is
+$b=11$, with $\delta\approx-0.333$, and the simulated success
+probability at $m=11$ is $P(b)\approx0.684$, comfortably above the
+$4/\pi^2\approx0.405$ worst-case *guarantee*, because this $\varphi$ isn't
+the adversarial $\delta=\tfrac12$ case. The closed
+form matches the simulated output to within $10^{-15}$ at all 32
+outcomes.
+
+### A tail bound for each outcome
+
+Outcomes repeat with period $N$, so count the offset of $m$ from the best
+estimate around that circle: let $j\neq0$ be the integer with
+$j\equiv m-b \pmod N$ for which $|\delta-j|\leq N/2$. Then
+$\varepsilon=(\delta-j)/N$ up to a whole number, which changes nothing in
+$P(m)$, and $\sin(\pi(\delta-j))=\sin(\pi\delta)
 \cos(\pi j)-\cos(\pi\delta)\sin(\pi j)=(-1)^j\sin(\pi\delta)$ (since
 $\sin(\pi j)=0,\cos(\pi j)=(-1)^j$ for integer $j$), so the numerator
 satisfies $\sin^2(\pi(\delta-j))=\sin^2(\pi\delta)\leq1$. For the
@@ -274,56 +354,38 @@ $$
 so
 
 $$
-P(m) = \frac1{N^2}\frac{\sin^2(\pi(\delta-j))}{\sin^2(\pi(\delta-j)/N)} \leq \frac1{N^2}\cdot\frac{N^2}{4(\delta-j)^2} = \frac1{4(\delta-j)^2}
+\begin{aligned}
+P(m) &= \frac1{N^2}\frac{\sin^2(\pi(\delta-j))}{\sin^2(\pi(\delta-j)/N)} \\
+&\leq \frac1{N^2}\cdot\frac{N^2}{4(\delta-j)^2} = \frac1{4(\delta-j)^2}
+\end{aligned}
 $$
 
 and since $|\delta-j|\geq|j|-|\delta|\geq|j|-\tfrac12$ (triangle
 inequality, valid for $|j|\geq1$):
 
 $$
-\boxed{P(m) \leq \frac1{4(|j|-\tfrac12)^2}, \qquad j=m-b\neq0}
+\boxed{\begin{gathered}P(m) \leq \frac1{4(|j|-\tfrac12)^2} \\[4pt] j\equiv m-b \!\!\pmod N, \\ j\neq0\end{gathered}}
 $$
 
-a fully derived per-outcome tail bound. (The standard textbook
+This bounds each outcome separately. The standard textbook
 corollary, that choosing $t=n+\lceil\log_2(2+\tfrac1{2\epsilon})
 \rceil$ ancilla qubits bounds the *total* failure probability of
 recovering an $n$-bit estimate by $\epsilon$, sums this bound over all
-$|j|\geq2^{t-n-1}$ and is cited here from Nielsen & Chuang rather than
-re-derived, since the summation itself is routine but lengthy; the
-per-outcome inequality driving it is fully derived above.)
+$|j|\geq2^{t-n}$ (Nielsen & Chuang; the summation is routine but lengthy).
 
-<BarChartExplorer
-  frames={qpeDeltaFrames}
-  sliderLabel="Offset from the best estimate (δ)"
-  ariaLabel={`Measurement probability distribution with t=5 precision qubits (N=32) as delta sweeps from 0 to 0.5, holding the best t-bit estimate fixed at outcome ${qpeB}, showing the spike at outcome ${qpeB} flatten from certainty down to the derived 4 over pi squared worst-case floor`}
-  maxValue={1}
+For $\varphi=1/3$ and $t=5$, every outcome sits under the line:
+
+<ParametricCurve
+  frames={qpeTailFrames}
+  xAxisLabel="offset j from the best estimate"
+  yAxisLabel="log₁₀(probability)"
+  caption="Exact probabilities for φ = 1/3 and t = 5 (dots) and the bound (line), against the offset j counted around the circle of 32 outcomes, on a logarithmic axis. The bound does not apply at j = 0, where the probability is 0.684."
+  ariaLabel="Thirty-two exact probabilities on a logarithmic axis, peaked at offset zero and falling away on both sides. The bound, drawn on both sides of zero, lies above every point and starts at 1 for an offset of one step."
 />
-
-Scrub $\delta$ from $0$ to $\tfrac12$ above (outcome $b=11$ held fixed,
-$N=32$): at $\delta=0$, $\varphi$ is exactly representable and the
-distribution is a single certain spike, $P(b)=1$. As $\delta$ grows the
-spike spreads probability into neighboring outcomes and $P(b)$ falls
-monotonically, as $\text{sinc}(\delta)$ predicts, bottoming out
-at $\delta=\tfrac12$ with $P(b)\approx0.406$, matching the derived floor
-$4/\pi^2\approx0.4053$ to within the finite-$N$ gap between $\sin x$ and
-$x$ (the inequality used in the derivation, which only becomes an
-equality as $N\to\infty$). This is the direct, interactive confirmation
-of the boxed inequality above: every value the slider ever shows stays
-$\geq4/\pi^2$, and the worst case is achieved at the worst offset
-$\delta=\pm\tfrac12$.
-
-For comparison, at $\varphi=1/3,t=5$ ($N=32$): the best estimate is
-$b=11$, with $\delta\approx-0.333$, and the engine's actual success
-probability at $m=11$ is $P(b)\approx0.684$, comfortably above the
-$4/\pi^2\approx0.405$ worst-case *guarantee* (this $\varphi$ isn't the
-adversarial $\delta=\tfrac12$ case, so it does better than the floor,
-as the derivation predicts a floor should behave). The closed
-form above matches this engine output to within $10^{-15}$ at every
-single one of the 32 outcomes.
 
 ### Exact QFT gate count
 
-`quantumFourierTransform`'s own source (Quantum Algorithms I) applies,
+The standard QFT circuit ([The Quantum Fourier Transform](/lessons/quantum-computing/quantum-algorithms-i/the-quantum-fourier-transform)) applies,
 for $t$ precision qubits: one Hadamard per qubit ($t$ total), one
 controlled-phase gate for every pair of qubits ($\binom t2=\frac{t(t-1)}
 2$ total, summing $t-q-1$ controlled-phase gates at each of the $t$
@@ -336,11 +398,11 @@ Exact counts, computed directly from this formula:
 | $10$ | $10$ | $45$ | $5$ |
 | $20$ | $20$ | $190$ | $10$ |
 
-The dominant $\binom t2=O(t^2)$ controlled-phase count is the QFT's
-real engineering cost: for $t=20$, $190$ two-qubit gates, each an
+The dominant $\binom t2=O(t^2)$ controlled-phase count is where the QFT's
+engineering cost lies: for $t=20$, $190$ two-qubit gates, each an
 actual physical operation with its own error rate on real hardware.
 
-### An approximate QFT: dropping small-angle gates, with a proved error bound
+### The approximate QFT and its error bound
 
 Each controlled-phase gate at "distance" $k$ applies angle $\theta_k=
 2\pi/2^k$, exponentially small for $k$ much larger than a cutoff $m$.
@@ -348,8 +410,9 @@ The **approximate QFT (AQFT)** omits every controlled-phase gate
 with $k>m$, keeping only the largest-angle neighbors at each row (the
 gates run from $k=2$ up to $k=t-q$ on row $q$, so a cutoff $m$ leaves at
 most $m-1$ of them per row).
-Bound the resulting error by reusing the previous lesson's
-submultiplicativity lemma directly: replacing a single controlled-phase
+Bound the resulting error with the lemma that errors of unitary products
+add, from
+[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization): replacing a single controlled-phase
 gate $\text{phaseGate}(\theta_k)$ with the identity changes that one
 step by operator norm $\|\text{phaseGate}(\theta_k)-I\|=|e^{i\theta_k}-1|
 =2|\sin(\theta_k/2)|\leq\theta_k$ (using $|\sin x|\leq|x|$). Summing
@@ -358,15 +421,18 @@ ranging over $m+1,\dots,t$) via the lemma:
 
 <EquationReveal
   terms={[
-    { id: "norm", symbol: "‖QFT−AQFT_m‖", gloss: "The operator-norm distance between the exact QFT circuit and the approximate one that drops gates below the cutoff m." },
-    { id: "theta", symbol: "θ_k", gloss: "The rotation angle of the controlled-phase gate at distance k, equal to 2π/2^k and so exponentially small for large k." },
-    { id: "t", symbol: "t", gloss: "The number of precision qubits (rows) in the QFT circuit." },
-    { id: "m", symbol: "m", gloss: "The cutoff: every controlled-phase gate with k > m is dropped." },
+    { id: "norm", symbol: "$\\|\\text{QFT}-\\text{AQFT}_m\\|$", gloss: "the operator-norm distance between the exact QFT circuit and the approximate one that drops gates below the cutoff $m$," },
+    { id: "theta", symbol: "$\\theta_k$", gloss: "the rotation angle of the controlled-phase gate at distance $k$, equal to $2\\pi/2^k$ and so exponentially small for large $k$," },
+    { id: "t", symbol: "$t$", gloss: "the number of precision qubits (rows) in the QFT circuit," },
+    { id: "m", symbol: "$m$", gloss: "the cutoff: every controlled-phase gate with $k>m$ is dropped." },
   ]}
 >
 
 $$
-\|\text{QFT}-\text{AQFT}_m\| \leq \sum_{\text{dropped gates}}\theta_k \leq t\sum_{k=m+1}^\infty\frac{2\pi}{2^k} = \frac{2\pi t}{2^m}
+\begin{aligned}
+\|\text{QFT}-\text{AQFT}_m\| &\leq \sum_{\text{dropped gates}}\theta_k \\
+&\leq t\sum_{k=m+1}^\infty\frac{2\pi}{2^k} = \frac{2\pi t}{2^m}
+\end{aligned}
 $$
 
 </EquationReveal>
@@ -380,18 +446,16 @@ quantified engineering trade.
   frames={aqftCurveFrames}
   xAxisLabel="AQFT cutoff m"
   yAxisLabel="log₁₀(operator-norm error)"
-  ariaLabel="log10 of the measured operator-norm AQFT error, drawn as one marker per integer cutoff m, against log10 of the derived bound 2*pi*t/2^m drawn as a continuous line, for a real 6-qubit QFT built and compared gate-by-gate against the exact circuit. Every measured point lies below the bound, and they fall away from it steeply once m reaches 3. There is no marker at m=6, where the approximation is the exact QFT and the error is exactly zero, off the bottom of a log axis"
+  caption="Operator-norm error of the 6-qubit approximate QFT at each cutoff m (dots) and the bound 2πt/2ᵐ (line), on a logarithmic axis. At m = 6 nothing is dropped, so the error is zero and has no dot."
+  ariaLabel="log10 of the operator-norm AQFT error, drawn as one marker per integer cutoff m, against log10 of the derived bound 2πt/2ᵐ drawn as a continuous line, for a 6-qubit QFT. Every point lies below the bound, and they fall away from it steeply once m reaches 3. There is no marker at m=6, where the approximation is the exact QFT and the error is exactly zero, off the bottom of a log axis"
 />
 
-Built from this platform's real `applySingleQubitGate`,
-`applyControlledGate`, and `applySwap`, for a
-$6$-qubit QFT circuit compared column-by-column against the exact one.
-Which norm the error is measured in matters here, so both are reported:
-the bound was proved in the **operator norm** $\|\cdot\|$, computed below
-by power iteration on $D^\dagger D$, while the Frobenius norm
-$\|\cdot\|_F$ is the cheaper quantity a numerics check reaches for first.
+The table gives the same errors for this $6$-qubit QFT in two norms.
+Which norm the error is measured in matters here. The bound was proved in
+the **operator norm** $\|\cdot\|$. The Frobenius norm $\|\cdot\|_F$ of the
+same difference is never smaller.
 
-| cutoff $m$ | gates kept (of $15$) | $\|\text{QFT}-\text{AQFT}_m\|$ | $\|\text{QFT}-\text{AQFT}_m\|_F$ | derived bound $2\pi t/2^m$ |
+| cutoff $m$ | gates kept (of $15$) | operator $\|\cdot\|$ | Frobenius $\|\cdot\|_F$ | derived bound $2\pi t/2^m$ |
 |---|---|---|---|---|
 | $1$ | $0$ | $1.999$ | $11.51$ | $18.85$ |
 | $2$ | $5$ | $1.999$ | $9.482$ | $9.425$ |
@@ -402,18 +466,19 @@ $\|\cdot\|_F$ is the cheaper quantity a numerics check reaches for first.
 
 The operator-norm error respects the derived bound at every cutoff, and
 at $m=t=6$ (nothing dropped) it is exactly $0$, which is a correctness
-check on this lesson's own AQFT implementation as much as on the bound.
+check on the AQFT construction as much as on the bound.
 Read the Frobenius column and you would reach the opposite conclusion at
 $m=2$, where $9.482$ sits just above the bound's $9.425$. That is not a
 counterexample. For a $d\times d$ matrix the two norms satisfy
 $\|M\|\leq\|M\|_F\leq\sqrt d\,\|M\|$, and $d=2^6=64$ here, so a Frobenius
 figure may run up to $8\times$ the operator norm before anything is
 wrong. It does: $9.482/1.999\approx4.7$. A bound proved in one norm is
-only tested by measuring in that norm, and the sibling Trotter lesson
-gets away with the substitution in the other direction, where Frobenius
-overestimates and therefore only ever makes the bound harder to satisfy.
+only tested by measuring in that norm. The Trotter lesson measures
+in the Frobenius norm too, but nothing is mixed there: its error and its
+commutator bound are both Frobenius norms, and its derivation holds in
+any unitarily invariant norm.
 
-The two operator-norm rows at $m=1$ and $m=2$ are also worth a look: the
+In the rows $m=1$ and $m=2$ the operator-norm
 error is pinned near $2$, which is the largest two unitaries can ever be
 apart, since $\|U-V\|\leq\|U\|+\|V\|=2$. At those cutoffs the AQFT has
 thrown away enough of the transform that some input vector is mapped to
@@ -425,69 +490,68 @@ of $2$.
 
 **Concrete savings.** For $t=20$ precision qubits with cutoff $m=5$:
 
-<BarChart
-  bars={[
-    { label: "exact QFT (m=t)", value: gateCountExact, highlight: false },
-    { label: "AQFT, m=5", value: gateCountAQFT, highlight: true },
-  ]}
-  maxValue={gateCountExact}
-  formatCaption={(v) => v.toFixed(0)}
-  ariaLabel={`Controlled-phase gate count for a 20-qubit QFT on a linear scale pinned to the exact count: exact ${gateCountExact} versus approximate-QFT-with-cutoff-5 ${gateCountAQFT}`}
-/>
-
-$190\to70$ controlled-phase gates, nearly a $3\times$ reduction. What
-the gate saving costs in certified accuracy is worth reading off the same
-formula rather than assumed away: at $m=5,t=20$ the derived bound is
+$190\to70$ controlled-phase gates, nearly a $3\times$ reduction. The same
+formula says what the saving costs in certified accuracy: at $m=5,t=20$
+the derived bound is
 $2\pi(20)/2^5\approx3.93$, which is *above* the trivial ceiling
-$\|U-V\|\leq2$ noted two paragraphs ago, so at that cutoff the bound
+$\|U-V\|\leq2$ noted above, so at that cutoff the bound
 certifies nothing at all. It only starts saying anything once
 $2\pi t/2^m<2$, i.e. $m\geq6$ at $t=20$ (bound $1.96$, $85$ gates kept),
 and reaching a target of $0.1$ takes $m=11$ (bound $0.061$), which keeps
 $145$ of the $190$ gates rather than $70$. The
 exponential in $m$ is real, but so is the factor of $t$ in front of it:
-the AQFT's saving is a genuine $O(t\log(t/\epsilon))$-versus-$O(t^2)$
+the AQFT's saving is an $O(t\log(t/\epsilon))$-versus-$O(t^2)$
 asymptotic win, not a licence to cut to $m=5$ at $t=20$ and still claim a
 proved error.
 
-<PredictBeforeReveal
-  question="The 4/π² worst-case success guarantee was derived above for t=5 (N=32). If the precision register were widened to t=20 (N over a million) instead, what happens to that worst-case floor?"
-  options={[
-    { label: "It gets much worse, since more bits means more ways to misread", value: "worse" },
-    { label: "It improves, since more bits should mean a better guarantee", value: "better" },
-    { label: "It stays exactly 4/π² ≈ 0.405, unchanged", value: "same" },
-  ]}
-  correctValue="same"
-  explanation="The derivation never used N or t: the bound 4/π² came from minimizing sinc(δ) over δ∈[-1/2,1/2], a statement purely about the worst-case rounding offset δ, not about register size. Widening t moves the whole distribution's outcomes closer together on the unit circle, but the worst-case shape at the midpoint between two adjacent outcomes is scale-invariant. What t does control is how finely 'the best estimate' resolves φ, not how confident you are in landing on it."
+<ParametricCurve
+  frames={aqftTradeFrames}
+  referenceLines={[{ y: Math.log10(2), label: "error = 2" }, { y: -1, label: "error = 0.1" }]}
+  xAxisLabel="controlled-phase gates kept, of 190"
+  yAxisLabel="log₁₀(proved error bound)"
+  caption="What each gate budget certifies at t = 20, one dot for each cutoff m from 1 to 19, on a logarithmic axis. Above the upper line the bound says nothing, because two unitaries are never more than 2 apart. The bound is loose, so the true error is smaller than the dot."
+  ariaLabel="Proved error bound against the number of gates kept, falling on a logarithmic axis. At 70 gates, cutoff 5, the bound is about 4, above the largest possible error of 2. The bound passes below 0.1 only at 145 gates, cutoff 11."
 />
 
-## A Finite Register Does Not Succeed or Fail
+<PredictBeforeReveal
+  question="Take the worst-case success guarantee of $4/\pi^2 \approx 0.405$. Going from $t = 5$ $(N = 32)$ to $t = 20$ ($N$ over a million), what happens to that worst-case floor?"
+  options={[
+    { label: "It falls, with more outcomes to misread", value: "worse" },
+    { label: "It rises, with more bits of precision", value: "better" },
+    { label: "It stays where it is", value: "same" },
+  ]}
+  correctValue="same"
+  explanation="The derivation never used N or $t$: the bound $4/\pi^2$ came from minimizing $\operatorname{sinc}(\delta)$ over $\delta$∈[-1/2,1/2], a statement purely about the worst-case rounding offset $\delta$, not about register size. Widening $t$ moves the whole distribution's outcomes closer together on the unit circle, but the worst-case shape at the midpoint between two adjacent outcomes is scale-invariant. What $t$ does control is how finely 'the best estimate' resolves $\varphi$, not how confident you are in landing on it."
+/>
+
+## What the two error bounds cover
 
 <InsightBlock>
-  An algorithm with a finite register does not "work" or "fail." It
-  leaves a residue, and the useful question is always how big the residue
-  is and how fast it shrinks.
+  With a finite register, the useful question is how large the leftover error
+  is and how fast it shrinks as you spend more on it.
 </InsightBlock>
 
-Both halves of this lesson are that observation applied twice. Finite
-precision leaves a tail: the $4/\pi^2$ bound says how unlikely a large
-misread is, not that misreads cannot happen. A finite gate budget leaves
+That happens twice here. Finite
+precision leaves a tail: the $4/\pi^2$ floor says how often, at the very
+least, the best estimate comes up, and the tail bound says how unlikely a
+large misread is, not that misreads cannot happen. A finite gate budget leaves
 a truncation error: the AQFT bound says how small a controlled-phase
 rotation has to be before dropping it is provably safe, not that small
 rotations do nothing. In both cases the residue is bounded by an
 elementary inequality carried through to a number, which is what
 separates a resource estimate from an expectation.
 
-Real factoring demonstrations (Shor's algorithm run on small
-instances: $N=15$ or $N=21$ on photonic and superconducting hardware)
-live entirely inside these two bounds: the precision register has to be
+Small factoring demonstrations of Shor's algorithm ($N=15$ and $N=21$
+have been reported on photonic and other hardware, and are not
+re-derived here) face the same two constraints: the precision register has to be
 wide enough that the $4/\pi^2$-style guarantee resolves the right
 period with workable odds, and the QFT circuit driving that register
 has to fit within whatever coherence time and gate-error budget the
-device has. Neither bound is theoretical decoration; they are
-the two numbers an experimentalist checks before running the
-circuit.
+device has. Passing both is necessary and not sufficient: the modular
+exponentiation, which neither bound counts, has to fit in the same
+budget, and it is the larger part of the circuit.
 
-## Checking the Bound Against a Stubborn Phase
+## Worked example: φ = 1/3 with t = 8
 
 **For $t=8$ precision qubits, $\varphi=1/3$: find $b$, $\delta$, and
 verify $P(b)$ against the $4/\pi^2$ guarantee and the closed form.**
@@ -499,13 +563,13 @@ $$
 P(85)=\frac1{256^2}\frac{\sin^2(\pi\cdot0.333)}{\sin^2(\pi\cdot0.333/256)}\approx0.6839
 $$
 
-matching `phaseEstimation`'s actual engine output to within $10^{-15}$,
+matching a state-vector simulation of the circuit to within $10^{-15}$,
 and comfortably above the $4/\pi^2\approx0.4053$ floor, exactly as
 guaranteed.
 
-## Treating a Worst-Case Floor as Typical
+## Common mistakes with the two bounds
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating $P(b)\geq4/\pi^2$ as the *typical* success probability rather
 than a worst-case floor.** As the $\varphi=1/3$ examples above show
 (actual $P(b)\approx0.68$, well above $0.405$), most phases do
@@ -514,7 +578,7 @@ value at the single worst case $\delta=\pm\tfrac12$, derived as a
 guaranteed minimum, not a typical outcome.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming AQFT's error bound requires $m$ to scale with the *number of
 qubits being estimated* ($n$) rather than the *total register size*
 ($t$).** The derived bound is $2\pi t/2^m$: it depends on $t$ (through
@@ -524,7 +588,7 @@ requires a few more units of $m$ (an additive $O(\log t)$ increase, not
 a doubling) to maintain the same error bound.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $\varphi=1/5$ and $t=4$ ($N=16$), compute $b=\text{round}(16/5)$
    and $\delta$, then use the closed form to compute $P(b)$ by hand and
@@ -541,13 +605,18 @@ a doubling) to maintain the same error bound.
    $\varepsilon=\delta/N$:
 
    $$
-   P(b)=\frac{1}{N^2}\,\frac{\sin^2(\pi\delta)}{\sin^2(\pi\delta/N)}
-   =\frac{1}{256}\cdot\frac{\sin^2(0.2\pi)}{\sin^2(0.2\pi/16)}
-   =\frac{1}{256}\cdot\frac{(0.5877853)^2}{(0.0392598)^2},
+   \begin{aligned}
+   P(b)&=\frac{1}{N^2}\,\frac{\sin^2(\pi\delta)}{\sin^2(\pi\delta/N)} \\
+   &=\frac{1}{256}\cdot\frac{\sin^2(0.2\pi)}{\sin^2(0.2\pi/16)} \\
+   &=\frac{1}{256}\cdot\frac{(0.5877853)^2}{(0.0392598)^2},
+   \end{aligned}
    $$
 
    $$
-   P(b)=\frac{1}{256}\cdot\frac{0.3454915}{0.00154133}=\frac{224.148}{256}=0.87559.
+   \begin{aligned}
+   P(b)&=\frac{1}{256}\cdot\frac{0.3454915}{0.00154133} \\
+   &=\frac{224.148}{256}=0.87559.
+   \end{aligned}
    $$
 
    Comparing with the guarantee, $0.8756>0.4053$, so the bound holds with
@@ -555,14 +624,14 @@ a doubling) to maintain the same error bound.
    $4/\pi^2$ is the value at the *worst* offset $|\delta|=1/2$, and
    $\delta=0.2$ is nowhere near it.
 
-   The tighter intermediate bound is worth evaluating too, because it
-   shows how little the register size costs here. The derivation's first
+   The tighter intermediate bound shows how little the register size costs
+   here. The derivation's first
    step gave $P(b)\geq\mathrm{sinc}^2(\delta)=\big(\sin(\pi\delta)/(\pi\delta)\big)^2$,
    which at $\delta=0.2$ is $(0.935489)^2=0.87514$. The true value
    $0.87559$ exceeds it by $0.0005$, the entire gap contributed by the
    $\sin x\leq x$ substitution at $x=\pi\delta/N$ with $N=16$. Even at
    four qubits that approximation is already nearly exact, which is why
-   the $4/\pi^2$ floor is a good bound and not a lazy one.
+   the $4/\pi^2$ floor is a good bound.
 
    One thing not to conclude from a success probability of $0.88$: that
    the estimate is accurate to $0.88$ of something. $P(b)$ is the
@@ -570,8 +639,8 @@ a doubling) to maintain the same error bound.
    $b=3$, meaning $\hat\varphi=3/16=0.1875$ against the true $0.2$. The
    estimate's *accuracy* is set by $N$, and here it is only $1/16$; the
    probability is about how reliably that resolution is achieved. Widening
-   the register improves the first and leaves the second alone, which is
-   the trade the whole lesson is about.
+   the register refines the resolution but does not raise the $4/\pi^2$
+   floor on that probability.
 
    </details>
 
@@ -590,8 +659,10 @@ a doubling) to maintain the same error bound.
    $|j|$:
 
    $$
-   \sum_{|j|\geq4}P(m)\;\leq\;2\sum_{j=4}^{\infty}\frac{1}{4\left(j-\tfrac12\right)^2}
-   =\frac12\sum_{j=4}^{\infty}\frac{1}{\left(j-\tfrac12\right)^2}.
+   \begin{aligned}
+   \sum_{|j|\geq4}P(m)&\leq2\sum_{j=4}^{\infty}\frac{1}{4\left(j-\tfrac12\right)^2} \\
+   &=\frac12\sum_{j=4}^{\infty}\frac{1}{\left(j-\tfrac12\right)^2}.
+   \end{aligned}
    $$
 
    Now bound the sum by an integral. Each term $1/(j-\tfrac12)^2$ is at
@@ -600,7 +671,10 @@ a doubling) to maintain the same error bound.
    Summing from $j=4$,
 
    $$
-   \sum_{j=4}^{\infty}\frac{1}{\left(j-\tfrac12\right)^2}\leq\int_3^\infty\frac{dx}{\left(x-\tfrac12\right)^2}=\left[\frac{-1}{x-\tfrac12}\right]_3^\infty=\frac{1}{2.5}=0.4,
+   \begin{aligned}
+   \sum_{j=4}^{\infty}\frac{1}{\left(j-\tfrac12\right)^2}&\leq\int_3^\infty\frac{dx}{\left(x-\tfrac12\right)^2} \\
+   &=\left[\frac{-1}{x-\tfrac12}\right]_3^\infty=\frac{1}{2.5}=0.4,
+   \end{aligned}
    $$
 
    so the total is at most $\tfrac12(0.4)=0.2$. Summing the series exactly
@@ -608,22 +682,22 @@ a doubling) to maintain the same error bound.
    hand from $\psi'(\tfrac12)=\pi^2/2$ and $\psi'(x{+}1)=\psi'(x)-1/x^2$),
    hence $0.16518$, so the integral step costs about $21\%$ of looseness.
 
-   Two things worth extracting.
-
-   The bound is conservative by a clean factor. The true tail, in the
-   worst case $\delta=\tfrac12$ and large $N$, behaves like
-   $P\approx1/\big(\pi^2(j-\tfrac12)^2\big)$, so the actual probability of
-   landing beyond three outcomes is about
-   $(4/\pi^2)(0.16518)=0.0669$. The bound overshoots by exactly
-   $\pi^2/4\approx2.47$, which is the price of having replaced $\sin$ by
-   its chord.
+   The bound is conservative. In the worst case $\delta=\tfrac12$ and large
+   $N$ the true probabilities are
+   $P\approx1/\big(\pi^2(j-\tfrac12)^2\big)$ with the sign of $j$ kept, so
+   the two sides differ: for $k=|j|$ the distance is $k-\tfrac12$ on the
+   positive side and $k+\tfrac12$ on the negative one. The actual
+   probability of landing beyond three outcomes is therefore about
+   $(0.33036+0.24873)/\pi^2=0.0587$. The bound of $0.1652$ overshoots by a
+   factor of about $2.8$: $\pi^2/4$ from replacing $\sin$ by its chord, and
+   the rest from using the nearer side's distance for both sides.
 
    The bound is useless close in, and knowing where it turns on matters.
    At $|j|=1$ it reads $1/(4\cdot\tfrac14)=1$, a statement that a
    probability is at most one. At $|j|=2$ it gives $0.111$ and starts
    being informative. This is why the textbook corollary quoted above does
    not simply sum over all $j\neq0$, which would give something larger
-   than $1$; it sums from $|j|\geq2^{t-n-1}$, choosing the extra ancillas
+   than $1$; it sums from $|j|\geq2^{t-n}$, choosing the extra ancillas
    precisely so that the sum starts far enough out for the bound to be
    worth having.
 
@@ -640,14 +714,14 @@ a doubling) to maintain the same error bound.
    certifies no saving at all here.
 
    $$
+   \begin{aligned}
    \frac{2\pi t}{2^m}\leq0.1
-   \;\Longleftrightarrow\;
-   2^m\geq\frac{2\pi(10)}{0.1}=628.32
-   \;\Longleftrightarrow\;
-   m\geq\log_2 628.32=9.30,
+   &\;\Longleftrightarrow\;2^m\geq\frac{2\pi(10)}{0.1}=628.32 \\
+   &\;\Longleftrightarrow\;m\geq\log_2 628.32=9.30,
+   \end{aligned}
    $$
 
-   so $m=10$. Checking the neighbours: $m=9$ gives $62.83/512=0.1227$,
+   so $m=10$. Checking the neighbors: $m=9$ gives $62.83/512=0.1227$,
    over target, and $m=10$ gives $0.0614$, under.
 
    Now read what $m=10$ means for the circuit. On row $q$ the
@@ -656,16 +730,15 @@ a doubling) to maintain the same error bound.
    nothing: all $\binom{10}{2}=45$ gates are kept and the "approximation"
    is the exact transform.
 
-   That is the honest answer, and it is more useful than a number that
-   pretends otherwise. The bound is $2\pi t/2^m$, with a factor of $t$
+   The bound is $2\pi t/2^m$, with a factor of $t$
    sitting in front of the exponential, so at small $t$ the exponential has
    not had room to work. Compare $t=20$, where $m=11$ suffices and keeps
    $145$ of $190$ gates, and the asymptotic $O(t\log(t/\epsilon))$ against
    $O(t^2)$ only becomes a real saving at register sizes well beyond
-   anything simulated in this lesson.
+   anything simulated above.
 
    The distinction to hold on to is between what is true and what is
-   certified. The lesson's own measured table at $t=6$ shows an operator
+   certified. The measured table at $t=6$ shows an operator
    norm error of $0.098$ at cutoff $m=5$, while the bound at that cutoff
    reads $1.178$, more than ten times larger. So a cutoff far below what
    the bound demands very often does work. It just is not *proved* to
@@ -676,8 +749,8 @@ a doubling) to maintain the same error bound.
    </details>
 
 4. Explain why the exact QFT's controlled-phase gate count is
-   $\binom t2$, not $t^2$, directly from `quantumFourierTransform`'s row
-   structure (row $q$ contributes $t-q-1$ controlled-phase gates).
+   $\binom t2$, not $t^2$, directly from the row
+   structure of the QFT circuit (row $q$ contributes $t-q-1$ controlled-phase gates).
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -686,17 +759,21 @@ a doubling) to maintain the same error bound.
    constant one, and summing an arithmetic run gives a triangle:
 
    $$
-   \sum_{q=0}^{t-1}(t-q-1)=(t-1)+(t-2)+\cdots+1+0=\sum_{j=0}^{t-1}j=\frac{t(t-1)}{2}=\binom t2.
+   \begin{aligned}
+   \sum_{q=0}^{t-1}(t-q-1)&=(t-1)+\cdots+1+0 \\
+   &=\sum_{j=0}^{t-1}j \\
+   &=\frac{t(t-1)}{2}=\binom t2.
+   \end{aligned}
    $$
 
-   The structural reason the sequence decreases is the useful part. After
+   Here is why the sequence decreases. After
    the Hadamard on qubit $q$, that qubit needs a phase correction
    conditioned on each qubit *later* in the register, and on none of the
    earlier ones, because those corrections were already applied when their
    own rows were processed. Row $0$ therefore has $t-1$ partners, row $1$
    has $t-2$, and the last row has none.
 
-   Equivalently, and this is the version worth remembering: each
+   Equivalently, each
    *unordered pair* of qubits $\{q,q'\}$ receives exactly one
    controlled-phase gate, so the count is the number of pairs,
    $\binom t2$. A count of $t^2$ would be counting ordered pairs and
@@ -705,8 +782,8 @@ a doubling) to maintain the same error bound.
    the other side: every qubit participates in $t-1$ gates, and
    $t(t-1)$ counts each gate from both ends, so divide by two.
 
-   The factor of two is not asymptotically interesting, since
-   $\binom t2\sim t^2/2$ is still $\Theta(t^2)$, but it is entirely real on
+   The factor of two doesn't change the scaling, since
+   $\binom t2\sim t^2/2$ is still $\Theta(t^2)$, but it counts on
    hardware. At $t=20$ the difference is $190$ two-qubit gates against
    $400$, and each of those is a physical operation with its own error
    rate and its own contribution to circuit depth. The scaling determines
@@ -722,25 +799,16 @@ a doubling) to maintain the same error bound.
 - QPE's exact measurement probability for *any* phase $\varphi$ is
   $P(m)=\frac1{N^2}\frac{\sin^2(\pi\varepsilon N)}{\sin^2(\pi\varepsilon)}$,
   $\varepsilon=\varphi-m/N$, derived from elementary geometric-series
-  algebra, matching this platform's real `phaseEstimation` engine to
+  algebra, matching a state-vector simulation of the circuit to
   within $10^{-15}$.
 - From that closed form, $P(\text{best estimate})\geq4/\pi^2\approx
   0.405$ (a worst-case guarantee) and
   $P(m)\leq\frac1{4(|j|-1/2)^2}$ for any outcome $j$ steps from the best
-  estimate, both derived here from the closed form.
+  estimate (counted modulo $N$), both derived here from the closed form.
 - The exact QFT costs $\binom t2=O(t^2)$ controlled-phase gates; an
   approximate QFT dropping gates below cutoff $m$ has a provable error
-  bound $2\pi t/2^m$ (derived by reusing the previous lesson's
-  submultiplicativity lemma), cutting gate count to $O(tm)$ while
+  bound $2\pi t/2^m$ (derived from the lemma that errors of unitary
+  products add, in Hamiltonian Simulation and Trotterization), cutting gate
+  count to $O(tm)$ while
   keeping error exponentially small in $m$, verified in the operator
-  norm the bound was proved in (by power iteration on $D^\dagger D$) on a
-  real $6$-qubit circuit built gate-by-gate against the exact one.
-
-## When the Ansatz Replaces the Register
-
-<NextDiscovery>
-  [Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability)
-  is where the same "finite resources leave a quantifiable residue" theme
-  reappears in a very different setting: how *training* a variational
-  circuit, not just running one, degrades as qubit count grows.
-</NextDiscovery>
+  norm the bound was proved in on a $6$-qubit circuit.

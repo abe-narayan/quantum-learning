@@ -7,7 +7,7 @@ import { useDeferredMount } from "@/components/motion/useDeferredMount";
 
 const RabiExplorer = dynamic(() => import("./RabiExplorer").then((mod) => mod.RabiExplorer), {
   ssr: false,
-  loading: () => <SimulatorSkeleton variant="standard" />,
+  loading: () => <SimulatorSkeleton name="rabi-explorer" variant="standard" />,
 });
 
 /** Visibility-gated so this embed's chunk doesn't fetch until it's actually
@@ -19,7 +19,7 @@ export function LazyRabiExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <RabiExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <RabiExplorer /> : <SimulatorSkeleton name="rabi-explorer" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

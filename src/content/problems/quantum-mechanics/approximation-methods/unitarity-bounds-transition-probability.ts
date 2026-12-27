@@ -14,8 +14,8 @@ export const unitarityBoundsTransitionProbability: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "The exact (Runge-Kutta) two-level transition probability never exceeds 1, no matter how strong V is. Explain why, using the fact that time evolution is unitary.",
-    placeholder: "Unitary time evolution preserves...",
+    prompt: "The exact two-level transition probability never exceeds 1, no matter how strong V is. Explain why, using the fact that time evolution is unitary.",
+    placeholder: "Explain in a few sentences...",
   },
   answer: {
     type: "conceptual",
@@ -35,11 +35,11 @@ export const unitarityBoundsTransitionProbability: ConceptualProblem = {
           "You have the property. Now write down what it forces about the two amplitudes at every instant, and say why that caps the transition probability.",
       },
     ],
-    incorrectFeedback: "You said the exact solver 'is more accurate', which is about the method rather than the physics. The bound comes from a property of the evolution itself: name what that evolution does to the length of the state vector, then write the two-level consequence and read the bound off it.",
-    partialFeedback: "Now say explicitly that this forces each individual probability, P_f included, to lie between 0 and 1.",
+    incorrectFeedback: "Saying the exact solution 'is more accurate' is about the method rather than the physics. The bound comes from a property of the evolution itself: name what that evolution does to the length of the state vector, then write the two-level consequence and read the bound off it.",
+    partialFeedback: "Now say explicitly that this forces each individual probability, $P_f$ included, to lie between 0 and 1.",
     modelAnswers: [
       "Time evolution is unitary, and a unitary is norm preserving, so |c_i|^2 + |c_f|^2 = 1 at every instant. The transition probability is one of two non-negative pieces of a total that equals 1, so it can never exceed 1.",
-      "Unitarity preserves the norm of the state vector, which means the two populations always sum to one. The exact integration respects that automatically; the perturbative formula does not, which is why that one can run past 1.",
+      "Unitarity preserves the norm of the state vector, which means the two populations always sum to one. The exact evolution respects that automatically; the perturbative formula does not, which is why that one can run past 1.",
     ],
   },
   hints: [
@@ -49,11 +49,11 @@ export const unitarityBoundsTransitionProbability: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Unitary time evolution preserves the norm of the state vector: |c_i(t)|²+|c_f(t)|²=1 for all t, exactly as at t=0." },
-      { description: "Since |c_i(t)|²≥0 always, this forces |c_f(t)|²=P_f(t)≤1 at every instant. Probability can never exceed 1, by construction of the exact dynamics." },
+      { description: "Unitary time evolution preserves the norm of the state vector: $|c_i(t)|^2+|c_f(t)|^2=1$ for all $t$, exactly as at $t = 0$." },
+      { description: "Since $|c_i(t)|^2\\geq 0$ always, this forces $|c_f(t)|^2=P_f(t)\\leq 1$ at every instant. Probability can never exceed 1, by construction of the exact dynamics." },
       { description: "The first-order perturbative formula has no such built-in constraint. It is an approximation that can, and at strong coupling does, produce values that would violate this bound if taken at face value." },
     ],
-    finalAnswer: "Unitarity forces |c_i(t)|²+|c_f(t)|²=1 always, so P_f(t)=|c_f(t)|² can never exceed 1. The exact RK4 integration respects that constraint automatically; the perturbative formula does not.",
+    finalAnswer: "Unitarity forces $|c_i(t)|^2+|c_f(t)|^2=1$ always, so $P_f(t)=|c_f(t)|^2$ can never exceed 1. The exact evolution respects that constraint automatically (a numerical Runge-Kutta integration does so up to its step-size error); the perturbative formula does not.",
   },
   explanation: {
     correctIdea: "This explains structurally why the exact and perturbative answers must eventually diverge at strong coupling: only one of them is built to respect the underlying unitarity constraint.",

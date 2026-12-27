@@ -13,7 +13,7 @@ export const pPlusAtTwoThirdsPiPhase: NumericProblem = {
     title: "P(+) at a Relative Phase of 2π/3",
     course: "qubits-and-quantum-states",
     lesson: "quantum-computing/qubits-and-quantum-states/global-and-relative-phase",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["relative-phase", "interference", "x-basis"],
@@ -25,7 +25,7 @@ export const pPlusAtTwoThirdsPiPhase: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "$|\\psi\\rangle = \\frac{1}{\\sqrt2}|0\\rangle + e^{i\\delta}\\frac{1}{\\sqrt2}|1\\rangle$ with $\\delta=\\frac{2\\pi}{3}$. What is $P(+)$?",
+      "$|\\psi\\rangle = \\frac{1}{\\sqrt2}|0\\rangle + e^{i\\delta}\\frac{1}{\\sqrt2}|1\\rangle$ with $\\delta=\\frac{2\\pi}{3}$. What is $P(+)$, the probability of measuring $|+\\rangle$ in the X basis?",
     inputHint: "as a decimal between 0 and 1",
   },
   answer: {
@@ -34,30 +34,30 @@ export const pPlusAtTwoThirdsPiPhase: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Use $P(+)=\\frac{1+2\\operatorname{Re}(\\alpha^*\\beta)}{2}$ from the Measurement lesson, with $\\alpha=\\frac{1}{\\sqrt2}$ and $\\beta=e^{i\\delta}\\frac{1}{\\sqrt2}$.",
     nearMisses: [
-      { value: 0.5, feedback: "0.5 is P(0), the computational-basis probability. It is deliberately blind to δ, which is why the X basis is the one that reveals a relative phase." },
-      { value: 0.75, feedback: "0.75 is P(−), the other X-basis outcome. The two sum to 1, so check which sign the formula carries on the interference term." },
-      { value: -0.5, feedback: "−0.5 is cos δ itself. It still has to be folded into P(+) = (1 + 2Re(α*β))/2, where Re(α*β) = cos(δ)/2." },
+      { value: 0.5, feedback: "0.5 is $P(0)$, the computational-basis probability. It doesn't depend on $\\delta$ at all, which is why you need the X basis to see a relative phase." },
+      { value: 0.75, feedback: "0.75 is $P(-)$, the other X-basis outcome. The two sum to 1, so check which sign the formula carries on the interference term." },
+      { value: -0.5, feedback: "−0.5 is $\\cos \\delta$ itself. It still has to be folded into $P(+) = (1 + 2\\,\\mathrm{Re}(\\alpha^*\\beta))/2$, where $\\mathrm{Re}(\\alpha^*\\beta) = \\cos(\\delta)/2$." },
     ],
   },
   hints: [
-    { text: "This is the same P(+) formula from the Measurement lesson, applied to a state with an explicit relative phase δ between α and β." },
-    { text: "α*β = (1/√2)·e^{iδ}·(1/√2) = e^{iδ}/2, so Re(α*β) = cos(δ)/2." },
-    { text: "2π/3 is 120°, in the second quadrant, so cos(δ) is negative. Evaluate it, then substitute into the P(+) formula." },
+    { text: "This is the same $P(+)$ formula from the Measurement lesson, applied to a state with an explicit relative phase $\\delta$ between $\\alpha$ and $\\beta$." },
+    { text: "$\\alpha^*\\beta = (1/\\sqrt{2})\\cdot e^{i\\delta}\\cdot(1/\\sqrt{2}) = e^{i\\delta}/2$, so $\\mathrm{Re}(\\alpha^*\\beta) = \\cos(\\delta)/2$." },
+    { text: "$2\\pi/3$ is 120°, in the second quadrant, so $\\cos(\\delta)$ is negative. Evaluate it, then substitute into the $P(+)$ formula." },
   ],
   solution: {
     steps: [
       { description: "$\\alpha^*\\beta = \\frac{1}{\\sqrt2}\\cdot e^{i\\delta}\\cdot\\frac{1}{\\sqrt2} = \\frac{e^{i\\delta}}{2}$, so $\\operatorname{Re}(\\alpha^*\\beta) = \\frac{\\cos\\delta}{2}$." },
       { description: "At $\\delta=2\\pi/3$: $\\cos(2\\pi/3)=-\\frac12$, so $\\operatorname{Re}(\\alpha^*\\beta) = -\\frac14$." },
-      { description: "$P(+) = \\frac{1+2(-1/4)}{2} = \\frac{1-1/2}{2} = \\frac14$.", latex: `P(+) = \\frac{1+2\\cos(2\\pi/3)/2}{2} \\approx ${pPlus.toFixed(4)}` },
+      { description: "$P(+) = \\frac{1+2(-1/4)}{2} = \\frac{1-1/2}{2} = \\frac14$.", latex: `\\begin{aligned} P(+) &= \\frac{1+2\\cos(2\\pi/3)/2}{2} \\\\ &\\approx ${pPlus.toFixed(4)} \\end{aligned}` },
     ],
     finalAnswer: `$P(+) \\approx ${pPlus.toFixed(3)}$`,
   },
   explanation: {
-    correctIdea: "P(+) is a continuous function of the relative phase δ, sweeping from 1 (constructive, δ=0) down to 0 (destructive, δ=π) and back.",
-    whyCorrect: "At δ=2π/3, cos(δ) is negative but not at its most negative, giving a P(+) below 1/2 but above 0: a partial-interference case, distinct from the lesson's own δ=π/2 worked example.",
+    correctIdea: "$P(+)$ is a continuous function of the relative phase $\\delta$, sweeping from 1 (constructive, $\\delta = 0$) down to 0 (destructive, $\\delta = \\pi$) and back.",
+    whyCorrect: "At $\\delta = 2\\pi/3$, $\\cos(\\delta)$ is negative but not at its most negative, so $P(+)$ falls below 1/2 but stays above 0. The interference is only partial.",
     whyWrong: [
-      "Using P(0)=|α|²=0.5 gives the computational-basis probability, which by construction does not depend on δ.",
-      "Forgetting the factor of 1/2 out front and reporting cos(δ) itself as the answer.",
+      "Using $P(0) = |\\alpha|^2 = 0.5$ gives the computational-basis probability, which by construction does not depend on $\\delta$.",
+      "Reporting $\\cos(\\delta)$ itself as the answer. It still has to go into $(1 +\\cos \\delta)/2$, and a probability can never be negative.",
     ],
   },
 };

@@ -25,7 +25,7 @@ export const pulseDurationForPiOver2: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using t=θ/(2Ω), what pulse duration (in ns) implements a θ=π/2 rotation at Ω=2π×20 MHz?",
+    prompt: "Using $t = \\theta/(2\\Omega)$, what pulse duration (in ns) implements a $\\theta = \\pi/2$ rotation at $\\Omega = 2\\pi\\times 20$ MHz?",
     inputHint: "in nanoseconds",
   },
   answer: {
@@ -34,22 +34,22 @@ export const pulseDurationForPiOver2: NumericProblem = {
     tolerance: 0.05,
     incorrectFeedback: "Two checks: keep the factor of 2 in the denominator (dropping it doubles the answer), and convert the result from seconds to nanoseconds at the end.",
     nearMisses: [
-      { value: 12.5, tolerance: 0.1, feedback: "12.5 ns is t = θ/Ω, dropping the factor of 2 in the denominator. It is also the full π-pulse duration at this Ω." },
-      { value: 3.125, tolerance: 0.05, feedback: "That halves the answer once too often. θ = π/2 is already the half rotation; the formula t = θ/(2Ω) handles the rest." },
+      { value: 12.5, tolerance: 0.1, feedback: "12.5 ns is $t = \\theta/\\Omega$, dropping the factor of 2 in the denominator. It is also the full $\\pi$-pulse duration at this $\\Omega$." },
+      { value: 3.125, tolerance: 0.05, feedback: "That halves the answer once too often. $\\theta = \\pi/2$ is already the half rotation; the formula $t = \\theta/(2\\Omega)$ handles the rest." },
     ],
   },
   hints: [
-    { text: "Everything is substitution once the pieces are lined up: the rotation angle θ, the Rabi frequency Ω, and a unit conversion at the end. Keep rad/s and Hz distinct as you go." },
-    { text: "t = θ/(2Ω) = (π/2)/(2×2π×20×10⁶)." },
-    { text: "Simplify: the π factors cancel, leaving t = 1/(160×10⁶) seconds. Convert that to nanoseconds." },
+    { text: "Everything is substitution once the pieces are lined up: the rotation angle $\\theta$, the Rabi frequency $\\Omega$, and a unit conversion at the end. Keep rad/s and Hz distinct as you go." },
+    { text: "$t = \\theta/(2\\Omega) = (\\pi/2)/(2\\times 2\\pi\\times 20\\times 10^{6})$." },
+    { text: "Simplify: the $\\pi$ factors cancel, leaving $t = 1/(160\\times 10^{6})$ seconds. Convert that to nanoseconds." },
   ],
   solution: {
-    steps: [{ description: "t = (π/2)/(2×2π×20×10⁶) = 1/(160×10⁶) ≈ 6.25 ns." }],
+    steps: [{ description: "$t = (\\pi/2)/(2\\times 2\\pi\\times 20\\times 10^{6}) = 1/(160\\times 10^{6}) \\approx 6.25$ ns." }],
     finalAnswer: "≈6.25 ns",
   },
   explanation: {
-    correctIdea: "This is exactly half the duration of a full π rotation at the same Ω, a direct application of the linear relationship between θ and t.",
-    whyCorrect: "Verified against exactTwoLevelTransitionProbability at this duration, giving P₁=sin²(π/4)=0.5 exactly, matching the expected half-population-transfer for a π/2 rotation.",
-    whyWrong: ["Using t=θ/Ω instead of t=θ/(2Ω) (forgetting the factor of 2) would double the correct answer to ≈12.5 ns."],
+    correctIdea: "This is exactly half the duration of a full $\\pi$ rotation at the same $\\Omega$, a direct application of the linear relationship between $\\theta$ and $t$.",
+    whyCorrect: "Substituting this duration into the exact two-level solution gives $P_{1} = \\sin^{2}(\\pi/4) = 0.5$, matching the expected half-population-transfer for a $\\pi/2$ rotation.",
+    whyWrong: ["Using $t = \\theta/\\Omega$ instead of $t = \\theta/(2\\Omega)$ (forgetting the factor of 2) would double the correct answer to ≈12.5 ns."],
   },
 };

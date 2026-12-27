@@ -21,9 +21,8 @@ import {
 } from "@/lib/quantum/amplitude";
 import { FIXED_GATES, ROTATION_AXES } from "../bloch-sphere/gateDefinitions";
 import { isFullyProductState } from "../circuit-builder/separability";
-import { AMPLITUDE_PRESETS } from "../complex-amplitude-explorer/presets";
 import { MIXTURE_PRESETS } from "../density-matrix-explorer/presets";
-import { STATE_PRESETS } from "../bloch-sphere/presets";
+import { STATE_PRESETS } from "./statePresets";
 
 /**
  * The instrument claims `simulatorClaims.test.ts` does not already cover, each
@@ -135,8 +134,8 @@ describe("Bloch sphere explorer: gates really are the rotations the buttons name
   });
 
   /**
-   * `BlochSphereExplorer.applyGate` does not tween between the before and after
-   * points: it re-applies `rotationAboutAxis(gate.axis, gate.angle * t)` at
+   * The Bloch simulator does not tween between the before and after points:
+   * `turned` (bloch-sphere/qubit.ts) re-applies `rotationAboutAxis(gate.axis, gate.angle * t)` at
    * every frame, so the drawn path is a claim about the physics too. A gate
    * whose matrix is right and whose declared (axis, angle) is wrong would land
    * in the correct place along a wrong arc. Every intermediate frame is checked
@@ -246,7 +245,7 @@ function expectAmplitudes(state: StateVector, expected: [number, number][], labe
 }
 
 describe("Circuit builder: amplitudes, probabilities and the separability verdict", () => {
-  /** The circuit the instrument mounts with, spelled out in `CircuitBuilder.tsx`. */
+  /** The circuit the instrument mounts with, the builder's Bell pair setup. */
   const OPENING_CIRCUIT: GateInstruction[] = [
     { gate: "H", targets: [0] },
     { gate: "CNOT", targets: [0, 1] },
@@ -370,24 +369,6 @@ describe("Circuit builder: amplitudes, probabilities and the separability verdic
 // --- Complex amplitude explorer -------------------------------------------
 
 describe("Complex amplitude explorer", () => {
-  it("reads magnitude, phase and |z|² off every preset exactly as a reader would compute them", () => {
-    const expected: Record<string, { magnitude: number; phaseDeg: number; probability: number }> = {
-      one: { magnitude: 1, phaseDeg: 0, probability: 1 },
-      i: { magnitude: 1, phaseDeg: 90, probability: 1 },
-      "neg-one": { magnitude: 1, phaseDeg: 180, probability: 1 },
-      "neg-i": { magnitude: 1, phaseDeg: -90, probability: 1 },
-      plus: { magnitude: 1, phaseDeg: 45, probability: 1 },
-      "point6-point8i": { magnitude: 1, phaseDeg: 53.13010235415598, probability: 1 },
-    };
-    for (const preset of AMPLITUDE_PRESETS) {
-      const z = new Complex(preset.re, preset.im);
-      const target = expected[preset.id];
-      expect(z.magnitude(), `${preset.label} |z|`).toBeCloseTo(target.magnitude, 12);
-      expect((z.phase() * 180) / Math.PI, `${preset.label} phase`).toBeCloseTo(target.phaseDeg, 9);
-      expect(z.magnitudeSquared(), `${preset.label} |z|²`).toBeCloseTo(target.probability, 12);
-    }
-  });
-
   it("leaves |z|² untouched under the phase slider, which is the instrument's entire claim", () => {
     const magnitude = 0.83;
     for (let deg = -180; deg <= 180; deg += 5) {

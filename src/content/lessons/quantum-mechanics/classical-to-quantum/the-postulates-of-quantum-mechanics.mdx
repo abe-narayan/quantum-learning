@@ -4,6 +4,7 @@ import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
 import { PAULI_Z, S_GATE } from "@/lib/quantum/gates";
 import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics"
@@ -11,29 +12,26 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const observablesPresets = [
   {
-    label: "Pauli-Z (Hermitian)",
+    label: "Pauli-$Z$ (Hermitian)",
     panels: [
-      { label: "Z", cells: matrixToCells(PAULI_Z) },
-      { label: "Z†", cells: matrixToCells(PAULI_Z.dagger()) },
+      { label: "$Z$", cells: matrixToCells(PAULI_Z) },
+      { label: "$Z^\\dagger$", cells: matrixToCells(PAULI_Z.dagger()) },
     ],
   },
   {
-    label: "S gate (not Hermitian)",
+    label: "$S$ gate (not Hermitian)",
     panels: [
-      { label: "S", cells: matrixToCells(S_GATE) },
-      { label: "S†", cells: matrixToCells(S_GATE.dagger()) },
+      { label: "$S$", cells: matrixToCells(S_GATE) },
+      { label: "$S^\\dagger$", cells: matrixToCells(S_GATE.dagger()) },
     ],
   },
 ];
-
-export const workedExamplePPlus = Math.cos(Math.PI / 6) ** 2;
-export const workedExamplePMinus = Math.sin(Math.PI / 6) ** 2;
 
 export const postulatesFrame = (thetaDeg) => ({
   paramLabel: `θ = ${thetaDeg}°, ⟨A⟩ = ${Math.cos((2 * thetaDeg * Math.PI) / 180).toFixed(2)}`,
   bars: [
     { label: "P(+1)", value: Math.cos((thetaDeg * Math.PI) / 180) ** 2, highlight: Math.abs(thetaDeg - 30) < 0.5 },
-    { label: "P(-1)", value: Math.sin((thetaDeg * Math.PI) / 180) ** 2 },
+    { label: "P(−1)", value: Math.sin((thetaDeg * Math.PI) / 180) ** 2 },
   ],
 });
 
@@ -42,7 +40,7 @@ export const postulatesFrames = Array.from({ length: 19 }, (_, i) => postulatesF
 export const lessonMeta = {
   title: "The Postulates of Quantum Mechanics",
   description:
-    "The complete, compact statement of quantum theory's mathematical content: states, observables, measurement, and dynamics, with each postulate physically motivated by what the last three lessons showed experiment requires.",
+    "States, observables, measurement and dynamics: the rules of quantum theory in one place.",
   course: "classical-to-quantum",
   module: "the-postulates-of-quantum-mechanics",
   order: 1,
@@ -63,42 +61,45 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Four statements, and the rest is application">
-  Four short statements. Every calculation in the rest of this course,
-  and in the whole Quantum Computing track, is one of them applied to
-  one more specific system.
+  Quantum mechanics rests on four short statements: what a state is, what
+  you can measure, what a measurement gives, and how a state changes in time.
+  Every calculation in the rest of this course, and in the whole Quantum
+  Computing track, applies them to some specific system.
 </LessonHook>
 
-## Two halves that have not met yet
+## From the mathematics to the physics
 
-Everything up to this point has been in two separate pieces. The
-Mathematical Foundations course built the linear-algebra toolkit,
-vectors, inner products, Hermitian and unitary operators, the Born rule,
-as pure mathematics, without saying which physical theory any of it was
-for. The last three lessons argued the physical side on its own:
-experiment forces amplitudes rather than classical probabilities, and
-those amplitudes have to be complex, since only a complex phase can
-supply the continuously variable interference the double-slit data
-shows. This lesson is where the two pieces meet. What follows are four
-statements: three of them assign a piece of mathematics to a piece of
-physics, and the fourth says how the mathematics moves in time. Nothing
-else gets added later. What changes from system to system is only which
-Hilbert space and which operators you plug in.
+So far you've had two separate pieces. The Mathematical Foundations course
+built the linear algebra (vectors, inner products, Hermitian and unitary
+operators, the Born rule) as pure mathematics, without saying which physical
+theory any of it was for. The Classical States and Observables, From
+Classical to Quantum Probability and Why Complex Amplitudes? lessons argued
+the physics on its own. Experiment forces amplitudes rather than classical
+probabilities, and those amplitudes are taken to be complex, because the
+double-slit data calls for a continuously variable phase and complex numbers
+are the minimal, natural object with such a phase built in.
 
-## What a postulate has to earn
+The four statements below join the two. Three of them assign a piece of
+mathematics to a piece of physics, and the fourth says how the mathematics
+moves in time. For one system nothing else gets added later; what changes
+from system to system is which Hilbert space and which operators you plug
+in. (Combining systems adds one more rule, the tensor product, which
+Mathematical Foundations built and the Quantum Computing track puts to work.)
 
-A postulate is the starting assumption a theory is built from, not
-something proven the way a theorem is: it earns its place by how well
-its *consequences* match experiment, not by derivation from something
-more basic. Quantum mechanics has just four of them, and by this point in the
-course you already have all the mathematical machinery each one needs.
+## What is a postulate?
 
-One more thing is worth saying before the list. These four have been
-stable since the late 1920s, and every experiment aimed at them since has
-agreed with them. What has *not* stabilized is what they mean, which is a
-separate question this track returns to at the very end, in Advanced
-Topics' capstone. The formalism below is not in dispute.
+A postulate is a starting assumption that a theory is built from. You don't
+prove it the way you prove a theorem, or derive it from something more
+basic; it is accepted because its *consequences* match experiment. Quantum
+mechanics has just four, and you already have the mathematics each one needs.
 
-## The four, stated in order
+These four have been stable since the late 1920s, and every experiment aimed
+at them since has agreed with them. What they *mean* is still unsettled. In
+particular, whether the collapse in Postulate 3 is a physical process or
+bookkeeping is an open question, which the Advanced Topics capstone comes back
+to. The predictions below are not in dispute.
+
+## The four postulates
 
 ### Postulate 1: States
 
@@ -106,14 +107,14 @@ The physical state of a system is a <Term id="normalization">normalized</Term> v
 complex <Term id="hilbert-space">Hilbert space</Term>, with $|\psi\rangle$ and $e^{i\alpha}|\psi\rangle$
 representing the identical physical situation for any real $\alpha$.
 
-*Why a <Term id="vector-space">vector space</Term>, and why complex:* interference (lesson 2) requires
-combining multiple contributions, $|\psi\rangle = c_1|{\rm path}_1\rangle +
+*Why a <Term id="vector-space">vector space</Term>, and why complex:* interference (From
+Classical to Quantum Probability) requires combining multiple contributions, $|\psi\rangle = c_1|{\rm path}_1\rangle +
 c_2|{\rm path}_2\rangle+\cdots$, and that is a linear combination, the
-defining operation of a vector space. The coefficients have to be complex
-because only a complex phase supplies the continuous interference
-parameter lesson 3 showed the data requires. Normalization and the
-phase-invariance clause are not extra assumptions bolted on here: the
-Probability and Quantum States lesson derived both.
+defining operation of a vector space. The coefficients are complex
+because a complex number carries the continuously adjustable phase that
+Why Complex Amplitudes? showed the data requires. The Probability and Quantum States
+lesson derived both normalization and the phase-invariance clause, so
+neither is a new assumption here.
 
 ### Postulate 2: Observables
 
@@ -121,15 +122,15 @@ Every measurable physical quantity corresponds to a Hermitian operator
 $A$ acting on that Hilbert space. Its possible measured values are
 exactly $A$'s eigenvalues.
 
-*Why Hermitian:* a measurement outcome is a real number, full stop. The
-Hermitian Operators lesson proved Hermiticity is exactly the algebraic
-condition guaranteeing real eigenvalues, and (for repeated identical
-measurements) that different outcomes correspond to orthogonal,
+*Why Hermitian:* a measurement outcome is a real number. The
+Hermitian Operators lesson proved that Hermiticity guarantees real
+eigenvalues, and that different outcomes correspond to orthogonal,
 perfectly-distinguishable states.
 
-<InteractiveSection title="Check M = M† for a real operator" description="Toggle between a Hermitian operator and a non-Hermitian one and compare each matrix directly against its own conjugate transpose, entry by entry.">
+<InteractiveSection title="Compare $M$ with $M^\dagger$" description="Toggle between a Hermitian operator and a non-Hermitian one and compare each matrix directly against its own conjugate transpose, entry by entry.">
   <MatrixGridExplorer
     presets={observablesPresets}
+    basis={["0", "1"]}
     ariaLabel="Choose an operator to compare its matrix directly against its conjugate transpose, checking whether the two match entry by entry"
   />
 </InteractiveSection>
@@ -138,73 +139,81 @@ perfectly-distinguishable states.
 
 If $A=\sum_i\lambda_i|e_i\rangle\langle e_i|$ (spectral decomposition),
 measuring $A$ on state $|\psi\rangle$ gives outcome $\lambda_i$ with
-probability $P(\lambda_i) = |\langle e_i|\psi\rangle|^2$, and the state
-becomes $|e_i\rangle$ immediately afterward.
+probability
 
-*Why this rule specifically:* it is the amplitude-squared rule lessons 2
-and 3 showed experiment requires, generalized from two interfering paths
+<LabeledEquation labels={[
+  { term: "t-born-value", symbol: "λᵢ", text: "a possible result, an eigenvalue of A", narrow: "eigenvalue of A", side: "above" },
+  { term: "t-born-vector", symbol: "eᵢ", text: "the eigenvector for that result", narrow: "its eigenvector", side: "below" },
+  { term: "t-born-state", symbol: "ψ", text: "state before measuring", narrow: "state before", side: "above" },
+]}>
+
+$$
+P(\term{t-born-value}{\lambda_i}) = |\langle \term{t-born-vector}{e_i}|\term{t-born-state}{\psi}\rangle|^2
+$$
+
+</LabeledEquation>
+
+and the state becomes $|e_i\rangle$ immediately afterward.
+
+*Why this rule specifically:* it is the amplitude-squared rule that From
+Classical to Quantum Probability and Why Complex Amplitudes? showed
+experiment requires, generalized from two interfering paths
 to a full <Term id="basis">basis</Term> of possible outcomes. The Probability and Quantum
 States lesson also checked that it is *consistent*: total probability
 across all outcomes sums to $1$, guaranteed by the completeness relation.
 
-The last clause of Postulate 3 is easy to read past. It says measurement
-does not merely report a value; it leaves the system in the eigenstate
-belonging to the value reported. That has an operational consequence you
-can test.
+The last clause of Postulate 3 is easy to read past, and it has a
+consequence you can test.
 
 <PredictBeforeReveal
-  question="You measure A on |ψ⟩ and read off the eigenvalue λ₃. Without letting the system evolve, you immediately measure A again. What does the second measurement give?"
+  question="You measure $A$ on $|\psi\rangle$ and read off the eigenvalue $\lambda_3$. Without letting the system evolve, you immediately measure $A$ again. What does the second measurement give?"
   options={[
-    { label: "λ₃ again, with certainty", value: "same" },
-    { label: "A fresh draw from the original probabilities P(λᵢ) = |⟨eᵢ|ψ⟩|²", value: "redraw" },
-    { label: "Some other eigenvalue, since λ₃ has now been used up", value: "other" }
+    { label: "$\\lambda_3$ again, with certainty", value: "same" },
+    { label: "A fresh draw from the original probabilities $P(\\lambda_i) = |\\langle e_i|\\psi\\rangle|^2$", value: "redraw" },
+    { label: "Some other eigenvalue, since $\\lambda_3$ has now been used up", value: "other" }
   ]}
   correctValue="same"
-  explanation="After the first measurement the state is |e₃⟩, not |ψ⟩. Running the Born rule on |e₃⟩ gives P(λ₃) = |⟨e₃|e₃⟩|² = 1 and zero for every other outcome, so the second reading is certain. This is why the collapse clause is in the postulate at all: without it, repeating a measurement would keep producing fresh random answers, and no experiment could ever be said to have determined anything."
+  explanation="After the first measurement the state is $|e_3\rangle$, not $|\psi\rangle$. Running the Born rule on $|e_3\rangle$ gives $P(\lambda_3) = |\langle e_3|e_3\rangle|^2 = 1$ and zero for every other outcome, so the second reading is certain. This is why the collapse clause is in the postulate at all: without it, repeating a measurement would keep producing fresh random answers, and no experiment could ever be said to have determined anything."
 />
 
 ### Postulate 4: Dynamics
 
-Between measurements, a state evolves according to $|\psi(t)\rangle =
+Between measurements, the state of an isolated system evolves according to $|\psi(t)\rangle =
 U(t)|\psi(0)\rangle$ for a unitary operator $U(t)$.
 
 *Why unitary:* the Unitary Operators lesson proved unitary operators are
 exactly the ones that preserve inner products, hence norms. Evolution
 has to keep $|\psi\rangle$ normalized (total probability can't drift away
-from $1$ just from time passing), and unitarity is the precise, necessary
+from $1$ just from time passing), and unitarity is the necessary
 and sufficient condition for that. This course's Time Evolution and the
 Schrödinger Equation lesson makes $U(t)$ fully explicit.
 
-<InteractiveSection title="Watch U(t) act, one step at a time" description="Prepare a state and apply rotation gates repeatedly. Watch where the point goes relative to the sphere's surface, and check the state's length after each gate. Whatever that length does under every gate you apply is the property that makes an operator unitary, and so qualifies it as valid time evolution under Postulate 4.">
+<InteractiveSection title="Watch $U(t)$ act, one step at a time" description="Choose a start state and apply gates one after another. Watch where the point goes relative to the sphere's surface, and after each gate add the two percentages beside $|0\rangle$ and $|1\rangle$, which are $|\alpha|^2$ and $|\beta|^2$. What that sum does under every gate is the property that makes an operator unitary, and so valid time evolution under Postulate 4.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-### The complete picture
+### The four side by side
 
-| Postulate | States what | Justified by |
+| Postulate | States what | Motivated by |
 |---|---|---|
 | 1. States | Physical state = unit vector, up to global phase | Interference needs superposition; phase invariance derived in Probability & Quantum States |
 | 2. Observables | Measurable quantity = Hermitian operator | Real outcomes require real eigenvalues |
 | 3. Measurement | Outcome probability = $\lvert\langle e_i\lvert\psi\rangle\rvert^2$ | The rule the interference data forces |
 | 4. Dynamics | Time evolution = unitary operator | Normalization must be preserved over time |
 
-Every calculation the rest of this course, and the entire Quantum
-Computing track, performs is an application of these four statements to
-a specific system.
-
-## What the postulates deliberately leave out
+## What the postulates do not specify
 
 Notice what's *not* here: nothing about position, momentum, particles, or
-waves specifically. The postulates are deliberately general. They say
-nothing about what the Hilbert space or the particular observables *are*
-for any given physical system, only how states, observables, measurement,
-and evolution relate to each other once you've identified them. A qubit
+waves. The postulates say nothing about what the Hilbert space or the
+particular observables *are* for any given physical system, only how
+states, observables, measurement, and evolution relate to each other once
+you've identified them. A qubit
 (finite-dimensional Hilbert space, spin-like observables) and a particle
 in space (infinite-dimensional Hilbert space, position and momentum
 observables) are both governed by the same four postulates; only the
 specific Hilbert space and operators differ.
 
-One qualification belongs with that claim rather than after it. Postulate
+That comes with one qualification. Postulate
 3 is written above for an observable whose spectrum is discrete, with one
 eigenvector per outcome. That is what a qubit has, and what every
 calculation in this course uses. Position and momentum have neither:
@@ -218,7 +227,7 @@ in the Wave Mechanics course carries it out step by step. Later lessons in
 this course apply the postulates to position and momentum; the Quantum
 Computing track applies the same four, unchanged, to qubits.
 
-## A two-level system, worked end to end
+## Worked example: a two-level system
 
 **A two-level system (any system with exactly two possible outcomes for
 some observable $A$, with eigenvalues $+1,-1$ and eigenvectors
@@ -232,32 +241,25 @@ $\tfrac34+\tfrac14=1$ ✓, consistent with $|\psi\rangle$ being normalized
 (Postulate 1). Expectation value:
 $\langle A\rangle = (+1)(\tfrac34)+(-1)(\tfrac14)=\tfrac12$.
 
-<BarChart
-  bars={[
-    { label: "P(+1)", value: workedExamplePPlus, highlight: true, caption: `${(workedExamplePPlus * 100).toFixed(0)}%` },
-    { label: "P(-1)", value: workedExamplePMinus, caption: `${(workedExamplePMinus * 100).toFixed(0)}%` },
-  ]}
-  maxValue={1}
-  ariaLabel="Two bars on a scale running to 1: P(+1) at 0.75, three quarters of full height, and P(-1) at 0.25, one quarter. The first bar is exactly three times the second."
-/>
-
 A $3:1$ split, matching the $\cos^2(\pi/6):\sin^2(\pi/6)$ ratio the
 algebra above predicts.
 
 <PredictBeforeReveal
-  question="The worked example fixed θ = 30°, giving a 3:1 split favoring P(+1). Somewhere between θ = 0° (certain +1) and θ = 90° (certain -1), the split has to pass through an even 50/50. At what angle does that happen?"
+  question="The worked example fixed $\theta = 30^\circ$, giving $P(+1) = 3/4$. Now take $\theta = 150^\circ$, where the state is $\cos 150^\circ\,|e_+\rangle + \sin 150^\circ\,|e_-\rangle$ and the coefficient on $|e_+\rangle$ is negative. What is $P(+1)$?"
   options={[
-    { label: "45°", value: "45" },
-    { label: "60°", value: "60" },
-    { label: "30°", value: "30" },
-    { label: "There's no such angle", value: "none" },
+    { label: "3/4, the same as at 30°", value: "same" },
+    { label: "1/4, the two outcomes swapped", value: "swapped" },
+    { label: "0, because the negative coefficient cancels", value: "zero" },
   ]}
-  correctValue="45"
-  explanation="P(+1)=cos²θ and P(-1)=sin²θ are equal when cosθ and sinθ match in magnitude, which happens at θ=45°: both equal 1/√2, so both probabilities equal 1/2. Slide the control to 45° below and check that the two bars land on 0.5 each, halfway between the two certain extremes."
+  correctValue="same"
+  explanation="$P(+1) = |\cos 150^\circ|^2 = (-\sqrt3/2)^2 = 3/4$. The Born rule squares the magnitude of the coefficient, so its sign drops out. The state itself differs from the $30^\circ$ one (the relative sign between the two terms flipped), but this particular measurement cannot see that, which is the theme of Superposition, Interference, and Phase."
 />
 
-<InteractiveSection title="Slide θ, watch the split move" description="The worked example fixed θ = π/6 = 30°. Drag θ from 0° to 90° and watch P(+1) = cos²θ and P(-1) = sin²θ recompute live, with the 30° worked-example point marked. Add the two bars together at a few values of θ along the way.">
+<InteractiveSection title="Slide $\theta$, watch the split move" description="The worked example fixed $\theta = \pi/6 = 30^\circ$. Drag $\theta$ from $0^\circ$ to $90^\circ$ and watch $P(+1) = \cos^2\theta$ and $P(-1) = \sin^2\theta$ recompute live; a caret marks $P(+1)$ when you reach the worked example's $30^\circ$, where its $3/4$ reads as 75%. Add the two bars together at a few values of $\theta$ along the way.">
   <BarChartExplorer
+    xName="outcome"
+    yName="probability"
+    percent
     frames={postulatesFrames}
     sliderLabel="θ (degrees)"
     ariaLabel="P(+1) and P(-1) recomputed live as theta varies from 0 to 90 degrees, with the 30-degree worked example highlighted"
@@ -265,25 +267,24 @@ algebra above predicts.
   />
 </InteractiveSection>
 
-## Starting assumptions are not theorems
+## Can the postulates be proven?
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating the postulates as things to be "proven" from something deeper.**
 They're the theory's starting assumptions, justified by matching every
-experiment performed against them for over a century, not derived from a
+experiment performed against them for nearly a century, not derived from a
 more fundamental theory. (Whether they *can* be derived from something
-more basic is an active, unresolved area of theoretical physics, not a
-gap in this course.)
+more basic is an active, unresolved area of theoretical physics.)
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting Postulate 1's phase-invariance clause when checking whether
 two written-down states are "the same."** $|\psi\rangle$ and
 $-|\psi\rangle$ (<Term id="global-relative-phase">global phase</Term> $\alpha=\pi$) are the identical physical
 state, even though they look different as vectors.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. A two-level system is in state
    $|\psi\rangle=\frac{1}{\sqrt5}|e_+\rangle+\frac{2}{\sqrt5}|e_-\rangle$
@@ -309,16 +310,19 @@ state, even though they look different as vectors.
    The expectation value weights each eigenvalue by its probability:
 
    $$
-   \langle A\rangle = (+1)\left(\tfrac15\right)+(-1)\left(\tfrac45\right) = \tfrac15-\tfrac45 = -\tfrac35 = -0.6
+   \begin{aligned}
+   \langle A\rangle &= (+1)\left(\tfrac15\right)+(-1)\left(\tfrac45\right) \\
+   &= \tfrac15-\tfrac45 = -\tfrac35 = -0.6
+   \end{aligned}
    $$
 
    The error to avoid is squaring the wrong thing. $\tfrac{2}{\sqrt5}$
    squared is $\tfrac45$, not $\tfrac{2}{5}$ and not $\tfrac{4}{\sqrt5}$;
    the denominator gets squared along with the numerator. Getting that
    wrong here shows up immediately as probabilities that fail to sum to
-   $1$, which is why checking normalization is worth the ten seconds.
+   $1$, which is why ten seconds spent checking normalization are well spent.
 
-   One structural point. $\langle A\rangle = -0.6$ is a number the
+   Notice too that $\langle A\rangle = -0.6$ is a number the
    observable can never return: $A$ has only two possible outcomes, $+1$
    and $-1$. An expectation value is the long-run average over many
    identically prepared copies, not a prediction about any single
@@ -327,7 +331,7 @@ state, even though they look different as vectors.
 
    </details>
 
-2. Explain, citing the specific earlier lesson, why Postulate 2 requires
+2. Explain, citing the Hermitian Operators lesson, why Postulate 2 requires
    Hermitian operators rather than allowing any linear operator.
 
    <details className="answer-reveal">
@@ -340,12 +344,12 @@ state, even though they look different as vectors.
    The first is the obvious one. Postulate 2 says the possible measured
    values *are* the eigenvalues, and a laboratory reading is a real
    number. An operator with complex eigenvalues would predict outcomes no
-   instrument can display. Hermiticity delivers real eigenvalues, and the
-   same lesson showed the converse direction too, so this is not merely a
-   convenient sufficient condition.
+   instrument can display. Hermiticity delivers real eigenvalues. Real
+   eigenvalues alone do not force Hermiticity, as the counterexample below
+   shows; real eigenvalues together with an orthonormal eigenbasis do.
 
-   The second is the one that gets skipped, and it is the reason "any
-   operator with real eigenvalues" is not good enough. Take
+   The second gets skipped more often, and it's why "any operator with real
+   eigenvalues" is not good enough. Take
 
    $$
    A = \begin{pmatrix}1&1\\0&2\end{pmatrix}
@@ -357,8 +361,8 @@ state, even though they look different as vectors.
    product is $\tfrac{1}{\sqrt2}$, not zero. Now run Postulate 3 on the
    state $|\psi\rangle=\begin{pmatrix}0\\1\end{pmatrix}$: the two
    Born-rule numbers come out $0$ and $\tfrac12$, summing to $\tfrac12$
-   instead of $1$. Half the probability has vanished. The postulate is not
-   merely inelegant for such an operator, it is inconsistent.
+   instead of $1$. Half the probability has vanished. For such an operator,
+   the postulate is inconsistent.
 
    Orthogonality is also what makes distinct outcomes perfectly
    distinguishable. If two outcomes belonged to non-orthogonal
@@ -367,14 +371,17 @@ state, even though they look different as vectors.
    immediate repeat, and the repeatability the collapse clause promises
    would fail.
 
-   So the requirement is not "Hermitian because measurements are real."
-   It is "Hermitian because the spectral theorem for Hermitian operators
-   is precisely the statement that the Born rule is well defined," and
-   that theorem is what the Hermitian Operators lesson proved.
+   So the requirement is two conditions at once: real eigenvalues, because
+   readings are real numbers, and an orthonormal eigenbasis, because the
+   Born rule needs one. A unitary operator has the second without the
+   first, and the matrix $A$ above has the first without the second. In
+   finite dimensions the Hermitian operators are exactly the operators with
+   both, which is what the spectral theorem in the Hermitian Operators
+   lesson delivers.
 
    </details>
 
-3. Explain, citing the specific earlier lesson, why Postulate 4 requires
+3. Explain, citing the Unitary Operators lesson, why Postulate 4 requires
    unitary operators rather than allowing any invertible operator.
 
    <details className="answer-reveal">
@@ -398,17 +405,14 @@ state, even though they look different as vectors.
    does not conserve length.
 
    The reply that tempts most students is: fine, divide by the norm
-   afterwards. That does restore the number, and it costs more than it
-   looks. The dividing factor depends on which state you started from, so
+   afterwards. That does restore the number, but it costs you linearity. The dividing factor depends on which state you started from, so
    the corrected map is no longer linear. Superposition then breaks:
    evolving $c_1|\psi_1\rangle+c_2|\psi_2\rangle$ stops being the same
    thing as evolving each piece and adding. Every interference result this
    course has built rests on that linearity, and nonlinear quantum
-   evolutions are also known to permit faster-than-light signalling. The
-   patch is worse than the disease.
+   evolutions can permit faster-than-light signaling.
 
-   The precise logic is worth stating in the direction the lesson proved
-   it. Preserving the norm of every vector is equivalent to preserving
+   Preserving the norm of every vector is equivalent to preserving
    every inner product, which is equivalent to $U^\dagger U = I$. So
    unitarity is not one candidate condition among several that happen to
    work. It is a restatement of the requirement itself, which is why
@@ -434,7 +438,7 @@ state, even though they look different as vectors.
    contributions combine before any probability is computed. "Combine
    linearly" is the definition of a vector space's addition, so the state
    set needs an addition operation with a scaling operation beside it.
-   That already rules out labelling a state by one number and calling the
+   That already rules out labeling a state by one number and calling the
    combination "the sum of the labels," because you would still have to
    say what physical state the summed label names, and for a single real
    number the answer runs straight into the next requirement.
@@ -461,9 +465,34 @@ state, even though they look different as vectors.
    alternatives. It fails on the phase: mixing distributions gives
    $P = \lambda P_1 + (1-\lambda)P_2$, which never produces a cross term
    and so can never send a probability to zero where both contributions
-   are positive. Postulate 1 does not just need *a* space with structure;
-   it needs a complex one, and the previous three lessons are the argument
-   for each of those words.
+   are positive. So Postulate 1 needs a space with structure, and a complex
+   one. The Classical States and Observables, From Classical to Quantum
+   Probability and Why Complex Amplitudes? lessons argue for both.
+
+   </details>
+
+5. Take $|\psi\rangle=\tfrac{1}{\sqrt2}(|e_+\rangle+|e_-\rangle)$ and the
+   observable $A$ of the worked example. A classmate says, "Measuring $A$ means
+   applying $A$, so $A|\psi\rangle$ is the state after the measurement."
+   Compute $A|\psi\rangle$ and say what is wrong.
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   $$
+   A|\psi\rangle=\tfrac{1}{\sqrt2}\left(|e_+\rangle-|e_-\rangle\right)
+   $$
+
+   Measuring $A$ never leaves this state behind. It gives $+1$ or $-1$, each
+   with probability $\tfrac12$, and leaves the state in $|e_+\rangle$ or
+   $|e_-\rangle$ to match. $A|\psi\rangle$ is neither of them. Applying an
+   operator is a step in a calculation, for instance on the way to
+   $\langle A\rangle=\langle\psi|A|\psi\rangle=0$, and nothing happens to the
+   system.
+
+   The same goes for energy. $H|\psi\rangle=E|\psi\rangle$ holds only when
+   $|\psi\rangle$ is already an energy eigenstate, and writing $H|\psi\rangle$
+   measures nothing.
 
    </details>
 
@@ -477,20 +506,17 @@ state, even though they look different as vectors.
   $P(\lambda_i)=\lvert\langle e_i\lvert\psi\rangle\rvert^2$, collapsing the
   state to $\lvert e_i\rangle$. **Dynamics**: evolution by a unitary
   operator.
-- Every one of the four is justified by a specific earlier result; none
-  is arbitrary.
+- Each of the four is motivated by a specific earlier result, so none is
+  arbitrary, but none is derived from something deeper.
 - The postulates say nothing about which physical system they apply to;
   that specificity comes from choosing the Hilbert space and operators.
 
-## The same rule with an overall phase attached
+## Challenge: global phase and the Born rule
 
-<ChallengePrompt prompt="Take |ψ'⟩ = e^(iπ/3)|ψ⟩, where |ψ⟩ = cos(π/6)|e₊⟩ + sin(π/6)|e₋⟩ is the worked example's state above. Postulate 1's phase-invariance clause says |ψ'⟩ and |ψ⟩ represent the identical physical situation. Confirm it by computing P(+1) and P(-1) for |ψ'⟩ directly with Postulate 3, and show they land on exactly the same 3:1 split as the worked example.">
-  No new machinery required: Postulate 3's $|\langle e_i|\psi\rangle|^2$ rule, applied to a state carrying an overall phase instead of a new pair of coefficients.
+<ChallengePrompt prompt="Multiply the worked example's state by an overall phase. Postulate 1's phase-invariance clause says the new state is the identical physical situation. Confirm it by computing both outcome probabilities for the new state directly with Postulate 3, and show they land on exactly the same 3:1 split as the worked example.">
+  Take $|\psi'\rangle = e^{i\pi/3}|\psi\rangle$, where
+  $|\psi\rangle = \cos(\pi/6)|e_+\rangle + \sin(\pi/6)|e_-\rangle$, and find
+  $P(+1)$ and $P(-1)$. No new machinery required: Postulate 3's
+  $|\langle e_i|\psi\rangle|^2$ rule, applied to a state carrying an overall
+  phase instead of a new pair of coefficients.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Expectation Values and Uncertainty](/lessons/quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty) uses the postulates
-  just stated to derive the general uncertainty relation between any two
-  observables, which is where the reason position and momentum cannot
-  both be definite at once stops being a slogan and becomes a theorem.
-</NextDiscovery>

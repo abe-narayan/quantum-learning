@@ -1,11 +1,10 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { InteractiveSection } from "@/components/mdx/InteractiveSection";
-import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
-import { CostLandscapeHeatmap } from "@/components/visualizations/CostLandscapeHeatmap";
+import { Figure } from "@/components/figure/Figure";
+import { CostLandscapeHeatmap } from "@/components/visualizations/lazy";
 import { LazyQAOAExplorer } from "@/components/simulators/qaoa-explorer/LazyQAOAExplorer";
 import { qaoaCircuit, expectedCutSize, bruteForceMaxCut } from "@/lib/quantum/qaoa";
-import { GraphDiagram } from "@/components/visualizations/GraphDiagram";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example"
@@ -13,22 +12,15 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const landscapeEdges = [[0, 1], [1, 2], [0, 2]];
 export const landscapeTrueMax = bruteForceMaxCut(3, landscapeEdges);
-export const landscapeBaseline = landscapeEdges.length / 2;
-export const landscapeBetas = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9];
-export const landscapeGammas = Array.from({ length: 41 }, (_, i) => (i / 40) * Math.PI);
-export const landscapeFrames = landscapeBetas.map((beta) => ({
-  paramLabel: `β = ${beta.toFixed(2)}`,
-  series: [
-    {
-      label: "⟨cut⟩(γ) at fixed β",
-      color: "brand",
-      points: landscapeGammas.map((gamma) => ({
-        x: gamma,
-        y: expectedCutSize(qaoaCircuit(3, landscapeEdges, [gamma], [beta]), landscapeEdges)
-      }))
-    }
-  ]
-}));
+
+export const triangleBars = qaoaCircuit(3, landscapeEdges, [0.6], [0.3])
+  .probabilities()
+  .map((p, i) => ({
+    label: i.toString(2).padStart(3, "0"),
+    value: p,
+    highlight: i !== 0 && i !== 7,
+    caption: `${(p * 100).toFixed(i === 0 || i === 7 ? 2 : 1)}%`
+  }));
 
 export const heatmapSteps = 21;
 export const heatmapGrid = Array.from({ length: heatmapSteps }, (_, i) => {
@@ -39,43 +31,39 @@ export const heatmapGrid = Array.from({ length: heatmapSteps }, (_, i) => {
   });
 });
 export const heatmapBestCell = heatmapGrid.flat().reduce((best, cell) => (cell.value > best.value ? cell : best));
-export const heatmapGreenCellCount = heatmapGrid.flat().filter((cell) => cell.value > 1.9).length;
+export const heatmapPeakPointCount = heatmapGrid.flat().filter((cell) => cell.value > 1.9).length;
 
 export const lessonMeta = {
   title: "QAOA: A Worked Max-Cut Example",
   description:
-    "p=1 QAOA run on a triangle graph and a single edge, both reaching within a fraction of a percent of the true brute-force optimum, good parameters found by grid search, then checked against the exact maximum.",
+    "One layer of QAOA on a single edge and on a triangle, with the angles found by grid search.",
   course: "quantum-algorithms-ii",
   module: "qaoa-a-worked-max-cut-example",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 20,
+  estimatedMinutes: 25,
   prerequisites: ["quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization"],
   objectives: [
-    "Run p=1 QAOA on two small graphs and compare the result to the brute-force optimum",
-    "Explain why a grid search over (γ,β) was used to find good parameters, rather than a closed form",
+    "Run $p = 1$ QAOA on two small graphs and compare the result to the brute-force optimum",
+    "Explain what a grid search over $(\\gamma,\\beta)$ does here, and why it stands in for a closed form that exists only for tiny graphs",
     "Identify what changes for a graph large enough that brute force is no longer practical",
   ],
 };
 
 <LessonHook eyebrow="Checked against the true answer">
-Picture splitting a graph's vertices into two teams so that as many edges as possible cross between them: that's Max-Cut. This lesson runs the actual circuit at good parameters and checks the result against the true brute-force answer.
+Take a single edge, then a triangle, and run one layer of QAOA on each with two well-chosen angles. On both graphs the expected cut comes within 0.05% of the best cut there is.
 </LessonHook>
 
-## The mechanism, now pointed at two graphs
+## QAOA on a single edge and a triangle
 
-The last lesson
-built the mechanism (cost phases, then a mixer) that biases the
-circuit's measurement distribution toward good splits, starting from a
-baseline of no optimization at all (expected cut $=|E|/2$). This lesson
-runs it on a triangle and on a
-single edge, and checks the result against `bruteForceMaxCut`, the true
-answer, computable directly since these graphs are small enough to check
-every one of the $2^n$ colorings.
+[QAOA and Combinatorial Optimization](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization)
+built the mechanism, cost phases followed by a mixer, that biases the
+circuit's measurement distribution toward good splits, starting from the
+unoptimized baseline (expected cut $=|E|/2$). Both graphs here are small
+enough to check every one of the $2^n$ colorings, which gives the true
+maximum to compare against.
 
-Before any of that, the target has to be pinned down, and the triangle's
-target is less obvious than it looks. Three vertices, three edges, two
-colors.
+The triangle's target is less obvious than it looks.
 
 <PredictBeforeReveal
   question="A triangle's three vertices are each painted one of two colors. An edge counts as 'cut' when its two ends have different colors. Across every possible 2-coloring, what is the largest number of the three edges that can be cut at once?"
@@ -89,124 +77,107 @@ colors.
   explanation="Three vertices into two colors means two of them share a color, and the edge between that pair is never cut. So 2 is a hard ceiling, and it is reached by any 1-versus-2 split. The tempting answer is 3: paint vertex 0 red and vertices 1 and 2 blue, and edges (0,1) and (0,2) do cross, but edge (1,2) has blue at both ends. Cutting all three would require 2-coloring an odd cycle, which is impossible. Max-Cut on a triangle is 2, and that is the number every result below is measured against."
 />
 
-So $2$ is the target and $|E|/2 = 1.5$ is what an unoptimized coin flip
-gets. The rest of this lesson runs the actual numbers, on two
-graphs, and you can explore the cost landscape driving them yourself a
-bit further down.
+An unoptimized coin flip on the same triangle cuts $|E|/2 = 1.5$ edges on
+average.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f6/Alice_and_Bob_Cryostat.jpg"
-  alt="A quantum computer cryostat in the Alice & Bob laboratory"
-  caption="A real quantum-computing cryostat, the kind of cooling apparatus that houses the physical qubits a QAOA circuit like this lesson's worked examples would run on outside of simulation."
-  credit="Nilhope"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Alice_and_Bob_Cryostat.jpg"
-  license="CC BY-SA 4.0"
-/>
-
-## One edge, one triangle, and one grid search
+## Results at p = 1
 
 ### Single edge (2 nodes, 1 edge)
 
-True maximum: `bruteForceMaxCut(2, [[0,1]])` $=1$ (cutting the one edge is
+True maximum: $1$ (cutting the one edge is
 trivially achievable, color the two nodes differently). A grid search
 over $\gamma,\beta\in(0,\pi)$ found $\gamma\approx1.55,\ \beta\approx0.40$
-gives `expectedCutSize` $\approx0.9997$, within $0.03\%$ of the true
+gives an expected cut size $\approx0.9997$, within $0.03\%$ of the true
 maximum, using a single layer.
 
 ### Triangle (3 nodes, all 3 edges)
 
-True maximum: `bruteForceMaxCut(3, [[0,1],[1,2],[0,2]])` $=2$ (any
-single-vertex-vs-two-vertex split cuts exactly 2 of the 3 edges. A
-triangle can never have all 3 edges cut simultaneously, since that would
-need a proper 2-coloring of an odd cycle, impossible). A grid search found
-$\gamma\approx0.6,\ \beta\approx0.3$ gives `expectedCutSize`
+True maximum: $2$ (any
+single-vertex-vs-two-vertex split cuts exactly 2 of the 3 edges, and cutting
+all 3 would need a proper 2-coloring of an odd cycle, which doesn't
+exist). A grid search found
+$\gamma\approx0.6,\ \beta\approx0.3$ gives an expected cut size
 $\approx1.999$, within $0.05\%$ of the true maximum $2$, again at
 $p=1$.
 
-Every optimal triangle coloring is a 1-vertex-vs-2-vertex split (the
-"pigeonhole" argument below explains why 2 is the
-ceiling); the grid-searched parameters push the circuit's measured
-distribution to land on one of these split colorings almost every time:
+Every optimal triangle coloring is a 1-vertex-vs-2-vertex split, and the
+grid-searched parameters push the circuit's measured
+distribution to land on one of these split colorings almost every time. Here
+is the whole distribution at $\gamma=0.6$, $\beta=0.3$:
 
-<GraphDiagram
-  nodes={[
-    { id: "0", x: 0.5, y: 0.1, group: 0 },
-    { id: "1", x: 0.15, y: 0.9, group: 1 },
-    { id: "2", x: 0.85, y: 0.9, group: 1 }
-  ]}
-  edges={[
-    { from: "0", to: "1", cut: true },
-    { from: "0", to: "2", cut: true },
-    { from: "1", to: "2", cut: false }
-  ]}
-  ariaLabel="Triangle graph at the optimal Max-Cut split found by the grid search, cutting exactly 2 of 3 edges"
-/>
+<Figure caption="Probabilities computed from the state vector. The six splits are equal by the symmetry of the triangle, and 000 and 111 are small but not zero.">
+  <BarChart
+    xName="coloring"
+    yName="probability"
+    percent
+    bars={triangleBars}
+    maxValue={0.2}
+    ariaLabel="Probability of each of the eight triangle colorings at gamma 0.6 and beta 0.3: the six splits are each about one sixth, or 17%, and 000 and 111 are almost zero"
+  />
+</Figure>
 
-### Why grid search, not a closed form
+### Grid search and the one-layer closed form
 
-Unlike <Term id="vqe">VQE</Term>'s smooth, exactly-solvable single-qubit landscape, QAOA's
-$(\gamma,\beta)$ cost landscape for even a small graph has no simple
-closed-form optimum. Real QAOA implementations typically use gradient
+For one layer on these two graphs the landscape does have a closed form.
+With $C=\sum(1-Z_iZ_j)/2$, $U_C=e^{-i\gamma C}$ and $U_B=e^{-i\beta\sum_iX_i}$ as in
+[QAOA and Combinatorial Optimization](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization),
+the single edge gives
+$\langle C\rangle=\tfrac12+\tfrac12\sin4\beta\,\sin\gamma$, and the triangle gives
+three times $\tfrac12+\tfrac14\sin4\beta\,\sin2\gamma-\tfrac12\sin^22\beta\,\sin^2\gamma$.
+Both agree with a direct state-vector computation (the triangle formula to
+$10^{-15}$ over a $41\times41$ grid). For larger or less symmetric graphs no formula this
+short is practical, and real QAOA implementations typically use gradient
 descent or Bayesian optimization over $(\gamma,\beta)$, run alongside the
 quantum circuit in the classical part of the hybrid loop. A grid search
-is the smallest honest substitute for that outer loop. It is not a full
-classical optimizer, but it finds good parameters, and it finds them by
-evaluating the same `qaoaCircuit` and `expectedCutSize` functions a real
-optimizer would call.
+is a small stand-in for that outer loop. It is not a full
+classical optimizer, but like one it finds good parameters by
+evaluating the expected cut, here at every point of a grid.
 
-Here is the whole $21\times21$ grid at once, the surface a real optimizer
+Here is the whole $21\times21$ grid at once, the surface an optimizer
 has to navigate:
 
 <CostLandscapeHeatmap
   grid={heatmapGrid}
-  thetaLabel="γ"
-  phiLabel="β"
-  thetaMaxLabel="π"
-  phiMaxLabel="π"
+  levels={[0.5, 1, 1.75, 1.9]}
+  thetaLabel="cost angle γ, radians"
+  phiLabel="mixer angle β, radians"
   valueLabel="⟨cut⟩"
   goal="max"
   exactMin={landscapeTrueMax}
-  exactLabel="true max (brute force)"
-  ariaLabel="Heatmap of expected triangle cut size over a 21 by 21 grid of cost angle gamma and mixer angle beta, both ranging from 0 to pi, with the grid's best cell marked and compared to the true brute-force maximum"
+  exactLabel="true maximum"
+  ariaLabel="Contour map of the expected triangle cut size over cost angle gamma and mixer angle beta, both from 0 to pi, with contour lines at 0.5, 1, 1.75 and 1.9. Four separate small loops at 1.9 surround four equal peaks."
 />
 
-This $21\times21$ grid's own best cell sits at $\gamma\approx$
+This $21\times21$ grid's best point sits at $\gamma\approx$
 {heatmapBestCell.theta.toFixed(2)}, $\beta\approx$
 {heatmapBestCell.phi.toFixed(2)}, giving $\langle\text{cut}\rangle\approx$
-{heatmapBestCell.value.toFixed(4)}. That is the grid's nearest available
-point to the $\gamma\approx0.6,\beta\approx0.3$ region singled out below:
-the same region, reached by a coarse search instead of a fine one. What
-the grid adds is a warning about how alone that peak is. Three other cells
+{heatmapBestCell.value.toFixed(4)}. That is the coarse grid's nearest
+point to the $\gamma\approx0.6,\beta\approx0.3$ region found above. The
+grid also shows that this peak is not alone. Three other points
 tie with it to four decimal places, symmetry images of it under
 $\gamma\to\pi-\gamma$ paired with $\beta\to\pi/2-\beta$, and under
-$\beta\to\beta+\pi/2$; the `.reduce` above reports whichever of the four
-it happened to reach first. {heatmapGreenCellCount} of the
-{heatmapSteps * heatmapSteps} grid cells exceed
-$\langle\text{cut}\rangle=1.9$, and they sit in four separate green
-patches scattered across the landscape.
+$\beta\to\beta+\pi/2$; the search reports whichever of the four
+it reaches first. {heatmapPeakPointCount} of the
+{heatmapSteps * heatmapSteps} grid points exceed
+$\langle\text{cut}\rangle=1.9$, and they sit inside the four separate loops
+drawn at 1.9.
 
-<InteractiveSection title="A bumpy landscape, not a single peak" description="Slide β across the values a grid search would try. Each curve sweeps γ continuously at that fixed β for the real triangle circuit, which is a horizontal slice through the heatmap above. The curve bumps up and down rather than showing one obvious peak, and which β gives the best peak height changes as you slide. That is why a 2D grid was needed rather than a 1D formula. At β=0.30 the curve's peak sits at the grid-searched γ≈0.6, brushing the true maximum (dashed line at 2) and matching the ≈1.999 result quoted above.">
-  <ParametricCurve
-    frames={landscapeFrames}
-    sliderLabel="mixer angle β"
-    referenceLines={[{ y: landscapeTrueMax, label: "true max = 2" }, { y: landscapeBaseline, label: "baseline |E|/2 = 1.5" }]}
-    ariaLabel="Expected triangle cut size as a function of the cost angle γ, for several fixed mixer angles β, showing the QAOA cost landscape's bumpy, non-closed-form shape"
-  />
-</InteractiveSection>
-
-<InteractiveSection title="Search the full (γ,β) landscape yourself" description="The curves above sliced the landscape at seven fixed β values. Here both γ and β are free. Drag either slider and watch the triangle's most-likely measured coloring, expected cut ⟨C⟩, and approximation ratio update against the real bruteForceMaxCut optimum. Try finding the γ≈0.6, β≈0.3 region by feel, then switch the preset to the single edge and see whether its γ≈1.55, β≈0.40 optimum is easier or harder to land on. Note how much of the space is mediocre: this is the search a classical optimizer has to do, on every problem instance, before the quantum circuit is worth running.">
+<InteractiveSection title="Search the full $(\gamma,\beta)$ landscape yourself" description="On the triangle, move the point toward $\gamma \approx 0.6$, $\beta \approx 0.3$, then choose Edge and look near $\gamma \approx 1.55$, $\beta \approx 0.40$. Average ÷ best is the approximation ratio.">
   <LazyQAOAExplorer />
 </InteractiveSection>
 
-## Close but not exact, the honest signature
+## Why the grid search stops short of the maximum
 
-Both results land close to, but not exactly at, the true maximum: the
-honest, typical signature of a heuristic algorithm at low <Term id="circuit-depth">circuit depth</Term>
-($p=1$). Real <Term id="qaoa">QAOA</Term> research studies how the approximation ratio (achieved
-cut ÷ true maximum) improves as $p$ grows, and whether it can be pushed
-arbitrarily close to $1$ for hard instances, an open, actively studied
-question this course's two small worked examples can illustrate the
-flavor of but not settle.
+Both results land close to, but not exactly at, the true maximum. For these two
+graphs the gap comes from the grid's resolution, not from the circuit: the closed forms above
+reach the maximum exactly, at $\gamma=\pi/2$, $\beta=\pi/8$ for the single edge and at
+$\gamma=\arctan(1/\sqrt2)\approx0.6155$, $\beta=\gamma/2$ for the triangle. On larger graphs a
+<Term id="circuit-depth">shallow</Term> $p=1$ circuit generally cannot
+reach the maximum, and <Term id="qaoa">QAOA</Term> research studies how the approximation ratio (achieved
+cut ÷ true maximum) improves as $p$ grows. On any fixed graph the best
+achievable ratio tends to $1$ as $p\to\infty$; how large $p$ must be for
+hard instances as graphs grow is an open question these two small examples
+cannot settle.
 
 ## Why no odd cycle can be fully cut
 
@@ -216,20 +187,20 @@ fully cut" fact used above.**
 A triangle's 3 vertices, 2-colored, must have at least two vertices
 sharing a color (pigeonhole: 3 vertices, 2 colors). The edge between those
 two same-colored vertices is *not* cut. So at most 2 of the 3 edges can
-ever be cut, confirming `bruteForceMaxCut`'s answer of $2$ from a
+ever be cut, confirming the maximum of $2$ from a
 structural argument, not just by checking all 8 colorings by computer.
 
-## Small and simple does not generalize
+## Do these results carry over to large graphs?
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming QAOA's near-100% result here generalizes to larger, harder
-graphs.** Both worked examples are small and structurally simple. Real
-Max-Cut instances at meaningful scale are NP-hard, and QAOA's
+graphs.** Both worked examples are small and structurally simple. Max-Cut
+in general is NP-hard, and QAOA's
 approximation ratio in practice depends heavily on graph structure and
-circuit depth $p$, not guaranteed to stay this close to optimal.
+circuit depth $p$ and is not guaranteed to stay this close to optimal.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating the grid-search parameters as universal.** $\gamma\approx0.6,
 \beta\approx0.3$ was good specifically for the triangle;
 $\gamma\approx1.55,\beta\approx0.4$ was good specifically for the single
@@ -237,7 +208,7 @@ edge. Different graphs need their own optimized parameters, found fresh
 each time.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the pigeonhole argument from the worked example, explain why
    *any* odd cycle (not just a triangle) has a Max-Cut strictly less than
@@ -248,37 +219,35 @@ each time.
    <summary>Answer</summary>
 
    Cutting *every* edge of a graph means giving the two endpoints of each
-   edge different colours, which is exactly a proper 2-colouring. Walk
-   around a cycle of length $n$ and the colours must alternate, so the
-   vertices at even positions share one colour and those at odd positions
+   edge different colors, which is exactly a proper 2-coloring. Walk
+   around a cycle of length $n$ and the colors must alternate, so the
+   vertices at even positions share one color and those at odd positions
    share the other. Returning to the start after $n$ steps demands that
    position $n$ and position $0$ differ, and they differ only when $n$ is
    even. For odd $n$ the walk arrives back at the starting vertex with the
-   colour it would have to differ from, a contradiction, so at least one
+   color it would have to differ from, a contradiction, so at least one
    edge has matching endpoints and Max-Cut $< n$.
 
    The pigeonhole version for the triangle is the $n=3$ case: three
-   vertices into two colours forces two to share, and the edge between
+   vertices into two colors forces two to share, and the edge between
    that pair is uncut.
 
    The exact answer is $2k$ for a cycle with $2k+1$ edges: exactly one
-   edge must go uncut, and one is achievable, by alternating colours all
+   edge must go uncut, and one is achievable, by alternating colors all
    the way around and letting the single closing edge match.
-   `bruteForceMaxCut` confirms it at every size checked: $n=3$ gives $2$,
+   Brute force confirms it at every size checked: $n=3$ gives $2$,
    $n=5$ gives $4$, $n=7$ gives $6$. The triangle is $k=1$, so $2$, which
-   is the target the whole lesson measures against.
+   is the triangle's target above.
 
-   Worth noticing what this does to the baseline comparison. An odd cycle
+   For the baseline comparison, an odd cycle
    with $2k+1$ edges has a random-guessing baseline of $(2k+1)/2$ and a
    ceiling of $2k$, so as the cycle grows the ratio ceiling-to-baseline
-   approaches $2$ but the *absolute* headroom grows without bound. Small
-   odd cycles are the hardest case for the approximation ratio and the
-   easiest for absolute error.
+   approaches $2$ and the *absolute* headroom grows without bound.
 
-   The wrong turn is concluding that odd cycles are hard instances for
-   Max-Cut. They are not: the answer is $2k$, computable by inspection at
-   any size. What they are is instances where the obvious upper bound
-   $|E|$ is not achievable, which is what makes them a useful check on any
+   Concluding that odd cycles are hard instances for
+   Max-Cut is a mistake. They are not: the answer is $2k$, computable by inspection at
+   any size. They are instances where the obvious upper bound
+   $|E|$ is not achievable, which makes them a useful check on any
    algorithm that would otherwise report the trivial ceiling.
 
    </details>
@@ -290,16 +259,15 @@ each time.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Yes. The colouring $z=0101$ cuts all four edges, and
-   `bruteForceMaxCut(4, square)` returns $4$, the full edge count.
+   Yes. The coloring $z=0101$ cuts all four edges, the full edge count.
 
    Check each edge against $z=0101$, reading the bits as vertices
    $0,1,2,3$ in order. Edge $(0,1)$: bits $0$ and $1$, different, cut.
    Edge $(1,2)$: bits $1$ and $0$, cut. Edge $(2,3)$: bits $0$ and $1$,
    cut. Edge $(3,0)$: bits $1$ and $0$, cut. All four.
 
-   The contrast with question 1 is the point. The square is an *even*
-   cycle, so alternating colours closes up consistently when the walk
+   Unlike the odd cycles of question 1, the square is an *even*
+   cycle, so alternating colors closes up consistently when the walk
    returns to the start, and the parity obstruction that costs an odd
    cycle one edge simply is not there. The general statement is that a
    graph admits a perfect cut exactly when it is bipartite, and a cycle is
@@ -308,18 +276,18 @@ each time.
    Note also that the complement $z=1010$ works identically, as it must:
    swapping the two groups leaves every edge's cut status unchanged. Every
    Max-Cut solution comes in such a pair, which is why the QAOA
-   distribution in this lesson always shows optimal colourings in
+   distribution always shows optimal colorings in
    symmetric pairs rather than singling one out.
 
-   The wrong turn is generalizing from the triangle that "some edge always
-   has to give". That is a fact about odd cycles, not about graphs, and
-   the square with the same baseline of $|E|/2=2$ reaches double it. A
-   quick check on whether the graph is bipartite tells you the ceiling
-   before any circuit is run.
+   Generalizing from the triangle that "some edge always
+   has to give" is wrong. That is a fact about odd cycles, not about graphs, and
+   the square, with a baseline of $|E|/2=2$, reaches double that. A
+   quick check on whether the graph is bipartite tells you, before any
+   circuit is run, whether every edge can be cut.
 
    </details>
 
-3. Why does `expectedCutSize` need to average over *all* measurement
+3. Why does the expected cut size need to average over *all* measurement
    outcomes (weighted by probability) rather than just checking the most
    likely one?
 
@@ -329,7 +297,7 @@ each time.
    Because the quantity QAOA optimizes is $\langle C\rangle$, the
    expectation of the cost Hamiltonian, and an expectation is by
    definition $\sum_z P(z)\,\mathrm{cut}(z)$ over every outcome. That is
-   also the physically honest number: run the circuit once and you get one
+   also the physically meaningful number: run the circuit once and you get one
    sampled $z$, so the average cut you achieve over many shots is exactly
    this weighted sum, not the cut of the modal outcome.
 
@@ -341,7 +309,7 @@ each time.
    peak. Report only the top outcome and you would be describing a
    distribution the circuit does not have. It can also flatter a bad
    circuit, since a state with a slim plurality on the true optimum and
-   the rest on terrible colourings would look perfect while performing
+   the rest on terrible colorings would look perfect while performing
    near the baseline.
 
    The expectation is also what makes the classical optimizer's job
@@ -351,7 +319,7 @@ each time.
    that jumps whenever the argmax changes and is flat in between, which
    gives an optimizer nothing to follow.
 
-   The wrong turn is thinking that because you only get one sample per
+   It is tempting to think that because you only get one sample per
    run, only the best outcome matters. In practice you take many samples
    and can keep the best cut you ever saw, which is a legitimate and
    different figure of merit. But that is a statement about
@@ -360,8 +328,8 @@ each time.
 
    </details>
 
-4. What would need to change about this lesson's approach, not
-   necessarily in detail, just in kind, to handle a graph with, say, 20
+4. What would need to change about the approach above, in kind if not in
+   detail, to handle a graph with, say, 200
    nodes, where brute-force checking is no longer practical?
 
    <details className="answer-reveal">
@@ -369,23 +337,24 @@ each time.
 
    Three things, in increasing order of difficulty.
 
-   First, **the ground truth goes away**. `bruteForceMaxCut` checks all
-   $2^n$ colourings, which is a million at $n=20$ and still fine, but
-   hopeless by $n=50$. Without it there is no "true maximum" to divide by,
-   so the approximation ratio becomes unmeasurable and the honest report
+   First, **the ground truth goes away**. Brute force checks all
+   $2^n$ colorings, which is a million at $n=20$ and still fine, but
+   hopeless long before $n=200$. Exact branch-and-bound solvers reach much
+   further than brute force, to graphs of around a hundred vertices, but
+   they run out too. Without an exact optimum there is no "true maximum" to
+   divide by, so the approximation ratio can only be bounded and the report
    changes to a comparison against a classical heuristic, typically the
    Goemans-Williamson semidefinite relaxation with its $0.878$ guarantee,
    rather than against the optimum.
 
-   Second, **the grid search goes away**. This lesson found
+   Second, **the grid search goes away**. The search above found
    $\gamma\approx0.6,\beta\approx0.3$ by sweeping a two-dimensional grid,
    which works because $p=1$ has two parameters. At $p$ layers there are
    $2p$ of them, and a grid over $2p$ dimensions is exponential in $p$. A
-   real implementation runs an actual classical optimizer on the
-   parameters, which is the outer loop the capstone's accounting table
-   lists as scoped out here.
+   full implementation runs a classical optimizer on the
+   parameters as its outer loop.
 
-   Third, **the state vector goes away**. This lesson computes
+   Third, **the state vector goes away**. The simulation here computes
    $\langle C\rangle$ exactly from all $2^n$ amplitudes. On hardware you
    cannot see amplitudes at all: you sample measurement outcomes and
    estimate the expectation from a finite number of shots, which
@@ -393,16 +362,18 @@ each time.
    very quantity the optimizer is descending. Optimizing a noisy objective
    is a different problem from optimizing an exact one, and it is where
    much of the practical difficulty in NISQ-era variational algorithms
-   actually lives.
+   lives.
 
    What does *not* change is the circuit. $U_C$ is still one two-qubit
    rotation per edge and $U_B$ is still one single-qubit rotation per
-   vertex, both of depth independent of $n$. The quantum part scales
-   gracefully; the scaffolding around it is what has to be rebuilt.
+   vertex. The mixer has depth one, and the cost layer's depth is set by how
+   many edges meet at a vertex (at least the largest degree), not by the
+   size of the state space. The quantum part scales well; the classical work
+   around it is what has to be rebuilt.
 
-   The wrong turn is answering "use more qubits and more layers". More
-   layers without re-optimized parameters demonstrably makes things worse,
-   as the capstone's depth sweep shows, and more qubits without a
+   Answering "use more qubits and more layers" is wrong. More
+   layers without re-optimized parameters can make things worse, as the
+   capstone's depth sweep shows, and more qubits without a
    replacement for brute force means you can no longer tell whether the
    answer is any good.
 
@@ -414,17 +385,9 @@ each time.
 
 - $p=1$ QAOA reaches $\approx99.97\%$ of the true maximum for a single
   edge and $\approx99.95\%$ for a triangle, at grid-searched parameters.
-- A grid search stands in for QAOA's real classical outer-loop optimizer,
-  honestly scoped as a substitute, not a full implementation.
-- Both results are checked against `bruteForceMaxCut`, itself only
-  practical because these graphs are small, a real limitation that
-  doesn't affect QAOA's own circuit, only this course's ability to verify
-  it by brute force.
-
-## Two bets on different hardware
-
-<NextDiscovery>
-Next, the capstone: [Hybrid Algorithms, NISQ, and Honest Scope](/lessons/quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope), which
-places Shor's algorithm and the VQE/QAOA family side by side against what
-today's actual quantum hardware can and can't do.
-</NextDiscovery>
+- A grid search stands in for QAOA's classical outer-loop optimizer; it is
+  not a full implementation of one. For these two graphs a closed form
+  also exists and reaches the maximum exactly.
+- Both results are checked against the brute-force maximum, which is only
+  practical because these graphs are small. That limit doesn't affect
+  QAOA's own circuit, only our ability to verify it by brute force.

@@ -7,6 +7,8 @@ import { GLOSSARY_TERMS } from "../glossary";
 import { CONCEPT_NODES } from "../concepts";
 import { CURRENT_QUANTUM_META } from "../currentQuantum/metaRegistry";
 import { PROBLEM_METAS } from "@/lib/problems/problemMeta.generated";
+import { SIMULATORS, SIMULATOR_GROUPS } from "@/lib/simulators";
+import { unpackIndex, type PackedIndex } from "@/lib/search/pack";
 
 /**
  * ============================================================
@@ -55,7 +57,6 @@ const ROOT = process.cwd();
 const LESSONS_ROOT = path.join(ROOT, "src/content/lessons");
 const CONTENT_ROOT = path.join(ROOT, "src/content");
 const APP_ROOT = path.join(ROOT, "src/app");
-const SIMULATORS_PAGE = path.join(APP_ROOT, "simulators/page.tsx");
 const CONCEPTS_SOURCE = path.join(ROOT, "src/lib/content/concepts.ts");
 
 function walk(dir: string, extensions: string[], out: string[] = []): string[] {
@@ -100,50 +101,20 @@ const CONCEPT_IDS = new Set(CONCEPT_NODES.map((node) => node.id));
 const PROBLEM_SLUGS = new Set(PROBLEM_METAS.map((meta) => meta.slug));
 
 /**
- * The `/simulators` page addresses two different kinds of thing by id —
- * each instrument's mount (`<div id={id}>`, from `SIMULATOR_INDEX`) and each
- * group heading (`<section id={group.id}>`, from `SIMULATOR_GROUPS`) — and
- * both are legitimate `/simulators#…` targets. They are kept apart here
- * because only the *instruments* can be orphaned: a group heading is the
- * page's own internal structure and is not something a lesson would ever be
- * expected to link.
- *
- * Read by regex rather than by importing the page, which pulls in fourteen
- * lazy simulator bundles. The two id lists are separated by slicing the
- * source at the two `const` declarations; the id pattern itself uses
- * `[ \t]` rather than `\s` so a match can never span lines and swallow an
- * instrument id into the group list (which would silently defang the
- * orphan check below).
+ * Simulators are addressed two ways: each has its own page at
+ * `/simulators/<id>`, and each group heading on the index is an anchor,
+ * `/simulators#<group>`. A link to a simulator written the old way, as an
+ * anchor on the index, is reported as broken.
  */
-function simulatorSections(): { instruments: Set<string>; groups: Set<string>; all: Set<string> } {
-  const source = read(SIMULATORS_PAGE);
-  const indexAt = source.indexOf("const SIMULATOR_INDEX");
-  const groupsAt = source.indexOf("const SIMULATOR_GROUPS");
-  if (indexAt < 0 || groupsAt < 0 || groupsAt < indexAt) {
-    throw new Error(
-      "Could not find `const SIMULATOR_INDEX` … `const SIMULATOR_GROUPS` in src/app/simulators/page.tsx — " +
-        "the page was restructured and this parser must be updated, otherwise every /simulators#anchor check " +
-        "below passes by rejecting nothing."
-    );
-  }
-  const idsIn = (text: string) =>
-    new Set([...text.matchAll(/^[ \t]*id: "([a-z0-9-]+)",$/gm)].map((match) => match[1]));
-
-  const instruments = idsIn(source.slice(indexAt, groupsAt));
-  const groups = idsIn(source.slice(groupsAt));
-  return { instruments, groups, all: new Set([...instruments, ...groups]) };
-}
-
-function simulatorAnchorIds(): Set<string> {
-  return simulatorSections().all;
-}
+const SIMULATOR_IDS = new Set<string>(SIMULATORS.map((simulator) => simulator.id));
+const SIMULATOR_GROUP_IDS = new Set<string>(SIMULATOR_GROUPS.map((group) => group.id));
 
 /**
  * The `SimulatorId` union as authored in concepts.ts.
  *
  * TypeScript checks that a `simulatorId` field spells one of these; nothing
- * checks that the union itself still matches the page. A member that no
- * longer exists on `/simulators` is a dangling anchor that typechecks.
+ * checks that the union itself still matches the registry. A member with no
+ * entry there is a dangling link that typechecks.
  */
 function declaredSimulatorIds(): string[] {
   const block = read(CONCEPTS_SOURCE).match(/export type SimulatorId =([\s\S]*?);/);
@@ -179,7 +150,7 @@ type InternalLink = {
 /**
  * Every site-internal link written in the MDX corpus: markdown
  * `[text](/path)` and raw `href="/path"` inside JSX. Both forms are checked
- * because lesson content uses both (`<NextDiscovery>` bodies are markdown;
+ * because lesson content uses both (prose links are markdown;
  * a few components take an href attribute).
  */
 function collectMdxLinks(): InternalLink[] {
@@ -221,7 +192,7 @@ function collectLiteralSourceLinks(): InternalLink[] {
   for (const file of files) {
     const source = read(file);
     for (const match of source.matchAll(
-      /["'`](\/lessons\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+|\/courses\/[a-z0-9-]+|\/problems\/[a-z0-9-]+)(#[a-z0-9-]+)?["'`]/g
+      /["'`](\/lessons\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+|\/courses\/[a-z0-9-]+|\/problems\/[a-z0-9-]+|\/simulators\/[a-z0-9-]+)(#[a-z0-9-]+)?["'`]/g
     )) {
       links.push({
         href: match[1] + (match[2] ?? ""),
@@ -235,11 +206,7 @@ function collectLiteralSourceLinks(): InternalLink[] {
 }
 
 /** Resolves one internal link; returns a human-readable reason, or null. */
-function brokenReason(
-  link: InternalLink,
-  simulatorIds: Set<string>,
-  routes: Set<string>
-): string | null {
+function brokenReason(link: InternalLink, routes: Set<string>): string | null {
   const { pathname, hash } = link;
 
   if (pathname.startsWith("/lessons/")) {
@@ -254,11 +221,19 @@ function brokenReason(
   }
   if (pathname.startsWith("/problems/")) {
     const slug = pathname.slice("/problems/".length);
+    // A page of its own beside the problems, such as /problems/weekly.
+    if (fs.existsSync(path.join(APP_ROOT, "problems", slug, "page.tsx"))) return null;
     if (!PROBLEM_SLUGS.has(slug)) return `no problem "${slug}" exists in the registry`;
     return null;
   }
+  if (pathname.startsWith("/simulators/")) {
+    const id = pathname.slice("/simulators/".length);
+    if (!SIMULATOR_IDS.has(id)) return `no simulator "${id}" exists in the registry`;
+    return null;
+  }
   if (pathname === "/simulators" && hash) {
-    if (!simulatorIds.has(hash)) return `/simulators has no section with id "${hash}"`;
+    if (SIMULATOR_IDS.has(hash)) return `link the simulator's own page, /simulators/${hash}`;
+    if (!SIMULATOR_GROUP_IDS.has(hash)) return `/simulators has no section with id "${hash}"`;
     return null;
   }
   if (pathname === "/glossary" && hash) {
@@ -266,7 +241,7 @@ function brokenReason(
     return null;
   }
   if (pathname === "/learn" && hash) {
-    // CurriculumExplorer renders `<section id={pillar.slug}>` per pillar.
+    // /learn renders one section per track, with the track's slug as its id.
     if (!PILLAR_SLUGS.has(hash)) return `/learn has no anchor "${hash}" (its anchors are pillar slugs)`;
     return null;
   }
@@ -277,7 +252,6 @@ function brokenReason(
 
 describe("every internal link in the MDX corpus resolves", () => {
   const links = collectMdxLinks();
-  const simulatorIds = simulatorAnchorIds();
   const routes = staticRoutes();
 
   it("finds the links to check (guards the guard)", () => {
@@ -294,7 +268,7 @@ describe("every internal link in the MDX corpus resolves", () => {
   it("points every /lessons/… link at a lesson that exists", () => {
     const broken = links
       .filter((link) => link.pathname.startsWith("/lessons/"))
-      .map((link) => ({ link, reason: brokenReason(link, simulatorIds, routes) }))
+      .map((link) => ({ link, reason: brokenReason(link, routes) }))
       .filter(({ reason }) => reason !== null)
       .map(({ link, reason }) => `${link.where}  ${link.href} — ${reason}`);
 
@@ -307,7 +281,7 @@ describe("every internal link in the MDX corpus resolves", () => {
   it("points every #anchor link at an anchor that exists", () => {
     const broken = links
       .filter((link) => link.hash !== "")
-      .map((link) => ({ link, reason: brokenReason(link, simulatorIds, routes) }))
+      .map((link) => ({ link, reason: brokenReason(link, routes) }))
       .filter(({ reason }) => reason !== null)
       .map(({ link, reason }) => `${link.where}  ${link.href} — ${reason}`);
 
@@ -320,7 +294,7 @@ describe("every internal link in the MDX corpus resolves", () => {
   it("points every other internal link at a real route", () => {
     const broken = links
       .filter((link) => !link.pathname.startsWith("/lessons/") && link.hash === "")
-      .map((link) => ({ link, reason: brokenReason(link, simulatorIds, routes) }))
+      .map((link) => ({ link, reason: brokenReason(link, routes) }))
       .filter(({ reason }) => reason !== null)
       .map(({ link, reason }) => `${link.where}  ${link.href} — ${reason}`);
 
@@ -346,13 +320,12 @@ describe("every internal link in the MDX corpus resolves", () => {
 
 describe("every literal internal path hard-coded in TS/TSX source resolves", () => {
   const links = collectLiteralSourceLinks();
-  const simulatorIds = simulatorAnchorIds();
   const routes = staticRoutes();
 
   it("finds hand-written literal paths to check (guards the guard)", () => {
-    // 16 distinct literal lesson paths on 2026-08-29 — most of them
-    // `/simulators`'s per-instrument "the lesson that introduces this"
-    // links, which nothing else validates.
+    // 16 distinct literal lesson paths on 2026-08-29 — most of them the
+    // simulator registry's "the lesson that introduces this" links, which
+    // nothing else validates.
     expect(
       links.length,
       "found no literal /lessons|/courses|/problems paths in TS/TSX — collectLiteralSourceLinks() has rotted"
@@ -361,7 +334,7 @@ describe("every literal internal path hard-coded in TS/TSX source resolves", () 
 
   it("resolves every one of them", () => {
     const broken = links
-      .map((link) => ({ link, reason: brokenReason(link, simulatorIds, routes) }))
+      .map((link) => ({ link, reason: brokenReason(link, routes) }))
       .filter(({ reason }) => reason !== null)
       .map(({ link, reason }) => `${link.where}  ${link.href} — ${reason}`);
 
@@ -372,64 +345,45 @@ describe("every literal internal path hard-coded in TS/TSX source resolves", () 
   });
 });
 
-describe("every simulator reference points at a real instrument on /simulators", () => {
-  const sections = simulatorSections();
-  const anchors = sections.all;
-
-  it("finds the instrument ids on the page (guards the guard)", () => {
-    // Fourteen instruments and five group headings on 2026-08-29, parsed
-    // separately so a parser that merged the two could never quietly turn
-    // the orphan check below into a no-op.
-    expect(sections.instruments.size, "parsed no ids out of SIMULATOR_INDEX").toBeGreaterThanOrEqual(14);
-    expect(sections.groups.size, "parsed no ids out of SIMULATOR_GROUPS").toBeGreaterThanOrEqual(3);
-    for (const groupId of sections.groups) {
-      expect(
-        sections.instruments.has(groupId),
-        `"${groupId}" was parsed as both an instrument and a group — the id parser is matching across declarations`
-      ).toBe(false);
-    }
+describe("every simulator reference points at a real simulator page", () => {
+  it("never gives a group anchor the same id as a simulator", () => {
+    for (const groupId of SIMULATOR_GROUP_IDS) expect(SIMULATOR_IDS.has(groupId), groupId).toBe(false);
   });
 
-  it("backs every member of the SimulatorId union with a section on the page", () => {
+  it("backs every member of the SimulatorId union with a page", () => {
     // `SimulatorId` is a string union, so TypeScript catches a misspelling
-    // at a `simulatorId:` call site — but not a union member whose section
-    // has since been renamed or removed on `/simulators`. That combination
-    // typechecks and links nowhere.
+    // at a `simulatorId:` call site — but not a union member the registry
+    // no longer lists. That combination typechecks and links nowhere.
     const declared = declaredSimulatorIds();
     expect(declared.length, "parsed no members out of the SimulatorId union").toBeGreaterThan(10);
-    const missing = declared.filter((id) => !anchors.has(id));
-    expect(
-      missing,
-      "these SimulatorId members have no matching section on /simulators — every /simulators#<id> built from them scrolls nowhere"
-    ).toEqual([]);
+    const missing = declared.filter((id) => !SIMULATOR_IDS.has(id));
+    expect(missing, "these SimulatorId members have no page: /simulators/<id> would 404").toEqual([]);
   });
 
   it("resolves every concept node's and glossary term's simulatorId", () => {
     const broken = [
-      ...CONCEPT_NODES.filter((node) => node.simulatorId && !anchors.has(node.simulatorId)).map(
+      ...CONCEPT_NODES.filter((node) => node.simulatorId && !SIMULATOR_IDS.has(node.simulatorId)).map(
         (node) => `concept "${node.id}" -> "${node.simulatorId}"`
       ),
-      ...GLOSSARY_TERMS.filter((term) => term.simulatorId && !anchors.has(term.simulatorId)).map(
+      ...GLOSSARY_TERMS.filter((term) => term.simulatorId && !SIMULATOR_IDS.has(term.simulatorId)).map(
         (term) => `glossary "${term.id}" -> "${term.simulatorId}"`
       ),
     ];
     expect(
       broken,
-      "the concept panel and the glossary entry both render this as a `/simulators#<id>` link — a stale id renders a link that goes nowhere"
+      "the concept panel and the glossary entry both render this as a `/simulators/<id>` link — a stale id renders a link that goes nowhere"
     ).toEqual([]);
   });
 
   it("has at least one lesson, concept or glossary entry pointing at every instrument", () => {
     // The orphan direction: an instrument nothing in the corpus sends a
-    // reader to is only ever found by scrolling `/simulators` itself.
-    // Group headings are excluded by construction — `sections.instruments`
-    // is parsed from `SIMULATOR_INDEX` alone.
+    // reader to is only ever found from the `/simulators` index.
     const referenced = new Set<string>();
     for (const node of CONCEPT_NODES) if (node.simulatorId) referenced.add(node.simulatorId);
     for (const term of GLOSSARY_TERMS) if (term.simulatorId) referenced.add(term.simulatorId);
     for (const file of walk(LESSONS_ROOT, [".mdx"])) {
       const source = read(file);
-      for (const match of source.matchAll(/\/simulators#([a-z0-9-]+)/g)) referenced.add(match[1]);
+      for (const match of source.matchAll(/\/simulators\/([a-z0-9-]+)/g)) referenced.add(match[1]);
       // A lesson that embeds the instrument inline counts too: the reader
       // meets it in context, which is the stronger form of the same link.
       for (const match of source.matchAll(/<Lazy([A-Za-z]+)\b/g)) {
@@ -442,10 +396,10 @@ describe("every simulator reference points at a real instrument on /simulators",
       }
     }
 
-    const orphans = [...sections.instruments].filter((id) => !referenced.has(id));
+    const orphans = [...SIMULATOR_IDS].filter((id) => !referenced.has(id));
     expect(
       orphans,
-      "these instruments are reachable only by scrolling /simulators — give each a lesson that embeds or links it, or retire it"
+      "these instruments are reachable only from the /simulators index — give each a lesson that embeds or links it, or retire it"
     ).toEqual([]);
   });
 });
@@ -643,17 +597,17 @@ describe("every lesson slug a problem points at resolves", () => {
 
 describe("every hand-kept course/module pair in the chrome resolves", () => {
   /**
-   * Two components carry a hand-authored table of `(course, grounding
-   * module)` pairs — `ApexOpenProblems` (the open-research framings on
-   * `/apex`) and `MasteryResultsIndex` (the landmark results on `/mastery`).
+   * Two track pages carry a hand-authored table of `(course, grounding
+   * module)` pairs — `apex/frontiers` (the open questions on
+   * `/apex`) and `mastery/results` (the proved results on `/mastery`).
    * Both resolve the pair at render with `lessons.find(...)` and fall back
    * silently to the course page when it misses, so a renamed module turns a
    * pointed "here is the lesson that establishes this" link into a generic
    * one with no error and no visual difference worth noticing.
    */
   const TABLES = [
-    "src/components/apex/ApexOpenProblems.tsx",
-    "src/components/mastery/MasteryResultsIndex.tsx",
+    "src/components/apex/frontiers.ts",
+    "src/components/mastery/results.ts",
   ] as const;
 
   it("finds the tables and their entries (guards the guard)", () => {
@@ -731,7 +685,7 @@ describe("every ordinal lesson reference in prose points at a lesson the course 
    * derived error bound" — and a course page numbers its lessons `01, 02,
    * …` straight off `course.modules` order. Nothing connects the two. Insert
    * a lesson, reorder a module, or move content between lessons (all of
-   * which happened this sprint) and every one of these citations silently
+   * which have happened) and every one of these citations silently
    * points one lesson off, still reading perfectly.
    *
    * What is checkable without judging the physics: the number must exist in
@@ -769,6 +723,8 @@ describe("every ordinal lesson reference in prose points at a lesson the course 
     normalized: normalizeTitle(course.title),
   }));
 
+  const CITATION_PATTERN = /\b(Lesson|Module)\s+(\d+)\b/g;
+
   type Citation = { where: string; kind: string; number: number; courseSlug: string; selfSlug: string };
 
   function collectCitations(): Citation[] {
@@ -778,7 +734,7 @@ describe("every ordinal lesson reference in prose points at a lesson the course 
       const selfCourse = LESSON_BY_SLUG.get(selfSlug)?.course;
       if (!selfCourse) continue;
       const source = read(file);
-      for (const match of source.matchAll(/\b(Lesson|Module)\s+(\d+)\b/g)) {
+      for (const match of source.matchAll(CITATION_PATTERN)) {
         // A citation that names another course in the run-up belongs to that
         // course, not this one. 140 characters is enough to span the
         // line-wrapped "(Angular\nMomentum & Spin, Lesson 1)" form the corpus
@@ -802,9 +758,23 @@ describe("every ordinal lesson reference in prose points at a lesson the course 
 
   const citations = collectCitations();
 
-  it("finds the citations to check (guards the guard)", () => {
-    // 125 across the corpus on 2026-08-29.
-    expect(citations.length, "found no `Lesson N` / `Module N` citations — the matcher has rotted").toBeGreaterThan(60);
+  it("the citation matcher still matches a numbered citation", () => {
+    // Positive control: with the corpus clean an empty `citations` list is the
+    // expected result, so it cannot tell "no citations" from "matcher rotted".
+    // A synthetic string can.
+    const found = [..."see (Lesson 3) and Module 12.".matchAll(CITATION_PATTERN)].map((m) => `${m[1]} ${m[2]}`);
+    expect(found).toEqual(["Lesson 3", "Module 12"]);
+    expect(walk(LESSONS_ROOT, [".mdx"]).length, "guards the guard: the scan must see lesson files").toBeGreaterThan(100);
+  });
+
+  it("cites no lesson by number", () => {
+    // 125 citations on 2026-08-29; the 2026-12 audit replaced every one with
+    // the lesson's name and a link, because a number breaks whenever a course
+    // is reordered. The two checks below stay in case one returns.
+    expect(
+      citations.map((c) => `${c.where}  "${c.kind} ${c.number}"`),
+      "name the lesson and link it instead of citing it by number"
+    ).toEqual([]);
   });
 
   it("cites a position the course actually has", () => {
@@ -844,8 +814,8 @@ describe("every ordinal lesson reference in prose points at a lesson the course 
 
 describe("prose that promises a photograph has one", () => {
   /**
-   * The one prose claim that is mechanically checkable, and the one this
-   * sprint made most likely to break: several lessons had photographs
+   * The one prose claim that is mechanically checkable, and an easy one to
+   * break: several lessons have had photographs
    * replaced with computed figures. A sentence that says "the photograph
    * below" survives that edit intact and is simply, quietly wrong.
    *
@@ -906,11 +876,7 @@ describe("the committed search index agrees with the corpus", () => {
    */
   const INDEX_PATH = path.join(ROOT, "public/search-index.json");
 
-  type IndexEntry = { href?: string };
-  function entries(): IndexEntry[] {
-    const parsed = JSON.parse(read(INDEX_PATH)) as IndexEntry[] | { entries?: IndexEntry[] };
-    return Array.isArray(parsed) ? parsed : (parsed.entries ?? []);
-  }
+  const entries = () => unpackIndex(JSON.parse(read(INDEX_PATH)) as PackedIndex);
 
   it("has entries to check (guards the guard)", () => {
     expect(entries().length, "the committed search index is empty").toBeGreaterThan(500);
@@ -919,7 +885,7 @@ describe("the committed search index agrees with the corpus", () => {
   it("resolves every lesson and glossary href it serves", () => {
     const broken: string[] = [];
     for (const entry of entries()) {
-      const href = entry.href ?? "";
+      const { href } = entry;
       if (href.startsWith("/lessons/") && !LESSON_SLUGS.has(href.slice("/lessons/".length))) {
         broken.push(href);
       }
@@ -936,7 +902,7 @@ describe("the committed search index agrees with the corpus", () => {
   it("indexes every authored lesson", () => {
     const indexed = new Set(
       entries()
-        .map((entry) => entry.href ?? "")
+        .map((entry) => entry.href)
         .filter((href) => href.startsWith("/lessons/"))
         .map((href) => href.slice("/lessons/".length))
     );

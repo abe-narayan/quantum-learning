@@ -70,7 +70,7 @@ function render(props: NavProps): string {
 }
 
 /**
- * Reproduces the four props `LessonLayout` derives per lesson. Kept in one
+ * Reproduces the props `LessonLayout` derives per lesson. Kept in one
  * place so a test that means "the last lesson of a terminal course" says only
  * that, and so the derivation being exercised is the real one (`COURSES`,
  * `getCourse`, `getCourseHref`) rather than a hand-built stand-in.
@@ -108,9 +108,6 @@ function propsForLesson(slug: string): NavProps {
     // page actually renders, co-prerequisite annotation included.
     nextCourseSuggestions: finishedCourse ? nextCoursesAfter(finishedCourse, LESSONS) : [],
     pillar,
-    unlocks: LESSONS.filter(
-      (l) => l.prerequisites.includes(slug) && l.course !== lesson.course
-    ),
     course,
     courseHref: course ? getCourseHref(course.slug, firstLessonOf(course)?.slug) : undefined,
   };
@@ -212,11 +209,28 @@ describe("LessonFooterNav always resolves", () => {
       const props = propsForLesson(slug);
       if (props.nextCourseSuggestions.length === 0) continue; // no authored first lesson
       const markup = render(props);
-      expect(markup).toContain("Continues into");
       for (const suggestion of props.nextCourseSuggestions) {
         expect(markup).toContain(`href="/lessons/${suggestion.lesson.slug}"`);
       }
     }
+  });
+
+  it("says a course continues from this one only when it lists it as a prerequisite", () => {
+    let unrelated = 0;
+    for (const course of COURSES) {
+      const slug = LAST_LESSON_OF.get(course.slug);
+      if (!slug) continue;
+      const props = propsForLesson(slug);
+      const rows = props.nextCourseSuggestions;
+      if (rows.length === 0) continue;
+      const builds = rows.every((row) => row.course.prerequisites.includes(course.slug));
+      if (!builds) unrelated += 1;
+      const markup = render(props);
+      expect(markup.includes("Continues into"), course.slug).toBe(builds);
+      expect(markup.includes("Courses you can start now"), course.slug).toBe(!builds);
+    }
+    // Or the second heading is never exercised.
+    expect(unrelated).toBeGreaterThan(0);
   });
 });
 
@@ -233,7 +247,7 @@ describe("LessonFooterNav always resolves", () => {
  * Gates & Circuits from a different track. A reader who did what the footer
  * said landed on a page telling them they were not ready.
  *
- * `/courses/[slug]` was fixed the same way in this sprint and is pinned by
+ * `/courses/[slug]` answers the same way and is pinned by
  * `components/curriculum/__tests__/curriculumProgression.test.ts`. These
  * cover the lesson footer, the other surface that answers the same question,
  * so the two cannot drift apart.
@@ -363,7 +377,6 @@ describe("LessonFooterNav never offers a course the reader cannot start", () => 
       finishedCourse: undefined,
       nextCourseSuggestions: [],
       pillar: undefined,
-      unlocks: [],
       course: undefined,
       courseHref: undefined,
     };

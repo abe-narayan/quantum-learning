@@ -4,7 +4,8 @@ import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazyDensityMatrixExplorer } from "@/components/simulators/density-matrix-explorer/LazyDensityMatrixExplorer";
+import { OuterProductFigure } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/from-state-vectors-to-density-matrices"
@@ -13,7 +14,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "From State Vectors to Density Matrices",
   description:
-    "The operator ρ=|ψ⟩⟨ψ| that carries the same information as a state vector, derived rather than defined, and cross-checked against every expectation value this platform has computed so far.",
+    "Writing a state as the operator ρ = |ψ⟩⟨ψ|, and reading expectation values from a trace.",
   course: "entanglement-and-measurement",
   module: "from-state-vectors-to-density-matrices",
   order: 1,
@@ -21,9 +22,9 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors"],
   objectives: [
-    "Construct the density matrix ρ=|ψ⟩⟨ψ| for a pure state from its amplitudes",
-    "Prove Tr(ρ)=1 and ρ=ρ† follow directly from |ψ⟩ being normalized",
-    "Derive ⟨A⟩=Tr(ρA) from the ordinary expectation-value formula ⟨ψ|A|ψ⟩",
+    "Construct the density matrix $\\rho = |\\psi\\rangle\\langle\\psi|$ for a pure state from its amplitudes",
+    "Prove $\\operatorname{Tr}(\\rho) = 1$ and $\\rho = \\rho^{\\dagger}$ follow directly from $|\\psi\\rangle$ being normalized",
+    "Derive $\\langle A\\rangle = \\operatorname{Tr}(\\rho A)$ from the ordinary expectation-value formula $\\langle\\psi|A|\\psi\\rangle$",
   ],
 };
 
@@ -31,42 +32,37 @@ export const zeroState = StateVector.zero(1);
 export const plusState = new StateVector([new Complex(Math.SQRT1_2), new Complex(Math.SQRT1_2)]);
 
 <LessonHook eyebrow="The wrong object for the job">
-For an entangled pair like the Bell state, "what is qubit 0's state, on its own?" has no good answer. No single-qubit ket describes it. That is not a gap in the notation to be patched; it means the state vector is the wrong object for the job.
+Hand someone one qubit of a Bell pair and ask them to write down its state.
+They can't. Every ket $\alpha|0\rangle+\beta|1\rangle$ makes predictions
+that their qubit doesn't obey.
 </LessonHook>
 
-## A question no ket can answer
+## A qubit that no ket describes
 
-Multi-Qubit State Vectors left a question open. Hand someone half of a
-Bell pair and ask them to write down the state of the qubit they are
-holding, and they cannot. Every ket $\alpha|0\rangle+\beta|1\rangle$ makes
-predictions their qubit does not obey.
+Multi-Qubit State Vectors left this question open, and a cleverer choice of
+$\alpha$ and $\beta$ won't close it. It needs a different object, the
+density matrix, which holds everything a state vector says as an operator
+instead of a list of amplitudes. Every prediction survives the change, so at
+first you gain nothing. The gain comes over the next few lessons, where the
+new object describes situations that no ket can. John von Neumann introduced
+the density matrix into quantum mechanics in 1927.
 
-No amount of cleverness rescues the ket here; the question needs a
-different object. This course builds it, and this lesson is the first
-step: a state vector's
-whole physical content, repackaged as an operator instead of a list of
-amplitudes. Every prediction survives the repackaging, so nothing is
-gained yet. What is gained arrives over the next few lessons, when the new
-object turns out to describe situations no ket can.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d6/JohnvonNeumann-LosAlamos.jpg"
-  alt="Portrait photograph of mathematician John von Neumann at Los Alamos National Laboratory"
-  caption="John von Neumann, who introduced the density matrix ρ=|ψ⟩⟨ψ| into quantum mechanics in 1927, giving the state-vector formalism the rigorous operator foundation this lesson derives."
-  credit="Los Alamos National Laboratory"
-  creditUrl="https://commons.wikimedia.org/wiki/File:JohnvonNeumann-LosAlamos.jpg"
-  license="Attribution (LANL)"
-/>
-
-## An outer product, and two properties that follow
+## The density matrix ρ = |ψ⟩⟨ψ|
 
 ### Defining the density matrix
 
 For a normalized state $|\psi\rangle$, define its **<Term id="density-matrices">density matrix</Term>**:
 
+<LabeledEquation labels={[
+  { term: "t-rho-ket", symbol: "|ψ⟩", text: "the ket, a column", side: "above" },
+  { term: "t-rho-bra", symbol: "⟨ψ|", text: "the bra, a row of conjugates", narrow: "the bra, a row", side: "below" },
+]}>
+
 $$
-\rho = |\psi\rangle\langle\psi|
+\rho = \term{t-rho-ket}{|\psi\rangle}\,\term{t-rho-bra}{\langle\psi|}
 $$
+
+</LabeledEquation>
 
 Watch the order. Ket first, bra second, which makes $|\psi\rangle\langle\psi|$
 an outer product: a $d\times d$ matrix for a $d$-dimensional system, where
@@ -74,7 +70,9 @@ the reversed order $\langle\psi|\psi\rangle$ would give a single number.
 Concretely, if $|\psi\rangle = \sum_i c_i |i\rangle$, then $\rho$'s
 entry in row $i$, column $j$ is $\rho_{ij} = c_i c_j^*$.
 
-<QuantumStateDisplay state={zeroState} label="|0⟩" />
+Take $|0\rangle$ first:
+
+<QuantumStateDisplay state={zeroState} />
 
 $$
 \rho_{|0\rangle} = |0\rangle\langle0| = \begin{pmatrix}1\\0\end{pmatrix}\begin{pmatrix}1&0\end{pmatrix} = \begin{pmatrix}1&0\\0&0\end{pmatrix}
@@ -82,35 +80,37 @@ $$
 
 For $|+\rangle = \frac{1}{\sqrt2}(|0\rangle+|1\rangle)$:
 
-<QuantumStateDisplay state={plusState} label="|+⟩" />
+<QuantumStateDisplay state={plusState} name="$|{+}\rangle$" />
 
 $$
 \rho_{|+\rangle} = |+\rangle\langle+| = \frac{1}{2}\begin{pmatrix}1\\1\end{pmatrix}\begin{pmatrix}1&1\end{pmatrix} = \begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}
 $$
 
-Both match `pureStateDensityMatrix`'s output exactly, checked directly
-in this module's regression tests.
-
-Watching $\rho$ get built live makes the outer-product mechanics
-concrete before the algebra below generalizes it:
+The same product works for any ket, with $c_0=\cos(\theta/2)$ and
+$c_1=e^{i\varphi}\sin(\theta/2)$. Before you turn the two angles below, guess
+what each one does to the four entries.
 
 <PredictBeforeReveal
-  question="Set the mixing weight to 1 below so ρ=|ψ⟩⟨ψ| for a single pure state, then drag the point to different locations on the Bloch sphere. Does the point ever move inside the sphere, or does it stay on the surface?"
+  question="Keep $\theta$ fixed and turn $\varphi$, the phase of the $|1\rangle$ amplitude relative to $|0\rangle$. Which entries of $\rho$ change?"
   options={[
-    { label: "Moves inside for some states", value: "inside" },
-    { label: "Always stays exactly on the surface", value: "surface" },
-    { label: "Only touches the surface at the poles", value: "poles" },
-    { label: "Depends on the phase, not just the angle", value: "phase" },
+    { label: "Only the two diagonal entries", value: "diagonal" },
+    { label: "Only the two off-diagonal entries", value: "off" },
+    { label: "All four entries", value: "all" },
+    { label: "None, because a phase cannot be measured", value: "none" },
   ]}
-  correctValue="surface"
-  explanation="Always the surface. With weight 1 the explorer is building ρ=|ψ⟩⟨ψ| from a single normalized ket, and the Bloch-sphere lesson already showed that any normalized (α, β) gives x²+y²+z² = 4|α*β|² + (|α|²−|β|²)² = (|α|²+|β|²)² = 1: a pure state's Bloch vector has length exactly 1, whichever pure state you pick. The point only pulls inward once the explorer mixes two states with weight strictly between 0 and 1, which is the next lesson's subject, and where the inside of the ball gets its own derivation."
+  correctValue="off"
+  explanation="Only the off-diagonal ones. The diagonal is $|c_0|^2 = \cos^2(\theta/2)$ and $|c_1|^2 = \sin^2(\theta/2)$, where the phase cancels. The off-diagonal entries $c_0c_1^{*}$ and $c_1c_0^{*}$ carry the phase factors $\exp(-i\varphi)$ and $\exp(i\varphi)$. A global phase multiplies both amplitudes and cancels in every entry, but this is a relative phase and it stays."
 />
 
-<InteractiveSection title="Build ρ=|ψ⟩⟨ψ| from a single point" description="Set the mixing weight to 1 so only one component contributes: what you get is ρ=|ψ⟩⟨ψ| for whichever single Bloch point you pick, not a mixture yet. Try |0⟩, then |+⟩, then an arbitrary angle, and watch ρ change with it. The point stays on the sphere's surface every time, which is what a normalized ket's unit-length Bloch vector requires.">
-  <LazyDensityMatrixExplorer />
-</InteractiveSection>
+<OuterProductFigure caption="One ket and its density matrix. Drag the arrow, press a named state, or use the sliders. The entries are rounded to two decimals." />
 
-### ρ is Hermitian with trace 1: proven, not assumed
+However you turn the ket, the point stays on the surface of the sphere. The
+Bloch-sphere lesson showed that any normalized $(\alpha,\beta)$ gives
+$x^2+y^2+z^2 = 4|\alpha^*\beta|^2 + (|\alpha|^2-|\beta|^2)^2 = (|\alpha|^2+|\beta|^2)^2 = 1$,
+so a pure state's Bloch vector has length 1. The point only moves inside once
+two states are mixed, which Pure States and Mixed States does.
+
+### Hermiticity and unit trace
 
 Two structural facts follow immediately from $|\psi\rangle$ being a
 normalized ket, for *any* pure state:
@@ -126,14 +126,15 @@ entries, $\text{Tr}(M)=\sum_i M_{ii}$. Writing
 $|\psi\rangle=\sum_i c_i|i\rangle$, the diagonal
 entries are $\rho_{ii}=c_ic_i^*=|c_i|^2$, so
 $\text{Tr}(\rho)=\sum_i|c_i|^2$, exactly the <Term id="normalization">normalization</Term> condition
-$\langle\psi|\psi\rangle=1$ this platform has enforced on every state
-vector since Quantum States & State Vectors. Trace 1 isn't a separate
+$\langle\psi|\psi\rangle=1$ that every state vector has satisfied since
+Quantum States & State Vectors. Trace 1 isn't a separate
 assumption about $\rho$; it's the same normalization fact, restated.
 
-These two properties, <Term id="hermitian-operator">Hermitian</Term> and trace 1, are not incidental. Lesson
-2 shows they're the *complete* characterization of what makes a matrix
-a valid density matrix (together with one more condition, positivity),
-whether or not it comes from a single $|\psi\rangle$ at all.
+These two properties, <Term id="hermitian-operator">Hermitian</Term> and trace 1,
+together with one more condition called positivity, characterize every valid
+density matrix, whether or not it comes from a single $|\psi\rangle$.
+[Pure States and Mixed States](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states)
+shows that mixing states keeps all three.
 
 ### Expectation values: ⟨A⟩ = Tr(ρA)
 
@@ -168,27 +169,19 @@ matrices. It's the *same* expectation-value formula, re-derived using
 only the cyclic property of trace. As a check, for $\langle+|Z|+\rangle$:
 
 $$
-\text{Tr}(\rho_{|+\rangle}Z) = \text{Tr}\begin{pmatrix}0.5&-0.5\\0.5&-0.5\end{pmatrix} = 0.5-0.5 = 0 = \langle+|Z|+\rangle
+\begin{aligned}
+\text{Tr}(\rho_{|+\rangle}Z) &= \text{Tr}\begin{pmatrix}0.5&-0.5\\0.5&-0.5\end{pmatrix} \\
+&= 0.5-0.5 = 0 = \langle+|Z|+\rangle
+\end{aligned}
 $$
 
 using $\rho_{|+\rangle}Z=\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}$.
-`densityMatrixExpectationValue` and `observables.ts`'s `expectationValue`
-agree to numerical precision for every observable, enforced as a
-regression test (`densityMatrix.test.ts`), so it stays checked.
 
-## No new physics yet, and that is the point
+You can build operators in ways that normalized vectors don't allow. You can
+add them together, weight them by probabilities, or restrict them to part of
+a larger system, and then $\rho$ can say things that no ket says.
 
-So far $\rho=|\psi\rangle\langle\psi|$ has bought no new physics. It is
-the same state vector viewed as an operator instead of a list of
-numbers, and every probability and every expectation value computed from
-$\rho$ agrees with the one computed from $|\psi\rangle$ directly.
-
-What changes is what the object *can express*. Operators can be built in
-ways normalized vectors cannot: added together, weighted by probabilities,
-restricted to part of a larger system. Those three constructions are the
-rest of this course.
-
-## One density matrix, and one expectation from it
+## Example: ⟨Z⟩ for |1⟩
 
 **Compute the density matrix of $|1\rangle$, and use it to find
 $\langle Z\rangle$ via $\text{Tr}(\rho Z)$.**
@@ -201,9 +194,9 @@ so $\text{Tr}(\rho Z)=0+(-1)=-1$. This matches the direct calculation
 $\langle1|Z|1\rangle=-1$, $Z$'s eigenvalue on $|1\rangle$, as expected
 since $|1\rangle$ is a $Z$-eigenstate.
 
-## Which kind of object rho actually is
+## Is ρ a ket or an operator?
 
-<Callout type="warning">
+<Callout type="mistake">
 **Writing ρ as if it were a ket.** $\rho=|\psi\rangle\langle\psi|$ is a
 matrix, an operator: it carries a bra *and* a ket, multiplied as an outer
 product. $\langle\psi|\psi\rangle$ (inner product, a number)
@@ -213,12 +206,12 @@ are entirely different objects.
 
 <Callout type="mistake">
 **Thinking density matrices are only for "mixed" or uncertain states.**
-Every pure state has a well-defined density matrix. $\rho$ is not a hedge
-against not knowing $|\psi\rangle$. The distinction between pure and mixed
-states is the subject of the next lesson.
+Every pure state has a well-defined density matrix too, so writing $\rho$
+doesn't mean you are unsure about $|\psi\rangle$. Pure States and Mixed
+States draws the line between the two.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the density matrix of $|-\rangle=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)$.
 
@@ -228,24 +221,25 @@ states is the subject of the next lesson.
    Ket times bra, in that order:
 
    $$
-   \rho_{|-\rangle} = |-\rangle\langle-| = \frac{1}{2}\begin{pmatrix}1\\-1\end{pmatrix}\begin{pmatrix}1&-1\end{pmatrix} = \begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}
+   \begin{aligned}
+   \rho_{|-\rangle} &= |-\rangle\langle-| = \frac{1}{2}\begin{pmatrix}1\\-1\end{pmatrix}\begin{pmatrix}1&-1\end{pmatrix} \\
+   &= \begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}
+   \end{aligned}
    $$
 
-   The engine's `pureStateDensityMatrix` returns exactly this. Check the
-   two structural properties: the matrix is real and symmetric, hence
-   Hermitian, and its diagonal sums to $0.5+0.5=1$. `validateDensityMatrix`
-   confirms all three conditions including positivity, and `purity` returns
-   $1$, as it must for any state built from a single ket.
+   Check the two structural properties: the matrix is real and symmetric,
+   hence Hermitian, and its diagonal sums to $0.5+0.5=1$. It is also
+   positive semidefinite, with eigenvalues $1$ and $0$, so its purity is
+   $1$, as it must be for any state built from a single ket.
 
    Set it beside $\rho_{|+\rangle}=\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}$
-   from the lesson. Identical diagonals, opposite off-diagonals. The
+   and you see the same diagonal, with off-diagonals of the opposite sign. The
    diagonal is what a computational-basis measurement sees, so $|+\rangle$
-   and $|-\rangle$ are indistinguishable in the $Z$ basis, exactly as their
-   amplitudes say. Everything that separates them lives in the sign of the
-   coherences, and the next question turns that sign into a measurable
-   number.
+   and $|-\rangle$ are indistinguishable in the $Z$ basis, as their
+   amplitudes say. Only the sign of the coherences separates them, and the
+   next question turns that sign into a measurable number.
 
-   The slip to avoid is computing $\langle-|-\rangle$ instead. That is the
+   A common slip is computing $\langle-|-\rangle$ instead. That is the
    inner product, bra first, and it returns the number $1$ rather than a
    matrix. Both expressions use the same two symbols; only the order
    decides whether you get a $2\times2$ operator or a scalar.
@@ -261,33 +255,33 @@ states is the subject of the next lesson.
    Multiply first:
 
    $$
-   \rho_{|-\rangle}X = \begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} = \begin{pmatrix}-0.5&0.5\\0.5&-0.5\end{pmatrix}
+   \begin{aligned}
+   \rho_{|-\rangle}X &= \begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} \\
+   &= \begin{pmatrix}-0.5&0.5\\0.5&-0.5\end{pmatrix}
+   \end{aligned}
    $$
 
    so $\text{Tr}(\rho_{|-\rangle}X) = -0.5 + (-0.5) = -1$.
 
    The direct route agrees. $X|-\rangle = -|-\rangle$, since $|-\rangle$ is
    $X$'s eigenvector with eigenvalue $-1$, so
-   $\langle-|X|-\rangle = -\langle-|-\rangle = -1$. The engine's
-   `densityMatrixExpectationValue` returns $-1$ and `observables.ts`'s
-   `expectationValue` returns the same.
+   $\langle-|X|-\rangle = -\langle-|-\rangle = -1$, the same value.
 
-   Nothing about this example is special, which is the point. The lesson's
-   derivation showed $\text{Tr}(\rho A)=\langle\psi|A|\psi\rangle$ for every
-   $\rho$ built from a ket and every observable $A$, using only the cyclic
-   property of the trace. So a worked case like this one is a check on the
-   arithmetic, not evidence for the formula. What the formula buys is
-   reach: $\text{Tr}(\rho A)$ still makes sense when $\rho$ is not built
-   from any ket at all, and that is where the rest of the course goes.
+   The derivation showed $\text{Tr}(\rho A)=\langle\psi|A|\psi\rangle$ for
+   every $\rho$ built from a ket and every observable $A$, using only the
+   cyclic property of the trace, so a worked case like this one checks your
+   arithmetic and adds no evidence for the formula. The formula is useful
+   because $\text{Tr}(\rho A)$ still makes sense when $\rho$ is not built
+   from any ket.
 
-   Two slips are worth naming. Computing $\text{Tr}(X\rho)$ instead of
-   $\text{Tr}(\rho X)$ is harmless here and in general, since the cyclic
-   property makes them equal, but writing $\text{Tr}(\rho)\,\text{Tr}(X)$
-   is not: that would be $1 \times 0 = 0$, and the trace of a product is
-   not the product of traces. The other is expecting $-1$ to look like a
-   probability. It is an expectation value of an observable whose
-   eigenvalues are $\pm1$, so $-1$ means the outcome is $-1$ with
-   certainty, which is exactly right for an eigenstate.
+   Two slips are common. One is writing $\text{Tr}(\rho)\,\text{Tr}(X)$,
+   which gives $1 \times 0 = 0$; the trace of a product is not the product of
+   traces. (Computing $\text{Tr}(X\rho)$ instead of $\text{Tr}(\rho X)$ is
+   harmless, here and in general, since the cyclic property makes them
+   equal.) The other is expecting $-1$ to look like a probability. It is an
+   expectation value of an observable whose eigenvalues are $\pm1$, so $-1$
+   means the outcome is $-1$ with certainty, as it should be for an
+   eigenstate.
 
    </details>
 
@@ -319,12 +313,12 @@ states is the subject of the next lesson.
    read out of $\rho$ would be scaled by $N$, and $\text{Tr}(\rho A)$ would
    return $N\langle A\rangle$ instead of $\langle A\rangle$.
 
-   That the failure is confined to one property, and is a single overall
-   factor, is worth noticing. It means an unnormalized $\rho$ is repaired
-   by dividing by its own trace, which is exactly the renormalization step
-   in the collapse rule later in this course.
+   The failure is confined to one property and is a single overall
+   factor, so an unnormalized $\rho$ is repaired
+   by dividing by its own trace, the same renormalization step that appears
+   later in the collapse rule.
 
-   The wrong turn is answering "because $\rho$ is real and symmetric here".
+   Answering "because $\rho$ is real and symmetric here" is a mistake.
    It is, for $|+\rangle$ and $|-\rangle$, and that is an accident of those
    states having real amplitudes. Take $|{+i}\rangle=\tfrac{1}{\sqrt2}(|0\rangle+i|1\rangle)$
    and $\rho$ has complex off-diagonal entries $\mp i/2$; it is still
@@ -346,34 +340,35 @@ states is the subject of the next lesson.
    The dagger conjugates the scalar, so the two phases meet and cancel:
 
    $$
-   (e^{i\theta}|\psi\rangle)(e^{i\theta}|\psi\rangle)^\dagger = e^{i\theta}|\psi\rangle\langle\psi|e^{-i\theta} = e^{i\theta}e^{-i\theta}\,|\psi\rangle\langle\psi| = \rho
+   \begin{aligned}
+   (e^{i\theta}|\psi\rangle)(e^{i\theta}|\psi\rangle)^\dagger &= e^{i\theta}|\psi\rangle\langle\psi|e^{-i\theta} \\
+   &= e^{i\theta}e^{-i\theta}\,|\psi\rangle\langle\psi| = \rho
+   \end{aligned}
    $$
 
-   using $e^{i\theta}e^{-i\theta}=e^0=1$. As a numerical check, the engine
-   builds $\rho$ for $e^{1.1i}|-\rangle$ and returns
+   using $e^{i\theta}e^{-i\theta}=e^0=1$. As a numerical check, building
+   $\rho$ for $e^{1.1i}|-\rangle$ gives
    $\begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}$, the same matrix as for
    $|-\rangle$ itself, entry for entry.
 
-   This is a genuine improvement in the formalism, not a technicality. In
-   the state-vector picture, global phase is a redundancy you have to
-   remember to quotient out by hand: two different vectors describe one
-   physical state, which is why the Bloch sphere had to discard $\varphi_0$
-   and why "equal up to global phase" needed saying at all. The density
-   matrix has no such redundancy. Physically identical states get literally
-   identical matrices, so the map from physical states to density matrices
-   is one-to-one where the map from physical states to kets was not.
+   Here the density matrix improves on the ket. In the state-vector picture,
+   global phase is a redundancy you have to remember to quotient out by hand:
+   two different vectors describe one physical state, which is why the Bloch
+   sphere had to discard $\varphi_0$ and why "equal up to global phase" needed
+   saying at all. The density matrix has no such redundancy. Physically
+   identical states get identical matrices, so the map from physical states to
+   density matrices is one-to-one where the map from physical states to kets
+   was not.
 
-   Relative phase is untouched, and the contrast is the thing to hold onto.
-   Multiplying only the $|1\rangle$ amplitude by $e^{i\theta}$ leaves
-   $\rho$'s diagonal alone but rotates its off-diagonal entries by the same
-   phase, which is why $\rho_{|+\rangle}$ and $\rho_{|-\rangle}$ differ.
-   Global phase multiplies the whole vector and cancels; relative phase
-   multiplies part of it and survives as a coherence. The density matrix
-   keeps exactly the phase information that is physical and discards
-   exactly the phase information that is not.
+   Relative phase behaves differently. Multiplying only the $|1\rangle$
+   amplitude by $e^{i\theta}$ leaves $\rho$'s diagonal alone but rotates its
+   off-diagonal entries by the same phase, which is why $\rho_{|+\rangle}$ and
+   $\rho_{|-\rangle}$ differ. Global phase multiplies the whole vector and
+   cancels; relative phase multiplies part of it and survives as a coherence.
+   So $\rho$ keeps the physical phase information and discards the rest.
 
-   The wrong turn is concluding that $\rho$ has thrown phase away and is
-   therefore a lossy description. It has thrown away one unobservable real
+   Concluding that $\rho$ has thrown phase away and is therefore a lossy
+   description is a mistake. It has thrown away one unobservable real
    parameter, which is the parameter that made the ket description
    redundant in the first place.
 
@@ -390,14 +385,6 @@ states is the subject of the next lesson.
   not extra assumptions.
 - $\langle A\rangle=\text{Tr}(\rho A)$ is the same expectation-value
   formula as $\langle\psi|A|\psi\rangle$, re-derived using the cyclic
-  property of trace, with no new postulate needed anywhere.
+  property of trace, with no new postulate.
 - Global phase, which was always physically invisible, does not appear in
   the density-matrix description at all.
-
-## Where it starts doing something new
-
-<NextDiscovery>
-Up next, [Pure States and Mixed States](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states): the density matrix finally
-does something a state vector cannot: describing a system prepared with
-classical uncertainty about *which* quantum state it's in.
-</NextDiscovery>

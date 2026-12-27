@@ -21,7 +21,7 @@ export const threeQubitDimensionSynthesis: NumericProblem = {
     type: "numeric",
     value: 8,
     tolerance: 0.001,
-    incorrectFeedback: "Tensor-product dimensions multiply: dim(V⊗W⊗X) = dim(V)·dim(W)·dim(X), not add.",
+    incorrectFeedback: "Tensor-product dimensions multiply: $\\dim(V\\otimes W\\otimes X) = \\dim(V)\\cdot\\dim(W)\\cdot\\dim(X)$, not add.",
     nearMisses: [
       { value: 6, feedback: "6 adds the three dimensions. Tensor-product dimensions multiply, which is why the state space grows exponentially in the qubit count rather than linearly." },
       { value: 3, feedback: "3 is the number of qubits. Each contributes a factor of 2 to the dimension." },

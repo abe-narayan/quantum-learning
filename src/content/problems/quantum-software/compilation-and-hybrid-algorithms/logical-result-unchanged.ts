@@ -14,8 +14,8 @@ export const logicalResultUnchanged: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Does SWAP-network transpilation change the logical result a circuit computes, or only its physical execution cost? Justify your answer using this platform's own test-suite evidence.",
-    placeholder: "This platform's test suite confirms cnotOnLinearChain gives...",
+    prompt: "Does SWAP-network transpilation change the logical result a circuit computes, or only its physical execution cost? Justify your answer.",
+    placeholder: "Think about what each SWAP does to the state, and what the network does afterwards...",
   },
   answer: {
     type: "conceptual",
@@ -23,37 +23,37 @@ export const logicalResultUnchanged: ConceptualProblem = {
       {
         phrases: ["exact", "same result", "identical amplitudes"],
         missingFeedback:
-          "Say what the platform's test suite actually found when it compared the two versions, at the level of the numbers that came out.",
+          "Say whether the routed circuit and the direct one give the same result, at the level of the amplitudes that come out.",
       },
       {
         phrases: ["only cost", "only execution path", "not the logical outcome"],
         missingFeedback:
-          "You have the evidence. Now say what that leaves transpilation actually changing, and be explicit that it is not the computed answer.",
+          "Say what transpilation does change, and be explicit that it is not the computed answer.",
       },
     ],
-    incorrectFeedback: "Point at the evidence rather than reasoning from first principles. The test suite compares the routed version's output amplitudes against the direct one's, and the answer should say what that comparison found. Then separate the two things that could have changed: one of them did, and the other did not.",
-    partialFeedback: "Good. Now be explicit about which of the two changed: the route the machine takes and what it costs, while the computed answer is untouched.",
+    incorrectFeedback: "Compare the routed circuit's output amplitudes against the direct circuit's: each SWAP only exchanges which wire holds which qubit, and the network exchanges them back. Then separate the two things that could have changed: one of them does, and the other does not.",
+    partialFeedback: "Be explicit about which of the two changes: the route the machine takes and what it costs change, while the computed answer is untouched.",
     modelAnswers: [
-      "Only the execution cost changes. The test suite compares cnotOnLinearChain against the direct version and gets identical amplitudes, so the outcome is exact and unaffected; what differs is the gate count and the physical execution path.",
-      "It gives the same result. The platform's own tests show the transpiled version produces exactly the same state, so only cost changes, not the logical outcome.",
+      "Only the execution cost changes. The routed circuit produces identical amplitudes to the direct version, so the outcome is exact and unaffected; what differs is the gate count and the physical execution path.",
+      "It gives the same result. The transpiled version produces exactly the same state, so only cost changes, not the logical outcome.",
     ],
   },
   hints: [
-    { text: "This platform's test suite directly compares cnotOnLinearChain's output to a direct, idealized applyCNOT's output." },
-    { text: "The maximum amplitude difference found was effectively 0, to floating-point precision." },
+    { text: "Compare the routed circuit's output with the output of a direct, idealized CNOT between the same two qubits." },
+    { text: "Each SWAP exchanges which wire holds which qubit, and the network exchanges them back, so no amplitude changes." },
     { text: "So only the physical execution path, and its cost, differs. The logical computation result is identical." },
   ],
   solution: {
     steps: [
-      { description: "This platform's test suite confirms cnotOnLinearChain(state, control, target) gives exactly the same final amplitudes (difference below 10⁻⁹, effectively 0) as a direct, idealized applyCNOT(state, control, target)." },
+      { description: "The routed circuit gives the same final amplitudes as a direct, idealized CNOT between the same qubits, whatever state it starts from." },
       { description: "So transpilation via SWAP-network insertion does not change what the circuit logically computes." },
       { description: "What changes is only the physical execution. More gates are needed (eight SWAPs in the lesson's own example), at real additional cost in time and accumulated error, but the final logical answer is identical." },
     ],
-    finalAnswer: "Only the execution cost changes; the logical result is exactly identical, confirmed directly by this platform's own test-suite comparison.",
+    finalAnswer: "Only the execution cost changes; the logical result is exactly identical, as a direct amplitude comparison confirms.",
   },
   explanation: {
     correctIdea: "This distinguishes 'more expensive' from 'different or wrong', an important distinction for understanding what compilation does and does not affect.",
-    whyCorrect: "Inserting SWAPs relabels which physical wire holds which logical qubit and then undoes the relabelling, so the unitary the circuit implements is untouched. The test suite makes that concrete: routed and direct agree to below 10⁻⁹, while the routed version costs more gates.",
+    whyCorrect: "Inserting SWAPs relabels which physical wire holds which logical qubit and then undoes the relabelling, so the unitary the circuit implements is untouched: routed and direct give the same amplitudes, while the routed version costs more gates.",
     whyWrong: ["Assuming transpilation could subtly alter the computed answer misunderstands that SWAP-network insertion is a provably exact rewriting, not an approximation."],
   },
 };

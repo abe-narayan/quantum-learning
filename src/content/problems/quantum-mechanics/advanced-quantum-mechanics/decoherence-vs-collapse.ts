@@ -14,8 +14,8 @@ export const decoherenceVsCollapse: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain precisely why the fully-decohered state (diagonal, 50/50) is NOT the same physical claim as 'a measurement occurred and gave a definite outcome.'",
-    placeholder: "The fully-decohered state is a probabilistic MIXTURE, which means...",
+    prompt: "Explain precisely why the fully-decohered state (diagonal, 50/50) is not the same physical claim as 'a measurement occurred and gave a definite outcome.'",
+    placeholder: "Say what kind of state the diagonal matrix is, then what a measurement outcome asserts on top of that.",
   },
   answer: {
     type: "conceptual",
@@ -28,11 +28,11 @@ export const decoherenceVsCollapse: ConceptualProblem = {
       {
         phrases: ["single outcome", "one specific result", "not yet realized", "one realized", "realized result", "actually happened", "has occurred", "one branch has occurred", "a fact of the matter", "definite result", "definite outcome has"],
         missingFeedback:
-          "You have said what the mixture describes. Now say what the other claim asserts on top of that, and why a list of odds never amounts to it.",
+          "The mixture describes odds. The other claim asserts something on top of that, and a list of odds never amounts to it.",
       },
     ],
-    incorrectFeedback: "You described what decoherence does to the off-diagonal entries, which is the setup rather than the answer. The question is about two statements: read the diagonal matrix as a claim about what is true of the system, then read 'a measurement happened' as a claim, and say which one is silent about something the other settles.",
-    partialFeedback: "One side is stated. Say what the other side asserts that the first does not: which particular thing has actually happened, as opposed to a list of what might have.",
+    incorrectFeedback: "The off-diagonal decay is the setup rather than the answer. The question is about two statements: read the diagonal matrix as a claim about what is true of the system, then read 'a measurement happened' as a claim, and say which one is silent about something the other settles.",
+    partialFeedback: "A complete answer covers both sides: what the decohered state describes, and what the claim 'a measurement happened' asserts that it does not, namely which particular thing has actually happened as opposed to a list of what might have.",
     modelAnswers: [
       "The decohered density matrix is a statistical mixture: it gives the odds over two possibilities that are still both open, not the claim that either has happened. A measurement outcome is a single realized result, one specific fact of the matter. Decoherence produces the first and says nothing about the second.",
       "A diagonal 50/50 state is a probabilistic description of unresolved possibilities. It is not the assertion that one branch has occurred and given a definite outcome. Those are different claims.",
@@ -45,7 +45,7 @@ export const decoherenceVsCollapse: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The fully-decohered diagonal state diag(0.5,0.5) describes a probabilistic mixture: the system is in one of |0⟩ or |1⟩, with 50% probability each, but the description itself does not specify which." },
+      { description: "The fully-decohered diagonal state diag(0.5,0.5) is a probabilistic mixture: it assigns 50% to each of $|0\\rangle$ and $|1\\rangle$ and does not specify which, if either, has occurred. Reading it as 'the system is in one of them and we do not know which' is one interpretation, since the reduced state of a system entangled with its environment is an improper mixture." },
       { description: "An actual measurement outcome is a single, definite, realized result: the measurement apparatus shows '0' or shows '1', not 'both, with some probability.'" },
       { description: "Decoherence's Kraus-channel math produces exactly the mixture description, which is this lesson's numerical result. It does not, by itself, contain any mechanism that selects or realizes one specific outcome." },
     ],

@@ -1,7 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { InteractiveSection } from "@/components/mdx/InteractiveSection";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { OrderSequence } from "@/components/visualizations/lazy";
 import { classicalOrder } from "@/lib/quantum/shor";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 
@@ -18,35 +17,12 @@ export const shorAHalfPower = shorA ** (shorR / 2) % shorN;
 export const shorGcdMinus = gcd(shorAHalfPower - 1, shorN);
 export const shorGcdPlus = gcd(shorAHalfPower + 1, shorN);
 
-export const reductionAValues = [2, 4, 7, 8, 11, 13, 14];
-export const reductionN = 15;
-export const modPow = (base, exp, mod) => Array.from({ length: exp }, () => base).reduce((acc, b) => (acc * b) % mod, 1);
-export const reductionOrders = reductionAValues.map((a) => classicalOrder(a, reductionN));
-export const reductionHalfPowers = reductionAValues.map((a, i) => (reductionOrders[i] % 2 === 0 ? modPow(a, reductionOrders[i] / 2, reductionN) : null));
-export const reductionGcdMinus = reductionHalfPowers.map((h) => (h === null ? null : gcd(h - 1, reductionN)));
-export const reductionGcdPlus = reductionHalfPowers.map((h) => (h === null ? null : gcd(h + 1, reductionN)));
-export const reductionFrames = reductionAValues.map((a, i) => ({
-  paramLabel: `a = ${a}, r = ${reductionOrders[i]}`,
-  bars: [
-    {
-      label: "gcd(a^(r/2)-1, 15)",
-      value: reductionGcdMinus[i] ?? 0,
-      caption: reductionGcdMinus[i] === null ? "r odd" : String(reductionGcdMinus[i]),
-      highlight: reductionGcdMinus[i] !== null && reductionGcdMinus[i] > 1 && reductionGcdMinus[i] < reductionN
-    },
-    {
-      label: "gcd(a^(r/2)+1, 15)",
-      value: reductionGcdPlus[i] ?? 0,
-      caption: reductionGcdPlus[i] === null ? "r odd" : String(reductionGcdPlus[i]),
-      highlight: reductionGcdPlus[i] !== null && reductionGcdPlus[i] > 1 && reductionGcdPlus[i] < reductionN
-    }
-  ]
-}));
+export const orderBases = [2, 4, 7, 8, 11, 13, 14];
 
 export const lessonMeta = {
   title: "Shor's Algorithm: Factoring via Period Finding",
   description:
-    "The classical number-theory reduction at the heart of Shor's algorithm: turning 'factor N' into 'find the order of a mod N', derived from a single algebraic identity, before any quantum circuit enters the picture.",
+    "How factoring N becomes finding the period of a power of a, modulo N.",
   course: "quantum-algorithms-ii",
   module: "shors-algorithm-factoring-via-period-finding",
   order: 1,
@@ -55,22 +31,20 @@ export const lessonMeta = {
   prerequisites: ["quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage"],
   objectives: [
     "State the order-finding problem and Shor's classical reduction from factoring to it",
-    "Derive why a^(r/2) mod N, when r is even and not −1, yields nontrivial factors of N",
+    "Derive why $a^{r/2}$ yields nontrivial factors of $N$ when $r$ is even and $a^{r/2}$ mod $N$ is not $-1$",
     "Identify which part of the algorithm is classical and which needs a quantum speedup",
   ],
 };
 
 <LessonHook eyebrow="Before any quantum circuit enters the picture">
-RSA encryption's security rests on factoring large numbers being hard. Shor's algorithm starts by turning that problem into an entirely classical one: finding the order of a number, mod N.
+No known classical method can factor an RSA modulus $N$ that is 2048 bits long, about 600 digits, in any practical amount of time. Shor's algorithm gets at it by turning factoring, with ordinary arithmetic, into a different problem: finding the order of a number mod $N$.
 </LessonHook>
 
-## One sentence holding up RSA
+## Why factoring matters for RSA
 
 No known *classical* algorithm factors an $n$-digit number in time
-polynomial in $n$. That one sentence carries most of the weight of RSA's
-security: make $N$ a few hundred digits long, and every classical attack
-known runs out of universe. Shor's algorithm is aimed directly at that
-sentence.
+polynomial in $n$. Most of RSA's security rests on that fact, and Shor's
+algorithm is aimed straight at it.
 
 <PredictBeforeReveal
   question="Shor's algorithm factors N on a quantum computer. Compared to the best known classical factoring algorithms, is the speedup a modest constant-factor improvement, or something bigger?"
@@ -84,48 +58,60 @@ sentence.
   explanation="Shor's algorithm runs in time polynomial in n, the number of digits of N, and no known classical algorithm does. That is not a constant-factor improvement or a faster algorithm in the same class. It moves factoring from a problem with no known efficient classical solution to one solvable in polynomial time on a quantum computer, which is why it threatens RSA at large enough N. Note the word 'known': nobody has proved factoring is classically hard."
 />
 
-<Term id="shors-algorithm">Shor's algorithm</Term> factors in polynomial time on a quantum computer, and
-the part worth noticing is *where* the <Term id="quantum-advantage-supremacy">quantum speedup</Term> enters. Not in
-factoring. In a narrower subroutine, finding the **order** of a number
+<Term id="shors-algorithm">Shor's algorithm</Term> does not get its
+<Term id="quantum-advantage-supremacy">quantum speedup</Term> at factoring itself. The speedup enters in a narrower subroutine, finding the **order** of a number
 modulo $N$, around which the rest of the algorithm is classical number
 theory.
 
-That structure is why this lesson contains no quantum mechanics at all.
-The reduction is worth understanding on its own terms first, because it
-tells you exactly what the quantum computer is being asked to do, and how
-small a job it is. Primary source: P. W. Shor, "Polynomial-Time Algorithms
+The reduction needs no quantum mechanics, and it's worth understanding on
+its own first, because it tells you what the quantum computer is being asked
+to do and how small a job that is. The primary source is P. W. Shor, "Polynomial-Time Algorithms
 for Prime Factorization and Discrete Logarithms on a Quantum Computer,"
 *SIAM J. Comput.* **26**(5), 1484–1509 (1997), an extended version of the
 FOCS 1994 presentation, also available as arXiv:quant-ph/9508027.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/ed/Peter_Shor_2017_Dirac_Medal_Award_Ceremony.png"
+  src="/images/photos/peter-shor-2017-dirac-medal-award-ceremony.webp"
+  width={250}
+  height={322}
   alt="Peter Shor, photographed at the 2017 Dirac Medal award ceremony"
-  caption="Peter Shor, who discovered the algorithm this lesson's classical reduction sets up: the first known method for factoring integers in time polynomial in the number of digits, using a quantum computer."
+  caption="Peter Shor, who found the first known method for factoring integers in time polynomial in the number of digits. It needs a quantum computer."
+  title="Peter Shor 2017 Dirac Medal Award Ceremony"
   credit="International Centre for Theoretical Physics"
   creditUrl="https://commons.wikimedia.org/wiki/File:Peter_Shor_2017_Dirac_Medal_Award_Ceremony.png"
   license="CC BY 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by/3.0/"
+  changes="resized"
 />
 
-## Order-finding, and the reduction to it
+## Turning factoring into order finding
 
 ### The order-finding problem
 
 For integers $a,N$ with $\gcd(a,N)=1$, the **order** of $a$ modulo $N$ is
 the smallest positive integer $r$ with $a^r\equiv1\pmod N$. Such an $r$
 always exists, as a consequence of Euler's theorem, taken as given here.
-`classicalOrder` finds it by brute force, which is useful for checking
-answers and for the toy examples this course runs, and useless at the
-sizes that matter: brute force is the thing Shor's quantum
-subroutine replaces.
+You can find it by brute force, multiplying by $a$ until you get back to
+$1$. That works for checking answers and for small examples like the ones
+here, but it is hopeless at cryptographic sizes, and it is the step Shor's
+quantum subroutine replaces.
 
-### The reduction: factoring from an even order
+For $N=15$ you can see the order directly. With $a=7$ the successive powers
+run $1, 7, 4, 13$ and then start again, so $r=4$. Pick another base and watch
+the period change.
+
+<OrderSequence N={shorN} bases={orderBases} initial={shorA} />
+
+### Factoring from an even order
 
 Suppose you know $r$, the order of some $a$ modulo $N$, and $r$ happens to
 be **even**. Then $a^r\equiv1\pmod N$ can be rewritten as
 
 $$
-(a^{r/2})^2 \equiv 1 \pmod N \quad\Longrightarrow\quad (a^{r/2}-1)(a^{r/2}+1) \equiv 0 \pmod N
+\begin{aligned}
+(a^{r/2})^2 &\equiv 1 \pmod N \\
+\Longrightarrow\quad (a^{r/2}-1)(a^{r/2}+1) &\equiv 0 \pmod N
+\end{aligned}
 $$
 
 using the difference-of-squares factorization directly. This means $N$
@@ -134,36 +120,43 @@ factor individually (which happens precisely when $a^{r/2}\not\equiv\pm1
 \pmod N$), then $N$ must share a nontrivial common factor with each one
 separately. Computing $\gcd(a^{r/2}-1,\,N)$ and $\gcd(a^{r/2}+1,\,N)$
 therefore reveals nontrivial factors of $N$, by a classical calculation
-(Euclid's algorithm) once $r$ is known.
+(Euclid's algorithm) once $r$ is known. The case $a^{r/2}\equiv1$ can't
+happen, because $r$ is the smallest exponent that gives $1$.
 
-### When the reduction fails, and why that's still fine
+### When the reduction fails
 
-Two things can go wrong: $r$ could be odd (no $a^{r/2}$ to work with at
-all), or $a^{r/2}\equiv-1\pmod N$ (the product's second factor is
+Two things can go wrong: $r$ could be odd (no integer $r/2$, so the
+reduction has no power of $a$ to work with), or $a^{r/2}\equiv-1\pmod N$ (the product's second factor is
 divisible by $N$ outright, giving only the trivial factor $N$ itself from
 that side). Both failures are handled the same way: pick a different
 random $a$ and try again. It's a standard (but nontrivial, and not
-re-derived here) result of number theory that for a randomly chosen $a$
+re-derived here) result of number theory that for an odd $N$ with at
+least two distinct prime factors and a randomly chosen $a$
 coprime to $N$, the order $r$ is even and $a^{r/2}\not\equiv-1\pmod N$
 with probability at least $1/2$, so a handful of random restarts succeeds
-with overwhelming probability. This platform doesn't prove that
-probability bound; it's cited as a known classical result the rest of the
-algorithm depends on, not derived from scratch.
+with high probability.
 
-<InteractiveSection title="One base fails where the others succeed" description="Slide through every base a coprime to 15 (a=1 excluded as trivial). Most choices land on a nontrivial factor pair (3 and 5, bars lit up), computed the same way as the a=7 worked example above, straight from classicalOrder and two real gcd calls. Watch a=14 specifically: r=2 is even, but 14≡−1 (mod 15), so both gcd's come back trivial (1 and 15): the second warning below in action, not a hypothetical.">
-  <BarChartExplorer
-    frames={reductionFrames}
-    sliderLabel="base a (coprime to 15)"
-    ariaLabel="The two gcd outputs of the classical reduction for each choice of base a coprime to 15, showing which choices yield nontrivial factors and which fail"
-    maxValue={reductionN}
-  />
-</InteractiveSection>
+For $N=15$ you can check every base coprime to 15, leaving out $a=1$. In the
+table $x$ stands for $a^{r/2} \bmod 15$.
 
-## Everything classical, except one step
+| base | order $r$ | $x$ | $\gcd(x-1,15)$ | $\gcd(x+1,15)$ |
+|---|---|---|---|---|
+| $a=2$ | 4 | 4 | 3 | 5 |
+| $a=4$ | 2 | 4 | 3 | 5 |
+| $a=7$ | 4 | 4 | 3 | 5 |
+| $a=8$ | 4 | 4 | 3 | 5 |
+| $a=11$ | 2 | 11 | 5 | 3 |
+| $a=13$ | 4 | 4 | 3 | 5 |
+| $a=14$ | 2 | 14 | 1 | 15 |
 
-Every step above (the algebra, the gcd computation, the random restarts) is
-classical and efficient. A classical computer does all of it in polynomial
-time without difficulty. The one step that needs a quantum computer is
+Six of the seven bases give the factors 3 and 5. The exception is $a=14$: its
+order is even, but $14\equiv-1\pmod{15}$, so the two gcds are only 1 and 15.
+
+## Which step needs a quantum computer?
+
+The algebra, the gcd computations and the random restarts are all classical,
+and an ordinary computer runs them in polynomial time. The one step that
+needs a quantum computer is
 **finding $r$** for a large $N$, since brute-force order-finding takes
 exponentially many trial multiplications in the worst case.
 
@@ -174,47 +167,44 @@ everything else is arithmetic a laptop can do.
 
 ## Factoring fifteen through the reduction
 
-**Given $N=15$, $a=7$: verify $r=4$ (already computed via
-`classicalOrder`) leads to genuine factors via the reduction above.**
+**Given $N=15$, $a=7$: verify that $r=4$ leads to nontrivial factors via the reduction above.**
 
 $r=4$ is even. $a^{r/2}=7^2=49\equiv49-45=4\pmod{15}$ (not $\equiv-1\equiv14$,
 so the reduction applies). Compute
 $\gcd(4-1,15)=\gcd(3,15)=3$ and $\gcd(4+1,15)=\gcd(5,15)=5$, exactly the
 two prime factors of $15$. Both gcd computations and the modular
-exponentiation are classical arithmetic; the only piece this worked
-example *assumed* rather than computed is $r=4$ itself, which the next
-two lessons obtain quantum-mechanically. Laid out as a pipeline, the same
-four numbers make the reduction's shape obvious: three plain arithmetic
-steps once $r$ is in hand, each one computed for real (not just quoted)
-below:
+exponentiation are classical arithmetic. The one number *assumed* rather
+than computed here is $r=4$ itself, which
+[The Quantum Period-Finding Circuit](/lessons/quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit) obtains quantum-mechanically. Once you have $r$, three
+arithmetic steps finish the job:
 
 <PipelineDiagram
   steps={[
-    { label: "Order r", detail: `r = ${shorR}` },
-    { label: "a^(r/2) mod N", detail: `${shorA}^${shorR / 2} mod ${shorN} = ${shorAHalfPower}` },
-    { label: "gcd(a^(r/2) - 1, N)", detail: `gcd(${shorAHalfPower - 1}, ${shorN}) = ${shorGcdMinus}`, highlight: true },
-    { label: "gcd(a^(r/2) + 1, N)", detail: `gcd(${shorAHalfPower + 1}, ${shorN}) = ${shorGcdPlus}`, highlight: true }
+    { label: <>Order <var>r</var></>, detail: <><var>r</var> = {shorR}</> },
+    { label: <><var>x</var> = <var>a</var><sup><var>s</var></sup> mod <var>N</var>, <var>s</var> = <var>r</var>/2</>, detail: <>{shorA}<sup>{shorR / 2}</sup> mod {shorN} = {shorAHalfPower}</> },
+    { label: <>gcd(<var>x</var> − 1, <var>N</var>)</>, detail: `gcd(${shorAHalfPower - 1}, ${shorN}) = ${shorGcdMinus}`, highlight: true },
+    { label: <>gcd(<var>x</var> + 1, <var>N</var>)</>, detail: `gcd(${shorAHalfPower + 1}, ${shorN}) = ${shorGcdPlus}`, highlight: true }
   ]}
   ariaLabel="The classical reduction pipeline from order r to the two gcd factors, for a=7, N=15"
 />
 
-## The factoring itself is not the quantum part
+## Common mistakes about the reduction
 
-<Callout type="warning">
+<Callout type="mistake">
 **Believing Shor's algorithm is "a quantum computer that factors
 directly."** It's a classical reduction (factoring → order-finding) plus
 one quantum subroutine (order-finding). The factoring step itself, once
 $r$ is known, is entirely classical gcd arithmetic.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting to check $a^{r/2}\not\equiv-1\pmod N$.** Skipping this check
 can produce $\gcd(a^{r/2}+1,N)=N$, the trivial "factor" $N$ itself, not
 useful information. This is why a failed attempt calls for
 picking a new $a$, not for concluding $N$ is prime.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $N=21$, $a=2$: compute the order $r$ of $2$ mod $21$ (by trial
    multiplication), and check whether $r$ is even. Then say what upper
@@ -229,7 +219,7 @@ picking a new $a$, not for concluding $N$ is prime.
 
    $2^1=2$, $2^2=4$, $2^3=8$, $2^4=16$, $2^5=32\equiv11$, $2^6=22\equiv1$.
 
-   So $r=6$, which is even. `classicalOrder(2, 21)` returns $6$.
+   So $r=6$, which is even.
 
    The bound comes from Lagrange's theorem: $r$ must divide the order of
    the multiplicative group mod $21$, which is
@@ -240,18 +230,11 @@ picking a new $a$, not for concluding $N$ is prime.
    which every element's order divides, so in fact $r\in\{1,2,3,6\}$ and
    six multiplications suffice. Here $r$ hits that ceiling exactly.
 
-   That bound is worth having because it makes the algorithm's whole point
-   visible. Brute-force order-finding costs $O(r)$ multiplications, and $r$
+   That bound makes the algorithm's cost visible. Brute-force order-finding costs $O(r)$ multiplications, and $r$
    can be as large as $\lambda(N)$, which for a product of two large primes
    is itself about the size of $N$. So brute force is exponential in the
-   number of digits, and it is precisely this step, not the gcd's and not
-   the difference-of-squares, that Shor's quantum subroutine replaces.
-
-   The wrong turn is stopping at $2^5\equiv11$ and concluding no small $r$
-   exists, or reducing incorrectly at $2^6$: $2^6=64$ and $64-63=1$, so
-   $64\equiv1$, not $64\equiv22$. Reducing $32$ to $11$ and then doubling
-   to $22$ and forgetting to reduce again is the standard slip, and it
-   makes $r$ look larger than it is.
+   number of digits. That step is what Shor's quantum subroutine replaces;
+   the gcd's and the difference of squares stay classical.
 
    </details>
 
@@ -266,31 +249,34 @@ picking a new $a$, not for concluding $N$ is prime.
    With $r=6$, $a^{r/2}=2^3=8$, and $8\bmod 21=8$. Then
 
    $$
-   \gcd(8-1,\,21)=\gcd(7,21)=7, \qquad \gcd(8+1,\,21)=\gcd(9,21)=3
+   \begin{aligned}
+   \gcd(8-1,\,21)&=\gcd(7,21)=7, \\
+   \gcd(8+1,\,21)&=\gcd(9,21)=3
+   \end{aligned}
    $$
 
-   and $21=3\times7$. Both are nontrivial, and the engine reproduces both
-   gcd's exactly.
+   and $21=3\times7$. Both are nontrivial.
 
    The other condition is $a^{r/2}\not\equiv-1\pmod N$. Here
    $-1\equiv20\pmod{21}$ and $a^{r/2}=8\neq20$, so the reduction applies.
-   That check is not decoration. If $a^{r/2}\equiv-1$ then $N$ divides
+   If $a^{r/2}\equiv-1$ then $N$ divides
    $a^{r/2}+1$ outright, so $\gcd(a^{r/2}+1,N)=N$ and the other gcd is
-   $1$: both answers trivial, no factorization. The lesson's $a=14$,
-   $N=15$ case is exactly this, and the engine confirms it returns
+   $1$: both answers trivial, no factorization. The base $a=14$ with
+   $N=15$ is exactly this case: it returns
    $\gcd(13,15)=1$ and $\gcd(15,15)=15$.
 
    Had it failed, the response is the same as for an odd $r$: discard this
    $a$, draw a new random $a$ coprime to $N$, and run the order-finding
-   again. A standard number-theoretic result, cited in the lesson rather
-   than proved, says a random $a$ succeeds with probability at least
-   $1/2$, so a handful of restarts succeeds with overwhelming probability.
+   again. A standard number-theoretic result, not proved here, says that
+   for odd $N$ with at least two distinct prime
+   factors a random $a$ succeeds with probability at least
+   $1/2$, so a handful of restarts succeeds with high probability.
 
-   The wrong turn is computing $2^3=8$ and then taking $\gcd(8,21)$
-   instead of $\gcd(8\pm1,21)$. That returns $1$, since $8$ and $21$ are
+   Computing $2^3=8$ and then taking $\gcd(8,21)$
+   instead of $\gcd(8\pm1,21)$ returns $1$, since $8$ and $21$ are
    coprime, and it must: $a$ was chosen coprime to $N$, so every power of
-   $a$ is too. The whole trick is that $a^{r/2}\mp1$ need not be, and the
-   difference of squares is what puts those two numbers in front of you.
+   $a$ is too. The numbers $a^{r/2}\mp1$ need not be coprime to $N$, and the
+   difference of squares is what hands you those two.
 
    </details>
 
@@ -311,32 +297,31 @@ picking a new $a$, not for concluding $N$ is prime.
 
    Every step after this takes gcd's of the two integers $a^{r/2}\mp1$. If
    $r$ is odd, $r/2$ is not an integer, so $a^{r/2}$ is not an integer
-   power of $a$ and there are no such integers to hand to Euclid's
-   algorithm. There is nothing to fix downstream; the object the rest of
-   the reduction operates on does not exist.
+   power of $a$ and in general there are no such integers to hand to Euclid's
+   algorithm. No later step can repair that, because the numbers the rest of
+   the reduction works on do not exist.
 
-   A concrete case: $a=4$, $N=21$. The engine's `classicalOrder(4,21)`
-   returns $3$, since $4^1=4$, $4^2=16$, $4^3=64=3\times21+1\equiv1$. Odd.
+   A concrete case: $a=4$, $N=21$. The order is
+   $3$, since $4^1=4$, $4^2=16$, $4^3=64=3\times21+1\equiv1$. Odd.
    Trying the reduction anyway would ask for $4^{1.5}=8$, which happens to
    be an integer here by coincidence, and $\gcd(7,21)=7$, $\gcd(9,21)=3$
    would even give the right factors. That coincidence survives only
    because $4$ is a perfect square. $a^{r/2}$ is meaningful when $r/2$ is an
    integer and not otherwise, so take $a=11$, $N=35$, whose order is $3$
    ($11^2\equiv16$, $11^3\equiv1$): the reduction would ask for
-   $11^{3/2}=11\sqrt{11}$, an irrational number with no gcd to take. The
-   honest description is that the case does not arise, not that it arises
-   and fails gracefully.
+   $11^{3/2}=11\sqrt{11}$, an irrational number with no gcd to take, and
+   the reduction cannot even start.
 
-   Worth noticing while you are here: mod $15$, every $a$ coprime to $15$
-   has even order ($r\in\{2,4\}$ for all seven of them, confirmed by the
-   engine), so the odd-$r$ failure never shows up in this course's usual
+   Mod $15$, every $a$ coprime to $15$ other than $1$
+   has even order ($r\in\{2,4\}$ for all seven of them), so the odd-$r$
+   failure never shows up in the usual
    example. Mod $21$ it does, at $a=4$ and $a=16$. Choosing $N=15$ for
-   worked examples quietly hides one of the reduction's two failure modes.
+   worked examples hides one of the reduction's two failure modes.
 
-   The wrong turn is thinking the fix is to use $r$ itself instead of
-   $r/2$, giving $\gcd(a^r-1,N)$. That is always $N$ or close to it, since
-   $a^r\equiv1$ means $N$ divides $a^r-1$ exactly, so the gcd is $N$: the
-   trivial factor, every time. Halving the exponent is what creates two
+   Using $r$ itself instead of
+   $r/2$ gives $\gcd(a^r-1,N)$, which is always exactly $N$, since
+   $a^r\equiv1$ means $N$ divides $a^r-1$: the trivial factor, every
+   time. Halving the exponent is what creates two
    numbers whose product $N$ divides while dividing neither.
 
    </details>
@@ -353,27 +338,25 @@ picking a new $a$, not for concluding $N$ is prime.
    change, and no partial progress is lost, since the failure was a
    property of the pair $(a,N)$ rather than of $N$.
 
-   The reason a fresh $a$ helps is that the failure is not a property of
-   $N$ at all. The standard result, cited in the lesson rather than proved
-   there, is that for $N$ odd with at least two distinct prime factors, a
+   A fresh $a$ helps because of a standard result, not proved here: for
+   $N$ odd with at least two distinct prime factors, a
    uniformly random $a$ coprime to $N$ gives an even $r$ with
    $a^{r/2}\not\equiv-1$ with probability at least $1/2$. So each attempt
-   is an independent coin flip weighted in your favour, and $k$ attempts
+   is an independent coin flip weighted in your favor, and $k$ attempts
    fail with probability at most $2^{-k}$: ten restarts leave under a one
    in a thousand chance of never succeeding.
 
-   The lesson's own sweep is the concrete version. Among the seven bases
+   $N=15$ shows this. Among the seven bases
    coprime to $15$, only $a=14$ fails, and it fails for exactly this
    reason: $r=2$ is even, but $14\equiv-1\pmod{15}$, so both gcd's come
    back trivial. Six of seven succeed, comfortably above the guaranteed
    half.
 
-   The wrong turn is treating a failed $a$ as evidence that $N$ is prime
-   or otherwise resistant. It is evidence about $a$ only. It is also worth
-   noticing what the algorithm does *not* need: no cleverness in choosing
+   Treating a failed $a$ as evidence that $N$ is prime
+   or otherwise resistant is a mistake. It is evidence about $a$ only. The algorithm needs no cleverness in choosing
    $a$, no search, no structure. Random choice with a constant success
-   probability is enough, which is what keeps the expected number of
-   quantum runs constant rather than growing with $N$.
+   probability is enough, which keeps the expected number of bases you have
+   to try from growing with $N$.
 
    </details>
 
@@ -388,13 +371,6 @@ picking a new $a$, not for concluding $N$ is prime.
 - Every step of the reduction is classical and efficient; only
   order-finding itself needs a quantum speedup for large $N$.
 - A random restart strategy handles the two ways the reduction can fail,
-  succeeding with probability at least $1/2$ per attempt (a cited, not
-  re-derived, number-theory result).
-
-## Building the order quantum-mechanically
-
-<NextDiscovery>
-[The Quantum Period-Finding Circuit](/lessons/quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit) builds $r$
-quantum-mechanically using the same phase estimation machinery from
-Quantum Algorithms I.
-</NextDiscovery>
+  succeeding with probability at least $1/2$ per attempt for odd $N$ with
+  at least two distinct prime factors (a cited, not re-derived,
+  number-theory result).

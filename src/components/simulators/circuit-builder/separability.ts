@@ -5,22 +5,19 @@ import { partialTrace } from "@/lib/quantum/partialTrace";
 const PURITY_TOLERANCE = 1e-6;
 
 /**
- * Whether every qubit in `state` is unentangled from the rest of the
- * system; i.e. the whole state factors as a product of single-qubit
- * states. Checked per qubit via partial trace + purity (Tr(ρ_i²) ≈ 1 iff
- * qubit i is separable from the rest), which (unlike `entanglementEntropy`
- * in `@/lib/quantum/entanglement.ts`) isn't restricted to exactly 2
- * qubits, since Circuit Builder also supports 3-qubit circuits (e.g. GHZ
- * states). Used to detect the exact step a gate first entangles the
- * circuit, for the "what to notice" callout below the state inspector.
+ * The qubits that have no state of their own: those whose reduced density
+ * matrix is mixed (Tr(ρ_i²) < 1). Partial trace and purity work for any number
+ * of qubits, unlike `entanglementEntropy`, which takes exactly 2.
  */
-export function isFullyProductState(state: StateVector): boolean {
-  if (state.numQubits <= 1) return true;
+export function entangledQubits(state: StateVector): number[] {
+  if (state.numQubits <= 1) return [];
   const rho = pureStateDensityMatrix(state);
-  const allQubits = Array.from({ length: state.numQubits }, (_, qubit) => qubit);
-  return allQubits.every((qubit) => {
-    const others = allQubits.filter((q) => q !== qubit);
-    const reduced = partialTrace(rho, state.numQubits, others);
-    return purity(reduced) >= 1 - PURITY_TOLERANCE;
+  const all = Array.from({ length: state.numQubits }, (_, qubit) => qubit);
+  return all.filter((qubit) => {
+    const others = all.filter((q) => q !== qubit);
+    return purity(partialTrace(rho, state.numQubits, others)) < 1 - PURITY_TOLERANCE;
   });
 }
+
+/** Whether the state is one state for each qubit, all multiplied together. */
+export const isFullyProductState = (state: StateVector) => entangledQubits(state).length === 0;

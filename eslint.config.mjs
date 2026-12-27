@@ -12,6 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local tooling, not site code.
+    ".claude/**",
+    "notes/**",
+    ".trash/**",
+    // Git-ignored output of the accounts dev server and the per-lesson dev routes.
+    ".dev-accounts/**",
+    "src/app/(dev-lessons)/**",
   ]),
 ]);
 

@@ -15,7 +15,7 @@ export const capstoneTieringNltsAgainstQuantumPcpMc: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "Before 2022, the quantum PCP conjecture sat in this capstone's open tier, and the NLTS conjecture (that some local Hamiltonian family has no low-energy state reachable by a constant-depth circuit) was an unproven necessary consequence of it. Anshu, Breuckmann and Nirkhe then proved NLTS, for the Hamiltonians built from constant-rate, linear-distance quantum LDPC codes. Where do the two claims sit afterwards?",
+      "Before 2022, the quantum PCP conjecture sat in the open tier of the three-tier framework (proven, evidenced, open), and the NLTS conjecture (that some local Hamiltonian family has no low-energy state reachable by a constant-depth circuit) was an unproven necessary consequence of it. Anshu, Breuckmann and Nirkhe then proved NLTS, for the Hamiltonians built from constant-rate, linear-distance quantum LDPC codes. Where do the two claims sit afterwards?",
     options: [
       {
         id: "a",
@@ -67,7 +67,7 @@ export const capstoneTieringNltsAgainstQuantumPcpMc: MultipleChoiceProblem = {
       },
       {
         description:
-          "The practical reading the capstone asks for: a headline saying 'major step toward quantum PCP' is accurate, and one saying 'quantum PCP nearly proven' is not. One claim changed tier permanently; the other did not change tier at all.",
+          "In practice, a headline saying 'major step toward quantum PCP' is accurate, and one saying 'quantum PCP nearly proven' is not. One claim changed tier permanently; the other did not change tier at all.",
       },
     ],
     finalAnswer:
@@ -79,7 +79,7 @@ export const capstoneTieringNltsAgainstQuantumPcpMc: MultipleChoiceProblem = {
     whyCorrect:
       "The implication runs from quantum PCP to NLTS, so establishing NLTS falsifies nothing and verifies nothing about the antecedent; it only eliminates the possibility that quantum PCP dies by NLTS being false. Meanwhile NLTS's own status is settled for good, because a proof of an existence claim is not weakened by the specificity of the object exhibited.",
     whyWrong: [
-      "Running an implication backwards. Proving a consequence is compatible with the conjecture being false, which is the whole reason a consequence is a weaker statement than the conjecture that entails it.",
+      "Running an implication backwards. Proving a consequence is compatible with the conjecture being false, which is why a consequence is a weaker statement than the conjecture that entails it.",
       "Promoting an open question on the strength of a related theorem. The middle tier is defined by near-universal belief supported by evidence, and a question the field has no collective opinion about fails that test however interesting the surrounding progress is.",
       "Demoting a theorem because its hypotheses are specific. Every theorem has hypotheses; naming them describes the theorem's reach and says nothing about how well established it is.",
     ],
