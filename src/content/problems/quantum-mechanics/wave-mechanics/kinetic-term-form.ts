@@ -14,7 +14,7 @@ export const kineticTermForm: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which of the following is the correct kinetic energy term in the position-space Hamiltonian, derived from p-hat^2/(2m)?",
+    prompt: "Which of the following is the correct kinetic energy term in the position-space Hamiltonian, derived from $\\hat p^2/(2m)$?",
     options: [
       { id: "a", text: "$-\\dfrac{\\hbar^2}{2m}\\dfrac{d^2}{dx^2}$" },
       { id: "b", text: "$+\\dfrac{\\hbar^2}{2m}\\dfrac{d^2}{dx^2}$" },
@@ -26,16 +26,16 @@ export const kineticTermForm: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Check the sign: two factors of -i from applying p-hat twice give i^2=-1, which combines with the overall structure to leave a minus sign, not a plus.",
-      c: "This has only a single derivative, not p-hat squared. The kinetic term needs the second derivative from applying p-hat twice.",
-      d: "The two factors of i from applying p-hat twice multiply to -1, a real number, so there should be no leftover factor of i in the final kinetic term.",
+      b: "Check the sign: applying $\\hat{p}$ twice gives $(-i)^2 = -1$, and that minus sign survives into the kinetic term.",
+      c: "This has $\\hbar$ rather than $\\hbar^2$ and only a single derivative, so it is not $\\hat{p}$ squared. The kinetic term needs the second derivative from applying $\\hat{p}$ twice.",
+      d: "The two factors of i from applying $\\hat{p}$ twice multiply to -1, a real number, so there should be no leftover factor of i in the final kinetic term.",
     },
-    defaultIncorrectFeedback: "Apply p-hat = -i*hbar*d/dx twice and simplify i^2 = -1 carefully.",
+    defaultIncorrectFeedback: "Apply $\\hat p = -i\\hbar\\,d/dx$ twice and simplify $i^2 = -1$ carefully.",
   },
   hints: [
-    { text: "Write down p-hat in position space, then square it: p-hat^2 = (-i*hbar*d/dx)(-i*hbar*d/dx)." },
+    { text: "Write down $\\hat{p}$ in position space, then square it: $\\hat p^2 = (-i\\hbar\\,d/dx)(-i\\hbar\\,d/dx)$." },
     { text: "Collect the two constant factors and the two derivatives separately." },
-    { text: "Simplify (-i)^2 using i^2 = -1, then divide the whole thing by 2m." },
+    { text: "Simplify $(-i)^2$ using $i^2 = -1$, then divide the whole thing by 2m." },
   ],
   solution: {
     steps: [
@@ -45,12 +45,12 @@ export const kineticTermForm: MultipleChoiceProblem = {
     finalAnswer: "$-\\dfrac{\\hbar^2}{2m}\\dfrac{d^2}{dx^2}$",
   },
   explanation: {
-    correctIdea: "Applying p-hat twice and simplifying i^2=-1 gives a real, negative-signed second-derivative operator.",
+    correctIdea: "Applying $\\hat{p}$ twice and simplifying $i^2=-1$ gives a real, negative-signed second-derivative operator.",
     whyCorrect: "This matches the derivation in the lesson.",
     whyWrong: [
-      { optionId: "b", text: "Loses the minus sign, which comes from (-i)^2 = -1 and not from anywhere else." },
-      { optionId: "c", text: "Squares the constant but not the derivative, leaving one power of d/dx where two belong." },
-      { optionId: "d", text: "Stops halfway through the simplification, keeping an i that the second factor of -i has already cancelled." },
+      { optionId: "b", text: "Loses the minus sign, which comes from $(-i)^2 = -1$ and not from anywhere else." },
+      { optionId: "c", text: "Uses $\\hbar$, not $\\hbar^2$, and only one derivative, where $\\hat{p}$ squared has $\\hbar^2$ and two." },
+      { optionId: "d", text: "Stops halfway through the simplification, keeping an i that the second factor of -i has already canceled." },
     ],
   },
 };

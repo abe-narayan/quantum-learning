@@ -1,7 +1,7 @@
 import { InteractiveSection } from "@/components/mdx/InteractiveSection";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { ExternalFigure } from "@/components/mdx/ExternalFigure";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { BarChartExplorer, PairAmplitudes } from "@/components/visualizations/lazy";
+import { SimonCircuit } from "@/components/visualizations/QueryCircuits";
 import { StateVector } from "@/lib/quantum/state";
 import { applySingleQubitGate, HADAMARD } from "@/lib/quantum/gates";
 import { applySimonOracle } from "@/lib/quantum/oracles";
@@ -41,14 +41,13 @@ export const simonFrames = simonHiddenStrings.map((s, i) => ({
     label: `|${z.toString(2).padStart(simonN, "0")}⟩`,
     value: simonDistributions[i][z],
     highlight: dotMod2(z, s) === 0,
-    caption: `${(simonDistributions[i][z] * 100).toFixed(0)}%`,
   })),
 }));
 
 export const lessonMeta = {
   title: "Simon's Algorithm",
   description:
-    "A 2-to-1 oracle hiding an XOR mask s, attacked with the same H-oracle-H structure as Deutsch-Jozsa and finished off by linear algebra over F₂: an unconditional exponential separation from randomized classical query complexity, and the direct ancestor of Shor's period-finding.",
+    "Finding a hidden XOR mask with exponentially fewer oracle queries than any classical method.",
   course: "quantum-algorithms-i",
   module: "simons-algorithm",
   order: 1,
@@ -56,60 +55,43 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm"],
   objectives: [
-    "State Simon's promise problem: a genuinely 2-to-1 oracle f(x)=f(x⊕s) hiding a nonzero string s",
-    "Derive why every measurement of the input register lands on a z orthogonal to s (z·s≡0 mod 2), never on a random string",
-    "Explain how n−1 independent measured z's let you solve for s via linear algebra over F₂, and how this generalizes to Shor's period-finding",
+    "State Simon's promise problem: a 2-to-1 oracle with $f(x)=f(x\\oplus s)$ hiding a nonzero string $s$",
+    "Derive why every measurement of the input register lands on a $z$ orthogonal to $s$ ($z\\cdot s\\equiv0 \\bmod 2$), chosen uniformly at random among those",
+    "Explain how $n-1$ independent measured $z$’s let you solve for $s$ via linear algebra over $\\mathbb{F}_2$, and how this generalizes to Shor's period-finding",
   ],
 };
 
 <LessonHook eyebrow="No escape hatch this time">
-Deutsch-Jozsa's speedup settles a somewhat contrived promise that a classical computer can still solve with a single query if you're willing to accept a small probability of error. Simon's problem doesn't have that escape hatch.
+Accept an error rate of one in a billion, and a classical computer can solve the Deutsch-Jozsa problem with about thirty random queries, whatever $n$ is. If $f$ were balanced, that many answers would be exponentially unlikely to all agree, which takes most of the shine off the one-query quantum result.
 </LessonHook>
 
-## The classical shortcut that closes here
+## Why can't random sampling solve Simon's problem?
 
-Deutsch-Jozsa's promise is constant versus balanced, and its classical
-escape hatch is concrete: guess a handful of random inputs, and if $f$ were
-balanced, agreement across all of them would be exponentially unlikely. A
-classical computer that tolerates a one-in-a-billion error rate solves
-Deutsch-Jozsa in a few queries, which takes most of the shine off the
-one-query result.
-
-Simon's problem closes that hatch. Given $f:\{0,1\}^n\to\{0,1\}^n$
+Simon's problem leaves no such shortcut. Given $f:\{0,1\}^n\to\{0,1\}^n$
 *promised* to satisfy $f(x)=f(x\oplus s)$ for exactly one nonzero hidden
-string $s$, a genuinely **2-to-1** function, not merely balanced, finding
+string $s$, a **2-to-1** function, not merely balanced, finding
 $s$ classically requires $\Theta(2^{n/2})$ queries even with randomization
 allowed (the birthday-paradox bound: you need to query enough random
 inputs that two of them are likely to collide on the same output). The
 quantum algorithm below finds $s$ with high probability using only $O(n)$
-queries. That's a genuine, unconditional exponential separation between
-quantum and randomized classical <Term id="query-complexity-black-box-model">query complexity</Term>, the first algorithm to
-show one, and its circuit shape is the template Shor's algorithm
-scales up next: Hadamards, one oracle call, Hadamards again, then reading
-off something tied to a hidden algebraic object.
+queries. That's an exponential separation between
+quantum and randomized classical <Term id="query-complexity-black-box-model">query complexity</Term> in the oracle model, one of the first algorithms to
+show one, and its circuit is the pattern Shor's algorithm scales up later:
+Hadamards, one oracle call, a second transform, and a measurement that
+carries information about a hidden period.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/50/Quantum-computer-Chalmers_2017.jpg"
-  alt="A small superconducting quantum processor chip with three qubits and three readout cavities, photographed at Chalmers University of Technology's nanofabrication lab"
-  caption="A real superconducting quantum processor, fabricated at Chalmers University of Technology in 2017. Circuits with this Hadamard-oracle-Hadamard shape, the template Simon's algorithm uses and Shor's algorithm later scales up, are compiled down to physical pulse sequences on hardware like this."
-  credit="Anita Fors / Chalmers University of Technology, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Quantum-computer-Chalmers_2017.jpg"
-  license="CC BY-SA 4.0"
-/>
-
-## The promise, the circuit, and the linear algebra
+## How Simon's algorithm finds s
 
 ### The oracle and the promise
 
 $f$ hides a nonzero string $s\in\{0,1\}^n$: $f(x)=f(x')$ if and only if
-$x'=x$ or $x'=x\oplus s$. This platform's `applySimonOracle(state,
-inputQubits, hiddenString)` implements this, using
-$f(x)=\min(x,\,x\oplus s)$ as the concrete construction: since $s\neq0$,
+$x'=x$ or $x'=x\oplus s$. The concrete construction used here is
+$f(x)=\min(x,\,x\oplus s)$. Since $s\neq0$,
 XOR-by-$s$ pairs up every $x$ with a distinct partner $x\oplus s\neq x$,
 partitioning all $2^n$ inputs into $2^{n-1}$ disjoint pairs
-$\{x,x\oplus s\}$, and taking the smaller element of each pair as that
-pair's shared output value is constant within a pair and different across
-pairs, which is what genuine 2-to-1 structure means and balance alone does not.
+$\{x,x\oplus s\}$. Giving each pair its smaller element as output makes $f$
+constant within a pair and different across pairs. That is 2-to-1 structure,
+and being balanced alone wouldn't give it to you.
 
 ### The circuit
 
@@ -119,19 +101,21 @@ the uniform superposition there. Apply the oracle: $|x\rangle|0\rangle\to
 |x\rangle|f(x)\rangle$. Apply $H^{\otimes n}$ to the input register again.
 Measure the input register.
 
+<SimonCircuit />
+
 <PredictBeforeReveal
-  question="For n=2, hidden string s=01, the circuit is run once and the input register measured. Which outcomes z can come up?"
+  question="For $n = 2$, hidden string $s = 01$, the circuit is run once and the input register measured. Which outcomes $z$ can come up?"
   options={[
     { label: "Any of the 4 possible z, each with probability 1/4, since the Hadamards spread it evenly", value: "uniform" },
-    { label: "Only z=00, always", value: "only-zero" },
+    { label: "Only $z = 00$, always", value: "only-zero" },
     { label: "Every z except s itself", value: "except-s" },
     { label: "Only the 2 values of z orthogonal to s, each with probability 1/2", value: "orthogonal" },
   ]}
   correctValue="orthogonal"
-  explanation="Only z with z·s ≡ 0 (mod 2) can come up, each with probability 1/2^(n-1). For n=2 that is 2 of the 4 possible strings at probability 1/2 each, and the other two at 0. The derivation just below shows why this is exact rather than a tendency: the two inputs in each pair {x, x⊕s} contribute amplitudes that cancel perfectly whenever z·s is odd, so a non-orthogonal z has probability zero, not 'unlikely but possible.' That exactness is what lets you treat each measured z as a hard linear constraint on s."
+  explanation="Only $z$ with $z\cdot s\equiv  0$ (mod 2) can come up, each with probability $1/2^{n-1}$. For $n = 2$ that is 2 of the 4 possible strings at probability 1/2 each, and the other two at 0. The two inputs in each pair {$x$, $x\oplus s$} contribute amplitudes that cancel perfectly whenever $z\cdot s$ is odd, so a non-orthogonal $z$ has probability zero, not 'unlikely but possible.' That is why you can treat each measured $z$ as a hard linear constraint on $s$."
 />
 
-### Why every measured z is orthogonal to s
+### The amplitude of each z
 
 After the oracle, the joint state is
 $\frac{1}{\sqrt{2^n}}\sum_x|x\rangle|f(x)\rangle$. Applying $H^{\otimes n}$
@@ -154,41 +138,56 @@ perfectly). So every pair contributes nothing at all to any $z$ with
 $s\cdot z=1$, and the total amplitude on $|z\rangle$ is identically zero
 there:
 
+<EquationReveal
+  terms={[
+    { id: "z", symbol: "$z$", gloss: "the string read from the input register," },
+    { id: "s", symbol: "$s$", gloss: "the hidden string," },
+    { id: "dot", symbol: "$z\\cdot s$", gloss: "the bitwise product $z_1s_1+z_2s_2+\\cdots+z_ns_n$, taken mod 2." },
+  ]}
+>
 $$
 \boxed{P(z)>0 \implies z\cdot s\equiv0\pmod2}
 $$
+</EquationReveal>
 
-Summing the surviving amplitudes across all $2^{n-1}$ pairs shows the
-nonzero probability is spread *uniformly* over the $2^{n-1}$
-strings orthogonal to $s$, each with probability $1/2^{n-1}$, never on
-any string that isn't orthogonal to $s$, and never concentrated on just
-one of them.
+Each pair sits on its own output value, so different pairs do not
+interfere and their probabilities add: every $z$ orthogonal to $s$ collects
+$|2/2^n|^2$ from each of the $2^{n-1}$ pairs, $1/2^{n-1}$ in total. The
+probability is therefore spread *uniformly* over the $2^{n-1}$ strings
+orthogonal to $s$, never on any string that isn't orthogonal to $s$. Here is
+every amplitude for $n=2$ and $s=01$, one pair at a time:
 
-Checked directly against the engine: for $n=2$, $s=01$,
-`simonInputDistribution(2, 1)` gives probability exactly $0.5$ at $z=00$
-and $z=10$ (both orthogonal to $s=01$), and exactly $0$ at $z=01$ and
+<PairAmplitudes />
+
+For $n=2$ and $s=01$ that means probability exactly $1/2$, or 50%, at
+$z=00$ and $z=10$ (both orthogonal to $s=01$), and exactly $0$ at $z=01$ and
 $z=11$:
 
 <BarChart
+  xName="input register outcome"
+  yName="probability"
+  percent
   bars={[
-    { label: "|00⟩", value: workedDistribution[0], highlight: true, caption: `${(workedDistribution[0] * 100).toFixed(0)}%` },
-    { label: "|01⟩", value: workedDistribution[1], caption: `${(workedDistribution[1] * 100).toFixed(0)}%` },
-    { label: "|10⟩", value: workedDistribution[2], highlight: true, caption: `${(workedDistribution[2] * 100).toFixed(0)}%` },
-    { label: "|11⟩", value: workedDistribution[3], caption: `${(workedDistribution[3] * 100).toFixed(0)}%` },
+    { label: "|00⟩", value: workedDistribution[0], highlight: true },
+    { label: "|01⟩", value: workedDistribution[1] },
+    { label: "|10⟩", value: workedDistribution[2], highlight: true },
+    { label: "|11⟩", value: workedDistribution[3] },
   ]}
   ariaLabel="Measurement probability of the input register for n=2, hidden string s=01, showing nonzero probability only on the two strings orthogonal to s"
   maxValue={0.5}
 />
 
-This holds for every nonzero hidden string the promise allows. Sweeping
-$s$ over all seven nonzero 3-bit strings, run through the exact same
-circuit:
+The same holds for every nonzero hidden string the promise allows. Here are
+all seven 3-bit choices of $s$ in the same circuit:
 
 <InteractiveSection
-  title="Every hidden string, same orthogonal pattern"
-  description="Step through every nonzero 3-bit hidden string s. For each one, the bar chart shows the real measured distribution over the input register after H, the oracle, H again. Read off which z get nonzero probability and at what height, then check that list against z·s ≡ 0 mod 2 (the highlighted strings). Whether the same pattern survives every choice of s is the reason to step through all seven rather than one."
+  title="Measurement probabilities for each 3-bit s"
+  description="Step through every nonzero 3-bit hidden string $s$. For each one, the bar chart shows the simulated distribution over the input register after H, the oracle, H again. Read off which $z$ get nonzero probability and at what height, then check that list against $z\cdot s\equiv  0\bmod  2$ (the highlighted strings)."
 >
   <BarChartExplorer
+    xName="input register outcome"
+    yName="probability"
+    percent
     frames={simonFrames}
     sliderLabel="hidden string s"
     ariaLabel="Measurement probability distribution over the input register for every nonzero 3-bit hidden string s, showing nonzero probability only on strings orthogonal to s"
@@ -196,9 +195,8 @@ circuit:
   />
 </InteractiveSection>
 
-Every one of the seven sweeps lands probability exactly $1/4$ on the
-four $z$'s orthogonal to that $s$, and exactly $0$ everywhere else.
-This is the boxed result above, now checked well past one convenient example.
+For each of the seven, the four $z$'s orthogonal to that $s$ get probability
+exactly $1/4$, or 25%, and everything else gets exactly $0$, as the boxed result says.
 
 ### Solving for s: linear algebra over F₂
 
@@ -206,40 +204,36 @@ A single run gives one constraint: $z\cdot s\equiv0\pmod2$, a linear
 equation over the field $\mathbb{F}_2=\{0,1\}$ (addition and
 multiplication mod 2). One equation doesn't pin down $s$: the solution
 set of a single homogeneous equation in $n$ unknowns over $\mathbb{F}_2$
-is an $(n-1)$-dimensional subspace, generally many candidate strings. But
-each independent run gives another, independent constraint (as long as
-$z\neq0$: the all-zeros string satisfies $0\cdot s=0$ for *every* $s$, so
-it's the one measurement outcome that teaches you nothing. Discard it and
-measure again). Once you've collected $n-1$ measured strings
+is an $(n-1)$-dimensional subspace, generally many candidate strings. Each
+further run gives another constraint, though not always a new one. The
+all-zeros string satisfies $0\cdot s=0$ for *every* $s$ and teaches you
+nothing, and a $z$ that repeats, or is an XOR of ones already collected,
+adds nothing either. Once you've collected $n-1$ measured strings
 $z_1,\dots,z_{n-1}$ that are linearly independent over $\mathbb{F}_2$,
 their span is an $(n-1)$-dimensional subspace of $\mathbb{F}_2^n$, and the
 set of vectors orthogonal to *all* of them (the orthogonal complement) is
 exactly 1-dimensional: $\{0,\,s\}$. Solving the resulting linear system by
 Gaussian elimination mod 2 (a standard, purely classical computation) then
-recovers $s$ directly, discarding the trivial all-zeros solution. This
-platform doesn't reimplement Gaussian elimination mod 2; the worked
-example below solves a small enough system by inspection instead, to keep
-the mechanism honest without reimplementing a standard linear-algebra
-routine.
+recovers $s$ directly, discarding the trivial all-zeros solution. A small
+enough system can also be solved by inspection.
 
-## The same shape, with a bigger consequence
+## How does Simon's algorithm compare with Deutsch-Jozsa?
 
-The mechanism is identical in shape to Deutsch-Jozsa's: two Hadamard
-layers around one oracle call, interference doing all the work, nothing
-about any individual $f(x)$ ever learned. What's different is what
-interference reveals. Deutsch-Jozsa's oracle hid a single global bit
+The two have the same shape: two Hadamard layers around one oracle call, the
+branches interfering, and nothing ever learned about any individual $f(x)$.
+What's different is what the interference reveals. Deutsch-Jozsa's oracle hid a single global bit
 (constant vs. balanced), extracted as a yes/no answer from the amplitude
 on one basis state. Simon's oracle hides an entire string $s\in
 \mathbb{F}_2^n$, and interference can't hand you $s$ directly in one shot.
-What it hands you, every single run, is one linear constraint on $s$.
+What it hands you each run is one linear equation that $s$ satisfies,
+occasionally a trivial one.
 The quantum speedup is in how *cheaply* those constraints arrive (one
 oracle call per constraint, versus the classical cost of finding even one
-colliding pair by chance); assembling them into $s$ is honest, unglamorous
-classical linear algebra, the same "quantum finds structure,
-classical post-processing finishes the job" division of labor Shor's
-algorithm uses next.
+colliding pair by chance). Assembling them into $s$ is ordinary classical
+linear algebra, and Shor's algorithm divides the work the same way: a quantum
+step finds the structure and classical post-processing finishes the job.
 
-## Two qubits, one hidden string, by hand
+## Worked example: n = 2, s = 01
 
 **For $n=2$, hidden string $s=01$: list $f$, confirm the 2-to-1 property,
 and confirm the predicted measurement outcomes.**
@@ -247,42 +241,40 @@ and confirm the predicted measurement outcomes.**
 $f(x)=\min(x,x\oplus s)$: $f(00)=\min(00,01)=00$, $f(01)=\min(01,00)=00$,
 $f(10)=\min(10,11)=10$, $f(11)=\min(11,10)=10$. Two distinct output
 values, $00$ and $10$, each hit by exactly two inputs
-($\{00,01\}\to00$ and $\{10,11\}\to10$): genuinely 2-to-1, and $f(x)=f(x
+($\{00,01\}\to00$ and $\{10,11\}\to10$): 2-to-1, and $f(x)=f(x
 \oplus s)$ holds for all four $x$ by construction.
 
 Predicted measurement outcomes: $s=01$ has its low-order bit set and its
 high-order bit clear, so $z\cdot s$ reduces to $z$'s own low-order bit, and
 $z\cdot s\equiv0\pmod2$ picks out $z\in\{00,10\}$, each with probability
-$1/2^{n-1}=1/2$. This matches `simonInputDistribution(2, 1)` exactly,
-shown above: $0.5$ at $z=00$ and $z=10$, $0$ elsewhere. With $n=2$, a
+$1/2^{n-1}=1/2$. With $n=2$, a
 single nonzero measured $z$ (here $z=10$, since $z=00$ is uninformative)
 already gives $n-1=1$ independent constraint: $z\cdot s=0$ with $z=10$
 says $s$'s high-order bit is $0$. Combined with the promise that
 $s\neq00$, the only possibility left is $s=01$, recovering the hidden
 string from one useful run.
 
-## Not simply Deutsch-Jozsa at larger scale
+## Is the speedup the same kind as Deutsch-Jozsa's?
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating Simon's separation as "the same kind of speedup as
 Deutsch-Jozsa, just bigger."** Deutsch-Jozsa's exact, single-query
 advantage disappears if the classical algorithm is allowed a small
 probability of error. Simon's $\Theta(2^{n/2})$-vs-$O(n)$ gap holds even
-against randomized classical algorithms, a genuinely different, stronger
+against randomized classical algorithms. That is a different, stronger
 kind of separation, and the reason this algorithm (not Deutsch-Jozsa) is
-usually credited as the first real hint that quantum computers could be
+usually credited as an early hint that quantum computers could be
 exponentially more powerful.
 </Callout>
 
-<Callout type="warning">
-**Expecting a single run to reveal $s$.** One run gives one linear
-constraint on $s$, not $s$ itself. It takes roughly $n-1$ independent
+<Callout type="mistake">
+**Expecting a single run to reveal $s$.** One run gives at most one useful
+linear constraint on $s$, not $s$ itself. It takes roughly $n-1$ independent
 (nonzero, linearly independent) runs plus a classical linear-algebra
-solve to pin $s$ down. The quantum part supplies cheap constraints, but it
-doesn't hand you the answer directly.
+solve to pin $s$ down.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $n=2$, $s=10$: compute $f(x)=\min(x,x\oplus s)$ for all four
    inputs and confirm the 2-to-1 property directly, the same way the
@@ -297,35 +289,37 @@ doesn't hand you the answer directly.
    $f(00) = \min(0,2) = 0$. $f(01) = \min(1,3) = 1$.
    $f(10) = \min(2,0) = 0$. $f(11) = \min(3,1) = 1$.
 
-   The engine returns exactly these four values. So $f$ maps
+   So $f$ maps
    $\{00,10\}\mapsto0$ and $\{01,11\}\mapsto1$: two inputs per output,
    two outputs used, every input covered. That is the 2-to-1 property, and
    the colliding pairs are exactly $\{x, x\oplus s\}$ as the promise
    requires: $00\oplus10 = 10$ and $01\oplus10 = 11$.
 
-   Notice the construction does the work automatically. Since $s\neq0$,
+   The construction guarantees this for any $s$. Since $s\neq0$,
    XOR-by-$s$ is a fixed-point-free involution, so it partitions all $2^n$
    inputs into $2^{n-1}$ disjoint pairs, and taking the smaller member of
    each pair as the shared output is constant within a pair and distinct
    across pairs. No case analysis is needed and no $s$ is special.
 
-   Contrast this with $s=01$, where the pairs are $\{00,01\}$ and
-   $\{10,11\}$ and $f$ is $0,0,2,2$. Same 2-to-1 structure, different
-   pairing, and the pairing is what encodes $s$.
+   With $s=01$ instead, the pairs are $\{00,01\}$ and
+   $\{10,11\}$ and $f$ is $0,0,2,2$. It is the same 2-to-1 structure with a
+   different pairing, and the pairing is what encodes $s$.
 
-   The wrong turn is checking only that $f$ takes each of its values twice
-   and calling that the promise. Balanced would give that too, and Simon's
-   promise is stronger: the two inputs sharing a value must differ by the
-   *same* $s$ for every pair. A function that collided $00$ with $01$ and
-   $10$ with $11$ using two different offsets would be 2-to-1 and would not
-   satisfy Simon's promise, and the algorithm would return nothing
-   coherent.
+   It isn't enough to check that $f$ takes each of its values twice. Balanced
+   would give that too, and Simon's promise is stronger, since the two inputs
+   sharing a value must differ by the *same* $s$ for every pair. At $n=2$ that
+   comes for free, because the two
+   colliding pairs of any 2-to-1 function on two bits differ by the same
+   string. From $n=3$ it does not: a 2-to-1 function that collides $000$
+   with $001$ but $010$ with $100$ uses two different offsets, so it breaks
+   Simon's promise, and the measured $z$ would no longer all obey one
+   common linear constraint.
 
    </details>
 
 2. Using that same $s=10$, determine which of $z\in\{00,01,10,11\}$
-   satisfy $z\cdot s\equiv0\pmod2$, and predict which entries of
-   `simonInputDistribution(2, 2)` should be nonzero. Then say how many
+   satisfy $z\cdot s\equiv0\pmod2$, and predict which outcomes of the
+   measured distribution should be nonzero. Then say how many
    runs of the circuit you would expect to need before the measured $z$'s
    pin $s$ down, and why "$n-1$ independent constraints" is not the same
    as "$n-1$ runs".
@@ -337,10 +331,10 @@ doesn't hand you the answer directly.
    so the condition $z\cdot s\equiv0$ is simply $z_1=0$. That admits
    $z\in\{00, 01\}$ and excludes $\{10, 11\}$.
 
-   So `simonInputDistribution(2, 2)` should be nonzero on the first two
-   entries and exactly zero on the last two. It is: the engine returns
-   $[0.5, 0.5, 0, 0]$, each admissible $z$ at $1/2^{n-1} = 1/2$ and each
-   inadmissible one at exactly zero, not merely small.
+   So the distribution should be nonzero on the first two
+   outcomes and exactly zero on the last two. It is
+   $[0.5, 0.5, 0, 0]$, with each admissible $z$ at $1/2^{n-1} = 1/2$ and each
+   inadmissible one at exactly zero.
 
    For runs: $n-1 = 1$ constraint is needed here, and a run that returns
    $z=00$ supplies none, since $00\cdot s=0$ holds for every $s$ and rules
@@ -350,16 +344,15 @@ doesn't hand you the answer directly.
    dependent on the ones already collected, which is likelier the more you
    have. The probability that $n-1$ draws happen to be independent is
    $\prod_{i=1}^{n-1}\left(1-2^{i-1}/2^{n-1}\right)$, which is about $0.29$
-   for large $n$, so roughly three or four extra runs on top of $n-1$ is
-   the realistic budget. The algorithm is still $O(n)$ queries, with a
-   constant factor that repetition handles cheaply.
+   for large $n$, and on average you need about $1.6$ runs beyond $n-1$.
+   The algorithm is still $O(n)$ queries.
 
-   The wrong turn is treating "$n-1$ independent equations determine $s$"
-   as "$n-1$ runs determine $s$". The circuit samples uniformly from the
-   orthogonal subspace and cannot be asked for an independent vector, so
-   the count of runs is a random variable and the algorithm has to check
-   independence as it goes. This is also why Simon's is a bounded-error
-   algorithm rather than a certain one, unlike Deutsch-Jozsa.
+   "$n-1$ independent equations determine $s$" doesn't mean that $n-1$ runs
+   determine $s$, because you can't ask the circuit for an independent vector.
+   It samples uniformly from the orthogonal subspace, so the algorithm has to
+   check independence as it goes. Once the rank reaches $n-1$ the answer is
+   certain, but how many runs that takes is random, and a fixed budget of runs
+   fails with a small probability.
 
    </details>
 
@@ -385,19 +378,19 @@ doesn't hand you the answer directly.
    doubled. At $n=10$ it is $1/512$, and at $n=20$ about one in half a
    million.
 
-   So the nuisance disappears fast. The all-zeros outcome is a serious
+   So the nuisance shrinks fast. The all-zeros outcome is a serious
    inefficiency only at the small $n$ where you can see the whole
    distribution by hand, and it is negligible at any size where the
-   algorithm's exponential advantage matters. What does not disappear is
-   the linear-dependence problem from question 2, which persists at every
-   $n$.
+   algorithm's exponential advantage counts. The linear-dependence problem
+   from question 2 is different, and it persists at every $n$.
 
-   The wrong turn is reading "$z=0$ carries no information" as a defect in
-   the circuit, something a better oracle or a better measurement could
-   avoid. It cannot be avoided: the derivation shows the output
-   distribution is exactly uniform over the orthogonal subspace, and that
-   subspace always contains $0$. The right response is to discard the run
-   and try again, which costs one query.
+   Could a better oracle or a better final measurement repair this? Not in
+   this circuit, where the derivation shows the output distribution is exactly
+   uniform over the orthogonal subspace, and that subspace always contains
+   $0$. Removing the outcome takes a different circuit. Brassard and Høyer's
+   exact version does it with amplitude amplification, at the cost of more
+   oracle calls. Here you discard the run and try again, which costs one
+   query.
 
    </details>
 
@@ -422,10 +415,10 @@ doesn't hand you the answer directly.
    $z_i\cdot s = 0$ by the derivation, so $s$ lies in the solution space,
    and $s\neq0$ by the promise. The space has only one nonzero element, so
    $s$ is it. No search is needed; solving the system by Gaussian
-   elimination over $\mathbb{F}_2$ hands it back directly, in $O(n^3)$
+   elimination over $\mathbb{F}_2$ gives it directly, in $O(n^3)$
    classical time.
 
-   The counting is worth appreciating on its own. Over the reals, $n-1$
+   Over the reals, $n-1$
    equations would leave a whole line of solutions and you would still not
    know which point on it was the answer. Over $\mathbb{F}_2$ a line has
    two points and one of them is disqualified, so the same information
@@ -438,11 +431,10 @@ doesn't hand you the answer directly.
    which is $s$. The algorithm has not failed, it has simply not finished:
    run the circuit again and add another $z$ until the rank reaches $n-1$.
 
-   The wrong turn is expecting the $z_i$ to determine $s$ by some direct
-   pattern, for instance by XORing them together. They determine $s$ only
-   through the orthogonality condition, and the XOR of two vectors
-   orthogonal to $s$ is again orthogonal to $s$, so combining them that way
-   produces more constraints of the same kind rather than the answer.
+   You can't read $s$ off the $z_i$ by XORing them together or by some other
+   direct pattern. They determine $s$ only through the orthogonality condition,
+   and the XOR of two vectors orthogonal to $s$ is again orthogonal to $s$.
+   Combining them that way only gives you more constraints of the same kind.
 
    </details>
 
@@ -455,42 +447,34 @@ doesn't hand you the answer directly.
    <details className="answer-reveal">
    <summary>A defensible answer</summary>
 
-   Marked on the argument. One version in full, then alternatives, then
-   what fails.
+   Judge yours by its argument. Here is one.
 
-   A worked version: Deutsch-Jozsa's exponential gap is against
+   Deutsch-Jozsa's exponential gap is against
    *deterministic* classical algorithms, and that reference class is the
    wrong one, because nobody insists on certainty in practice. Allow a
    one-in-a-billion error and a classical machine queries thirty random
    inputs, answers "constant" if they all agree, and is essentially never
-   wrong, regardless of $n$. The gap is an artefact of demanding certainty
+   wrong, regardless of $n$. The gap is an artifact of demanding certainty
    from one side and not the other. Simon's problem admits no such
    shortcut: the $\Theta(2^{n/2})$ bound is a birthday-paradox bound that
    already assumes randomization and bounded error, so the quantum
    algorithm's $O(n)$ beats the best classical algorithm on the same terms.
-   That is why it counts as the first unconditional exponential separation
-   in query complexity, and why a merely larger number would not have.
+   That is why it counts as an early exponential separation from
+   randomized classical query complexity, and why a merely larger number would not have.
 
-   Equally defensible. You can put it as a question of what the benchmark
+   You could also put it as a question of what the benchmark
    is: a speedup claim is only meaningful relative to the best classical
    algorithm allowed to use the same resources, and randomness is a
    resource classical computers have. You can put it structurally: Simon's
    hardness comes from needing a *collision*, which no amount of clever
    sampling avoids, whereas Deutsch-Jozsa's hardness comes from an
-   adversary that random sampling defeats immediately. You can also note
-   what "unconditional" is doing: the bound is proved in the query model
-   rather than resting on an unproven assumption like $P \neq NP$, which
-   is more than can be said for Shor's algorithm's practical significance.
-
-   What a bad answer looks like: "Simon's speedup is bigger". It is not
-   obviously bigger, and size is not the issue; both are exponential
-   against their respective classical baselines. Also wrong is treating
-   randomization as a technicality that "only" costs a small error
-   probability, without noticing that it changes the classical cost from
-   exponential to constant, which is the entire point. And any answer
-   claiming Simon's algorithm is practically useful overshoots: it solves a
-   promise problem nobody has, and its real importance is that Shor built
-   the same circuit shape into an algorithm that factors.
+   adversary that random sampling defeats immediately. You can also point out
+   that the bound is unconditional: it is proved in the query model and
+   rests on no unproven assumption like $P \neq NP$. That
+   comes with a limit: it is a statement about query counts to an oracle,
+   not about running time on any real problem.
+   Simon's promise problem has no known use of its own. Its importance is
+   that Shor built the same circuit pattern into an algorithm that factors.
 
    </details>
 
@@ -499,33 +483,25 @@ doesn't hand you the answer directly.
 ## Summary
 
 - Simon's oracle hides a nonzero string $s$ via $f(x)=f(x\oplus s)$, a
-  genuinely 2-to-1 promise, implemented here as `applySimonOracle` via
-  $f(x)=\min(x,x\oplus s)$, hand-verified 2-to-1 for $n=2$, $s=01$ above.
+  2-to-1 promise, realized for example by
+  $f(x)=\min(x,x\oplus s)$.
 - Running $H^{\otimes n}$, the oracle, $H^{\otimes n}$ again, and
   measuring the input register always lands on some $z$ with
-  $z\cdot s\equiv0\pmod2$, derived from pairwise constructive/destructive
-  interference, and checked exactly against the engine for every nonzero
-  3-bit $s$.
+  $z\cdot s\equiv0\pmod2$, because the two inputs in each pair interfere
+  constructively or destructively.
 - Each measured $z$ is one linear constraint on $s$ over $\mathbb{F}_2$;
   $n-1$ independent nonzero constraints pin $s$ down uniquely via
   classical linear algebra.
-- This is a genuine, unconditional exponential separation from randomized
-  classical query complexity ($\Theta(2^{n/2})$ vs. $O(n)$), not merely
-  an exact-vs-probabilistic distinction like Deutsch-Jozsa's.
-- The same shape is what Shor's algorithm scales up next:
+- This is an exponential separation from randomized
+  classical query complexity in the oracle model ($\Theta(2^{n/2})$ vs. $O(n)$).
+  Deutsch-Jozsa's gap, by contrast, holds only against exact classical
+  algorithms.
+- The same shape is what Shor's algorithm scales up later:
   Hadamards around an oracle revealing a hidden algebraic structure via
   interference, finished off by classical post-processing, generalizing
-  from XOR-periodicity over $\mathbb{F}_2^n$ (a hidden *additive* shift,
-  found via ordinary Hadamards) to genuine modular periodicity (a hidden
-  *multiplicative* period, found via the <Term id="quantum-fourier-transform">QFT</Term>).
+  from XOR-periodicity over $\mathbb{F}_2^n$ (a shift under bitwise
+  addition, found via ordinary Hadamards) to periodicity over the integers
+  (the order of $a$ modulo $N$, found via the <Term id="quantum-fourier-transform">QFT</Term>).
 
-## Where the same structure factors integers
-
-<NextDiscovery>
-Next, in Quantum Algorithms II: [Shor's Algorithm: Factoring via Period
-Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding), where the same "interference reveals a hidden algebraic
-structure, classical post-processing finishes the job" template
-reappears, generalized from Simon's finite hidden string over
-$\mathbb{F}_2^n$ to a genuine hidden period of $a^x\bmod N$ over the
-integers.
-</NextDiscovery>
+[Shor's Algorithm: Factoring via Period Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding),
+in Quantum Algorithms II, applies that template to factoring.

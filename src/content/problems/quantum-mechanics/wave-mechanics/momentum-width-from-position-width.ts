@@ -14,18 +14,18 @@ export const momentumWidthFromPositionWidth: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "A Gaussian wave packet has position-space width sigma = 1.5. Find its momentum-space width Delta k.",
+    prompt: "A Gaussian wave packet has position spread $\\sigma = 1.5$, meaning $\\sigma$ is the standard deviation of its position probability density. Find the momentum-space spread $\\Delta k$, the standard deviation of its $|\\phi(k)|^2$ (natural units, $\\hbar = 1$).",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value: 0.333333,
     tolerance: 0.001,
-    incorrectFeedback: "Delta k = 1/(2*sigma). Substitute sigma=1.5 and divide.",
+    incorrectFeedback: "The position and momentum spreads of a Gaussian are inversely related through a fixed constant. Recheck that constant and the direction of the relationship.",
     nearMisses: [
-      { value: 3, feedback: "3 is 2σ. The relationship is inverse: a wider packet in position is narrower in momentum." },
-      { value: 1 / 1.5, tolerance: 0.002, feedback: "That is 1/σ, missing the factor of 2 in the denominator." },
-      { value: 0.75, feedback: "0.75 is σ/2. The width parameter belongs in the denominator, not the numerator." },
+      { value: 3, feedback: "3 is $2\\sigma$. The relationship is inverse: a wider packet in position is narrower in momentum." },
+      { value: 1 / 1.5, tolerance: 0.002, feedback: "That is $1/\\sigma$, missing the factor of 2 in the denominator." },
+      { value: 0.75, feedback: "0.75 is $\\sigma/2$. The width parameter belongs in the denominator, not the numerator." },
     ],
   },
   hints: [
@@ -42,6 +42,6 @@ export const momentumWidthFromPositionWidth: NumericProblem = {
   explanation: {
     correctIdea: "Position-space and momentum-space widths of a Gaussian packet are inversely related.",
     whyCorrect: "This is a direct application of the Fourier transform pair derived in the lesson.",
-    whyWrong: ["Multiplying sigma by 2 instead of dividing (getting 3 instead of 1/3) inverts the actual relationship."],
+    whyWrong: ["Multiplying $\\sigma$ by 2 instead of dividing (getting 3 instead of 1/3) inverts the actual relationship."],
   },
 };

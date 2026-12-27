@@ -23,7 +23,7 @@ export const infiniteWellOrthogonalityCheck: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "The infinite well's n=2 and n=4 eigenstates (both eigenfunctions of the same Sturm-Liouville problem, different eigenvalues) are numerically overlapped via innerProduct(). What value does the Sturm-Liouville orthogonality theorem predict this should be, to within numerical precision?",
+      "The infinite well's $n = 2$ and $n = 4$ eigenstates (both eigenfunctions of the same Sturm-Liouville problem, different eigenvalues) are overlapped on a 1024-point grid. What value does the Sturm-Liouville orthogonality theorem predict this should be, to within numerical precision?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -31,40 +31,40 @@ export const infiniteWellOrthogonalityCheck: NumericProblem = {
     value: 0,
     tolerance: 1e-6,
     incorrectFeedback:
-      "Read off the theorem's orthogonality prediction. ψ₂ and ψ₄ belong to different eigenvalues of the same Sturm-Liouville problem (w=1), so ∫wψ₂ψ₄dx must be zero.",
+      "Read off the theorem's orthogonality prediction. $\\psi_2$ and $\\psi_4$ belong to different eigenvalues of the same Sturm-Liouville problem $(w = 1)$, so ∫$w\\psi_2\\psi_4dx$ must be zero.",
     // 1 is the answer to the adjacent question, and answering the adjacent
     // question is the failure mode here rather than an arithmetic slip.
     nearMisses: [
       {
         value: 1,
         feedback:
-          "1 is ⟨ψₙ|ψₙ⟩, the normalization condition, which is what you get overlapping an eigenstate with itself. This overlap is between two different eigenstates, and orthogonality is the separate claim the theorem makes about that case.",
+          "1 is $\\langle\\psi_n|\\psi_n\\rangle$, the normalization condition, which is what you get overlapping an eigenstate with itself. This overlap is between two different eigenstates, and orthogonality is the separate claim the theorem makes about that case.",
       },
     ],
   },
   hints: [
-    { text: "ψ₂ and ψ₄ are eigenfunctions of the same operator with different eigenvalues (E₂≠E₄)." },
+    { text: "$\\psi_2$ and $\\psi_4$ are eigenfunctions of the same operator with different eigenvalues $(E_2 \\ne E_4)$." },
     { text: "The Sturm-Liouville orthogonality theorem applies to any two eigenfunctions with different eigenvalues, not just adjacent n values." },
     { text: "The predicted overlap is exactly zero (up to floating-point roundoff)." },
   ],
   solution: {
     steps: [
       {
-        description: "n=2 and n=4 have different eigenvalues E₂≠E₄ of the same Sturm-Liouville problem (p=w=1, q=0, Dirichlet BCs).",
+        description: "$n = 2$ and $n = 4$ have different eigenvalues $E_2 \\ne E_4$ of the same Sturm-Liouville problem ($p = w = 1$, $q = 0$, Dirichlet BCs).",
       },
       {
         description: "The orthogonality theorem derived in the lesson applies regardless of which two distinct eigenvalues are chosen.",
         latex: "\\int_{-a}^{a} w(x)\\,\\psi_2(x)\\psi_4(x)\\,dx = 0",
       },
     ],
-    finalAnswer: "0 (confirmed numerically to machine precision by this platform's real innerProduct computation).",
+    finalAnswer: "0, and the 1024-point grid overlap agrees to floating-point roundoff.",
   },
   explanation: {
     correctIdea:
       "Orthogonality is not special to adjacent quantum numbers or to any particular pair. It holds for every pair of distinct eigenvalues of the same self-adjoint Sturm-Liouville problem.",
-    whyCorrect: `Directly verified: this platform's real infiniteSquareWellEigenstate/innerProduct computation gives an overlap of ${overlap.toExponential(3)} for n=2, n=4 (halfWidth=1), consistent with exactly 0 up to floating-point roundoff.`,
+    whyCorrect: `Checked on a 1024-point grid, the overlap of the normalized n=2 and n=4 states is $${overlap.toExponential(3).replace(/e(.+)/, "\\times 10^{$1}")}$ (half-width 1), which is 0 up to floating-point roundoff.`,
     whyWrong: [
-      "Expecting a nonzero overlap because n=2 and n=4 are 'far apart' misunderstands the theorem. Orthogonality is exact for any two distinct eigenvalues, not a matter of degree that fades with the gap between quantum numbers.",
+      "Expecting a nonzero overlap because $n = 2$ and $n = 4$ are 'far apart' misunderstands the theorem. Orthogonality is exact for any two distinct eigenvalues, not a matter of degree that fades with the gap between quantum numbers.",
     ],
   },
 };

@@ -4,38 +4,43 @@ import { Complex } from "@/lib/quantum/complex";
 import { projectorOntoSubspace } from "@/lib/quantum/projectors";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
-import { ProjectionShadow } from "@/components/visualizations/ProjectionShadow";
+import { ProjectionShadow, ZeemanSplitting } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/operators-observables-measurement/spectral-decomposition-and-degeneracy"
 );
 
-export const e0 = [new Complex(1), new Complex(0), new Complex(0)];
-export const e1 = [new Complex(0), new Complex(1), new Complex(0)];
+export const tiltedA = [new Complex(0.6), new Complex(0.8), new Complex(0)];
+export const tiltedB = [new Complex(-0.8), new Complex(0.6), new Complex(0)];
 export const e2 = [new Complex(0), new Complex(0), new Complex(1)];
-export const p1 = projectorOntoSubspace([e0, e1]);
-export const p2 = projectorOntoSubspace([e2]);
+export const tiltedPlane = projectorOntoSubspace([tiltedA, e2]);
+export const tiltedLine = projectorOntoSubspace([tiltedB]);
 export const idempotencePresets = [
   {
-    label: "P₁ (degenerate, rank 2)",
+    label: "$P$, onto the plane (rank 2)",
     panels: [
-      { label: "P₁", cells: matrixToCells(p1), highlightDiagonal: true },
-      { label: "P₁²", cells: matrixToCells(p1.mul(p1)), highlightDiagonal: true }
+      { label: "$P$", cells: matrixToCells(tiltedPlane), highlightDiagonal: true },
+      { label: "$P^2$", cells: matrixToCells(tiltedPlane.mul(tiltedPlane)), highlightDiagonal: true }
     ]
   },
   {
-    label: "P₂ (nondegenerate, rank 1)",
+    label: "$Q$, onto the line (rank 1)",
     panels: [
-      { label: "P₂", cells: matrixToCells(p2), highlightDiagonal: true },
-      { label: "P₂²", cells: matrixToCells(p2.mul(p2)), highlightDiagonal: true }
+      { label: "$Q$", cells: matrixToCells(tiltedLine), highlightDiagonal: true },
+      { label: "$Q^2$", cells: matrixToCells(tiltedLine.mul(tiltedLine)), highlightDiagonal: true }
     ]
+  },
+  {
+    label: "$P$ times $Q$",
+    panels: [{ label: "$PQ$", cells: matrixToCells(tiltedPlane.mul(tiltedLine)), highlightDiagonal: true }]
   }
 ];
 
 export const lessonMeta = {
   title: "Spectral Decomposition and Degeneracy",
   description:
-    "Turning the spectral theorem's notation into real, provable machinery: projection operators, their defining properties, and what happens when an eigenvalue has more than one eigenvector.",
+    "Writing an operator as a sum of projections, including when an eigenvalue has several eigenvectors.",
   course: "operators-observables-measurement",
   module: "spectral-decomposition-and-degeneracy",
   order: 1,
@@ -43,53 +48,53 @@ export const lessonMeta = {
   estimatedMinutes: 24,
   prerequisites: ["quantum-mechanics/mathematical-foundations/hermitian-operators"],
   objectives: [
-    "Define a projection operator and prove its two defining properties: idempotence and completeness",
+    "Define a projection operator by its two properties, idempotence and Hermiticity, and show that the projectors of an observable sum to the identity",
     "Write any Hermitian operator's spectral decomposition using projectors, including onto degenerate eigenspaces",
-    "Compute the projector onto a multi-dimensional degenerate eigenspace and verify it against the engine",
+    "Compute the projector onto a multi-dimensional degenerate eigenspace and verify it by matrix multiplication",
   ],
 };
 
 <LessonHook eyebrow="One number, a whole subspace">
-  Knowing a system's exact energy doesn't always tell you its exact
-  state. When an <Term id="eigenvalue-eigenvector">eigenvalue</Term> is degenerate, that single number only
-  narrows things down to a whole subspace.
+  The matrix $N=\mathrm{diag}(1,1,2)$ has three basis states and only two
+  eigenvalues, so if a measurement returns $1$, the number doesn't tell you
+  which state you have. When an <Term id="eigenvalue-eigenvector">eigenvalue</Term> is degenerate like this,
+  it only narrows the state down to a subspace.
 </LessonHook>
 
-## The easy case, and what it assumed away
+## What if an eigenvalue has several eigenvectors?
 
 Mathematical Foundations stated the spectral decomposition
 $A=\sum_i\lambda_i|e_i\rangle\langle e_i|$ and verified it for Pauli-$Z$,
 where every eigenvalue happens to be nondegenerate: each eigenvalue has
-exactly one eigenvector. That's the easy case. This lesson builds the
-machinery, projection operators, that makes the decomposition precise
-and correct even when an eigenvalue has an entire *subspace* of
-eigenvectors, which is the rule rather than the exception once systems get
-more interesting (multiple energy levels sharing one energy, as you'll
-see for real in the future Hydrogen Atom course).
+exactly one eigenvector. When an eigenvalue has an entire *subspace* of
+eigenvectors, you need projection operators to make the decomposition
+precise and correct. That's common once systems get more interesting, with
+multiple states sharing one energy level, as you'll see in the Hydrogen
+Atom course.
 
-## A projector is a shadow on a wall
+## What is a projection operator?
 
 A **projection operator** does what the name suggests: given any vector,
 it keeps the part lying in some subspace and discards the rest, the
 linear-algebra analogue of a shadow cast onto a wall. Every term
-$|e_i\rangle\langle e_i|$ in the spectral decomposition is a projector
-onto the one-dimensional subspace spanned by $|e_i\rangle$; this lesson's
-only real extension is allowing that subspace to be bigger than one
-dimension.
+$|e_i\rangle\langle e_i|$ in the spectral decomposition is already a
+projector onto the one-dimensional subspace spanned by $|e_i\rangle$. The
+only extension needed is a subspace bigger than one dimension.
 
-Drag $v$ around the plane below and watch its shadow $Pv$ fall onto a
-one-dimensional eigenspace (a line) versus a two-dimensional, degenerate
-eigenspace (the whole plane, where the shadow of $v$ is $v$ itself, since
-nothing is left to discard). Either way, the dashed line dropping straight
-down from $v$ to $Pv$ is the "cast a shadow" step, and the small loop at
-$Pv$ is $P$ applied a second time, landing on the same point it started
-from. That loop is idempotence, drawn rather than proven.
+The matrix $N=\mathrm{diag}(1,1,2)$ from above has one eigenspace of each
+kind. Eigenvalue $1$ owns the whole plane of $|0\rangle$ and $|1\rangle$,
+and eigenvalue $2$ owns the line along $|2\rangle$. Call the projectors onto
+them $P_1$ and $P_2$. In the figure, drag $v$ and switch between the two.
+$P_1$ drops $v$ straight down onto the plane and loses only its height.
+$P_2$ keeps only the height. Either way the result already lies in the
+target, so projecting it a second time moves nothing, and what one projector
+throws away is exactly what the other keeps.
 
-<ProjectionShadow ariaLabel="A draggable vector v in the plane with its projection Pv marked, and a dashed segment joining the two. Onto a one-dimensional eigenspace, Pv sits on that line and the dashed segment meets it at a right angle, so part of v is discarded. Onto the two-dimensional eigenspace, Pv lands exactly on v and the dashed segment has no length, because there is nothing outside the subspace left to discard. A small loop at Pv shows a second application of P returning to the same point." />
+<ProjectionShadow ariaLabel="A unit vector v in a space of three dimensions with axes along the basis kets 0, 1 and 2, and its projection onto one eigenspace. Onto the plane of kets 0 and 1, the projection is the shadow of v straight below it on that plane. Onto the line along ket 2, the projection is the height of v marked on the vertical axis. A dashed segment joins v to its projection and meets it at a right angle." />
 
-## Two properties, then eigenspaces of any dimension
+## Properties of projectors
 
-### Two defining properties
+### Idempotence and Hermiticity
 
 An operator $P$ is a projector if it satisfies:
 
@@ -108,27 +113,25 @@ $$
 P^2 = |e\rangle\langle e|e\rangle\langle e| = |e\rangle\cdot1\cdot\langle e| = |e\rangle\langle e| = P
 $$
 
-using $\langle e|e\rangle=1$. Physically: projecting twice does nothing
-more than projecting once. Once you've kept only the component along
-$|e\rangle$, projecting *that* again changes nothing.
+using $\langle e|e\rangle=1$. Physically: once you've kept only the
+component along $|e\rangle$, projecting again changes nothing.
 
 Hermiticity is the shorter of the two. Daggering an outer product
 reverses it and conjugates each factor, so
 $(|e\rangle\langle e|)^\dagger=(\langle e|)^\dagger(|e\rangle)^\dagger=|e\rangle\langle e|$,
 and a rank-1 projector is its own adjoint with nothing to check.
 
-Idempotence alone, before any of the physics arrives, already fixes
-something about what a projector can measure.
+Idempotence alone already pins down which values a projector can return.
 
 <PredictBeforeReveal
-  question="Suppose the only thing you know about an operator P is that P² = P. What does that alone force its eigenvalues to be?"
+  question="Suppose the only thing you know about an operator $P$ is that $P^2 = P$. What does that alone force its eigenvalues to be?"
   options={[
     { label: "Only 0 and 1", value: "zero-one" },
     { label: "Any real number, since P is also Hermitian", value: "any-real" },
     { label: "Only ±1, like any Hermitian operator squaring to I", value: "plus-minus" },
   ]}
   correctValue="zero-one"
-  explanation="Let P|v⟩ = λ|v⟩. Apply P again: P²|v⟩ = λ²|v⟩. But P² is P, so λ²|v⟩ = λ|v⟩, and for a nonzero eigenvector λ² = λ. The only numbers satisfying that are 0 and 1. Hermiticity is not what does the work here; idempotence alone is. And this is the shadow picture in algebra: a projector either keeps a direction whole (eigenvalue 1, everything in the subspace) or discards it entirely (eigenvalue 0, everything orthogonal to it). There is no partial keeping. The measurement postulate three lessons ahead is built on that being a yes-or-no operator."
+  explanation="Let $P|v\rangle = \lambda|v\rangle$. Apply $P$ again: $P^2|v\rangle = \lambda^2|v\rangle$. But $P^2$ is $P$, so $\lambda^2|v\rangle = \lambda|v\rangle$, and for a nonzero eigenvector $\lambda^2 = \lambda$. The only numbers satisfying that are 0 and 1, and Hermiticity plays no part in getting there. This is the shadow picture in algebra: a projector either keeps a direction whole (eigenvalue 1, everything in the subspace) or discards it entirely (eigenvalue 0: for a Hermitian $P$, everything orthogonal to the subspace). The generalized measurement postulate is built on this yes-or-no behavior."
 />
 
 ### Projectors onto degenerate eigenspaces
@@ -145,19 +148,23 @@ $$
 
 This is still idempotent (each term is individually idempotent, and
 cross terms vanish by orthogonality: $\langle e_{i,j}|e_{i,k}\rangle=0$
-for $j\ne k$), proven the same way as before with one extra sum. This is
-what this platform's `projectorOntoSubspace(vectors)` function builds,
-with `outerProduct(ket, bra)` computing each
-$|e_{i,k}\rangle\langle e_{i,k}|$ term.
+for $j\ne k$), proven the same way as before with one extra sum.
 
-### The full spectral decomposition, correctly stated
+### The spectral decomposition with degeneracy
+
+<LabeledEquation labels={[
+  { term: "t-spec-value", symbol: "λᵢ", text: "a distinct eigenvalue", side: "above" },
+  { term: "t-spec-proj", symbol: "Pᵢ", text: "projector onto its whole eigenspace", narrow: "its eigenspace", side: "below" },
+]}>
 
 $$
-A = \sum_i \lambda_i P_i, \qquad P_i = \sum_{k} |e_{i,k}\rangle\langle e_{i,k}|
+A = \sum_i \term{t-spec-value}{\lambda_i}\, \term{t-spec-proj}{P_i}
 $$
 
-summing over *distinct eigenvalues* $\lambda_i$, with $P_i$ now
-possibly higher-rank. Two consistency facts worth naming: the projectors
+</LabeledEquation>
+
+summing over *distinct eigenvalues* $\lambda_i$, with
+$P_i=\sum_k|e_{i,k}\rangle\langle e_{i,k}|$ now possibly higher-rank. Two consistency facts hold: the projectors
 onto different eigenspaces are mutually orthogonal, $P_iP_j=0$ for
 $i\ne j$ (a direct consequence of the eigenvector-orthogonality theorem
 from Mathematical Foundations), and they sum to the identity,
@@ -165,22 +172,21 @@ $\sum_iP_i=I$ (**completeness**: projecting onto every eigenspace and
 adding the results has to reconstruct the original vector, since the
 eigenvectors span the whole space).
 
-## Knowing the energy without knowing the state
+## What a degenerate eigenvalue leaves undetermined
 
 Degeneracy means an eigenvalue alone doesn't fully identify a unique
 basis state. Knowing "the energy is $E_i$" only tells you the state
-lives *somewhere* in a $d$-dimensional eigenspace, not exactly where. The
-next lesson builds the tool for resolving this: a second, compatible
+lives *somewhere* in a $d$-dimensional eigenspace, not exactly where. [Simultaneous Eigenstates and Compatible Observables](/lessons/quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables)
+builds the tool for resolving this: a second, compatible
 <Term id="observable">observable</Term> that distinguishes states within the degenerate subspace.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/a/a2/Pieter_Zeeman.jpg"
-  alt="Portrait photograph of physicist Pieter Zeeman, circa 1920"
-  caption="Zeeman discovered that a magnetic field splits a single degenerate spectral line into several distinct ones. Degeneracy is not a permanent feature of a system: the field lifts it, turning one high-rank projector P_i into several rank-1 projectors, each with its own energy."
-  credit="Nationaal Archief / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Pieter_Zeeman.jpg"
-  license="CC BY-SA 3.0 NL"
-/>
+Degeneracy is not a permanent feature of a system. Zeeman discovered that a
+magnetic field splits a single spectral line into several distinct ones, and
+the line splits because energy levels do. The field lifts the degeneracy:
+one projector $P_i$ of high rank gives way to projectors of lower rank, each
+with its own energy.
+
+<ZeemanSplitting />
 
 ## Decomposing diag(1,1,2)
 
@@ -193,7 +199,11 @@ e_1$ of the 3-dimensional space); eigenvalue $2$ has eigenspace
 $\mathrm{span}\{|2\rangle\}$ (nondegenerate). So:
 
 $$
-P_1 = |0\rangle\langle0| + |1\rangle\langle1| = \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}, \qquad P_2 = |2\rangle\langle2| = \begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix}
+P_1 = |0\rangle\langle0| + |1\rangle\langle1| = \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}
+$$
+
+$$
+P_2 = |2\rangle\langle2| = \begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix}
 $$
 
 $$
@@ -203,53 +213,61 @@ $$
 which is $N$ back again, confirming both projectors and the decomposition
 in one step.
 
-<InteractiveSection title="Check idempotence for both projectors" description="Switch between P₁ (built from platform's real projectorOntoSubspace on N's 2-dimensional degenerate eigenspace) and P₂ (the ordinary rank-1 case). Compute P² for each and compare it against P itself. One is an ordinary rank-1 projector and one is not, so the thing to settle is whether the rank makes any difference here.">
+$N$'s projectors are diagonal, so squaring them only squares ones and zeros.
+Tilt the eigenspaces and the check has content. Let $P$ project onto the
+plane spanned by $0.6|0\rangle+0.8|1\rangle$ and $|2\rangle$, and let $Q$
+project onto the line along $-0.8|0\rangle+0.6|1\rangle$, which is at right
+angles to that plane.
+
+<InteractiveSection title="Check idempotence for a tilted pair" description="Compare P with its square, then Q with its square, then multiply P by Q. Work out one entry of each product by hand. Does the rank make any difference?">
   <MatrixGridExplorer
     presets={idempotencePresets}
-    ariaLabel="Choose a projector to compare it against its own square, confirming both the degenerate and nondegenerate projectors are idempotent"
+    basis={["0", "1", "2"]}
+    ariaLabel="Choose a tilted projector to compare with its own square, or the product of the two projectors, which is the zero matrix"
   />
 </InteractiveSection>
 
-## One term per eigenvalue, not per eigenvector
+## Common mistakes with projectors
 
-<Callout type="warning">
+<Callout type="mistake">
 **Writing a separate term for every eigen*vector* instead of every
 eigen*value*.** With a degenerate eigenvalue, the correct decomposition
 groups all its eigenvectors into one projector $P_i$. Writing
 $\lambda_i|e_{i,1}\rangle\langle e_{i,1}| + \lambda_i|e_{i,2}\rangle
 \langle e_{i,2}|$ separately gives the same operator, but treating them
 as two *different* terms with the same eigenvalue obscures that they're
-one eigenspace, which matters for the measurement postulate three lessons
-ahead.
+one eigenspace, and the generalized measurement postulate depends on
+that.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming $P^2=P$ for any Hermitian operator.** It's specific to
 projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
 *extra* condition beyond Hermiticity.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify $P_1^2=P_1$ directly for the $N$ example above, by matrix
-   multiplication.
+   multiplication. Does the rank of the projector matter?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    $$
-   P_1^2 = \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}\begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix} = \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix} = P_1 \checkmark
+   \begin{aligned}
+   P_1^2 &= \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}\begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix} \\
+   &= \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix} = P_1 \checkmark
+   \end{aligned}
    $$
 
    For a diagonal matrix, squaring squares each diagonal entry
    independently, so the check reduces to $1^2=1$ and $0^2=0$. Those are
    the only two numbers that survive being squared, which is exactly the
    eigenvalue condition $\lambda^2=\lambda$ the prediction above derived
-   from idempotence alone. Applying the platform's
-   `projectorOntoSubspace` to $\{|0\rangle,|1\rangle\}$ and squaring the
-   result reproduces the same matrix.
+   from idempotence alone.
 
-   The point worth extracting is that the rank made no difference.
+   The rank made no difference.
    $P_1$ projects onto a two-dimensional subspace and $P_2$ onto a
    one-dimensional one, and both are idempotent for the same reason: the
    general proof only ever used $\langle e_{i,j}|e_{i,k}\rangle
@@ -257,9 +275,8 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
    never how many of them there were. That is why the degenerate case needs
    no separate theorem.
 
-   The seductive wrong instinct here is to expect the degenerate projector
-   to behave differently, perhaps by "double counting" the two directions
-   it keeps. It cannot, because the cross terms
+   You might expect the degenerate projector to behave differently, perhaps
+   by "double counting" the two directions it keeps. It cannot, because the cross terms
    $|0\rangle\langle0|1\rangle\langle1|$ vanish: $\langle0|1\rangle=0$.
    Orthogonality is what stops the sum of projectors from interfering with
    itself, and it is why the eigenvectors have to be chosen orthonormal
@@ -293,7 +310,7 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
    *assignments* ($\lambda_1$ degenerate, or $\lambda_2$, or $\lambda_3$)
    of the one dimension pattern.
 
-   The general statement worth carrying forward is that the eigenspace
+   In general, the eigenspace
    dimensions form a partition of $\dim\mathcal{H}$ into as many positive
    parts as there are distinct eigenvalues. That immediately gives two
    useful bounds: an operator on a $d$-dimensional space has at most $d$
@@ -302,12 +319,13 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
    nondegenerate. Every departure from $d$ distinct eigenvalues is
    degeneracy, measured exactly by the shortfall.
 
-   The mistake to name is treating "three distinct eigenvalues on a
-   4-dimensional space" as leaving room for choice. It does not. The
-   moment you know the count of distinct eigenvalues and the dimension,
-   the degeneracy structure is forced, which is why the next
-   lesson can promise that one extra observable will be enough to resolve
-   this case.
+   It's a mistake to think "three distinct eigenvalues on a 4-dimensional
+   space" leaves room for choice: with those two numbers the pattern of
+   dimensions is forced. That is special
+   to this case: three distinct eigenvalues in five dimensions allow both
+   $3+1+1$ and $2+2+1$. Here the one degenerate eigenspace is two-dimensional,
+   so one extra observable, as in Complete Sets of Commuting Observables,
+   is enough to resolve it.
 
    </details>
 
@@ -318,11 +336,14 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
    <summary>Answer</summary>
 
    $$
-   P_1P_2 = \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}\begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix} = \begin{pmatrix}0&0&0\\0&0&0\\0&0&0\end{pmatrix} \checkmark
+   \begin{aligned}
+   P_1P_2 &= \begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}\begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix} \\
+   &= \begin{pmatrix}0&0&0\\0&0&0\\0&0&0\end{pmatrix} \checkmark
+   \end{aligned}
    $$
 
-   and $P_2P_1$ gives the zero matrix too, which matters: unlike most
-   operator products, this one is symmetric in the order. Both are $0$
+   and $P_2P_1$ gives the zero matrix too. Unlike most operator products,
+   this one is symmetric in the order. Both are $0$
    because the two projectors keep *disjoint* sets of diagonal slots, so
    every product term multiplies a $1$ from one matrix against a $0$ from
    the other.
@@ -335,7 +356,7 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
    operator with *distinct* eigenvalues are orthogonal guarantees
    $P_iP_j=0$ for every $i\ne j$, for every Hermitian operator.
 
-   Two consequences that get used later, so worth naming now.
+   Two consequences follow.
 
    Together with completeness, $P_1+P_2=I$, this is what makes the
    probabilities in the generalized Born rule sum to one:
@@ -369,10 +390,14 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
 - The full spectral decomposition $A=\sum_i\lambda_iP_i$, summed over
   *distinct* eigenvalues, holds correctly whether or not any eigenvalue
   is degenerate.
-- `outerProduct` and `projectorOntoSubspace` (this platform's engine
-  functions) build these objects, tested against idempotence,
-  completeness, and the reconstruction of Pauli-$Z$ from its own
-  projectors.
+- Idempotence, orthogonality ($P_1P_2=0$) and the reconstruction of $N$
+  from its own projectors can each be checked by direct matrix
+  multiplication.
+
+[The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators),
+in the Quantum Mastery track, proves $A=\sum_i\lambda_iP_i$ as a special case of
+the projection-valued-measure spectral theorem, which also covers operators like
+$\hat x$ with a continuous spectrum.
 
 ## Splitting five dimensions between two eigenspaces
 
@@ -381,17 +406,3 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
   eigenspace's dimension is at least 1, and the two dimensions must add
   to the total, 5.
 </ChallengePrompt>
-
-<NextDiscovery>
-  Up next, [Simultaneous Eigenstates and Compatible Observables](/lessons/quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables), using
-  projectors to prove exactly when two observables can share a common
-  eigenbasis, and why that's the same condition as their commutator
-  vanishing.
-
-  For a fully rigorous treatment of this lesson's $A=\sum_i\lambda_iP_i$
-  formula, proving it as a special case of the general
-  projection-valued-measure spectral theorem (the version that also covers
-  operators like $\hat x$ with a continuous spectrum), see
-  [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)
-  in the Quantum Mastery track's Hilbert Space & Spectral Theory course.
-</NextDiscovery>

@@ -4,7 +4,7 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { angularMomentumX, angularMomentumY, angularMomentumZ } from "@/lib/quantum/angularMomentum";
 import { Complex } from "@/lib/quantum/complex";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
-import { VectorDiagram } from "@/components/visualizations/VectorDiagram";
+import { BookTurns, VectorDiagram } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations"
@@ -18,13 +18,20 @@ export const commIJz = (j) => angularMomentumZ(j).scale(new Complex(0, 1));
 
 export const commJLabel = (j) => (j === 0.5 ? "j = 1/2" : j === 1.5 ? "j = 3/2" : `j = ${j}`);
 
+export const commMKets = {
+  0.5: ["1/2", "−1/2"],
+  1: ["1", "0", "−1"],
+  1.5: ["3/2", "1/2", "−1/2", "−3/2"],
+  2: ["2", "1", "0", "−1", "−2"]
+};
+
 export const commPresetForJ = (j) => ({
   label: commJLabel(j),
   panels: [
-    { label: "Jx", cells: matrixToCells(angularMomentumX(j)) },
-    { label: "Jy", cells: matrixToCells(angularMomentumY(j)) },
-    { label: "[Jx,Jy] = JxJy − JyJx", cells: matrixToCells(commCommutator(j)), highlightDiagonal: true },
-    { label: "iJz (ħ=1)", cells: matrixToCells(commIJz(j)), highlightDiagonal: true }
+    { label: "$J_x$", cells: matrixToCells(angularMomentumX(j)), basis: commMKets[j] },
+    { label: "$J_y$", cells: matrixToCells(angularMomentumY(j)), basis: commMKets[j] },
+    { label: "$[J_x, J_y] = J_xJ_y - J_yJ_x$", cells: matrixToCells(commCommutator(j)), highlightDiagonal: true, basis: commMKets[j] },
+    { label: "$iJ_z$ ($ħ = 1$)", cells: matrixToCells(commIJz(j)), highlightDiagonal: true, basis: commMKets[j] }
   ]
 });
 
@@ -34,7 +41,7 @@ export const commPresets = commJValues.map(commPresetForJ);
 export const lessonMeta = {
   title: "Angular Momentum Commutation Relations",
   description:
-    "Deriving [Lx,Ly]=iħLz from the classical definition L=r×p and the canonical position-momentum commutators: the algebraic identity every result in this course is built from.",
+    "Deriving $[L_x,L_y]=i\\hbar L_z$ from $L=r\\times p$, the relation the rest of the course is built on.",
   course: "angular-momentum-and-spin",
   module: "angular-momentum-commutation-relations",
   order: 1,
@@ -42,111 +49,128 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge"],
   objectives: [
-    "Write the orbital angular momentum operators Lx,Ly,Lz in terms of position and momentum operators",
-    "Derive [Lx,Ly]=iħLz from the canonical commutators [x,pₓ]=iħ etc., with cross-axis operators commuting",
+    "Write the orbital angular momentum operators $L_x,L_y,L_z$ in terms of position and momentum operators",
+    "Derive $[L_x,L_y]=i\\hbar L_z$ from the canonical commutators $[x,p_x]=i\\hbar$ etc., with cross-axis operators commuting",
     "State the cyclic pattern this identity generalizes to, and why it defines the entire angular momentum algebra",
   ],
 };
 
-<LessonHook eyebrow="The seed the whole course grows from">
-$L_x$, $L_y$ and $L_z$ do not commute with one another. The specific way they fail to commute is the seed the entire rest of this course grows from.
+<LessonHook>
+Turn a book a quarter turn about one axis and then about another, then make the same two turns in the other order, and it ends up lying differently. The components of angular momentum fail to commute too: $[L_x,L_y]=i\hbar L_z$, and almost everything in this course follows from that one identity.
 </LessonHook>
 
-## Same definition, a different kind of object
+<BookTurns />
 
-Classically, angular momentum is $\vec L=\vec r\times\vec p$. There is
-nothing quantum about that definition, and this lesson does not replace
-it. The only change is that $\vec r$ and $\vec p$ stop being numbers,
-and everything that follows is the consequence of that single
-substitution.
+Those are two rotations, and rotations are what angular momentum
+generates: $L_x$ turns a state about $x$ and $L_y$ turns it about $y$.
+The order matters for the operators just as it does for the book.
 
-Picture it concretely first: a particle at position $\vec r=(2,1)$ in the
+## Angular momentum as an operator
+
+Classically, angular momentum is $\vec L=\vec r\times\vec p$, and the
+definition carries over to quantum mechanics unchanged. What changes is
+that $\vec r$ and $\vec p$ become operators instead of numbers.
+
+Take a particle at position $\vec r=(2,1)$ in the
 $xy$-plane, moving with momentum $\vec p=(0,1.5)$ (straight "up" the
 page). The classical cross product $\vec L=\vec r\times\vec p$ points
 *out of* the page here (its only nonzero component is $L_z=xp_y-yp_x=(2)(1.5)-(1)(0)=3$),
-perpendicular to both $\vec r$ and $\vec p$, not some blend of them:
+perpendicular to both $\vec r$ and $\vec p$:
 
 <VectorDiagram
   vectors={[
-    { label: "r", x: 2, y: 1, color: "brand" },
-    { label: "p", x: 0, y: 1.5, color: "accent" }
+    { label: "r", x: 2, y: 1 },
+    { label: "p", x: 0, y: 1.5 }
   ]}
+  axes={{ x: "x", y: "y" }}
+  outOfPage="L"
   ariaLabel="Position vector r=(2,1) and momentum vector p=(0,1.5) in the xy-plane; their cross product L points out of the page with magnitude 3"
 />
 
-$\vec L$ itself lives along the axis perpendicular to this page, which is
-why quantum mechanically it takes three separate operators,
-$L_x,L_y,L_z$, one per spatial direction, to describe it fully, and why
-those three operators' mutual commutation structure (derived below) is
-the real content of "angular momentum" once $\vec r$ and $\vec p$ become
-operators.
+$\vec L$ here lives along the axis perpendicular to the page, and in
+general it can point anywhere, so it takes three components,
+$L_x,L_y,L_z$, one per spatial direction. Once $\vec r$ and $\vec p$
+become operators, these three are operators too, and their failure to
+commute, derived below, is the main content of the quantum theory of
+angular momentum.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/ee/NMR-Spectrometer.JPG"
-  alt="A Bruker nuclear magnetic resonance (NMR) spectrometer, a large cylindrical superconducting magnet system used to probe nuclear spin precession"
-  caption="A nuclear magnetic resonance spectrometer. Its superconducting magnet sets nuclear spins precessing, and the precession rate is fixed by the commutation algebra derived below. Chemical NMR spectroscopy and clinical MRI both read out that precession."
-  credit="Wikimedia Commons / Andel Früh"
-  creditUrl="https://commons.wikimedia.org/wiki/File:NMR-Spectrometer.JPG"
-  license="CC BY-SA 2.5"
-/>
-
-## One identity, and everything after it
+## The commutator of $L_x$ and $L_y$
 
 ### The operators
 
 $$
-L_x=yp_z-zp_y,\qquad L_y=zp_x-xp_z,\qquad L_z=xp_y-yp_x
+\begin{aligned}
+L_x&=yp_z-zp_y,\\
+L_y&=zp_x-xp_z,\\
+L_z&=xp_y-yp_x
+\end{aligned}
 $$
 
 This is the operator version of $\vec L=\vec r\times\vec p$'s components,
 built from the position and momentum operators in use since
 Wave Mechanics.
 
-### The one fact everything follows from
+### The canonical commutators in three dimensions
 
-Wave Mechanics lived on a line: one $\hat x$, one $\hat p$, one
-commutator. Stepping into 3D triples the cast, three position operators
-and three momenta, one pair per axis, and everything about how they
-interact fits in a single compact statement:
+Wave Mechanics stayed on a line, with one $\hat x$, one $\hat p$ and one
+commutator. In three dimensions there are three position operators and
+three momenta, one pair for each axis, and all their commutators fit in a
+single statement:
 
 $$
 [x_i, p_j] = i\hbar\,\delta_{ij}
 $$
 
-Here $\delta_{ij}$, the Kronecker delta, is shorthand for a number that is
-$1$ when the two indices match and $0$ when they differ, so the equation
-above is really two statements packed into one line. Same-axis pairs
-($i=j$) reproduce the familiar $[x,p_x]=i\hbar$ derived
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$x_i$</dt>
+<dd>is one of the three position operators $x,y,z$,</dd>
+<dt>$p_j$</dt>
+<dd>is one of the three momentum operators $p_x,p_y,p_z$,</dd>
+<dt>$\delta_{ij}$</dt>
+<dd>is the Kronecker delta, $1$ when the two indices match and $0$ when they differ.</dd>
+</dl>
+</div>
+
+So the equation says two things. Same-axis pairs ($i=j$) reproduce the familiar $[x,p_x]=i\hbar$ derived
 in Wave Mechanics. Different-axis pairs ($i\ne j$) commute, and so do
 positions with positions and momenta with momenta: $[x,y]=0$,
 $[p_x,p_y]=0$, $[x,p_y]=0$, and so on.
-Nothing couples independent spatial directions. That single fact does all
-the work below.
+Independent spatial directions don't couple, and the derivation below
+leans on this at every step.
 
 <DerivationSteps>
   <DerivationStep annotation="Substitute the definitions and expand the commutator bilinearly. A commutator is linear in each slot, so a difference of two terms in each slot gives four commutators.">
 $$
-[L_x,L_y] = [yp_z-zp_y,\ zp_x-xp_z] = [yp_z,zp_x] - [yp_z,xp_z] - [zp_y,zp_x] + [zp_y,xp_z]
+\begin{aligned}
+[L_x,L_y] &= [yp_z-zp_y,\ zp_x-xp_z] \\
+&= [yp_z,zp_x] - [yp_z,xp_z] \\
+&\quad - [zp_y,zp_x] + [zp_y,xp_z]
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Kill the two middle terms. In [yp_z, xp_z] the operators are y, p_z, x, p_z: every pair is either the same operator or a different-axis pair, so all of them commute and the two products are equal. The same is true of z, p_y, z, p_x in the third term. Neither term contains a matched position-momentum pair, so neither survives.">
+  <DerivationStep annotation="Drop the two middle terms. In $[yp_z,xp_z]$ the operators are $y$, $p_z$, $x$, $p_z$: every pair is either the same operator or a different-axis pair, so all of them commute and the two products are equal. The same is true of $z$, $p_y$, $z$, $p_x$ in the third term. Neither term contains a matched position-momentum pair, so neither survives.">
 $$
 [yp_z,xp_z] = 0, \qquad [zp_y,zp_x] = 0
 $$
   </DerivationStep>
-  <DerivationStep annotation="Evaluate the first surviving term. In [y p_z, z p_x], the y and the p_x commute with everything in sight, so they come out of the commutator and leave [p_z, z] = −iħ in the middle.">
+  <DerivationStep annotation="Evaluate the first surviving term. In $[yp_z,zp_x]$, the $y$ and the $p_x$ commute with everything in sight, so they come out of the commutator and leave $[p_z,z]=-i\hbar$ in the middle.">
 $$
 [yp_z,zp_x] = y\,[p_z,z]\,p_x = -i\hbar\,yp_x
 $$
   </DerivationStep>
-  <DerivationStep annotation="Same move on the last term: x and p_y come out, leaving [z, p_z] = +iħ. Note the opposite sign, which is where L_z's minus sign ultimately comes from.">
+  <DerivationStep annotation="Same move on the last term: $x$ and $p_y$ come out, leaving $[z,p_z]=+i\hbar$. Note the opposite sign, which is where $L_z$'s minus sign comes from.">
 $$
 [zp_y,xp_z] = x\,[z,p_z]\,p_y = i\hbar\,xp_y
 $$
   </DerivationStep>
-  <DerivationStep annotation="Reassemble. The two surviving pieces are exactly the two terms of L_z, with the right relative sign.">
+  <DerivationStep annotation="Reassemble. The two surviving pieces are exactly the two terms of $L_z$, with the right relative sign.">
 $$
-[L_x,L_y] = -i\hbar\,yp_x + i\hbar\,xp_y = i\hbar(xp_y-yp_x) = i\hbar L_z
+\begin{aligned}
+[L_x,L_y] &= -i\hbar\,yp_x + i\hbar\,xp_y \\
+&= i\hbar(xp_y-yp_x) = i\hbar L_z
+\end{aligned}
 $$
   </DerivationStep>
 </DerivationSteps>
@@ -154,32 +178,34 @@ $$
 Only one canonical commutator was used, $[z,p_z]=i\hbar$, and it appeared
 twice with opposite signs. If $\hbar$ were zero, the right-hand side would
 vanish and the three components would commute, which is the classical
-case: this identity is the whole quantum content of angular momentum,
-measured in units of $\hbar$.
+case. The nonzero right-hand side is what makes angular momentum quantum.
 
 Every other <Term id="commutator">commutator</Term> combination follows the same pattern
 cyclically ($x\to y\to z\to x$):
 
 $$
-\boxed{[L_x,L_y]=i\hbar L_z,\qquad [L_y,L_z]=i\hbar L_x,\qquad [L_z,L_x]=i\hbar L_y}
+\boxed{\begin{aligned}
+[L_x,L_y]&=i\hbar L_z,\\
+[L_y,L_z]&=i\hbar L_x,\\
+[L_z,L_x]&=i\hbar L_y
+\end{aligned}}
 $$
 
-### Verified directly, not just derived
+### Does the relation hold for spin?
 
 The derivation above used $\vec L=\vec r\times\vec p$, so strictly it
-covers orbital angular momentum only. The rest of this course applies the
-same algebra to spin, which has no $\vec r$ and no $\vec p$ at all, so
-that extension deserves a check rather than an assurance.
+covers orbital angular momentum only. The same algebra is used for spin
+later in this course, and spin has no $\vec r$ and no $\vec p$ at all, so
+check it there directly.
 
-The platform's `angularMomentumX`, `angularMomentumY` and
-`angularMomentumZ` build the matrices for any $j$, half-integer included.
-The explorer below computes $[J_x,J_y]$ by multiplying those matrices and
-puts the result next to $iJ_z$, with $\hbar=1$ in this platform's
-convention. They agree for every $j$ shown.
+The standard matrices for $J_x$, $J_y$ and $J_z$ exist for any $j$,
+half-integer included. The explorer below computes $[J_x,J_y]$ by
+multiplying them and puts the result next to $iJ_z$, with $\hbar=1$. They
+agree for every $j$ shown.
 
 <InteractiveSection
-  title="Match [Jx,Jy] against iJz, entry by entry"
-  description="Pick a j value and compare [Jx,Jy], obtained by multiplying the real Jx and Jy matrices, against iJz beside it. Compare them entry by entry at each j, including the half-integer values that no orbital derivation could ever reach."
+  title="Match $[J_x,J_y]$ against $iJ_z$"
+  description="Pick a value of $j$ and compare $[J_x,J_y]$, computed by multiplying the $J_x$ and $J_y$ matrices, with $iJ_z$ beside it, entry by entry. No orbital derivation can reach the half-integer values of $j$."
 >
   <MatrixGridExplorer
     presets={commPresets}
@@ -187,51 +213,63 @@ convention. They agree for every $j$ shown.
   />
 </InteractiveSection>
 
-## Two components that cannot both be sharp
+## Can two components be known at once?
 
-$[L_x,L_y]\neq0$ means $L_x$ and $L_y$ **cannot both be sharp in the same
-state**: feed the commutator into the <Term id="heisenberg-uncertainty-principle">generalized uncertainty relation</Term>
-from Operators, Observables & Measurement and you get $\Delta L_x\,\Delta
+$[L_x,L_y]\neq0$ means $L_x$ and $L_y$ **cannot in general both be sharp**:
+only a state with zero angular momentum has definite values of both. Feed
+the commutator into the <Term id="heisenberg-uncertainty-principle">generalized uncertainty relation</Term>
+proved in From Classical to Quantum and you get $\Delta L_x\,\Delta
 L_y \ge \tfrac{\hbar}{2}|\langle L_z\rangle|$ directly.
 
 That bound behaves differently from the position-momentum one. Its
 right-hand side depends on the state, through $\langle L_z\rangle$, so it
 can vanish: in a state with $\langle L_z\rangle = 0$ the inequality
-collapses to $\Delta L_x\,\Delta L_y \ge 0$ and constrains nothing. Read
-that as a statement about the bound, not a promise about the spreads. The
-$|1,0\rangle$ state has $\langle L_z\rangle=0$ and still has
-$\Delta L_x=\Delta L_y=\hbar$; the inequality has simply gone silent
-rather than reporting that both components are sharp. The $j=0$ state,
-with all three components zero at once, is the one state where every
-component really is sharp simultaneously.
+collapses to $\Delta L_x\,\Delta L_y \ge 0$ and constrains nothing. That
+says something about the bound only, and the spreads can still be large.
+The $|1,0\rangle$ state has $\langle L_z\rangle=0$ and still has
+$\Delta L_x=\Delta L_y=\hbar$, so here the inequality says nothing. Only
+the $j=0$ state, with all three components zero at once, has every
+component sharp.
 
 What survives generally is that $L_z$ and $\vec L^{\,2}$ can be known
-together, as the next lesson shows, while two different components
-cannot. So the classical image of an angular momentum vector pointing
-somewhere definite has to go: the length is knowable and one projection
-is knowable, and the direction is not.
+together, as [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum) shows, while two different components
+cannot, apart from that zero state. So you can't picture an angular
+momentum vector pointing in a definite direction. Its length and one
+projection can be known, and its direction can't.
 
 The same algebra with spin operators in place of orbital ones,
 $[S_x,S_y]=i\hbar S_z$, is what makes nuclear magnetic resonance work. A
 proton in a magnetic field has $H \propto S_z$, and because $S_x$ does
 not commute with $S_z$, a spin prepared along $x$ cannot stay there: it
 precesses. NMR spectroscopy and clinical MRI drive that precession with a
-radiofrequency pulse and watch how the signal decays, which is how the
-commutator derived above ends up producing an image of soft tissue.
+radiofrequency pulse and watch how the signal decays.
 
-Since the derivation leaned on the right-handed ordering $x\to y\to z$,
-it is fair to ask how much of the result was the physics and how much was
-the labelling.
+<ExternalFigure
+  src="/images/photos/nmr-spectrometer.webp"
+  width={330}
+  height={440}
+  alt="A Bruker nuclear magnetic resonance (NMR) spectrometer, a tall cylindrical superconducting magnet system"
+  caption="An NMR spectrometer. The superconducting magnet inside this cylinder sets the frequency at which nuclear spins precess, and a radio pulse tips them so that the precession can be detected. The rate depends on the field and the nucleus."
+  title="NMR spectrometer"
+  credit="Andel Früh and Andreas Maccagnan / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:NMR-Spectrometer.JPG"
+  license="CC BY-SA 2.5"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/2.5/"
+  changes="resized"
+/>
+
+The derivation leaned on the right-handed ordering $x\to y\to z$. Did the
+result depend on that labeling?
 
 <PredictBeforeReveal
-  question="Rename the axes so the frame becomes left-handed, say by swapping the labels x and y, and rebuild Lx, Ly, Lz from the same cross-product formula in the new names. Does [Lx,Ly]=iħLz survive the relabelling?"
+  question="Rename the axes so the frame becomes left-handed, say by swapping the labels $x$ and $y$, and rebuild $L_x, L_y, L_z$ from the same cross-product formula in the new names. Does $[L_x,L_y]=i\hbar L_z$ survive the relabelling?"
   options={[
     { label: "Yes: both sides flip sign, so the identity holds", value: "survives" },
     { label: "No: the right-hand side picks up a minus sign", value: "flips" },
     { label: "No: the commutator becomes zero in a left-handed frame", value: "zero" },
   ]}
   correctValue="survives"
-  explanation="It survives, and the reason is worth having. Under the swap, the new Lx is −(old Ly) and the new Ly is −(old Lx), so the commutator on the left picks up one overall minus sign. But the new Lz is x'p_y' − y'p_x' = yp_x − xp_y = −(old Lz), so the right-hand side flips too. Two sign changes, one identity, unaffected. That is angular momentum being a pseudovector: it reverses under a change of handedness in exactly the way needed to keep its own algebra fixed. Position and momentum, ordinary vectors, do not do this."
+  explanation="It survives. Under the swap, the new $L_x$ is $-$(old $L_y$) and the new $L_y$ is $-$(old $L_x$), so the commutator on the left picks up one overall minus sign. But the new $L_z$ is $x'p_{y'} - y'p_{x'} = yp_x - xp_y$, which is $-$(old $L_z$), so the right-hand side flips too. Two sign changes, one identity, unaffected. Angular momentum is a pseudovector, which reverses under a change of handedness in just the way needed to keep its own algebra fixed. Position and momentum are ordinary vectors and don't do this."
 />
 
 ## Checking that the cyclic permutation holds
@@ -246,15 +284,13 @@ derivation therefore covers all three, because nothing in it used any
 property peculiar to the $x,y$ pair; it used only that $x$, $y$ and $z$
 are mutually orthogonal and cyclically ordered.
 
-Cyclic permutations are even, which is why they leave every sign alone. An
-*odd* relabelling, the prediction above, flips the sign of each operator
-and of the commutator together, so the identities come through that too.
-What genuinely does flip the sign is reversing the order inside a single
-bracket: $[L_y,L_x]=-i\hbar L_z$, since a commutator is antisymmetric.
+Cyclic permutations are even, which is why they leave every sign alone.
+Reversing the order inside a single bracket is what flips a sign:
+$[L_y,L_x]=-i\hbar L_z$, since a commutator is antisymmetric.
 
-## Operator cross products are not number cross products
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming $L_x$ and $L_y$ commute because they're "just" classical cross
 products of commuting quantities.** Classically $L_x,L_y$ are ordinary
 numbers and always commute; quantum mechanically they're operators built
@@ -263,13 +299,13 @@ $[z,p_z]=i\hbar$ survives the cross-product structure to produce a
 nonzero $[L_x,L_y]$.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the cyclic order.** $[L_x,L_y]=+i\hbar L_z$, but
 $[L_y,L_x]=-i\hbar L_z$ (antisymmetric, like any commutator). Getting the
 index order backward flips the sign.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the canonical commutators, confirm $[y,p_x]=0$ directly (why
    must this vanish, given $y$ and $p_x$ act on independent directions?).
@@ -288,7 +324,11 @@ index order backward flips the sign.
    \partial/\partial x$ and $y$ acts by multiplication:
 
    $$
-   [y,p_x]\psi = y\left(-i\hbar\frac{\partial\psi}{\partial x}\right) - \left(-i\hbar\frac{\partial}{\partial x}(y\psi)\right) = -i\hbar\left(y\frac{\partial\psi}{\partial x} - \frac{\partial(y\psi)}{\partial x}\right)
+   \begin{aligned}
+   [y,p_x]\psi &= y\left(-i\hbar\frac{\partial\psi}{\partial x}\right) \\
+   &\quad - \left(-i\hbar\frac{\partial}{\partial x}(y\psi)\right) \\
+   &= -i\hbar\left(y\frac{\partial\psi}{\partial x} - \frac{\partial(y\psi)}{\partial x}\right)
+   \end{aligned}
    $$
 
    The product rule on the second term gives
@@ -305,10 +345,10 @@ index order backward flips the sign.
    whole content of $[x,p_x]=i\hbar$, and it appears only because the
    coordinate being multiplied is the coordinate being differentiated.
 
-   The misconception this question is aimed at: reading noncommutation as
-   a blanket property of "positions and momenta" rather than a property of
-   a matched pair. Every mismatched pair commutes, and that is what killed
-   the two middle terms of the $[L_x,L_y]$ derivation above. If cross-axis
+   It's easy to read noncommutation as a property of positions and momenta
+   in general, but it belongs to a matched pair. Every mismatched pair
+   commutes, which is why the two middle terms of the $[L_x,L_y]$
+   derivation above vanished. If cross-axis
    pairs did not commute, the four-term expansion would not collapse and
    the angular momentum algebra would not close.
 
@@ -327,29 +367,33 @@ index order backward flips the sign.
    The full set, written so the cyclic structure is visible:
 
    $$
-   (\vec A\times\vec B)_x=A_yB_z-A_zB_y,\qquad (\vec A\times\vec B)_y=A_zB_x-A_xB_z,\qquad (\vec A\times\vec B)_z=A_xB_y-A_yB_x
+   \begin{aligned}
+   (\vec A\times\vec B)_x&=A_yB_z-A_zB_y,\\
+   (\vec A\times\vec B)_y&=A_zB_x-A_xB_z,\\
+   (\vec A\times\vec B)_z&=A_xB_y-A_yB_x
+   \end{aligned}
    $$
 
    Each line is the one above it under $x\to y\to z\to x$, which is the
    same cyclic map that carries $[L_x,L_y]=i\hbar L_z$ into the other two
    boxed identities.
 
-   The tempting wrong turn is the $y$-component specifically. Written in
+   The $y$-component is where mistakes happen. Written in
    "alphabetical" order it looks like it should be $A_xB_z-A_zB_x$, and
    that is the negative of the right answer. The $y$-component is the one
    where alphabetical order and cyclic order disagree, which is why it is
    the component sign errors cluster on. Generate it by rotating the
    indices of the $x$-component, never by guessing.
 
-   One thing is different in the operator version, and it is worth
-   noticing that it makes no trouble. Every term in every component pairs
+   The operator version raises one new question, the order of the factors,
+   and it causes no trouble here. Every term in every component pairs
    a position with a momentum along a *different* axis, so by Question 1
    the two factors commute and $zp_x=p_xz$. The ordering in which you
    write them is therefore free, and each $L_i$ is automatically Hermitian
    as written, with no need for the symmetrized form
    $\tfrac12(AB+BA)$ that a product like $xp_x$ would demand. The classical
-   formula transcribes into operators without ambiguity, which is not
-   something you get for free in general.
+   formula transcribes into operators without ambiguity, which doesn't
+   happen in general.
 
    </details>
 
@@ -370,7 +414,7 @@ index order backward flips the sign.
    inside the bracket still matters: reverse it and you get
    $[L_z,L_y]=-i\hbar L_x$, since a commutator is antisymmetric. Rotating
    the indices and swapping the bracket entries are two different
-   operations, and only the first is free.
+   operations, and only the first leaves the sign alone.
 
    </details>
 
@@ -381,16 +425,18 @@ index order backward flips the sign.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   It is not an exception to antisymmetry. It is what antisymmetry forces
-   when both slots hold the same operator.
+   It is what antisymmetry forces when both slots hold the same operator.
 
    Directly from the definition, $[A,A]=AA-AA=0$ for any operator
-   whatsoever, Hermitian or not, bounded or not. But the sharper point is
-   that you never needed the definition. Antisymmetry alone says
+   whatsoever, Hermitian or not, bounded or not. You don't even need the
+   definition, because antisymmetry alone says
    $[A,B]=-[B,A]$, so setting $B=A$:
 
    $$
-   [A,A]=-[A,A] \implies 2[A,A]=0 \implies [A,A]=0
+   \begin{aligned}
+   [A,A]=-[A,A] &\implies 2[A,A]=0 \\
+   &\implies [A,A]=0
+   \end{aligned}
    $$
 
    Anything equal to its own negative is zero. So the vanishing diagonal
@@ -409,7 +455,7 @@ index order backward flips the sign.
    a bound that constrains nothing, as it should: nothing forbids a state
    from having a perfectly definite $L_x$.
 
-   The trap is reading "$L_x$ commutes with itself" as "$L_x$ is always
+   Don't read "$L_x$ commutes with itself" as "$L_x$ is always
    sharp." It is not. What guarantees that a complete basis of $L_x$
    eigenstates exists is $L_x$ being *Hermitian*, not its commuting with
    itself: $[A,A]=0$ holds for every operator, including ones with no
@@ -430,17 +476,9 @@ index order backward flips the sign.
   $[L_x,L_y]=i\hbar L_z$ (and cyclic permutations), derived from the one
   surviving canonical commutator $[z,p_z]=i\hbar$, with every cross-axis
   term vanishing.
-- This nonzero commutator means no two different components of $\vec L$
-  can be simultaneously known precisely, a kind of quantum uncertainty
-  distinct from the position-momentum kind.
-- The identity is checked directly against this platform's general
-  $J_x,J_y,J_z$ matrix operators for several values of $j$, not just
-  derived symbolically once.
-
-## A spectrum from algebra, with no calculus
-
-<NextDiscovery>
-[Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum) uses
-this commutation algebra alone (no wavefunctions, no calculus) to derive
-the entire quantized spectrum of angular momentum.
-</NextDiscovery>
+- This nonzero commutator means two different components of $\vec L$
+  cannot be simultaneously known precisely, except in a state with zero
+  angular momentum: a kind of quantum uncertainty distinct from the
+  position-momentum kind.
+- The identity also holds for the explicit $J_x,J_y,J_z$ matrices at
+  $j=\tfrac12,1,\tfrac32,2$, including the half-integer values.

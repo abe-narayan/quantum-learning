@@ -1,6 +1,5 @@
+import { PROBLEM_PREFIX as STORAGE_KEY_PREFIX, recordStudyDay } from "@/lib/learning/streak";
 import { EMPTY_PROGRESS, type ProblemAttempt, type ProblemProgress, type ProgressStore } from "./types";
-
-const STORAGE_KEY_PREFIX = "studyquantum:problem-progress:";
 
 /**
  * The pre-rename prefix. Every attempt, revealed hint and solved problem a
@@ -45,11 +44,16 @@ const cache = new Map<string, ProblemProgress>();
  * one origin's storage, with no account to fall back on and nothing on screen
  * to say anything went wrong.
  *
- * The caps are deliberately generous, and behaviour-neutral for every current
- * reader of this data: `attempts` is consumed in exactly two places
- * (`ProblemViewClient`'s `attempted` and `ProblemsCatalog`'s "started" filter)
- * and both ask only whether the array is non-empty, while `attempt.submitted`
- * is written here and read by nothing at all. Truncating rather than dropping
+ * The caps are deliberately generous. `attempts` is consumed by
+ * `ProblemViewClient`'s `attempted` and `ProblemsCatalog`'s "started" filter,
+ * which ask only whether the array is non-empty, and by the review queue and
+ * activity count in src/lib/learning/, which read each attempt's `timestamp`
+ * and `status`. Fifty attempts is far more history than those need: the
+ * schedule only looks at which days a problem was answered and whether the
+ * first answer of each day was right. (It does fold over every stored
+ * attempt, so the cap can change a schedule, but only for a problem answered
+ * on more than fifty occasions, which is then rebuilt from the days left.) `attempt.submitted` is written here and
+ * read by nothing at all. Truncating rather than dropping
  * the field keeps the record useful for the "show me my last answer" feature
  * the type was clearly shaped for, at a bounded 500 characters per attempt and
  * a bounded 50 attempts per problem — about 25KB worst case per problem
@@ -73,6 +77,22 @@ export function appendBoundedAttempt(
       : attempt;
   const next = [...attempts, bounded];
   return next.length > MAX_STORED_ATTEMPTS ? next.slice(next.length - MAX_STORED_ATTEMPTS) : next;
+}
+
+/**
+ * The reader's "I had this right" on the latest attempt. The free-text grader
+ * only looks for key phrases, so the reader, who can compare with the worked
+ * solution, gets the last word. Returns `progress` itself when there is
+ * nothing to overrule.
+ */
+export function overruleLastAttempt(progress: ProblemProgress): ProblemProgress {
+  const last = progress.attempts.at(-1);
+  if (!last || last.status === "correct") return progress;
+  return {
+    ...progress,
+    attempts: [...progress.attempts.slice(0, -1), { ...last, status: "correct", selfMarked: true }],
+    solved: true,
+  };
 }
 
 let legacyMigrationAttempted = false;
@@ -122,12 +142,25 @@ function parseProgress(raw: string | null): ProblemProgress {
     // Guard against a corrupted or previous-schema record whose fields
     // don't match this shape — e.g. `attempts` not being an array would
     // otherwise throw downstream in recordAttempt's `[...current.attempts]`.
+    // Elements are checked too: the review schedule folds over every
+    // attempt's `timestamp` and `status`, so a `null`, a string timestamp or
+    // a NaN would throw or poison the whole schedule, not just one entry.
     // The tail cap is applied on read as well as on write, so a record an
     // earlier build already grew past the cap shrinks the first time it is
     // touched instead of staying bloated until the reader clears site data.
-    // Only the count is ever read (see `appendBoundedAttempt`), so dropping
-    // the oldest entries changes nothing a reader can observe.
-    const attempts = Array.isArray(parsed.attempts) ? parsed.attempts : EMPTY_PROGRESS.attempts;
+    // Dropping the oldest entries only matters for a problem answered on more
+    // than `MAX_STORED_ATTEMPTS` occasions, and then the review schedule is
+    // rebuilt from the remaining days (see `appendBoundedAttempt`).
+    const attempts = Array.isArray(parsed.attempts)
+      ? parsed.attempts.filter(
+          (a): a is ProblemAttempt =>
+            typeof a === "object" &&
+            a !== null &&
+            typeof a.timestamp === "number" &&
+            Number.isFinite(a.timestamp) &&
+            typeof a.status === "string"
+        )
+      : EMPTY_PROGRESS.attempts;
     return {
       ...parsed,
       attempts:
@@ -212,6 +245,7 @@ class LocalStorageProgressStore implements ProgressStore {
       solved: current.solved || attempt.status === "correct",
     };
     writeToStorage(slug, next);
+    recordStudyDay(attempt.timestamp);
     return next;
   }
 
@@ -236,6 +270,42 @@ class LocalStorageProgressStore implements ProgressStore {
     writeToStorage(slug, EMPTY_PROGRESS);
     return EMPTY_PROGRESS;
   }
+
+  overruleVerdict(slug: string): ProblemProgress {
+    const next = overruleLastAttempt(readFromStorage(slug));
+    writeToStorage(slug, next);
+    return next;
+  }
+
+  clearReveals(slug: string): ProblemProgress {
+    // The time keeps a sync from bringing back what was just hidden.
+    const next = { ...readFromStorage(slug), hintsRevealed: 0, solutionRevealed: false, revealsClearedAt: Date.now() };
+    writeToStorage(slug, next);
+    return next;
+  }
+}
+
+/**
+ * Every stored problem record, keyed by slug. The review queue and the weekly
+ * activity count (src/lib/learning/) are derived from these attempt
+ * histories, so they need the whole set rather than one slug at a time.
+ * Returns an empty map during SSR or when storage is blocked.
+ */
+export function getAllProblemProgress(): Map<string, ProblemProgress> {
+  const all = new Map<string, ProblemProgress>();
+  if (typeof window === "undefined") return all;
+  ensureLegacyKeysMigrated();
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (!key || !key.startsWith(STORAGE_KEY_PREFIX)) continue;
+      const slug = key.slice(STORAGE_KEY_PREFIX.length);
+      all.set(slug, readFromStorage(slug));
+    }
+  } catch {
+    // Storage blocked: same outcome as a first-time visitor.
+  }
+  return all;
 }
 
 /** No-op store used when `window` isn't available (SSR) — never persists. */
@@ -274,6 +344,18 @@ class InMemoryProgressStore implements ProgressStore {
   resetProblem(slug: string): ProblemProgress {
     this.data.delete(slug);
     return EMPTY_PROGRESS;
+  }
+
+  overruleVerdict(slug: string): ProblemProgress {
+    const next = overruleLastAttempt(this.getProblemProgress(slug));
+    this.data.set(slug, next);
+    return next;
+  }
+
+  clearReveals(slug: string): ProblemProgress {
+    const next: ProblemProgress = { ...this.getProblemProgress(slug), hintsRevealed: 0, solutionRevealed: false };
+    this.data.set(slug, next);
+    return next;
   }
 }
 

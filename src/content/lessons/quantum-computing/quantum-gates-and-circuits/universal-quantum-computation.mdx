@@ -1,8 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { StateVector } from "@/lib/quantum/state";
-import { HADAMARD, T_GATE, PAULI_X, PAULI_Y, applySingleQubitGate, applyCNOT } from "@/lib/quantum/gates";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { HADAMARD, T_GATE, applySingleQubitGate, applyCNOT } from "@/lib/quantum/gates";
+import { AmplitudeGrid, TurnByT } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/universal-quantum-computation"
@@ -34,52 +34,18 @@ export const runToffoliCircuit = (initialState) =>
     return applyCNOT(state, instruction.targets[0], instruction.targets[1]);
   }, initialState);
 
-export const toffoliExpectedOutputIndex = (inputIndex) =>
-  inputIndex === 6 ? 7 : inputIndex === 7 ? 6 : inputIndex;
+export const threeBitStrings = Array.from({ length: 8 }, (_, i) => i.toString(2).padStart(3, "0"));
 
-export const toffoliVerificationFrames = Array.from({ length: 8 }, (_, inputIndex) => {
-  const inputLabel = inputIndex.toString(2).padStart(3, "0");
-  const expectedIndex = toffoliExpectedOutputIndex(inputIndex);
-  const expectedLabel = expectedIndex.toString(2).padStart(3, "0");
-  const outputState = runToffoliCircuit(StateVector.basis(3, inputIndex));
-  const probabilities = outputState.probabilities();
-  return {
-    paramLabel: `Input |${inputLabel}⟩ (expected Toffoli output |${expectedLabel}⟩)`,
-    bars: probabilities.map((probability, outcomeIndex) => ({
-      label: `|${outcomeIndex.toString(2).padStart(3, "0")}⟩`,
-      value: probability,
-      highlight: outcomeIndex === expectedIndex,
-      caption: probability < 1e-6 ? "0" : probability.toFixed(3)
-    }))
-  };
-});
-
-export const tConjugatedX = T_GATE.mul(PAULI_X).mul(T_GATE.dagger());
-export const tCliffordTarget = PAULI_X.add(PAULI_Y).scale(Math.SQRT1_2);
-export const tConjugationMaxDeviation = Math.max(
-  ...[0, 1].flatMap((row) =>
-    [0, 1].map((col) => tConjugatedX.get(row, col).sub(tCliffordTarget.get(row, col)).magnitude())
-  )
-);
-
-export const toffoliWorstCorrectProbability = Math.min(
-  ...toffoliVerificationFrames.map((frame, inputIndex) => frame.bars[toffoliExpectedOutputIndex(inputIndex)].value)
-);
-
-export const toffoliWorstLeakage = Math.max(
-  ...toffoliVerificationFrames.map((frame, inputIndex) =>
-    Math.max(
-      ...frame.bars
-        .filter((_, outcomeIndex) => outcomeIndex !== toffoliExpectedOutputIndex(inputIndex))
-        .map((bar) => bar.value)
-    )
-  )
-);
+export const toffoliRows = threeBitStrings.map((name, inputIndex) => ({
+  name,
+  marked: inputIndex >= 6,
+  amplitudes: runToffoliCircuit(StateVector.basis(3, inputIndex)).amplitudes.map((a) => a.re),
+}));
 
 export const lessonMeta = {
   title: "Universal Quantum Computation",
   description:
-    "Why single-qubit gates alone can't reach every circuit, why adding CNOT is enough in principle, why real hardware wants a fixed discrete set instead, and why that set needs one non-Clifford gate; with T checked against the Clifford property and a Toffoli built from Clifford+T alone.",
+    "Which sets of gates can build any circuit, and why Clifford gates alone aren't enough.",
   course: "quantum-gates-and-circuits",
   module: "universal-quantum-computation",
   order: 1,
@@ -104,46 +70,43 @@ export const lessonMeta = {
     },
     {
       slug: "quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics",
-      note: "The Clifford group used here to state Gottesman-Knill is exactly the set of operations whose action on Pauli stabilizers that lesson tracks; H and CNOT are Clifford precisely because they map Paulis to Paulis, the same computation this lesson runs on T to show it fails.",
+      note: "The Clifford group used here to state Gottesman-Knill is the set of operations whose action on Pauli stabilizers that lesson tracks; H and CNOT are Clifford because they map Paulis to Paulis, a test that T fails.",
     },
     {
       slug: "quantum-software/compilation-and-hybrid-algorithms/gate-decomposition",
-      note: "That lesson decomposes H, X, Z, S, T into a continuous native set (Rz, Ry) and explicitly declines to derive the general Euler decomposition. This lesson is the discrete counterpart: a FIXED, finite gate set, and the harder question of whether it can reach everything at all.",
+      note: "That lesson decomposes H, X, Z, S, T into a continuous native set ($R_z$, $R_y$) and explicitly declines to derive the general Euler decomposition. This lesson is the discrete counterpart: a fixed, finite gate set, and the harder question of whether it can reach everything at all.",
     },
   ],
 };
 
-<LessonHook eyebrow="The promise this course never cashed in">
-This platform's circuits use H, X, Y, Z, S, T, and CNOT throughout. Is that an arbitrary shopping list, or does a small subset of it already suffice to build every circuit there is?
+<LessonHook eyebrow="Which gates are enough?">
+The circuits in this course use H, X, Y, Z, S, T, and CNOT throughout. Is that an arbitrary shopping list, or does a small subset of it already suffice to build every circuit there is?
 </LessonHook>
 
-## A promise made in passing, nine lessons ago
+## What makes a gate set universal?
 
-Building Qubit Circuits computed $HZH=X$ and then said, in passing, that
-composing rotations about different axes "makes it possible to build *any*
-gate from a small, fixed set of 'universal' ones," promising the idea
-would return in the next course. It never did. This course went on to build
-CNOT, Bell states, teleportation, BB84, and superdense coding without
-pinning down what "universal" means or why any small set deserves the name.
-This lesson keeps that promise.
+[Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) computed $HZH=X$ and then said, in passing, that
+composing rotations about different axes is one ingredient in approximating
+*any* gate from a small, fixed set of "universal" ones, a subject left to
+[Quantum Gates & Circuits](/courses/quantum-gates-and-circuits). Since then you've built CNOT, Bell states,
+teleportation, BB84 and superdense coding without pinning down what
+"universal" means or why any small set deserves the name.
 
-Three questions have to be separated to answer it. Is there a set that
+There are three separate questions here. Is there a set that
 reaches everything? Can it be finite, given that the unitaries form a
 continuum? And if it can, which finite set, and why does the standard
 answer include a gate as odd-looking as $T$ rather than stopping at the
 gates you would naturally reach for?
 
-## Dials that spin in total isolation
+## Why can't single-qubit gates entangle?
 
-Picture each qubit as a dial that a single-qubit gate can spin, but
-only that one dial, in total isolation from every other qubit's dial.
-No matter how many single-qubit gates run, in whatever order, on
-however many qubits, each dial only ever responds to gates applied to
-*it*: nothing a single-qubit gate does to qubit 0 can depend on, or
-influence, what's happening to qubit 1. Producing genuine correlation
-between qubits, the kind CNOT produces, needs a gate that reads one
-qubit and acts on another. That's the qualitative reason single-qubit
-gates alone can never suffice; the next section proves it exactly.
+Picture each qubit as a dial. A single-qubit gate spins one dial and leaves
+every other qubit's dial alone. However many such gates you run, in whatever
+order and on however many qubits, each dial only responds to the gates applied
+to *it*: nothing a single-qubit gate does to qubit 0 can depend on, or
+influence, what's happening to qubit 1. To get correlation between qubits, the
+kind CNOT produces, you need a gate that reads one qubit and acts on another.
+That is why single-qubit gates alone can never be enough.
 
 ## Why one entangling gate is mathematically required
 
@@ -163,116 +126,107 @@ $$
 (U\otimes V)(|a\rangle\otimes|b\rangle) = (U|a\rangle)\otimes(V|b\rangle)
 $$
 
-still manifestly a product state, since $U|a\rangle$ and $V|b\rangle$
+still a product state, since $U|a\rangle$ and $V|b\rangle$
 are each single-qubit states. **A circuit built only from single-qubit
 gates maps every product state to a product state, with no exception.**
 
-But CNOT does not have this property: The No-Cloning Theorem already
-built $\text{CNOT}(|+\rangle\otimes|0\rangle) =
+But CNOT does not have this property.
+[The No-Cloning Theorem](/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem) built
+$\text{CNOT}(|+\rangle\otimes|0\rangle) =
 \frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, an entangled Bell state, from
 a product input. No tensor product $U\otimes V$ can equal CNOT, because
 $U\otimes V$ can never send a product state to an entangled one and
-CNOT demonstrably does. **Single-qubit gates alone, however many of
-them, in whatever sequence, can never reach every two-qubit unitary.**
-Entangling gates are not an optional convenience; they are
-mathematically required for full generality.
+CNOT does. **Single-qubit gates alone, however many of them, in whatever
+sequence, can never reach every two-qubit unitary.** For that you need an
+entangling gate.
 
 ### The universality theorem
 
-This platform's single-qubit rotations already reach every point on
-the Bloch sphere: Single-Qubit Rotations built $R_n(\theta)$ for
+Single-qubit rotations already reach every point on
+the Bloch sphere: [Single-Qubit Rotations](/lessons/quantum-computing/qubits-and-quantum-states/single-qubit-rotations) built $R_n(\theta)$ for
 arbitrary axis $n$ and angle $\theta$, and any single-qubit unitary
 (up to global phase) is some such rotation. So single-qubit gates alone
 already cover all of $U(2)$; what's missing, by the argument above, is
 entanglement.
 
-The **universality theorem** (Barenco et al. 1995; stated here as a
-known result this lesson doesn't re-derive from scratch, the same
-honest scoping Gate Decomposition used for the general Euler
-decomposition) says that's *exactly* what's missing:
+The **universality theorem** (Barenco et al. 1995, quoted here without
+proof) says entanglement is all that's missing:
 
 > Arbitrary single-qubit unitaries, together with CNOT alone, can
 > implement any unitary operation on any number of qubits.
 
 <ResearchConnection title="Elementary gates for quantum computation" source="Barenco et al., Physical Review A 52, 3457 (1995)" url="https://arxiv.org/abs/quant-ph/9503016">
-The result this lesson leans on: arbitrary single-qubit unitaries plus CNOT alone can implement any unitary operation on any number of qubits. It is the theorem that turns "H, X, Y, Z, S, T, CNOT" from an arbitrary list into a provably complete toolkit.
+The paper shows that arbitrary single-qubit unitaries plus CNOT can implement any unitary operation on any number of qubits. Combined with the fact, below, that H and T come arbitrarily close to any single-qubit unitary, it makes "H, X, Y, Z, S, T, CNOT" a complete toolkit, to any accuracy you like.
 </ResearchConnection>
 
-The plausibility argument, without the full constructive proof: every
-unitary $U(2^n)$ is generated, as a Lie group, by a Lie algebra of
-Hermitian generators. Single-qubit gates on each of the $n$ qubits
-supply every local generator (acting on one qubit at a time); CNOT
-alone supplies enough true two-qubit generators, via commutators of
-local generators with the fixed CNOT structure, to eventually reach
-every direction in the full $2^n\times2^n$ generator space, not just
-the "diagonal" local ones. Reaching every generator direction means
-reaching every unitary connected to the identity, arbitrarily closely,
-by composing finitely many gates from the set. Since $U(2^n)$ is
-connected, that's all of it.
+Here is why the theorem is plausible. Each single-qubit gate is generated by a
+local Hermitian operator, one that acts on a single qubit. Conjugating by CNOT
+turns some of these into two-qubit ones. For instance,
+$\text{CNOT}\,(X\otimes I)\,\text{CNOT} = X\otimes X$, with $X$ on the control.
+If you keep taking $i[A,B]$ of operators like these and the local ones, and add
+up the results, you eventually get every Hermitian operator on $n$ qubits, and
+these generate all of $U(2^n)$.
 
 <Callout type="note">
 "Reaches every unitary" here means *exactly*, for a specific finite
 circuit, for a fixed $n$: the full constructive proof decomposes any
 $U\in U(2^n)$ into a product of two-level unitaries (each touching only
 a 2-dimensional subspace), then builds each two-level piece from
-single-qubit gates and CNOTs using ancilla-free multiplexing. That
-construction is real and exact, just long enough (and standard enough)
-that this lesson cites it rather than re-deriving all of it, exactly
-the choice Gate Decomposition already made for the single-qubit Euler
-decomposition.
+single-qubit gates and CNOTs, with no extra qubits, by walking between the
+two basis states one bit flip at a time. The construction is exact, but too
+long to derive here.
 </Callout>
 
-### Why a discrete set, not a continuous one
+### Why use a discrete gate set?
 
 The universality theorem above uses *arbitrary* single-qubit gates,
 a continuous, 3-parameter family for every gate in the circuit. That's
-mathematically clean but physically awkward for two reasons this
-platform has already built the pieces to see:
+mathematically clean but physically awkward, for two reasons:
 
-1. **Calibration drift.** Calibration showed that a device's actual
-   control parameters have to be re-measured and corrected for
+1. **Calibration drift.** As the [Calibration](/lessons/quantum-hardware/control-and-readout/calibration) lesson showed, a device's
+   control parameters have to be re-measured and corrected
    regularly; an "arbitrary real-valued rotation angle" is never
    implemented with infinite precision, only to whatever accuracy the
    day's calibration achieves.
-2. **Fault tolerance needs discreteness.** Stabilizer Formalism Basics
-   and the codes around it protect specific, discrete operations
-   (Pauli errors, Clifford gates) using specific, discrete code
-   structure. There's no way to "error-correct" an arbitrary
+2. **Fault tolerance needs discreteness.** [Stabilizer Formalism Basics](/lessons/quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics)
+   and the codes around it correct errors by sorting them into a discrete
+   set of Pauli errors, and offer only a discrete set of cheap logical gates
+   (typically Clifford gates), both fixed by the structure of the code. There's no way to "error-correct" an arbitrary
    continuous rotation angle the same way; fault-tolerant architectures
    are built around implementing a *fixed, finite* list of gates
    fault-tolerantly, not an infinite continuum of them.
 
-So the practically relevant question isn't just "is there SOME
-universal set" (yes, trivially, all single-qubit gates plus CNOT) but
-"is there a small, FIXED, discrete set that's still universal, in the
-weaker sense of approximating any unitary to any desired accuracy using
-finitely many gates from that fixed list?"
+The practical question is therefore sharper than whether *some* universal set
+exists (it does: all single-qubit gates plus CNOT). Is there a
+small, *fixed*, discrete set that's still universal, in the weaker sense of
+approximating any unitary to any desired accuracy using finitely many gates
+from that fixed list?
 
-### The Clifford group, and why it secretly isn't enough
+### The Clifford group: are H, S and CNOT universal?
 
 Restrict to the discrete gates already built throughout Quantum Gates &
 Circuits: $H$, $S$, and CNOT. The **<Term id="clifford-group">Clifford group</Term>** is exactly the set
 of unitaries that map every Pauli operator to another Pauli operator
 under conjugation, $UPU^\dagger \in \{\pm X,\pm Y,\pm Z,\pm iX,\dots\}$
-for every Pauli $P$. Building Qubit Circuits already verified $HZH=X$,
-exactly this Clifford property for $H$ (Z conjugates to a Pauli, X);
+for every Pauli $P$. [Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) already verified $HZH=X$,
+which is this Clifford property for $H$ (Z conjugates to a Pauli, X);
 $S$ and CNOT have the same property (checkable the same way).
 
 It's tempting to guess $\{H,S,\text{CNOT}\}$ is already universal,
 since it's discrete, includes an entangling gate, and every gate in it
-is used throughout this platform's algorithms. It is
-**not**, and the reason is the **<Term id="gottesman-knill-theorem">Gottesman-Knill theorem</Term>** (cited here,
-not re-derived: the full proof tracks a stabilizer tableau through the
-circuit, exactly the bookkeeping Stabilizer Formalism Basics
-introduced for error-correcting codes):
+is used throughout this course's algorithms. It is
+**not**, and the reason is the **<Term id="gottesman-knill-theorem">Gottesman-Knill theorem</Term>**. Its proof,
+not given here, tracks a stabilizer tableau through the circuit, the same
+bookkeeping [Stabilizer Formalism Basics](/lessons/quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics) uses for error-correcting codes. The
+theorem says:
 
 > Any circuit built entirely from Clifford gates (state preparation in
 > the computational basis, Clifford gates, and Pauli measurements) can
 > be simulated by a classical computer in time polynomial in the number
-> of qubits.
+> of qubits and gates.
 
-That theorem is a fact about Clifford circuits, with nothing said yet
-about universality. Put the two together yourself before reading on.
+The theorem is about Clifford circuits and says nothing yet about
+universality. Try putting the two together before you read on.
 
 <PredictBeforeReveal
   question="Suppose {H, S, CNOT} alone did turn out to be universal, able to reach any circuit. Given Gottesman-Knill, what would follow?"
@@ -282,28 +236,36 @@ about universality. Put the two together yourself before reading on.
     { label: "It would matter only for error correction, where Clifford gates already dominate", value: "error-correction-only" },
   ]}
   correctValue="collapse"
-  explanation="Gottesman-Knill already makes every Clifford circuit efficiently classically simulable. If Clifford were also universal, every quantum circuit would equal some Clifford circuit, and so every quantum circuit would be efficiently classically simulable, erasing any quantum advantage. Universal quantum computation and 'always classically easy' cannot both hold for one gate set. Run that backwards and it is a proof, which is the next paragraph."
+  explanation="Gottesman-Knill already makes every Clifford circuit efficiently classically simulable. If Clifford were also universal, every quantum circuit would equal some Clifford circuit, and so every quantum circuit would be efficiently classically simulable, erasing any quantum advantage (assuming such an advantage exists, which is believed but unproven). Universal quantum computation and 'always classically easy' cannot both hold for one gate set. Run that backwards and it is an argument against Clifford universality."
 />
 
-Compare this to Computational Cost & Scaling's $16\times2^n$-byte wall:
-a *general* $n$-qubit circuit needs exponential classical resources to
-simulate, which is why a quantum computer is believed to be
-more powerful than a classical one for some problems. A circuit family
+Compare this with the $16\times2^n$-byte wall from
+[Computational Cost & Scaling](/lessons/quantum-software/simulating-quantum-systems/computational-cost-and-scaling):
+for a *general* $n$-qubit circuit, the known classical simulation methods
+need exponential resources, which is why a quantum computer is believed to
+be more powerful than a classical one for some problems. A circuit family
 that's *always* classically efficient to simulate cannot be the source
-of that advantage. Since Clifford circuits are always classically
-efficient (Gottesman-Knill), **Clifford alone cannot be a universal gate
-set**. Every Clifford circuit is classically simulable, and a universal set
-has to reach circuits (Shor's, for one) that are believed not to be.
+of that advantage, while a universal set has to reach circuits (Shor's, for
+one) that are believed not to be efficiently simulable. Since Clifford
+circuits are always classically efficient (Gottesman-Knill), **Clifford alone
+cannot be a universal gate set** (if quantum computers beat classical ones at
+all). There is also an unconditional reason: up to phase, the Clifford group
+on $n$ qubits is a finite set, so no circuit built from these three gates,
+however long, leaves it, and a finite set of unitaries cannot come
+arbitrarily close to every unitary.
 
-### T breaks Cliffordness, verified directly
+### Is T a Clifford gate?
 
-The standard fix adds exactly one more gate, $T=\text{diag}(1,e^{i\pi/4})$
-(Gate Decomposition already used $T=R_z(\pi/4)$, up to the global phase
-that decomposition explicitly works modulo). Check directly
-whether $T$ is Clifford, the same conjugation test used above for $H$:
+The standard fix adds one more gate, $T=\text{diag}(1,e^{i\pi/4})$
+(as in [Gate Decomposition](/lessons/quantum-software/compilation-and-hybrid-algorithms/gate-decomposition), where $T=R_z(\pi/4)$ up to a global
+phase). To see whether $T$ is Clifford,
+run the same conjugation test used above for $H$:
 
 $$
-TXT^\dagger = \begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&e^{-i\pi/4}\end{pmatrix} = \begin{pmatrix}0&e^{-i\pi/4}\\e^{i\pi/4}&0\end{pmatrix}
+\begin{aligned}
+TXT^\dagger &= \begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&e^{-i\pi/4}\end{pmatrix} \\
+&= \begin{pmatrix}0&e^{-i\pi/4}\\e^{i\pi/4}&0\end{pmatrix}
+\end{aligned}
 $$
 
 Writing $e^{\pm i\pi/4}=\frac{1\pm i}{\sqrt2}$ and comparing to
@@ -314,15 +276,17 @@ $$
 TXT^\dagger = \frac{1}{\sqrt2}\begin{pmatrix}0&1-i\\1+i&0\end{pmatrix} = \frac{1}{\sqrt2}(X+Y)
 $$
 
-computed on this page rather than quoted: `T_GATE.mul(PAULI_X).mul(T_GATE.dagger())`
-and `PAULI_X.add(PAULI_Y).scale(Math.SQRT1_2)`, both built from this
-platform's own gate matrices, differ by at most {tConjugationMaxDeviation.toExponential(1)}
-in any entry. This is
-**not** a Pauli operator, not even a phase times one: it's an equal
+This is **not** a Pauli operator, not even a phase times one: it's an equal
 combination of $X$ and $Y$. So $T$ conjugates a Pauli into something
 that isn't a Pauli, and **$T$ is not a Clifford gate.** Adjoining it to
 $\{H,S,\text{CNOT}\}$ adds something Clifford circuits alone could
 never produce.
+
+On the Bloch sphere, conjugation by $T$ turns $X$ by $45^\circ$ about the
+$z$-axis. Apply $T$ again and again below, and watch which powers stop on a
+Pauli direction and which stop between two.
+
+<TurnByT />
 
 <Callout type="note">
 $T^2=S$ and $S^2=Z$, so $T$ already contains $S$ (and everything built
@@ -330,138 +294,130 @@ from $S$) as a special case; the standard universal set is usually
 written $\{H,T,\text{CNOT}\}$, with $S$ left implicit as $T^2$.
 </Callout>
 
-### Clifford + T is universal, and Solovay-Kitaev makes it efficient
+### Clifford+T and the Solovay-Kitaev theorem
 
-$\{H,T,\text{CNOT}\}$ (equivalently Clifford+T) is a standard, cited
+$\{H,T,\text{CNOT}\}$ (equivalently Clifford+T) is a standard
 universal set (Boykin et al. 2000): combined with the universality
 theorem above, it's enough to reach every $n$-qubit unitary to
-arbitrary accuracy. The single-qubit half of the claim is itself a
-surprising fact, stated here without full proof: $H$ and $T$
+arbitrary accuracy. The single-qubit half of the claim, stated here without
+full proof, is that $H$ and $T$
 generate a **dense** subgroup of $SU(2)$, meaning every point on the
 Bloch sphere can be approximated arbitrarily closely by *some* finite
 word in $H$ and $T$, even though $T$'s own rotation angle ($\pi/4$) is
 a perfectly ordinary rational multiple of $\pi$ and would, by itself,
 only ever reach 8 points. Density only emerges because $H$ and $T$
-rotate about *different* axes; composing rotations about non-parallel
-axes by a fixed angle repeatedly is known (a deep, number-theoretic
-fact this lesson cites rather than derives) to sweep out a dense set
-rather than a finite one.
+rotate about *different* axes; non-parallel axes alone do not guarantee
+density (two quarter turns about $x$ and $z$ generate only a finite
+group). For $H$ and $T$ it holds because their product turns by an
+irrational multiple of $\pi$ (not derived here).
 
 Density is an existence statement. It does not say how many $H$'s and $T$'s
 are needed to hit a given target to a given accuracy $\varepsilon$, and a
 set that needed exponentially many would be useless. The
 **<Term id="solovay-kitaev-theorem">Solovay-Kitaev theorem</Term>** (Kitaev 1997) settles it:
 
+<EquationReveal terms={[
+  { id: "eps", symbol: "$\\varepsilon$", gloss: "the error allowed in the approximation," },
+  { id: "c", symbol: "$c$", gloss: "a constant, about 2 to 4." },
+]}>
+
 $$
-\text{gate count} = O\!\left(\log^{c}(1/\varepsilon)\right), \quad c\approx 2\text{-}4
+\text{gate count} = O\!\left(\log^{c}(1/\varepsilon)\right)
 $$
+
+</EquationReveal>
 
 Polylogarithmic in $1/\varepsilon$, not exponential. That efficiency
 is what turns "Clifford+T can in principle reach anything" into a
-practically usable compilation target, the discrete analogue of Gate
-Decomposition's exact continuous $R_z,R_y$ decomposition. It's also,
-cited here as a forward pointer and explicitly not derived in this
-course, *why* $T$ gates specifically are the expensive resource in a
-fault-tolerant quantum computer: Clifford gates (including $H$ and
-CNOT) can be implemented fault-tolerantly comparatively cheaply,
-transversally in codes like Steane's, and by lattice surgery and code
-deformation on the surface code, while $T$ needs a separate, costly procedure called
-<Term id="magic-state-distillation">magic-state distillation</Term>. The Fault-Tolerant Thresholds capstone's
-physical-to-logical qubit overhead is, in real architectures, driven
-substantially by this $T$-gate cost: a number this lesson names but,
-matching that capstone's own scoping, does not derive.
+practically usable compilation target, the discrete analogue of the exact
+continuous $R_z,R_y$ decomposition in [Gate Decomposition](/lessons/quantum-software/compilation-and-hybrid-algorithms/gate-decomposition).
 
-## The NAND gate's quantum counterpart
+This is also why $T$ gates are the expensive resource in a fault-tolerant
+quantum computer. Clifford gates (including $H$ and CNOT) can be implemented
+fault-tolerantly comparatively cheaply, transversally in codes like Steane's,
+and by lattice surgery and code deformation on the surface code, while $T$
+needs a separate, costly procedure called
+<Term id="magic-state-distillation">magic-state distillation</Term>. On top of the physical-to-logical qubit overhead in the
+[fault-tolerance capstone](/lessons/quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead),
+which the code distance sets, real architectures pay for distillation
+factories, so their total qubit count and runtime depend substantially on this
+$T$-gate cost, which is not derived here.
 
-This is the quantum analogue of a very old classical fact: NAND alone
-is universal for classical Boolean logic, so any classical circuit,
-however complex, reduces to NAND gates wired together. $\{H,T,\text{CNOT}\}$
-plays the same role here: every circuit on this platform (Bell states,
-Grover's algorithm, VQE ansatzes, the 3-qubit codes) is, underneath its
-convenient named gates, reachable from a vocabulary of exactly three
-gates. That is also why "a quantum programming language" can mean something
+## Comparison with NAND universality
+
+Classical logic has a much older version of this fact. NAND alone is
+universal for Boolean logic, and any classical circuit, however complex,
+reduces to NAND gates wired together. $\{H,T,\text{CNOT}\}$ plays the same
+role here. Every circuit in this course (Bell states, teleportation, BB84),
+and later ones such as Grover's algorithm, is, underneath its convenient
+named gates, reachable to any accuracy from a vocabulary of three gates. That is also why "a quantum programming language" can mean something
 general-purpose rather than a fixed menu of special-case circuits: a
 compiler targeting Clifford+T, or any other proven-universal set, is
 targeting something provably able to express whatever circuit it is asked
 for.
 
-## Worked Example: Building Toffoli from Clifford+T
+## Worked example: building Toffoli from Clifford+T
 
 The **Toffoli gate** (CCNOT) flips a target qubit exactly when *both* of
 two control qubits are $|1\rangle$. It is a standard reversible
 classical AND-like gate, and it is **not** a Clifford
-gate. The standard construction below (Nielsen & Chuang, Fig. 4.9)
+gate. The construction below (a rearrangement of Nielsen & Chuang,
+Fig. 4.9, which also uses an $S$ gate)
 builds it from nothing but $H$, CNOT, $T$, and $T^\dagger$, a concrete
 instance of Clifford+T reaching a gate outside the Clifford group:
 
 <StaticCircuitDiagram
   numQubits={3}
-  ariaLabel="Toffoli gate built from H, CNOT, T, and T-dagger (drawn as P(-0.79), since this platform's static circuit diagram has no dedicated T-dagger glyph); qubits 0 and 1 are the two controls, qubit 2 is the target"
-  instructions={toffoliCircuitInstructions}
+  ariaLabel="Toffoli gate built from H, CNOT, T and T-dagger. Qubits 0 and 1 are the two controls and qubit 2 is the target."
+  instructions={toffoliCircuitInstructions.map((i) => (i.gate === "P" ? { gate: "BOX", targets: i.targets, label: "T†" } : i))}
+  caption="The boxes marked T† are the inverse of T."
 />
 
-(The two `P(-0.79)` boxes are $T^\dagger=\text{diag}(1,e^{-i\pi/4})$;
-this platform's circuit-diagram vocabulary only has named boxes for
-$X,Y,Z,H,S,T$ plus parametrized $R_x,R_y,R_z,P$, so $T^\dagger$ is
-drawn here as the equivalent phase gate $P(-\pi/4)$.)
+Here $T^\dagger=\text{diag}(1,e^{-i\pi/4})$.
 
-Applying exactly this 15-gate sequence to every one of the 8
-three-qubit computational basis states, using this platform's own
-`applySingleQubitGate` and `applyCNOT` functions
-(`HADAMARD`, `T_GATE`, and `T_GATE.dagger()` as the single-qubit gates),
-reproduces the Toffoli truth table on every input. Across all eight runs
-the worst correct-outcome probability is {toffoliWorstCorrectProbability.toFixed(12)}
-and the largest probability landing anywhere else is
-{toffoliWorstLeakage.toExponential(1)}, both read straight off the bars
-below: $|110\rangle$ and $|111\rangle$ swap (both controls set, target
-flips), and every other input is left alone. This is not a schematic claim. It is a gate-by-gate
-replay of the circuit above through the same engine every other lesson's
-circuits run on, landing on Toffoli's truth table exactly.
+Take $|110\rangle$, where control qubits 0 and 1 are both $|1\rangle$. The
+target should flip, and running the 15 gates above takes the state to
+$|111\rangle$ with probability 1. The other basis states come out right too:
+$|111\rangle$ goes back to $|110\rangle$, and the six inputs without both
+controls set are left alone. Here are all eight runs at once, one row for each
+input.
 
-Two controls set, so the target should flip: $|110\rangle\to|111\rangle$.
-Running the 15 gates above on $|110\rangle$ (control qubits 0 and 1
-both $|1\rangle$) does exactly that, landing on $|111\rangle$ with unit
-probability, the same way the SWAP-from-three-CNOTs worked example
-tracked $|10\rangle$ through three explicit steps.
+<AmplitudeGrid
+  rows={toffoliRows}
+  columns={threeBitStrings}
+  rowName="input"
+  columnName="output after the 15 gates"
+  label="Eight by eight grid of amplitudes, input down the side and output along the top. Inputs 000 to 101 each have amplitude 1 on their own column. Input 110 has amplitude 1 on 111, and input 111 has amplitude 1 on 110."
+  caption="The circuit's full action, computed gate by gate. Each disc is an amplitude of exactly 1, with no phase, and every other entry is 0. It is the diagonal except for the bottom two rows, in bold, where both controls are 1 and the target flips."
+/>
 
-<InteractiveSection
-  title="Verify it yourself"
-  description="Scrub through all 8 three-qubit basis states. Each frame runs the exact 15-gate circuit above, starting from that input, through this platform's applySingleQubitGate and applyCNOT. The highlighted bar is the Toffoli truth table's predicted output; every input lands there with probability 1 and zero leakage anywhere else, except |110⟩ and |111⟩, which swap."
->
-  <BarChartExplorer
-    frames={toffoliVerificationFrames}
-    sliderLabel="Input basis state"
-    ariaLabel="Output probability distribution over the 8 three-qubit basis states after running the Clifford+T Toffoli circuit, for each of the 8 possible input basis states, with the Toffoli-predicted output highlighted"
-    maxValue={1}
-  />
-</InteractiveSection>
+## What universality does not promise
 
-## Discrete and entangling is not yet universal
-
-<Callout type="note">
+<Callout type="mistake">
 **Thinking "Clifford+T is universal" means any random discrete gate set
 is universal.** It isn't automatic. $\{H,S,\text{CNOT}\}$ alone (no
-$T$) is discrete, includes an entangling gate, and is still NOT
-universal, by Gottesman-Knill. What makes $T$ essential is specifically
-that it maps a Pauli to a non-Pauli under conjugation, verified directly
-above. Most "reasonable-looking" gates fail that test.
+$T$) is discrete, includes an entangling gate, and is still *not*
+universal: its circuits never leave the finite Clifford group. What makes
+$T$ essential is that it maps a Pauli to a non-Pauli under conjugation, as
+computed above. The familiar gates $X$, $Y$, $Z$,
+$H$, $S$ and CNOT never do that.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Confusing "universal in principle" with "cheap in practice."**
 Clifford+T can reach any circuit to any accuracy, but that doesn't mean
-every gate costs the same. $T$ gates are dramatically more expensive
-than Clifford gates on real fault-tolerant hardware (magic-state
-distillation, cited above, not derived), which is why minimizing
-"$T$-count" (the Toffoli example above needs exactly 7) is its own
-active area of circuit optimization, distinct from just minimizing gate
-count.
+every gate costs the same. $T$ gates are far more expensive than Clifford
+gates on fault-tolerant hardware, because they need magic-state
+distillation. That is why minimizing "$T$-count" is its own active area of circuit optimization, distinct from
+just minimizing gate count. The Toffoli example above uses 7, the fewest
+possible for those three qubits with Clifford and $T$ gates alone; an extra
+ancilla qubit and a mid-circuit measurement bring it down to 4.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Prove directly (the same style as this lesson's single-qubit-gates
-   argument) that a circuit built only from CNOT gates, with no
+1. Prove directly (in the same style as the single-qubit-gates argument
+   above) that a circuit built only from CNOT gates, with no
    single-qubit gates at all, also can't be universal. (Hint: what does
    CNOT do to every computational basis state, and can that alone
    produce something like $H|0\rangle=|+\rangle$?)
@@ -482,32 +438,31 @@ count.
    single basis state $|b\rangle$ with one amplitude equal to $1$. But
    $H|0\rangle = |+\rangle$ has two amplitudes equal to $\tfrac{1}{\sqrt2}$.
    No permutation matrix has an entry $\tfrac{1}{\sqrt2}$, since every
-   entry is $0$ or $1$, so no CNOT-only circuit equals $H\otimes I$ or any
-   circuit containing it. CNOT alone cannot reach every unitary.
+   entry is $0$ or $1$, so no CNOT-only circuit equals $H\otimes I$. CNOT
+   alone cannot reach every unitary.
 
-   The counting version of the same point is even blunter. On $n$ qubits,
+   Counting makes the same point even more bluntly. On $n$ qubits,
    CNOT acts on the bit string as $(a,b)\mapsto(a, a\oplus b)$, so
    CNOT-only circuits generate exactly the invertible linear maps over
    $\mathbb{F}_2$, a *finite* group. On two qubits there are $6$ of them,
-   and the engine reproduces one, $\text{CNOT}(0,1)$ then
-   $\text{CNOT}(1,0)$, as the permutation
+   and one of them, $\text{CNOT}(0,1)$ then $\text{CNOT}(1,0)$, is the
+   permutation
    $00\to00$, $01\to11$, $10\to01$, $11\to10$. Six matrices cannot
    approximate a continuum, and the gap is not one you could close with a
    longer circuit; the group is closed, so length buys nothing.
 
-   Note how this pairs with the lesson's other impossibility argument.
-   Single-qubit gates alone preserve the product-state property and so
+   This pairs with the other impossibility argument. Single-qubit gates alone preserve the product-state property and so
    cannot entangle; CNOT alone preserves the definite-basis-state property
    and so cannot superpose. Each is missing precisely what the other has,
-   which is why the universality theorem asks for both. The wrong turn is
-   thinking CNOT is disqualified because it is "classical" or has real
-   entries. Realness is not the obstruction, and CNOT is a genuine
-   entangling gate; what disqualifies it is that it never creates
-   superposition, and without superposition there is nothing to entangle.
+   which is why the universality theorem asks for both. It's a mistake to
+   think CNOT falls short because it is "classical" or has real entries.
+   Realness is not the obstruction, and CNOT is an entangling gate. What
+   disqualifies it is that it never creates superposition, and without
+   superposition there is nothing to entangle.
 
    </details>
 
-2. Using $HZH=X$ (already verified in Building Qubit Circuits), is
+2. Using $HZH=X$ (already verified in [Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits)), is
    $H$ itself a Clifford gate by the definition given here? Check
    explicitly that $H$ conjugates $X$ to a Pauli as well (compute
    $HXH$).
@@ -519,50 +474,47 @@ count.
    conjugation $HPH^\dagger$ is just $HPH$.
 
    $$
-   HXH = \frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix} = \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z
+   \begin{aligned}
+   HXH &= \frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix} \\
+   &= \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z
+   \end{aligned}
    $$
 
-   The engine confirms this on the platform's own `HADAMARD` and
-   `PAULI_X`. Together with the known $HZH = X$, that is the $X$ and $Z$
-   generators handled, and the third case follows without new work:
-   $Y = iXZ$, and conjugation respects products, so
-   $HYH = i(HXH)(HZH) = iZX = -Y$, which the engine also confirms. A
-   leading $-1$ is still a Pauli by the definition given here, which allows
+   Together with the known $HZH = X$, that handles the $X$ and $Z$ generators,
+   and the third case follows without new work: $Y = iXZ$, and conjugation
+   respects products, which gives $HYH = i(HXH)(HZH) = iZX = -Y$. A leading
+   $-1$ is still a Pauli by the definition given here, which allows
    $\pm$ and $\pm i$ factors, so all three Paulis map to Paulis and $H$
    passes.
 
-   The three results together say something geometric that is worth
-   holding on to. $H$ swaps the $x$- and $z$-axes of the Bloch sphere and
-   reverses $y$, which is exactly the half turn about the diagonal between
-   $x$ and $z$ that the first course described. Clifford gates are
-   precisely the gates that permute the Pauli axes rather than tilting
-   them into intermediate directions, and it is that rigidity, a finite
-   set of allowed permutations, that makes their action trackable with
-   bookkeeping rather than with amplitudes. That bookkeeping is what
-   Gottesman-Knill turns into an efficient classical simulation, and it is
-   the same tableau the stabilizer codes later in this track are built on.
+   Geometrically, $H$ swaps the $x$- and $z$-axes of the Bloch sphere and
+   reverses $y$, which is the half turn about the diagonal between $x$ and $z$
+   that the first course described. Clifford gates are the gates that permute
+   the Pauli axes without tilting them into intermediate directions. Only a
+   finite set of permutations is allowed, and that lets you track their action
+   with bookkeeping instead of amplitudes. Gottesman-Knill turns that
+   bookkeeping into an efficient classical simulation, and it is the same
+   tableau the stabilizer codes later in this track are built on.
 
-   The contrast with $T$ is now sharp. $TXT^\dagger = \tfrac{1}{\sqrt2}(X+Y)$
+   $T$ is different. $TXT^\dagger = \tfrac{1}{\sqrt2}(X+Y)$
    is a tilt halfway between two axes, not a permutation of them, so the
-   tableau has nothing to record and the whole method breaks. The slip to
-   avoid is concluding from $HZH = X$ alone that $H$ is Clifford. The
-   definition quantifies over *every* Pauli, so one case is a necessary
-   check and not a sufficient one. Conveniently, checking $X$ and $Z$ is
-   enough, since they generate the rest.
+   tableau has nothing to record and the whole method breaks. Don't conclude
+   from $HZH = X$ alone that $H$ is Clifford. The definition covers *every*
+   Pauli, which makes one case a necessary check but not a sufficient one.
+   Checking $X$ and $Z$ is enough, since they generate the rest.
 
    </details>
 
-3. This lesson found $TXT^\dagger=\frac{1}{\sqrt2}(X+Y)$. Without
+3. We found above that $TXT^\dagger=\frac{1}{\sqrt2}(X+Y)$. Without
    redoing the full matrix multiplication, use $T^2=S$ and the fact
-   that $S$ IS Clifford ($SXS^\dagger=Y$, a standard identity) to
-   sanity-check that $T$ applied *twice* should land back on a genuine
-   Pauli. Does $(TXT^\dagger)$ conjugated by $T$ again plausibly return
-   to a Pauli, given $T\cdot T=S$?
+   that $S$ *is* Clifford ($SXS^\dagger=Y$, a standard identity) to
+   check that conjugating by $T$ *twice* lands back on a Pauli.
+   What is $T\,(TXT^\dagger)\,T^\dagger$?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Yes, and not merely plausibly. It has to, and the answer is exactly $Y$.
+   It has to be a Pauli, and it is $Y$.
 
    Conjugation composes: conjugating by $T$ and then by $T$ again is the
    same as conjugating once by $T \cdot T$, because
@@ -571,35 +523,29 @@ count.
    T\left(TXT^\dagger\right)T^\dagger = (TT)X(TT)^\dagger = S X S^\dagger = Y .
    $$
 
-   No matrix multiplication is needed beyond the quoted identity. The
-   engine confirms all three links independently: $T^2 = S$ exactly,
-   $SXS^\dagger = Y$, and the doubly conjugated matrix equals $Y$ to within
-   floating-point noise.
+   No matrix multiplication is needed beyond the quoted identity.
 
-   The sanity check does its job because it lets a suspicious intermediate
-   result be tested against a known endpoint. $\tfrac{1}{\sqrt2}(X+Y)$ is
+   The check is useful because it tests a suspicious intermediate result
+   against a known endpoint. $\tfrac{1}{\sqrt2}(X+Y)$ is
    an unusual-looking object, and it would be easy to suspect an algebra
    slip in deriving it. Feed it through one more $T$ and it must land on a
-   Pauli, since two $T$s make an $S$ and $S$ is Clifford. It does, so the
-   intermediate is corroborated.
+   Pauli, since two $T$s make an $S$ and $S$ is Clifford. It does, which
+   corroborates the intermediate.
 
-   The geometry underneath is the more useful takeaway. $T$ is a $\pi/4$
-   rotation about the $z$-axis, which carries the $x$-axis to the
-   $45^\circ$ direction between $x$ and $y$: that is precisely
-   $\tfrac{1}{\sqrt2}(X+Y)$, an axis, just not one of the three named ones.
-   A second $T$ completes the quarter turn and lands on $y$, a named axis
-   again. So $T$ is not *anti*-Clifford or lawless; it lands between the
-   Pauli axes, and its square lands back on one. Half of a Clifford
-   operation is exactly what "outside the Clifford group but only just"
-   means, and it is why $T$ is the minimal thing you can add.
+   The geometry is more useful still. $T$ is a $\pi/4$ rotation about the
+   $z$-axis, which carries the $x$-axis to the $45^\circ$ direction between $x$
+   and $y$. That direction is $\tfrac{1}{\sqrt2}(X+Y)$, an axis, though not one
+   of the three named ones. A second $T$ completes the quarter turn and lands
+   on $y$. So $T$ is half of a Clifford gate: it lands between the Pauli
+   axes, and its square lands back on one.
 
-   The wrong turn is reading "$T$ is not Clifford" as "$T$ never produces
-   Paulis", and then finding the $Y$ here surprising or contradictory. The
-   definition is a statement about *every* Pauli under a *single*
-   conjugation. Powers of a non-Clifford gate can perfectly well be
-   Clifford, and here $T^2 = S$ and $T^4 = Z$ both are. What matters for
-   universality is that $T$ itself is not, so circuits containing an odd
-   number of $T$s escape the tableau simulation.
+   If the $Y$ here looks like a contradiction, you've read "$T$ is not
+   Clifford" as "$T$ never produces Paulis". The definition is a statement
+   about *every* Pauli under a *single* conjugation. Powers of a non-Clifford
+   gate can perfectly well be Clifford, and here $T^2 = S$ and $T^4 = Z$ both
+   are. What matters for
+   universality is that $T$ itself is not, so circuits with enough $T$ gates that
+   do not pair up into $S$ escape the tableau simulation.
 
    </details>
 
@@ -607,15 +553,15 @@ count.
    $T^\dagger$). If $T$-count, not total gate count, is what real
    fault-tolerant hardware cares most about minimizing, does this
    circuit's 2 Hadamards and 6 CNOTs matter for cost the same way the 7
-   $T$-gates do? Why or why not, based on this lesson's second closing
-   note, on "universal in principle" versus "cheap in practice"?
+   $T$-gates do? Why or why not? Use the note above on "universal in
+   principle" versus "cheap in practice".
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    No, and the gap is not a small constant factor. The $H$s and CNOTs are
    Clifford gates and the $T$s are not, and in a fault-tolerant
-   architecture that distinction is the cost model.
+   architecture that distinction decides the cost.
 
    Clifford gates can be implemented directly on encoded logical qubits by
    comparatively cheap means: transversally in codes like Steane's, where
@@ -626,28 +572,28 @@ count.
    distillation: prepare many noisy copies of a special resource state,
    consume most of them to purify a few, and spend one purified state per
    logical $T$. That distillation factory can dominate the whole machine's
-   qubit count and runtime, so a $T$ can cost orders of magnitude more than
-   a CNOT rather than a few times more.
+   qubit count and runtime, which is how a $T$ can come to cost orders of
+   magnitude more than a CNOT.
 
-   For this circuit the practical reading is that the resource line reads
-   "$7$ $T$s", and the $8$ Clifford gates are close to free by comparison.
+   For this circuit the cost is set by the $7$ $T$ gates, with the $8$
+   Clifford gates close to free by comparison.
    That is why $T$-count is quoted as a figure of merit in its own right,
    why lowering a circuit's $T$-count is an active research problem, and
    why a compiler will happily add Clifford gates if doing so removes even
    one $T$.
 
-   Two things stop this from being the whole story, and both matter. The
+   Two caveats apply. The
    first is that "cheap" is not "free": CNOTs still take time, still
    accumulate error, and on hardware with limited connectivity a logical
-   CNOT between distant qubits costs routing, which is real. The second is
+   CNOT between distant qubits costs routing as well. The second is
    that the cost model is a fault-tolerant one. On today's NISQ devices
    there is no encoding, no distillation, and no magic states, and the
    dominant error source is the two-qubit gate. There $T$ is a cheap
-   single-qubit rotation and the $6$ CNOTs are what limits the circuit. So
-   the honest answer names its regime: $T$-count is the right objective
-   for the fault-tolerant era, two-qubit-gate count for the present one,
-   and the lesson's warning against confusing "universal in principle"
-   with "cheap in practice" cuts both ways.
+   single-qubit rotation and the $6$ CNOTs are what limits the circuit. So the
+   answer depends on the regime: $T$-count is the right objective for the
+   fault-tolerant era, two-qubit-gate count for the present one, and the warning
+   against confusing "universal in principle" with "cheap in practice" cuts
+   both ways.
 
    </details>
 
@@ -658,32 +604,24 @@ count.
 - Single-qubit gates alone map every product state to a product state,
   so they can never reach an entangling gate like CNOT; at least one
   true multi-qubit gate is mathematically required for universality.
-- The universality theorem (cited): arbitrary single-qubit gates plus
+- The universality theorem: arbitrary single-qubit gates plus
   CNOT can reach any $n$-qubit unitary.
-- Real (especially fault-tolerant) hardware wants a small, FIXED,
+- Real (especially fault-tolerant) hardware wants a small, *fixed*,
   discrete gate set instead, both because calibration is never exact
-  and because error correction protects specific discrete operations.
-- The Clifford group ($H$, $S$, CNOT) is discrete and entangling but
-  NOT universal: Gottesman-Knill makes every Clifford circuit
-  efficiently classically simulable, which a universal set cannot be.
-- $T$ is verified directly, by conjugation, to NOT be a Clifford gate
+  and because error correction supports specific discrete operations.
+- The Clifford group, generated by $H$, $S$ and CNOT, is discrete and entangling but
+  *not* universal: it is finite up to phase. Gottesman-Knill also makes every
+  Clifford circuit efficiently classically simulable, which a universal set
+  cannot be if quantum computers beat classical ones at all.
+- Conjugating with $T$ shows that it is *not* a Clifford gate
   ($TXT^\dagger=\frac{1}{\sqrt2}(X+Y)$, not a Pauli); Clifford+T
-  ($\{H,T,\text{CNOT}\}$) is a standard, cited universal discrete set,
+  ($\{H,T,\text{CNOT}\}$) is a standard universal discrete set,
   made efficient by the Solovay-Kitaev theorem's polylogarithmic
   approximation overhead.
-- Worked example: the standard 15-gate, 7-$T$-gate Toffoli-from-Clifford+T
-  circuit, verified against the Toffoli truth table on all 8 basis
-  states using this platform's own gate-application engine.
+- The standard 15-gate, 7-$T$-gate Toffoli circuit built from Clifford+T
+  matches the Toffoli truth table on all 8 basis states.
 
-## Where the T-gate cost gets paid
-
-<NextDiscovery>
-The T-gate cost this lesson only names (magic-state distillation, and
-its role in the Fault-Tolerant Thresholds capstone's physical-to-logical
-qubit overhead) is a natural next question for anyone continuing past
-Quantum Error Correction & Fault Tolerance. On the software side, Gate
-Decomposition's continuous $R_z,R_y$ compilation and this lesson's
-discrete Clifford+T compilation are the two ends of the same real
-compiler-design question: which fixed target gate set should a circuit
-actually be compiled down to before it runs.
-</NextDiscovery>
+A compiler has to pick a fixed target gate set before a circuit runs.
+[Gate Decomposition](/lessons/quantum-software/compilation-and-hybrid-algorithms/gate-decomposition)
+compiles to continuous $R_z,R_y$ rotations, and Clifford+T is the discrete
+choice.

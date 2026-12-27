@@ -1,68 +1,58 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { StateVector } from "@/lib/quantum/state";
-import { PAULI_X, rotationAboutAxis, applySingleQubitGate } from "@/lib/quantum/gates";
-import { CrosstalkDiagram } from "@/components/visualizations/CrosstalkDiagram";
+import { CrosstalkDiagram, ErrorAccumulation, LeakSweep } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/noise-decoherence-and-scaling/crosstalk"
 );
 
-export const IDEAL_STATE = applySingleQubitGate(StateVector.zero(2), PAULI_X, 0);
-
-export const EPSILON_MAX = 0.25;
-export const crosstalkFidelity = (epsilon) =>
-  IDEAL_STATE.innerProduct(
-    applySingleQubitGate(IDEAL_STATE, rotationAboutAxis({ x: 1, y: 0, z: 0 }, epsilon), 1)
-  ).magnitudeSquared();
-export const crosstalkCurvePoints = Array.from({ length: 50 }, (_, i) => {
-  const x = (i / 49) * EPSILON_MAX;
-  return { x, y: crosstalkFidelity(x) };
-});
-export const FIDELITY_FLOOR = crosstalkFidelity(EPSILON_MAX);
-
 export const lessonMeta = {
   title: "Crosstalk",
   description:
-    "T1/T2 are single-qubit noise; crosstalk is a multi-qubit problem: driving one qubit's gate unintentionally rotates a neighbor too. Built from this platform's gate engine: an intended X on qubit 0 with an ε-strength leak onto qubit 1 gives fidelity cos²(ε/2) exactly, verified to 1e-15.",
+    "When a pulse meant for one qubit also turns its neighbor, and how much fidelity that costs.",
   course: "noise-decoherence-and-scaling",
   module: "crosstalk",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 20,
+  estimatedMinutes: 25,
   prerequisites: ["quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence"],
   objectives: [
-    "Explain crosstalk as an unwanted multi-qubit effect, distinct from T1/T2's single-qubit picture",
+    "Explain crosstalk as an unwanted multi-qubit effect, distinct from $T_{1}/T_{2}$'s single-qubit picture",
     "Compute the fidelity loss from a small unwanted rotation leaking onto a spectator qubit",
     "Trace why crosstalk gets structurally worse as qubit count and density increase",
   ],
 };
 
 <LessonHook eyebrow="No single-qubit version of this story">
-Driving a gate on one qubit unintentionally disturbs a different qubit sitting nearby. Past a handful of qubits, crosstalk, not T1/T2, is usually what limits real gate fidelity.
+Drive a gate on one qubit and you unintentionally disturb a different qubit sitting nearby.
 </LessonHook>
 
-## What Actually Limits Two-Qubit Fidelity
+## What is crosstalk?
 
-Ask a hardware team what limits their two-qubit <Term id="gate-fidelity">gate fidelity</Term>. Once the
-chip gets past a handful of qubits, <Term id="t1-t2-coherence-times">T1/T2</Term> usually isn't the first
-answer; <Term id="crosstalk">crosstalk</Term> is. Every noise source this course has covered so
-far, T1 and T2, lives on one qubit coupled to its own environment.
-Crosstalk breaks that picture: there's no single-qubit version of that
-story to fall back on.
+Ask a hardware team what limits their two-qubit <Term id="gate-fidelity">gate fidelity</Term>, and once the
+chip gets past a handful of qubits, <Term id="t1-t2-coherence-times">T1/T2</Term> is no longer the only
+answer. <Term id="crosstalk">Crosstalk</Term> can limit it as much as they do. Every noise source covered so
+far, T1 and T2 included, lives on one qubit coupled to its own environment,
+and crosstalk has no single-qubit version.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/A_quantum_simulator_based_on_11_superconducting_qubits.png/1280px-A_quantum_simulator_based_on_11_superconducting_qubits.png"
+  src="/images/photos/a-quantum-simulator-based-on-11-superconducting-qubits.webp"
+  width={1280}
+  height={874}
   alt="An electron micrograph of a real superconducting chip with 11 transmon qubits connected in a chain by coplanar microwave resonators"
-  caption="A real 11-qubit superconducting chip. The qubits sit close enough, sharing resonators and drive lines, that a pulse aimed at one is never perfectly isolated from its neighbors. That physical proximity is where this lesson's crosstalk fidelity loss comes from."
+  caption="An 11-qubit superconducting chip. The qubits sit close enough, sharing resonators and drive lines, that a pulse aimed at one is never perfectly isolated from its neighbors. This physical proximity is where crosstalk comes from."
+  title="A quantum simulator based on 11 superconducting qubits"
   credit="FMN Laboratory, Bauman Moscow State Technical University"
   creditUrl="https://commons.wikimedia.org/wiki/File:A_quantum_simulator_based_on_11_superconducting_qubits.png"
   license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="resized"
 />
 
-## Spectator Rotations, Quantified
+## How much fidelity does crosstalk cost?
 
-### What crosstalk physically is
+### Where the leak comes from
 
 A microwave (or laser) pulse aimed at one qubit is never perfectly
 localized. Some of its energy inevitably leaks onto physically or
@@ -72,82 +62,66 @@ to scale up (Physical Qubit Platforms' connectivity discussion). This
 **spectator** qubit, even though only the **target** qubit's gate was
 requested.
 
-<CrosstalkDiagram ariaLabel="A chip layout with a target qubit being driven by an intended pulse, a faint dashed coupling line to an adjacent spectator qubit showing unwanted leakage, and other idle qubits elsewhere on the chip unaffected" />
+<CrosstalkDiagram ariaLabel="Four qubits in a chain. A pulse drives the target from |0⟩ to |1⟩, a leak arrow reaches its neighbor and tips it by ε, and the other two stay in |0⟩." />
 
-Only the physically (or spectrally) nearby spectator picks up the leak;
-the other, more distant qubits on the same chip are unaffected, which is
-why crosstalk is a proximity effect rather than a device-wide one.
+In this simple picture only the physically (or spectrally) nearby spectator
+picks up the leak. On a real chip the leak doesn't stop dead. It falls
+off with distance and detuning, but it is mainly a proximity effect
+rather than a device-wide one.
+
+<PredictBeforeReveal
+  question="A neighbor picks up a leaked rotation through a small angle $\epsilon$. If $\epsilon$ doubles from 0.05 to 0.1 radians, what happens to the fidelity lost, 1 − F?"
+  options={[
+    { label: "It stays about the same", value: "same" },
+    { label: "It roughly doubles", value: "linear" },
+    { label: "It roughly quadruples", value: "quadratic" },
+  ]}
+  correctValue="quadratic"
+  explanation="$F(\epsilon) = \cos^2(\epsilon/2)$, so $1 - F = \sin^2(\epsilon/2) \approx (\epsilon/2)^2$ for small $\epsilon$: quadratic, not linear. Doubling $\epsilon$ roughly quadruples the fidelity loss. That's why the curve below looks almost flat near $\epsilon = 0$ and then drops off faster than a straight line would: a small leak angle costs disproportionately less than twice that angle does."
+/>
 
 ### Quantifying the fidelity loss
 
-Using this platform's existing gate engine directly (no new machinery
-needed): intending an X gate on qubit 0 of a 2-qubit system, but with
-crosstalk causing an unwanted rotation of angle $\epsilon$ on qubit 1,
-the actual final state differs from the ideal (X⊗I) target state with
-fidelity:
+Take an intended X gate on qubit 0 of a 2-qubit system that starts in
+$|00\rangle$, with crosstalk causing an unwanted rotation of angle
+$\epsilon$ about the $X$ axis on qubit 1. The actual final state differs
+from the ideal (X⊗I) target state with fidelity:
+
+<LabeledEquation labels={[
+  { term: "xt-f", symbol: "F", text: "overlap with the intended state", narrow: "overlap with\nthe ideal state", side: "above" },
+  { term: "xt-eps", symbol: "ε", text: "angle leaked onto the neighbor", narrow: "leaked\nangle", side: "below" },
+]}>
 
 $$
-F(\epsilon) = |\langle\text{ideal}|\text{actual}\rangle|^2 = \cos^2(\epsilon/2)
+\begin{aligned}
+\term{xt-f}{F}(\epsilon) &= |\langle\text{ideal}|\text{actual}\rangle|^2 \\
+&= \cos^2(\term{xt-eps}{\epsilon}/2)
+\end{aligned}
 $$
 
-Confirmed directly via `applySingleQubitGate` and `rotationAboutAxis`
-composed on a 2-qubit `StateVector`, matching this closed form to
-machine precision for every tested $\epsilon$ (0.01 through 0.2 radians).
+</LabeledEquation>
 
-<PredictBeforeReveal
-  question="ε doubles from 0.05 to 0.1 radians. Does the fidelity LOSS (1 − F) roughly double too, or does something else happen?"
-  options={[
-    { label: "Stays about the same", value: "same" },
-    { label: "Roughly doubles (linear in ε)", value: "linear" },
-    { label: "Roughly quadruples (quadratic)", value: "quadratic" },
-  ]}
-  correctValue="quadratic"
-  explanation="F(ε) = cos²(ε/2), so 1 − F = sin²(ε/2) ≈ (ε/2)² for small ε: quadratic, not linear. Doubling ε roughly quadruples the fidelity loss. That's why the curve below looks almost flat near ε = 0 and then drops off faster than a straight line would: a small leak angle costs disproportionately less than twice that angle does."
-/>
-
-<InteractiveSection title="Drag the leak angle and watch fidelity fall" description="Drag ε from 0 up toward 0.2 radians. The vertical accent line marks the current leak angle, and where it crosses the curve is that gate's fidelity, printed to four decimals in the slider label. Note the vertical axis: it spans only 0.984 to 1, the range the curve actually covers, which is what makes the shape readable at all. Flat near ε=0 because the loss is quadratic, then falling away faster the further you drag.">
-  <ParametricCurve
-    frames={[0, 0.02, 0.05, 0.08, 0.1, 0.15, 0.2].map((epsilon) => ({
-      paramLabel: `ε = ${epsilon.toFixed(2)} rad (F = ${crosstalkFidelity(epsilon).toFixed(4)})`,
-      series: [
-        { label: "F(ε) = cos²(ε/2)", color: "brand", points: crosstalkCurvePoints },
-        {
-          label: "current ε",
-          color: "accent",
-          points: [
-            { x: epsilon, y: FIDELITY_FLOOR },
-            { x: epsilon, y: 1 }
-          ]
-        }
-      ]
-    }))}
-    sliderLabel="Leak angle ε"
-    xAxisLabel="leak angle ε (rad)"
-    yAxisLabel="fidelity F"
-    referenceLines={[{ y: 1, label: "F = 1 (no crosstalk)" }]}
-    ariaLabel="Fidelity F(ε) = cos²(ε/2) as a function of the unwanted rotation angle ε on the spectator qubit"
-  />
-</InteractiveSection>
+<LeakSweep />
 
 ### Why crosstalk gets worse at scale
 
 Unlike T1/T2 (properties of a single qubit's isolation, which don't
 inherently worsen just because a device has more qubits), crosstalk
-turns on *proximity and density*: pack more qubits into a fixed area, or
+depends on *proximity and density*: pack more qubits into a fixed area, or
 route more control lines past each other, and the opportunities for
 unwanted leakage multiply. That's a different scaling concern from
-decoherence, and it's the one the next lesson develops further.
+decoherence, and [Scaling Challenges](/lessons/quantum-hardware/noise-decoherence-and-scaling/scaling-challenges) develops it further.
 
-## An Error That Grows With Neighbors
+## Can crosstalk be engineered away?
 
-Crosstalk sits at the intersection of Control Electronics (imperfect
-pulse localization) and Physical Qubit Platforms (device geometry/density).
-T1/T2 ultimately trace back to unavoidable environmental coupling, a
-physical limit. Crosstalk is different in kind: an engineering problem in
-pulse shaping, filtering, and qubit layout, one that can be reduced,
-though not eliminated, with better design.
+Crosstalk comes from two places, imperfect pulse localization (Control
+Electronics) and device geometry and density (Physical Qubit
+Platforms). T1 and T2 trace back to unavoidable environmental coupling,
+a physical limit. Crosstalk is an engineering problem in pulse shaping,
+filtering, and qubit layout, which means better design can reduce it,
+though not eliminate it.
 
-## Fidelity Loss From a Small Angle
+## Worked example: a 0.05 rad leak
 
 **A device's crosstalk causes $\epsilon=0.05$ radians of unwanted
 rotation on a spectator qubit for every gate on its neighbor. What's the
@@ -157,16 +131,33 @@ $$
 F(0.05) = \cos^2(0.025) \approx 0.999375
 $$
 
-A $0.0625\%$ fidelity loss per gate from crosstalk alone. That looks
-negligible in isolation, but it's the same kind of per-operation error
-that compounds across a deep circuit (Error Correction & Fault
-Tolerance's threshold discussion), which is why real hardware invests
-in active crosstalk suppression, pulse shaping, frequency detuning
-between neighbors, rather than shrugging off a fraction of a percent.
+That is a $0.0625\%$ fidelity loss per gate from crosstalk alone. It
+looks negligible for one gate, but per-operation errors like this
+compound across a deep circuit (Error Correction & Fault Tolerance's
+threshold discussion), and real hardware invests in active crosstalk
+suppression, such as pulse shaping and frequency detuning between
+neighbors.
 
-## Filing Crosstalk Under Decoherence
+How fast they compound depends on whether the leaks line up. After $N$
+gates there are three simple cases:
 
-<Callout type="warning">
+$$
+\begin{aligned}
+\text{same sign:}\quad F_N &= \cos^2(N\epsilon/2) \\
+\text{random sign:}\quad F_N &= \tfrac{1}{2}\left(1+\cos^N\epsilon\right) \\
+\text{never undone:}\quad F_N &= \cos^{2N}(\epsilon/2)
+\end{aligned}
+$$
+
+The last treats each leak as an error that no later gate can reverse, so
+that the per-gate fidelities multiply. The figure takes a larger leak,
+$\epsilon=0.1$ rad, to make the difference visible:
+
+<ErrorAccumulation mode="fidelity" />
+
+## Common mistakes
+
+<Callout type="mistake">
 **Treating crosstalk as just another form of T1/T2 decoherence.**
 It's structurally different: T1/T2 are properties of a single qubit's
 coupling to its environment; crosstalk is a multi-qubit effect tied to
@@ -176,14 +167,14 @@ here too: crosstalk from a fixed, deterministic leakage pattern is
 coherent, and can in principle be characterized and partially corrected).
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming crosstalk fidelity loss is negligible because $\epsilon$ is
 small.** As the worked example shows, even a modest per-gate loss
-compounds significantly across many gates in a real circuit; small
-per-operation errors are what error correction exists to manage.
+compounds significantly across many gates in a circuit. Managing small
+per-operation errors is what error correction is for.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the fidelity loss for $\epsilon=0.1$ radians, and compare it
    to the worked example's $\epsilon=0.05$ result.
@@ -192,17 +183,16 @@ per-operation errors are what error correction exists to manage.
    <summary>Answer</summary>
 
    $$
-   F(0.1)=\cos^2(0.05)\approx0.9975021, \qquad 1-F \approx 2.4979\times10^{-3},
+   \begin{aligned}
+   F(0.1) &=\cos^2(0.05)\approx0.9975021, \\
+   1-F &\approx 2.4979\times10^{-3},
+   \end{aligned}
    $$
 
    a loss of about 0.250% per gate, against $6.2487\times10^{-4}$, about
-   0.0625%, at $\epsilon=0.05$. Both computed with the lesson's own
-   engine path, `applySingleQubitGate` composed with
-   `rotationAboutAxis` on a two-qubit `StateVector`, which reproduces
-   $\cos^2(\epsilon/2)$ to the last digit at both angles.
+   0.0625%, at $\epsilon=0.05$.
 
-   **The comparison is the point: the loss went up by a factor of 3.998,
-   not 2.** Doubling the leak angle roughly quadrupled the damage. The
+   **The loss went up by a factor of 3.998, not 2.** Doubling the leak angle roughly quadrupled the damage. The
    reason is in the small-angle expansion:
 
    $$
@@ -214,20 +204,25 @@ per-operation errors are what error correction exists to manage.
    quadratic estimate $(\epsilon/2)^2=2.5\times10^{-3}$, which is why the
    curve looks almost flat near the origin and then falls away.
 
-   The wrong turn is reading "quadratic" as reassuring, on the grounds
-   that a small leak costs disproportionately little. It cuts the other
-   way too, and that is the direction hardware actually lives in: a leak
-   that gets *worse* costs disproportionately more. Question 4 is about
-   exactly that.
+   The quadratic law cuts both ways. A small leak costs
+   disproportionately little, but a leak that gets *worse* costs
+   disproportionately more, and that is the side hardware has to live
+   with.
 
-   And a per-gate number is not the number that matters. Fidelities
-   multiply along a circuit, so at $\epsilon=0.1$ a spectator that sits
-   through 100 gates on its neighbour retains $F^{100}\approx0.779$, and
-   through 1000 gates $\approx0.082$. At $\epsilon=0.05$ the same two
-   depths give $0.939$ and $0.535$. A quarter of a percent per gate is
-   not a rounding error once you count the depth of a real circuit, which
-   is why devices invest in pulse shaping and in detuning neighbours from
-   each other in frequency rather than shrugging it off.
+   A per-gate number also has to be compounded over the depth of a
+   circuit. Suppose each gate's leak counts as an independent error that later gates do not
+   undo, so fidelities multiply along a circuit (a simple model, not a
+   bound: leaks of random sign would partly average out and do less
+   damage, and leaks of equal sign can do far more): at $\epsilon=0.1$ a spectator that
+   sits through 100 gates on its neighbor retains $F^{100}\approx0.779$,
+   and through 1000 gates $\approx0.082$. At $\epsilon=0.05$ the same two
+   depths give $0.939$ and $0.535$. If instead every leak has the same
+   sign, the rotations add coherently and the fidelity after $N$ gates is
+   $\cos^2(N\epsilon/2)$: at $\epsilon=0.1$ and $N=100$ that is $0.080$,
+   far below $0.779$, and it then oscillates with $N$ rather than decaying
+   smoothly. Over a deep circuit a quarter of a percent per gate is no
+   rounding error, and devices invest in pulse shaping and in detuning
+   neighbors from each other in frequency.
 
    </details>
 
@@ -241,12 +236,12 @@ per-operation errors are what error correction exists to manage.
    qubits*, while $T_1$ and $T_2$ are statements about *one qubit and its
    environment*.
 
-   The mechanism makes this concrete. Crosstalk exists because a pulse
+   Crosstalk exists because a pulse
    aimed at one qubit is never perfectly localized: some fraction of it
-   reaches a neighbour. How large that fraction is depends on how close
-   the neighbour sits, both in space, since the coupling falls off with
+   reaches a neighbor. How large that fraction is depends on how close
+   the neighbor sits, both in space, since the coupling falls off with
    distance, and in frequency, since a pulse's spectrum has finite width
-   and a neighbour whose transition sits nearby in frequency catches more
+   and a neighbor whose transition sits nearby in frequency catches more
    of it. Both of those are geometric facts about the *layout*, not about
    either qubit alone.
 
@@ -254,23 +249,18 @@ per-operation errors are what error correction exists to manage.
    qubit couples to an uncontrolled environment: lossy dielectric,
    two-level-system defects, fluctuating flux, thermal photons. Every one
    of those is present for a single qubit sitting alone on a chip, which
-   is precisely how they are measured. Put ninety-nine more qubits
+   is how they are measured. Put ninety-nine more qubits
    elsewhere on the same die and the isolated qubit's $T_1$ is
-   unchanged, because none of those quantities referred to a neighbour.
+   unchanged, because none of those quantities referred to a neighbor.
 
-   The cleanest way to state the difference is by asking how many qubits
-   each error needs in order to be defined at all. $T_1$ and $T_2$ need
-   one. Crosstalk needs two and a geometry: there is no single-qubit
-   version of the story to fall back on.
+   Ask how many qubits each error needs before you can even define it.
+   $T_1$ and $T_2$ need one. Crosstalk needs two and a geometry.
 
-   Two consequences worth carrying forward.
-
-   The scaling behaviours are opposite in character. Decoherence does not
+   The two also scale in opposite ways. Decoherence does not
    inherently worsen when a device grows, because each qubit still faces
    its own environment. Crosstalk does, because growth means more
-   neighbours, packed closer, with more control lines routed past one
-   another. That is why this lesson sits immediately before Scaling
-   Challenges.
+   neighboring pairs, often packed closer, with more control lines routed
+   past one another.
 
    The remedies are different too. $T_1$ and $T_2$ trace back to
    unavoidable environmental coupling and are attacked with materials,
@@ -278,12 +268,11 @@ per-operation errors are what error correction exists to manage.
    shaping, filtering, frequency allocation and layout, reducible by
    better design in a way a physical decoherence limit is not.
 
-   One honest qualification, so the contrast is not overdrawn. Packing a
-   chip more densely can degrade $T_1$ in practice as well, through more
-   nearby lossy material and interfaces. That is a real effect, but it is
-   incidental rather than structural. Crosstalk's dependence on density
-   is the definition of the error; $T_1$'s is a side effect of how the
-   denser chip happened to be built.
+   The contrast shouldn't be overdrawn. Packing a chip more densely can
+   degrade $T_1$ in practice as well, through more nearby lossy material
+   and interfaces. That effect is incidental, though. Crosstalk depends
+   on density by definition, while $T_1$ does so only as a side effect of
+   how the denser chip happened to be built.
 
    </details>
 
@@ -293,12 +282,12 @@ per-operation errors are what error correction exists to manage.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **Generally coherent,** with a real qualification about what "coherent
-   in principle" buys you in practice.
+   **Generally coherent,** with a qualification about what "coherent
+   in principle" gets you in practice.
 
-   The reasoning: the leak is a drive field, and a drive field acting on
-   a qubit produces a rotation. This lesson's own model is a
-   `rotationAboutAxis` by angle $\epsilon$, which is a unitary. It is
+   The leak is a drive field, and a drive field acting on a qubit
+   produces a rotation. Our model takes it to be a rotation about the
+   $X$ axis by angle $\epsilon$, which is a unitary. It is
    deterministic given the pulse and the layout, it happens the same way
    every time that pulse is applied in that context, and it is
    invertible. That is the definition of a coherent error, and it is why
@@ -307,31 +296,29 @@ per-operation errors are what error correction exists to manage.
    to an environment; the state has been moved somewhere wrong, and in
    principle it can be moved back.
 
-   Correcting it is a control-side job, matching that classification.
+   Correcting it is therefore a control-side job.
    Characterize the leaked rotation once, then compensate: add a
    corrective rotation on the spectator, reshape the pulse envelope so
-   less power reaches the neighbour's frequency, detune neighbours from
+   less power reaches the neighbor's frequency, detune neighbors from
    each other, or schedule the offending pair's gates so they never fire
    together.
 
-   **The qualification.** "Deterministic" is doing conditional work.
-   The leak a spectator picks up depends on what *all* of its neighbours
+   **The qualification** is in the word "deterministic".
+   The leak a spectator picks up depends on what *all* of its neighbors
    are doing at that instant: which are being driven, with what pulses,
    simultaneously. So the error is deterministic given the full
    simultaneous-operation context, and the number of contexts grows with
    the device. There is no single leaked angle to calibrate away; there
    is a table indexed by context.
 
-   Two things follow that are worth being precise about.
-
    First, a coherent error can *look* incoherent when you average over a
    variable you are not tracking. Run many circuits with different
-   neighbour activity and never model it, and the spectator's
+   neighbor activity and never model it, and the spectator's
    accumulated rotations point in effectively random directions, so the
-   ensemble average resembles a depolarizing channel. That appearance is
-   a fact about your bookkeeping, not about the physics, and it is
-   exactly why crosstalk characterization protocols deliberately vary
-   what the neighbours are doing rather than benchmarking one qubit in
+   ensemble average resembles a depolarizing channel. That appearance
+   comes from your bookkeeping and not from the physics, and it is why
+   crosstalk characterization protocols deliberately vary
+   what the neighbors are doing rather than benchmarking one qubit in
    isolation.
 
    Second, coherent does not mean mild. As Calibration showed, coherent
@@ -339,7 +326,7 @@ per-operation errors are what error correction exists to manage.
    quadratically with depth, while stochastic errors accumulate linearly.
    A deterministic crosstalk rotation repeated identically through a
    structured circuit is more damaging than a random error of the same
-   per-gate size, not less.
+   per-gate size.
 
    In practice a real device shows a mixture: a characterizable coherent
    part, plus a residual that drifts with the same parameters everything
@@ -357,54 +344,54 @@ per-operation errors are what error correction exists to manage.
    **Worse, on three independent counts at once**, which is what makes
    density a structural scaling problem rather than a tuning problem.
 
-   **More neighbours.** Four times the qubits in the same area means
+   **More neighboring pairs.** Four times the qubits in the same area means
    roughly four times as many adjacent pairs on the layout, so four times
    as many opportunities for a pulse to land somewhere it was not aimed.
-   Every gate now has more spectators listening.
+   On the same kind of lattice each qubit keeps the same number of nearest
+   neighbors, but more qubits now sit within any given distance of a
+   gate's drive.
 
-   **Each neighbour is closer.** Four times the density in two dimensions
+   **Each neighbor is closer.** Four times the density in two dimensions
    halves the typical spacing. Whatever the falloff law of the particular
    coupling mechanism, and it differs between a coplanar capacitance and
    a dipole-dipole interaction, it decreases with distance, so halving
    the spacing increases every pairwise leak. Combine that with question
    1: the loss is quadratic in the leak angle, so a leak angle that
-   merely doubles quadruples the per-gate fidelity cost.
+   only doubles quadruples the per-gate fidelity cost.
 
    **Frequencies crowd too.** Crosstalk is spectral as well as spatial. A
    device has a finite usable frequency band, and putting four times as
-   many qubits in it forces their transition frequencies closer together.
-   A pulse's spectrum has finite width, so a neighbour sitting closer in
+   many qubits in it means squeezing their transition frequencies closer
+   together or reusing them on qubits that now sit closer.
+   A pulse's spectrum has finite width, so a neighbor sitting closer in
    frequency catches more of it, and the frequency collisions the
-   Superconducting Qubits lesson named become likelier. Denser packing
-   crowds both axes.
+   Superconducting Qubits lesson named become likelier.
 
-   An illustrative arithmetic, flagged as illustrative because the
-   coupling law is device-specific: if halving the spacing doubles the
+   As an illustration only, since the coupling law is device-specific:
+   if halving the spacing doubles the
    leak angle from 0.05 to 0.1 rad, each gate's spectator loss goes from
    $6.2\times10^{-4}$ to $2.5\times10^{-3}$, a factor of 4, and with
    roughly four times as many spectator pairs the total leaked
-   disturbance per layer of gates rises by something like sixteen. From a
-   change that was described only as "more qubits in the same box."
+   disturbance per layer of gates rises by something like sixteen, from a
+   change described only as "more qubits in the same box."
 
-   Set that against $T_1$ and $T_2$, which do not inherently degrade for
-   this reason at all, since each qubit still faces its own environment.
-   That contrast is the whole reason crosstalk gets its own lesson: it is
-   the noise source whose severity is a function of how big the device
-   is.
+   $T_1$ and $T_2$ don't inherently degrade for this reason, since each
+   qubit still faces its own environment. Crosstalk is the noise source
+   whose severity depends on how big the device is.
 
-   The wrong turn is to expect the tradeoff to net out, on the reasoning
+   It is tempting to expect the tradeoff to net out, on the reasoning
    that shorter distances also mean faster gates, so fewer nanoseconds of
    exposure per operation. Exposure time is not what sets this error.
    The leak angle $\epsilon$ is accumulated over the gate, and a stronger
-   coupling driven for a shorter time delivers a comparable rotation.
-   Nothing here is bought back by speed.
+   coupling driven for a shorter time delivers a comparable rotation,
+   which means faster gates don't win anything back.
 
-   Real devices do not simply accept the sixteen. They spend the density
-   back: deliberate frequency allocation so neighbours are detuned,
-   shaped and filtered pulses, tunable couplers that can be switched off
+   Real devices don't just accept the factor of sixteen. They fight it
+   with deliberate frequency allocation so neighbors are detuned, shaped
+   and filtered pulses, tunable couplers that can be switched off
    between gates, and schedulers that refuse to fire particular pairs
-   simultaneously. All of that is engineering effort that a sparser chip
-   does not have to spend, which is the real price of density.
+   simultaneously. A sparser chip doesn't have to spend that engineering
+   effort.
 
    </details>
 
@@ -414,16 +401,7 @@ per-operation errors are what error correction exists to manage.
 
 - Crosstalk is a multi-qubit noise source: driving one qubit's gate
   unintentionally rotates a nearby spectator qubit.
-- Computed directly from this platform's existing gate engine: fidelity
-  loss follows $F(\epsilon)=\cos^2(\epsilon/2)$, verified to machine
-  precision, and the loss grows quadratically in $\epsilon$, not linearly.
+- Fidelity follows $F(\epsilon)=\cos^2(\epsilon/2)$, and the loss
+  grows quadratically in $\epsilon$, not linearly.
 - Unlike T1/T2, crosstalk worsens with qubit density, a structurally
-  different scaling concern, central to the next lesson.
-
-## Adding Crosstalk to the Scaling Budget
-
-<NextDiscovery>
-[Scaling Challenges](/lessons/quantum-hardware/noise-decoherence-and-scaling/scaling-challenges) puts T1/T2, crosstalk, and readout
-error together into the question of what it takes to build a
-much larger quantum device.
-</NextDiscovery>
+  different scaling concern, taken up in Scaling Challenges.

@@ -15,7 +15,7 @@ export const decodingMwpmFourDefectMatchingWeight: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Use the lesson's 3×3-vertex patch, with vertices N(row)(column) for row and column in {0,1,2}, one data qubit on each lattice edge, and half-edges hanging off the left column (column 0) and the right column (column 2) so those vertices can also match to the virtual boundary. Case 1 there had two defects, N01 and N11, one edge apart, matched at weight 1. Now a round of stabilizer measurement flags four defects: N01, N11, N12 and N22. Edge weight between two defects is the number of qubits on the shortest chain joining them; a defect's boundary edge is weighted by its shortest chain off the patch. What total weight does minimum-weight perfect matching return?",
+      "Use the 3×3-vertex lattice from Decoding Surface Codes, with vertices N(row)(column) for row and column in {0,1,2}, one data qubit on each lattice edge, and half-edges hanging off the left column (column 0) and the right column (column 2) so those vertices can also match to the virtual boundary. Case 1 of that lesson had two defects, N01 and N11, one edge apart, matched at weight 1. Now a round of stabilizer measurement flags four defects: N01, N11, N12 and N22. Edge weight between two defects is the number of qubits on the shortest chain joining them; a defect's boundary edge is weighted by its shortest chain off the patch. What total weight does minimum-weight perfect matching return?",
     inputHint: "an integer (total matching weight)",
   },
   answer: {
@@ -28,7 +28,7 @@ export const decodingMwpmFourDefectMatchingWeight: NumericProblem = {
       {
         value: 4,
         feedback:
-          "4 is what the two alternative defect-defect pairings cost. N01 with N12 is two qubits and N11 with N22 is two more; N01 with N22 is three and N11 with N12 is one. Both add to 4, which is why the decoder rejects them in favour of the pairing that costs 2.",
+          "4 is what the two alternative defect-defect pairings cost. N01 with N12 is two qubits and N11 with N22 is two more; N01 with N22 is three and N11 with N12 is one. Both add to 4, which is why the decoder rejects them in favor of the pairing that costs 2.",
       },
       {
         value: 3,
@@ -77,7 +77,7 @@ export const decodingMwpmFourDefectMatchingWeight: NumericProblem = {
     correctIdea:
       "Decoding is a minimisation, not a pattern match: each candidate pairing is scored by the total length of the error chains it postulates, and the decoder returns the cheapest score.",
     whyCorrect:
-      "Two errors of length 1 are more probable than two of length 2, because chain probability falls off with chain length, and taking negative logarithms turns that probability ordering into the weight ordering the matching minimises. The pairing at weight 2 wins by a factor of two in chain length, which is why the decoder never has to guess here.",
+      "Two errors of length 1 are more probable than two of length 2, because chain probability falls off with chain length, and taking negative logarithms turns that probability ordering into the weight ordering the matching minimizes. The next best matching costs 3, so the pairing at weight 2 wins by a whole qubit of chain, which is why the decoder never has to guess here.",
     whyWrong: [
       "Reading the four defects as two vertical pairs because they line up on the page. Geometry on the drawing is not the weight; the weight is the number of qubits a chain has to touch.",
       "Reaching for the boundary because two defects sit near it. A boundary edge is only chosen when it is cheaper than a partner, and here the partner is closer.",

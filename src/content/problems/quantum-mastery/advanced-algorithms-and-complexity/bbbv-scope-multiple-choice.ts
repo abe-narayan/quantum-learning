@@ -14,9 +14,9 @@ export const bbbvScopeMultipleChoice: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which statement correctly describes what the BBBV Ω(√N) lower bound establishes about Grover's algorithm and NP-complete problems?",
+    prompt: "Which statement correctly describes what the BBBV $\\Omega(\\sqrt{N})$ lower bound establishes about Grover's algorithm and NP-complete problems?",
     options: [
-      { id: "a", text: "It proves Θ(√N) is optimal for unstructured black-box search, and leaves the structured NP-complete case an open question" },
+      { id: "a", text: "It proves $\\Theta(\\sqrt{N})$ is optimal for unstructured black-box search, and leaves the structured NP-complete case an open question" },
       { id: "b", text: "It proves NP ⊄ BQP unconditionally, since any NP-complete problem can be phrased as an unstructured search over its solution space" },
       { id: "c", text: "It bounds every algorithm that queries the oracle, so it also bounds one that first builds an oracle from a 3-SAT formula" },
       { id: "d", text: "It applies to Grover's circuit rather than to every possible quantum search algorithm, so another circuit could still beat it" },
@@ -39,11 +39,11 @@ export const bbbvScopeMultipleChoice: MultipleChoiceProblem = {
   ],
   solution: {
     steps: [
-      { description: "BBBV proves a query lower bound Ω(√N) for any quantum algorithm solving unstructured search via black-box oracle access." },
-      { description: "This matches Grover's O(√N) upper bound, proving query-optimality for unstructured search specifically." },
+      { description: "BBBV proves a query lower bound $\\Omega(\\sqrt{N})$ for any quantum algorithm solving unstructured search via black-box oracle access." },
+      { description: "This matches Grover's $O(\\sqrt{N})$ upper bound, proving query-optimality for unstructured search specifically." },
       { description: "It says nothing about structured problems, where the function isn't a black box and other algorithmic techniques may apply." },
     ],
-    finalAnswer: "It proves Θ(√N) optimality for unstructured black-box search, and says nothing about structured NP-complete problems.",
+    finalAnswer: "It proves $\\Theta(\\sqrt{N})$ optimality for unstructured black-box search, and says nothing about structured NP-complete problems.",
   },
   explanation: {
     correctIdea: "BBBV is a rigorous, but scope-limited, theorem: optimal for black-box search, silent on structured problems.",

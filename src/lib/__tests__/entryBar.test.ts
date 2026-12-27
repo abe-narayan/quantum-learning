@@ -6,7 +6,6 @@ import {
   ENTRY_BAR_CALCULUS_SCOPE,
   ENTRY_BAR_MATH,
   ENTRY_BAR_NOT_ASSUMED,
-  ENTRY_BAR_SHORT,
 } from "@/lib/entryBar";
 
 /**
@@ -22,7 +21,7 @@ import {
  *
  * Two invariants, and they are different failures:
  *
- *   1. The exported sentences are built from the exported fragments, so a page
+ *   1. The exported sentence is built from the exported fragments, so a page
  *      that folds the bar into a clause of its own uses the same words. The
  *      assembly is checked rather than assumed, because a later edit that
  *      rewrites `ENTRY_BAR` as a literal would compile fine and quietly
@@ -37,8 +36,7 @@ const SRC = path.resolve(import.meta.dirname, "../..");
 
 /**
  * Strip comments before scanning. Every banned phrase below is *quoted* in a
- * comment somewhere on purpose — `entryBar.ts`'s own header lists all six, and
- * `curriculum.ts` and `Hero.tsx` each explain a wording they rejected — and a
+ * comment somewhere on purpose — `entryBar.ts`'s own header lists all six — and a
  * scanner that cannot tell a rejected string from a shipped one would force
  * those explanations to be deleted, which is the opposite of the point.
  */
@@ -76,21 +74,16 @@ const RETIRED_WORDINGS = [
 ];
 
 describe("the entry bar is assembled from one set of fragments", () => {
-  it("both long forms contain every fragment", () => {
-    for (const [name, sentence] of [
-      ["ENTRY_BAR", ENTRY_BAR],
-      ["ENTRY_BAR_SHORT", ENTRY_BAR_SHORT],
+  it("the sentence contains every fragment", () => {
+    for (const [fragmentName, fragment] of [
+      ["ENTRY_BAR_MATH", ENTRY_BAR_MATH],
+      ["ENTRY_BAR_CALCULUS_SCOPE", ENTRY_BAR_CALCULUS_SCOPE],
+      ["ENTRY_BAR_NOT_ASSUMED", ENTRY_BAR_NOT_ASSUMED],
     ] as const) {
-      for (const [fragmentName, fragment] of [
-        ["ENTRY_BAR_MATH", ENTRY_BAR_MATH],
-        ["ENTRY_BAR_CALCULUS_SCOPE", ENTRY_BAR_CALCULUS_SCOPE],
-        ["ENTRY_BAR_NOT_ASSUMED", ENTRY_BAR_NOT_ASSUMED],
-      ] as const) {
-        expect(
-          sentence.toLowerCase().includes(fragment.toLowerCase()),
-          `${name} no longer contains ${fragmentName} ("${fragment}"). Both long forms must be built from the fragments so a caller that composes its own clause cannot state something they do not.`
-        ).toBe(true);
-      }
+      expect(
+        ENTRY_BAR.toLowerCase().includes(fragment.toLowerCase()),
+        `ENTRY_BAR no longer contains ${fragmentName} ("${fragment}"). It must be built from the fragments so a caller that composes its own clause cannot state something it does not.`
+      ).toBe(true);
     }
   });
 
@@ -99,16 +92,12 @@ describe("the entry bar is assembled from one set of fragments", () => {
     // no lesson in the corpus teaches it; calculus is assumed from the second
     // physics course on and is likewise never taught. A bar that omits either
     // is false by the second sitting. See the module header.
-    for (const sentence of [ENTRY_BAR, ENTRY_BAR_SHORT]) {
-      expect(sentence.toLowerCase()).toContain("trigonometry");
-      expect(sentence.toLowerCase()).toContain("calculus");
-    }
+    expect(ENTRY_BAR.toLowerCase()).toContain("trigonometry");
+    expect(ENTRY_BAR.toLowerCase()).toContain("calculus");
   });
 
   it("contains no em dash, like every other reader-facing string", () => {
-    for (const sentence of [ENTRY_BAR, ENTRY_BAR_SHORT]) {
-      expect(sentence).not.toContain("—");
-    }
+    expect(ENTRY_BAR).not.toContain("—");
   });
 });
 
@@ -125,7 +114,7 @@ describe("no surface restates the entry bar in its own words", () => {
     }
     expect(
       offenders,
-      `these files state the entry requirement in a wording lib/entryBar.ts retired. Import ENTRY_BAR / ENTRY_BAR_SHORT, or compose from ENTRY_BAR_MATH / ENTRY_BAR_CALCULUS_SCOPE / ENTRY_BAR_NOT_ASSUMED:\n${offenders.join("\n")}`
+      `these files state the entry requirement in a wording lib/entryBar.ts retired. Import ENTRY_BAR, or compose from ENTRY_BAR_MATH / ENTRY_BAR_CALCULUS_SCOPE / ENTRY_BAR_NOT_ASSUMED:\n${offenders.join("\n")}`
     ).toEqual([]);
   });
 });

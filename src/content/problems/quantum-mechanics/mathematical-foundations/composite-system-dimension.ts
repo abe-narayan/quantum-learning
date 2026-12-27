@@ -15,7 +15,7 @@ export const compositeSystemDimension: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "System A has a 3-dimensional state space and system B has a 4-dimensional state space. What is the dimension of the combined system's state space $A\\otimes B$?",
+      "System $A$ has a 3-dimensional state space and system $B$ has a 4-dimensional state space. What is the dimension of the combined system's state space $A\\otimes B$?",
     inputHint: "an integer",
   },
   answer: {
@@ -34,13 +34,13 @@ export const compositeSystemDimension: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "Apply the tensor-product dimension rule.", latex: "\\dim(A\\otimes B) = \\dim(A)\\cdot\\dim(B) = 3\\times4" },
+      { description: "Apply the tensor-product dimension rule.", latex: "\\begin{aligned} \\dim(A\\otimes B) &= \\dim(A)\\cdot\\dim(B) \\\\ &= 3\\times4 \\end{aligned}" },
     ],
     finalAnswer: "$12$",
   },
   explanation: {
     correctIdea: "Composite quantum systems multiply dimensions, not add them. This is the mathematical origin of the exponential growth seen in multi-qubit systems.",
-    whyCorrect: "Directly applying dim(V⊗W)=dim(V)·dim(W) with 3 and 4 gives 12.",
-    whyWrong: ["Adding 3+4=7 would be the dimension of a classical Cartesian-product-style pairing, not the tensor product a quantum composite system needs."],
+    whyCorrect: "Directly applying $\\dim(V\\otimes W) = \\dim(V)\\cdot\\dim(W)$ with 3 and 4 gives 12.",
+    whyWrong: ["Adding 3+4=7 counts the basis vectors of A and B separately. The tensor product has one basis vector for every pairing of an A vector with a B vector, so adding dimensions would give 7 states where there are 12."],
   },
 };

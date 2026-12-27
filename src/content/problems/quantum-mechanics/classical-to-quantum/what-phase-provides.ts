@@ -26,9 +26,9 @@ export const whatPhaseProvides: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Probabilities are always |amplitude|² ≥ 0, so phase never makes a probability negative.",
-      c: "Phase and normalization are unrelated; |z| (not the phase) is what normalization constrains.",
-      d: "A sign already provides a two-valued choice. The point of phase is that it is a *continuum*, not another binary option.",
+      b: "Probabilities are always $|\\text{amplitude}|^{2} \\ge 0$, so phase never makes a probability negative.",
+      c: "Phase and normalization are unrelated; $|z|$ (not the phase) is what normalization constrains.",
+      d: "A sign already provides a two-valued choice. A phase is a continuum of values, not another binary option.",
     },
     defaultIncorrectFeedback: "Think about how many distinct interference outcomes a sign bit can produce, versus a continuously adjustable angle.",
   },
@@ -40,16 +40,16 @@ export const whatPhaseProvides: MultipleChoiceProblem = {
   solution: {
     steps: [
       { description: "A real sign is a 2-valued choice: full constructive or full destructive interference only." },
-      { description: "A complex phase θ∈[0,2π) is continuously adjustable, and the interference cross term depends on cos(θ), sweeping smoothly through every intermediate value." },
+      { description: "A complex phase $\\theta$∈[0,$2\\pi$) is continuously adjustable, and the interference cross term depends on $\\cos(\\theta)$, sweeping smoothly through every intermediate value." },
     ],
     finalAnswer: "A continuum of interference strengths, which a two-valued sign cannot supply.",
   },
   explanation: {
     correctIdea: "The smooth fringe pattern seen in experiment needs an interference term that varies continuously, and a sign offers only two settings.",
-    whyCorrect: "The interference term carries cos(θ), and as θ turns that runs smoothly across the whole interval from −1 to 1. A sign can only ever select the two endpoints of that interval.",
+    whyCorrect: "The interference term carries $\\cos(\\theta)$, and as $\\theta$ turns that runs smoothly across the whole interval from −1 to 1. A sign can only ever select the two endpoints of that interval.",
     whyWrong: [
-      { optionId: "b", text: "Probabilities stay |amplitude|² and so stay non-negative, whatever the phase." },
-      { optionId: "c", text: "Normalization constrains the magnitude |z|, which a phase leaves untouched." },
+      { optionId: "b", text: "Probabilities stay $|\\text{amplitude}|^{2}$ and so stay non-negative, whatever the phase." },
+      { optionId: "c", text: "Normalization constrains the magnitude $|z|$, which a phase leaves untouched." },
       { optionId: "d", text: "Adds a second binary choice, which would give four settings rather than a continuum." },
     ],
   },

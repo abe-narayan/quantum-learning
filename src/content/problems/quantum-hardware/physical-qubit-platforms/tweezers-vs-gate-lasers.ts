@@ -14,7 +14,7 @@ export const tweezersVsGateLasers: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "In a neutral-atom platform, is the same laser used both to trap the atom (optical tweezers) and to drive gates/Rydberg excitation?",
+    prompt: "In a neutral-atom platform, is the same laser beam used both to trap the atom (optical tweezers) and to drive gates/Rydberg excitation?",
     options: [
       { id: "a", text: "No: trapping and gate driving are separate functions, served by separately tuned laser systems" },
       { id: "b", text: "Yes: one beam holds the atom and drives its transitions, which is what makes the setup compact" },

@@ -7,18 +7,12 @@ import { cn } from "@/lib/utils";
  * The name of the key that opens the search overlay, on the platform the
  * reader is actually using.
  *
- * This was already solved once, inside `SearchTrigger`, with the reasoning
- * that matters written on it: "a Mac user who reads 'Ctrl K' concludes the
- * site has no shortcut for them, which is exactly the discoverability failure
- * the badge exists to prevent." The detection then stayed private to that
- * file, so every *other* place that names the shortcut printed a hardcoded
- * "Ctrl K", the glossary's zero-result state being the one that matters,
- * since it is offered to a reader who has just failed to find something and
- * is being told how to search properly. Telling that reader to press a key
- * their laptop does not have is worse than saying nothing.
+ * A Mac reader who is told to press "Ctrl K" concludes there is no shortcut
+ * for them, and the places that name it (the glossary's and the lesson
+ * index's empty states) are read by someone who has just failed to find
+ * something.
  *
- * Read through `useSyncExternalStore` rather than an effect (the same
- * plumbing `ThemeToggle` and `SearchTrigger` use, for the same reason): the
+ * Read through `useSyncExternalStore` rather than an effect: the
  * server render and the pre-hydration client render both take
  * `getServerSnapshot`, so there is no hydration mismatch and no
  * setState-in-effect cascade. The platform never changes mid-session, so
@@ -54,14 +48,5 @@ export function useSearchShortcutLabel(): string {
  */
 export function SearchShortcutHint({ className }: { className?: string }) {
   const label = useSearchShortcutLabel();
-  return (
-    <kbd
-      className={cn(
-        "tech-value rounded-(--radius-tight) border border-border bg-surface-muted px-1.5 py-0.5 text-xs text-foreground",
-        className
-      )}
-    >
-      {label}
-    </kbd>
-  );
+  return <kbd className={cn("whitespace-nowrap font-sans font-semibold", className)}>{label}</kbd>;
 }

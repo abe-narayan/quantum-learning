@@ -24,13 +24,13 @@ export const classicalSumComparison: NumericProblem = {
     tolerance: 0.005,
     incorrectFeedback: "The classical prediction ignores relative phase entirely: square each magnitude and add, with no cross term.",
     nearMisses: [
-      { value: 0.09, feedback: "0.09 is the quantum answer |ψ₁+ψ₂|², which includes the interference cross term. The classical prediction drops that term and adds the two squared magnitudes." },
+      { value: 0.09, feedback: "0.09 is the quantum answer $|\\psi_{1}+\\psi_{2}|^{2}$, which includes the interference cross term. The classical prediction drops that term and adds the two squared magnitudes." },
       { value: 0.6, feedback: "0.6 adds the magnitudes rather than their squares. Probabilities come from squared magnitudes." },
-      { value: 0.36, feedback: "0.36 is (0.3+0.3)², squaring the summed amplitude. That is a quantum-style calculation, and for these phases it does not give 0.36 either." },
+      { value: 0.36, feedback: "0.36 is $(0.3+0.3)^{2}$, the quantum sum if the phase were dropped. With the $2\\pi/3$ phase the quantum answer is 0.09, and the classical prediction asked for here never sums amplitudes at all." },
     ],
   },
   hints: [
-    { text: "The word \"classical\" is carrying the whole question: ordinary probability theory adds the chances of the two paths and has nowhere to put a relative phase." },
+    { text: "\"Classical\" here means ordinary probability theory, which adds the chances of the two paths and has nowhere to put a relative phase." },
     { text: "Convert each amplitude into the probability its own path would carry alone, then add those two numbers. No cross term appears anywhere." },
     { text: "A magnitude is unchanged by the phase factor attached to it, so both paths contribute equally. Square each one before adding, not after." },
   ],
@@ -43,7 +43,7 @@ export const classicalSumComparison: NumericProblem = {
   },
   explanation: {
     correctIdea: "The classical prediction never depends on relative phase, only on the individual magnitudes.",
-    whyCorrect: "Both amplitudes have magnitude 0.3 regardless of the phase e^{i2π/3} attached to ψ2.",
-    whyWrong: ["This is deliberately different from the quantum answer (0.09), where the phase drives interference; the gap between the two numbers is the interference effect itself."],
+    whyCorrect: "Both amplitudes have magnitude 0.3 regardless of the phase $e^{i2\\pi/3}$ attached to $\\psi_{2}$.",
+    whyWrong: ["The quantum answer is 0.09, because there the phase drives interference, and the gap between the two numbers is the interference effect itself."],
   },
 };

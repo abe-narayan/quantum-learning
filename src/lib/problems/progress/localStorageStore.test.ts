@@ -18,6 +18,10 @@ function makeFakeLocalStorage() {
     removeItem: (key: string) => {
       data.delete(key);
     },
+    get length() {
+      return data.size;
+    },
+    key: (i: number) => Array.from(data.keys())[i] ?? null,
   };
 }
 
@@ -147,5 +151,94 @@ describe("handleExternalStorageChange (problem progress)", () => {
 
     // Cache is now empty, so the read falls through to storage and picks up the new value.
     expect(store.getProblemProgress("some-problem").hintsRevealed).toBe(9);
+  });
+});
+
+describe("attempt elements are validated on read (problem progress)", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubGlobal("window", { localStorage: makeFakeLocalStorage() });
+  });
+
+  const good = { timestamp: 5, submitted: "42", status: "correct" };
+  const readAttempts = async (attempts: unknown) => {
+    const { getProgressStore, handleExternalStorageChange } = await import("./localStorageStore");
+    handleExternalStorageChange({ key: KEY, newValue: JSON.stringify({ attempts }) } as StorageEvent);
+    return getProgressStore().getProblemProgress("some-problem").attempts;
+  };
+
+  it("keeps only objects with a finite numeric timestamp and a string status", async () => {
+    const attempts = await readAttempts([
+      null,
+      good,
+      { timestamp: "x", submitted: "", status: "correct" },
+      { submitted: "", status: "correct" },
+      { timestamp: 6, submitted: "" },
+      { timestamp: 7, submitted: "", status: 1 },
+      { timestamp: Number.NaN, submitted: "", status: "correct" }, // serialises as null
+      "attempt",
+      [],
+    ]);
+    expect(attempts).toEqual([good]);
+  });
+
+  it("drops a timestamp that overflows to Infinity", async () => {
+    const { getProgressStore, handleExternalStorageChange } = await import("./localStorageStore");
+    handleExternalStorageChange({
+      key: KEY,
+      newValue: '{"attempts":[{"timestamp":1e999,"submitted":"","status":"correct"}]}',
+    } as StorageEvent);
+    expect(getProgressStore().getProblemProgress("some-problem").attempts).toEqual([]);
+  });
+
+  it("keeps the newest 50 of the valid attempts", async () => {
+    const many = Array.from({ length: 60 }, (_, i) => ({ timestamp: i, submitted: "", status: "correct" }));
+    const attempts = await readAttempts([null, ...many]);
+    expect(attempts).toHaveLength(50);
+    expect(attempts[0].timestamp).toBe(10);
+    expect(attempts.at(-1)!.timestamp).toBe(59);
+  });
+});
+
+describe("getAllProblemProgress", () => {
+  const record = (n: number) => ({
+    attempts: [{ timestamp: n, submitted: "", status: "correct" }],
+    solved: true,
+    hintsRevealed: 0,
+    solutionRevealed: false,
+  });
+
+  it("returns every valid record, skips foreign keys, and survives a corrupt entry", async () => {
+    vi.resetModules();
+    const fake = makeFakeLocalStorage();
+    fake.setItem("studyquantum:problem-progress:p1", JSON.stringify(record(1)));
+    fake.setItem("studyquantum:problem-progress:p2", JSON.stringify(record(2)));
+    fake.setItem("studyquantum:problem-progress:broken", "{not json");
+    fake.setItem("studyquantum:lesson-progress:l1", JSON.stringify({ completed: true, completedAt: 1 }));
+    fake.setItem("some-other-app:setting", "1");
+    vi.stubGlobal("window", { localStorage: fake });
+
+    const { getAllProblemProgress } = await import("./localStorageStore");
+    const all = getAllProblemProgress();
+    expect([...all.keys()].sort()).toEqual(["broken", "p1", "p2"]);
+    expect(all.get("p1")).toEqual(record(1));
+    expect(all.get("p2")).toEqual(record(2));
+    expect(all.get("broken")).toEqual({ attempts: [], solved: false, hintsRevealed: 0, solutionRevealed: false });
+  });
+
+  it("is empty when there is nothing stored, and when storage throws", async () => {
+    vi.resetModules();
+    vi.stubGlobal("window", { localStorage: makeFakeLocalStorage() });
+    expect((await import("./localStorageStore")).getAllProblemProgress().size).toBe(0);
+
+    vi.resetModules();
+    vi.stubGlobal("window", {
+      localStorage: {
+        get length(): number {
+          throw new Error("blocked");
+        },
+      },
+    });
+    expect((await import("./localStorageStore")).getAllProblemProgress().size).toBe(0);
   });
 });

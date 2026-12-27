@@ -6,10 +6,10 @@ import createMDX from "@next/mdx";
 // below for why it can't be project-relative. `process.cwd()` is the project
 // root here: Next resolves and evaluates next.config from the directory the
 // build was started in, which is the only place `next build` is valid.
-const KATEX_HTML_PLUGIN = path.resolve(
-  process.cwd(),
-  "src/lib/mdx/rehypeKatexHtml.mjs",
-);
+const MATH_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/rehypeMath.mjs");
+
+const ANSWERS_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/rehypeAnswers.mjs");
+const QUOTES_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/remarkCurlyQuotes.mjs");
 
 // Security headers for this pure-SSG site (no `output: 'export'` — this repo
 // has no next.config `output` override, so `next build`/`next start` run the
@@ -42,43 +42,18 @@ const KATEX_HTML_PLUGIN = path.resolve(
 // - `'unsafe-eval'` is added for `script-src` only in development, per the
 //   docs ("React uses eval ... to reconstruct server-side error stacks in
 //   the browser"; not needed in production).
-// - No external origins are allow-listed for fonts/scripts/styles/fetch:
-//   fonts are self-hosted via `next/font/google` (downloaded at build time,
-//   served from this origin — no fonts.googleapis.com/fonts.gstatic.com
-//   requests), KaTeX's CSS/fonts ship from the `katex` npm package via
-//   globals.css (no CDN), and the only runtime `fetch()` in the app
-//   (src/lib/search/fetchIndex.ts) requests the same-origin
-//   `/search-index.json`. There is no analytics/GTM script and no
-//   <iframe>/<form> usage anywhere in src/.
-// - `img-src` DOES allow-list two external hosts: `ExternalFigure`
-//   (src/components/mdx/ExternalFigure.tsx) and `AnnotatedFigure`
-//   (src/components/narrative/AnnotatedFigure.tsx) both deliberately render a
-//   plain `<img>` pointing at real external photos/illustrations (Wikimedia
-//   Commons for 138 of the 141, plus three NIST-hosted images), not
-//   next/image — see that file's own comment for why. A bare `img-src
-//   'self' data: blob:` (no external hosts) silently blocks every one of
-//   those images at the browser level: the request never reaches the
-//   network tab, `next build`/`tsc` see nothing wrong, and every affected
-//   lesson just shows the broken-image icon. Keep this list to the exact
-//   hosts actually in use (verified via `grep -roh 'src="https://[^/"]*'
-//   src/content/lessons` — currently upload.wikimedia.org and
-//   www.nist.gov) rather than opening `img-src` to `https:` generally.
-//   ExternalFigure.tsx has its own warning comment about this coupling, and
-//   src/lib/content/__tests__/lessonImages.test.ts enforces it via `npm
-//   test`: it parses this exact `img-src` directive back out of this file
-//   and fails if any lesson's <ExternalFigure src="..."> or
-//   <AnnotatedFigure src="..."> points at a host this list doesn't allow —
-//   update both together. Note the limit of that guard: it walks
-//   src/content/lessons only. `imageUrl` on a current-quantum entry
-//   (src/lib/content/currentQuantum/data.ts) renders through the same
-//   <ExternalFigure> from CurrentQuantumCard and is NOT checked against this
-//   directive by any test; all 10 of those are in-list today by hand.
+// - Every directive is our own origin only. Fonts are self-hosted (`next/font`
+//   downloads them at build time), lesson photographs are files under
+//   public/images/photos, and the only runtime `fetch()` asks for the
+//   same-origin search index or our own API routes. There is no analytics or
+//   tag manager, so no other company learns that a reader visited.
+//   src/lib/legal/__tests__/noThirdParty.test.ts fails if a host is added.
 const isDev = process.env.NODE_ENV === "development";
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""};
   style-src 'self' 'unsafe-inline';
-  img-src 'self' data: blob: https://upload.wikimedia.org https://www.nist.gov;
+  img-src 'self' data: blob:;
   font-src 'self';
   connect-src 'self';
   object-src 'none';
@@ -91,7 +66,13 @@ const cspHeader = `
   .trim();
 
 const nextConfig: NextConfig = {
+  // `npm run dev:accounts` runs a second dev server beside the usual one, which
+  // needs its own output folder (and tsconfig, or Next would add that folder to
+  // the shared one). Both are unset everywhere else.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH || "tsconfig.json" },
   reactCompiler: true,
+  poweredByHeader: false,
   // Build-memory levers (this 219-MDX/821-page corpus OOM'd Vercel's 8GB
   // build container before these + the lesson/problem meta registries):
   // - enablePrerenderSourceMaps defaults to true, which passes
@@ -114,8 +95,21 @@ const nextConfig: NextConfig = {
     // .next/cache/turbopack, and measured cold-build peaks on this corpus
     // were HIGHER with the cache disabled.
     turbopackFileSystemCacheForBuild: true,
+    // Off in development: with this many lessons and problems the cache grew
+    // to 14 GB on disk, and writing it kept the CPU busy. Tried again with
+    // turbopackMemoryEviction on 16.3.2: writes took 12 to 19 s and Turbopack
+    // panicked once.
+    turbopackFileSystemCacheForDev: false,
+    // SQ_LEAN_DEV=1 leaves source maps out of `next dev`, which hold much of its
+    // memory when many pages are open at once.
+    ...(process.env.SQ_LEAN_DEV ? { turbopackSourceMaps: false, turbopackInputSourceMaps: false } : {}),
   },
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  async redirects() {
+    // There is no course index at /courses; the curriculum page is it. Not
+    // permanent, so a real index could take the URL later.
+    return [{ source: "/courses", destination: "/learn", permanent: false }];
+  },
   async headers() {
     return [
       {
@@ -141,30 +135,22 @@ const withMDX = createMDX({
   options: {
     // Plugins are passed as strings (rather than imported) so they can be
     // used with Turbopack, which can't serialize JS functions.
-    remarkPlugins: ["remark-gfm", "remark-math"],
+    remarkPlugins: ["remark-gfm", "remark-math", QUOTES_PLUGIN],
     // rehype-slug adds a stable `id` (github-slugger) to every heading node
     // it visits, which the ToC/reading-progress work needs to `<a href="#...">`
     // + `IntersectionObserver` into.
     //
-    // `rehypeKatexHtml` REPLACES the previous `rehype-katex` +
-    // `rehypeScrollableMath` pair: it renders the same KaTeX HTML with the
-    // same options and error semantics, but emits each equation as a single
-    // `<KatexHtml html="…"/>` string node instead of thousands of hast
-    // elements — the difference between ~82MB and a few MB of compiled
-    // lesson JS, and the main lever against the Vercel cold-build OOM. It
-    // also injects the `.katex-display` tabindex the scrollable-math plugin
-    // used to add (see its header for the full a11y rationale). Keep it in
-    // lockstep with vitest.config.mts so tests exercise the real pipeline.
+    // `rehypeMath` typesets every formula as MathML at compile time and emits
+    // each one as a single `<MathHtml html="…"/>` string node (see its header
+    // for why one string). Keep it in step with vitest.config.mts so tests
+    // exercise the real pipeline.
     //
     // It is passed as an ABSOLUTE path, not `"./src/lib/mdx/..."`. @next/mdx
     // loads a string plugin with `require.resolve()` from inside
     // `node_modules/@next/mdx/mdx-js-loader.js`, so a project-relative
     // specifier resolves against that package's directory and throws
     // MODULE_NOT_FOUND for every .mdx file in the corpus.
-    rehypePlugins: [
-      "rehype-slug",
-      [KATEX_HTML_PLUGIN, { strict: false }],
-    ],
+    rehypePlugins: ["rehype-slug", MATH_PLUGIN, ANSWERS_PLUGIN],
   },
 });
 

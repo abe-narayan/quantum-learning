@@ -49,7 +49,7 @@ export const conjugateSymmetryOfInnerProduct: MultipleChoiceProblem = {
     finalAnswer: `$${reversedOverlap.re}-${Math.abs(reversedOverlap.im)}i$`,
   },
   explanation: {
-    correctIdea: "⟨φ|ψ⟩ and ⟨ψ|φ⟩ are complex conjugates of each other rather than equal, so order in Dirac notation matters.",
+    correctIdea: "$\\langle\\phi|\\psi\\rangle$ and $\\langle\\psi|\\phi\\rangle$ are complex conjugates of each other rather than equal, so order in Dirac notation matters.",
     whyCorrect: "This directly follows from the bra being a conjugate-transpose: swapping which ket is the bra and which is the ket introduces exactly one extra conjugation.",
     whyWrong: [
       { optionId: "b", text: "Treats the inner product as symmetric in its two arguments. The two orderings agree only when the value is real, and 2+3i is not." },

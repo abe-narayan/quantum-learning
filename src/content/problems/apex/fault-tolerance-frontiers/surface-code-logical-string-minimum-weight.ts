@@ -6,7 +6,7 @@ export const surfaceCodeLogicalStringMinimumWeight: NumericProblem = {
     title: "Weight of the Shortest Boundary-to-Boundary String",
     course: "fault-tolerance-frontiers",
     lesson: "apex/fault-tolerance-frontiers/surface-codes-in-depth",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 7,
     problemType: "numeric",
     tags: ["surface-codes", "code-distance", "logical-operators", "stabilizer-formalism"],
@@ -15,7 +15,7 @@ export const surfaceCodeLogicalStringMinimumWeight: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "On this lesson's distance-3 unrotated patch (13 data qubits q₁ to q₁₃, six X-stabilizers on the columns x ∈ {0,2,4} and six Z-stabilizers on the rows y ∈ {0,2,4}), a logical X operator is a string of physical X's running from the left rough boundary to the right rough boundary: a support that commutes with every Z-stabilizer and is not itself a product of X-stabilizers. Over every such support, what is the smallest number of qubits it can act on?",
+      "On the distance-3 unrotated surface-code patch of Surface Codes in Depth (13 data qubits $q_1$ to $q_{13}$, six X-stabilizers on the columns $x$ ∈ {0,2,4} and six Z-stabilizers on the rows $y$ ∈ {0,2,4}), a logical X operator is a string of physical X's running from the left rough boundary to the right rough boundary (logical X strings end on rough boundaries, logical Z strings on smooth ones): a support that commutes with every Z-stabilizer and is not itself a product of X-stabilizers. Over every such support, what is the smallest number of qubits it can act on?",
     inputHint: "an integer (a number of qubits)",
   },
   answer: {
@@ -28,12 +28,12 @@ export const surfaceCodeLogicalStringMinimumWeight: NumericProblem = {
       {
         value: 1,
         feedback:
-          "A single-qubit X always flags at least one Z-stabilizer: every data qubit sits on at least one, including the corners, where q₁ touches z_A alone. A support that flags is detected, so it is an error and not a logical operator.",
+          "A single-qubit X always flags at least one Z-stabilizer: every data qubit sits on at least one, including the corners, where $q_1$ touches $z_A$ alone. A support that flags is detected, so it is an error and not a logical operator.",
       },
       {
         value: 2,
         feedback:
-          "No pair of qubits reaches from x=0 to x=4 on this lattice. The coordinate grid is 5 wide, so at least three qubits are needed to bridge it, and any two-qubit support that does not bridge it either flags a stabilizer or is a stabilizer product.",
+          "No pair of qubits reaches from $x = 0$ to $x = 4$ on this lattice. The coordinate grid is 5 wide, so at least three qubits are needed to bridge it, and any two-qubit support that does not bridge it either flags a stabilizer or is a stabilizer product.",
       },
       {
         value: 6,
@@ -49,14 +49,14 @@ export const surfaceCodeLogicalStringMinimumWeight: NumericProblem = {
   },
   hints: [
     { text: "A support commutes with a Z-stabilizer exactly when the two overlap in an even number of qubits, so a string may not stop halfway: it has to leave every vertex it enters." },
-    { text: "The rough boundaries sit at x=0 and x=4, and the coordinate grid runs 0 to 4 in steps of 2. Count the qubits any path from one to the other has to touch." },
+    { text: "The rough boundaries sit at $x = 0$ and $x = 4$, and the coordinate grid runs 0 to 4 in steps of 2. Count the qubits any path from one to the other has to touch." },
     { text: "Once you have a candidate, check the other half: is it a product of X-stabilizers? If it is, it acts as the identity on the encoded qubit and does not count." },
   ],
   solution: {
     steps: [
       {
         description:
-          "The middle row $\\bar X = X_6X_7X_8$ runs from $q_6$ on the left rough boundary ($x=0$) through the centre $q_7$ to $q_8$ on the right rough boundary ($x=4$). It shares an even number of qubits with every $Z$-stabilizer, so it flags nothing, and it is not a product of $X$-stabilizers, so it acts nontrivially on the encoded qubit. Weight 3.",
+          "The middle row $\\bar X = X_6X_7X_8$ runs from $q_6$ on the left rough boundary ($x=0$) through the center $q_7$ to $q_8$ on the right rough boundary ($x=4$). It shares an even number of qubits with every $Z$-stabilizer, so it flags nothing, and it is not a product of $X$-stabilizers, so it acts nontrivially on the encoded qubit. Weight 3.",
       },
       {
         description:

@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local stand-in for accounts and email (npm run dev:accounts)
+/.dev-accounts/
 
 # vercel
 .vercel
@@ -39,3 +43,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# per-lesson development routes (scripts/audit/dev-lesson.mjs)
+/src/app/(dev-lessons)/
+
+# local tooling and throwaway files
+/.claude/
+/.trash/
+/output/
+/.limits.json

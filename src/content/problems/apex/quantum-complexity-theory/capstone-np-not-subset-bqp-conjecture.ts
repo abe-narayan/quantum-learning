@@ -18,7 +18,7 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "This course's query-complexity lower-bound techniques (the adversary method and the polynomial method) prove that Grover's Theta(sqrt(N)) search is optimal. Explain precisely why this real, rigorous proof still leaves 'NP is not contained in BQP' as a Tier 2 conjecture rather than a Tier 1 theorem, and name exactly what kind of result would be needed to upgrade it.",
+      "The query-complexity lower-bound techniques (the adversary method and the polynomial method) prove that Grover's $\\Theta(\\sqrt{N})$ search is optimal. Explain precisely why this real, rigorous proof still leaves 'NP is not contained in BQP' as a Tier 2 conjecture (strongly evidenced, unproven) rather than a Tier 1 theorem (proven), and name exactly what kind of result would be needed to upgrade it.",
     placeholder:
       "Think about what model the adversary and polynomial methods actually operate in, and what's different about an explicitly-given NP-complete instance like a real 3-SAT formula...",
   },
@@ -50,11 +50,11 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
           "non-relativizing",
         ],
         missingFeedback:
-          "You have said why the bound does not transfer. What is missing is the second half of the question: what kind of result would settle it, and why no stretching of the technique you just described can produce that result. A named barrier from earlier in this course explains exactly this.",
+          "You have said why the bound does not transfer. What is missing is the second half of the question: what kind of result would settle it, and why no stretching of the query-model techniques can produce that result. A named barrier from earlier in this course explains exactly this.",
       },
     ],
     incorrectFeedback:
-      "The mistake is treating a theorem proved in one setting as if it were a theorem about the world. The lower bounds you are invoking are proved against a function an algorithm may only evaluate, never read. A 3-SAT formula is not such a function: every clause is on the page, and an algorithm is free to look at it. Naming what the theorem actually quantifies over, and then naming the kind of result that would have to replace it, is the whole task.",
+      "The mistake is treating a theorem proved in one setting as if it were a theorem about the world. Both lower-bound techniques are proved against a function an algorithm may only evaluate, never read. A 3-SAT formula is not such a function: every clause is on the page, and an algorithm is free to look at it. Naming what the theorem actually quantifies over, and then naming the kind of result that would have to replace it, is the whole task.",
     partialFeedback:
       "Half the answer is there. Two things still need naming: the restriction under which the lower bound was actually proved, and the kind of theorem that would have to be found to remove that restriction. 'More research' is not an answer to the second.",
     modelAnswers: [
@@ -69,9 +69,9 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The adversary method and the polynomial method both prove Grover's Theta(sqrt(N)) optimality specifically in the black-box query model: no algorithm that only queries an oracle can beat quadratic speedup for unstructured search, for every possible oracle." },
+      { description: "The adversary method and the polynomial method both prove Grover's $\\Theta(\\sqrt{N})$ optimality specifically in the black-box query model: no algorithm that only queries an oracle can beat quadratic speedup for unstructured search, for every possible oracle." },
       { description: "An NP-complete problem given explicitly (a real 3-SAT formula, with its clauses fully visible) is not a black box. A structure-exploiting algorithm could, in principle, do better than generic unstructured search suggests, so the black-box lower bound doesn't transfer automatically." },
-      { description: "This is the same shape of gap Lesson 1 flagged for BBBV: real, rigorous evidence in a restricted model, believed to generalize, but not a proof for the unrestricted, structured setting." },
+      { description: "This is the same shape of gap the P, NP and BQP lesson flagged for BBBV: real, rigorous evidence in a restricted model, believed to generalize, but not a proof for the unrestricted, structured setting." },
       { description: "Upgrading this to a Tier 1 theorem would require an unconditional circuit-complexity separation, a technique that works outside the black-box model. The Baker-Gill-Solovay relativization barrier is why extending query-complexity-style arguments this way is an open problem, not a matter of more careful bookkeeping." },
     ],
     finalAnswer:
@@ -81,7 +81,7 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
     correctIdea:
       "Rigorous evidence in a restricted model (black-box queries) is real and strong, but is a categorically different, weaker kind of statement than an unconditional proof in the general setting the conjecture is actually about.",
     whyCorrect:
-      "Distinguishing a proof that holds in one specific model from a proof that holds unconditionally is the precision this course's three-tier framework is built to enforce, and the reason NP not-subset-BQP sits in Tier 2 rather than Tier 1 despite two independent rigorous proofs backing it.",
+      "The three-tier framework asks you to distinguish a proof that holds in one specific model from a proof that holds unconditionally, and that is why NP not-subset-BQP sits in Tier 2 rather than Tier 1 despite two independent rigorous proofs of the corresponding black-box bound.",
     whyWrong: [
       "Treating the adversary/polynomial method proofs as if they applied to explicitly-given instances ignores that both techniques are defined in terms of oracle queries, not circuit size on structured input.",
       "Assuming 'two independent proofs' automatically means 'proven in general' conflates robustness of evidence within a model with validity across models.",

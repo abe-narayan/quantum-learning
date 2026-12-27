@@ -17,7 +17,7 @@ export const orderOf2Mod21: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Find r, the smallest positive integer with 2^r ≡ 1 (mod 21), by trial multiplication.",
+    prompt: "Find $r$, the smallest positive integer with $2^r \\equiv 1 \\pmod{21}$, by trial multiplication.",
     inputHint: "as an integer",
   },
   answer: {
@@ -25,10 +25,10 @@ export const orderOf2Mod21: NumericProblem = {
     value,
     tolerance: 0.5,
     nearMisses: [
-      { value: 3, feedback: "2³ is 8 mod 21, not 1. The search has to continue past this exponent." },
-      { value: 4, feedback: "2⁴ is 16 mod 21. Still not back to 1, so keep multiplying." },
-      { value: 12, feedback: "2¹² is indeed 1 mod 21, but 12 is a multiple of the order rather than the order itself. The prompt asks for the smallest positive exponent that works." },
-      { value: 21, feedback: "21 is the modulus, not the order. The order has to divide φ(21) = 12, so it can never exceed 12." },
+      { value: 3, feedback: "$2^3$ is 8 mod 21, not 1. The search has to continue past this exponent." },
+      { value: 4, feedback: "$2^4$ is 16 mod 21. Still not back to 1, so keep multiplying." },
+      { value: 12, feedback: "$2^{12}$ is indeed 1 mod 21, but 12 is a multiple of the order rather than the order itself. The prompt asks for the smallest positive exponent that works." },
+      { value: 21, feedback: "21 is the modulus, not the order. The order has to divide $\\varphi(21) = 12$, so it can never exceed 12." },
     ],
     incorrectFeedback: "Either the sequence was stopped before it returned to 1, or a multiple of the order was reported instead of the order. Reduce mod 21 after every doubling rather than at the end, and take the first exponent that lands back on 1.",
   },
@@ -43,7 +43,7 @@ export const orderOf2Mod21: NumericProblem = {
   },
   explanation: {
     correctIdea: "Order-finding is direct trial multiplication for small N. The quantum speedup only matters once N is too large for this to be practical.",
-    whyCorrect: "Matches classicalOrder's actual computation exactly.",
-    whyWrong: ["Stopping early (e.g. at 2⁴=16 mod 21=16≠1) and guessing r=4 skips checking that the sequence hasn't actually returned to 1 yet."],
+    whyCorrect: "Matches a direct trial-multiplication check exactly.",
+    whyWrong: ["Stopping early (e.g. at $2^4 = 16\\bmod  21 = 16 \\ne 1$) and guessing $r = 4$ skips checking that the sequence hasn't actually returned to 1 yet."],
   },
 };

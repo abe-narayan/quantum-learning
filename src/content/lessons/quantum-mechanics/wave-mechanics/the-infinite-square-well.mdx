@@ -2,6 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
 import { infiniteSquareWellEnergyLevel } from "@/lib/quantum/potentials";
+import { WellStates } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/the-infinite-square-well"
@@ -10,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Infinite Square Well",
   description:
-    "Solving the time-independent Schrödinger equation exactly for a particle confined between infinite walls, a complete derivation of quantized energies and normalized eigenstates from boundary conditions alone.",
+    "How two walls give a particle discrete energies, derived from the boundary conditions.",
   course: "wave-mechanics",
   module: "the-infinite-square-well",
   order: 1,
@@ -19,7 +20,7 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/wave-mechanics/free-particle-wave-packets"],
   objectives: [
     "Set up and solve the time-independent Schrödinger equation for the infinite square well",
-    "Derive the boundary conditions that force quantized energy levels E_n = n^2*pi^2*hbar^2/(2mL^2)",
+    "Derive the boundary conditions that force quantized energy levels $E_n = n^2\\pi^2\\hbar^2/(2mL^2)$",
     "Normalize the resulting eigenstates and verify orthogonality between different levels",
     "Read the energy ordering off the node count, using the curvature the kinetic term charges for",
   ],
@@ -31,40 +32,53 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Two boundary conditions, one whole spectrum">
-This is the first potential this course solves in closed form, and the shortest route to the result that confinement is what forces energies to be discrete. Two boundary conditions do the whole job.
+<LessonHook>
+A guitar string is held still at both ends, so only vibrations that fit a whole
+number of half-waves between them can last. Trap a particle between two walls
+and its energy comes in steps for the same reason.
 </LessonHook>
 
-## The first potential solved in closed form
+## Standing waves in a box
 
 The system is a particle strictly confined to $0 < x < L$ by walls of
-infinite potential energy. Everything about it can be worked out with
-nothing beyond the time-independent Schrödinger equation and two
-boundary conditions.
+infinite potential energy. Classically, a ball bouncing between two rigid
+walls can have *any* energy, because if you throw it harder it just goes
+faster. Quantum mechanically, the wavefunction must fit the box the way the
+string's vibration fits its fixed length, and only certain wavelengths, and
+hence only certain energies, are geometrically possible. The time-independent
+Schrödinger equation and two boundary conditions are all it takes to find
+them.
 
-## A guitar string has the same problem
-
-Classically, a ball bouncing between two rigid walls can have *any*
-energy: bounce it harder, it just goes faster. Quantum mechanically, the
-wavefunction must fit the box the way a guitar string's vibration must
-fit its fixed length. Only certain wavelengths, and hence only certain
-energies, are geometrically possible.
-
-## How two zeros at the walls force a discrete spectrum
+## Boundary conditions and quantized energies
 
 ### Setting up the equation
 
 The potential is $V(x)=0$ for $0<x<L$ and $V(x)=\infty$ outside. Inside
-the well, the time-independent Schrödinger equation (from two lessons
-ago) reduces to
+the well, the time-independent Schrödinger equation (from [The Schrödinger Equation in Position Space](/lessons/quantum-mechanics/wave-mechanics/the-schrodinger-equation-in-position-space))
+reduces to
 
 $$
--\frac{\hbar^2}{2m}\psi''(x) = E\,\psi(x) \quad\Longrightarrow\quad \psi''(x) = -k^2\psi(x), \qquad k \equiv \frac{\sqrt{2mE}}{\hbar}
+\begin{aligned}
+-\frac{\hbar^2}{2m}\psi''(x) &= E\,\psi(x) \\
+\Longrightarrow\quad \psi''(x) &= -k^2\psi(x), \\
+k &\equiv \frac{\sqrt{2mE}}{\hbar}
+\end{aligned}
 $$
 
 with general solution $\psi(x) = A\sin(kx) + B\cos(kx)$.
 
-### Boundary conditions force quantization
+<PredictBeforeReveal
+  question="The harmonic oscillator's levels were evenly spaced: $E_n = \hbar\omega(n + 1/2)$. Before the walls are imposed, guess: how are the infinite well's levels spaced?"
+  options={[
+    { label: "Evenly, like the oscillator's", value: "even" },
+    { label: "The gaps widen going up", value: "widen" },
+    { label: "The gaps shrink going up", value: "shrink" },
+  ]}
+  correctValue="widen"
+  explanation="The gaps widen, and quickly. $E_n \propto n^2$, so $E_2 - E_1 = 3E_1$ while $E_3 - E_2 = 5E_1$ and $E_{10} - E_9 = 19E_1$. 'Confinement quantizes energy' holds for both, but the shape of the spectrum is fixed by the potential, and a box and a spring give different answers. The shrinking option is the pattern hydrogen shows, driven by a potential that weakens with distance rather than confining rigidly."
+/>
+
+### Applying the boundary conditions
 
 Outside the well $\psi=0$ (infinite potential energy makes the region
 inaccessible), and $\psi$ must be continuous, so $\psi(0)=\psi(L)=0$.
@@ -81,43 +95,42 @@ kL = n\pi, \qquad n = 1, 2, 3, \ldots
 $$
 
 ($n=0$ is excluded: it gives $\psi\equiv0$ everywhere, not a valid
-state). This is the entire mechanism. **The boundary conditions permit
-only a discrete set of $k$ values**, and since $E=\hbar^2k^2/(2m)$, only a
-discrete set of energies.
+state). **The boundary conditions permit only a discrete set of $k$
+values**, and since $E=\hbar^2k^2/(2m)$, only a discrete set of energies.
 
 ### The energy levels
 
-$$
-k_n = \frac{n\pi}{L} \quad\Longrightarrow\quad \boxed{E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}}, \qquad n=1,2,3,\ldots
-$$
-
-This is the formula `infiniteSquareWellEnergyLevel(n, L, mass)`
-implements (natural units drop the $\hbar^2$). Before drawing the ladder,
-commit to what it should look like.
-
-<PredictBeforeReveal
-  question="The harmonic oscillator's levels from the last course were evenly spaced: E_n = ħω(n + ½). How are the infinite well's levels spaced?"
-  options={[
-    { label: "Evenly spaced, like the oscillator", value: "even" },
-    { label: "Gaps widen as n grows", value: "widen" },
-    { label: "Gaps shrink as n grows, converging on a maximum energy", value: "shrink" },
+<EquationReveal
+  terms={[
+    { id: "n", symbol: "$n$", gloss: "the level, a positive whole number," },
+    { id: "L", symbol: "$L$", gloss: "the width of the well," },
+    { id: "m", symbol: "$m$", gloss: "the particle's mass." },
   ]}
-  correctValue="widen"
-  explanation="The gaps widen, and quickly. E_n ∝ n², so E_2 − E_1 = 3E_1 while E_3 − E_2 = 5E_1 and E_10 − E_9 = 19E_1. 'Confinement quantizes energy' is a shared conclusion, but the shape of the resulting spectrum is not shared: it is fixed by the particular potential, and a box and a spring give different answers. The shrinking option is the pattern hydrogen shows, driven by a potential that weakens with distance rather than confining rigidly."
-/>
+>
 
-Unlike the <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>'s *equally spaced* ladder from the last
-course, these levels spread apart quadratically ($E_n\propto n^2$). The
-unevenness is easier to see than to read off an equation:
+$$
+\begin{aligned}
+&k_n = \frac{n\pi}{L} \quad\Longrightarrow \\
+&\boxed{E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}}, \quad n=1,2,3,\ldots
+\end{aligned}
+$$
+
+</EquationReveal>
+
+In natural units the $\hbar^2$ drops out.
+
+Unlike the <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>'s *equally spaced* ladder in
+[The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator), these levels spread apart quadratically ($E_n\propto n^2$). The
+unevenness is easier to see in a drawing:
 
 <EnergyLevelDiagram
   levels={[1, 2, 3, 4, 5].map((n) => ({ label: `n=${n}`, energy: infiniteSquareWellEnergyLevel(n, 10) }))}
-  unit="natural units, ħ=m=1"
+  unit="natural units, ħ=m=1, L=10"
   ariaLabel="Infinite square well energy levels for L=10, showing quadratically increasing spacing"
 />
 
 The gaps between rungs widen sharply as $n$ grows ($E_2-E_1\ne E_3-E_2$),
-the visual signature of the $n^2$ scaling this section just derived.
+which is what $n^2$ scaling looks like.
 
 ### Normalized eigenstates
 
@@ -133,53 +146,63 @@ $$
 \psi_n(x) = \sqrt{\frac{2}{L}}\,\sin\!\left(\frac{n\pi x}{L}\right)
 $$
 
-which is `infiniteSquareWellEigenstate`'s formula (shifted to a
-well centered at $x=0$ rather than starting at $x=0$, a pure relabeling of
-the origin that changes nothing physical, as the What Is a Wavefunction
-lesson's continuum-limit discussion already established).
+The first four look like this, each drawn on its own energy level:
+
+<WellStates />
+
+The Wavefunction simulator centers the well on $x=0$ instead, which only
+relabels the origin and changes nothing physical.
 
 ### Orthogonality
 
 Distinct eigenstates satisfy $\int_0^L\psi_n(x)\psi_m(x)\,dx=0$ for
 $n\ne m$, a direct consequence of $\hat H$'s Hermiticity (proven in
 general in Mathematical Foundations: distinct eigenvalues of a <Term id="hermitian-operator">Hermitian</Term>
-operator have orthogonal eigenvectors), confirmed here numerically by
-`overlapProbability` between different-$n$ eigenstates in the engine's
-test suite.
+operator have orthogonal eigenvectors), and a numerical overlap between different-$n$ eigenstates comes out as zero
+to within grid error.
 
-## Counting humps, and paying for curvature
+## Nodes, curvature and energy
 
 $n$ counts the number of "humps" in $\psi_n$ (equivalently, $n-1$
 internal nodes, points where $\psi_n=0$ inside the well). More nodes means
 more curvature, and the kinetic term $-\tfrac{\hbar^2}{2m}\psi''$ charges
-directly for curvature, which is why $E_n$ climbs with $n$. Comparing the
-Explorer's ground and excited state presets shows both changes at once.
+directly for curvature, which is why $E_n$ climbs with $n$. Raising Level
+$n$ in the simulator below shows both changes at once.
 
 Real semiconductor devices build this confinement on purpose. A
 **quantum well** is a thin layer of one semiconductor sandwiched between
 layers of another with a higher bandgap, trapping electrons in a
-potential well only a few nanometers wide. The discrete $E_n$ ladder
-this lesson derives is the literal operating principle behind quantum
-well laser diodes, used in fiber-optic telecom transmitters and
-Blu-ray players. Shrinking the well's width raises $E_n$ by this lesson's
-own $E_n\propto1/L^2$ scaling, and that is the knob engineers turn to set
-the emitted wavelength: a laser's colour is chosen at the growth stage, by
-depositing a layer of the right thickness.
+potential well only a few nanometers wide. The discrete ladder of $E_n$
+derived above is a first model of how quantum
+well laser diodes work, the lasers used in fiber-optic telecom transmitters and
+Blu-ray players. Real wells have finite walls, so the match is only rough.
+Shrinking the well's width raises $E_n$ roughly as
+$E_n\propto1/L^2$, which is one way engineers set the emitted
+wavelength, along with the choice of materials. A laser's color is
+largely fixed at the growth stage.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/9/90/CdSe_Quantum_Dots.jpg"
+  src="/images/photos/cdse-quantum-dots.webp"
+  width={1280}
+  height={960}
   alt="Five vials of cadmium selenide quantum dots of increasing size, 2.0 to 4.2 nanometers, glowing blue, green, yellow, orange, and red under UV light"
-  caption="Cadmium selenide quantum dots confine electrons the same way this lesson's infinite well does: the smallest dots have the largest confinement energy E_n proportional to 1/L^2 and glow bluest, the same scaling derived above."
+  caption="Cadmium selenide quantum dots confine electrons much as the infinite well does: the smaller the dot, the larger the confinement energy and the bluer the glow. The 1/L² law derived above gives the direction of the trend; real dots follow it only roughly."
+  title="CdSe Quantum Dots"
   credit="Michael S. Wong, Rice University"
   creditUrl="https://commons.wikimedia.org/wiki/File:CdSe_Quantum_Dots.jpg"
   license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
 />
 
-<InteractiveSection title="Change n, watch the nodes appear" description="The Infinite Well presets use a very tall but finite wall (not a literal infinity: the Numerically Evolving Quantum States lesson explains why) with height chosen so tunnelling leakage is far below anything the plot can show. Play the ground state and watch ⟨H⟩ against the analytical E₁. Then switch to the excited state and step n upward, reading the energy at each step and counting the nodes in the plotted density: the formula above commits to a specific answer for both.">
+<InteractiveSection title="Count the nodes" description="Raise Level $n$ one step at a time and count the humps and the places between them where the curve touches zero. The Energy readout starts at 0.0493, which is $\pi^2/200$ for this well of width 10, and reaches 4, 9 and 16 times that value at $n = 2$, 3 and 4.">
   <LazyWavefunctionExplorer initialPresetId="infinite-well-ground" />
 </InteractiveSection>
 
-## Two levels in a well of width ten
+The same simulator can mix two levels of the well. Raise Share of level $m$
+and watch the probability slosh from side to side.
+
+## Worked example: E₁ and E₃ for L = 10
 
 **For $L=10$ (natural units, $\hbar=m=1$), find $E_1$ and $E_3$, and
 confirm $E_3/E_1=9$.**
@@ -196,27 +219,29 @@ $$
 \frac{E_3}{E_1} = \frac{9\pi^2/200}{\pi^2/200} = 9 = 3^2 \;\checkmark
 $$
 
-confirming the $E_n\propto n^2$ scaling, and matching the Wavefunction
-Explorer's live comparison panel at these preset defaults.
+confirming the $E_n\propto n^2$ scaling, and matching the simulator's
+Energy readout at Level $n=1$ and $n=3$.
 
-## The cosine term and the missing n = 0
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Including the cosine term.** $\psi(0)=0$ eliminates $B\cos(kx)$
 entirely. A common error is keeping both terms and applying boundary
 conditions incorrectly, or forgetting $n=0$ must be excluded (it isn't a
-valid state, not merely the "ground state with zero energy").
+valid state, since the zero function cannot be normalized).
 </Callout>
 
-<Callout type="note">
-**Assuming a literal infinite wall in a numerical simulation.** A
+<Callout type="mistake">
+**Putting a literal infinite wall into a time-stepping simulation.** A
 literal infinity can't be represented on a computer or evolved with the
-periodic-boundary numerical method this course uses. The platform uses a
-finite but very tall wall instead, an honest, standard, well-controlled
-approximation (see the Numerically Evolving Quantum States lesson).
+periodic-boundary split-operator method, which needs a finite but very tall
+wall, a standard, well-controlled approximation (see Numerically Evolving
+Quantum States). The Wavefunction simulator avoids the issue for its well. It
+writes the state in terms of the exact $\psi_n$ and only turns each one's
+phase.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $L=5$, find $E_1, E_2, E_4$ and confirm the ratios match
    $1:4:16$.
@@ -228,10 +253,13 @@ approximation (see the Numerically Evolving Quantum States lesson).
    n^2\pi^2/50$:
 
    $$
-   E_1 = \frac{\pi^2}{50} \approx 0.1974, \qquad E_2 = \frac{4\pi^2}{50} \approx 0.7896, \qquad E_4 = \frac{16\pi^2}{50} \approx 3.1583
+   \begin{aligned}
+   E_1 &= \frac{\pi^2}{50} \approx 0.1974, \\
+   E_2 &= \frac{4\pi^2}{50} \approx 0.7896, \\
+   E_4 &= \frac{16\pi^2}{50} \approx 3.1583
+   \end{aligned}
    $$
 
-   matching `infiniteSquareWellEnergyLevel(n, 5)` to eight decimal places.
    The ratios are
 
    $$
@@ -241,18 +269,19 @@ approximation (see the Numerically Evolving Quantum States lesson).
    since every constant, $\pi^2$, the $2$, and $L^2$ alike, cancels in the
    ratio, leaving only $n^2$: $1^2$, $2^2$, $4^2$.
 
-   That cancellation is worth noticing on its own. It means the *shape* of
+   That cancellation means the *shape* of
    the spectrum is universal for this potential: any infinite well, of any
    width, holding any mass, has levels in the proportions
    $1:4:9:16:\ldots$. The width and the mass set the overall energy scale
-   and nothing else. This is why the graded problem asking for $E_4/E_2$
-   can be answered without knowing $L$ at all.
+   and nothing else. That is why $E_4/E_2$ can be found without knowing $L$
+   at all.
 
    The scaling in the other direction is the one with engineering
    consequences. $E_n \propto 1/L^2$, so halving the well's width
-   quadruples every level. Narrower confinement is more expensive,
-   steeply, which is the same $1/L^2$ that sets the colour of a quantum
-   well laser and makes the smallest quantum dots glow bluest.
+   quadruples every level. Squeezing the particle costs energy, and the cost
+   rises steeply. The same trend helps set the color of a quantum well laser and
+   makes the smallest quantum dots glow bluest, though real devices follow
+   $1/L^2$ only roughly.
 
    The common numerical slip is dropping the factor of $2$ in the
    denominator, which comes from the classical $p^2/2m$ and survives
@@ -279,20 +308,20 @@ approximation (see the Numerically Evolving Quantum States lesson).
    five zeros in total. Two of them, $x=0$ and $x=L$, are the walls, and
    the question asks for zeros *inside*. That leaves three.
 
-   The general rule is $n-1$ internal nodes for $\psi_n$, which is easy to
-   state and easy to misapply in exactly one way: counting the walls. The
+   The general rule is $n-1$ internal nodes for $\psi_n$, and the usual way
+   to get it wrong is to count the walls. The
    walls are forced zeros for every state, including the ground state, so
    they carry no information about which level you are looking at. Only the
    interior crossings do. A state with $6$ interior zeros is $n=7$, not
    $n=6$, and since energy goes as $n^2$ the difference between those two
    readings is $49E_1$ against $36E_1$: a large error from an off-by-one.
 
-   Why the count rises with $n$ at all is the physics underneath. Fitting
+   The count rises with $n$ for a physical reason. Fitting
    more half-wavelengths into a fixed width means the wavefunction has to
    turn around more often, so $|\psi''|$ grows, and the kinetic term
    $-\tfrac{\hbar^2}{2m}\psi''$ charges directly for that curvature. Nodes
-   are therefore a visual readout of energy: count the interior crossings
-   in the Explorer's density plot, add one, and square, and you have the
+   are therefore a visual readout of energy: count the places inside the walls
+   where the simulator's probability curve touches zero, add one, and square, and you have the
    level's energy in units of $E_1$ without touching the formula.
 
    One caution when reading the *density* rather than the wavefunction.
@@ -329,29 +358,87 @@ approximation (see the Numerically Evolving Quantum States lesson).
    solution is $0$. Hence $\psi(0)=\psi(L)=0$.
 
    If instead $\psi_n(0)\ne0$, continuity would carry a nonzero amplitude
-   across into the forbidden region, and the particle would have a genuine,
+   across into the forbidden region, and the particle would have a
    nonzero probability of being found somewhere it can never be. The
    wavefunction would also have a jump discontinuity if you insisted on
    zero outside anyway, and a jump has no finite second derivative, so the
    equation the state is supposed to solve would be undefined at the wall.
 
-   Two refinements keep this honest.
+   Two refinements apply.
 
-   The condition on $\psi'$ is *not* imposed here, and that is deliberate.
+   No condition is put on $\psi'$ here, and that is deliberate.
    For a finite step, both $\psi$ and $\psi'$ must be continuous, which is
-   what makes tunnelling work later in this course. At an infinite wall
+   what makes tunneling work later in this course. At an infinite wall
    $\psi'$ is allowed to jump, which is why the sine can arrive at the wall
-   with a nonzero slope and stop dead. Demanding continuity of $\psi'$ as
+   with a nonzero slope and end there. Demanding continuity of $\psi'$ as
    well would over-constrain the problem and leave only the zero solution.
 
-   And the infinite well is an idealization, which the simulator makes
-   plain by using a tall-but-finite wall instead. For a finite $V_0$ the
+   And the infinite well is an idealization. For a finite $V_0$ the
    wavefunction does leak into the wall, decaying as $e^{-\kappa x}$ with
    $\kappa=\sqrt{2m(V_0-E)}/\hbar$, and the boundary value is small rather
    than zero. Letting $V_0\to\infty$ sends $\kappa\to\infty$ and collapses
    that tail to nothing, recovering the hard boundary condition as a limit.
    So "zero at the wall" is the $V_0\to\infty$ endpoint of the same physics
-   the tunnelling lesson works out, not a separate rule.
+   the tunneling lesson works out, not a separate rule.
+
+   </details>
+
+4. At $t=0$ a particle in the well has $\psi(x)=\sqrt{30/L^5}\,x(L-x)$, which
+   does not solve $\hat H\psi=E\psi$ for any $E$. Is it a possible state? What
+   is the probability that an energy measurement gives $E_1$, and does
+   $|\psi(x,t)|^2$ stay the same as time passes?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   It is a possible state, because it is continuous, normalized and zero at
+   both walls. Solving $\hat H\psi=E\psi$ picks out the states of definite
+   energy, and every other state of the well is a sum of those.
+
+   For the probability of $E_1$, take the overlap with $\psi_1$ and then square
+   it:
+
+   $$
+   \begin{aligned}
+   P(E_1)&=\left|\int_0^L\psi_1(x)\,\psi(x)\,dx\right|^2 \\
+   &=\frac{960}{\pi^6}\approx0.9986
+   \end{aligned}
+   $$
+
+   No $\hat H$ goes inside the integral, and $|\psi(x)|^2$ by itself is the
+   density for a position measurement.
+
+   The probability is short of $1$, so $\psi$ is not $\psi_1$, although their
+   graphs look almost alike. It is a sum of $\psi_1,\psi_3,\psi_5,\ldots$,
+   each turning its phase at its own rate. So $|\psi(x,t)|^2$ does change with
+   time, by a little, while the probability of each energy stays fixed.
+
+   A possible state also need not be even or odd about the middle of the well.
+   For example, $(\psi_1+\psi_2)/\sqrt2$ is neither.
+
+   </details>
+
+5. You measure the particle's energy and get $E_2$. (a) You wait an hour and
+   measure the energy again. What can you get? (b) Instead, right after the
+   first measurement you measure the position, find the particle near $x=L/4$,
+   and then measure the energy. Can you get $E_1$ or $E_3$?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   (a) Only $E_2$, for ideal measurements on a particle left alone. The first
+   measurement left it in $\psi_2$, and waiting only turns the phase of
+   $\psi_2$. Whatever state it had before the first measurement does not come
+   back.
+
+   (b) Yes, either one. The position measurement leaves a narrow wavefunction
+   around $L/4$. It is no longer $\psi_2$, and it is a sum of many energy
+   eigenstates. For a narrow bump that is symmetric about $L/4$, the overlap
+   with $\psi_n$ is close to $\psi_n(L/4)$ times the area under the bump, so
+   $E_1$, $E_2$ and $E_3$ can all come out. $E_4$ cannot, because $\psi_4$
+   changes sign at $L/4$ and has no overlap with the bump. Waiting does not
+   bring $\psi_2$ back here either, since the energy probabilities stay fixed
+   while the particle is left alone.
 
    </details>
 
@@ -364,21 +451,3 @@ approximation (see the Numerically Evolving Quantum States lesson).
   $E_n=n^2\pi^2\hbar^2/(2mL^2)$.
 - <Term id="normalization">Normalized</Term> eigenstates are $\psi_n(x)=\sqrt{2/L}\sin(n\pi x/L)$,
   mutually orthogonal by Hermiticity.
-- Both formulas are implemented in `potentials.ts` and visualized live in
-  the Wavefunction Explorer's infinite-well presets.
-
-## From sines that stop dead to tails that decay
-
-<NextDiscovery>
-[The Harmonic Oscillator in Position Space](/lessons/quantum-mechanics/wave-mechanics/the-harmonic-oscillator-in-position-space) reconnects the
-purely algebraic energy spectrum from the last course to explicit
-position-space wavefunctions. Where this well's states were sines that
-stop dead at the walls, the oscillator's spread past the classical
-turning points, which is the first hint of the tunnelling this course
-takes up later.
-
-The [full Wavefunction Explorer](/simulators#wavefunction-explorer) has
-ground- and excited-state infinite-well presets with an adjustable $n$: a
-faster way to see the node count and the $n^2$ energy scaling together
-than working through the formula alone.
-</NextDiscovery>

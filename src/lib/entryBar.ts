@@ -12,18 +12,14 @@
  * linear algebra and no programming assumed" (the tier ladder, on six track
  * pages and thirty-two course pages), "algebra and some calculus" (/about),
  * and "advanced high-school and early-college students" (the footer). Two of
- * those were false. `Hero.tsx` even carried a comment explaining that "no math
- * background needed" had been rejected as untrue, and /learn, the very next
- * screen a reader sees, printed exactly that string.
+ * those were false. A comment beside the home page's wording explained that
+ * "no math background needed" had been rejected as untrue, and /learn, the very
+ * next screen a reader sees, printed exactly that string.
  *
- * The hero's version was the accurate one, so it is the one that survived.
+ * The home page's version was the accurate one, so it is the one that survived.
  *
- * Two forms, because the sentence has to work in two grammatical positions and
- * a caller inventing a third variant is how this drifted the first time:
- *
- *   `ENTRY_BAR`        stands alone as a paragraph or a blurb.
- *   `ENTRY_BAR_SHORT`  a card's footnote, where the surrounding label has
- *                      already established the subject.
+ * `ENTRY_BAR` stands alone as a paragraph or a blurb. A caller inventing a
+ * second wording is how this drifted the first time.
  *
  * Trigonometry and calculus were both absent from the claim, and both were
  * wrong to omit. The argument being overturned here, in this comment's own
@@ -68,10 +64,10 @@
  * ------------------------------------------------------------
  * The claim's three moving parts
  * ------------------------------------------------------------
- * Both long forms below are assembled from these, and so is any page that has
+ * `ENTRY_BAR` below is assembled from these, and so is any page that has
  * to fold the bar into a sentence of its own (`/learn`'s lede is the one such
  * caller today). That is the half of the consolidation the first pass did not
- * finish: the two exported sentences agreed with each other, but a page
+ * finish: the exported sentences agreed with each other, but a page
  * wanting the claim *inside* a clause had no option but to retype it, and
  * `/learn` did, as "start from school algebra and assume no physics" — true,
  * and quietly missing the trigonometry clause that had just been added
@@ -79,11 +75,11 @@
  *
  * Lowercase noun phrases, because that is the form a clause needs; `opening()`
  * supplies the sentence-initial variant. A caller that needs the whole claim
- * still takes `ENTRY_BAR` or `ENTRY_BAR_SHORT` — these three exist so that a
+ * still takes `ENTRY_BAR` — these three exist so that a
  * caller with a genuinely different grammatical need composes from the same
  * words instead of inventing a seventh wording.
  *
- * `entryBar.test.ts` asserts every fragment appears in both long forms, so the
+ * `entryBar.test.ts` asserts every fragment appears in `ENTRY_BAR`, so the
  * fragments cannot drift away from the sentences they build.
  */
 
@@ -102,8 +98,5 @@ function opening(phrase: string): string {
   return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }
 
-/** The whole claim, as its own three sentences. */
-export const ENTRY_BAR = `${opening(ENTRY_BAR_MATH)} are the entry bar: if you can rearrange an equation and read sine and cosine in radians, you can start. Single-variable calculus is assumed ${ENTRY_BAR_CALCULUS_SCOPE}, and no lesson here teaches it. ${opening(ENTRY_BAR_NOT_ASSUMED)} assumed.`;
-
-/** The same claim where a label above it already says what is being described. */
-export const ENTRY_BAR_SHORT = `Assumes ${ENTRY_BAR_MATH} in radians, plus single-variable calculus ${ENTRY_BAR_CALCULUS_SCOPE}. ${opening(ENTRY_BAR_NOT_ASSUMED)}.`;
+/** The whole claim, as its own sentences. */
+export const ENTRY_BAR = `You need ${ENTRY_BAR_MATH}. If you can rearrange an equation and read sine and cosine in radians, you can start. Single-variable calculus is assumed ${ENTRY_BAR_CALCULUS_SCOPE}, and no lesson here teaches it. ${opening(ENTRY_BAR_NOT_ASSUMED)} assumed.`;

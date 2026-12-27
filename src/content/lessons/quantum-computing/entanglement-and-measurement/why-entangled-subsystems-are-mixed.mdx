@@ -1,13 +1,13 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazyDensityMatrixExplorer } from "@/components/simulators/density-matrix-explorer/LazyDensityMatrixExplorer";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { PartialTraceHighlight, PurityFromDeterminant } from "@/components/visualizations/lazy";
 import { LazyEntanglementCorrelation } from "@/components/visualizations/entanglement-correlation/LazyEntanglementCorrelation";
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
 import { pureStateDensityMatrix } from "@/lib/quantum/densityMatrix";
 import { reducedDensityMatrixQubit0, reducedDensityMatrixQubit1 } from "@/lib/quantum/partialTrace";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
-import { PartialTraceHighlight } from "@/components/visualizations/PartialTraceHighlight";
 
 export const weaklyEntangledState = new StateVector([new Complex(Math.sqrt(0.99)), Complex.ZERO, Complex.ZERO, new Complex(Math.sqrt(0.01))]);
 export const bellPhiPlusState = new StateVector([new Complex(Math.SQRT1_2), Complex.ZERO, Complex.ZERO, new Complex(Math.SQRT1_2)]);
@@ -23,9 +23,9 @@ export const survivalPanelsFor = (state) => {
 };
 
 export const survivalPresets = [
-  { label: "|00⟩ (product, ad−bc=0)", frames: [{ paramLabel: "|00⟩", ...survivalPanelsFor(productZeroZeroState) }] },
-  { label: "√0.99|00⟩+√0.01|11⟩ (weakly entangled)", frames: [{ paramLabel: "ad−bc≈0.0995", ...survivalPanelsFor(weaklyEntangledState) }] },
-  { label: "|Φ+⟩ (maximally entangled, ad−bc=0.5)", frames: [{ paramLabel: "|Φ+⟩", ...survivalPanelsFor(bellPhiPlusState) }] },
+  { label: "|00⟩, ad−bc = 0", frames: [{ paramLabel: "|00⟩", ...survivalPanelsFor(productZeroZeroState) }] },
+  { label: "99% / 1%, ad−bc ≈ 0.1", frames: [{ paramLabel: "ad−bc≈0.0995", ...survivalPanelsFor(weaklyEntangledState) }] },
+  { label: "|Φ+⟩, ad−bc = 0.5", frames: [{ paramLabel: "|Φ+⟩", ...survivalPanelsFor(bellPhiPlusState) }] },
 ];
 
 export const practiceProblems = getProblemMetaForLesson(
@@ -35,7 +35,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Why Entangled Subsystems Are Mixed",
   description:
-    "A complete proof, for 2-qubit pure states, that a reduced state is mixed exactly when the global state is entangled, connecting reduced purity directly to the separability determinant this platform already computes.",
+    "Why each half of a pure two-qubit state is mixed when, and only when, the pair is entangled.",
   course: "entanglement-and-measurement",
   module: "why-entangled-subsystems-are-mixed",
   order: 1,
@@ -50,52 +50,40 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Definite whole, undefined halves">
-Here is the fact the last lesson left on the table. The 2-qubit state |Φ+⟩ is pure: fully specified, with no uncertainty about it at all. Yet each of its two qubits, taken alone, is in the most uncertain single-qubit state there is.
+The Bell state $|\Phi^+\rangle$ is pure, so there is no uncertainty about it
+at all. Yet either of its two qubits, taken alone, is in the most uncertain
+single-qubit state there is. How can you know everything about a pair and
+nothing about either member?
 </LessonHook>
 
-## A sentence worth reading slowly
+## Entanglement and mixed subsystems
 
-The Bell state's <Term id="partial-trace">reduced density matrix</Term> works out to $\rho_A=I/2$. The whole
-is perfectly well-defined; either half alone is maximally undefined. Read
-slowly, that should sound like a contradiction: how can you know
-everything about a pair and nothing about either member?
-
-It is not a quirk of $|\Phi^+\rangle$'s 50/50 amplitudes. This lesson
-proves the effect is forced for any 2-qubit pure state, and produces an
-exact formula for how mixed a subsystem becomes as a function of how
-entangled the whole state is. The formula turns out to be one line, and it
-connects to the separability determinant this platform already computes.
-
-<ExternalFigure
-  src="https://www.nist.gov/sites/default/files/images/2017/01/05/quantum_physics_quantum_computing_fourier_transform_beryllium_ions.jpg"
-  alt="Colorized fluorescence photograph of three trapped beryllium ions illuminated by an ultraviolet laser"
-  caption="Trapped, laser-cooled ions glowing under UV illumination at NIST. Entangle two of these and neither one has a pure state of its own any more, by the identity this lesson derives."
-  credit="NIST"
-  creditUrl="https://www.nist.gov/image/quantumphysicsquantumcomputingfouriertransformberylliumionsjpg"
-  license="Public domain (U.S. federal government work)"
-/>
+The Bell state's <Term id="partial-trace">reduced density matrix</Term> is $\rho_A=I/2$. That
+mixedness is not a quirk of $|\Phi^+\rangle$'s two equal amplitudes. Every
+entangled 2-qubit pure state has mixed subsystems, and a one-line formula
+says how mixed a subsystem is as a function of how entangled the whole state
+is. It involves the separability determinant of the amplitudes.
 
 <PredictBeforeReveal
-  question="A 2-qubit state a|00⟩+d|11⟩ is only weakly entangled: a=√0.99, d=√0.01. Is qubit 0's reduced-state purity Tr(ρ_A²) closer to 1 (nearly pure) or closer to 0.5 (nearly maximally mixed)?"
+  question="A 2-qubit state $a|00\rangle +d|11\rangle$ is only weakly entangled: $a = \sqrt{0.99}$, $d = \sqrt{0.01}$. Is qubit 0's reduced-state purity $\text{Tr}(\rho_A^2)$ closer to 1 (nearly pure) or closer to 0.5 (nearly maximally mixed)?"
   options={[
     { label: "Close to 1: barely mixed at all", value: "near-one" },
     { label: "Close to 0.5: nearly maximally mixed", value: "near-half" },
     { label: "Exactly 0.5, the same as any entangled state", value: "exactly-half" },
   ]}
   correctValue="near-one"
-  explanation="Tr(ρ_A²) = 1 − 2|ad−bc|² (the identity derived below), and here ad−bc = √0.99·√0.01 ≈ 0.0995, so Tr(ρ_A²) ≈ 1 − 2(0.0995)² ≈ 0.980. Barely mixed, nowhere near the 0.5 a Bell state reaches. Mixedness is not an on/off consequence of being entangled. It is a continuous quantity, tracking |ad−bc| and nothing else."
+  explanation="$\text{Tr}(\rho_A^2) = 1 - 2|ad-bc|^2$ (the identity derived below), and here $ad-bc = \sqrt{0.99}\cdot\sqrt{0.01} \approx 0.0995$, so $\text{Tr}(\rho_A^2) \approx 1 - 2(0.0995)^2 \approx 0.980$. Barely mixed, nowhere near the 0.5 a Bell state reaches. Mixedness is not an on/off consequence of being entangled. It varies continuously and depends on $|ad-bc|$ alone."
 />
 
-## One identity, proven by direct expansion
+## The purity identity for two qubits
 
-### Setting up the general 2-qubit case
+### The general two-qubit state
 
 Let $|\psi\rangle=a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$ be any
-normalized 2-qubit state. The whole lesson turns on one criterion:
-$|\psi\rangle$ is a product state exactly when $ad-bc=0$. Multi-Qubit
-State Vectors tested factorability by matching coefficients one at a
-time; the determinant packages that same test into a single number, and
-the two-line argument for it is worth having in front of you.
+normalized 2-qubit state. The criterion you need is that $|\psi\rangle$ is a
+product state exactly when $ad-bc=0$. Multi-Qubit State Vectors tested
+factorability by matching coefficients one at a time, and the determinant
+packs that test into a single number. Here is the argument.
 
 If $|\psi\rangle=(a_0|0\rangle+a_1|1\rangle)\otimes(b_0|0\rangle+b_1|1\rangle)$,
 then matching coefficients gives $a=a_0b_0$, $b=a_0b_1$, $c=a_1b_0$ and
@@ -107,10 +95,9 @@ amplitudes proportional to $(a^2,\,ab,\,ac,\,cb)$, and $cb=ad$ turns the
 last one into $ad$, so after dividing through by $a$ the four amplitudes
 are $(a,b,c,d)$ as required. If $a=0$ then $bc=0$, and whichever of $b,c$
 vanishes leaves a two-term state that factors by inspection. So
-$ad-bc=0$ is exactly the condition, and it is what `testSeparability`
-computes, returning $|ad-bc|$ as `determinantMagnitude`.
+$ad-bc=0$ is exactly the condition.
 
-The partial trace (last lesson) gives qubit 0's reduced state:
+The partial trace (from [Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states)) gives qubit 0's reduced state:
 
 $$
 \rho_A = \begin{pmatrix} |a|^2+|b|^2 & ac^*+bd^* \\ (ac^*+bd^*)^* & |c|^2+|d|^2 \end{pmatrix}
@@ -119,14 +106,18 @@ $$
 Write $p=|a|^2+|b|^2$ (so $q=|c|^2+|d|^2=1-p$ by normalization) and
 $z=ac^*+bd^*$ for the off-diagonal entry.
 
-### The purity identity, derived
+### Deriving the identity
 
 For any $2\times2$ density matrix $\begin{pmatrix}p&z\\z^*&1-p\end{pmatrix}$,
 direct matrix multiplication gives
 $\text{Tr}(\rho_A^2)=p^2+(1-p)^2+2|z|^2$. So:
 
 $$
-1-\text{Tr}(\rho_A^2) = 1-p^2-(1-p)^2-2|z|^2 = 2p(1-p)-2|z|^2 = 2\big(pq-|z|^2\big)
+\begin{aligned}
+1-\text{Tr}(\rho_A^2) &= 1-p^2-(1-p)^2-2|z|^2 \\
+&= 2p(1-p)-2|z|^2 \\
+&= 2\big(pq-|z|^2\big)
+\end{aligned}
 $$
 
 Now expand $pq-|z|^2$ directly in terms of $a,b,c,d$:
@@ -136,7 +127,10 @@ pq = |a|^2|c|^2+|a|^2|d|^2+|b|^2|c|^2+|b|^2|d|^2
 $$
 
 $$
-|z|^2 = |ac^*+bd^*|^2 = |a|^2|c|^2+|b|^2|d|^2 + 2\,\text{Re}(ab^*c^*d)
+\begin{aligned}
+|z|^2 &= |ac^*+bd^*|^2 \\
+&= |a|^2|c|^2+|b|^2|d|^2 + 2\,\text{Re}(ab^*c^*d)
+\end{aligned}
 $$
 
 $$
@@ -148,43 +142,53 @@ Since complex multiplication commutes, $ab^*c^*d=ad\,b^*c^*$ (the same
 product, just reordered), so $pq-|z|^2=|ad-bc|^2$ exactly. Substituting
 back:
 
+<LabeledEquation labels={[
+  { term: "t-deficit", symbol: "1 − Tr(ρ A²)", text: "how mixed one qubit is", narrow: "mixedness", side: "above" },
+  { term: "t-det", symbol: "2|ad − bc|²", text: "set by the separability determinant", narrow: "determinant", side: "below" },
+]}>
+
 $$
-\boxed{1-\text{Tr}(\rho_A^2) = 2|ad-bc|^2}
+\boxed{\term{t-deficit}{1-\text{Tr}(\rho_A^2)} = \term{t-det}{2|ad-bc|^2}}
 $$
 
-An exact algebraic identity, holding for *every* normalized 2-qubit pure
-state, with no approximation anywhere in the derivation. It is verified
-numerically against the engine (`purity` composed with
-`reducedDensityMatrixQubit0`, compared to `testSeparability`'s
-determinant) for a Bell state, a product state, a partially entangled
-state, and an unstructured "random-looking" state; all four agree to
-floating-point precision.
+</LabeledEquation>
 
-The mechanism behind the identity is visible in the partial trace itself.
-The $|00\rangle\langle11|$ cross term of $\rho_{AB}$, of size $ad$, has
-mismatched bra and ket indices on *both* qubits, so it never survives into
-$\rho_A$ (or $\rho_B$). That excluded cross term, which grows with
-$ad-bc$, is what $\rho_A$ loses track of.
-For each state below, all three presets have the same amplitude pattern
+It is an exact algebraic identity, and it holds for *every* normalized
+2-qubit pure state.
+
+You can see where it comes from in the partial trace itself.
+The $|00\rangle\langle11|$ cross term of $\rho_{AB}$, of size $ad$, and the
+$|01\rangle\langle10|$ cross term, of size $bc$, have mismatched bra and
+ket indices on *both* qubits, so neither survives into $\rho_A$ (or
+$\rho_B$). Dropping them is not by itself what mixes $\rho_A$: the product
+state $|{+}{+}\rangle$ has both of these terms nonzero and a pure
+$\rho_A$. The purity deficit is set by $|ad-bc|$, which vanishes there
+because $ad$ and $bc$ cancel. For a state $a|00\rangle+d|11\rangle$, where
+$bc=0$, the excluded $|00\rangle\langle11|$ entry has exactly the size
+$|ad-bc|$.
+
+All three presets below have the same amplitude pattern
 ($a|00\rangle+d|11\rangle$), so $\rho_A$ stays exactly diagonal
 throughout; what changes is how far that diagonal sits from $1{:}0$:
 
-<InteractiveSection title="Watch the excluded cross term grow with entanglement" description="The dimmed |00⟩⟨11| corner of ρ_AB (top-right) is permanently excluded, because its indices are mismatched on both qubits, so it never reaches ρ_A no matter which reduced cell you select. Switch presets and read that dimmed corner at each of the three (product |00⟩, weakly entangled, |Φ+⟩), then read ρ_A's diagonal beside it each time. The boxed identity above commits to a particular diagonal at maximum mixedness, and this is where that commitment can be checked. Click ρ_A's diagonal cells to confirm which ρ_AB entries build each one.">
+<InteractiveSection description="The $|00\rangle\langle 11|$ corner of $\rho_{AB}$ (top right) is struck through: it never reaches $\rho_A$, because its indices are mismatched on both qubits. Switch between the three states and read that corner and the diagonal of $\rho_A$ each time. At $|\Phi^{+}\rangle$ the diagonal reads 0.5 and 0.5, as the boxed identity requires.">
   <PartialTraceHighlight presets={survivalPresets} ariaLabel="The excluded off-diagonal cross term of the joint density matrix growing as the global state becomes more entangled, from a product state through a weakly entangled state to a maximally entangled Bell state, dragging the reduced state's diagonal toward 0.5/0.5" />
 </InteractiveSection>
 
 ### The theorem
 
 Since $|ad-bc|^2\geq0$ always, the identity immediately gives
-$\text{Tr}(\rho_A^2)\leq1$, with equality **exactly when** $ad-bc=0$,
-exactly `testSeparability`'s condition for a product state. This proves,
-for 2-qubit pure states:
+$\text{Tr}(\rho_A^2)\leq1$, with equality **exactly when** $ad-bc=0$, the
+condition for a product state. This proves, for 2-qubit pure states:
 
 $$
-\rho_A \text{ is pure} \iff |\psi\rangle_{AB} \text{ is a product state} \iff \rho_B \text{ is pure}
+\begin{aligned}
+\rho_A \text{ is pure} &\iff |\psi\rangle_{AB} \text{ is a product state} \\
+&\iff \rho_B \text{ is pure}
+\end{aligned}
 $$
 
-The $\rho_B$ end of that chain comes free: repeating the expansion with
+For $\rho_B$ you get the same thing, because repeating the expansion with
 the roles of $b$ and $c$ swapped gives $1-\text{Tr}(\rho_B^2)=2|ad-cb|^2$,
 the same number. The two qubits of a pure pair are always exactly as
 mixed as each other.
@@ -193,70 +197,77 @@ The identity also bounds how far this can go. Normalization caps the
 determinant at $\tfrac12$:
 
 $$
-|ad-bc| \leq |a||d| + |b||c| \leq \frac{|a|^2+|d|^2}{2} + \frac{|b|^2+|c|^2}{2} = \frac12
+\begin{aligned}
+|ad-bc| &\leq |a||d| + |b||c| \\
+&\leq \frac{|a|^2+|d|^2}{2} + \frac{|b|^2+|c|^2}{2} = \frac12
+\end{aligned}
 $$
 
 using the triangle inequality, then $xy\leq(x^2+y^2)/2$ on each pair, then
 $|a|^2+|b|^2+|c|^2+|d|^2=1$. So $1-\text{Tr}(\rho_A^2)$ never exceeds
 $2(\tfrac12)^2=\tfrac12$, and $\text{Tr}(\rho_A^2)$ never falls below
 $0.5$: the reduced state of one qubit cannot be more mixed than $I/2$,
-which is the floor the Bell states already sit on.
+and the Bell states sit at that floor.
 
 Equivalently: **a 2-qubit pure state's reduced state is mixed if and only
-if the state is entangled.** Not "mixed states are associated with
-entanglement" as a slogan, but an if-and-only-if, with the amount of
-mixedness ($1-\text{Tr}(\rho_A^2)$) pinned to how far the separability
-determinant sits from zero.
+if the state is entangled.** The amount of mixedness
+($1-\text{Tr}(\rho_A^2)$) is set by how far the separability determinant
+is from zero, and the curve below is that whole dependence:
 
-### Scope: this is a 2-qubit statement
+<PurityFromDeterminant caption="The purity of one qubit, 1 − 2|ad − bc|², for every normalized two-qubit pure state. The marked points are the states used in this lesson, named by their squared amplitudes." />
+
+### Scope: two qubits only
 
 This proof used the 2-qubit reduced-density-matrix formula explicitly.
 It is not a general $n$-qubit argument. The underlying idea (a pure
 global state has a mixed reduced state exactly when there's entanglement
 across the cut) is true far more generally, provable with the <Term id="schmidt-decomposition">Schmidt
 decomposition</Term> for any bipartite split of any dimension, but that
-general proof needs a general eigendecomposition, which this platform does
-not implement (see `docs/ARCHITECTURE.md`). The boxed identity is airtight
-for the case this course uses: two qubits, one cut.
+general proof needs a general eigendecomposition, which isn't developed
+here. The boxed identity is exact for two qubits, split one against one.
 
-## Mixedness that is not uncertainty leaking in
+## Where the mixedness comes from
 
-A reduced state's mixedness is not uncertainty leaking in, the way it was
-for the classical mixtures two lessons ago. The global state
-$|\psi\rangle_{AB}$ is fully known. The mixedness of $\rho_A$ is instead a
-signature of *correlation with something outside the subsystem being
+In the classical mixtures of [Convex Combinations and Physical Mixtures](/lessons/quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures),
+the mixedness was uncertainty about which state had been prepared. Here the
+global state $|\psi\rangle_{AB}$ is fully known, and the mixedness of
+$\rho_A$ is a sign of *correlation with something outside the subsystem being
 described*.
 
-This is the sharpest sense in which entanglement is not classical
-correlation. Complete knowledge of the whole gives incomplete knowledge of
+This is one sharp sense in which entanglement differs from classical
+correlation (Bell's theorem, later in this course, is another). Complete knowledge of the whole gives incomplete knowledge of
 each part, whenever the parts are entangled. Nothing in classical physics
-works that way, and it is worth being precise about why, because the
-obvious objection nearly works. Two coins glued to always match have the
-joint distribution $\tfrac12$ for 00 and $\tfrac12$ for 11, whose two
-marginals are both uniform: a known joint, maximally uncertain parts. But
-that distribution is *itself* a statement of ignorance, the classical
+works that way. You might object that two coins glued to always match
+already do this. Their joint distribution is $\tfrac12$ for 00 and $\tfrac12$
+for 11, and both marginals are uniform: a known joint, maximally uncertain
+parts. But that distribution is *itself* a statement of ignorance, the classical
 counterpart of a mixed state, not of a pure one. A classical state of
 complete knowledge is a definite assignment of values, and a definite
 assignment for the pair is automatically a definite assignment for each
 member. There is no classical state of maximal knowledge whose parts are
-uncertain. $|\Phi^+\rangle$ is exactly that, with no ignorance anywhere
-left to appeal to.
+uncertain. $|\Phi^+\rangle$ is such a state, with no ignorance left anywhere
+to appeal to.
 
-That correlation is easiest to see as a physical thing, rather than as an
-algebraic byproduct of the <Term id="von-neumann-entropy-purity">purity</Term> identity, in the maximally entangled case:
+You can watch that correlation, apart from any <Term id="von-neumann-entropy-purity">purity</Term> algebra, in the
+maximally entangled case
 $|\Phi^+\rangle=\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$. Alice and Bob
-each hold one qubit, and alone each holds the maximally mixed
-$\rho_A=\rho_B=I/2$ derived above. The interactive below samples one real
-joint measurement at a time, built with the platform's engine (`HADAMARD`
-then `applyCNOT`, the construction the CHSH lesson uses) rather than a
-hand-written coin flip. Watch both glyphs, held far apart, land on the
-same outcome every time:
+each hold one qubit, and each qubit alone is in the maximally mixed state
+$\rho_A=\rho_B=I/2$. Below, they measure many pairs, prepared with a Hadamard
+and then a CNOT (the standard Bell-pair circuit), along the same axis. You can
+also swap the source for the matched coins, written as a 50/50 mixture of
+$|00\rangle$ and $|11\rangle$:
 
-<InteractiveSection title="Measure a shared entangled pair" description="Alice and Bob each hold one qubit of the same |Φ+⟩ state. Press Measure both to sample one real joint outcome, and keep sampling. The running tally has four slots; how many of them ever fill up is what this specific Bell state is here to tell you.">
+<InteractiveSection description="Measure 100 pairs along Z, then along X, and do the same with the matched coins. Along Z both sources give only matching readings. Along X only the Bell pair still does, and the coins give all four pairs about equally often.">
   <LazyEntanglementCorrelation />
 </InteractiveSection>
 
-## Purity without computing a partial trace
+A source that handed out a ready answer for both axes could copy these two
+settings. What separates entanglement from every such source is the pattern at
+unequal angles, which is what the CHSH inequality tests later in this course.
+Neither Alice nor Bob can use the pair to send a message, because each of them
+alone sees a random 50/50 string whatever the other one does.
+
+## Example: purity from the determinant
 
 **Use the boxed identity to find $\text{Tr}(\rho_A^2)$ for
 $|\psi\rangle=\sqrt{0.9}\,|00\rangle+\sqrt{0.1}\,|11\rangle$ without
@@ -265,36 +276,31 @@ computing the partial trace directly.**
 Here $a=\sqrt{0.9}$, $b=c=0$, $d=\sqrt{0.1}$, so
 $ad-bc=\sqrt{0.9}\sqrt{0.1}=\sqrt{0.09}=0.3$. By the identity,
 $1-\text{Tr}(\rho_A^2)=2(0.3)^2=0.18$, so $\text{Tr}(\rho_A^2)=0.82$,
-closer to 1 (less mixed) than the Bell state's 0.5, matching the
-intuition that this state is less entangled than a maximally entangled
-Bell pair (its amplitudes are $90\%/10\%$, not $50\%/50\%$).
+closer to 1 (less mixed) than the Bell state's 0.5, as you'd expect for a
+state that is less entangled than a maximally entangled Bell pair (its
+squared amplitudes are $90\%/10\%$, not $50\%/50\%$).
 
-$\rho_A=\text{diag}(0.9,0.1)$ is itself just a Z-basis mixture of
-$|0\rangle$ and $|1\rangle$ weighted 90/10, which is the kind of object
-the density matrix explorer builds directly:
+$\rho_A=\text{diag}(0.9,0.1)$ is a Z-basis mixture of $|0\rangle$ and
+$|1\rangle$ weighted 90/10, the point at $|ad-bc|=0.3$ on the curve above.
 
-<InteractiveSection title="Rebuild ρ_A and check purity = 0.82" description="Build ρ from |0⟩ and |1⟩ weighted 90/10 and check the purity reading against 0.82. This is the same reduced state ρ_A the worked example computed by hand, not a different state that resembles it.">
-  <LazyDensityMatrixExplorer />
-</InteractiveSection>
+## Degrees of entanglement
 
-## Nonzero loss is not maximal entanglement
-
-<Callout type="note">
+<Callout type="mistake">
 **Thinking any nonzero purity loss means "maximal" entanglement.**
 $1-\text{Tr}(\rho_A^2)$ ranges continuously from 0 (product state) to
 0.5 (maximally entangled, at $|ad-bc|=0.5$, the largest a normalized state
 allows). It is a graded quantity, not a yes/no flag.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming this proof generalizes automatically to 3+ qubits, or to
-mixed global states.** It does not, without further work this platform
-does not undertake (see the Scope note above). The 2-qubit proof uses the
-2-qubit reduced-density-matrix formula by name, and that formula changes
-the moment there is a third qubit.
+mixed global states.** It doesn't, without further work that isn't done here
+(see the scope section above). The 2-qubit proof uses the 2-qubit
+reduced-density-matrix formula by name, and that formula changes once there
+is a third qubit.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the boxed identity, find $\text{Tr}(\rho_A^2)$ for
    $|\Psi^-\rangle=\frac{1}{\sqrt2}(|01\rangle-|10\rangle)$ without
@@ -315,30 +321,30 @@ the moment there is a third qubit.
    and the identity gives
    $\text{Tr}(\rho_A^2) = 1 - 2\left(\tfrac12\right)^2 = 1 - \tfrac12 = 0.5$.
    Maximally mixed. Computing the partial trace directly confirms it:
-   the engine returns $\rho_A = \mathrm{diag}(0.5,0.5) = I/2$ with purity
-   $0.5$, and `testSeparability` reports determinant magnitude $0.5$.
+   $\rho_A = \mathrm{diag}(0.5,0.5) = I/2$, with purity $0.5$.
 
    $\text{Tr}(\rho_B^2)$ is $0.5$ as well, and no second calculation is
-   needed because the identity is symmetric in the two qubits: the lesson
-   states it as $1-\text{Tr}(\rho_A^2)=1-\text{Tr}(\rho_B^2)=2|ad-bc|^2$,
-   one determinant governing both reduced states at once. That symmetry is
-   not decoration. It is what makes "the entanglement of a pure bipartite
-   state" a property of the state rather than a property of which half you
-   happen to hold, and it is what lets the next lesson define entanglement
-   entropy as $S(\rho_A)$ without having to say which qubit.
+   needed because the identity is symmetric in the two qubits,
+   $1-\text{Tr}(\rho_A^2)=1-\text{Tr}(\rho_B^2)=2|ad-bc|^2$, with one
+   determinant governing both reduced states. Because of this symmetry,
+   "the entanglement of a pure bipartite state" belongs to the state and not
+   to whichever half you hold, and
+   [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
+   can define entanglement entropy as $S(\rho_A)$ without saying which qubit.
 
    The value $\tfrac12$ for $|ad-bc|$ is the maximum a normalized state
    allows, which question 3 proves, so $|\Psi^-\rangle$ is maximally
    entangled and its halves are maximally mixed. The minus sign played no
-   part: it cancelled against $c$'s own sign in the product $bc$, and even
+   part: it canceled against the minus sign in $ad-bc$, and even
    if it had not, the identity uses $|ad-bc|$, a magnitude.
 
-   The slip to watch for is putting the amplitudes in the wrong slots. The
+   A common slip is putting the amplitudes in the wrong slots. The
    ordering is $a,b,c,d$ for $|00\rangle,|01\rangle,|10\rangle,|11\rangle$,
    so for $|\Psi^-\rangle$ the two nonzero amplitudes are $b$ and $c$, not
-   $a$ and $d$. Getting that backwards gives $ad-bc = \tfrac12 - 0$, the
-   same magnitude here by luck of the symmetric arrangement, and a wrong
-   answer on any state where the two diagonals differ.
+   $a$ and $d$. Getting that backwards gives $ad-bc = -\tfrac12 - 0$. The
+   magnitude survives, because exchanging the two pairs wholesale only flips
+   the sign of the determinant. Misplacing a single amplitude is not so
+   forgiving.
 
    </details>
 
@@ -361,33 +367,36 @@ the moment there is a third qubit.
    $\text{Tr}(\rho_A^2)=\cos^4\theta+\sin^4\theta$. The two agree because
 
    $$
-   \cos^4\theta+\sin^4\theta = (\cos^2\theta+\sin^2\theta)^2 - 2\cos^2\theta\sin^2\theta = 1 - 2\cos^2\theta\sin^2\theta ,
+   \begin{aligned}
+   \cos^4\theta+\sin^4\theta &= (\cos^2\theta+\sin^2\theta)^2 \\
+   &\quad- 2\cos^2\theta\sin^2\theta \\
+   &= 1 - 2\cos^2\theta\sin^2\theta ,
+   \end{aligned}
    $$
 
-   which is completing the square on $x^2+y^2$ with $x+y=1$. The engine
-   evaluates both at $\theta=0.2$, $0.6$ and $\pi/4$ and they agree to
-   eight decimal places, coming out as $0.92417668$, $0.56565157$ and
-   $0.50000000$.
+   which is completing the square on $x^2+y^2$ with $x+y=1$. At
+   $\theta=0.2$, $0.6$ and $\pi/4$ the purity is $0.92417668$, $0.56565157$
+   and $0.50000000$.
 
-   A third form is worth having, since $2\cos\theta\sin\theta=\sin 2\theta$:
+   A third form uses $2\cos\theta\sin\theta=\sin 2\theta$:
 
    $$
    \text{Tr}(\rho_A^2) = 1 - \tfrac12\sin^2 2\theta .
    $$
 
-   That version makes the behaviour obvious at a glance. Purity is $1$
+   From this form you can read off the behavior. Purity is $1$
    whenever $\sin 2\theta = 0$, at $\theta=0$ and $\theta=\pi/2$, where the
    state is $|00\rangle$ or $|11\rangle$ and there is no entanglement. It
    bottoms out at $0.5$ where $|\sin2\theta|=1$, at $\theta=\pi/4$, the
    Bell state. And $\sin^2 2\theta$ never exceeds $1$, so purity never
    drops below $0.5$: a single qubit cannot be more mixed than maximally
-   mixed, and the algebra enforces it without being told.
+   mixed, and the algebra enforces that.
 
-   The wrong turn is expecting $\cos^4\theta+\sin^4\theta$ to equal $1$ by
-   analogy with $\cos^2+\sin^2$. It does not; the cross term is exactly
-   what is missing, and that missing cross term *is* the mixedness. A
-   student who writes $1$ here concludes every state in the family is pure,
-   including the Bell state.
+   Expecting $\cos^4\theta+\sin^4\theta$ to equal $1$ by analogy with
+   $\cos^2+\sin^2$ is a mistake. It doesn't. The cross term is missing, and
+   that missing cross term *is* the mixedness. Write $1$ here and you'd
+   conclude that every state in the family is pure, including the Bell
+   state.
 
    </details>
 
@@ -404,63 +413,77 @@ the moment there is a third qubit.
    inequality in the form that follows from $(|a|-|d|)^2\geq0$:
 
    $$
-   |a|^2 + |d|^2 \geq 2|a||d| \quad\Longrightarrow\quad |a||d| \leq \tfrac{|a|^2+|d|^2}{2} = \tfrac12
+   \begin{aligned}
+   |a|^2 + |d|^2 &\geq 2|a||d| \\
+   \Longrightarrow\quad |a||d| &\leq \tfrac{|a|^2+|d|^2}{2} = \tfrac12
+   \end{aligned}
    $$
 
    Equality holds exactly when $|a|=|d|$, which with normalization forces
    $|a|=|d|=\tfrac{1}{\sqrt2}$: the Bell states. Substituting,
    $|ad-bc| = \tfrac{1}{\sqrt2}\cdot\tfrac{1}{\sqrt2} = \tfrac12$,
-   confirmed by the engine on $|\Phi^+\rangle$ and $|\Psi^-\rangle$ alike.
+   and the same holds for $|\Phi^+\rangle$ and $|\Psi^-\rangle$ alike.
 
-   Chaining it through the identity closes the loop with the previous
-   lesson. $|ad-bc|\leq\tfrac12$ gives
-   $1-\text{Tr}(\rho_A^2) = 2|ad-bc|^2 \leq \tfrac12$, so
+   The identity turns this into a bound on purity. $|ad-bc|\leq\tfrac12$
+   gives $1-\text{Tr}(\rho_A^2) = 2|ad-bc|^2 \leq \tfrac12$, so
    $\text{Tr}(\rho_A^2)\geq0.5$. The floor on purity and the ceiling on the
-   determinant are the same fact seen from two sides, and both are
-   consequences of normalization rather than separate assumptions.
+   determinant are one fact seen from two sides, and both follow from
+   normalization.
 
    The bound survives the general case, with $b$ and $c$ nonzero, though
    the argument needs one more step:
    $|ad-bc| \leq |a||d|+|b||c| \leq \tfrac{|a|^2+|d|^2}{2}+\tfrac{|b|^2+|c|^2}{2} = \tfrac12$
    by the triangle inequality followed by the same mean inequality on each
    pair. So $\tfrac12$ is the ceiling for every normalized two-qubit state,
-   which is what makes $C=2|ad-bc|$ a sensible measure running from $0$ to
-   $1$ two lessons from now.
+   which is what makes $C=2|ad-bc|$ in
+   [Concurrence: A Two-Qubit Entanglement Measure](/lessons/quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure)
+   a sensible measure running from $0$ to $1$.
 
-   The wrong turn is trying to push $|a||d|$ higher by making one amplitude
-   large. It backfires: $|a|=0.9$ forces $|d|=\sqrt{1-0.81}\approx0.436$
-   and the product falls to $0.392$. The product of two numbers with a
-   fixed sum of squares is maximized by balance, not by extremes, and
-   maximal entanglement is exactly the balanced case.
+   Making one amplitude large to push $|a||d|$ higher backfires:
+   $|a|=0.9$ forces $|d|=\sqrt{1-0.81}\approx0.436$ and the product falls to
+   $0.392$. The product of two numbers with a fixed sum of squares is largest
+   when the two are equal, and maximal entanglement is that balanced case.
 
    </details>
 
-4. Why does this lesson's proof break down immediately for a 3-qubit
+4. Why does the boxed identity, as written, stop applying to a 3-qubit
    pure state, even before reaching the question of a general
-   eigensolver? (Hint: what does $\rho_A$ even look like, and what is its
-   dimension, once "the rest of the system" is two qubits instead of one?)
-   Name one thing from this lesson that *does* carry over to three qubits,
-   and one that does not.
+   eigensolver? (Hint: split off qubit 0 from the other two and see which
+   steps of the derivation still go through.)
+   Name one result above that *does* carry over to three qubits, and one
+   that does not.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The proof is built on four amplitudes $a,b,c,d$ arranged as a $2\times2$
-   array whose determinant $ad-bc$ is a single number. A 3-qubit pure state
-   has eight amplitudes. There is no $2\times2$ array to take a determinant
-   of, so the quantity on the right-hand side of the identity does not
-   exist, and the derivation has nothing to start from. That happens
-   before any question of diagonalizing anything.
+   The identity's right-hand side is built from four amplitudes $a,b,c,d$
+   arranged as a $2\times2$ array, whose determinant $ad-bc$ is a single
+   number. A 3-qubit pure state has eight amplitudes. Split off qubit 0 and
+   they form two rows of four, $u_m$ for qubit 0 reading $0$ and $v_m$ for
+   qubit 0 reading $1$. A $2\times4$ array has no determinant, so $|ad-bc|$
+   has nothing to refer to. That happens before any question of
+   diagonalizing anything.
+
+   The first half of the derivation survives. $\rho_A$ is still $2\times2$,
+   with $p=\sum_m|u_m|^2$, $q=\sum_m|v_m|^2$ and $z=\sum_m u_mv_m^*$, so
+   $1-\text{Tr}(\rho_A^2)=2(pq-|z|^2)$ exactly as before. What changes is
+   the last step:
+
+   $$
+   pq-|z|^2=\sum_{m<n}|u_mv_n-u_nv_m|^2
+   $$
+
+   which is six squared $2\times2$ determinants in place of one. With two
+   qubits there is only one pair $m<n$, and the sum is $|ad-bc|^2$ again.
 
    The dimensions make the same point from the other side. Split the three
    qubits as A (qubit 0) against B (qubits 1 and 2). Then $\rho_A$ is still
-   $2\times2$, but $\rho_B$ is $4\times4$, so the lesson's symmetric claim
+   $2\times2$, but $\rho_B$ is $4\times4$, so the symmetric claim
    that the two reduced states share a purity is now a statement relating
-   matrices of different sizes, and the closed-form $2\times2$ eigensolver
-   this course uses cannot touch $\rho_B$ at all. (The purities do still
-   agree, by the Schmidt decomposition, but that is a theorem this course
-   does not prove and it is certainly not what the four-amplitude algebra
-   establishes.)
+   matrices of different sizes, and the closed-form $2\times2$ eigenvalue
+   formula cannot touch $\rho_B$ at all. (The purities do still agree, by the
+   Schmidt decomposition, but that theorem isn't proved here, and the
+   four-amplitude algebra certainly doesn't establish it.)
 
    What carries over: the qualitative theorem. For a pure global state and
    any bipartite cut, $\rho_A$ is mixed exactly when the two sides are
@@ -471,18 +494,17 @@ the moment there is a third qubit.
 
    What does not carry over: the idea that one number measures the
    entanglement of the state. With three qubits there are three different
-   cuts and they need not agree, and worse, states can be inequivalent even
-   when every cut matches. The GHZ state
+   cuts and they need not agree, and worse, being entangled across every cut
+   does not make two states equivalent. The GHZ state
    $\tfrac{1}{\sqrt2}(|000\rangle+|111\rangle)$ and the W state
    $\tfrac{1}{\sqrt3}(|001\rangle+|010\rangle+|100\rangle)$ are both
    entangled across every cut, and neither can be converted into the other
    by any local operations, so "how entangled is it" stops having a single
    answer.
 
-   The wrong turn is answering that the proof fails because $\rho_A$
-   becomes too big to diagonalize by hand. $\rho_A$ for one qubit is
-   $2\times2$ no matter how many qubits it is entangled with, and the
-   engine handles it fine. The obstruction is on the amplitude side, in the
+   Answering that the proof fails because $\rho_A$ becomes too big to
+   diagonalize by hand is a mistake. $\rho_A$ for one qubit is $2\times2$
+   no matter how many qubits it is entangled with. The obstruction is on the amplitude side, in the
    determinant, not on the reduced-state side.
 
    </details>
@@ -501,13 +523,4 @@ the moment there is a third qubit.
   correlation with the rest of the system, not any uncertainty about the
   (perfectly well-defined) global state.
 - This specific proof is a 2-qubit result; the broader idea generalizes
-  via the Schmidt decomposition, which this platform does not implement
-  in general.
-
-## A more complete footing for the same reasoning
-
-<NextDiscovery>
-[Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) puts
-today's purity-based reasoning on a more complete footing with the
-standard information-theoretic measure of mixedness.
-</NextDiscovery>
+  via the Schmidt decomposition, which isn't developed here in general.

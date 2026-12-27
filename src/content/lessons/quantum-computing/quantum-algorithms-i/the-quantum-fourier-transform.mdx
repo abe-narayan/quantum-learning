@@ -2,60 +2,21 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { StateVector } from "@/lib/quantum/state";
 import { quantumFourierTransform } from "@/lib/quantum/qft";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
-import { InteractiveSection } from "@/components/mdx/InteractiveSection";
+import { QftPhaseGrid, QftQubitDials } from "@/components/visualizations/lazy";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { ExternalFigure } from "@/components/mdx/ExternalFigure";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-algorithms-i/the-quantum-fourier-transform"
 );
 
-export const qftOfOne = quantumFourierTransform(StateVector.basis(2, 1));
-
-export const qftSweepJ = [0, 1, 2, 3];
-
-export const qftSweepStates = qftSweepJ.map((j) => quantumFourierTransform(StateVector.basis(2, j)));
-
-export const qftSweepRealFrames = qftSweepJ.map((j, i) => ({
-  paramLabel: `j = ${j} (|${qftSweepStates[i].basisLabel(j)}⟩ in)`,
-  bars: qftSweepStates[i].amplitudes.map((amp, k) => ({
-    label: `|${qftSweepStates[i].basisLabel(k)}⟩`,
-    value: amp.re,
-    caption: amp.re.toFixed(3),
-  })),
-}));
-
-export const qftSweepImagFrames = qftSweepJ.map((j, i) => ({
-  paramLabel: `j = ${j} (|${qftSweepStates[i].basisLabel(j)}⟩ in)`,
-  bars: qftSweepStates[i].amplitudes.map((amp, k) => ({
-    label: `|${qftSweepStates[i].basisLabel(k)}⟩`,
-    value: amp.im,
-    caption: amp.im.toFixed(3),
-  })),
-}));
-
-export const qftVectorColors = ["brand", "accent", "muted", "foreground"];
-
-export const qftSweepVectorFrames = qftSweepJ.map((j, i) => ({
-  paramLabel:
-    j === 0
-      ? `j = 0 (|${qftSweepStates[i].basisLabel(j)}⟩ in): all 4 vectors coincide`
-      : `j = ${j} (|${qftSweepStates[i].basisLabel(j)}⟩ in)`,
-  vectors: qftSweepStates[i].amplitudes.map((amp, k) => ({
-    label: `|${qftSweepStates[i].basisLabel(k)}⟩`,
-    x: amp.re,
-    y: amp.im,
-    color: qftVectorColors[k % qftVectorColors.length],
-  })),
-}));
+export const qftRows = [0, 1, 2, 3].map((j) =>
+  quantumFourierTransform(StateVector.basis(2, j)).amplitudes.map(({ re, im }) => ({ re, im }))
+);
 
 export const lessonMeta = {
   title: "The Quantum Fourier Transform",
   description:
-    "The discrete Fourier transform acting directly on amplitudes, defined, checked to reduce to H for a single qubit, built as a circuit from Hadamards and controlled-phase rotations, and cross-checked against the closed-form DFT formula for every basis state up to 4 qubits.",
+    "The discrete Fourier transform on amplitudes, and the Hadamards and controlled phases that carry it out.",
   course: "quantum-algorithms-i",
   module: "the-quantum-fourier-transform",
   order: 1,
@@ -65,39 +26,42 @@ export const lessonMeta = {
   objectives: [
     "State the QFT's defining formula and verify it reduces to H for a single qubit",
     "Describe the standard QFT circuit (Hadamards, controlled-phase rotations, a final swap) and why each piece is there",
-    "Compute the QFT of a small basis state by hand and cross-check it against the engine",
+    "Compute the QFT of a small basis state by hand and cross-check it against the closed-form formula",
   ],
   related: [
     {
       slug: "quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform",
-      note: "The continuous ancestor of this exact idea: a unitary Fourier-transform basis change from position amplitudes to momentum amplitudes, here discretized onto qubits.",
+      note: "The continuous version of the same idea: a unitary Fourier transform that changes basis from position amplitudes to momentum amplitudes.",
     },
   ],
 };
 
 <LessonHook eyebrow="From one bit to an entire pattern">
-Deutsch-Jozsa's Hadamard trick could extract a single yes/no bit from a phase. The quantum Fourier transform generalizes it to extract an entire periodic pattern.
+Put the two-qubit state $|01\rangle$ through the quantum Fourier transform and all four amplitudes come out with size $0.5$, each turned $90°$ from the one before.
 </LessonHook>
 
 ## Generalizing the Hadamard interference step
 
-Deutsch-Jozsa used $H^{\otimes n}$ as an interference step: turn phases into
-measurable amplitudes. The **<Term id="quantum-fourier-transform">quantum Fourier transform (QFT)</Term>** is the
-natural generalization of that idea, the same "Hadamard trick," but general
-enough to extract not just a single yes/no bit but an entire *periodic
-pattern* out of a phase, which is what phase estimation (next
-lesson) and, eventually, Shor's algorithm need.
+Deutsch-Jozsa used $H^{\otimes n}$ to turn phases into amplitudes you can
+measure, and it read out a single yes/no bit. The **<Term id="quantum-fourier-transform">quantum Fourier transform (QFT)</Term>**
+generalizes that step far enough to pull an entire *periodic pattern* out of
+a phase, which is what [Quantum Phase Estimation](/lessons/quantum-computing/quantum-algorithms-i/quantum-phase-estimation) and, eventually, Shor's algorithm need.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/ce/Colourful_Spectrum_after_Diffraction_of_Helium_%28He%29_light_by_Diffraction_Grating.jpg"
-  alt="Light from a helium lamp after a diffraction grating: a black field crossed by a handful of narrow, sharply separated bright lines at particular colours, red through violet, with darkness between them rather than a continuous rainbow"
-  caption="A real diffraction grating decomposing helium light into its constituent frequencies, the classical, physical version of what a Fourier transform does mathematically. The QFT below is the same decomposition-into-frequencies idea, acting on qubit amplitudes instead of light."
-  credit="Souravdas1998, via Wikimedia Commons"
+  src="/images/photos/helium-light-diffraction-grating.webp"
+  width={940}
+  height={760}
+  alt="In the dark, a glowing helium discharge tube on the right and, in a diffraction grating on the left, separate sharp lines of yellow, cyan, violet and pink"
+  caption="A helium discharge tube, right, seen through a diffraction grating, left. The grating separates the light into sharp lines, one for each wavelength present. The quantum Fourier transform does a related job on amplitudes, turning a repeating pattern into peaks that give its frequency."
+  title="Colourful Spectrum after Diffraction of Helium (He) light by Diffraction Grating"
+  credit="Souravdas1998 / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Colourful_Spectrum_after_Diffraction_of_Helium_(He)_light_by_Diffraction_Grating.jpg"
   license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="cropped and resized"
 />
 
-## The definition, the product form, and the circuit
+## Building the QFT circuit
 
 ### The definition
 
@@ -105,10 +69,10 @@ For an $n$-qubit register ($N=2^n$), the QFT acts on basis states as:
 
 <EquationReveal
   terms={[
-    { id: "j", symbol: "|j⟩", gloss: "The input basis state being transformed." },
-    { id: "N", symbol: "N = 2^n", gloss: "The number of basis states for an n-qubit register." },
-    { id: "phase", symbol: "e^(2πijk/N)", gloss: "A phase that winds faster around the unit circle as k increases, at a rate set by j." },
-    { id: "k", symbol: "|k⟩", gloss: "Each output basis state, summed over to build the transformed amplitude pattern." },
+    { id: "j", symbol: "$|j\\rangle$", gloss: "the input basis state being transformed," },
+    { id: "N", symbol: "$N=2^n$", gloss: "the number of basis states for an $n$-qubit register," },
+    { id: "phase", symbol: "$e^{2\\pi ijk/N}$", gloss: "a phase that advances around the unit circle by the same step each time $k$ goes up by one. The input $j$ sets the size of the step." },
+    { id: "k", symbol: "$|k\\rangle$", gloss: "each output basis state, summed over to build the transformed amplitude pattern." },
   ]}
 >
 $$
@@ -116,67 +80,71 @@ $$
 $$
 </EquationReveal>
 
-This is the ordinary discrete Fourier transform, applied directly to a
-state vector's <Term id="amplitude">amplitudes</Term> instead of a classical array, and it's the
-closed-form definition; the circuit that implements it comes next.
+This is the ordinary discrete Fourier transform, applied to a
+state vector's <Term id="amplitude">amplitudes</Term> instead of a classical array.
 
 ### Checking it reduces to H
 
 For $n=1$ ($N=2$): $\text{QFT}|0\rangle =
 \frac{1}{\sqrt2}\left(e^{0}|0\rangle+e^{0}|1\rangle\right)=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)=H|0\rangle$,
 and $\text{QFT}|1\rangle=\frac{1}{\sqrt2}\left(|0\rangle+e^{i\pi}|1\rangle\right)=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)=H|1\rangle$.
-So the QFT *is* $H$ for a single qubit, and `quantumFourierTransform`
-reduces to that one Hadamard at $n=1$: its controlled-rotation
-loop and its final swap layer both have nothing left to do on a
-one-qubit register. That is not a coincidence of small numbers.
-$H^{\otimes n}$, Deutsch-Jozsa's tool, and the QFT are the same
+So the QFT *is* $H$ for a single qubit. The circuit
+reduces to that one Hadamard at $n=1$, because its controlled rotations
+and its final swap layer have nothing to do on a
+one-qubit register. $H^{\otimes n}$, Deutsch-Jozsa's tool, and the QFT are the same
 construction at $n=1$, and they diverge only once $n>1$ calls for finer
 phase resolution than a Hadamard's single sign flip can provide.
 
-### The product form: why a circuit exists at all
+### The product form
 
-The definition is a sum over $N=2^n$ terms, which is the wrong shape for a
-circuit. Gates act on one or two qubits at a time, so a circuit can only
-exist if that sum secretly factorizes into something per-qubit. It does,
-and the factorization is what the circuit below is built from.
+The definition is a sum over $N=2^n$ terms, while gates act on one or two
+qubits at a time. A sum that factorizes into one piece per qubit would give a
+short circuit, and this one does. The circuit below is built from that
+factorization.
 
 Write $j$'s binary digits as $j_1j_2\ldots j_n$ (most significant first),
 and likewise for $k$.
 
 <DerivationSteps>
-  <DerivationStep annotation="Expand k in binary. Because k = k₁2ⁿ⁻¹ + ⋯ + kₙ2⁰, dividing by N = 2ⁿ turns each bit's weight into a negative power of two: k/N = k₁/2 + k₂/4 + ⋯ + kₙ/2ⁿ.">
+  <DerivationStep annotation="Expand $k$ in binary. Because $k=k_1 2^{n-1}+\cdots+k_n 2^0$, dividing by $N=2^n$ turns each bit's weight into a negative power of two: $k/N=k_1/2+k_2/4+\cdots+k_n/2^n$.">
 $$
 \frac{k}{N} = \sum_{l=1}^{n} k_l\,2^{-l}
 $$
   </DerivationStep>
-  <DerivationStep annotation="A sum in the exponent is a product of exponentials. Each factor now involves only one bit of k.">
+  <DerivationStep annotation="A sum in the exponent is a product of exponentials. Each factor now involves only one bit of $k$.">
 $$
 e^{2\pi ijk/N} = \prod_{l=1}^{n} e^{2\pi i j k_l/2^{l}}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Summing over all k means summing each bit k_l over {0,1} independently. A sum of products over independent indices is a product of sums, which is a tensor product of one-qubit states: the k_l=0 term contributes |0⟩ with no phase, the k_l=1 term contributes |1⟩ with its phase.">
+  <DerivationStep annotation="Summing over all $k$ means summing each bit $k_l$ over $\{0,1\}$ independently. A sum of products over independent indices is a product of sums, which is a tensor product of one-qubit states: the $k_l=0$ term contributes $|0\rangle$ with no phase, the $k_l=1$ term contributes $|1\rangle$ with its phase.">
 $$
 \text{QFT}|j\rangle = \frac{1}{\sqrt{N}}\bigotimes_{l=1}^{n}\left(|0\rangle + e^{2\pi i j/2^{l}}|1\rangle\right)
 $$
   </DerivationStep>
-  <DerivationStep annotation="Finally, the phase e^(2πij/2^l) only cares about j modulo 2^l, that is, about j's last l bits. Writing 0.j_a…j_n for the binary fraction j_a/2 + ⋯ + j_n/2^(n−a+1) gives the standard form.">
+  <DerivationStep annotation="Finally, the phase $\exp(2\pi ij/2^l)$ only cares about $j$ modulo $2^l$, that is, about $j$’s last $l$ bits. Writing $0.j_a\ldots j_n$ for the binary fraction $j_a/2+\cdots+j_n/2^{n-a+1}$ gives the standard form.">
 $$
 \text{QFT}|j\rangle = \bigotimes_{l=1}^{n}\frac{|0\rangle + e^{2\pi i\,0.j_{n-l+1}\ldots j_n}|1\rangle}{\sqrt2}
 $$
   </DerivationStep>
 </DerivationSteps>
 
-**The output is a product state.** No entanglement anywhere in it, despite
-the input being an arbitrary basis state and the transform mixing all $N$
-amplitudes. That is the fact that makes an efficient circuit possible.
+**The output is a product state.** There is no entanglement anywhere in it,
+although the input is an arbitrary basis state and the transform mixes all $N$
+amplitudes. This is what makes the efficient circuit possible.
 
-Two features of the circuit fall straight out of this form. First, output
+So each output qubit can be drawn on its own. Qubit $l$ holds
+$(|0\rangle+e^{2\pi ij/2^l}|1\rangle)/\sqrt2$, and as the input $j$ counts up,
+its angle advances $2\pi/2^l$ at a time.
+
+<QftQubitDials />
+
+Two features of the circuit follow from this form. First, output
 qubit $l$ carries the phase $0.j_{n-l+1}\ldots j_n$, whose leading digit
 is the single bit $j_{n-l+1}$. One Hadamard on that input qubit produces
 $|0\rangle+e^{i\pi j_{n-l+1}}|1\rangle$, the leading-digit part of
 the phase, and one controlled rotation is then needed for each further bit
-$j_{n-l+2},\ldots,j_n$ that contributes a finer correction. Hence the
-$H$-then-rotation-chain pattern.
+$j_{n-l+2},\ldots,j_n$ that contributes a finer correction. That is where
+the pattern of an $H$ followed by a chain of rotations comes from.
 
 Second, note *which* input bit leads each output qubit's phase. Output
 qubit $1$ depends on $j_n$ alone, output qubit $n$ is led by $j_1$: the
@@ -191,92 +159,63 @@ the end puts each factor back on the qubit the product form assigns it to.
 Implementing the $N\times N$ DFT matrix directly would cost $O(N^2)$
 arithmetic operations, exponential in $n$. The product form above says that cost is
 avoidable, and the standard QFT circuit instead uses
-only $O(n^2)$ gates: apply $H$ to qubit 0, then a chain of controlled-phase
-rotations $\text{CPHASE}(2\pi/2^k)$ from each later qubit onto qubit 0 (each
-adding a progressively finer correction to qubit 0's phase); repeat for
-qubit 1 using only the *remaining* qubits; and so on down to the last
+only $O(n^2)$ gates: apply $H$ to the first qubit ($j_1$), then a chain of controlled-phase
+rotations $\text{CPHASE}(2\pi/2^k)$ from each later qubit onto it (each
+adding a progressively finer correction to its phase); repeat for the
+second qubit ($j_2$) using only the *remaining* qubits; and so on down to the last
 qubit, which gets only $H$. A final layer of swaps reverses the qubit
-order, since this construction naturally produces the output qubits in
-reverse, a bookkeeping step, not new physics. Every rotation is a single
-`applyControlledGate(phaseGate(angle), control, target)` call; no
-multi-qubit or multi-controlled gate is needed anywhere in the circuit.
-`quantumFourierTransform` implements this, and its output is
-checked directly against the closed-form DFT sum above for *every* basis
-state, $n=2$ through $n=4$: not spot-checked, exhaustively checked.
+order, because this construction naturally produces the output qubits in
+reverse, so the swaps are only bookkeeping. Every rotation is a single
+controlled phase gate between two qubits; no multi-controlled gate is needed
+anywhere in the circuit.
 
-Drawn out for $n=3$, with the actual rotation angles the loop above
-computes ($2\pi/2^k$ for $k=2,3$, i.e. $\pi/2$ and $\pi/4$), not
-placeholders. `StaticCircuitDiagram`'s gate set has no controlled-phase
-primitive with an arbitrary angle (only `CNOT`, `CZ`, `SWAP`), so this
-shape is drawn directly here, the same way Quantum Phase Estimation draws
-its own circuit. Both diagrams read their angles straight off the functions
-they depict:
+Drawn out for $n=3$, with rotation angles
+$2\pi/2^k$ for $k=2,3$, i.e. $\pi/2$ and $\pi/4$:
 
-<ScrollableFigure label="Quantum Fourier transform circuit for three qubits">
-  <svg width={600} height={168} viewBox="0 0 600 168" role="img" aria-label="Quantum Fourier transform circuit for n=3 qubits: H on q0, controlled-phase pi/2 from q1 and pi/4 from q2 onto q0, H on q1, controlled-phase pi/2 from q2 onto q1, H on q2, then a final swap of q0 and q2" className="min-w-full">
-    <line x1={40} y1={28} x2={600} y2={28} className="stroke-border" strokeWidth={2} />
-    <text x={4} y={32} className="fill-muted-foreground text-xs font-mono">q0</text>
-    <line x1={40} y1={84} x2={600} y2={84} className="stroke-border" strokeWidth={2} />
-    <text x={4} y={88} className="fill-muted-foreground text-xs font-mono">q1</text>
-    <line x1={40} y1={140} x2={600} y2={140} className="stroke-border" strokeWidth={2} />
-    <text x={4} y={144} className="fill-muted-foreground text-xs font-mono">q2</text>
+<StaticCircuitDiagram
+  wires={[
+    { in: "|j₁⟩", name: "qubit j₁", tag: "j₁" },
+    { in: "|j₂⟩", name: "qubit j₂", tag: "j₂" },
+    { in: "|j₃⟩", name: "qubit j₃", tag: "j₃" },
+  ]}
+  instructions={[
+    { gate: "H", targets: [0] },
+    { gate: "CP", targets: [1, 0], param: Math.PI / 2 },
+    { gate: "CP", targets: [2, 0], param: Math.PI / 4 },
+    { gate: "H", targets: [1] },
+    { gate: "CP", targets: [2, 1], param: Math.PI / 2 },
+    { gate: "H", targets: [2] },
+    { gate: "SWAP", targets: [0, 2] },
+  ]}
+  stages={[
+    { name: "first qubit", from: 0, to: 3 },
+    { name: "second", from: 3, to: 5 },
+    { name: "third", from: 5, to: 6 },
+    { name: "swap", from: 6, to: 7 },
+  ]}
+  ariaLabel="The quantum Fourier transform on three qubits."
+  caption="The transform on three qubits. A box with an angle multiplies the |1⟩ part of its qubit by a phase of that angle, and only when the qubit at the dot is 1."
+/>
 
-    <rect x={57} y={10} width={36} height={36} rx={8} className="fill-surface stroke-brand" strokeWidth={1.5} />
-    <text x={75} y={33} textAnchor="middle" className="fill-foreground text-sm font-semibold">H</text>
-
-    <line x1={145} y1={28} x2={145} y2={84} className="stroke-brand" strokeWidth={2} />
-    <circle cx={145} cy={28} r={5} className="fill-brand" />
-    <circle cx={145} cy={84} r={5} className="fill-brand" />
-    <text x={159} y={60} className="fill-foreground text-[11px] font-semibold">π/2</text>
-
-    <line x1={215} y1={28} x2={215} y2={140} className="stroke-brand" strokeWidth={2} />
-    <circle cx={215} cy={28} r={5} className="fill-brand" />
-    <circle cx={215} cy={140} r={5} className="fill-brand" />
-    <text x={229} y={88} className="fill-foreground text-[11px] font-semibold">π/4</text>
-
-    <rect x={267} y={66} width={36} height={36} rx={8} className="fill-surface stroke-brand" strokeWidth={1.5} />
-    <text x={285} y={89} textAnchor="middle" className="fill-foreground text-sm font-semibold">H</text>
-
-    <line x1={355} y1={84} x2={355} y2={140} className="stroke-brand" strokeWidth={2} />
-    <circle cx={355} cy={84} r={5} className="fill-brand" />
-    <circle cx={355} cy={140} r={5} className="fill-brand" />
-    <text x={369} y={116} className="fill-foreground text-[11px] font-semibold">π/2</text>
-
-    <rect x={407} y={122} width={36} height={36} rx={8} className="fill-surface stroke-brand" strokeWidth={1.5} />
-    <text x={425} y={145} textAnchor="middle" className="fill-foreground text-sm font-semibold">H</text>
-
-    <line x1={495} y1={28} x2={495} y2={140} className="stroke-brand" strokeWidth={2} />
-    <text x={495} y={33} textAnchor="middle" className="fill-brand text-base font-bold">×</text>
-    <text x={495} y={145} textAnchor="middle" className="fill-brand text-base font-bold">×</text>
-  </svg>
-</ScrollableFigure>
-
-Reading it left to right matches the derivation exactly: $H$ on $q_0$,
-then two progressively finer controlled-phase corrections onto $q_0$ from
-$q_1$ and $q_2$; $H$ on $q_1$, then one correction onto it from $q_2$;
-$H$ on $q_2$ alone (no qubits left to correct from); finally the swap that
-undoes the bit-reversal this construction produces. Every rotation shown
-is one `applyControlledGate(phaseGate(angle), control, target)` call, and
-every angle is exactly the $2\pi/2^k$ the circuit section above derives,
-not a rounded or representative value.
+Reading it left to right matches the derivation: $H$ on the first qubit
+($j_1$), then two progressively finer controlled-phase corrections onto it
+from $j_2$ and $j_3$; $H$ on the second qubit ($j_2$), then one correction
+onto it from $j_3$; $H$ on the third alone (no qubits left to correct from);
+finally the swap that undoes the bit-reversal this construction produces.
 
 ### Inverse
 
-$\text{QFT}^{-1}$ reverses every step in the opposite order, with every
-rotation angle negated. `inverseQuantumFourierTransform` composed with
-`quantumFourierTransform` returns the original state exactly (checked to
-$10^{-9}$ on an arbitrary normalized 2-qubit state), the defining property
-of an inverse, which is more than the name alone would promise.
+$\text{QFT}^{-1}$ runs every step in the opposite order, with every
+rotation angle negated, so that applying it after the QFT returns the
+original state.
 
-## A change of basis, into frequencies
+## The QFT as a change of basis
 
 The QFT is a change of <Term id="basis">basis</Term>: from "which computational basis state" to
 "which frequency of phase oscillation across computational basis states."
-The circuit above needs only $O(n^2)$ gates on $n$ qubits to do it, versus
-the $O(N^2)$ cost of the direct $N\times N$ DFT matrix derived above.
 
 <PredictBeforeReveal
-  question="The classical FFT computes the identical discrete Fourier transform on a 2ⁿ-element array in O(n·2ⁿ) operations. How does the QFT's O(n²)-gate circuit compare, for the same n?"
+  question="The classical FFT computes the identical discrete Fourier transform on a $2^n$-element array in $O(n\cdot 2^n)$ operations. How does the gate count of the QFT circuit above compare, for the same $n$?"
   options={[
     { label: "No real advantage: the same scaling", value: "same" },
     { label: "A modest constant-factor speedup, the same asymptotic scaling with a better constant", value: "constant" },
@@ -284,107 +223,65 @@ the $O(N^2)$ cost of the direct $N\times N$ DFT matrix derived above.
     { label: "It's slower than the FFT", value: "slower" },
   ]}
   correctValue="exponential"
-  explanation="O(n²) versus O(n·2ⁿ): exponentially fewer, for the same n. Read that carefully, though, because it is not a same-resource comparison. The QFT's O(n²) counts gates acting on n qubits in superposition, while the FFT's count is operations over a classical array of N=2ⁿ numbers you can read at will. The FFT is already efficient in its own terms, O(N log N). What the QFT trades is an array of size N for a register of n qubits, and the catch is that you cannot print out the result: one measurement gives one sample. Every algorithm built on the QFT has to be designed around that restriction."
+  explanation="$O(n^2)$ versus $O(n\cdot 2^n)$: exponentially fewer, for the same $n$. It is not a same-resource comparison, though. The QFT's $O(n^2)$ counts gates acting on $n$ qubits in superposition, while the FFT's count is operations over a classical array of $N = 2^n$ numbers you can read at will. The FFT is already efficient in its own terms, $O(N\log  N)$, far better than the $O(N^2)$ of the direct $N\times N$ DFT matrix. The QFT swaps an array of size $N$ for a register of $n$ qubits, and you cannot print out the result: one measurement gives one sample. Every algorithm built on the QFT has to be designed around that restriction."
 />
 
 Getting the transformed values back out of that quantum state still
-requires a specific measurement strategy, not a printout, which is what
-phase estimation (next lesson) builds. The point of the next several
-lessons is what this change of basis buys you when a phase already
-encodes something you want to know.
+takes a specific measurement strategy. [Quantum Phase Estimation](/lessons/quantum-computing/quantum-algorithms-i/quantum-phase-estimation)
+builds one for the case where a phase already encodes something you want to
+know.
 
 ## Transforming one basis state by hand
 
 **Compute $\text{QFT}|01\rangle$ for $n=2$ ($j=1$, $N=4$) directly from the
-formula, and compare to the engine's output.**
+formula.**
 
 $$
-\text{QFT}|01\rangle = \frac12\sum_{k=0}^3 e^{2\pi i(1)k/4}|k\rangle = \frac12\left(|00\rangle + i|01\rangle - |10\rangle - i|11\rangle\right)
+\begin{aligned}
+\text{QFT}|01\rangle &= \frac12\sum_{k=0}^3 e^{2\pi i(1)k/4}|k\rangle \\
+&= \frac12\left(|00\rangle + i|01\rangle - |10\rangle - i|11\rangle\right)
+\end{aligned}
 $$
 
-using $e^{0}=1,\ e^{i\pi/2}=i,\ e^{i\pi}=-1,\ e^{i3\pi/2}=-i$. The engine's
-output for `quantumFourierTransform(StateVector.basis(2, 1))` is
-$(0.5,\ 0.5i,\ -0.5,\ -0.5i)$, the identical four amplitudes. Splitting
-those four amplitudes into real and imaginary parts shows the "equal
-magnitude, evenly-spaced phase" fan directly: every bar has the same
-height, $0.5$, but which axis (real or imaginary, positive or negative)
-it lands on cycles through all four possibilities exactly once:
+using $e^{0}=1,\ e^{i\pi/2}=i,\ e^{i\pi}=-1,\ e^{i3\pi/2}=-i$. The four
+amplitudes $(0.5,\ 0.5i,\ -0.5,\ -0.5i)$ have the same magnitude, $0.5$, and
+their phase steps by $90°$ from one basis state to the next, which is
+$e^{2\pi i(1)k/4}$ for $k=0,1,2,3$.
 
-<BarChart
-  bars={qftOfOne.amplitudes.map((amp, i) => ({ label: `|${qftOfOne.basisLabel(i)}⟩`, value: amp.re }))}
-  maxValue={0.5}
-  ariaLabel="Real part of each output amplitude of QFT applied to |01⟩"
-/>
+The amplitudes at $k=0,2$ are real and those at $k=1,3$ are imaginary.
 
-<BarChart
-  bars={qftOfOne.amplitudes.map((amp, i) => ({ label: `|${qftOfOne.basisLabel(i)}⟩`, value: amp.im }))}
-  maxValue={0.5}
-  ariaLabel="Imaginary part of each output amplitude of QFT applied to |01⟩"
-/>
+### All four inputs
 
-Every amplitude has magnitude exactly $0.5$ (so $|{\pm0.5}|=|{\pm0.5i}|=0.5$
-in every one of the eight bars above, only four of which are nonzero at a
-time), but the phase steps by exactly $90°$ from one basis state to the
-next, which is $e^{2\pi i(1)k/4}$ for $k=0,1,2,3$.
+$j=1$ is one of four 2-qubit inputs, and each of the other three gives its
+own evenly spaced set of phases:
 
-### Sweeping which basis state gets transformed
-
-$j=1$ above is one of four possible 2-qubit inputs. The same
-`quantumFourierTransform` call, run on each of the other three basis
-states, produces a different evenly-spaced phase fan every time, all real
-output from the engine:
-
-<InteractiveSection
-  title="Same magnitude, a different phase fan each time"
-  description="Scrub j from 0 to 3 to change which basis state gets transformed. Each output amplitude e^(2 pi i j k / 4) is plotted below as a vector from the origin, real part on the horizontal axis and imaginary part on the vertical axis: every vector has the same length, 0.5, so all four tips sit on a common circle, and only the angle each one points at changes with j. At j=0 all four vectors are identical, (0.5, 0), so they land on top of each other with overlapping labels. That is correct rather than a rendering fault: the QFT of |0⟩ is the uniform superposition, with every amplitude the same. Advance the slider to j=1 to see the four angles fan out and separate. The bar charts underneath show the same four amplitudes split into real and imaginary parts, the two coordinates each vector tip above is built from."
->
-  <div className="space-y-4">
-    <VectorDiagramExplorer
-      frames={qftSweepVectorFrames}
-      sliderLabel="Input basis state j"
-      ariaLabel="Each output amplitude of the quantum Fourier transform plotted as a vector in the complex plane, real part horizontal and imaginary part vertical, as the input basis state j sweeps from 0 to 3; every vector has the same length and only its angle changes"
-    />
-    <BarChartExplorer
-      frames={qftSweepRealFrames}
-      sliderLabel="Input basis state j"
-      ariaLabel="Real part of each output amplitude of the quantum Fourier transform, as the input basis state j sweeps from 0 to 3"
-      maxValue={0.5}
-    />
-    <BarChartExplorer
-      frames={qftSweepImagFrames}
-      sliderLabel="Input basis state j"
-      ariaLabel="Imaginary part of each output amplitude of the quantum Fourier transform, as the input basis state j sweeps from 0 to 3"
-      maxValue={0.5}
-    />
-  </div>
-</InteractiveSection>
+<QftPhaseGrid rows={qftRows} marked={1} />
 
 At $j=0$ every amplitude is real and positive (the uniform superposition,
-Practice Question 2 below); at $j=1$ the phase fan above appears; at $j=2$
-the phase alternates by $180°$ each step (real, alternating sign, zero
-imaginary part); at $j=3$ the fan reappears running the opposite direction.
-Every one of these four patterns is the same formula,
-$e^{2\pi ijk/4}$, evaluated at a different $j$, not four separate facts.
+Practice Question 2 below). At $j=1$ the phase steps by $90°$, at $j=2$ by
+$180°$ (real, alternating in sign, zero imaginary part), and at $j=3$ by
+$90°$ in the opposite direction. All four patterns are the formula
+$e^{2\pi ijk/4}$ at a different $j$.
 
-## The QFT and the FFT do different jobs
+## How is the QFT different from the FFT?
 
-<Callout type="note">
-**Confusing the QFT with the classical FFT conceptually.** Both compute a
+<Callout type="mistake">
+**Confusing the QFT with the classical FFT.** Both compute a
 discrete Fourier transform, but the QFT acts on $\log_2N$ qubits via
-$O(n^2)$ gates and outputs a *quantum state* you cannot read off:
-extracting the transformed values back out requires a specific measurement
-strategy (what phase estimation builds next), not a printout.
+$O(n^2)$ gates and outputs a *quantum state* you cannot read off.
+Getting transformed values back out takes a specific measurement
+strategy, which is what phase estimation builds.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the final swap.** Without it, the circuit still computes a
 valid, invertible unitary, but not the QFT as conventionally defined
-(the amplitudes land on the *bit-reversed* index). `quantumFourierTransform`
-includes it; dropping it would silently break the direct-DFT-formula match
-this lesson's worked example relies on.
+(the amplitudes land on the *bit-reversed* index). The standard circuit
+includes it, and dropping it would break the match with the direct DFT
+formula.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $\text{QFT}|10\rangle$ for $n=2$ directly from the formula.
 
@@ -399,32 +296,29 @@ this lesson's worked example relies on.
    \text{QFT}|10\rangle = \frac12\big(|00\rangle - |01\rangle + |10\rangle - |11\rangle\big)
    $$
 
-   `quantumFourierTransform` returns exactly $0.5, -0.5, 0.5, -0.5$, with
-   zero imaginary part everywhere. The imaginary part of the $|11\rangle$
-   amplitude is $0$.
+   The four amplitudes are $0.5, -0.5, 0.5, -0.5$, with zero imaginary part
+   everywhere.
 
-   Two checks are worth making. Normalization:
+   Two checks apply. Normalization:
    $4\times\left(\tfrac12\right)^2 = 1$. And the state factorizes:
    $\tfrac12(|00\rangle-|01\rangle+|10\rangle-|11\rangle) = |+\rangle\otimes|-\rangle$,
-   a product state with no entanglement, as the lesson's product
+   a product state with no entanglement, as the product
    form guarantees for any basis-state input. Reading the product form off
    directly, with $j = j_1j_2 = 10$: the first output qubit carries phase
    $0.j_2 = 0.0 = 0$, giving $|+\rangle$, and the second carries
    $0.j_1j_2 = 0.10 = \tfrac12$, giving $e^{i\pi}=-1$ and so $|-\rangle$.
-   Same answer by two routes.
 
-   Compare with $j=1$: `quantumFourierTransform` returns
+   Compare $j=1$, which gave
    $\tfrac12(|00\rangle + i|01\rangle - |10\rangle - i|11\rangle)$, with
-   genuinely complex amplitudes. The real-only answer for $j=2$ is not
-   typical; it happens because $2k/4$ is always a half-integer, so the
-   phase only ever lands on $\pm1$. That is also why $\text{QFT}$ on the
-   top half of the register looks like a Hadamard and only shows its finer
-   phase resolution on the odd $j$.
+   complex amplitudes. The real-only answer for $j=2$ is not
+   typical; it happens because $2k/4=k/2$ is always a multiple of
+   $\tfrac12$, so the phase only ever lands on $\pm1$. That is also why the
+   even inputs $j=0,2$ give real, Hadamard-like patterns and only the odd
+   $j$ show the finer phase resolution.
 
-   The wrong turn is using $e^{2\pi i jk/n}$ with $n=2$ instead of
-   $N=2^n=4$ in the denominator. The exponent's denominator is the
-   dimension, not the qubit count, and mixing them up gives a transform
-   with the wrong period.
+   Watch the denominator in the exponent. It is the dimension $N=2^n=4$, and
+   if you put the qubit count $n=2$ there, as in $e^{2\pi i jk/n}$, you get a
+   transform with the wrong period.
 
    </details>
 
@@ -442,27 +336,25 @@ this lesson's worked example relies on.
    $$
 
    All $N=2^n$ amplitudes equal $1/\sqrt N$, which is the uniform
-   superposition, and the argument used nothing about $n$. The engine
-   confirms it at $n=2$ ($0.5$ four times) and $n=3$ ($0.353553$ eight
-   times).
+   superposition, and the argument used nothing about $n$. At $n=2$ that is
+   $0.5$ four times, and at $n=3$ it is $0.353553$ eight times.
 
    So $\text{QFT}$ and $H^{\otimes n}$ agree on this one input. They agree
-   on no other input once $n>1$: question 1's $j=2$ gave
+   on no other basis state once $n>1$: question 1's $j=2$ gave
    $|+\rangle|-\rangle$, while $H^{\otimes 2}|10\rangle$ gives
-   $|-\rangle|+\rangle$, a different state. The coincidence at $j=0$ is
-   that a zero phase is the only phase both transforms can express.
+   $|-\rangle|+\rangle$, a different state. At $j=0$ every phase in both
+   transforms is zero. At $j=2$ both produce only signs, but they attach
+   them to different basis states.
 
-   The product form says the same thing more structurally. Every factor is
+   You can also see it in the product form. Every factor is
    $\left(|0\rangle+e^{2\pi i\,\cdot\,0}|1\rangle\right)/\sqrt2 = |+\rangle$,
    so the output is $|+\rangle^{\otimes n}$, which is what $H^{\otimes n}$
    produces from $|0\rangle^{\otimes n}$ too.
 
-   The wrong turn is generalizing to "$\text{QFT}$ of any basis state is
-   uniform in magnitude, so $\text{QFT}$ always destroys information about
-   $j$". The magnitudes really are all $1/\sqrt N$ for every basis input,
-   which is a genuine and important fact. What survives is the *phase*
-   pattern, and reading a phase pattern back out is what the inverse
-   $\text{QFT}$ does and what phase estimation is built on.
+   Every basis input gives magnitudes of $1/\sqrt N$, and you might think the
+   $\text{QFT}$ has thrown $j$ away. It hasn't, because $j$ survives in the
+   *phase* pattern. Reading a phase pattern back out is what the inverse
+   $\text{QFT}$ does, and phase estimation is built on it.
 
    </details>
 
@@ -473,19 +365,23 @@ this lesson's worked example relies on.
    <summary>Answer</summary>
 
    Unitary means norm-preserving, equivalently that the transformed basis
-   states stay orthonormal. Take the two halves in turn.
+   states stay orthonormal. We check norms and then orthogonality.
 
-   Norms first, which is the hint. Each phase factor has modulus one,
+   Norms first, using the hint. Each phase factor has modulus one,
    $\left|e^{2\pi ijk/N}\right|=1$, so
    $\sum_{k}\left|e^{2\pi ijk/N}\right|^2 = \sum_{k}1 = N$, and with the
-   $1/\sqrt N$ out front the norm of $\text{QFT}|j\rangle$ is
+   $1/\sqrt N$ out front the squared norm of $\text{QFT}|j\rangle$ is
    $\tfrac{1}{N}\cdot N = 1$. Every basis state maps to a unit vector.
 
-   Orthogonality is the other half, and it needs a geometric sum. For
+   Orthogonality needs a geometric sum. For
    $j\neq j'$,
 
    $$
-   \langle \text{QFT}\,j' \mid \text{QFT}\,j\rangle = \frac{1}{N}\sum_{k=0}^{N-1}e^{2\pi i(j-j')k/N} = \frac{1}{N}\cdot\frac{1-e^{2\pi i(j-j')}}{1-e^{2\pi i(j-j')/N}} = 0
+   \begin{aligned}
+   &\langle \text{QFT}\,j' \mid \text{QFT}\,j\rangle \\
+   &\quad= \frac{1}{N}\sum_{k=0}^{N-1}e^{2\pi i(j-j')k/N} \\
+   &\quad= \frac{1}{N}\cdot\frac{1-e^{2\pi i(j-j')}}{1-e^{2\pi i(j-j')/N}} = 0
+   \end{aligned}
    $$
 
    because the numerator is $1-1=0$ (as $j-j'$ is a nonzero integer) while
@@ -493,18 +389,16 @@ this lesson's worked example relies on.
    $e^{2\pi i(j-j')/N}\neq1$. So the $N$ output states are orthonormal, and
    a map carrying one orthonormal basis to another is unitary.
 
-   The engine's check is the practical version of the same statement:
-   applying `inverseQuantumFourierTransform` to
-   `quantumFourierTransform(|10\rangle)` returns $|10\rangle$ with
-   amplitude $1$ and nothing anywhere else.
+   In practice this means that applying the inverse QFT to
+   $\text{QFT}|10\rangle$ returns $|10\rangle$ with amplitude $1$ and nothing
+   anywhere else.
 
-   The wrong turn is stopping after the norm calculation. Preserving the
-   length of every basis vector is necessary and not sufficient: a map
-   sending both $|0\rangle$ and $|1\rangle$ to $|0\rangle$ preserves norms
-   on the basis and is catastrophically non-unitary, because it destroys
-   orthogonality and so fails to preserve the norm of $|+\rangle$. The
-   geometric sum is where the real work happens, and it is the same
-   cancellation that makes the inverse transform recover $j$ exactly.
+   The norms alone wouldn't be enough. A map sending both $|0\rangle$ and
+   $|1\rangle$ to $|0\rangle$ keeps the length of every basis vector and is
+   still badly non-unitary, because it destroys orthogonality and so fails to
+   preserve the norm of $|+\rangle$. That's why you need the geometric sum,
+   and its cancellation is also what makes the inverse transform recover $j$
+   exactly.
 
    </details>
 
@@ -519,7 +413,8 @@ this lesson's worked example relies on.
    multiply-adds because every output entry is a sum over every input
    entry, and none of the $N^2$ matrix elements is zero here. The classical
    fast Fourier transform improves this to $O(N\log N)$ by exploiting the
-   phase structure, and that is still linear in $N$ rather than in $n$.
+   phase structure, and that still grows faster than $N$ itself, so it is
+   exponential in $n$.
 
    The quantum circuit costs $O(n^2)$ gates because the product form
    factorizes the output into $n$ independent single-qubit factors, so the
@@ -535,21 +430,23 @@ this lesson's worked example relies on.
    amplitudes themselves are never available. So the quantum transform is
    exponentially cheaper and exponentially less informative, and it is
    useful only when a single sampled $k$, or a property visible in one
-   sample, is what you actually needed.
+   sample, is what you needed.
 
-   That condition is what the next two lessons arrange. Phase
+   That condition is what phase estimation and Shor's algorithm arrange. Phase
    estimation applies the inverse transform to a state whose amplitudes are
-   a pure phase ramp, so the transform concentrates nearly all the
-   probability onto one $k$, and one sample is enough. Shor's algorithm
-   does the same for a periodic state. In both cases the answer was a
-   single number to begin with.
+   a pure phase ramp, so all the probability lands on one $k$ when the
+   phase fits the register exactly, and otherwise piles up on the values
+   nearest to it, with at least $4/\pi^2 \approx 0.405$ on the closest one.
+   Shor's algorithm transforms a state with period $r$, which comes out as
+   about $r$ peaks near the multiples of $N/r$, and one sample picks one of
+   them. In both cases you want one number from the spectrum, and a sample
+   or a few repeats can deliver it.
 
-   The wrong turn is describing this as "the QFT computes the Fourier
-   transform exponentially faster" and stopping. Stated that way it implies
-   a classical speedup for signal processing, and there is none: you cannot
-   load $N$ classical numbers into amplitudes for free, and you cannot read
-   them back out at all. The speedup is real and it is only available
-   inside an algorithm that never needs the spectrum itself.
+   "The QFT computes the Fourier transform exponentially faster" is only half
+   the story. Said on its own it suggests a classical speedup for signal
+   processing, and there is none, since you cannot load $N$ classical numbers
+   into amplitudes for free or read them back out at all. You only get the
+   speedup inside an algorithm that never needs the spectrum itself.
 
    </details>
 
@@ -559,16 +456,7 @@ this lesson's worked example relies on.
 
 - $\text{QFT}|j\rangle=\frac{1}{\sqrt N}\sum_k e^{2\pi ijk/N}|k\rangle$:
   the discrete Fourier transform acting on amplitudes.
-- Reduces exactly to $H$ for a single qubit, verified, not asserted.
-- Implemented as $O(n^2)$ Hadamard and controlled-phase gates plus a final
-  swap, not the $O(N^2)$ direct matrix, exhaustively checked against the
-  closed-form DFT sum for every basis state up to 4 qubits.
-- `inverseQuantumFourierTransform` undoes it exactly, checked directly by
-  round-trip.
-
-## Reading an eigenphase off a register
-
-<NextDiscovery>
-[Quantum Phase Estimation](/lessons/quantum-computing/quantum-algorithms-i/quantum-phase-estimation) uses the QFT's inverse as its
-final step to read a unitary's eigenphase directly out of a register.
-</NextDiscovery>
+- Reduces to $H$ for a single qubit.
+- Implemented with $O(n^2)$ Hadamard and controlled-phase gates plus a final
+  swap, where the direct matrix costs $O(N^2)$.
+- The inverse QFT undoes it exactly.

@@ -1,9 +1,7 @@
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
-import { applySingleQubitGate, HADAMARD } from "@/lib/quantum/gates";
 import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
-import { InteractiveSection } from "@/components/mdx/InteractiveSection";
+import { OracleQueryCircuit } from "@/components/visualizations/OracleQueryCircuit";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
@@ -16,7 +14,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Quantum Parallelism and the Oracle Model",
   description:
-    "Applying a Hadamard to every qubit puts every possible input into superposition at once, and why that alone doesn't let you read out a function's values on all of them, which is the problem the rest of this course solves.",
+    "What a Hadamard on every qubit does to a function's inputs, and why you still can't read out all its values.",
   course: "quantum-algorithms-i",
   module: "quantum-parallelism-and-the-oracle-model",
   order: 1,
@@ -25,51 +23,20 @@ export const lessonMeta = {
   prerequisites: ["quantum-computing/entanglement-and-measurement/capstone-analyzing-quantum-correlations"],
   objectives: [
     "Derive the result of applying a Hadamard to every qubit of the all-zeros state: the uniform superposition over all n-bit strings",
-    "State the reversible oracle model, where a query maps input x and output register y to x and y XOR f(x), and explain why it's required",
+    "State the reversible oracle model, where a query maps input $x$ and output register $y$ to $x$ and $y$ XOR $f(x)$, and explain why it's required",
     "Explain precisely why superposition alone doesn't let you extract all of f's values from one query",
   ],
 };
 
 export const twoQubitPlus = new StateVector([new Complex(0.5), new Complex(0.5), new Complex(0.5), new Complex(0.5)]);
 
-export const parallelismQubitCounts = [1, 2, 3, 4];
-
-export const parallelismStates = parallelismQubitCounts.map((n) =>
-  Array.from({ length: n }, (_, q) => q).reduce(
-    (s, q) => applySingleQubitGate(s, HADAMARD, q),
-    StateVector.zero(n)
-  )
-);
-
-export const parallelismFrames = parallelismQubitCounts.map((n, i) => ({
-  paramLabel: `n = ${n} qubit${n === 1 ? "" : "s"} (${2 ** n} branches)`,
-  bars: parallelismStates[i].probabilities().map((p, x) => ({
-    label: `|${parallelismStates[i].basisLabel(x)}⟩`,
-    value: p,
-    caption: `${(p * 100).toFixed(1)}%`,
-  })),
-}));
-
 <LessonHook eyebrow="The half of the story that makes headlines">
-Every algorithm in this course starts from the same trick: put a register into superposition over every possible input, apply some computation once, and somehow get useful information out at the end. Quantum parallelism sounds like it should give free exponential speedups. It does not.
+Take a function $f$ of 10 bits. Put all $2^{10}=1024$ inputs into superposition, query $f$ once, and you have a state that holds every one of its values. Measure that state and you get a single value, at an input chosen at random. Quantum parallelism sounds like it should give free exponential speedups, and measurement is why it doesn't. The algorithms in this course all build a state like this one and then arrange interference, so that the measurement tells them something useful.
 </LessonHook>
 
-## The 'somehow' in the middle
+## The uniform superposition and the oracle model
 
-Put a register into superposition, apply a computation once, then read
-something useful out at the end. That "somehow" in the middle is the whole
-subject of this course, and it is worth understanding what it has to
-overcome before building anything on top of it.
-
-The popular version of the story stops one step early. Yes, one query to
-$f$ on a superposition of $2^n$ inputs produces a state containing every
-value of $f$ at once. What a measurement of that state actually hands
-back is the question this lesson settles, and the answer is what every
-algorithm in the rest of the course is designed to route around.
-
-## Uniform superposition, the oracle, and the catch
-
-### H^⊗n creates the uniform superposition
+### n Hadamards create the uniform superposition
 
 Applying $H$ to a single qubit gives
 $H|0\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$. Applying $H$ to *each*
@@ -77,15 +44,18 @@ qubit of an $n$-qubit <Term id="quantum-register">register</Term> independently,
 $|0\rangle^{\otimes n}$, gives a tensor product of $n$ such states:
 
 $$
-H^{\otimes n}|0\rangle^{\otimes n} = \bigotimes_{i=1}^{n}\frac{1}{\sqrt2}(|0\rangle+|1\rangle) = \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}|x\rangle
+\begin{aligned}
+H^{\otimes n}|0\rangle^{\otimes n} &= \bigotimes_{i=1}^{n}\frac{1}{\sqrt2}(|0\rangle+|1\rangle) \\
+&= \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}|x\rangle
+\end{aligned}
 $$
 
 Expanding the tensor product term by term reproduces every possible $n$-bit
-string exactly once, each with amplitude $1/\sqrt{2^n}$, a direct
-consequence of distributing the product over the sum in each factor, not a
-separate fact about "parallelism." For $n=2$:
+string exactly once, each with amplitude $1/\sqrt{2^n}$. It comes from
+distributing the product over the sum in each factor, and nothing about
+"parallelism" is needed. For $n=2$:
 
-<QuantumStateDisplay state={twoQubitPlus} label="H⊗H|00⟩: all four 2-bit strings, equal amplitude" />
+<QuantumStateDisplay state={twoQubitPlus} name="$(H\otimes H)|00\rangle$" label="All four 2-bit strings, equal amplitude" />
 
 ### The oracle model
 
@@ -97,110 +67,96 @@ hence reversible. The standard fix is the **<Term id="oracle">oracle model</Term
 a unitary $U_f$ acting on an input register $|x\rangle$ plus one extra output
 qubit $|y\rangle$:
 
+<EquationReveal
+  terms={[
+    { id: "x", symbol: "$x$", gloss: "the input, an $n$-bit string, which comes out unchanged," },
+    { id: "y", symbol: "$y$", gloss: "the output bit before the query," },
+    { id: "xor", symbol: "$\\oplus$", gloss: "XOR, addition of bits modulo 2." },
+  ]}
+>
 $$
 U_f|x\rangle|y\rangle = |x\rangle|y\oplus f(x)\rangle
 $$
+</EquationReveal>
+
+<OracleQueryCircuit />
 
 This is reversible for *any* $f$, including non-invertible ones: applying
 $U_f$ twice returns the original state exactly, since $y\oplus f(x)\oplus
-f(x) = y$ (XOR-ing the same value twice cancels). `applyBitOracle` implements
-exactly this, and this involution property is checked directly in its tests.
+f(x) = y$ (XOR-ing the same value twice cancels).
 
-### Why superposition alone isn't enough
+<PredictBeforeReveal
+  question="Apply $U_f$ once to a superposition of every input, and the state holds a term $|x\rangle|f(x)\rangle$ for every possible $x$, all at once. If you measure it right now, what do you get?"
+  options={[
+    { label: "The full table of every $f(x)$, all $2^n$ values", value: "full-table" },
+    { label: "About half of the $f(x)$ values, chosen at random", value: "half" },
+    { label: "Exactly one $(x, f(x))$ pair, chosen at random", value: "one" },
+    { label: "Nothing useful: the state is too scrambled to measure", value: "nothing" },
+  ]}
+  correctValue="one"
+  explanation="Measurement collapses the superposition to one basis state, so you get one $(x, f(x))$ pair, with probability $1/2^n$ for each possible $x$. Every other value of $f$ that was sitting in the superposition a moment earlier is gone once you look. This is why 'quantum parallelism' needs a second ingredient, interference, before it is useful at all."
+/>
+
+### What does measuring the superposition return?
 
 Apply $U_f$ to $H^{\otimes n}|0\rangle^{\otimes n}\,|0\rangle$:
 
 $$
-U_f\left(\frac{1}{\sqrt{2^n}}\sum_x|x\rangle\right)|0\rangle = \frac{1}{\sqrt{2^n}}\sum_x|x\rangle|f(x)\rangle
+\begin{aligned}
+&U_f\left(\frac{1}{\sqrt{2^n}}\sum_x|x\rangle\right)|0\rangle \\
+&\quad = \frac{1}{\sqrt{2^n}}\sum_x|x\rangle|f(x)\rangle
+\end{aligned}
 $$
 
 Every value of $f$ is encoded in this one state. That part of "quantum
-parallelism" is true, and it is the part the headlines report.
-
-<PredictBeforeReveal
-  question="The state above has a term |x⟩|f(x)⟩ for every possible input x, all at once. If you measure it right now, what do you get?"
-  options={[
-    { label: "The full table of every f(x), all 2^n values", value: "full-table" },
-    { label: "About half of the f(x) values, chosen at random", value: "half" },
-    { label: "Exactly one (x, f(x)) pair, chosen at random", value: "one" },
-    { label: "Nothing useful: the state is too scrambled to measure", value: "nothing" },
-  ]}
-  correctValue="one"
-  explanation="Measurement collapses the superposition to one basis state, so you get one (x, f(x)) pair, with probability 1/2^n for each possible x. Every other value of f that was sitting in the superposition a moment earlier is gone once you look. This is why 'quantum parallelism' needs a second ingredient, interference, before it is useful at all."
-/>
+parallelism" is true, and it's the part you see in headlines.
 
 But **measuring this state <Term id="wavefunction-collapse">collapses</Term> it to
 one random $x$ and its one value $f(x)$**, with probability $1/2^n$ each,
-exactly like measuring any other uniform superposition. You learn $f$ at one
-point, chosen randomly, having spent the same one query a classical computer
-would have spent to learn one point. No speedup has been extracted yet:
-superposition alone gives you a single random sample, dressed up. For the
-$n=2$ case above, measurement collapses the four-branch superposition to
-exactly one of them, each equally likely:
+like measuring any other uniform superposition. You learn $f$ at one
+randomly chosen point, for the same single query a classical computer would
+spend to learn one point, so there's no speedup yet. For $n=2$, the state after the query has
+four branches, and measurement leaves exactly one of them, each equally
+likely:
 
 <MeasurementTree
   root={{
-    label: "H⊗H|00⟩",
+    label: <>after the query</>,
     children: [
-      { label: "|00⟩, f(00)", probability: 0.25 },
-      { label: "|01⟩, f(01)", probability: 0.25 },
-      { label: "|10⟩, f(10)", probability: 0.25 },
-      { label: "|11⟩, f(11)", probability: 0.25 }
+      { label: <><var className="not-italic">|00⟩|<var className="italic">f</var>(00)⟩</var></>, probability: 0.25 },
+      { label: <><var className="not-italic">|01⟩|<var className="italic">f</var>(01)⟩</var></>, probability: 0.25 },
+      { label: <><var className="not-italic">|10⟩|<var className="italic">f</var>(10)⟩</var></>, probability: 0.25 },
+      { label: <><var className="not-italic">|11⟩|<var className="italic">f</var>(11)⟩</var></>, probability: 0.25 }
     ]
   }}
-  ariaLabel="Measurement tree showing the uniform superposition over 4 inputs collapsing to exactly one random branch, each with probability 25%"
+  ariaLabel="Measurement tree: the state after one query, a superposition over four inputs, ends in exactly one branch, an input x together with f of x, each branch with probability 25%"
 />
 
-Only one of these four branches survives measurement. The other three
-values of $f$, still sitting in the pre-measurement superposition a moment
-earlier, are gone the instant you look.
+The same holds at any register size. $H^{\otimes n}|0\rangle^{\otimes n}$
+spreads equally over $2^n$ branches, each with probability exactly $1/2^n$.
+Adding a qubit doubles the number of branches and halves each one's share of
+the probability, so the total stays $1$.
 
-The $n=2$ case above is just one point on a pattern that holds for any
-register size: $H^{\otimes n}|0\rangle^{\otimes n}$ always spreads equally
-over $2^n$ branches, each with probability exactly $1/2^n$, real numbers
-from `applySingleQubitGate` applied $n$ times in a row, with the algebra above as the check:
+At heart, Deutsch-Jozsa, phase estimation and Grover's algorithm are each a
+specific way to make the *<Term id="phase-interference">interference</Term>* between these $2^n$ branches
+pile the measurement probability onto an answer that reveals a **global**
+property of $f$ (constant vs. balanced; a period; a marked item). A single
+classical query can't settle a property like that, and measuring the
+superposition straight away wouldn't either. That takes interference,
+constructive and destructive, after the superposition has been built.
 
-<InteractiveSection
-  title="2ⁿ branches, each shrinking as n grows"
-  description="Scrub n from 1 to 4 qubits and watch H applied to every qubit spread the state across 2 to the n equally likely branches, each shrinking as n grows. These are the real probabilities computed by applySingleQubitGate, and they show why quantum parallelism alone is not a speedup: one measurement reveals one branch, however many there are."
->
-  <BarChartExplorer
-    frames={parallelismFrames}
-    sliderLabel="Number of qubits (n)"
-    ariaLabel="Uniform superposition probability distribution over 2 to the n computational basis states, for n from 1 to 4 qubits, each outcome equally likely"
-    maxValue={1}
-  />
-</InteractiveSection>
+## Is a superposition the same as 2ⁿ computers in parallel?
 
-Every bar in every frame sits at exactly $1/2^n$: adding a qubit halves each
-branch's share of the total probability, even as the number of branches
-doubles. Total probability always sums to $1$; only its distribution across
-an exponentially larger set of branches changes.
+No. A superposition over $2^n$ branches doesn't give you $2^n$ independent
+computations to read out. It's one probabilistic system, and measuring it
+yields one measurement's worth of information, like any other.
 
-The entire content of Deutsch-Jozsa, phase estimation, and Grover's algorithm
-is a specific way to make the *<Term id="phase-interference">interference</Term>* between these $2^n$ branches
-concentrate the measurement probability onto an answer that reveals a
-**global** property of $f$ (constant vs. balanced; a period; a marked item)
-that no single query (classical or quantum) could reveal on its own. That
-constructive/destructive interference step, not the superposition step, is
-where the real work happens.
+## Worked example: one query on four inputs
 
-## A superposition is not a stack of computers
-
-"Quantum computers try every input at once" is the half of the story that
-makes headlines, and on its own it is useless. A superposition over $2^n$
-branches is not $2^n$ independent computations you get to read out. It is
-one probabilistic system that yields one measurement's worth of
-information, the same as any other. Every algorithm in this course earns
-its speedup by arranging interference on purpose, never by superposition
-alone.
-
-## One query on four inputs, and what it yields
-
-**A classical algorithm queries $f:\{0,1\}^2\to\{0,1\}$ on all 4 inputs to
+A classical algorithm queries $f:\{0,1\}^2\to\{0,1\}$ on all 4 inputs to
 learn the full truth table. Show that querying $U_f$ once on a uniform
 superposition gives a state that, if measured immediately, reveals no more
-than one classical query would.**
+than one classical query would.
 
 $U_f\left(\frac{1}{2}\sum_{x=0}^3|x\rangle\right)|0\rangle =
 \frac{1}{2}\sum_{x=0}^3|x\rangle|f(x)\rangle$. Measuring this state collapses
@@ -209,23 +165,21 @@ correct $f(x)$, exactly one $(x,f(x))$ pair, the same information a single
 classical query $f(x)$ would give for a chosen $x$. The other three values of
 $f$ remain unknown after this one query, quantum or classical.
 
-## Measurement still collapses to one branch
+## Common mistakes
 
 <Callout type="mistake">
 **Believing one query to $U_f$ on a superposition reveals the full truth
-table.** It doesn't: measurement still collapses to one branch. The
-speedups in this course come from clever interference *before* measurement,
-never from reading out multiple branches at once.
+table.** It doesn't: measurement still collapses to one branch.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating the oracle model as free.** $U_f$ is assumed to exist as a given
 unitary; building one for a specific real-world $f$ can itself be
 expensive. Query complexity (how many calls to $U_f$ an algorithm needs) is
 what these algorithms bound, not the cost of constructing $U_f$ itself.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Write out $H^{\otimes 3}|000\rangle$ as a sum over all 3-bit strings, and
    confirm every amplitude has the same magnitude.
@@ -234,15 +188,19 @@ what these algorithms bound, not the cost of constructing $U_f$ itself.
    <summary>Answer</summary>
 
    $$
-   H^{\otimes 3}|000\rangle = \frac{1}{\sqrt8}\big(|000\rangle+|001\rangle+|010\rangle+|011\rangle+|100\rangle+|101\rangle+|110\rangle+|111\rangle\big)
+   \begin{aligned}
+   H^{\otimes 3}|000\rangle = \frac{1}{\sqrt8}\big( &|000\rangle+|001\rangle \\
+   +\; &|010\rangle+|011\rangle \\
+   +\; &|100\rangle+|101\rangle \\
+   +\; &|110\rangle+|111\rangle\big)
+   \end{aligned}
    $$
 
-   The engine's `uniformSuperposition(3)` returns $0.353553$ on all eight
-   basis states, which is $1/\sqrt8$ to six decimals, and probabilities
-   $0.125$ each.
+   As a decimal, each of the eight amplitudes is $1/\sqrt8 \approx 0.353553$,
+   and each probability is $0.125$.
 
-   The reason every amplitude is equal, rather than this being a happy
-   accident of small $n$, is in the tensor product. Each factor is
+   The equal amplitudes aren't a lucky accident of small $n$. They come from
+   the tensor product. Each factor is
    $\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$, and distributing the product
    over the three sums produces one term for every way of picking $0$ or
    $1$ from each factor. That is exactly one term per 3-bit string, each
@@ -250,15 +208,13 @@ what these algorithms bound, not the cost of constructing $U_f$ itself.
    no term appearing twice and none missing. The same argument runs for any
    $n$ and gives $1/\sqrt{2^n}$ on all $2^n$ strings.
 
-   Normalization is worth checking too: $8 \times \left(1/\sqrt8\right)^2 = 8 \times \tfrac18 = 1$.
+   Normalization also checks: $8 \times \left(1/\sqrt8\right)^2 = 8 \times \tfrac18 = 1$.
 
-   The slip to avoid is reading the $\tfrac{1}{\sqrt8}$ as small and
-   concluding that a large register's state is somehow faint. Each
-   amplitude shrinks as $2^{-n/2}$ because there are $2^n$ of
-   them, and the total probability is always $1$. What is genuinely true,
-   and is the next question's subject, is that a single measurement of this
-   state is a uniform random draw, and the draw gets no better as $n$
-   grows.
+   Don't read the $\tfrac{1}{\sqrt8}$ as small and conclude that a large
+   register's state is somehow faint. Each amplitude shrinks as $2^{-n/2}$
+   because there are $2^n$ of them, and the total probability is always $1$.
+   What is true is that a single measurement of this state is a uniform
+   random draw, and the draw gets no better as $n$ grows.
 
    </details>
 
@@ -273,37 +229,36 @@ what these algorithms bound, not the cost of constructing $U_f$ itself.
    Apply the definition twice and let XOR cancel itself:
 
    $$
-   U_f U_f|x\rangle|y\rangle = U_f|x\rangle|y\oplus f(x)\rangle = |x\rangle|y\oplus f(x)\oplus f(x)\rangle = |x\rangle|y\rangle
+   \begin{aligned}
+   U_f U_f|x\rangle|y\rangle &= U_f|x\rangle|y\oplus f(x)\rangle \\
+   &= |x\rangle|y\oplus f(x)\oplus f(x)\rangle \\
+   &= |x\rangle|y\rangle
+   \end{aligned}
    $$
 
    using $b \oplus b = 0$ for any bit $b$. Nothing about $f$ was needed
    beyond its being a function, so the argument covers AND, or a constant,
-   or any lookup table you like. The engine confirms it on a genuinely
-   non-invertible $f$, the AND of two input bits, applied to a full
-   superposition: the state after two oracle calls matches the input
-   amplitude for amplitude.
+   or any lookup table you like.
 
-   Two properties follow. $U_f^2 = I$ makes $U_f$ **its own inverse**, so it
-   is invertible, which is what a unitary must be. And since $U_f$ is a
-   permutation of basis states with real entries, it is also **Hermitian**,
-   $U_f^\dagger = U_f$, so it is simultaneously a legal gate and a legal
-   observable, the same coincidence CNOT enjoys. That is not accidental:
-   for $f(x)=x$ on one input bit, $U_f$ *is* CNOT.
+   Two properties follow. $U_f^2 = I$ makes $U_f$ **its own inverse**. And
+   $U_f$ only permutes basis states, so it is unitary,
+   $U_f^\dagger = U_f^{-1}$. Put the two together and $U_f^\dagger = U_f$:
+   it is also **Hermitian**, so it is both a legal gate and a legal
+   observable, like CNOT. That's no accident, since for $f(x)=x$ on one input
+   bit $U_f$ *is* CNOT.
 
-   The consequence for querying is blunt. If two calls in a row give back
-   exactly what you started with, then a circuit is only ever paying for
-   $U_f$ calls that have something else between them. This is why query
-   counts in this course count *interleaved* calls, and why the way to
-   spend a query well is to arrange the state carefully before it and
-   interfere carefully after it, which is the next lesson's subject.
+   For querying, this means two calls in a row give back the state you
+   started with, so an algorithm has to put other gates between its calls,
+   preparing the state before a query and interfering after it, as in
+   [Phase Kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback).
 
-   The wrong turn is expecting reversibility to fail for a many-to-one $f$,
-   on the grounds that AND destroys information. It does destroy
-   information in the classical setting, where you keep only the output.
-   $U_f$ keeps the input register untouched, and it is that retained copy
-   of $x$ that makes the whole map invertible: from $|x\rangle|y\oplus f(x)\rangle$
-   you can recompute $f(x)$ and undo the XOR. Reversibility was bought by
-   carrying the input along, not by making $f$ invertible.
+   You might expect reversibility to fail for a many-to-one $f$, because AND
+   destroys information. It does in the classical setting, where you keep
+   only the output. $U_f$ keeps the input register untouched, and that
+   retained copy of $x$ makes the whole map invertible: from
+   $|x\rangle|y\oplus f(x)\rangle$ you can recompute $f(x)$ and undo the XOR.
+   The reversibility comes from carrying the input along, and $f$ itself is
+   no more invertible than before.
 
    </details>
 
@@ -318,30 +273,16 @@ what these algorithms bound, not the cost of constructing $U_f$ itself.
 
    The pre-measurement state is
    $\tfrac{1}{\sqrt8}\sum_x|x\rangle|f(x)\rangle$. Each of the eight terms
-   carries amplitude $1/\sqrt8$, so each has probability $\tfrac18$, and
-   the engine's probability array confirms $0.125$ eight times over. The
-   oracle did not change those probabilities: it wrote $f(x)$ into the
+   carries amplitude $1/\sqrt8$, so each has probability $\tfrac18 = 0.125$.
+   The oracle did not change those probabilities: it wrote $f(x)$ into the
    second register without touching the first register's amplitudes at all.
 
-   So the query bought exactly one input-output pair, at an input you did
-   not choose. A classical computer spends one query and learns one pair
-   too, at an input it *did* choose, which is strictly better. After one
-   query the quantum version is behind.
-
-   The scaling makes it worse rather than better. At $n$ qubits the
-   probability of landing on the value you wanted is $1/2^n$, so the
-   larger the superposition, the more thoroughly the interesting answer is
-   diluted. Every extra branch you create is another branch the measurement
-   might collapse onto instead.
-
-   This is the exact reason the next four lessons exist. Superposition
-   spreads amplitude; measurement samples it. Between those two steps
-   something has to *move* amplitude onto the answers you want, and that
-   something is interference, driven by phases the oracle can be made to
-   write. The wrong turn is concluding that quantum computers cannot help
-   with function evaluation. The conclusion is narrower: they cannot help
-   if you measure immediately, and the entire art is in what happens
-   before you do.
+   So the query gave you one input-output pair, at an input you didn't
+   choose. A classical computer also learns one pair from one query, at an
+   input it *did* choose, which is better. With $n$ input qubits the
+   probability of landing on the value you wanted is $1/2^n$. Something has to
+   *move* amplitude onto the answers you want before you measure, and that is
+   interference, driven by phases the oracle can be made to write.
 
    </details>
 
@@ -349,40 +290,15 @@ what these algorithms bound, not the cost of constructing $U_f$ itself.
    name if taken to mean "computes every output simultaneously and readably."
 
    <details className="answer-reveal">
-   <summary>A defensible answer</summary>
+   <summary>Answer</summary>
 
-   Marked on the argument rather than the wording. One version in full,
-   then alternatives, then the failure modes.
+   The state $\tfrac{1}{\sqrt{2^n}}\sum_x|x\rangle|f(x)\rangle$ does hold a
+   term for every input, but a measurement returns only one random
+   $(x, f(x))$ pair and the other values are gone, which is no more than one
+   classical query on a random input would tell you.
 
-   A worked version: the first half of the name is fair, since the state
-   $\tfrac{1}{\sqrt{2^n}}\sum_x|x\rangle|f(x)\rangle$ genuinely contains a
-   term for every input; the second half is not, because reading a quantum
-   state is a measurement, and a measurement returns one basis state, so
-   the accessible output is a single random $(x, f(x))$ pair and every
-   other value is destroyed. "Computes" and "reads" are different verbs
-   here, and the parallelism lives entirely in the first.
-
-   Equally defensible routes. You can argue from information: Holevo's
-   bound caps what $n$ qubits can deliver at $n$ classical bits, so no
-   amount of superposition can hand over $2^n$ function values, and any
-   reading of the name that implies otherwise contradicts a theorem. You
-   can argue by comparison: a classical randomized algorithm that picks one
-   random $x$ and computes $f(x)$ produces the same output distribution as
-   measuring this state, so if parallelism were the source of the power,
-   the classical sampler would already have it. You can also argue from
-   where the power actually is: every algorithm in this course spends its
-   effort after the query, arranging phases so that wrong answers cancel,
-   and the superposition is the raw material rather than the mechanism.
-
-   What a bad answer looks like: "it is misleading because the computer
-   only simulates doing them in parallel". That is a claim about
-   implementation and it is not the issue; the state really does contain
-   all the terms. Also wrong is any version of "the many-worlds picture is
-   controversial", which swaps a physical question for an interpretive one
-   and predicts nothing. And it is not enough to say "measurement collapses
-   the state" without saying what that costs: the point that has to land is
-   that one measurement yields one pair, no better than the one query a
-   classical machine would have spent.
+   You could also cite Holevo's bound, which says that $n$ qubits can deliver
+   at most $n$ classical bits of information.
 
    </details>
 
@@ -391,21 +307,13 @@ what these algorithms bound, not the cost of constructing $U_f$ itself.
 ## Summary
 
 - $H^{\otimes n}|0\rangle^{\otimes n}=\frac{1}{\sqrt{2^n}}\sum_x|x\rangle$:
-  the uniform superposition over every $n$-bit string, derived directly from
+  the uniform superposition over every $n$-bit string, which follows from
   distributing the tensor product.
 - The oracle model $U_f|x\rangle|y\rangle=|x\rangle|y\oplus f(x)\rangle$
   makes any function reversible, hence implementable as a unitary.
 - A superposition carrying every value of $f$ still collapses to one
-  random sample upon measurement, no speedup without deliberate
+  random sample upon measurement, so there's no speedup without deliberate
   interference.
 - Every algorithm in this course is a specific interference pattern
   designed to extract a *global* property of $f$ that a single query
   otherwise couldn't reveal.
-
-## The trick that makes the rest work
-
-<NextDiscovery>
-[Phase Kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback) is the single algebraic trick (encoding $f(x)$'s
-value as a phase rather than a separate qubit's value) that every algorithm
-in this course reuses.
-</NextDiscovery>

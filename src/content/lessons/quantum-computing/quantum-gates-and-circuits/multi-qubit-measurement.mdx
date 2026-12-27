@@ -1,12 +1,13 @@
 import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
-import { applySingleQubitGate, applyCNOT, HADAMARD } from "@/lib/quantum/gates";
-import { measureQubit } from "@/lib/quantum/measurement";
 import { LazyTwoQubitExplorer } from "@/components/simulators/two-qubit-explorer/LazyTwoQubitExplorer";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
+import { PartialCollapse } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/multi-qubit-measurement"
@@ -21,6 +22,7 @@ export const lessonMeta = {
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 25,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement"],
   objectives: [
     "State the projective measurement rule for one qubit within a multi-qubit state",
@@ -29,37 +31,31 @@ export const lessonMeta = {
   ],
 };
 
-export const bellState = applyCNOT(applySingleQubitGate(StateVector.zero(2), HADAMARD, 0), 0, 1);
-export const bellAfterZero = measureQubit(bellState, 0, 0.1).collapsed;
-export const bellAfterOne = measureQubit(bellState, 0, 0.9).collapsed;
-
 export const plusZero = new StateVector([new Complex(Math.SQRT1_2), new Complex(Math.SQRT1_2)]).tensor(
   StateVector.zero(1)
 );
-export const plusZeroAfterMeasuringQubit1 = measureQubit(plusZero, 1, 0.5).collapsed;
 
 <LessonHook eyebrow="From a probability claim to a derivation">
-The last lesson showed that measuring either qubit of a Bell state always matches its partner. That claim was stated in terms of probabilities; this lesson derives it from the measurement postulate directly.
+Prepare two qubits in $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, measure only the first, and read a 0. [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) says the second will then read 0 as well, because the two outcomes of this state always match.
 </LessonHook>
 
-## A tool built along the way
+## Why measure one qubit at a time?
 
-Deriving the Bell-state correlation from the measurement postulate builds a
-tool along the way: measuring *part* of a multi-qubit state. That operation
-is not a convenience of the mathematics. Real hardware reads out one qubit
-at a time, through that qubit's own readout line, and quantum teleportation
-two lessons from now is built out of nothing else.
+That lesson stated the match in terms of probabilities. To derive it from
+the measurement postulate you need a rule for measuring *part* of a
+multi-qubit state. It isn't only a piece of mathematics. Real hardware can
+read out chosen qubits and leave the others alone, and quantum
+teleportation, two lessons from now, depends on that.
 
-## Collapse, but only partly
+## What happens to the other qubits?
 
-Measuring a single-qubit state <Term id="wavefunction-collapse">collapses</Term> it to a definite basis state,
-full stop. Measuring one qubit *within* a multi-qubit state has to do
-something more careful: the other qubits are still there, still possibly
-in superposition, and the measurement cannot erase them. What it
-does is throw away every possibility inconsistent with the outcome you
-got, and rescale what's left so it's still a valid, normalized state.
+Measuring a single-qubit state <Term id="wavefunction-collapse">collapses</Term> it to a definite basis state. When you measure one qubit *within* a multi-qubit state,
+the other qubits are still there, possibly still in superposition, and the
+measurement can't simply wipe them out. It throws away every possibility
+inconsistent with the outcome you got, then rescales what's left so the
+state is normalized again.
 
-## Sum, then renormalize what survives
+## Probabilities and the collapsed state
 
 ### The rule
 
@@ -75,92 +71,112 @@ If outcome $b$ occurs, the post-measurement state is obtained by zeroing
 out every amplitude inconsistent with qubit $k=b$, then renormalizing the
 survivors by dividing by $\sqrt{P(\text{qubit }k=b)}$:
 
+<LabeledEquation labels={[
+  { term: "t-pm-norm", symbol: "one over the square root of P(b)", text: "restores length 1", side: "above" },
+  { term: "t-pm-keep", symbol: "the sum", text: "only the terms that agree with b", narrow: "terms that agree", side: "below" },
+]}>
+
 $$
-|\psi'\rangle = \frac{1}{\sqrt{P(b)}}\sum_{\substack{i:\, \text{bit } k \text{ of } i \,=\, b}} c_i |i\rangle
+|\psi'\rangle = \term{t-pm-norm}{\frac{1}{\sqrt{P(b)}}}\term{t-pm-keep}{\sum_{\substack{i:\, \text{bit } k \\ \text{of } i \,=\, b}}} c_i |i\rangle
 $$
 
-This is the general single-qubit computational-basis <Term id="born-rule">Born rule</Term> from the
-last course, applied one qubit at a time instead of to the whole
+</LabeledEquation>
+
+This is the general single-qubit computational-basis <Term id="born-rule">Born rule</Term> from the Qubits & Quantum States course, applied one qubit at a time instead of to the whole
 register at once. The "collapse to a definite basis state" you already
 know is the special case where the state being measured has only
 one qubit to begin with.
 
+The figure below runs the rule on
+$|\psi\rangle=\frac12|00\rangle+\frac12|01\rangle+\frac{1}{\sqrt2}|10\rangle$.
+Pick a qubit and the value it reads, 0 <Sym name="up" /> or 1 <Sym name="down" />.
+When qubit 0 reads 0, qubit 1 is left in
+$\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$, and when qubit 0 reads 1, qubit 1 is
+left in $|0\rangle$. What you are left with on qubit 1 depends on the result
+on qubit 0, and that can only happen because the state is entangled.
+
+<PartialCollapse />
+
 ### Applied to the Bell state
 
 $|\Phi^+\rangle=\frac{1}{\sqrt2}|00\rangle+\frac{1}{\sqrt2}|11\rangle$
-has exactly one term with qubit 0 equal to 0 (the $|00\rangle$ term) and
-one with qubit 0 equal to 1 (the $|11\rangle$ term), each with
-$|c_i|^2=\frac12$. So $P(\text{qubit }0{=}0)=P(\text{qubit }0{=}1)=\frac12$,
-confirming the 50/50 claim. The post-measurement state is the half worth
-pausing on. Apply the rule above to the outcome-0 case, and note while you
-do it that nobody has touched qubit 1:
+has exactly one term with qubit 0 equal to 0 and one with qubit 0 equal to
+1, each with $|c_i|^2=\frac12$. So $P(\text{qubit }0{=}0)=P(\text{qubit }0{=}1)=\frac12$,
+which confirms the 50/50 claim. Before you apply the rule above to
+outcome 0, predict the state it gives.
 
 <PredictBeforeReveal
-  question="You measure qubit 0 of |Φ+⟩ = (|00⟩+|11⟩)/√2 and get outcome 0. What state is qubit 1 in immediately afterward?"
+  question="You measure qubit 0 of $|\Phi^+\rangle = \frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ and get outcome 0. What state is qubit 1 in immediately afterward?"
   options={[
-    { label: "Still a 50/50 superposition of |0⟩ and |1⟩", value: "super" },
-    { label: "Exactly |0⟩, with certainty", value: "zero" },
-    { label: "Exactly |1⟩, with certainty", value: "one" },
+    { label: "Still a 50/50 superposition of $|0\\rangle$ and $|1\\rangle$", value: "super" },
+    { label: "Exactly $|0\\rangle$, with certainty", value: "zero" },
+    { label: "Exactly $|1\\rangle$, with certainty", value: "one" },
     { label: "Undefined until qubit 1 is also measured", value: "undefined" },
   ]}
   correctValue="zero"
-  explanation="Only the |00⟩ term survives outcome 0. The |11⟩ term is zeroed out and what remains is renormalized, so there is nothing left in the state with qubit 1 equal to 1. Qubit 1 is |0⟩ with certainty, not merely likely to be |0⟩, and no further measurement can change that. Notice nobody touched qubit 1."
+  explanation="Only the $|00\rangle$ term survives outcome 0. The $|11\rangle$ term is zeroed out and what remains is renormalized, so there is nothing left in the state with qubit 1 equal to 1. Qubit 1 is $|0\rangle$ with certainty, not merely likely to be $|0\rangle$, so measuring it in the same basis can only return 0. Notice that qubit 1 was never touched."
 />
 
 Only the $|00\rangle$ term survives outcome 0, and dividing by
-$\sqrt{1/2}$ gives amplitude exactly $1$ on $|00\rangle$:
-
-<QuantumStateDisplay state={bellAfterZero} label="Bell state, after measuring qubit 0 → outcome 0" />
-<QuantumStateDisplay state={bellAfterOne} label="Bell state, after measuring qubit 0 → outcome 1" />
+$\sqrt{1/2}$ gives amplitude exactly $1$ on $|00\rangle$.
 
 Qubit 1 doesn't merely "tend to agree" with qubit 0. After the
-measurement, its value is **exactly determined**, with certainty. This is
-the full mechanism behind the correlation from the last lesson, not an
-approximation of it.
+measurement, its value is **fully determined**. Nothing here is approximate,
+and it is the whole mechanism behind the correlation in [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement).
 
-The same two outcomes, drawn as the branching process they are: one 50/50
-measurement, with qubit 1's value fixed by which branch it lands in.
+Drawn as a tree, it's a single 50/50 measurement, and the branch you land in
+fixes qubit 1's value.
 
 <MeasurementTree
   root={{
-    label: "Measure qubit 0 of |Φ+⟩",
+    label: <>Measure qubit 0 of <var className="not-italic">|Φ⁺⟩</var></>,
     children: [
-      { label: "outcome 0 → |00⟩, qubit 1 is |0⟩", probability: 0.5 },
-      { label: "outcome 1 → |11⟩, qubit 1 is |1⟩", probability: 0.5 },
+      { label: <>outcome 0 → <var className="not-italic">|00⟩</var>, qubit 1 is <var className="not-italic">|0⟩</var></>, outcome: 0, probability: 0.5 },
+      { label: <>outcome 1 → <var className="not-italic">|11⟩</var>, qubit 1 is <var className="not-italic">|1⟩</var></>, outcome: 1, probability: 0.5 },
     ],
   }}
   ariaLabel="Measuring qubit 0 of the Bell state Phi-plus: two equally likely branches. Outcome 0 collapses to |00>, leaving qubit 1 exactly |0>. Outcome 1 collapses to |11>, leaving qubit 1 exactly |1>."
 />
 
-### Not every partial measurement does this
+### Measuring part of a product state
 
-Contrast with an unentangled example: $|+\rangle\otimes|0\rangle$, where
-qubit 1 is definitely $|0\rangle$ and qubit 0 is independently in
-superposition. Measure qubit 1:
+Now take an unentangled state, $|+\rangle\otimes|0\rangle$, where qubit 1 is
+definitely $|0\rangle$ and qubit 0 is independently in superposition, and
+measure qubit 0, the one in superposition.
 
-<QuantumStateDisplay state={plusZero} label="|+⟩ ⊗ |0⟩, before any measurement" />
-<QuantumStateDisplay state={plusZeroAfterMeasuringQubit1} label="After measuring qubit 1 (always outcome 0)" />
+<QuantumStateDisplay state={plusZero} name="$|{+}\rangle\otimes|0\rangle$" label="Before any measurement" />
 
-Qubit 1's outcome is certain (it was already definite), and qubit 0's
-superposition survives untouched. That is the whole contrast: measuring one
-qubit of a product state never disturbs the other, while measuring one
-qubit of an entangled state generally does. <Term id="entanglement">Entanglement</Term> is what makes the
-difference possible.
+<MeasurementTree
+  root={{
+    label: <>Measure qubit 0 of <var className="not-italic">|+⟩|0⟩</var></>,
+    children: [
+      { label: <>outcome 0 → <var className="not-italic">|00⟩</var>, qubit 1 is <var className="not-italic">|0⟩</var></>, outcome: 0, probability: 0.5 },
+      { label: <>outcome 1 → <var className="not-italic">|10⟩</var>, qubit 1 is <var className="not-italic">|0⟩</var></>, outcome: 1, probability: 0.5 },
+    ],
+  }}
+  ariaLabel="Measuring qubit 0 of the product state plus tensor zero: two equally likely branches. Outcome 0 collapses to |00> and outcome 1 to |10>. Qubit 1 is |0> in both."
+/>
 
-## Local, and yet not separable
+Qubit 0's result is random, and qubit 1 is $|0\rangle$ in both branches.
+Measuring one qubit of a product state leaves the other's state unchanged,
+while measuring one qubit of an entangled state generally changes the state
+you assign to the other. <Term id="entanglement">Entanglement</Term> is what makes that difference
+possible.
 
-Partial measurement is local in a strict sense: only the measured qubit's
-degree of freedom is projected. But when the qubits are entangled, "only the
-measured qubit" and "the whole state" aren't separable questions:
-collapsing part of an indivisible state collapses the whole description
-at once, which is why the untouched qubit's outcome becomes definite even
-though nothing was done to it directly.
+## Is partial measurement local?
 
-<InteractiveSection title="Collapse vs. no collapse" description="Use the Measure q0 / Measure q1 buttons this lesson's math describes. Run the Create a Bell state walkthrough, then measure q0: the state panel shows the collapse derived above. Reset, prepare |++⟩ instead, and measure q1: q0's row in the state table still shows a 50/50 split afterward, which is the unentangled contrast from the previous section, live.">
+In one strict sense it is, since only the measured qubit's degree of freedom
+is projected. But when the qubits are entangled, you can't separate "the
+measured qubit" from "the whole state". In the formalism, updating the state
+after measuring part of an indivisible system updates the description of the
+whole, and that is why the untouched qubit's outcome becomes definite even
+though nothing was done to it directly. Whether anything physical travels between the qubits is a question the formalism leaves open, and Bell's theorem constrains the answers.
+
+<InteractiveSection title="Collapse vs. no collapse" description="Choose Bell pair and measure qubit 0. The four cells show the collapse derived above. Then press Reset, apply H to both qubits to make $|++\rangle$, and measure qubit 1. Qubit 0 still reads 0 or 1 half the time each, which is the unentangled case from above.">
   <LazyTwoQubitExplorer />
 </InteractiveSection>
 
-## One partial measurement, start to finish
+## Worked example
 
 **A 2-qubit state is $\frac{1}{2}|00\rangle+\frac{\sqrt3}{2}|01\rangle$.
 Find $P(\text{qubit }0{=}0)$ and the post-measurement state if that
@@ -173,22 +189,22 @@ this state to begin with. The post-measurement state is unchanged:
 $\frac{1}{2}|00\rangle+\frac{\sqrt3}{2}|01\rangle$. Qubit 1 keeps
 whatever superposition it already had.
 
-## Not every partial measurement disturbs the rest
+## Two mistakes to avoid
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming partial measurement always collapses the other qubits too.**
 Only entangled qubits get disturbed this way; the worked example and the
 $|+\rangle\otimes|0\rangle$ case above are both counterexamples.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting to renormalize after zeroing out inconsistent amplitudes.**
 The surviving amplitudes must be divided by $\sqrt{P(b)}$, not left as
 they were in the original state, otherwise the result isn't a valid,
 normalized quantum state.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $|\Psi^+\rangle=\frac{1}{\sqrt2}(|01\rangle+|10\rangle)$, find
    $P(\text{qubit }0{=}0)$ and the resulting state if that outcome
@@ -210,23 +226,22 @@ normalized quantum state.
    |\psi'\rangle = |01\rangle .
    $$
 
-   Qubit 1 becomes $|1\rangle$, with certainty. The engine agrees on both
-   the probability and the collapsed state.
+   Qubit 1 becomes $|1\rangle$, with certainty.
 
-   The instructive difference from $|\Phi^+\rangle$ is the direction of the
-   correlation, not its strength. In $|\Phi^+\rangle$ the partner matches;
+   What differs from $|\Phi^+\rangle$ is the direction of the correlation.
+   Its strength is the same. In $|\Phi^+\rangle$ the partner matches;
    here the partner is the opposite. Both are perfect, in the sense that
    one outcome fixes the other with certainty, and both come from the same
    mechanical rule: keep the terms consistent with the outcome, discard the
    rest, renormalize. There is no separate physics for anticorrelation.
 
-   Two slips are worth naming. The first is skipping the renormalization
+   Two slips are common. The first is skipping the renormalization
    and reporting $\tfrac{1}{\sqrt2}|01\rangle$, which is not a state; the
    division by $\sqrt{P}$ is what makes the total probability 1 again once
    you have thrown half of it away. The second is saying qubit 1 is "likely
-   to be 1". It is 1, full stop. After the collapse there is no amplitude
-   anywhere in the state with qubit 1 equal to 0, so no future measurement
-   can return 0.
+   to be 1". It is 1. After the collapse there is no amplitude
+   anywhere in the state with qubit 1 equal to 0, so measuring it in the
+   computational basis can't return 0.
 
    </details>
 
@@ -253,22 +268,19 @@ normalized quantum state.
    going one way, and $P(\text{q1}{=}1)\,P(\text{q0}{=}0 \mid \text{q1}{=}1) = \tfrac12 \cdot 1$
    going the other. Both give $\tfrac12$ for the joint result $01$.
 
-   The order-independence matters far beyond bookkeeping. Alice and Bob may
-   be light-years apart holding the two halves, and there is in general no
-   observer-independent fact about whose measurement happened first.
-   Relativity would be in trouble if the joint statistics depended on an
-   order that different observers disagree about. They do not, and this
-   commuting-projectors fact is the mechanism, the same one behind
-   entanglement's inability to signal.
+   This is more than bookkeeping. Alice and Bob may be light-years apart
+   holding the two halves, and there is in general no observer-independent
+   fact about whose measurement happened first, so relativity would be in
+   trouble if the joint statistics depended on an order that different
+   observers disagree about. They don't, because the projectors commute, and
+   the same fact is behind entanglement's inability to signal.
 
-   The wrong turn is reading collapse as a physical influence that
-   propagates from the measured qubit to its partner, which invites the
-   question "which one went first?" and then predicts an order dependence
-   that does not exist. The rule the lesson states involves no propagation
-   at all: it discards the branches inconsistent with what was learned.
-   That said, order does matter the moment the two measurements stop
-   commuting, for instance measuring qubit 0 in the Z basis and then again
-   in the X basis. Different qubits, same basis, is the commuting case.
+   The rule does not need collapse to be a physical influence that propagates from the measured qubit to its partner. Reading it that way invites the question "which one went first?" and then predicts an order dependence
+   that does not exist. The rule itself involves no propagation at all: it
+   discards the branches inconsistent with what was learned. Order does
+   matter once the two measurements stop commuting, for instance measuring qubit 0 in the Z basis and then again
+   in the X basis. Measurements on different qubits always commute, whatever
+   bases they use.
 
    </details>
 
@@ -297,21 +309,18 @@ normalized quantum state.
 
    For the lopsided version the probability changes and nothing else does.
    $P(\text{qubit }0{=}1) = \left|\sqrt{2/3}\right|^2 = \tfrac23$, and
-   $P(\text{qubit }0{=}0) = \tfrac13$, which the engine confirms. But the
-   collapsed states are still exactly $|111\rangle$ and $|000\rangle$,
+   $P(\text{qubit }0{=}0) = \tfrac13$. But the collapsed states are still exactly $|111\rangle$ and $|000\rangle$,
    because renormalizing a single surviving term always drives its
    amplitude to 1 regardless of how large it was to begin with. The
    original amplitudes decide *how often* each branch happens; they have no
    say in *what* the branch looks like once it happens.
 
-   That separation is the useful takeaway, and the slip it guards against
-   is carrying the old amplitude through, reporting the collapsed state as
-   $\sqrt{2/3}\,|111\rangle$. That vector has norm $\sqrt{2/3}$, not 1, so
-   its probabilities would sum to $\tfrac23$: two thirds of the time
-   something happens, and the rest of the time, apparently, nothing exists.
-   Dividing by $\sqrt{P}$ is not cosmetic tidying; it is what keeps the
-   post-measurement description a description of a system that is certainly
-   still there.
+   Keep those two apart. The slip is to carry the old amplitude through and
+   report the collapsed state as $\sqrt{2/3}\,|111\rangle$. That vector has
+   norm $\sqrt{2/3}$, not 1, so its probabilities would sum to $\tfrac23$, as
+   if a third of the time nothing existed at all. Dividing by $\sqrt{P}$
+   keeps the post-measurement state a description of a system that is
+   certainly still there.
 
    </details>
 
@@ -345,25 +354,23 @@ normalized quantum state.
    $$
 
    in which qubits 1 and 2 are left in $\tfrac{1}{\sqrt2}(|01\rangle+|10\rangle) = |\Psi^+\rangle$,
-   a maximally entangled pair. The engine confirms the probability, the
-   collapsed state, and that the residual two-qubit state has entanglement
-   entropy $1$ bit. So measuring one qubit of a three-qubit entangled state
-   here leaves the other two not merely superposed but as entangled as two
-   qubits can be.
+   a maximally entangled pair, with entanglement entropy $1$ bit. So here,
+   measuring one qubit of a three-qubit entangled state leaves the other two
+   not merely superposed but as entangled as two qubits can be.
 
-   The other outcome makes the contrast inside a single example. With
+   The other outcome shows the contrast within the same example. With
    probability $\tfrac13$ the measurement returns 1, only $|100\rangle$
    survives, and qubits 1 and 2 collapse to $|00\rangle$ with no
-   superposition left at all. Same state, same measurement, and whether
-   superposition survives depends on which branch you land in. That is the
-   sharpest possible refutation of "always".
+   superposition left at all. With the same state and the same measurement,
+   whether superposition survives depends on which branch you land in, so
+   "always" is wrong.
 
    The reasoning that leads people astray is generalizing from the Bell and
    GHZ examples, where every basis term carries a distinct value of the
    measured qubit, so each outcome is consistent with exactly one term.
    Those are the special cases in which the correlation is total. The
-   general rule is the mechanical one this lesson gives, and it does not
-   promise anything about how much survives.
+   general rule is the mechanical one above, and it does not promise
+   anything about how much survives.
 
    </details>
 
@@ -375,14 +382,5 @@ normalized quantum state.
   outcome, then collapses to the surviving, renormalized amplitudes.
 - Applied to a Bell state, this shows the partner qubit becomes exactly
   determined, not just statistically likely to match.
-- Applied to a product state, the untouched qubit's superposition survives
-  intact.
-
-## A sharply counterintuitive consequence
-
-<NextDiscovery>
-[The No-Cloning Theorem](/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem) is a sharply counterintuitive consequence of
-the measurement and linearity rules from this course: no device can copy
-an unknown qubit state, and the proof follows directly from tools you
-already have.
-</NextDiscovery>
+- Applied to a product state, the untouched qubit's state survives intact,
+  whatever it was.

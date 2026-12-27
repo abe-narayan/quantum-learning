@@ -20,7 +20,7 @@ export const ghzExactProbability: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Running .h(0).cnot(0,1).cnot(1,2) from |000⟩, what is the exact probability of measuring |000⟩?",
+    prompt: "Running .h(0).cnot(0,1).cnot(1,2) from $|000\\rangle$, what is the exact probability of measuring $|000\\rangle$?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -30,21 +30,21 @@ export const ghzExactProbability: NumericProblem = {
     incorrectFeedback: "The GHZ state is an equal superposition of just two terms. Square the amplitude of the all-zeros term; if you answered a smaller fraction, you may have spread the probability across all eight basis states.",
     nearMisses: [
       { value: 0.125, feedback: "1/8 spreads probability over all eight three-qubit outcomes. Six of them have zero amplitude in the GHZ state." },
-      { value: Math.SQRT1_2, tolerance: 0.005, feedback: "1/√2 is the amplitude. Squaring it gives the probability." },
+      { value: Math.SQRT1_2, tolerance: 0.005, feedback: "$1/\\sqrt{2}$ is the amplitude. Squaring it gives the probability." },
     ],
   },
   hints: [
-    { text: "The GHZ state is an equal superposition of |000⟩ and |111⟩ only." },
-    { text: "Each term has amplitude 1/√2." },
+    { text: "The GHZ state is an equal superposition of $|000\\rangle$ and $|111\\rangle$ only." },
+    { text: "Each term has amplitude $1/\\sqrt{2}$." },
     { text: "Square the magnitude of the all-zeros amplitude. Only two terms share the total probability, and they share it equally." },
   ],
   solution: {
-    steps: [{ description: "|000⟩'s amplitude is 1/√2, so P(|000⟩)=0.5 exactly." }],
+    steps: [{ description: "$|000\\rangle$'s amplitude is $1/\\sqrt{2}$, so $P(|000\\rangle) = 0.5$ exactly." }],
     finalAnswer: "0.5",
   },
   explanation: {
     correctIdea: "This is the exact result from runCircuit, distinct from the sampled counts sampleMeasurements would produce with statistical noise around this exact value.",
-    whyCorrect: "The Hadamard splits the amplitude evenly, and the two CNOTs copy that choice onto the other wires without changing its size. |000⟩ keeps amplitude 1/√2, so its probability is exactly one half, with the other half sitting on |111⟩.",
+    whyCorrect: "The Hadamard splits the amplitude evenly, and the two CNOTs copy that choice onto the other wires without changing its size. $|000\\rangle$ keeps amplitude $1/\\sqrt{2}$, so its probability is exactly one half, with the other half sitting on $|111\\rangle$.",
     whyWrong: ["Answering anything other than exactly 0.5 confuses the exact simulation result with a sampled (noisy) result."],
   },
 };

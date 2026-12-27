@@ -4,7 +4,7 @@ import { LazyNoiseExplorer } from "@/components/simulators/noise-explorer/LazyNo
 import { Matrix } from "@/lib/quantum/matrix";
 import { Complex } from "@/lib/quantum/complex";
 import { dephasingChannel, applyChannelRepeatedly } from "@/lib/quantum/openSystems";
-import { DecoherenceBlochDecay } from "@/components/visualizations/DecoherenceBlochDecay";
+import { DecoherenceBlochDecay, DecoherenceTimes } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition"
@@ -21,11 +21,10 @@ export const decoherencePurity = (rho) => rho.mul(rho).trace().re;
 
 export const decoherenceOffDiagonalMagnitude = (rho) => rho.get(0, 1).magnitude();
 
-export const decoherenceNSteps = [0, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30];
+export const decoherenceNSteps = Array.from({ length: 31 }, (_, i) => i);
 
 export const decoherenceOffDiagonalSeries = {
-  label: "Off-diagonal magnitude",
-  color: "accent",
+  label: "off-diagonal magnitude",
   points: decoherenceNSteps.map((n) => ({
     x: n,
     y: decoherenceOffDiagonalMagnitude(
@@ -35,8 +34,7 @@ export const decoherenceOffDiagonalSeries = {
 };
 
 export const decoherencePuritySeries = {
-  label: "Purity",
-  color: "brand",
+  label: "purity",
   points: decoherenceNSteps.map((n) => ({
     x: n,
     y: decoherencePurity(
@@ -55,7 +53,7 @@ export const decoherenceFrames = [
 export const lessonMeta = {
   title: "Decoherence & the Quantum-to-Classical Transition",
   description:
-    "Applying the dephasing channel repeatedly to |+⟩ drives its off-diagonal coherence from 0.5 toward exactly 0 and its purity from 1.0 toward exactly 0.5, maximally mixed: a direct numerical demonstration of why macroscopic superpositions don't survive contact with an environment, using only repeated Kraus-channel application.",
+    "How contact with an environment removes a superposition's coherence, followed step by step.",
   course: "advanced-quantum-mechanics",
   module: "decoherence-and-the-quantum-to-classical-transition",
   order: 1,
@@ -72,62 +70,54 @@ export const lessonMeta = {
       slug: "quantum-hardware/noise-decoherence-and-scaling/sources-of-noise",
       note: "Catalogues where the amplitude-damping and dephasing channels used here come from physically in real devices, and what an engineer can do about each one.",
     },
+    {
+      slug: "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence",
+      note: "Turns the decoherence factor derived here into the measured T1 and T2 times used to rate real qubits, and shows how each is extracted from an experiment.",
+    },
   ],
 };
 
-<LessonHook eyebrow="No observer anywhere in the argument">
-Why don't we see cats in superpositions of alive and dead, or coins spinning in superpositions of heads and tails? Decoherence is the standard, well-established (if partial) answer: a macroscopic system is never fully isolated.
+<LessonHook>
+Why don't we see cats in superpositions of alive and dead, or coins spinning in superpositions of heads and tails? The standard answer, well established though partial, is decoherence: a macroscopic system is never fully isolated.
 </LessonHook>
 
-## The cat question, answered quantitatively
+## The decoherence argument
 
-The previous lesson's <Term id="kraus-operators-cptp-maps">Kraus-channel machinery</Term> is enough to answer the
-cat question quantitatively, and the answer needs no measurement and no
-observer anywhere in it.
+The <Term id="kraus-operators-cptp-maps">Kraus channels</Term> from [Open Quantum Systems and Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) are enough to answer it
+with numbers, and no measurement or observer appears anywhere in the answer.
 
 The argument runs in two parts. First, repeated contact with an
 environment drives a superposition's off-diagonal density-matrix entries
-to zero, which this lesson computes step by step. Second, the rate at
-which that happens scales brutally with size: the more degrees of freedom
-a system has and the more strongly they couple outward, the faster the
-coherence goes. For anything macroscopic the timescale is short enough
-that the superposition was never available to observe in the first place.
+to zero, step by step. Second, the rate at which that happens grows steeply
+with size: the more degrees of freedom a system has and the more strongly
+they couple outward, the faster the coherence goes. For anything macroscopic
+the timescale is short enough that the superposition was never available to
+observe in the first place.
 
-A cat is not protected from superposition by a law forbidding it. It is
-in one for an interval too short to matter.
+No law forbids a cat from being in a superposition. One would lose its
+coherence far too quickly for anyone to see it.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Quantum_Computing%3B_Ion_Trapping_%285941055642%29.jpg"
-  alt="A NIST trapped-ion apparatus: two beryllium ions held roughly 40 micrometers apart above a gold-plated chip trap, surrounded by a copper enclosure and gold wire mesh"
-  caption="Two beryllium ions held about 40 micrometres apart above a gold chip trap at NIST. Trapped ions are among the best-isolated systems available, which makes them the place where decoherence can be turned on deliberately and watched: shield the ions well and coherence survives for seconds, admit stray field noise and the off-diagonal decay computed below becomes a measured curve."
-  credit="Y. Colombe / NIST"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Quantum_Computing;_Ion_Trapping_(5941055642).jpg"
-  license="Public domain (U.S. federal government work)"
-/>
+## Repeated dephasing of a superposition
 
-## Tracking the off-diagonals as they go
+### Off-diagonal coherence under repeated dephasing
 
-### Off-diagonal coherence, tracked numerically
+Take the density matrix of $|+\rangle=\frac1{\sqrt2}(|0\rangle+|1\rangle)$,
+which has both off-diagonal entries $0.5$ and <Term id="von-neumann-entropy-purity">purity</Term> 1, a pure state,
+and apply the dephasing channel from the Kraus-operators lesson
+($\lambda=0.3$) to it over and over.
 
-Starting from $|+\rangle=\frac1{\sqrt2}(|0\rangle+|1\rangle)$'s density
-matrix (off-diagonal entries $\pm0.5$, <Term id="von-neumann-entropy-purity">purity</Term> exactly 1, a pure state),
-consider applying the dephasing channel from the previous lesson
-($\lambda=0.3$) over and over.
-
-The summary at the top of this page already gives away where the purity
-lands. The diagonal is the part it does not mention, so commit to that
-one first: $P(0)$ and $P(1)$ both start at $0.5$, and the channel is
-about to run thirty times.
+Before the numbers, guess what happens to the diagonal. $P(0)$ and $P(1)$
+both start at $0.5$, and the channel is about to run thirty times.
 
 <PredictBeforeReveal
-  question="Under repeated dephasing of |+⟩, what happens to the diagonal entries P(0) and P(1)?"
+  question="Under repeated dephasing of $|+\rangle$, what happens to the diagonal entries $P(0)$ and $P(1)$?"
   options={[
     { label: "Both hold at exactly 0.5 for every application", value: "fixed" },
-    { label: "P(0) climbs toward 1 as the qubit relaxes to |0⟩", value: "relax" },
+    { label: "$P(0)$ climbs toward 1 as the qubit relaxes to $|0\\rangle$", value: "relax" },
     { label: "They drift apart as the coherence leaks away", value: "spread" },
   ]}
   correctValue="fixed"
-  explanation="The dephasing Kraus operators are both diagonal, so the map ρ → (1-λ/2)ρ + (λ/2)ZρZ leaves ρ₀₀ and ρ₁₁ untouched and only flips the sign of the off-diagonals in the second term. Populations never move. Relaxation toward |0⟩ is what amplitude damping does, and it is a different channel."
+  explanation="The dephasing Kraus operators are both diagonal, so the map $\rho \to (1-\lambda/2)\rho  +(\lambda/2)Z\rho Z$ leaves $\rho_{00}$ and $\rho_{11}$ untouched and only flips the sign of the off-diagonals in the second term. Populations never move. Relaxation toward $|0\rangle$ is what amplitude damping does, and it is a different channel."
 />
 
 Applying the channel repeatedly gives:
@@ -143,123 +133,135 @@ Applying the channel repeatedly gives:
 
 Off-diagonal coherence decays geometrically toward $0$, and purity toward
 $0.5$, the maximally mixed state of a single qubit. What is left carries
-no phase information at all, only classical diagonal probabilities.
+no phase information, only classical probabilities on the diagonal.
 
-Note that the decay is geometric rather than sudden: each application
-multiplies the coherence by a fixed factor, so it never reaches zero in
-finitely many steps. In the laboratory this shows up as an exponential
-$T_2$ decay curve, and "decoherence time" always means the time constant
+The decay is geometric, with no sudden step. Each application multiplies the
+coherence by a fixed factor, so it never reaches zero in finitely many
+steps. In the laboratory this shows up as an exponential
+$T_2$ decay curve, and the "decoherence time" is then the time constant
 of that exponential rather than a moment when something switches off.
+Slow, correlated noise can give an envelope that is not exponential, but
+that decay is gradual too.
 
-The table gives six snapshots. The same decay carried out to thirty
-applications, sampled across that range by the same
-`applyChannelRepeatedly` call:
+Carried out to thirty applications, the same decay looks like this:
 
-<InteractiveSection
-  title="The same decay, plotted step by step"
-  description="Off-diagonal magnitude falls geometrically toward 0 while purity falls toward 0.5, the maximally mixed state, for the same dephasing channel (λ=0.3) and starting state |+⟩ as the table above, now followed out to thirty applications rather than stopping at twenty.">
-  <ParametricCurve
-    frames={decoherenceFrames}
-    ariaLabel="Two curves against the number of dephasing applications, 0 to 30, for a qubit starting in |+> with lambda=0.3. Purity starts at 1.0, falls steeply to 0.514 by the fifth application, then flattens onto the dashed reference line at 0.5 without ever crossing below it. Off-diagonal magnitude starts at 0.5 and shrinks by a factor 0.7 per step, passing 0.014 at ten applications and 0.00001 at thirty, approaching zero without arriving."
-    referenceLines={[{ y: 0.5, label: "Maximally mixed (purity 0.5)" }]}
-  />
-</InteractiveSection>
+<ParametricCurve
+  frames={decoherenceFrames}
+  ariaLabel="Two curves against the number of dephasing applications, 0 to 30, for a qubit starting in |+> with lambda=0.3. Purity starts at 1.0, falls steeply to 0.514 by the fifth application, then flattens onto the dashed reference line at 0.5 without ever crossing below it. Off-diagonal magnitude starts at 0.5 and shrinks by a factor 0.7 per step, passing 0.014 at ten applications and 0.00001 at thirty, approaching zero without arriving."
+  referenceLines={[{ y: 0.5, label: "maximally mixed (purity 0.5)" }]}
+  xAxisLabel="dephasing applications n"
+  yAxisLabel="purity, off-diagonal magnitude"
+/>
 
-### What survives: the diagonal
+### The diagonal entries do not change
 
-Throughout, the diagonal entries $P(0)=P(1)=0.5$ never move. Dephasing,
-true to its name, destroys phase while leaving populations alone.
+$P(0)$ and $P(1)$ stay at $0.5$ throughout. Dephasing destroys phase and
+leaves populations alone.
 
-What is left at the end is a density matrix identical, entry for entry,
-to the one describing "the system was in $|0\rangle$ or $|1\rangle$ all
-along and nobody knew which." Not similar to it: identical. No
-measurement whatsoever can distinguish the two, because a density matrix
-fixes every prediction there is.
+At the end the density matrix is identical, entry for entry, to the one for
+"the system was in $|0\rangle$ or $|1\rangle$ all along and nobody knew
+which." No measurement on the system alone can distinguish the two, because
+its density matrix fixes every prediction about it.
 
-That is the quantum-to-classical transition, and it is worth noticing how
-unmysterious the mechanism turned out to be. Nothing collapsed and
-nothing was observed. Phase information moved into correlations with an
-environment nobody is tracking, and tracking is the only thing that could
-have brought it back.
+This is the quantum-to-classical transition. Nothing collapsed and nothing
+was observed. Phase information moved into correlations with an environment,
+and only by tracking that environment could anyone have brought it back.
 
 <InteractiveSection
-  title="Step forward, watch phase die while population stays put"
-  description="Set channel to dephasing, start from |+⟩, step forward. Read purity and P(0),P(1) before you step, then again after several steps, and see which of the three this channel has actually touched. Then run amplitude damping from the same starting state and compare.">
+  title="Watch dephasing and amplitude damping step by step"
+  description="Press Reset to go back to step 0, with the start at $|+\rangle$ and the chance at 0.15. Choose the phase flip (dephasing), which at that chance has $\lambda = 0.3$, and step forward. Note the purity and the arrow's $z$, which fixes $P(0) = (1 + z)/2$ and $P(1)$, before you step and again after several steps, and see which of them this channel has touched. Then run amplitude damping from the same starting state and compare.">
   <LazyNoiseExplorer />
 </InteractiveSection>
 
-The comparison the description above asks for, side by side instead of
-one channel at a time: the same $\lambda=0.3$ dephasing this lesson has
-tracked all along, next to amplitude damping at the same strength,
-both starting from $|+\rangle$ on the equator.
+The [Decoherence](/simulators/noise-explorer) simulator also has its own page,
+where you can start from other states and set your own coupling strengths.
 
-<InteractiveSection title="Two channels, two different fates" description="Both panels start at |+⟩ and apply the same number of channel steps. Both vectors shrink; where each one shrinks toward is the whole comparison. For each panel, read off whether the vector is leaving the equator or staying on it, and translate that into whether the channel is taking phase, population, or both. Same starting point, same step count.">
-  <DecoherenceBlochDecay gamma={0.3} lambda={0.3} maxSteps={16} ariaLabel="A qubit's Bloch vector, starting at |+⟩, shrinking under repeated amplitude damping toward the north pole versus repeated dephasing straight toward the center, at matched strength and step count." />
-</InteractiveSection>
+Here are the two channels side by side, the $\lambda=0.3$ dephasing tracked
+above and amplitude damping at the same strength, both starting from
+$|+\rangle$ on the equator. Both vectors shorten at first. Then the dephased
+one keeps shrinking toward the center, while the damped one lengthens again
+as it nears the north pole. Step both forward and, for each, read off whether
+the vector stays on the equator or leaves it, and decide whether the channel
+is taking phase, population or both.
 
-## Coherence is spread, rather than destroyed
+<DecoherenceBlochDecay gamma={0.3} lambda={0.3} maxSteps={16} ariaLabel="A qubit's Bloch vector, starting at |+⟩, under repeated amplitude damping, where it shortens and then lengthens again toward the north pole, versus repeated dephasing, where it shrinks straight toward the center, at matched strength and step count." />
 
-Environmental interaction does not destroy superposition by any special
-mechanism. It spreads the coherence into correlations with degrees of
-freedom nobody is tracking, and tracing those out is what leaves the
-system's own density matrix without off-diagonal terms. The information
-is not gone from the universe; it is gone from anything the experimenter
-can reach.
+## Where does the coherence go?
 
-The rates involved are what settle the cat. A qubit in a good trap holds
-coherence for seconds. A dust grain in air is struck by molecules
-continuously, each collision recording its position, and the standard
-estimates (Joos and Zeh, 1985) put its coherence time many orders of
-magnitude below anything observable; removing the air leaves thermal
-photons doing the same job more slowly but still far too fast. Macroscopic
-superpositions are not forbidden. They are short-lived beyond any
-possibility of noticing.
+The environment has no special way of destroying superpositions. The
+coherence spreads into correlations with degrees of freedom nobody is
+tracking, and tracing those out leaves the system's own density matrix
+without off-diagonal terms. The information is still in the universe, out of
+the experimenter's reach.
 
-**What decoherence does not do** is explain why a single definite outcome
-is observed. The post-decoherence state is a probabilistic mixture, and a
-mixture is a description of ignorance about which outcome occurred, not
-an account of one occurring. Decoherence converts "both at once" into
-"one of these, unknown"; the step from there to "this one" remains open,
-and this course states that rather than papering over it.
+For the cat, what counts is how fast this happens. A trapped-ion qubit, the
+kind held on the NIST chip below, can keep its coherence for seconds.
 
-## How many applications to reach 0.01
+<ExternalFigure
+  src="/images/photos/quantum-computing-ion-trapping.webp"
+  width={1280}
+  height={874}
+  alt="A NIST trapped-ion apparatus: two beryllium ions held roughly 40 micrometers apart above a gold-plated chip trap, surrounded by a copper enclosure and gold wire mesh"
+  caption="A NIST chip trap, in its copper enclosure, that holds two beryllium ions about 40 micrometers apart above its gold surface. Trapped ions are among the best-isolated systems there are, so decoherence can be turned on in them deliberately and watched. With the ions well shielded, coherence survives for seconds. Let in stray field noise and the off-diagonal decay computed above becomes a measured curve."
+  title="Quantum Computing; Ion Trapping"
+  credit="Y. Colombe / NIST"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Quantum_Computing;_Ion_Trapping_(5941055642).jpg"
+  license="Public domain (U.S. federal government work)"
+  changes="resized"
+/>
+
+A dust grain in air is struck by molecules continuously, each collision
+recording its position, and the standard estimates (Joos and Zeh, 1985) put
+its coherence time many orders of magnitude below anything observable. Take the air away and thermal photons do the same job, more
+slowly but still far too fast. So macroscopic superpositions are allowed,
+and they die too quickly for anyone to notice.
+
+The size of the object and its surroundings change the time enormously. Here
+are standard estimates for a dust grain and a large molecule, each in a
+superposition of two places separated by its own size:
+
+<DecoherenceTimes />
+
+## How many applications to reach 0.01?
 
 **After how many dephasing applications ($\lambda=0.3$) does $|+\rangle$'s
 off-diagonal magnitude first drop below 0.01?**
 
 From the table above: at 10 applications, off-diagonal $\approx0.014$
 (still above 0.01); at 20 applications, $\approx0.0004$ (well below).
-Since each application multiplies the off-diagonal magnitude by exactly
+Since each application multiplies the off-diagonal magnitude by
 $(1-\lambda)=0.7$ (a direct consequence of the dephasing Kraus operators'
 structure), the threshold is crossed at
-$n=\log(0.01/0.5)/\log(0.7)\approx10.9$, i.e. the 11th application,
-directly checkable against `applyChannelRepeatedly`'s engine output.
+$n=\log(0.01/0.5)/\log(0.7)\approx10.97$, i.e. the 11th application,
+where $0.5(0.7)^{11}\approx0.0099$.
 
-## Coherence loss is not outcome selection
+## Does decoherence solve the measurement problem?
 
 <Callout type="mistake">
 **Confusing decoherence with <Term id="wavefunction-collapse">wavefunction collapse</Term>.** Decoherence turns a
-pure superposition into a mixed (probabilistic) state. It does NOT, by
-itself, pick out one definite outcome. The state after full decoherence
-is still "50% this, 50% that," not "definitely this." What actually
-selects one outcome upon measurement remains an open question in the
-foundations of quantum mechanics, not settled by decoherence alone.
+pure superposition into a state that looks like a mixture once the
+environment is traced out. It does not, by itself, pick out one definite
+outcome. The state after full decoherence still reads "50% this, 50%
+that," not "definitely this," and treating that mixture as ignorance about
+which outcome occurred already assumes an outcome the formalism has not
+supplied. What selects one outcome upon measurement is still an open
+question in the foundations of quantum mechanics, and decoherence alone
+does not settle it.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking decoherence only matters for exotic macroscopic superpositions.**
 The same mathematics governs any qubit weakly coupled to any uncontrolled
 environment, and it is the reason quantum computers need both careful
 isolation and error correction. Isolation lengthens the decay constant;
-it cannot make it infinite, which is why error correction is not
-optional.
+it cannot make it infinite, so error correction is still needed.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify that each dephasing application multiplies the off-diagonal
-   magnitude by exactly $(1-\lambda)$, using the Kraus operators from the
-   previous lesson.
+   magnitude by exactly $(1-\lambda)$, using the dephasing Kraus operators
+   from the Kraus-operators lesson.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -276,7 +278,10 @@ optional.
    factor from each side:
 
    $$
-   \left(Z\rho Z\right)_{01} = Z_{00}\,\rho_{01}\,Z_{11} = (+1)\rho_{01}(-1) = -\rho_{01}
+   \begin{aligned}
+   \left(Z\rho Z\right)_{01} &= Z_{00}\,\rho_{01}\,Z_{11} \\
+   &= (+1)\rho_{01}(-1) = -\rho_{01}
+   \end{aligned}
    $$
 
    Substituting into the mixture, the two contributions partly cancel:
@@ -291,10 +296,10 @@ optional.
    $0.5(0.7)^n$: $0.350$, $0.245$, $0.084$ at $n=1,2,5$, which is the
    table.
 
-   Two things fall out of the same formula. The factor of two in
-   $\lambda/2$ is why maximal decay happens at $\lambda=1$ rather than
-   somewhere else, since $1-\lambda$ hits zero there. And the decay is
-   geometric, so the coherence never reaches zero in finitely many steps.
+   The same formula shows two more things. Because of the factor of two in
+   $\lambda/2$, the decay is maximal at $\lambda=1$, where $1-\lambda$ is
+   zero. And the decay is geometric, so the coherence never reaches zero in
+   finitely many steps.
    In the laboratory this is why $T_2$ is quoted as a time constant of an
    exponential and never as a moment when coherence ends.
 
@@ -315,26 +320,23 @@ optional.
    $$
 
    so $\mathcal E(\rho)_{00}=(1-\tfrac\lambda2)\rho_{00}+\tfrac\lambda2
-   \rho_{00}=\rho_{00}$, unchanged. The off-diagonal saw a relative minus
-   sign between the two branches and the diagonal did not, and that single
-   sign is the entire asymmetry.
+   \rho_{00}=\rho_{00}$, unchanged. The off-diagonal picks up a relative
+   minus sign between the two branches and the diagonal doesn't, which
+   accounts for the asymmetry.
 
-   Physically, dephasing is the environment learning *phase* without
-   exchanging *energy*. Nothing about the channel takes the qubit from
+   Physically, dephasing is the environment learning *which state* the
+   qubit is in, $|0\rangle$ or $|1\rangle$, without exchanging *energy*,
+   and that is what destroys the relative phase. Nothing about the channel takes the qubit from
    $|1\rangle$ toward $|0\rangle$, which is why relaxation is a separate
    channel, amplitude damping, with a separate timescale $T_1$. A real
    device measures both, and $T_2\le 2T_1$ because energy loss
    destroys phase as a side effect while phase loss costs no energy.
 
-   The deeper name for what is happening is worth having. The
-   computational basis here is the *pointer basis*: the basis the
+   The computational basis here is called the *pointer basis*: the basis the
    environment is effectively monitoring, whose states are left untouched
-   while everything else decays. Which basis that is depends on the
-   coupling, not on anyone's choice, and it is why the classical world
-   comes out with a definite set of alternatives rather than an arbitrary
-   one. Explaining the selection of the basis is decoherence's real
-   achievement, and the next question is about what it still does not
-   explain.
+   while everything else decays. The coupling decides which basis that is,
+   so the classical world comes out with a definite set of alternatives.
+   Decoherence explains how that basis gets selected.
 
    </details>
 
@@ -345,32 +347,15 @@ optional.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because a mixture is a description of not knowing which outcome
-   obtains, and saying "it is $|0\rangle$ or $|1\rangle$, each with
-   probability one half" is not saying that either one has happened.
+   Because the mixture comes from tracing out an environment that is still
+   entangled with the system, so the full state still contains both
+   branches and nothing in its unitary evolution has picked one.
 
-   The gap is easy to lose because the arithmetic is so convincing. After
-   enough dephasing, $\rho=\tfrac12|0\rangle\langle0|
-   +\tfrac12|1\rangle\langle1|$ is identical, entry for entry, to the
-   density matrix of a coin that was heads or tails all along, and no
-   measurement can tell the two situations apart. That much decoherence
-   genuinely delivers, and it is why nobody sees interference from a cat.
-
-   What it does not deliver is a mechanism producing one result. The
-   evolution that got you here was linear and unitary on system plus
-   environment; nothing anywhere in it ever discarded a branch. The
-   universal state still contains both, now correlated with an environment
-   too large to undo. Reading the resulting mixture as "one of these is
-   real and the others are not" is an additional claim, and it is exactly
-   the claim that different interpretations of quantum mechanics disagree
-   about.
-
-   So the honest ledger: decoherence explains why superpositions are
-   unobservable, why the classical alternatives come in the basis they do,
-   and why the transition is fast enough to be invisible. It does not
-   explain outcome selection, and treating it as if it did is the most
-   common overreach in this subject. The lesson says so above rather than
-   letting the tidy final density matrix imply otherwise.
+   After enough dephasing, $\rho=\tfrac12|0\rangle\langle0|
+   +\tfrac12|1\rangle\langle1|$ matches the density matrix of a coin that was
+   heads or tails all along, and no measurement on the system alone can tell
+   them apart. Saying that one of the two has happened is an extra claim, and
+   the interpretations of quantum mechanics disagree about it.
 
    </details>
 
@@ -397,24 +382,21 @@ optional.
    $0.5+2.5\times10^{-10}$ at $n=30$: approaching $0.5$ and never arriving.
    The table's $0.500$ at ten applications is rounding, not an exact hit.
 
-   The difference between the two cases is the difference between
-   multiplying by zero and multiplying by a number less than one.
-   Repeatedly multiplying by $0.7$ is a geometric sequence, which has no
-   finite step at which it becomes zero; multiplying by $0$ finishes in
-   one step. Nothing qualitative changed in the channel, only the value of
-   one parameter, and the qualitative behaviour changed anyway, which is
-   the usual signature of a limit point rather than a smooth trend.
+   At $\lambda=1$ you multiply by zero and finish in one step. At
+   $\lambda=0.3$ you multiply by $0.7$ again and again, and a geometric
+   sequence has no finite step at which it becomes zero.
 
-   One thing worth being careful about: $\lambda=1$ is the *most*
+   Be careful here: $\lambda=1$ is the *most*
    destructive setting, and it does not mean "always apply $Z$." It means
    applying $Z$ with probability $\lambda/2=\tfrac12$. A channel that
    applied $Z$ with probability $1$ would be the deterministic unitary
    $\rho\to Z\rho Z$, which preserves purity perfectly and destroys no
    coherence at all. Maximal decoherence is maximal *randomness* about
    whether the phase flip happened, not a maximally strong disturbance.
-   That is the same lesson as the previous one's amplitude-damping curve:
-   what mixes a state is the branch nobody tracked, never the size of the
-   kick.
+   The amplitude-damping curve in
+   [Open Quantum Systems and Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators)
+   shows the same thing: a state gets mixed because nobody tracked which
+   branch happened, never because of the size of the kick.
 
    </details>
 
@@ -423,24 +405,10 @@ optional.
 ## Summary
 
 - Repeated dephasing drives $|+\rangle$'s off-diagonal coherence toward 0
-  and its purity toward 0.5, a direct numerical demonstration of
-  decoherence, not an assertion.
-- The diagonal (populations) are unaffected; only phase information is
+  and its purity toward 0.5.
+- The diagonal entries, the populations, are unaffected; only phase information is
   lost, so the resulting state looks exactly like a classical probabilistic
   mixture.
 - Decoherence explains the *loss of quantum coherence*, but does not by
-  itself explain *definite measurement outcomes*, an honest, explicitly
-  stated scope limitation, not a resolved question.
-
-## Mixing in other channels yourself
-
-<NextDiscovery>
-Want to push past a single dephasing channel and mix in amplitude
-damping, different starting states, or your own coupling strengths? The
-full [Noise Explorer](/simulators#noise-explorer) simulator has the same
-engine behind it with a lot more room to experiment.
-
-[The Path Integral Formulation](/lessons/quantum-mechanics/advanced-quantum-mechanics/the-path-integral-formulation) marks a complete change of
-perspective, trading decoherence and density matrices for an entirely
-different (and equivalent) way of formulating quantum mechanics itself.
-</NextDiscovery>
+  itself explain *definite measurement outcomes*, which remains an open
+  question.

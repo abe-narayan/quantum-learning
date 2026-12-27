@@ -1,23 +1,13 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { S_GATE, T_GATE, PAULI_Z } from "@/lib/quantum/gates";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
+import { DistillationMap, DistillationRound } from "@/components/visualizations/lazy";
+import { MagicStateInjection } from "@/components/visualizations/MagicStateInjection";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/fault-tolerance-frontiers/magic-states-and-distillation"
 );
 
-export const tSquaredEqualsS = T_GATE.mul(T_GATE).equals(S_GATE);
-
-export const sSquaredEqualsZ = S_GATE.mul(S_GATE).equals(PAULI_Z);
-
 export const magicStateInputErrorRate = 0.01;
-
-export const fifteenToOneOutputErrorRate = (epsilonIn) => 35 * Math.pow(epsilonIn, 3);
-
-export const magicStateErrorAfterRoundOne = fifteenToOneOutputErrorRate(magicStateInputErrorRate);
-
-export const magicStateErrorAfterRoundTwo = fifteenToOneOutputErrorRate(magicStateErrorAfterRoundOne);
 
 export const distillationAcceptanceProbability = (epsilonIn) => Math.pow(1 - epsilonIn, 15);
 
@@ -25,29 +15,10 @@ export const acceptanceAtRawRate = distillationAcceptanceProbability(magicStateI
 
 export const acceptanceAtTenPercent = distillationAcceptanceProbability(0.1);
 
-export const magicStateDistillationBars = [
-  {
-    label: "ε₀ (raw input)",
-    value: -Math.log10(magicStateInputErrorRate),
-    caption: `ε₀ = ${magicStateInputErrorRate.toExponential(0)}`,
-  },
-  {
-    label: "ε₁ (1 round)",
-    value: -Math.log10(magicStateErrorAfterRoundOne),
-    caption: `ε₁ ≈ ${magicStateErrorAfterRoundOne.toExponential(2)}`,
-  },
-  {
-    label: "ε₂ (2 rounds)",
-    value: -Math.log10(magicStateErrorAfterRoundTwo),
-    caption: `ε₂ ≈ ${magicStateErrorAfterRoundTwo.toExponential(2)}`,
-    highlight: true,
-  },
-];
-
 export const lessonMeta = {
   title: "Magic States and Distillation",
   description:
-    "Why the Gottesman-Knill and Eastin-Knill theorems force every fault-tolerant architecture to treat the T gate as a scarce, purchased resource rather than a free transversal operation, and the real 15-to-1 distillation protocol that manufactures it.",
+    "Why fault-tolerant T gates need specially prepared states, and the 15-to-1 protocol that cleans them up.",
   course: "fault-tolerance-frontiers",
   module: "magic-states-and-distillation",
   order: 4,
@@ -55,44 +26,45 @@ export const lessonMeta = {
   estimatedMinutes: 65,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead", "apex/fault-tolerance-frontiers/surface-codes-in-depth", "apex/fault-tolerance-frontiers/lattice-surgery"],
   objectives: [
-    "State the Gottesman-Knill theorem precisely: circuits built only from Clifford gates (H, S, CNOT) and Pauli measurements can be efficiently simulated classically, so Clifford gates alone are NOT universal for quantum computation, however fault-tolerantly you implement them",
-    "Explain why the surface code admits fault-tolerant Clifford operations (CNOT via lattice surgery, S and H by less direct routes) but NOT a fault-tolerant transversal T gate (a no-go result, the Eastin-Knill theorem, stated precisely)",
-    "Describe magic-state injection and distillation: preparing many noisy copies of a 'magic state' (e.g. the T-state |T⟩ = (|0⟩ + e^(iπ/4)|1⟩)/√2) and using a Clifford-only circuit plus post-selection to purify fewer, higher-fidelity copies, exponentially suppressing error with each distillation round",
+    "State the Gottesman-Knill theorem precisely: circuits built only from Clifford gates (H, S, CNOT) and Pauli measurements can be efficiently simulated classically, so Clifford gates alone are not universal for quantum computation, however fault-tolerantly you implement them",
+    "Explain why the surface code admits fault-tolerant Clifford operations (CNOT via lattice surgery, S and H by less direct routes) but not a fault-tolerant transversal T gate, and state precisely what the Eastin-Knill no-go theorem does and does not forbid",
+    "Describe magic-state injection and distillation: preparing many noisy copies of a 'magic state' (e.g. the $T$-state $|T\\rangle = (|0\\rangle + e^{i\\pi/4}|1\\rangle)/\\sqrt{2}$) and using a Clifford-only circuit plus post-selection to purify fewer, higher-fidelity copies, exponentially suppressing error with each distillation round",
   ],
   related: [
     {
       slug: "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
-      note: "That capstone cited hundreds-to-thousands of physical qubits per logical qubit without saying what most of them are doing; this lesson names the answer, dedicated magic-state factories, and shows why they dominate the count.",
+      note: "That capstone cited hundreds-to-thousands of physical qubits per logical qubit and pointed to a separate block of qubits for non-Clifford gates; this lesson opens that block, the magic-state factory, and shows what it costs.",
     },
   ],
 };
 
-<LessonHook eyebrow="The one gate the code refuses to give you">
-  Clifford gates, no matter how perfectly and fault-tolerantly
-  implemented, can never be more than a classically-simulable
-  subroutine. Universality needs a gate the surface code cannot make
-  transversal, and manufacturing it is expensive enough to dominate the
-  entire computation's resource budget.
+<LessonHook>
+  A fault-tolerant processor that runs only $H$, $S$, CNOT and Pauli
+  measurements, however perfectly, can be simulated efficiently by an
+  ordinary computer. To do more it needs a further gate, usually $T$,
+  which the surface code cannot run transversally, and supplying that
+  gate is expensive enough to shape the resource budget of the whole
+  computation.
 </LessonHook>
 
-## The Gate the CNOT Left Out
+## Why CNOT is not enough for universality
 
-The lattice-surgery lesson ended with a working fault-tolerant CNOT. It
-did not get there through a transversal shortcut: that lesson ruled out
+A fault-tolerant CNOT does not finish a universal gate set.
+[Lattice Surgery](/lessons/apex/fault-tolerance-frontiers/lattice-surgery)
+built its CNOT without a transversal shortcut: it ruled out
 a transversal two-patch gate on a 2D nearest-neighbor layout, where the
 interior qubits of two side-by-side patches have no partners to pair
 with, and built the CNOT from merge and split operations instead. The
 obstruction there is architectural, not code-theoretic; two identical
 CSS blocks do admit a transversal CNOT given the long-range couplings a
-planar chip does not have. It is tempting to assume the rest of a
-universal gate set follows the same way, just more lattice surgery. It
-does not, and the reason is not an
-engineering gap that better decoders or bigger codes will close: it is
-a theorem. The missing piece is the **T gate**, which no Clifford-style
-machinery can supply, and **magic-state distillation** is the field's
-standard answer to that gap.
+planar chip does not have. You might expect the rest of a universal
+gate set to come the same way, with more lattice surgery. A theorem
+rules that out, and better decoders or bigger codes won't get around
+it. The missing piece is the **T gate**, which no amount of Clifford
+machinery can supply, and the standard answer is **magic-state
+distillation**.
 
-## Two No-Go Theorems and the Way Around Them
+## Two no-go theorems and magic states
 
 ### The Gottesman-Knill theorem
 
@@ -111,42 +83,40 @@ already do by hand for 3- and 9-qubit codes, generalized to an efficient
 algorithm (the Aaronson-Gottesman "CHP" algorithm) that scales to
 arbitrarily many qubits.
 
-This has a blunt consequence: **a quantum computer built entirely from
-Clifford gates and Pauli measurements is not doing anything a classical
-computer cannot do just as efficiently.** Fault tolerance can make such a
-device *reliable*, but reliability was never the missing ingredient for
-quantum advantage; non-classicality was. Every syndrome extraction circuit
-in this course's error-correction lessons is, by this theorem, classically
-simulable; none of them, by themselves, could out-compute a classical
-machine at anything. Universality requires stepping outside the Clifford
-group, and the standard way in is the **T gate**,
+As a result, **a quantum computer built entirely from Clifford gates and
+Pauli measurements is not doing anything a classical computer cannot do
+just as efficiently.** Fault tolerance can make such a device
+*reliable*, but what it lacks for quantum advantage is
+non-classicality, and reliability does not supply that. By this theorem,
+every syndrome extraction circuit in the error-correction lessons is
+classically simulable, and none of them by itself could out-compute a
+classical machine at anything. Universality requires stepping outside
+the Clifford group, and the standard way in is the **T gate**,
 $$
 T = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{pmatrix}.
 $$
 Clifford gates together with T form a universal gate set (any unitary can
 be approximated to arbitrary precision by a Clifford+T circuit, the
 Solovay-Kitaev theorem's setting), which is why "how many T gates"
-becomes the right question to ask about an algorithm's real cost.
+becomes the right question to ask about an algorithm's cost.
 
-T is not just *some* non-Clifford gate. It is a specific, minimal step
-outside the Clifford group, and two matrix products say why: $T^2 = S$
-and $S^2 = Z$,
+T is a specific, minimal step outside the Clifford group, as two matrix
+products show, $T^2 = S$ and $S^2 = Z$:
 $$
-T^2 = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/2} \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix} = S, \qquad S^2 = \begin{pmatrix} 1 & 0 \\ 0 & i^2 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = Z,
+\begin{aligned}
+T^2 &= \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/2} \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix} = S, \\[4pt]
+S^2 &= \begin{pmatrix} 1 & 0 \\ 0 & i^2 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = Z.
+\end{aligned}
 $$
-both confirmed entrywise against `src/lib/quantum/gates.ts`'s own
-`T_GATE`, `S_GATE`, and `PAULI_Z` via `Matrix.mul` and `Matrix.equals`:
-`tSquaredEqualsS` is {String(tSquaredEqualsS)} and `sSquaredEqualsZ` is
-{String(sSquaredEqualsZ)}. So T really is "half of S, which is half of
-Z": a single application of T is a strictly finer phase rotation than any
-Clifford gate can produce on its own, which is why it sits outside the
-group Gottesman-Knill covers.
+So T is "half of S, which is half of Z". A single T is a strictly finer
+phase rotation than any Clifford gate can produce on its own, which
+places it outside the group Gottesman-Knill covers.
 
 ### The Eastin-Knill theorem
 
-Given that, one hope remains: maybe some code, if not the planar
-surface code, could make an entire universal gate set transversal, T
-included. The **Eastin-Knill theorem** forecloses this. It states that no
+One might still hope that some other code, if not the planar surface
+code, could make an entire universal gate set transversal, T included.
+The **Eastin-Knill theorem** rules this out. It states that no
 quantum error-correcting code can simultaneously have (a) a **universal**
 set of transversal logical gates and (b) the ability to detect and
 correct arbitrary errors on any single physical qubit. Transversal gates
@@ -154,14 +124,12 @@ are attractive because an error on one physical qubit stays
 confined to the corresponding qubit of each logical block, never
 spreading, which is what makes them fault-tolerant "for free." Eastin-Knill
 says that convenience cannot extend to a full universal gate set on a code
-that still protects against arbitrary single-qubit errors: something has
-to give.
+that still protects against arbitrary single-qubit errors.
 
-For the surface code, the ledger looks like this. **CNOT** is
-fault-tolerant via the merge-and-split protocol the lattice-surgery
-lesson built, needed because the transversal route is closed.
-**S is not transversal on the surface code either.** Real proposals
-reach it by braiding twist defects, by fold-transversal gates that
+On the surface code, **CNOT** is fault-tolerant via the merge-and-split
+protocol the lattice-surgery lesson built, needed because the
+transversal route is closed. **S is not transversal on the surface code
+either.** Proposals reach it by braiding twist defects, by fold-transversal gates that
 exploit the patch's diagonal symmetry, or by injecting and consuming a
 $|Y\rangle$ state; H likewise takes patch deformation or fold tricks
 rather than a qubit-by-qubit circuit. Every one of those routes stays
@@ -169,25 +137,23 @@ inside the Clifford group, so fault-tolerant implementations exist for
 all of it. The **T gate** is different in kind: no amount of
 surface-code engineering, bigger patches, cleverer boundaries, more
 careful lattice surgery, produces a fault-tolerant transversal T gate
-on this code family. That last sentence is a fact about the surface code
-specifically, not a restatement of Eastin-Knill. The theorem forbids a
-*universal* transversal set on any one code; it leaves room for a code
-with a transversal T and no transversal H, and the $[[15,1,3]]$
-Reed-Muller code used in the distillation protocol below is exactly
-that. Which is the whole trick: distillation borrows a transversal T
-from a code that has one, and hands the result to a code that does not.
-A fundamentally different mechanism is required,
-one that does not route the logical T gate through a symmetric,
+on this code family. This is a fact about the surface code specifically,
+and it goes beyond Eastin-Knill. The theorem forbids a *universal*
+transversal set on any one code, and it leaves room for a code with a
+transversal T and no transversal H. The $[[15,1,3]]$ Reed-Muller code
+(15 physical qubits, 1 logical qubit, distance 3) used in the
+distillation protocol below is such a code, and distillation borrows its
+transversal T and hands the result to a code that does not have one. On
+the surface code, the logical T gate has to come from a fundamentally
+different mechanism, one that does not route it through a symmetric,
 transversal circuit at all.
 
-<ResearchConnection title="How the surface code actually gets its Clifford gates" source="Brown, Laubscher, Kesselring & Wootton, Phys. Rev. X 7, 021029 (2017); Moussa, Phys. Rev. A 94, 042316 (2016)" url="https://arxiv.org/abs/1609.04673">
+<ResearchConnection title="How the surface code actually gets its Clifford gates" source="Brown, Laubscher, Kesselring & Wootton, Phys. Rev. X 7, 021029 (2017)" url="https://arxiv.org/abs/1609.04673" more={[{ source: "Moussa, Phys. Rev. A 94, 042316 (2016)", url: "https://arxiv.org/abs/1603.02286" }]}>
   The twist-defect and code-deformation constructions for the full
   Clifford group on planar surface codes are worked out in Brown et
   al.'s unified framework; Moussa's folded-surface-code construction
-  ([arXiv:1603.02286](https://arxiv.org/abs/1603.02286)) gives the
-  fold-transversal alternative. Both are cited here rather than
-  re-derived: the point this lesson needs is only that these routes
-  exist and that all of them stop at the Clifford group.
+  gives the fold-transversal alternative. All of these routes stop at the Clifford
+  group.
 </ResearchConnection>
 
 ### Magic-state injection
@@ -199,20 +165,32 @@ $$
 |T\rangle = \frac{|0\rangle + e^{i\pi/4}|1\rangle}{\sqrt{2}},
 $$
 is prepared as an ordinary, non-fault-tolerant physical qubit. Its
-preparation does not need to be heroic, since its imperfections are
-about to be cleaned up separately by distillation. The injection circuit
-has the structure of a gate-teleportation gadget: a Clifford-only
-controlled operation couples the noisy $|T\rangle$ ancilla to the logical
-data qubit, the ancilla is measured, and depending on the measurement
-outcome a Clifford (Pauli, or S) correction is applied to the data qubit.
-Every step after the ancilla is prepared, the controlled operation, the
-measurement, and the classically-controlled correction, is a Clifford
-operation with a known fault-tolerant implementation on the surface
-code. The one non-Clifford ingredient, the T-ness itself, is
-smuggled in entirely inside the ancilla's initial state. That is why the
-ancilla's fidelity, not the injection circuit, becomes the bottleneck.
+preparation can be rough, because distillation cleans up its
+imperfections separately. The injection circuit has the structure of a
+gate-teleportation gadget: a Clifford-only controlled operation couples
+the noisy $|T\rangle$ ancilla to the logical data qubit, the ancilla is
+measured, and depending on the measurement outcome a Clifford (Pauli, or
+S) correction is applied to the data qubit. In its simplest form the
+operation is a CNOT from the data onto the ancilla, followed by a $Z$
+measurement of the ancilla.
 
-### Distillation: purifying magic states before spending them
+<MagicStateInjection />
+
+To check it, write the data qubit as $|\psi\rangle = a|0\rangle + b|1\rangle$.
+If the ancilla reads 0, the data qubit is left as
+$a|0\rangle + e^{i\pi/4}b|1\rangle$, which is $T|\psi\rangle$. If it reads
+1, the data qubit is left as $T^\dagger|\psi\rangle$ up to an overall
+phase, and applying $S$ turns that into $T|\psi\rangle$, since
+$ST^\dagger = T$.
+
+Every step after the ancilla is prepared (the controlled operation, the
+measurement and the classically controlled correction) is a Clifford
+operation with a known fault-tolerant implementation on the surface
+code. The one non-Clifford ingredient is carried entirely by the
+ancilla's initial state, and that is why the ancilla's fidelity, not the
+injection circuit, becomes the bottleneck.
+
+### Magic-state distillation
 
 A single noisy physical $|T\rangle$ preparation is nowhere near good
 enough to inject directly into a long fault-tolerant computation; its
@@ -220,17 +198,17 @@ error rate sits at the physical, not logical, error rate. **Magic-state
 distillation** fixes this the same way classical repetition codes fix
 noisy bits: combine many noisy copies, using only Clifford operations plus
 post-selection (discarding runs where a syndrome-like check fails), to
-produce fewer, much higher-fidelity copies. The standard, widely-cited
-protocol is the **Bravyi-Kitaev 15-to-1 distillation protocol**, built
+produce fewer, much higher-fidelity copies. The standard protocol is the
+**Bravyi-Kitaev 15-to-1 distillation protocol**, built
 from the quantum Reed-Muller $[[15,1,3]]$ code: it consumes 15 noisy
 $|T\rangle$ copies, each with independent error rate $\epsilon$, and
 outputs 1 copy with error rate
 
 <EquationReveal
   terms={[
-    { id: "eout", symbol: "ε_out", gloss: "Error rate of the single purified magic state that comes out of one distillation round." },
-    { id: "ein", symbol: "ε_in", gloss: "Error rate shared by each of the 15 noisy input copies." },
-    { id: "35", symbol: "35", gloss: "Leading-order coefficient specific to the [[15,1,3]] Reed-Muller-code-based protocol, not a universal constant." },
+    { id: "eout", symbol: "$\\epsilon_{\\text{out}}$", gloss: "error rate of the single purified magic state that comes out of one distillation round," },
+    { id: "ein", symbol: "$\\epsilon_{\\text{in}}$", gloss: "error rate shared by each of the 15 noisy input copies," },
+    { id: "35", symbol: "$35$", gloss: "leading-order coefficient specific to the [[15,1,3]] Reed-Muller-code-based protocol, not a universal constant." },
   ]}
 >
   $$
@@ -238,112 +216,69 @@ outputs 1 copy with error rate
   $$
 </EquationReveal>
 
-to leading order in small $\epsilon$, a **cubic suppression**
-taken directly from the literature (Bravyi & Kitaev, confirmed in
-later resource-estimation work on Reed-Muller-code-based factories). The
-coefficient is cited here; re-deriving it from the full 15-qubit
-stabilizer circuit is a longer exercise than this lesson takes on.
+This holds to leading order in small $\epsilon$. The **cubic
+suppression** and the coefficient are taken from the literature (Bravyi
+& Kitaev, confirmed in later resource-estimation work on
+Reed-Muller-code-based factories).
 
 <ResearchConnection title="The 15-to-1 magic-state distillation protocol" source="Bravyi & Kitaev, Phys. Rev. A 71, 022316 (2005)" url="https://arxiv.org/abs/quant-ph/0403025">
-  The cubic suppression cited above, and the [[15,1,3]] Reed-Muller-code
-  construction that produces it, is confirmed in later resource-estimation
-  work on Reed-Muller-code-based factories. This is the protocol most
-  fault-tolerant architecture proposals still budget T gates against
-  today.
+  The source of the cubic suppression and of the [[15,1,3]]
+  Reed-Muller-code construction that produces it. Later factory designs
+  are measured against this protocol, even when they build a different
+  one.
 </ResearchConnection>
 
-Running a Clifford-only circuit on 15
-noisy inputs, with post-selection on a stabilizer-style check, to purify
-1 higher-fidelity output is the same "detect, don't blindly trust"
-logic as every syndrome-measurement circuit elsewhere in this course,
-applied here to a resource state instead of a data qubit.
+This is the logic of syndrome measurement applied to a resource state
+instead of a data qubit: run a Clifford-only circuit on 15 noisy inputs,
+check the result, and keep the output only if the check passes.
 
-### The factory, drawn: one round of 15-to-1 distillation
+### One round of 15-to-1 distillation
 
-Every arithmetic step above has a physical picture behind it: 15
-independently-prepared noisy $|T\rangle$ copies go in, a Clifford-only
-circuit checks them against the $[[15,1,3]]$ Reed-Muller code's
-stabilizers and discards every run that fails the check, and exactly 1
-higher-fidelity $|T\rangle$ copy comes out the other side. No
-non-Clifford operation ever appears inside that box: the distillation
-circuit itself is built entirely from the same Clifford gates and Pauli
-measurements Gottesman-Knill already covers; only the *raw material*
+In one round, 15 independently prepared noisy $|T\rangle$ copies go in,
+and a Clifford-only circuit checks them against the $[[15,1,3]]$
+Reed-Muller code's stabilizers. A run that fails a check is discarded,
+and a run that passes hands on one higher-fidelity $|T\rangle$ copy. The
+circuit is built entirely from the same Clifford gates and Pauli
+measurements Gottesman-Knill already covers, so only the *raw material*
 going in and coming out is non-Clifford.
 
-<ScrollableFigure label="One round of 15 to 1 magic state distillation, from fifteen noisy T states to one improved copy">
-  <svg width={720} height={230} viewBox="0 0 720 230" role="img" aria-label="Diagram of one round of 15-to-1 magic state distillation. Fifteen small square icons labeled T, each with error rate epsilon approximately 0.01, feed via an arrow into a central box labeled 15-to-1 distillation circuit: Clifford gates only, plus a Reed-Muller 15,1,3 stabilizer check, post-select and discard on a failed check. A second arrow leads from that box to a single output square labeled T, with error rate epsilon approximately 3.5 times 10 to the minus 5, a cubic improvement. A caption below notes that feeding 15 of this round's outputs into a second copy of the same circuit drives the error down again to about 1.5 times 10 to the minus 12.">
-    <text x={110} y={22} textAnchor="middle" className="fill-foreground text-[12px] font-semibold">15 noisy copies</text>
-    {Array.from({ length: 15 }).map((_, i) => {
-      const col = i % 5;
-      const row = Math.floor(i / 5);
-      const x = 40 + col * 38;
-      const y = 40 + row * 38;
-      return (
-        <g key={i}>
-          <rect x={x} y={y} width={26} height={26} rx={4} className="fill-muted-foreground/10 stroke-muted-foreground" strokeWidth={1.5} />
-          <text x={x + 13} y={y + 17} textAnchor="middle" className="fill-muted-foreground text-[10px] font-mono">T</text>
-        </g>
-      );
-    })}
-    <text x={110} y={166} textAnchor="middle" className="fill-muted-foreground text-[10px] font-mono">each: ε ≈ 0.01</text>
+The four checks show where the cube comes from. One faulty input, or any
+pair of them, makes at least one check read 1, and so the run is thrown
+out. Of the 455 ways to choose three faulty inputs, 35 pass all four
+checks and spoil the output, and those 35 are the coefficient in
+$35\epsilon^3$.
 
-    <defs>
-      <marker id="magic-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 z" className="fill-border" />
-      </marker>
-    </defs>
+<DistillationRound />
 
-    <line x1={228} y1={98} x2={288} y2={98} className="stroke-border" strokeWidth={2} markerEnd="url(#magic-arrow)" />
-
-    <rect x={293} y={48} width={190} height={100} rx={10} className="fill-brand/10 stroke-brand" strokeWidth={2} />
-    <text x={388} y={76} textAnchor="middle" className="fill-brand text-[11px] font-semibold">15-to-1 distillation</text>
-    <text x={388} y={94} textAnchor="middle" className="fill-muted-foreground text-[9.5px]">Clifford gates only +</text>
-    <text x={388} y={108} textAnchor="middle" className="fill-muted-foreground text-[9.5px]">[[15,1,3]] stabilizer check</text>
-    <text x={388} y={128} textAnchor="middle" className="fill-accent text-[9.5px] font-medium">post-select: discard on failure</text>
-
-    <line x1={483} y1={98} x2={543} y2={98} className="stroke-border" strokeWidth={2} markerEnd="url(#magic-arrow)" />
-
-    <rect x={553} y={80} width={36} height={36} rx={5} className="fill-brand/20 stroke-brand" strokeWidth={2} />
-    <text x={571} y={103} textAnchor="middle" className="fill-brand text-[12px] font-mono font-semibold">T</text>
-    <text x={571} y={138} textAnchor="middle" className="fill-foreground text-[11px] font-semibold">1 purified copy</text>
-    <text x={571} y={156} textAnchor="middle" className="fill-muted-foreground text-[10px] font-mono">ε ≈ 3.5×10⁻⁵</text>
-
-    <text x={360} y={196} textAnchor="middle" className="fill-muted-foreground text-[9.5px]">Feeding 15 of this round's outputs into a second copy of this</text>
-    <text x={360} y={211} textAnchor="middle" className="fill-muted-foreground text-[9.5px]">same circuit drives the error down again, to about 1.5×10⁻¹².</text>
-  </svg>
-</ScrollableFigure>
-
-<div className="not-prose mt-2 text-center text-xs text-muted-foreground">
-  One round of 15-to-1 distillation: 15 noisy magic states go in, a
-  Clifford-only circuit checks and discards, and one higher-fidelity copy
-  comes out. This is the physical mechanism behind the ε collapse charted below.
-</div>
-
-## What Distillation Actually Trades
+## The resource cost of magic-state distillation
 
 <InsightBlock>
   Distillation doesn't make T gates free. It trades many noisy copies
-  for one clean enough to spend, and that trade is usually the single
-  largest cost in the entire fault-tolerant computation.
+  for one clean enough to spend, and that trade is one of the major
+  costs of a fault-tolerant computation.
 </InsightBlock>
 
-Magic-state distillation is not a footnote. By wide consensus in the
-fault-tolerant-computing literature, it is the **single largest resource
-cost** in most realistic architecture proposals. A "magic-state factory,"
-a dedicated region of a fault-tolerant chip continuously running
+A "magic-state factory" is a
+dedicated region of a fault-tolerant chip that continuously runs
 distillation rounds to keep a supply of high-fidelity T-states flowing to
-the computation, often dominates both the *total physical qubit count*
-and the *total runtime* of a fault-tolerant algorithm, more than the
-logical qubits actually doing the "real" computation. This is why
-the number of T gates an algorithm needs (its **T-count**) becomes the key
-resource-counting question in practice, the subject this course's own
-capstone lesson, **Capstone: Resource Estimation for a Real Algorithm**,
-takes up directly, and the same question the separate Simulation &
-Compilation Frontiers course's Clifford+T synthesis and resource-counting
-lesson treats as its central concern. Every number in that later
-accounting traces back to the cubic-suppression arithmetic below.
+the computation, and in many early architecture estimates it was the
+largest single cost. How large its share is depends on the architecture
+and on the size of the algorithm.
+[Litinski (2019)](https://arxiv.org/abs/1905.06903) argued that
+distillation run at smaller code distances is far cheaper than its
+reputation, and in
+[Gidney's 2025 estimate](https://arxiv.org/abs/2505.15917) for factoring
+RSA-2048, which grows its T-states by magic-state cultivation before
+distilling them, the factories take only about a tenth of the physical
+qubits. The rate at which they deliver states still paces that machine's
+arithmetic. So the number of T gates an algorithm needs (its
+**T-count**) remains a key resource-counting question in practice. The
+[resource-estimation capstone](/lessons/apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm)
+takes it up directly, and it is the central concern of the Clifford+T
+synthesis and resource-counting lesson in the separate Simulation &
+Compilation Frontiers course.
 
-## One Round of 15-to-1, Costed
+## Output error after one and two rounds
 
 **Starting from a raw magic-state error rate $\epsilon_0 = 0.01$ (one
 physical qubit in a hundred prepared wrong, a realistic order of magnitude
@@ -352,14 +287,14 @@ one round of 15-to-1 distillation, and after a second round applied to
 the first round's output.**
 
 <PredictBeforeReveal
-  question="Raw error rate ε₀ = 0.01 (1 in 100), and one round of 15-to-1 distillation suppresses error cubically: the output error is about 35 times the input error cubed. Roughly what order of magnitude should the output error land at?"
+  question="Raw error rate $\epsilon_0 = 0.01$ (1 in 100), and one round of 15-to-1 distillation suppresses error cubically: the output error is about 35 times the input error cubed. Roughly what order of magnitude should the output error land at?"
   options={[
-    { label: "About 1 in 1,000 (10⁻³)", value: "e-3" },
-    { label: "About 1 in 30,000 (10⁻⁵)", value: "e-5" },
-    { label: "About 1 in 10,000,000 (10⁻⁷)", value: "e-7" },
+    { label: "About 1 in 1,000 $(10^{-3})$", value: "e-3" },
+    { label: "About 1 in 30,000 $(10^{-5})$", value: "e-5" },
+    { label: "About 1 in 10,000,000 $(10^{-7})$", value: "e-7" },
   ]}
   correctValue="e-5"
-  explanation="35 × (0.01)³ = 35 × 10⁻⁶ = 3.5×10⁻⁵, about 1 in 30,000: well past what a naive linear suppression would give (1 in 1,000), but nowhere near 10⁻⁷ either. The cube is doing real work, though it takes a second round, computed below, to reach the far smaller error rates a long computation actually needs."
+  explanation="$35\times (0.01)^3 = 35\times  10^{-6} = 3.5\times 10^{-5}$, about 1 in 30,000. That is well past what linear suppression would give (1 in 1,000) and still far from $10^{-7}$. It takes a second round, computed below, to reach the much smaller error rates a long computation needs."
 />
 
 Using $\epsilon_{\text{out}} \approx 35\,\epsilon_{\text{in}}^3$:
@@ -372,60 +307,58 @@ Using $\epsilon_{\text{out}} \approx 35\,\epsilon_{\text{in}}^3$:
   </DerivationStep>
   <DerivationStep annotation="Feed round 1's output back into a second copy of the same protocol.">
     $$
-    \epsilon_2 = 35 \times (\epsilon_1)^3 = 35 \times (3.5\times10^{-5})^3 \approx 1.50\times10^{-12}
+    \begin{aligned}
+    \epsilon_2 &= 35 \times (\epsilon_1)^3 = 35 \times (3.5\times10^{-5})^3 \\
+    &\approx 1.50\times10^{-12}
+    \end{aligned}
     $$
   </DerivationStep>
 </DerivationSteps>
 
 One round already takes a 1-in-100 error rate to roughly 1-in-30,000. A
 second round, feeding round 1's output back into the same protocol, takes
-it to roughly 1-in-700-billion. This is the double-exponential shape a
-cubic recursion always produces: $\epsilon_0 \to C\epsilon_0^3 \to
-C(C\epsilon_0^3)^3 = C^4\epsilon_0^9 \to \cdots$, the exponent on
-$\epsilon_0$ itself triples each round. That is the concrete
-reason "just a couple of distillation rounds" is enough to reach
-the extremely low logical error rates a long fault-tolerant computation
-needs, at the cost of the 15-to-1 (and $15^2$-to-1 for two rounds) qubit
-overhead the factory has to pay for it.
+it to roughly 1-in-700-billion. A cubic recursion always has this
+double-exponential shape, $\epsilon_0 \to C\epsilon_0^3 \to
+C(C\epsilon_0^3)^3 = C^4\epsilon_0^9 \to \cdots$, with the exponent on
+$\epsilon_0$ tripling each round. A couple of distillation rounds are
+therefore enough to reach the extremely low logical error rates a long
+fault-tolerant computation needs, and the factory pays for it in input
+states, 15 per output for one round and $15^2$ for two.
 
-<InteractiveSection title="Watch the error rate collapse" description="Each bar's height is -log10(error rate), so taller means better (fewer errors), on a fixed axis running to 12 orders of magnitude. The caption above each bar shows the actual error rate. Two rounds of 15-to-1 distillation take a 1% raw error rate to roughly one part in 700 billion.">
-  <BarChart
-    bars={magicStateDistillationBars}
-    maxValue={12}
-    ariaLabel="Bar chart of -log10(error rate) after 0, 1, and 2 rounds of 15-to-1 magic state distillation, starting from epsilon_0 = 0.01, on a fixed axis whose full height is 12 orders of magnitude: bars rise from about 2 to about 4.5 to about 11.8, showing the cubic suppression compounding each round"
-  />
-</InteractiveSection>
+### What the cubic formula leaves out
 
-### Three things $\epsilon_{\text{out}}\approx35\epsilon_{\text{in}}^3$ leaves out
+The formula gives the protocol's leading-order output error *given that
+the round succeeded*. Three costs sit outside it, and a real factory
+spends its budget on each of them.
 
-The formula is the protocol's leading-order output error *given that the
-round succeeded*. Three separate costs live outside it, and each one is
-where a real factory's budget actually goes.
-
-**Post-selection is not free.** The round succeeds only when the
+**Post-selection discards runs.** The round succeeds only when the
 stabilizer check passes, which to leading order requires none of the 15
 inputs to have failed: acceptance probability roughly
 $(1-\epsilon_{\text{in}})^{15}$, or about
 {(acceptanceAtRawRate * 100).toFixed(0)}% at
-$\epsilon_{\text{in}}=0.01$. That is comfortable. At
+$\epsilon_{\text{in}}=0.01$, which is comfortable. At
 $\epsilon_{\text{in}}=0.1$ it falls to about
-{(acceptanceAtTenPercent * 100).toFixed(0)}%, so the factory discards
+{(acceptanceAtTenPercent * 100).toFixed(0)}%, and the factory discards
 four runs in five to produce each output.
 
-Throughput is not the only thing degrading at that input rate, and
-blaming post-selection alone would misplace the cause. The cubic law
-itself is losing its grip: $35\epsilon^3$ buys a
+Throughput is not the only thing that suffers at that input rate. The
+cubic law itself weakens: $35\epsilon^3$ is a
 $286$-fold suppression at $\epsilon_{\text{in}}=0.01$ ($10^{-2}$ down to
-$3.5\times10^{-5}$) but under a $3$-fold suppression at
-$\epsilon_{\text{in}}=0.1$ ($10^{-1}$ down to $3.5\times10^{-2}$). The
-reason is that the protocol has a break-even point at
-$35\epsilon^3=\epsilon$, i.e. $\epsilon^*=1/\sqrt{35}\approx0.17$, above
-which a round makes the state *worse*. An input rate of $0.1$ is already
-most of the way there, so the round is paying five-to-one in discarded
-states for a factor of three. Raw injected magic states have to start
-well below $\epsilon^*$, not merely below it, for the same reason
-hardware has to sit well below the error-correction threshold rather
-than just under it.
+$3.5\times10^{-5}$), but at $\epsilon_{\text{in}}=0.1$ the exact
+Bravyi-Kitaev expression, of which $35\epsilon^3$ is only the leading
+term, gives barely a $2$-fold suppression ($10^{-1}$ down to about
+$4.8\times10^{-2}$). The protocol has a break-even point, where a round
+returns exactly the error it was given. The exact expression puts it at
+$\epsilon^*\approx0.141$, above which a round makes the state *worse*
+(solving the leading-order $35\epsilon^3=\epsilon$ instead would give
+$0.17$, which is too high). An input rate of $0.1$ is already most of the
+way there, so the round discards about four runs in five for a factor of
+two. Raw injected magic states have to start
+well below $\epsilon^*$, for the same reason hardware has to sit well
+below the error-correction threshold. Drag the input error below and
+watch where the two rounds end up on either side of break-even.
+
+<DistillationMap />
 
 **The inputs must fail independently.** The $\epsilon^3$ exponent counts
 the minimum number of input faults that can survive the check
@@ -436,12 +369,17 @@ correlated input error degrades the exponent rather than the constant.
 This is the same assumption the threshold theorem's own two-fault
 counting makes, one level up.
 
-**The 15 inputs are 15 logical patches.** Each noisy $|T\rangle$ has to
-be injected into a protected patch before the Clifford circuit can act
-on it, so a single round's qubit cost is 15 patches at whatever code
-distance the factory runs at, plus routing. This course's own capstone
-computes exactly that number and finds the factory dominating the total,
-which is a consequence of this line, not of the error formula.
+**The inputs occupy patches.** Each noisy $|T\rangle$ has to be
+injected into the code before the Clifford circuit can act on it. The
+simplest accounting holds all 15 at once: 15 patches at whatever code
+distance the factory runs at, plus routing. Compiled layouts are leaner,
+since the same protocol can be run on 5 logical qubits that consume the
+noisy states one at a time
+([Litinski 2019](https://arxiv.org/abs/1905.06903)). The
+[capstone](/lessons/apex/fault-tolerance-frontiers/capstone-resource-estimation-for-a-real-algorithm)
+takes the 15-patch picture as a simple, pessimistic model, and the large
+factory share it finds comes from that choice, not from the error
+formula.
 
 <ResearchConnection
   title="Distillation with the overhead taken seriously"
@@ -451,13 +389,12 @@ which is a consequence of this line, not of the error formula.
   A family of triorthogonal-code distillation protocols with
   substantially lower qubit overhead than 15-to-1, parameterized so that
   the input-to-output ratio and the error suppression can be traded
-  against each other. The reason to read it after this lesson is that it
-  reframes distillation as an optimization over protocols rather than a
-  single fixed recipe, which is how resource estimates actually treat it:
-  15-to-1 is the canonical example and rarely the cheapest choice.
+  against each other. It treats distillation as an optimization over
+  protocols, which is also how resource estimates treat it: 15-to-1 is
+  the standard example and rarely the cheapest choice.
 </ResearchConnection>
 
-## Wishful Thinking About T Gates
+## Common mistakes about T gates
 
 <Callout type="mistake">
 **Concluding that because Clifford gates are "free" fault-tolerantly, a
@@ -469,17 +406,21 @@ transversal gate set and full single-qubit error correction.
 State it carefully, though, because the tempting stronger version is
 false. Eastin-Knill does **not** say that T can never be transversal on
 a code that corrects arbitrary single-qubit errors. The $[[15,1,3]]$
-Reed-Muller code, the very code the distillation protocol below is built
+Reed-Muller code, the very code the distillation protocol above is built
 from, has a transversal T at distance 3. What it lacks is a transversal
 H, so its transversal gate set is not universal and the theorem is
 satisfied. The correct pair of claims is: no code makes a *universal*
 set transversal (Eastin-Knill, general), and the *surface code*
 specifically has no transversal T (a fact about this code family, not a
-corollary of the theorem). Both are why an entirely different mechanism,
-magic-state injection fed by a distillation factory, is needed here.
+corollary of the theorem). Together they are why an entirely different
+mechanism is needed here, and the standard one is magic-state injection
+fed by a distillation factory. It is not the only route to universality:
+some schemes instead switch between codes whose transversal gates
+complement each other, and use no distillation at all
+([Paetznick and Reichardt 2013](https://arxiv.org/abs/1304.3709)).
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating the $35\epsilon^3$ coefficient as an exact, universal law.**
 It is the leading-order behavior of one specific, widely-used protocol
 (15-to-1 distillation via the $[[15,1,3]]$ Reed-Muller code) in the
@@ -490,7 +431,7 @@ suppression per round, is robust; the specific coefficient 35 is specific
 to this protocol.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does the Gottesman-Knill theorem apply to every syndrome-extraction
    circuit in the error-correction course, and what does that
@@ -501,7 +442,7 @@ to this protocol.
    <summary>Answer</summary>
 
    Because a syndrome-extraction circuit contains nothing but Clifford
-   gates and Pauli measurements, and that is the exact hypothesis
+   gates and Pauli measurements, and that is the hypothesis
    Gottesman-Knill needs.
 
    Go through the parts. The ancilla starts in $|0\rangle$ or
@@ -513,45 +454,43 @@ to this protocol.
    circuits with Pauli feedforward stay inside the theorem's scope.
    Nothing in that list ever leaves the stabilizer formalism, so the
    whole history is trackable through a tableau of $2n$ Pauli generators
-   and updated in $O(n^2)$ work per gate.
+   and updated in $O(n)$ work per Clifford gate (and $O(n^2)$ per
+   measurement).
 
-   **The implication is uncomfortable and worth stating flatly: error
-   correction, by itself, cannot demonstrate quantum advantage.** A
-   surface-code memory of any distance, running any number of rounds,
-   with any decoder, is a classically simulable process. Not "hard to
-   simulate but possible," genuinely efficient to simulate.
+   **It follows that error correction, by itself, cannot demonstrate
+   quantum advantage.** A surface-code memory of any distance, running
+   any number of rounds, with any decoder, is a classically simulable
+   process, and an efficient one to simulate.
 
-   That is not a defect in the code. A memory's job is to preserve a
-   qubit, not to compute with it, and it does that job. But it settles
-   what the rest of this lesson is for. Any computation that a classical
-   machine cannot follow must contain at least one non-Clifford
-   operation, and on the surface code the cheapest such operation is $T$,
-   which the code cannot perform transversally. The magic-state factory
-   is not an optimization. It is the only place in the whole architecture
-   where anything classically hard happens, and everything else exists to
-   protect it.
+   That is no defect in the code, since a memory's job is to preserve a
+   qubit and it does that job. It does show why magic states are needed.
+   Any computation that a classical machine cannot follow must contain at
+   least one non-Clifford operation, and on the surface code the cheapest
+   such operation is $T$, which the code cannot perform transversally. The
+   magic states are the only non-Clifford ingredient in the whole
+   architecture, which is what puts the computation beyond this theorem,
+   and the factory and everything around it exist to deliver them intact.
 
-   Two consequences worth carrying.
-
-   The useful one: because these circuits are simulable, a hardware group
-   can simulate its own surface-code experiment classically, at full
-   size, and check the decoder against ground truth. Decoder training and
+   Two consequences follow. One is useful: because these circuits are
+   simulable, a hardware group can simulate its own surface-code
+   experiment classically, at full size, and check the decoder against
+   ground truth. Decoder training and
    benchmarking depend on exactly this. A regime you cannot simulate is a
    regime you cannot validate.
 
-   The skeptical one: "we ran a distance-7 surface code" is never by
-   itself an advantage claim, however impressive the engineering. Reading
-   a claim for the non-Clifford content is a habit the Research Methods
-   course turns into a checklist.
+   The other is a warning: "we ran a distance-7 surface code" is never by
+   itself an advantage claim, however impressive the engineering. The
+   Research Methods course makes reading a claim for its non-Clifford
+   content part of a checklist.
 
-   **One honest caveat.** The simulability argument covers the circuit
+   **One caveat.** The simulability argument covers the circuit
    and Pauli noise. Stochastic Pauli and depolarizing errors keep the
    state a mixture of stabilizer states, so they cost nothing. Coherent
    over-rotations and amplitude damping do not, and a fully realistic
-   noise model is not exactly stabilizer-simulable. This is a real reason
+   noise model is not exactly stabilizer-simulable. This is one reason
    circuit-level surface-code simulations are almost always run with
    Pauli-twirled noise: the twirl is what keeps the simulation tractable,
-   and it is an approximation, not a free move.
+   and it is an approximation.
 
    </details>
 
@@ -568,15 +507,18 @@ to this protocol.
    arbitrary error on any single physical qubit. No nontrivial code has
    both.
 
-   The surface code escapes on both conditions independently, and it is
-   worth seeing that each escape would be sufficient on its own.
+   The surface code satisfies condition (b), so its fault-tolerant
+   Cliffords must fail condition (a). They do, for two independent
+   reasons, either of which would be sufficient on its own.
 
-   **The Clifford group is not universal.** Gottesman-Knill is the proof:
-   a gate set whose circuits are efficiently classically simulable cannot
-   generate arbitrary unitaries. So "the surface code has every Clifford
+   **The Clifford group is not universal.** Gottesman-Knill is the reason:
+   a gate set whose circuits are efficiently classically simulable is not
+   expected to approximate arbitrary unitaries, and in fact the Clifford
+   group is finite, so it cannot. So "the surface code has every Clifford
    gate fault-tolerantly" is not the forbidden statement. The forbidden
-   statement would add one non-Clifford gate to that list. Eastin-Knill
-   is precisely the theorem that the last gate is the expensive one.
+   statement would be that one more, non-Clifford gate is transversal
+   alongside them. Eastin-Knill says that whatever completes the set
+   cannot come that way.
 
    **Most of those Cliffords are not transversal anyway.** The theorem is
    about transversal gates specifically, meaning a gate applied
@@ -588,18 +530,15 @@ to this protocol.
    say about them, because it constrains one mechanism rather than one
    outcome.
 
-   The distinction those two escapes protect is the one the whole field
-   is organized around. **Eastin-Knill does not say a fault-tolerant
-   universal gate set is impossible.** It says a *transversal* one is.
-   Every real architecture is the response: take a set of gates that are
-   cheap by some mechanism, and pay separately, and heavily, for one gate
-   outside it.
+   **Eastin-Knill does not say a fault-tolerant universal gate set is
+   impossible.** It says a *transversal* one is, and every architecture
+   responds in the same way, taking a set of gates that are cheap by some
+   mechanism and paying separately, and heavily, for one gate outside it.
 
-   **The wrong turn** is compressing the theorem into "$T$ cannot be
-   transversal on a code that corrects errors." That is false, and the
-   counterexample is sitting inside this very lesson. The $[[15,1,3]]$
-   Reed-Muller code has distance 3, so it corrects an arbitrary
-   single-qubit error, and it has a transversal $T$. What it does not
+   Don't compress the theorem into "$T$ cannot be transversal on a code
+   that corrects errors". That is false, and the $[[15,1,3]]$ Reed-Muller
+   code is a counterexample. It has distance 3, so it corrects an
+   arbitrary single-qubit error, and it has a transversal $T$. What it does not
    have is a transversal $H$, so its transversal set is not universal and
    the theorem is satisfied. Distillation is built out of exactly that
    asymmetry: it borrows a transversal $T$ from a code that has one and
@@ -626,14 +565,17 @@ to this protocol.
    that output into a second round and
 
    $$
-   \epsilon_2 = 35\,(3.5\times10^{-5})^3 = 35\times4.2875\times10^{-14} = 1.50\times10^{-12},
+   \begin{aligned}
+   \epsilon_2 &= 35\,(3.5\times10^{-5})^3 \\
+   &= 35\times4.2875\times10^{-14} \\
+   &= 1.50\times10^{-12},
+   \end{aligned}
    $$
 
-   comfortably below $10^{-10}$. So two, and two is forced: one is not
+   comfortably below $10^{-10}$. Two is the minimum, since one is not
    enough and the count only takes whole numbers.
 
-   The closed form is worth having, since it makes the arithmetic a
-   one-liner for any target. Each round cubes the error and multiplies by
+   A closed form makes the arithmetic a one-liner for any target. Each round cubes the error and multiplies by
    $C=35$, so after $r$ rounds
 
    $$
@@ -641,38 +583,39 @@ to this protocol.
    $$
 
    At $r=2$ that is $35^4\times(10^{-2})^9 = 1{,}500{,}625\times10^{-18}
-   = 1.50\times10^{-12}$, matching the step-by-step value exactly.
+   = 1.50\times10^{-12}$, matching the step-by-step value.
 
-   **Notice how badly two rounds overshoot.** The requirement was
-   $10^{-10}$ and the factory delivers $1.5\times10^{-12}$, about 67
-   times better than asked. That waste is structural, not sloppy: a
-   cubic recursion offers $3.5\times10^{-5}$ or $1.5\times10^{-12}$ and
-   nothing between them, so a factory built from one fixed protocol
-   almost always pays for an accuracy nobody requested. It is the main
+   **Two rounds overshoot by a lot.** The requirement was $10^{-10}$ and
+   the factory delivers $1.5\times10^{-12}$, about 67 times better than
+   asked. The waste comes from the cubic recursion itself, which offers
+   $3.5\times10^{-5}$ or $1.5\times10^{-12}$ and nothing in between, and a
+   factory built from one fixed protocol almost always pays for accuracy
+   nobody requested. It is the main
    argument for the tunable protocol families cited above, where the
    input-to-output ratio and the suppression can be traded against each
    other and a design can land near its target instead of far past it.
 
-   **What two rounds actually cost.** Fifteen inputs per output per
-   round makes $15^2=225$ raw states per distilled output if every run
-   passed the check, and they do not. Acceptance is roughly
+   **What two rounds cost.** Fifteen inputs per output per round makes
+   $15^2=225$ raw states per distilled output if every run passed the
+   check, and they do not. Acceptance is roughly
    $(1-\epsilon_{\text{in}})^{15}$, which is $0.99^{15}=0.860$ in round 1
-   and $0.9995$ in round 2, since round 2's inputs are already clean. So
-   the real figure is about
+   and $0.9995$ in round 2, since round 2's inputs are already clean.
+   That brings the figure to about
 
    $$
    \frac{15}{0.9995}\times\frac{15}{0.860} \approx 262
    $$
 
-   raw $|T\rangle$ preparations per output, and 15 protected patches held
-   at the working code distance while each round runs. Almost all of the
-   loss sits in round 1, which is a general feature: post-selection is
-   expensive exactly once, at the dirtiest stage.
+   raw $|T\rangle$ preparations per output, and, in the simple
+   one-patch-per-input layout, 15 protected patches held at the working
+   code distance while each round runs. Almost all of the loss is in
+   round 1, and this is general: post-selection is expensive only at the
+   first and dirtiest stage.
 
-   **Two wrong turns.** The first is composing the rounds
+   There are two common errors. The first is composing the rounds
    multiplicatively, writing $\epsilon_2 = 35^2\epsilon_0^6 =
-   1.2\times10^{-9}$, which would wrongly suggest two rounds barely
-   clear the target and a third might be needed. The exponent on
+   1.2\times10^{-9}$, which would wrongly suggest two rounds miss the
+   target by a factor of about 12 and a third is needed. The exponent on
    $\epsilon_0$ triples per round rather than doubling, and the constant
    is raised to $(3^r-1)/2$ rather than to $r$. The second is treating
    the answer as tunable: there is no fractional round, and no way to
@@ -699,16 +642,7 @@ to this protocol.
   35\epsilon_{\text{in}}^3$) purifies noisy magic states cheaply enough to
   make that resource affordable, with error collapsing double-exponentially
   across rounds ($10^{-2} \to 3.5\times10^{-5} \to 1.5\times10^{-12}$ in
-  this lesson's worked example).
-- Magic-state factories are, by consensus, the dominant resource cost in
-  realistic fault-tolerant architectures, setting up both this course's
-  own resource-estimation capstone and Simulation & Compilation
-  Frontiers's T-count lesson.
-
-## The Factory's Share of the Budget
-
-<NextDiscovery>
-  [The Threshold Theorem](/lessons/apex/fault-tolerance-frontiers/the-threshold-theorem)
-  proves the qualitative below/above-threshold logic this track has
-  relied on since Error Correction & Fault Tolerance's capstone.
-</NextDiscovery>
+  the worked example).
+- Magic-state factories are a major resource cost of fault-tolerant
+  architectures, though how large a share they take depends on the
+  design.

@@ -30,13 +30,13 @@ export const whyGroupDegenerateEigenvectors: ConceptualProblem = {
           "Say what two eigenvectors belonging to one repeated eigenvalue have in common as far as a measurement is concerned.",
       },
       {
-        phrases: ["sum over distinct eigenvalues", "one term per eigenvalue", "one projector per eigenvalue", "one projector per distinct", "one term per distinct", "per distinct eigenvalue", "distinct eigenvalue", "one projector each", "indexed by eigenvalue", "not per eigenvector"],
+        phrases: ["sum over distinct eigenvalues", "one term per eigenvalue", "one projector per eigenvalue", "one projector per distinct", "one term per distinct", "per distinct eigenvalue", "distinct eigenvalue", "one projector each", "indexed by eigenvalue", "not per eigenvector", "single projector", "projector onto the whole eigenspace", "one projector for the whole"],
         missingFeedback:
-          "You have said why they are not distinguishable. Now say what the decomposition is keyed on as a result: how many terms are there, and what does each one correspond to?",
+          "The answer also needs what the decomposition is keyed on, given that they are not distinguishable: how many terms are there, and what does each one correspond to?",
       },
     ],
-    incorrectFeedback: "You described what the decomposition looks like without saying what fixes its shape. The organizing question is physical: how many different things can a single measurement of this observable actually report, and does the reader of that report ever learn which eigenvector was involved?",
-    partialFeedback: "You have one half. The other half is the bookkeeping: say how many terms the sum should have, and what each index runs over, and check that no two terms could ever be told apart by an experiment.",
+    incorrectFeedback: "Describing what the decomposition looks like does not say what fixes its shape. The organizing question is physical: how many different things can a single measurement of this observable actually report, and does the reader of that report ever learn which eigenvector was involved?",
+    partialFeedback: "Two parts are needed: why the eigenvectors are indistinguishable, and the bookkeeping: say how many terms the sum should have, and what each index runs over, and check that no two terms could ever be told apart by an experiment.",
     modelAnswers: [
       "Eigenvectors carrying one repeated eigenvalue all give the same measurement outcome, so a measurement cannot tell them apart. The decomposition is indexed by what is physically distinguishable, which means one projector per distinct eigenvalue rather than one per eigenvector.",
       "Because they all correspond to one physical outcome. So the sum is over distinct eigenvalues, with a single projector onto the whole eigenspace, not per eigenvector.",
@@ -56,7 +56,7 @@ export const whyGroupDegenerateEigenvectors: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "The spectral decomposition's structure directly mirrors what's physically distinguishable by a measurement.",
-    whyCorrect: "This is why the generalized measurement postulate (a later lesson) can define P(a_i) using a single projector per eigenvalue.",
+    whyCorrect: "This is why the generalized measurement postulate (a later lesson) can define $P(a_i)$ using a single projector per eigenvalue.",
     whyWrong: ["Saying 'because they're linearly dependent' is wrong: degenerate eigenvectors are linearly independent, spanning a multi-dimensional subspace, and merely share a measurement outcome."],
   },
 };

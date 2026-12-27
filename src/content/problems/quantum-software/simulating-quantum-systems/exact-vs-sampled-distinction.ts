@@ -42,8 +42,8 @@ export const exactVsSampledDistinction: MultipleChoiceProblem = {
     finalAnswer: "runCircuit is exact; sampleMeasurements returns a statistical estimate subject to shot noise.",
   },
   explanation: {
-    correctIdea: "One function computes the distribution, the other draws from it. That is the whole distinction, and repeatability is the quickest way to tell them apart.",
-    whyCorrect: "One propagates amplitudes deterministically and reads probabilities off the result, so repeated calls agree exactly. The other draws outcomes at random from that distribution, so its frequencies wobble from call to call by an amount that shrinks only as 1/√shots.",
+    correctIdea: "One function computes the distribution, the other draws from it. That is the distinction, and repeatability is the quickest way to tell them apart.",
+    whyCorrect: "One propagates amplitudes deterministically and reads probabilities off the result, so repeated calls agree exactly. The other draws outcomes at random from that distribution, so its frequencies wobble from call to call by an amount that shrinks only as $1/\\sqrt{\\text{shots}}$.",
     whyWrong: [
       { optionId: "b", text: "Notices the shared starting point and misses the draw that follows it." },
       { optionId: "c", text: "Promotes floating-point rounding into statistical error. Rounding is deterministic and far smaller than shot noise." },

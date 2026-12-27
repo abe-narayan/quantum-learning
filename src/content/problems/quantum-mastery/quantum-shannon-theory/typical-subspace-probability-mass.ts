@@ -6,7 +6,7 @@ export const typicalSubspaceProbabilityMass: NumericProblem = {
     title: "How Much Probability Sits in the Typical Set?",
     course: "quantum-shannon-theory",
     lesson: "quantum-mastery/quantum-shannon-theory/entanglement-distillation-and-typical-subspaces",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 8,
     problemType: "numeric",
     tags: ["typical-subspace", "binomial-distribution", "entanglement-distillation"],
@@ -15,7 +15,7 @@ export const typicalSubspaceProbabilityMass: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Take n=4 copies of |psi> = sqrt(0.9)|00> + sqrt(0.1)|11>. Writing k for the number of copies landing in the |00> branch, the joint Schmidt coefficients are binomially weighted: P(k) = C(4,k) * 0.9^k * 0.1^(4-k). Define the typical set as the k values within one standard deviation of the mean np. Compute the total probability mass in that typical set.",
+      "Take $n = 4$ copies of $|\\psi\\rangle = \\sqrt{0.9}\\,|00\\rangle + \\sqrt{0.1}\\,|11\\rangle$. Writing $k$ for the number of copies landing in the $|00\\rangle$ branch, the type-class probabilities (the total probability of all strings with $k$ copies in the $|00\\rangle$ branch) are binomially weighted: $P(k) = \\binom{4}{k}\\, 0.9^k\\, 0.1^{4-k}$. Define the typical set as the integer $k$ values in the inclusive window $[np - \\sigma, np + \\sigma]$, where $\\sigma$ is one standard deviation. Compute the total probability mass in that typical set.",
     inputHint: "as a decimal, to 3 decimal places",
   },
   answer: {
@@ -23,16 +23,16 @@ export const typicalSubspaceProbabilityMass: NumericProblem = {
     value: 0.9477,
     tolerance: 0.002,
     incorrectFeedback:
-      "First find the mean np=4(0.9)=3.6 and standard deviation sqrt(np(1-p))=sqrt(4*0.9*0.1)=0.6, giving the typical range [3.0, 4.2], i.e. k=3 and k=4. Then sum P(3)+P(4) using the binomial formula.",
+      "First find the mean $np = 4(0.9) = 3.6$ and standard deviation $\\sqrt{np(1-p)}=\\sqrt{4\\times 0.9\\times 0.1}=0.6$, giving the typical range [3.0, 4.2], i.e. $k = 3$ and $k = 4$. Then sum $P(3)+P(4)$ using the binomial formula.",
     nearMisses: [
       { value: 1, feedback: "1 sums every k from 0 to 4, the whole distribution. The typical set keeps only the k values within one standard deviation of the mean." },
-      { value: 0.6561, tolerance: 0.002, feedback: "That is P(4) alone. k=3 also falls inside the typical range [3.0, 4.2]." },
-      { value: 0.2916, tolerance: 0.002, feedback: "That is P(3) alone. k=4 is also inside the typical range." },
+      { value: 0.6561, tolerance: 0.002, feedback: "That is $P(4)$ alone. $k = 3$ also falls inside the typical range [3.0, 4.2]." },
+      { value: 0.2916, tolerance: 0.002, feedback: "That is $P(3)$ alone. $k = 4$ is also inside the typical range." },
     ],
   },
   hints: [
-    { text: "Mean type: np = 4 * 0.9 = 3.6." },
-    { text: "The binomial standard deviation is sqrt(np(1-p)). Work it out, step one deviation either side of the mean, and list the integer k values that land inside that window." },
+    { text: "Mean type: $np = 4 \\times 0.9 = 3.6$." },
+    { text: "The binomial standard deviation is $\\sqrt{np(1-p)}$. Work it out, step one deviation either side of the mean, and list the integer $k$ values that land inside that window." },
     { text: "Feed each surviving k back into the binomial formula the prompt gives, and add the results. Only a couple of terms are involved, and the rest of the distribution is discarded, which is the whole content of a typical set." },
   ],
   solution: {
@@ -46,12 +46,12 @@ export const typicalSubspaceProbabilityMass: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Even at n=4, defining the typical set as types within one standard deviation of the mean already captures the overwhelming majority of the joint Schmidt weight. That is the same concentration phenomenon the lesson's n=6 worked example demonstrates numerically.",
+      "Even at $n = 4$, defining the typical set as types within one standard deviation of the mean already captures the overwhelming majority of the joint Schmidt weight. It is the same window the $n = 6$ worked example in the lesson uses.",
     whyCorrect:
-      "The joint Schmidt coefficients of n independent copies of |psi> are exactly binomially distributed by type k (number of copies in the |00> branch), so this is a direct application of the binomial distribution's own concentration around its mean np, the same law of large numbers argument behind the general 2^(nH(p)) asymptotic formula.",
+      "The joint Schmidt weight of $n$ independent copies of $|\\psi\\rangle$ is exactly binomially distributed by type $k$ (number of copies in the $|00\\rangle$ branch), so the mass in the window is a plain binomial sum. The window is a by-hand stand-in: at a width of one standard deviation its mass tends to about 0.683 as $n$ grows. The law of large numbers argument behind the $2^{nH(p)}$ formula is about the wider $\\epsilon$-typical set, whose mass tends to 1.",
     whyWrong: [
-      "Including all five types k=0..4 in the sum gives 1 (the whole distribution), which misses the point of restricting to the typical set specifically.",
-      "Using the wrong standard deviation formula (e.g. sqrt(n) alone, ignoring p(1-p)) gives a typical range that doesn't match the one the lesson's own n=6 example uses.",
+      "Including all five types $k = 0$..4 in the sum gives 1 (the whole distribution), which misses the point of restricting to the typical set specifically.",
+      "Using the wrong standard deviation formula (e.g. $\\sqrt{n}$ alone, ignoring $p(1-p)$) gives a typical range that doesn't match the one the lesson's own $n = 6$ example uses.",
     ],
   },
 };

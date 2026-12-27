@@ -43,7 +43,7 @@ export const photonVsElectronStatistics: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "The spin-statistics connection keys entirely on integer versus half-integer spin, so the two spins given in the prompt settle the answer on their own.",
-    whyCorrect: "Matches the standard assignment for these two particles, and it is why electron exclusion produces atomic shell structure.",
+    whyCorrect: "Particles with integer spin have states that are unchanged when two of them are swapped, and particles with half-integer spin have states that change sign. The sign change is what keeps two electrons out of the same state, and that gives atoms their shells.",
     whyWrong: [
       { optionId: "b", text: "Runs the connection backwards. Integer spin is bosonic and half-integer is fermionic, not the reverse." },
       { optionId: "c", text: "Sorts by elementary versus composite. Elementarity does not enter; spin does, and the two spins here differ." },

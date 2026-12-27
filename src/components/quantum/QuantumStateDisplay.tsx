@@ -1,158 +1,140 @@
-import katex from "katex";
-import type { StateVector } from "@/lib/quantum/state";
+import { Figure } from "@/components/figure/Figure";
+import { MathText } from "@/components/ui/MathText";
+import { renderMath } from "@/lib/math/renderMath.mjs";
+import type { Complex } from "@/lib/quantum/complex";
 import { formatAmplitudeLatex } from "@/lib/quantum/format";
+import type { StateVector } from "@/lib/quantum/state";
 
 const PROBABILITY_EPSILON = 1e-9;
 
-/**
- * KaTeX's display wrapper, and the same wrapper carrying the keyboard-scroll
- * tab stop. Byte-identical to the constants in `src/lib/mdx/rehypeKatexHtml.mjs`
- * and `src/components/ui/KatexMath.tsx`; the string has to be duplicated rather
- * than shared because `KatexMath` is a `"use client"` module and importing a
- * helper out of it here would turn it into a client reference that this Server
- * Component cannot call.
- */
-const DISPLAY_OPEN = '<span class="katex-display">';
-const DISPLAY_OPEN_FOCUSABLE = '<span class="katex-display" tabindex="0">';
+const near = (a: number, b: number) => Math.abs(a - b) < PROBABILITY_EPSILON;
+/** Whether two decimals say less than the number does. */
+const rounded = (x: number) => !near(x, Number(x.toFixed(2)));
 
-/**
- * The third of this codebase's three KaTeX paths — the build-time lesson path
- * (`rehypeKatexHtml.mjs`), the runtime client path (`ui/KatexMath.tsx`), and
- * this server-rendered one — brought into line on the same accessibility fix.
- *
- * `globals.css` §6 gives `.katex-display` `overflow-x: auto`, and only Firefox
- * makes a scroll container focusable by default. Without this, a keyboard-only
- * reader in Chromium or WebKit sees the left edge of a wide ket and cannot
- * reach the rest of it — WCAG 2.1.1, and silent, because the page looks
- * correct. The tab stop must sit on `.katex-display` itself and not on the
- * `overflow-x-auto` div below it: that div's only child is this block-level
- * slab, which fills the div's content box and takes the overflow on itself, so
- * the div never has anything to scroll and arrow keys pressed on it would go
- * to the document instead.
- *
- * No `role` and no `aria-label` on the math container, matching
- * `rehypeKatexHtml.mjs`'s reasoning: KaTeX emits MathML for assistive tech and
- * naming the container flattens the whole equation into that one name.
- */
-function focusableDisplayHtml(html: string): string {
-  return html.startsWith(DISPLAY_OPEN) ? DISPLAY_OPEN_FOCUSABLE + html.slice(DISPLAY_OPEN.length) : html;
+/** The sizes a textbook writes as fractions, as numerator and denominator. */
+const FRACTIONS = [
+  { size: Math.SQRT1_2, denominator: "\\sqrt2" },
+  { size: 0.5, denominator: "2" },
+];
+
+/** An amplitude that is purely real or purely imaginary, taken apart. */
+function pure({ re, im }: Complex) {
+  if (!near(im, 0) && !near(re, 0)) return null;
+  const imaginary = near(re, 0);
+  const value = imaginary ? im : re;
+  return { minus: value < 0, size: Math.abs(value), unit: imaginary ? "i" : "" };
+}
+
+/** One term of the sum: its sign apart, and a coefficient of 1 left out. */
+function term(amplitude: Complex) {
+  const part = pure(amplitude);
+  if (!part) {
+    // A sum of a real and an imaginary part keeps its signs inside brackets.
+    return {
+      minus: false,
+      coefficient: `(${formatAmplitudeLatex(amplitude)})`,
+      approximate: rounded(amplitude.re) || rounded(amplitude.im),
+    };
+  }
+  const { minus, size, unit } = part;
+  if (near(size, 1)) return { minus, coefficient: unit, approximate: false };
+  const fraction = FRACTIONS.find((f) => near(size, f.size));
+  if (fraction) {
+    return { minus, coefficient: `\\dfrac{${unit || 1}}{${fraction.denominator}}`, approximate: false };
+  }
+  return { minus, coefficient: `${size.toFixed(2)}${unit}`, approximate: rounded(size) };
+}
+
+const join = (terms: { minus: boolean; tex: string }[]) =>
+  terms.map(({ minus, tex }, i) => `${i === 0 ? (minus ? "-" : "") : minus ? " - " : " + "}${tex}`).join("");
+
+/** `= ...`, or `\approx ...` where a printed amplitude was rounded. */
+function expansion(state: StateVector) {
+  const terms = state.amplitudes
+    .map((amplitude, index) => ({ amplitude, ket: `|${state.basisLabel(index)}\\rangle` }))
+    .filter(({ amplitude }) => amplitude.magnitudeSquared() > PROBABILITY_EPSILON);
+  if (terms.length === 0) return "= 0";
+
+  // A size every amplitude shares is written once, in front.
+  const shared =
+    terms.length > 1 &&
+    FRACTIONS.find((f) => terms.every(({ amplitude }) => near(pure(amplitude)?.size ?? 0, f.size)));
+  if (shared) {
+    const inside = join(
+      terms.map(({ amplitude, ket }) => {
+        const { minus, unit } = pure(amplitude)!;
+        return { minus, tex: unit + ket };
+      })
+    );
+    // Sized by hand, so the line can still break between terms.
+    return `= \\dfrac{1}{${shared.denominator}}\\bigl(${inside}\\bigr)`;
+  }
+
+  const written = terms.map(({ amplitude, ket }) => ({ ...term(amplitude), ket }));
+  const relation = written.some((t) => t.approximate) ? "\\approx" : "=";
+  return `${relation} ${join(written.map(({ minus, coefficient, ket }) => ({ minus, tex: coefficient + ket })))}`;
 }
 
 /**
- * Renders a computational-basis ket expression and (optionally) a bar per
- * basis state showing measurement probability. Takes a real `StateVector`
- * computed by the quantum engine — not hand-typed numbers — so the rendered
- * math can never drift out of sync with what the engine actually computes.
- * A pure Server Component: `katex.renderToString` runs at build time, so this
- * ships zero client-side JavaScript.
- *
- * Lessons compose several of these in a row to narrate a gate-by-gate
- * sequence (e.g. a Bell-state preparation) without needing a dedicated
- * "stepper" component.
- *
- * Presented as an instrument readout (see docs/DESIGN_SYSTEM.md §4): the ket
- * is the instrument's display and the probability bars are its meter. The
- * bars are `aria-hidden` because the percentage beside each one already
- * carries the same value as text — a screen reader that announced both would
- * read every probability twice.
+ * A state of the engine written out in the computational basis, with the
+ * probability of each outcome. The numbers come from a real `StateVector`, so
+ * the math cannot drift from what the engine computes. A Server Component: the
+ * equation is typeset at build time and wraps like a line of text.
  */
 export function QuantumStateDisplay({
   state,
   label,
+  name = "$|\\psi\\rangle$",
   showProbabilities = true,
 }: {
   state: StateVector;
+  /** Text, with math between `$...$`. */
   label?: string;
+  /** The left side of the equation, as `$...$`. */
+  name?: string;
   showProbabilities?: boolean;
 }) {
-  const terms = state.amplitudes
-    .map((amplitude, index) => ({ amplitude, basisLabel: state.basisLabel(index) }))
-    .filter(({ amplitude }) => amplitude.magnitudeSquared() > PROBABILITY_EPSILON);
-
-  const ketLatex =
-    terms.length > 0
-      ? terms
-          .map(({ amplitude, basisLabel }) => `(${formatAmplitudeLatex(amplitude)})|${basisLabel}\\rangle`)
-          .join(" + ")
-      : "0";
-
-  const html = focusableDisplayHtml(
-    katex.renderToString(`|\\psi\\rangle = ${ketLatex}`, {
-      displayMode: true,
-      throwOnError: false,
-      strict: false,
-    })
-  );
-
-  const probabilities = state.probabilities();
-
   return (
-    <div className="not-prose instrument my-6 overflow-hidden">
-      <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-2.5">
-        <span className="tech-label">{label ?? "State vector"}</span>
-        <span className="tech-label text-subtle-foreground">
-          {state.amplitudes.length}-dim basis
-        </span>
-      </div>
-
-      {/* `.katex-display` already carries the equation-slab treatment from
-          globals.css §6, so this wrapper deliberately adds no frame of its
-          own — a slab inside a panel inside a panel is the kind of nested
-          bordering the design system exists to prevent.
-
-          It used to carry `overflow-x-auto` "for math wider than the column",
-          which was doing nothing: its only child is the block-level
-          `.katex-display`, which fills this content box and has its own
-          `overflow-x: auto`, so the inner element takes every pixel of the
-          overflow and this one has never had anything to scroll. Worse, a
-          box with `overflow-x: auto` and `overflow-y: visible` computes the
-          y axis to `auto` as well, so it was one tall fraction away from
-          silently clipping the ket vertically. Dropping it also retires the
-          scrollRegions backlog entry for this file: the real fix (the tab
-          stop) belongs on `.katex-display`, and `focusableDisplayHtml` above
-          now puts it there. */}
-      <div className="px-4 py-1" dangerouslySetInnerHTML={{ __html: html }} />
-
-      {showProbabilities ? (
-        <div className="border-t border-border px-4 py-3">
-          <p className="tech-label mb-2.5">Measurement probability</p>
-          <div className="space-y-1.5">
-            {probabilities.map((probability, index) =>
+    // Lessons set some of these side by side in a grid, which has its own gap.
+    <Figure className="[.grid>&]:my-0">
+      <div className="not-prose">
+        {label && (
+          <p className="max-w-measure font-serif text-t2 leading-snug">
+            <MathText text={label} />
+          </p>
+        )}
+        <p
+          className="mt-1.5 font-serif text-t3 leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: renderMath(`${name.slice(1, -1)} ${expansion(state)}`) }}
+        />
+        {showProbabilities && (
+          // The bar is hidden from screen readers: the percentage says it.
+          <ul aria-label="Measurement probability" className="mt-3 grid w-full max-w-sm grid-cols-[auto_1fr] gap-x-3">
+            {state.probabilities().map((probability, index) =>
               probability > PROBABILITY_EPSILON ? (
-                <div key={index} className="flex items-center gap-3 text-sm">
-                  {/* `w-16`/`w-14` keep the ket and percentage columns aligned
-                      down the list at ordinary sizes, and `[overflow-wrap:
-                      anywhere]` keeps a basis ket or a percentage — each one
-                      unbreakable run with no space to wrap at — from spilling
-                      past that box at 200% text zoom. Neither is `shrink-0`:
-                      `w-16`/`w-14` are still only the *preferred* size, and at
-                      2x zoom the two together no longer fit next to the
-                      progress bar even with wrapped text (their combined
-                      declared width alone exceeds this row's available
-                      space), so they also need to be allowed to shrink
-                      narrower than their normal width, which is what actually
-                      lets the wrap engage. */}
-                  <span className="tech-value w-16 text-muted-foreground [overflow-wrap:anywhere]">
-                    |{state.basisLabel(index)}⟩
-                  </span>
-                  <div
-                    aria-hidden="true"
-                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted"
-                  >
-                    <div
-                      className="h-full rounded-full bg-pillar"
-                      style={{ width: `${probability * 100}%` }}
+                <li key={index} className="col-span-full grid grid-cols-subgrid items-center">
+                  <span
+                    className="font-serif text-t2"
+                    dangerouslySetInnerHTML={{ __html: renderMath(`P(${state.basisLabel(index)})`) }}
+                  />
+                  {/* The percentage stands at the end of its bar, so the
+                      longest bar stops short of the track by its width. */}
+                  <span className="flex items-center self-stretch border-l border-ink">
+                    <span
+                      aria-hidden
+                      className="h-3.5 border border-l-0 border-ink bg-(--fig-fill)"
+                      style={{ width: `calc((100% - 3.5rem) * ${probability})` }}
                     />
-                  </div>
-                  <span className="tech-value w-14 text-right text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                    {Math.round(probability * 100)}%
+                    <span className="pl-2 font-sans text-t1 tabular-nums">
+                      {probability < 0.005 ? "<1" : Math.round(probability * 100)}%
+                    </span>
                   </span>
-                </div>
+                </li>
               ) : null
             )}
-          </div>
-        </div>
-      ) : null}
-    </div>
+          </ul>
+        )}
+      </div>
+    </Figure>
   );
 }

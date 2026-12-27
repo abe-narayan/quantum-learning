@@ -15,7 +15,7 @@ export const shorsAlgorithmDoesNotProvePNeqBqp: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Shor's algorithm places integer factoring in BQP, and no classical polynomial-time factoring algorithm is known. Explain precisely why this does not constitute a proof that P != BQP, identifying the two separate facts such a proof would additionally require.",
+      "Shor's algorithm places integer factoring in BQP, and no classical polynomial-time factoring algorithm is known. Explain precisely why this does not constitute a proof that P ≠ BQP, and separately why even a proof of factoring's classical hardness would not show that quantum computers can efficiently solve NP-complete problems.",
     placeholder:
       "Think about what kind of complexity class factoring actually belongs to, and what 'no known classical algorithm' would need to become in order to prove anything unconditional...",
   },
@@ -34,12 +34,12 @@ export const shorsAlgorithmDoesNotProvePNeqBqp: ConceptualProblem = {
           "believed easier",
         ],
         missingFeedback:
-          "The missing mathematical claim is covered. The second gap is about placement: even a full account of factoring's classical difficulty would only be an account of factoring. Say where that problem sits relative to the hardest problems in NP, and why that placement blocks the generalisation.",
+          "The missing mathematical claim is covered. The second point is about placement: what Shor gives is an algorithm for factoring. Say where that problem sits relative to the hardest problems in NP, and why that placement stops the algorithm from carrying over to them.",
       },
       {
         phrases: ["unproven", "not proven", "conjecture", "widely believed", "assumption", "believed hard", "assumed hard"],
         missingFeedback:
-          "You have located factoring in the class landscape. Now be honest about the other leg: what is the actual status of 'nobody has found a fast classical method', as a claim?",
+          "You have located factoring in the class landscape. Now look at the other leg: what is the actual status of 'nobody has found a fast classical method', as a claim?",
       },
       {
         phrases: ["unconditional", "lower bound", "circuit lower bound", "prove factoring is not in p", "no classical polynomial-time algorithm", "rule out a classical polynomial-time algorithm", "open problem"],
@@ -48,17 +48,17 @@ export const shorsAlgorithmDoesNotProvePNeqBqp: ConceptualProblem = {
       },
     ],
     incorrectFeedback:
-      "Two separate gaps get skipped here, and both are easy to miss because the algorithm really is a landmark. The first confuses 'nobody has found a fast classical method' with 'no fast classical method exists'. One is a fact about the last fifty years of effort; the other is a mathematical claim that has never been established. The second gap is about placement: factoring is widely thought to be easier than the hardest problems in NP, so even closing the first gap would say nothing about those.",
+      "Two separate points get skipped here, and both are easy to miss because the algorithm really is a landmark. The first confuses 'nobody has found a fast classical method' with 'no fast classical method exists'. One is a fact about the last fifty years of effort; the other is a mathematical claim that has never been established. The second point is about placement: factoring is widely thought to be easier than the hardest problems in NP, so a quantum algorithm for it does not carry over to those, and proving it classically hard would not change that.",
     partialFeedback:
-      "Half of it is there. There are two separate gaps, not one: the missing mathematical claim about classical difficulty, and the question of where factoring sits relative to the hardest problems in NP. Name both.",
+      "Half of it is there. There are two separate points, not one: the missing mathematical claim about classical difficulty, and the question of where factoring sits relative to the hardest problems in NP. Name both.",
     modelAnswers: [
       "Shor puts factoring in BQP, but 'no known classical algorithm' is not a proof. That factoring is classically hard is a widely believed conjecture, not a theorem, and you would need an unconditional lower bound ruling out any classical polynomial-time algorithm to close it. Factoring also is not known to be NP-complete; it sits in NP intersect coNP and is believed easier.",
-      "Two things are missing. First, factoring is not NP-complete, it lives in NP and coNP, so it is believed easier than the hard cases. Second, the claim that it has no classical polynomial-time algorithm is unproven; proving P != BQP would need an unconditional circuit lower bound, which is an open problem.",
+      "Two things are missing. First, factoring is not NP-complete, it lives in NP and coNP, so it is believed easier than the hard cases. Second, the claim that it has no classical polynomial-time algorithm is unproven; proving P != BQP would need an unconditional lower bound, which is an open problem.",
     ],
   },
   hints: [
     {
-      text: "A separation theorem P != BQP would require an unconditional lower bound: a proof that NO classical polynomial-time algorithm can solve some problem in BQP. Has that been proven for factoring?",
+      text: "A separation theorem P ≠ BQP would require an unconditional lower bound: a proof that NO classical polynomial-time algorithm can solve some problem in BQP. Has that been proven for factoring?",
     },
     {
       text: "Separately, ask what class factoring actually belongs to among classical complexity classes. Is it known to be NP-complete, or something believed strictly easier?",
@@ -79,24 +79,24 @@ export const shorsAlgorithmDoesNotProvePNeqBqp: ConceptualProblem = {
       },
       {
         description:
-          "Even setting that aside, factoring is not known to be $\\mathsf{NP}$-complete: it sits in $\\mathsf{NP}\\cap\\mathsf{coNP}$, a class widely believed to be strictly easier than the $\\mathsf{NP}$-complete problems (since an $\\mathsf{NP}$-complete problem in $\\mathsf{coNP}$ would imply $\\mathsf{NP}=\\mathsf{coNP}$, itself believed false).",
+          "Separately, factoring is not known to be $\\mathsf{NP}$-complete: it sits in $\\mathsf{NP}\\cap\\mathsf{coNP}$, a class widely believed to be strictly easier than the $\\mathsf{NP}$-complete problems (since an $\\mathsf{NP}$-complete problem in $\\mathsf{coNP}$ would imply $\\mathsf{NP}=\\mathsf{coNP}$, itself believed false). So its quantum algorithm gives nothing for $\\mathsf{NP}$-complete problems. A proof of factoring's classical hardness would not change that: it would give $\\mathsf{P}\\neq\\mathsf{NP}$, but leave open whether $\\mathsf{NP}\\subseteq\\mathsf{BQP}$.",
       },
       {
         description:
-          "So Shor's algorithm gives strong conditional evidence for $\\mathsf{P}\\neq\\mathsf{BQP}$, conditional on an unproven assumption, and says nothing directly about $\\mathsf{NP}$-complete problems at all.",
+          "So Shor's algorithm gives strong conditional evidence for $\\mathsf{P}\\neq\\mathsf{BQP}$, conditional on an unproven assumption, and gives no way to solve $\\mathsf{NP}$-complete problems.",
       },
     ],
     finalAnswer:
-      "Shor's algorithm proves factoring is in BQP, but proving P != BQP would additionally require an unconditional proof that factoring has no classical polynomial-time algorithm (currently a widely believed, unproven conjecture). Factoring is also not known to be NP-complete; it sits in NP ∩ coNP, believed strictly easier. Neither piece needed for an unconditional separation theorem exists.",
+      "Shor's algorithm proves factoring is in BQP, but proving P ≠ BQP via factoring would additionally require an unconditional proof that factoring has no classical polynomial-time algorithm (currently a widely believed, unproven conjecture). Separately, factoring is not known to be NP-complete; it sits in NP ∩ coNP, believed strictly easier, so even that proof, which would give P ≠ NP, would not show that quantum computers can solve NP-complete problems. The unconditional lower bound does not exist.",
   },
   explanation: {
     correctIdea:
-      "Shor's algorithm is a real, unconditional theorem about where factoring sits (in BQP), but the popular leap to 'quantum computers are proven more powerful' skips over two separate unproven claims.",
+      "Shor's algorithm is an unconditional theorem about where factoring sits (in BQP), but the popular leap to 'quantum computers are proven more powerful' skips over an unproven claim about classical hardness, and the theorem gives no quantum algorithm for NP-complete problems.",
     whyCorrect:
       "Distinguishing 'proven theorem' from 'strong conditional evidence resting on an unproven, widely believed assumption' is the precision complexity theory is built to provide, and collapsing the two is the mistake this lesson warns against.",
     whyWrong: [
       "Assuming 'no known classical algorithm' is the same as 'no classical algorithm exists' collapses a historical fact (decades of failed attempts) into an unconditional lower bound, which is a categorically different, much stronger kind of statement.",
-      "Assuming factoring's hardness would settle P vs. BQP in general: even a proof of factoring's classical hardness would only witness one specific problem separating the classes, and would say nothing about NP-complete problems since factoring isn't known to be NP-complete.",
+      "Assuming a proof of factoring's hardness would also settle NP versus BQP: it would separate P from BQP and P from NP, but it would not decide whether quantum computers can solve NP-complete problems, since factoring isn't known to be NP-complete.",
     ],
   },
 };

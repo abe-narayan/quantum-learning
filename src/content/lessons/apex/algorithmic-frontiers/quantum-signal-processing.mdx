@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 
@@ -32,28 +32,6 @@ export function qspUnitary(x, phis) {
   return u;
 }
 
-export const sampleSignalRotation = signalRotation(0.5);
-export const sampleSignalRotationCheck = sampleSignalRotation.mul(sampleSignalRotation.dagger());
-
-export function sampleAtGrid(phis, xValues) {
-  return xValues.map((x) => {
-    const entry = qspUnitary(x, phis).get(0, 0);
-    return { x, re: entry.re, im: entry.im };
-  });
-}
-
-export const d1TrivialPhis = [0, 0];
-export const d1TrivialSamples = sampleAtGrid(d1TrivialPhis, [0, 0.5, 1]);
-
-export const d1NontrivialPhis = [Math.PI / 4, Math.PI / 4];
-export const d1NontrivialSamples = sampleAtGrid(d1NontrivialPhis, [0, 0.5, 1]);
-
-export const d2TrivialPhis = [0, 0, 0];
-export const d2TrivialSamples = sampleAtGrid(d2TrivialPhis, [0, 0.5, 1]);
-
-export const d2CollapsePhis = [0, Math.PI / 2, 0];
-export const d2CollapseSamples = sampleAtGrid(d2CollapsePhis, [0, 0.3, 0.7, 1]);
-
 export const d2GeneralPhis = [0.2, 0.9, -0.4];
 
 export function d2GeneralPredicted(x) {
@@ -63,17 +41,16 @@ export function d2GeneralPredicted(x) {
   return new Complex(x * x * Math.cos(a) - s2 * Math.cos(b), x * x * Math.sin(a) - s2 * Math.sin(b));
 }
 
-export const d2GeneralComparison = [0.5, 1].map((x) => {
-  const entry = qspUnitary(x, d2GeneralPhis).get(0, 0);
-  const predicted = d2GeneralPredicted(x);
-  return {
-    x,
-    computedRe: entry.re,
-    computedIm: entry.im,
-    predictedRe: predicted.re,
-    predictedIm: predicted.im,
-  };
-});
+export const d2GeneralComparison = [0, 0.5, 1].map((x) => ({
+  x,
+  computed: qspUnitary(x, d2GeneralPhis).get(0, 0),
+  predicted: d2GeneralPredicted(x),
+}));
+
+export function formatComplex({ re, im }) {
+  const sign = im < 0 ? "−" : "+";
+  return `${re.toFixed(4).replace("-", "−")} ${sign}\u00a0${Math.abs(im).toFixed(4)}i`;
+}
 
 export const chebyshevGridX = Array.from({ length: 41 }, (_, i) => -1 + (i * 2) / 40);
 
@@ -88,25 +65,36 @@ export function trivialPhaseCurve(degree) {
 export const qspDegrees = [1, 2, 3, 4];
 export const qspCurves = qspDegrees.map((degree) => trivialPhaseCurve(degree));
 
-export const maxChebyshevImaginaryResidual = Math.max(
-  ...qspCurves.flatMap((curve) => curve.map((point) => Math.abs(point.im)))
-);
-
 export const qspCurveFrames = qspDegrees.map((degree, i) => ({
-  paramLabel: `d = ${degree}, all phases 0: P(x) = T_${degree}(x)`,
+  paramLabel: `d = ${degree}: P(x) = T${"₀₁₂₃₄₅₆₇₈₉"[degree]}(x)`,
   series: [
     {
-      label: "Achieved polynomial P(x) (real part of the computed (0,0) entry)",
-      color: "brand",
+      label: "P(x)",
       points: qspCurves[i].map((point) => ({ x: point.x, y: point.y })),
     },
   ],
 }));
 
+export const middlePhaseFrames = ["0", "π/16", "π/8", "3π/16", "π/4", "5π/16", "3π/8", "7π/16", "π/2"].map(
+  (name, k) => {
+    const points = chebyshevGridX.map((x) => {
+      const entry = qspUnitary(x, [0, (k * Math.PI) / 16, 0]).get(0, 0);
+      return { x, re: entry.re, im: entry.im };
+    });
+    return {
+      paramLabel: name,
+      series: [
+        { label: "Re P(x)", points: points.map((point) => ({ x: point.x, y: point.re })) },
+        { label: "Im P(x)", points: points.map((point) => ({ x: point.x, y: point.im })) },
+      ],
+    };
+  }
+);
+
 export const lessonMeta = {
   title: "Quantum Signal Processing",
   description:
-    "Derives quantum signal processing exactly for degree-1 and degree-2 phase sequences, verifying that an all-zero-phase sequence produces a Chebyshev polynomial and that tuned phases can multiply it by a controllable complex phase or collapse its effective degree. The algebra behind compiling a target polynomial into classical phase angles.",
+    "How a sequence of phase angles applies a polynomial to the signal carried by one qubit.",
   course: "algorithmic-frontiers",
   module: "quantum-signal-processing",
   order: 2,
@@ -114,32 +102,32 @@ export const lessonMeta = {
   estimatedMinutes: 75,
   prerequisites: ["apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries"],
   objectives: [
-    "Explain the quantum signal processing (QSP) protocol: alternating a fixed 'signal' rotation W(x) with tunable Z-rotations produces a single-qubit unitary whose top-left entry is a controllable polynomial P(x)",
+    "Explain the quantum signal processing (QSP) protocol: alternating a fixed 'signal' rotation $W(x)$ with tunable Z-rotations produces a single-qubit unitary whose top-left entry is a controllable polynomial $P(x)$",
     "State precisely which polynomials are achievable (real/complex, degree, parity, and boundedness constraints) and why these constraints matter",
-    "Compute the resulting polynomial for a short, explicit sequence of phases by hand/derivation, verifying it numerically for specific x values",
+    "Compute the resulting polynomial for a short, explicit sequence of phases by hand, and check it numerically at specific values of $x$",
   ],
   related: [
     {
       slug: "apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries",
-      note: "Block encoding buries an arbitrary bounded operator A in the top-left corner of some larger unitary; quantum signal processing is the special case where that larger unitary is built from a single fixed 2x2 signal rotation W(x) interleaved with tunable phases, and the polynomial it produces in x is exactly the kind of function the next lesson's quantum singular value transformation applies to A's singular values by combining both constructions.",
+      note: "Block encoding buries an arbitrary bounded operator A in the top-left corner of some larger unitary; quantum signal processing is the one-number case, where the fixed $2\\times2$ signal rotation W(x) is itself a block encoding of x and is interleaved with tunable phases, and the polynomial this produces in x is exactly the kind of function the quantum singular value transformation applies to A's singular values by combining both constructions.",
     },
   ],
 };
 
-<LessonHook eyebrow="Access isn't shaping">
-  A block encoding lets you apply a matrix $A$ to a state. It says
-  nothing about applying $e^{-iHt}$, or $A^{-1}$, or any other function
-  of $A$'s eigenvalues, and almost every algorithm actually wants one of
-  those instead.
+<LessonHook>
+  Hamiltonian simulation wants $e^{-iHt}$, a linear-systems solver wants
+  $H^{-1}$, and an eigenvalue filter wants a step function of $H$. A block
+  encoding of $H$ applies only $H$ itself to a state, and only with some
+  probability.
 </LessonHook>
 
-## Access Solved, Transformation Still Open
+## From applying A to applying a function of A
 
-The previous lesson showed how to bury an arbitrary bounded operator $A$ inside a bigger unitary, as a block that a quantum computer can run. That solved *access*: given a block encoding, you can apply $A$ (probabilistically) to a state. It didn't solve *shaping*: Hamiltonian simulation wants $e^{-iHt}$, a linear-systems solver wants $H^{-1}$, an eigenvalue filter wants a step function, and none of these is $A$ itself. Each is some *function of* $A$'s eigenvalues (or singular values). Block encoding alone gives you no lever for turning "access to $A$" into "access to $f(A)$" for a chosen $f$.
+[Block Encodings and Linear Combinations of Unitaries](/lessons/apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries) showed how to bury an arbitrary bounded operator $A$ inside a bigger unitary, as a block that a quantum computer can run. Each of the targets above is some *function of* $A$'s eigenvalues (or singular values), and block encoding alone gives no way to turn access to $A$ into access to $f(A)$ for a chosen $f$.
 
-Quantum signal processing (QSP) is that lever, built first in the simplest possible setting: a single qubit, with no block encoding involved yet at all. Fix one real number $x\in[-1,1]$ (this stands in for one eigenvalue of $A$; the multi-eigenvalue, whole-matrix version is what the next lesson, [The Quantum Singular Value Transformation](/lessons/apex/algorithmic-frontiers/the-quantum-singular-value-transformation), builds by combining this lesson with the previous one). QSP shows that alternating one *fixed*, $x$-dependent single-qubit rotation with a short sequence of *tunable* phase rotations produces a single-qubit unitary whose top-left entry is an honest, computable polynomial in $x$, and that essentially any target polynomial (subject to precise, checkable conditions) can be reached this way by choosing the phases alone. No new circuit is designed for each new $f$; only the classical numbers change.
+Quantum signal processing (QSP) does this, first in the simplest possible setting: a single qubit, with no block encoding involved yet. Fix one real number $x\in[-1,1]$ (this stands in for one eigenvalue of $A$; the multi-eigenvalue, whole-matrix version is what the next lesson, [The Quantum Singular Value Transformation](/lessons/apex/algorithmic-frontiers/the-quantum-singular-value-transformation), builds by combining this lesson with block encodings). QSP shows that alternating one *fixed*, $x$-dependent single-qubit rotation with a short sequence of *tunable* phase rotations produces a single-qubit unitary whose top-left entry is a computable polynomial in $x$, and that essentially any target polynomial (subject to precise, checkable conditions) can be reached this way by choosing the phases alone. No new circuit is designed for each new $f$; only the classical numbers change.
 
-## Interleaving One Rotation With Many Phases
+## The QSP sequence
 
 ### The signal rotation
 
@@ -149,22 +137,15 @@ $$
 W(x)=\begin{pmatrix}x & is\\ is & x\end{pmatrix}.
 $$
 
-It is unitary for every $x\in[-1,1]$, not just approximately: $W(x)W(x)^\dagger$ has $(0,0)$ entry $x\cdot x+(is)(-is)=x^2+s^2=1$ (using $s^2=1-x^2$ by definition), $(1,1)$ entry the same by symmetry, and off-diagonal entries $x(-is)+(is)x=0$. So $W(x)^\dagger W(x)=I$ exactly, for every $x$ in the domain, computed here from the entries above.
+It is unitary for every $x\in[-1,1]$: $W(x)W(x)^\dagger$ has $(0,0)$ entry $x\cdot x+(is)(-is)=x^2+s^2=1$ (using $s^2=1-x^2$ by definition), $(1,1)$ entry the same by symmetry, and off-diagonal entries $x(-is)+(is)x=0$. So $W(x)^\dagger W(x)=I$ for every $x$ in the domain.
 
-<MatrixGrid
-  matrix={sampleSignalRotationCheck}
-  label="W(0.5) · W(0.5)† (computed)"
-  compareTo={Matrix.identity(2)}
-  ariaLabel="The product W(0.5) times W(0.5) dagger, computed via the platform's real Matrix and Complex classes, shown next to the 2x2 identity matrix for direct comparison; they match exactly"
-/>
-
-$W(x)$ has a second, equivalent form worth deriving once: since the Pauli matrix $X$ satisfies $X^2=I$, the exponential series $e^{i\theta X}=\sum_n(i\theta X)^n/n!$ splits into even and odd powers of $X$ (even powers collapse to $I$, odd powers to $X$), giving the operator-valued Euler identity $e^{i\theta X}=\cos\theta\,I+i\sin\theta\,X$. Setting $\theta=\arccos x$ (so $\cos\theta=x$ and, since $\arccos$ returns an angle in $[0,\pi]$ where sine is non-negative, $\sin\theta=\sqrt{1-x^2}=s$) gives
+$W(x)$ also has an exponential form. Since the Pauli matrix $X$ satisfies $X^2=I$, the exponential series $e^{i\theta X}=\sum_n(i\theta X)^n/n!$ splits into even and odd powers of $X$ (even powers collapse to $I$, odd powers to $X$), giving the operator-valued Euler identity $e^{i\theta X}=\cos\theta\,I+i\sin\theta\,X$. Setting $\theta=\arccos x$ (so $\cos\theta=x$ and, since $\arccos$ returns an angle in $[0,\pi]$ where sine is non-negative, $\sin\theta=\sqrt{1-x^2}=s$) gives
 
 $$
 W(x)=e^{i\arccos(x)\,X}.
 $$
 
-This second form is used below to get an exact closed form for an entire family of examples at once, not just one at a time.
+With this form, the all-zero-phase sequence of any length has a closed form, worked out below.
 
 ### The QSP construction
 
@@ -172,10 +153,10 @@ Fix an integer $d\geq0$ (the sequence length) and $d+1$ real **phases** $\phi_0,
 
 <EquationReveal
   terms={[
-    { id: "U", symbol: "U_φ(x)", gloss: "The QSP unitary: the full alternating sequence, whose (0,0) entry is the achieved polynomial P(x)." },
-    { id: "phi", symbol: "φ_k", gloss: "The k-th tunable phase, and the only kind of knob in the construction; there are d+1 of them." },
-    { id: "W", symbol: "W(x)", gloss: "The fixed signal rotation. It never changes, and appears exactly d times for a length-d sequence." },
-    { id: "d", symbol: "d", gloss: "The sequence length, which caps the degree of the achievable polynomial." },
+    { id: "U", symbol: "$U_{\\vec\\phi}(x)$", gloss: "the QSP unitary: the full alternating sequence, whose $(0,0)$ entry is the achieved polynomial $P(x)$," },
+    { id: "phi", symbol: "$\\phi_k$", gloss: "the $k$-th tunable phase, and the only kind of knob in the construction; there are $d+1$ of them," },
+    { id: "W", symbol: "$W(x)$", gloss: "the fixed signal rotation. It never changes, and appears exactly $d$ times for a length-$d$ sequence." },
+    { id: "d", symbol: "$d$", gloss: "the sequence length, which caps the degree of the achievable polynomial." },
   ]}
 >
 $$
@@ -183,53 +164,78 @@ U_{\vec\phi}(x)=e^{i\phi_0Z}\prod_{k=1}^{d}\Big[W(x)\,e^{i\phi_kZ}\Big].
 $$
 </EquationReveal>
 
-Since $W(x)$ and every $S(\phi_k)$ are unitary and a product of unitaries is unitary, $U_{\vec\phi}(x)$ is unitary for every choice of phases and every $x\in[-1,1]$. That one line is the source of the boundedness constraint derived next.
+Since $W(x)$ and every $S(\phi_k)$ are unitary and a product of unitaries is unitary, $U_{\vec\phi}(x)$ is unitary for every choice of phases and every $x\in[-1,1]$. This is where the boundedness constraint below comes from.
 
-<PipelineDiagram
-  steps={[
-    { label: "e^{iφ₀Z}", detail: "tunable phase", highlight: true },
-    { label: "W(x)", detail: "fixed signal rotation" },
-    { label: "e^{iφ₁Z}", detail: "tunable phase", highlight: true },
-    { label: "W(x)", detail: "fixed signal rotation" },
-    { label: "e^{iφ₂Z}", detail: "tunable phase", highlight: true },
+As a circuit on one qubit, read left to right, the rightmost factor of the product comes first. For $d=2$, with $S(\phi)=e^{i\phi Z}$:
+
+<StaticCircuitDiagram
+  wires={[{ in: "|0⟩", name: "the qubit" }]}
+  instructions={[
+    { gate: "BOX", targets: [0], label: "S(ϕ₂)" },
+    { gate: "BOX", targets: [0], label: "W(x)" },
+    { gate: "BOX", targets: [0], label: "S(ϕ₁)" },
+    { gate: "BOX", targets: [0], label: "W(x)" },
+    { gate: "BOX", targets: [0], label: "S(ϕ₀)" },
   ]}
-  ariaLabel="The d=2 quantum signal processing sequence read left to right as written in the formula above: a tunable phase rotation, the fixed signal rotation W(x), another tunable phase, another copy of W(x), and a final tunable phase; three tunable phases sandwiching two copies of the single fixed W(x), whose (0,0) entry is the degree-2 polynomial derived below."
+  ariaLabel="The d=2 quantum signal processing circuit on one qubit, in the order the gates act: the phase rotation with angle phi 2, the signal rotation W(x), the phase rotation with angle phi 1, W(x) again, and the phase rotation with angle phi 0"
+  caption="The amplitude for starting in |0⟩ and ending in |0⟩ is P(x)."
 />
 
-Only the highlighted phases are knobs; $W(x)$ itself never changes, and appears exactly $d$ times for a length-$d$ sequence, the counting argument the discussion below returns to.
+Only the phases are knobs. $W(x)$ never changes, and it appears exactly $d$ times in a length-$d$ sequence.
 
 <TheoremBox title="Boundedness and structure of the achieved polynomial" provenance="derived">
 
-Write $P(x)$ for the $(0,0)$ entry of $U_{\vec\phi}(x)$. Then, for every choice of phases:
+<TheoremNote>
+
+Write $P(x)$ for the $(0,0)$ entry of $U_{\vec\phi}(x)$.
+
+</TheoremNote>
+
+Then, for every choice of phases:
 
 1. **Boundedness.** $|P(x)|\leq1$ for all $x\in[-1,1]$, because $P(x)$ is one entry of a unitary matrix's row, and a unitary matrix's rows are unit vectors in $\mathbb{C}^2$, and no single entry of a unit vector can exceed magnitude $1$.
-2. **Degree and parity.** $P(x)$ is a polynomial in $x$ of degree at most $d$, with parity matching $d$ (even $d$: only even powers of $x$; odd $d$: only odd powers), never a bare square root of $s=\sqrt{1-x^2}$, even though $W(x)$'s own off-diagonal entries individually contain one. This is because every path through the matrix product that leaves an odd number of $s$-factors behind would have to end off the diagonal, not at $(0,0)$; reaching $(0,0)$ specifically forces $s$ to appear only in matched pairs, and $s\cdot s=s^2=1-x^2$ is itself a polynomial in $x$.
+2. **Degree and parity.** $P(x)$ is a polynomial in $x$ of degree at most $d$, with parity matching $d$ (even $d$: only even powers of $x$; odd $d$: only odd powers), never a bare square root of $s=\sqrt{1-x^2}$, even though $W(x)$'s own off-diagonal entries individually contain one.
 
+<TheoremNote>
+
+This is because every path through the matrix product that leaves an odd number of $s$-factors behind would have to end off the diagonal, not at $(0,0)$; reaching $(0,0)$ specifically forces $s$ to appear only in matched pairs, and $s\cdot s=s^2=1-x^2$ is itself a polynomial in $x$.
+
+</TheoremNote>
 </TheoremBox>
 
-The worked derivations below confirm both properties on fully explicit cases, including one case where the degree bound is strict (the achieved polynomial's degree is strictly *less* than $d$).
+The degree bound can be strict: for some phases the achieved polynomial's degree is strictly *less* than $d$, as in one of the cases below.
 
-The much deeper direction, that essentially *any* polynomial satisfying these necessary conditions is also *achievable* by some phase sequence, is a real theorem, not derived here:
+Which of the polynomials that satisfy these necessary conditions can some phase sequence *achieve*? The answer takes one further condition, and it is a theorem we quote without proof:
 
 <TheoremBox title="Quantum signal processing (Low, Chuang, and collaborators)" provenance="cited">
 
-Fix $d\geq0$. A polynomial $P:[-1,1]\to\mathbb{C}$ arises as the $(0,0)$ entry of $U_{\vec\phi}(x)$ for some phase sequence $\phi_0,\dots,\phi_d$ if and only if $\deg P\leq d$, $P$ has parity matching $d$, $|P(x)|\leq1$ on $[-1,1]$, and a technical completeness condition holds: there exists a complementary polynomial $Q(x)$ (degree $\leq d$, parity matching $d-1$) such that $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ for every $x\in[-1,1]$, the extra structure needed so that $P$ and $Q$ can be assembled into an actual unitary's two independent rows.
+<TheoremNote>
+
+Fix $d\geq0$.
+
+</TheoremNote>
+
+A polynomial $P:[-1,1]\to\mathbb{C}$ arises as the $(0,0)$ entry of $U_{\vec\phi}(x)$ for some phase sequence $\phi_0,\dots,\phi_d$ if and only if $\deg P\leq d$, $P$ has parity matching $d$, $|P(x)|\leq1$ on $[-1,1]$, and a technical completeness condition holds: there exists a complementary polynomial $Q(x)$ (degree $\leq d$, parity matching $d-1$) such that $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ for every $x\in[-1,1]$, the extra structure needed so that $P$ and $Q$ can be assembled into an actual unitary's two independent rows.
 
 </TheoremBox>
 
-Given $(P,Q)$ satisfying this condition, there is a further, separately-solved computational problem: a stable classical algorithm that recovers the phase sequence $\phi_0,\dots,\phi_d$ realizing them (see below). This lesson does not derive that algorithm, and treats it as a distinct, already-solved piece of the pipeline.
+Given $(P,Q)$ satisfying this condition, finding the phases $\phi_0,\dots,\phi_d$ that realize them is a separate computational problem, and stable classical algorithms solve it (see below).
 
 ### Worked derivation: $d=1$
 
 Take $d=1$: two phases $\phi_0,\phi_1$ sandwich one copy of $W(x)$.
 
 <DerivationSteps>
-<DerivationStep annotation="Write U as three matrix factors: the two tunable phase rotations sandwiching the fixed signal rotation W(x).">
+<DerivationStep annotation="Write $U$ as three matrix factors: the two tunable phase rotations sandwiching the fixed signal rotation $W(x)$.">
 $$
-U_{\phi_0,\phi_1}(x)=e^{i\phi_0Z}\,W(x)\,e^{i\phi_1Z}=\begin{pmatrix}e^{i\phi_0}&0\\0&e^{-i\phi_0}\end{pmatrix}\begin{pmatrix}x&is\\is&x\end{pmatrix}\begin{pmatrix}e^{i\phi_1}&0\\0&e^{-i\phi_1}\end{pmatrix}
+\begin{aligned}
+U_{\phi_0,\phi_1}(x)&=e^{i\phi_0Z}\,W(x)\,e^{i\phi_1Z}\\
+&=\begin{pmatrix}e^{i\phi_0}&0\\0&e^{-i\phi_0}\end{pmatrix}\begin{pmatrix}x&is\\is&x\end{pmatrix}\\
+&\quad\times\begin{pmatrix}e^{i\phi_1}&0\\0&e^{-i\phi_1}\end{pmatrix}
+\end{aligned}
 $$
 </DerivationStep>
-<DerivationStep annotation="Multiply W(x) by the right-hand diagonal phase factor first.">
+<DerivationStep annotation="Multiply $W(x)$ by the right-hand diagonal phase factor first.">
 $$
 W(x)\,e^{i\phi_1Z}=\begin{pmatrix}xe^{i\phi_1}&ise^{-i\phi_1}\\ise^{i\phi_1}&xe^{-i\phi_1}\end{pmatrix}
 $$
@@ -251,11 +257,11 @@ $$
 
 </TheoremBox>
 
-exactly degree $1$ and odd (matching $d=1$), and $|P(x)|=|x|\leq1$ automatically, for *any* choice of $\phi_0,\phi_1$, confirming both parts of the boundedness/parity theorem above on an explicit, fully symbolic case.
+This has degree $1$ and is odd (matching $d=1$), and $|P(x)|=|x|\leq1$ for *any* choice of $\phi_0,\phi_1$, as the theorem above requires.
 
 **The trivial case, $\phi_0=\phi_1=0$.** The formula gives $P(x)=x$: with no phase tuning at all, $U=W(x)$ itself, and its $(0,0)$ entry is $x$ by inspection of $W(x)$'s own definition.
 
-**A nontrivial case, $\phi_0=\phi_1=\pi/4$.** Here $\phi_0+\phi_1=\pi/2$, so the formula predicts $P(x)=e^{i\pi/2}x=ix$: the *same* real shape $x$, multiplied by an overall phase $i$. This is a precise instance of the "real vs. complex" achievability question from the objectives above: for $d=1$, tuning the phases can only ever multiply $x$ by a unit-modulus complex number $e^{i(\phi_0+\phi_1)}$; it can *never* change $x$ into a different real shape. $P(x)$ comes out real if and only if $\phi_0+\phi_1$ is an integer multiple of $\pi$, a condition derived rather than guessed. Both cases are verified numerically against this platform's own `Matrix`/`Complex` classes below.
+**A nontrivial case, $\phi_0=\phi_1=\pi/4$.** Here $\phi_0+\phi_1=\pi/2$, so the formula predicts $P(x)=e^{i\pi/2}x=ix$: the *same* real shape $x$, multiplied by an overall phase $i$. So for $d=1$, tuning the phases can only multiply $x$ by a unit-modulus complex number $e^{i(\phi_0+\phi_1)}$; it can *never* change $x$ into a different real shape. $P(x)$ comes out real if and only if $\phi_0+\phi_1$ is an integer multiple of $\pi$. Both cases are checked below.
 
 ### Worked derivation: $d=2$, and the Chebyshev connection
 
@@ -264,142 +270,128 @@ For $d=2$, three phases $\phi_0,\phi_1,\phi_2$ sandwich two copies of $W(x)$. Re
 <TheoremBox title="Degree-2 QSP closed form" provenance="derived">
 
 $$
-\boxed{P(x)=e^{i(\phi_0+\phi_1+\phi_2)}\,x^2\;-\;e^{i(\phi_0-\phi_1+\phi_2)}\,(1-x^2)}
+\boxed{\begin{aligned}
+P(x)={}&e^{i(\phi_0+\phi_1+\phi_2)}\,x^2\\
+&-e^{i(\phi_0-\phi_1+\phi_2)}\,(1-x^2)
+\end{aligned}}
 $$
 
 </TheoremBox>
 
 manifestly degree $\leq2$ and even (matching $d=2$), and, since it is a difference of two unit-modulus-weighted terms, $|P(x)|\leq1$ still holds for every $x$, by the same unitarity argument as before, for *any* $\phi_0,\phi_1,\phi_2$.
 
-**The trivial case, all phases zero.** The formula collapses to $P(x)=x^2-(1-x^2)=2x^2-1$, the degree-2 Chebyshev polynomial of the first kind, $T_2(x)=\cos(2\arccos x)=2x^2-1$ (via the standard double-angle identity $\cos2\theta=2\cos^2\theta-1$). This is not a coincidence of $d=2$: using $W(x)=e^{i\arccos(x)X}$ from above, the all-zero-phase QSP unitary of *any* length $d$ is simply
+**The trivial case, all phases zero.** The formula collapses to $P(x)=x^2-(1-x^2)=2x^2-1$, the degree-2 Chebyshev polynomial of the first kind, $T_2(x)=\cos(2\arccos x)=2x^2-1$ (via the standard double-angle identity $\cos2\theta=2\cos^2\theta-1$). The pattern holds for every length. Using $W(x)=e^{i\arccos(x)X}$ from above, the all-zero-phase QSP unitary of *any* length $d$ is simply
 
 $$
-U_{\vec 0}(x)=W(x)^d=e^{id\arccos(x)X}=\cos\!\big(d\arccos x\big)\,I+i\sin\!\big(d\arccos x\big)\,X,
+\begin{aligned}
+U_{\vec 0}(x)&=W(x)^d=e^{id\arccos(x)X}\\
+&=\cos\!\big(d\arccos x\big)\,I\\
+&\quad+i\sin\!\big(d\arccos x\big)\,X,
+\end{aligned}
 $$
 
-so its $(0,0)$ entry is *exactly* $\cos(d\arccos x)=T_d(x)$, the degree-$d$ Chebyshev polynomial, for every degree $d$ at once, the cleanest possible family of worked examples, and the one used for the visualization below.
+so its $(0,0)$ entry is *exactly* $\cos(d\arccos x)=T_d(x)$, the degree-$d$ Chebyshev polynomial, for every $d$ at once.
 
-**A degree-collapse worth flagging.** The degree-2 formula's coefficient of $x^2$ is $e^{i(\phi_0+\phi_1+\phi_2)}+e^{i(\phi_0-\phi_1+\phi_2)}$ (writing $-(1-x^2)=x^2-1$ and collecting $x^2$ terms), which vanishes whenever the two exponents differ by $\pi$, i.e. whenever $2\phi_1=\pi\pmod{2\pi}$. Taking $\phi_0=\phi_2=0,\ \phi_1=\pi/2$: the two phases become $e^{i\pi/2}=i$ and $e^{-i\pi/2}=-i$, exact negatives, so $P(x)=ix^2-(-i)(1-x^2)=ix^2+i-ix^2=i$, a *constant*, degree $0$, even though $d=2$. The theorem above only promises degree *at most* $d$; this is a fully explicit case where that bound is strict, confirmed numerically below.
+**A degree collapse.** The degree-2 formula's coefficient of $x^2$ is $e^{i(\phi_0+\phi_1+\phi_2)}+e^{i(\phi_0-\phi_1+\phi_2)}$ (writing $-(1-x^2)=x^2-1$ and collecting $x^2$ terms), which vanishes whenever the two exponents differ by $\pi$, i.e. whenever $2\phi_1=\pi\pmod{2\pi}$. Taking $\phi_0=\phi_2=0,\ \phi_1=\pi/2$: the two phases become $e^{i\pi/2}=i$ and $e^{-i\pi/2}=-i$, exact negatives, so $P(x)=ix^2-(-i)(1-x^2)=ix^2+i-ix^2=i$, a *constant*, degree $0$, even though $d=2$. The theorem above only promises degree *at most* $d$, and here that bound is strict.
 
-Before reading on, commit to how far the degree can fall.
+With $\phi_0=\phi_2=0$ and the middle phase anywhere in between, the closed form reads
 
-<PredictBeforeReveal
-  question="The triple (0, π/2, 0) has d = 2 but achieves the constant P(x) = i, degree 0. Is there some other phase triple whose d = 2 sequence achieves a polynomial of degree exactly 1?"
-  options={[
-    { label: "No: the derived d=2 closed form carries only an x² term and a constant, whatever the phases", value: "parity" },
-    { label: "Yes: 'degree at most 2' allows any degree from 0 to 2, and generic phases land on 1", value: "any-degree" },
-    { label: "Yes, but only when the two outer phases sum to an odd multiple of π/2", value: "outer-condition" },
-    { label: "No: degree collapses only when every phase is 0 or π/2, so otherwise degree 2 is forced", value: "special-phases" },
-  ]}
-  correctValue="parity"
-  explanation="Degree 1 is unreachable for d=2, and nothing about the particular phases is doing the work. Read the boxed degree-2 closed form again: a phase times x², minus a phase times (1 - x²). Expand it and every surviving term is either x² or a constant, for any phases at all; there is no x¹ term to tune. So a d=2 sequence can only ever produce degree 2 (generic) or degree 0 (when the two leading coefficients cancel). That is the parity clause of the structure theorem doing real work: a length-d sequence produces only powers of x sharing d's parity, so the achieved degree can fall below d in steps of two and never by one. 'Degree at most d' is a weaker statement than the construction actually supports, and reading only the degree bound loses the half of the theorem that rules this case out."
+$$
+P(x)=\cos\phi_1\,(2x^2-1)+i\sin\phi_1 .
+$$
+
+Raising $\phi_1$ from $0$ to $\pi/2$ flattens the real part while the imaginary part, a constant, rises to $1$:
+
+<ParametricCurve
+  frames={middlePhaseFrames}
+  sliderLabel="middle phase ϕ₁"
+  xAxisLabel="signal value x"
+  yAxisLabel="P(x)"
+  ariaLabel="Real and imaginary parts of P(x) for x from -1 to 1, with the two outer phases zero. At middle phase 0 the real part is the parabola 2x² − 1 and the imaginary part is zero. As the middle phase rises to π/2 the parabola flattens to zero and the imaginary part, a horizontal line, rises to 1."
+  caption="The phases (0, ϕ₁, 0). Raising the middle phase turns 2x² − 1 into the constant i."
 />
 
-## One Signal, Many Classical Knobs
+<PredictBeforeReveal
+  question="The triple $(0,\pi/2, 0)$ has $d = 2$ but achieves the constant $P(x) = i$, degree 0. Is there some other phase triple whose $d = 2$ sequence achieves a polynomial of degree exactly 1?"
+  options={[
+    { label: "No, not for any choice of phases", value: "parity" },
+    { label: "Yes, generic phases give degree 1", value: "any-degree" },
+    { label: "Yes, when the outer phases sum to an odd multiple of $\\pi/2$", value: "outer-condition" },
+    { label: "No, the degree drops only when every phase is 0 or $\\pi/2$", value: "special-phases" },
+  ]}
+  correctValue="parity"
+  explanation="Degree 1 is unreachable for $d = 2$, whatever the phases. The boxed degree-2 closed form is a phase times $x^2$, minus a phase times $(1 - x^2)$. Expand it and every surviving term is either $x^2$ or a constant, so there is no $x^1$ term to tune. A $d = 2$ sequence can only produce degree 2 (generic) or degree 0 (when the two leading coefficients cancel). This is the parity clause of the structure theorem: a length-d sequence produces only powers of $x$ sharing d's parity, so the achieved degree can fall below $d$ in steps of two and never by one. The bound 'degree at most d' alone does not rule this case out; the parity condition does."
+/>
 
-Every layer of QSP does the same two things: $W(x)$ is a "measurement" of the signal $x$ (the one place in the whole circuit where $x$ actually enters), and each $S(\phi_k)$ is a purely classical dial, contributing nothing about $x$ at all. Alternating them $d$ times lets the circuit "consult" $x$ exactly $d$ times, which is why the resulting polynomial's degree is capped at $d$: no more information about $x$ can enter than the number of times $W(x)$ was called. The phases don't change how many times $x$ is consulted; they change how the results of those consultations interfere with each other, which is the mechanism that turned $\phi_0=\phi_1=\pi/4$ into an overall phase multiplying $x$, and turned $\phi_1=\pi/2$ into total destructive interference of the entire $x^2$ term.
+## Why the degree is at most d
 
-## Redesign a Circuit, or Solve for Phases
+Every layer of QSP does two things. $W(x)$ is the one place in the circuit where the signal $x$ enters, and each $S(\phi_k)$ is a classical dial that carries nothing about $x$. Alternating them $d$ times lets the circuit "consult" $x$ exactly $d$ times, so the polynomial's degree is capped at $d$: no more information about $x$ can enter than the number of times $W(x)$ was called. The phases don't change how many times $x$ is consulted. They change how the results of those consultations interfere with each other, which turned $\phi_0=\phi_1=\pi/4$ into an overall phase multiplying $x$, and turned $\phi_1=\pi/2$ into total destructive interference of the entire $x^2$ term.
 
-<InsightBlock>
-  QSP turns "redesign a circuit for this new function" into "solve one
-  classical numerical problem for these new phases."
-</InsightBlock>
+## How are the phases for a target polynomial found?
 
-A large fraction of "what quantum algorithm solves problem $X$" questions in current research reduce to two separate sub-problems: (1) what polynomial (or, after the next lesson generalizes this to matrices, what function) approximates the operation you actually want, and (2) how to realize that exact polynomial via QSP. A truncated Jacobi–Anger/Chebyshev expansion answers (1) for $e^{-iHt}$ in Hamiltonian simulation; a carefully shaped odd polynomial answers it for $1/x$ in matrix inversion; a smoothed sign function answers it for an eigenvalue filter. This lesson is entirely about why (2) has a clean answer: the achievability theorem above says that essentially any polynomial satisfying the stated degree/parity/boundedness/completeness conditions is realizable, exactly, by *some* phase sequence, turning "redesign a circuit for this new function" into "solve one classical numerical problem for these new phases." That reframing, more than any single algorithm built from it, is why QSP (and its full-matrix generalization, QSVT, next) is often described as the master key underlying modern quantum algorithms.
+A large fraction of "what quantum algorithm solves problem $X$" questions in current research reduce to two separate sub-problems: (1) what polynomial (or, after QSVT generalizes this to matrices, what function) approximates the operation you actually want, and (2) how to realize that exact polynomial via QSP. A truncated Jacobi–Anger/Chebyshev expansion answers (1) for $e^{-iHt}$ in Hamiltonian simulation; a carefully shaped odd polynomial answers it for $1/x$ in matrix inversion; a smoothed sign function answers it for an eigenvalue filter. (2) has a clean answer: the achievability theorem above says that essentially any polynomial satisfying the stated degree/parity/boundedness/completeness conditions is realizable, exactly, by *some* phase sequence. That turns "redesign a circuit for this new function" into "solve one classical numerical problem for these new phases", and this reframing, more than any single algorithm built from it, is why one circuit template covers the algorithms in this course.
 
-Being honest about scope: finding the actual phase sequence $\phi_0,\dots,\phi_d$ for a given target $(P,Q)$ is itself a nontrivial computational problem, distinct from the existence theorem this lesson states. It is not derived here, but it is a *solved* problem, with known classical algorithms (via optimization over the phases, or via an explicit factorization procedure recovering them one at a time from $P$ and $Q$'s roots) that run in time polynomial in $d$. The point of separating the two is the point of the previous paragraph: the existence theorem is what makes "just compute the phases classically" a meaningful thing to be able to say at all.
+Finding the phase sequence $\phi_0,\dots,\phi_d$ for a given target $(P,Q)$ is itself a nontrivial computational problem, distinct from the existence theorem. It is a *solved* one, with known classical algorithms (via optimization over the phases, or via an explicit factorization procedure recovering them one at a time from $P$ and $Q$'s roots) that run in time polynomial in $d$. The existence theorem is what makes it meaningful to say "compute the phases classically".
 
-The word "solved" deserves one qualification, because it is the standard place a QSP-based construction meets reality. The straightforward root-finding route is numerically unstable: the polynomial's roots cluster badly, and at the degrees a useful Hamiltonian-simulation or matrix-inversion polynomial actually needs (hundreds to thousands), double precision is not enough and the recovered phases drift. Practical implementations either work in extended precision or use optimization-based methods designed around the instability.
+The straightforward root-finding route, though, is numerically unstable: the polynomial's roots cluster badly, and at the degrees a useful Hamiltonian-simulation or matrix-inversion polynomial actually needs (hundreds to thousands), double precision is not enough and the recovered phases drift. Practical implementations either work in extended precision or use optimization-based methods designed around the instability.
 
 <ResearchConnection
   title="The two halves of QSP, in their original papers"
-  source="Low & Chuang, Phys. Rev. Lett. 118, 010501 (2017) (arXiv:1606.02685); Dong, Meng, Whaley & Lin, Phys. Rev. A 103, 042419 (2021) (arXiv:2002.11649)"
+  source="Low & Chuang, Phys. Rev. Lett. 118, 010501 (2017)"
   url="https://arxiv.org/abs/1606.02685"
+  more={[{ source: "Dong, Meng, Whaley & Lin, Phys. Rev. A 103, 042419 (2021)", url: "https://arxiv.org/abs/2002.11649" }]}
 >
   Low and Chuang's paper is where the alternating construction above is
-  turned into an algorithm with a proven query complexity: Hamiltonian
-  simulation with cost $O(t\lVert H\rVert + \log(1/\varepsilon)/\log\log(1/\varepsilon))$,
-  optimal in $t$ and near-optimal in $\varepsilon$. Dong, Meng, Whaley
+  turned into an algorithm with a proven query complexity: simulating a
+  Hamiltonian with at most $m$ nonzero entries per row at cost
+  $O(tm\lVert H\rVert_{\max} + \log(1/\varepsilon)/\log\log(1/\varepsilon))$,
+  which matches lower bounds in all parameters. Dong, Meng, Whaley
   and Lin's is the other half, and the one a practitioner hits first: an
   optimization-based phase-factor evaluation that stays stable at degrees
-  where the direct factorization method fails. Reading the second makes
+  where the direct factorization method fails. Read the second to make
   the first usable.
 </ResearchConnection>
 
-## Degrees 1 and 2, Multiplied Out
+## Checking the degree-1 and degree-2 formulas with numbers
 
-**Everything below is computed by this platform's own `Complex` and `Matrix` classes. `signalRotation(x)` builds $W(x)$ from its literal entries, `phaseRotation(phi)` builds $e^{i\phi Z}$, and `qspUnitary(x, phis)` multiplies them together as the definition above specifies; no formula is hand-typed and plotted separately from what was verified.**
+Multiplying the $2\times2$ matrices $W(x)$ and $e^{i\phi Z}$ numerically, at
+$x=0$, $0.5$ and $1$, tests both closed forms. The phases $(0,0)$ give $P(x)=x$
+and $(\pi/4,\pi/4)$ give $ix$. The triple $(0,0,0)$ gives $2x^2-1$, and the
+collapsing triple $(0,\pi/2,0)$ gives the constant $i$.
 
-**$d=1$, trivial phases $(\phi_0,\phi_1)=(0,0)$**, predicted $P(x)=x$:
+Those phases were picked to make the answer simple. A generic triple,
+$(\phi_0,\phi_1,\phi_2)=(0.2,0.9,-0.4)$, tests the degree-2 formula with nothing
+canceling:
 
-| $x$ | computed $P(x)$ | predicted $x$ |
+| $x$ | matrix product | closed form |
 |---|---|---|
-| $0$ | {d1TrivialSamples[0].re.toFixed(6)} + {d1TrivialSamples[0].im.toFixed(6)}i | $0$ |
-| $0.5$ | {d1TrivialSamples[1].re.toFixed(6)} + {d1TrivialSamples[1].im.toFixed(6)}i | $0.5$ |
-| $1$ | {d1TrivialSamples[2].re.toFixed(6)} + {d1TrivialSamples[2].im.toFixed(6)}i | $1$ |
+| $0$ | {formatComplex(d2GeneralComparison[0].computed)} | {formatComplex(d2GeneralComparison[0].predicted)} |
+| $0.5$ | {formatComplex(d2GeneralComparison[1].computed)} | {formatComplex(d2GeneralComparison[1].predicted)} |
+| $1$ | {formatComplex(d2GeneralComparison[2].computed)} | {formatComplex(d2GeneralComparison[2].predicted)} |
 
-**$d=1$, nontrivial phases $(\phi_0,\phi_1)=(\pi/4,\pi/4)$**, predicted $P(x)=e^{i\pi/2}x=ix$:
-
-| $x$ | computed $P(x)$ | predicted $ix$ |
-|---|---|---|
-| $0$ | {d1NontrivialSamples[0].re.toFixed(6)} + {d1NontrivialSamples[0].im.toFixed(6)}i | $0.000000+0.000000i$ |
-| $0.5$ | {d1NontrivialSamples[1].re.toFixed(6)} + {d1NontrivialSamples[1].im.toFixed(6)}i | $0.000000+0.500000i$ |
-| $1$ | {d1NontrivialSamples[2].re.toFixed(6)} + {d1NontrivialSamples[2].im.toFixed(6)}i | $0.000000+1.000000i$ |
-
-Direct 2×2 complex matrix multiplication, performed by the platform's own linear algebra, matches the by-hand derivation to numerical precision in both cases.
-
-**$d=2$, trivial phases $(0,0,0)$**, predicted $P(x)=T_2(x)=2x^2-1$:
-
-| $x$ | computed $P(x)$ | predicted $2x^2-1$ |
-|---|---|---|
-| $0$ | {d2TrivialSamples[0].re.toFixed(6)} + {d2TrivialSamples[0].im.toFixed(6)}i | $-1$ |
-| $0.5$ | {d2TrivialSamples[1].re.toFixed(6)} + {d2TrivialSamples[1].im.toFixed(6)}i | $-0.5$ |
-| $1$ | {d2TrivialSamples[2].re.toFixed(6)} + {d2TrivialSamples[2].im.toFixed(6)}i | $1$ |
-
-**$d=2$, degree-collapse phases $(\phi_0,\phi_1,\phi_2)=(0,\pi/2,0)$**, predicted constant $P(x)=i$:
-
-| $x$ | computed $P(x)$ |
-|---|---|
-| $0$ | {d2CollapseSamples[0].re.toFixed(6)} + {d2CollapseSamples[0].im.toFixed(6)}i |
-| $0.3$ | {d2CollapseSamples[1].re.toFixed(6)} + {d2CollapseSamples[1].im.toFixed(6)}i |
-| $0.7$ | {d2CollapseSamples[2].re.toFixed(6)} + {d2CollapseSamples[2].im.toFixed(6)}i |
-| $1$ | {d2CollapseSamples[3].re.toFixed(6)} + {d2CollapseSamples[3].im.toFixed(6)}i |
-
-Constant to double-precision rounding across every sampled $x$, as the degree-collapse argument predicted: a case where the achieved degree is strictly below $d$. The signed zeros in the real column are rounding residue of order $10^{-17}$, not structure.
-
-**A fully generic (not specially chosen) $d=2$ phase triple**, $(\phi_0,\phi_1,\phi_2)=(0.2,0.9,-0.4)$, checked against the general closed form derived above:
-
-| $x$ | computed $P(x)$ | formula-predicted $P(x)$ |
-|---|---|---|
-| $0.5$ | {d2GeneralComparison[0].computedRe.toFixed(6)} + {d2GeneralComparison[0].computedIm.toFixed(6)}i | {d2GeneralComparison[0].predictedRe.toFixed(6)} + {d2GeneralComparison[0].predictedIm.toFixed(6)}i |
-| $1$ | {d2GeneralComparison[1].computedRe.toFixed(6)} + {d2GeneralComparison[1].computedIm.toFixed(6)}i | {d2GeneralComparison[1].predictedRe.toFixed(6)} + {d2GeneralComparison[1].predictedIm.toFixed(6)}i |
-
-confirming the general (not just the two clean special-case) formula, for phases that were not tuned to make anything cancel.
-
-**Watching degree buy expressiveness.** Sampling the all-zero-phase family $P(x)=T_d(x)$ at $41$ points across $x\in[-1,1]$, for $d=1,2,3,4$, using the exact same `qspUnitary` computation:
+**Higher degree, more oscillation.** Here is the all-zero-phase family $P(x)=T_d(x)$ across $x\in[-1,1]$, for $d=1,2,3,4$:
 
 <ParametricCurve
   frames={qspCurveFrames}
   sliderLabel="QSP sequence length d (all phases 0)"
   xAxisLabel="signal value x"
   yAxisLabel="P(x), the (0,0) entry of the QSP unitary"
-  ariaLabel="The achieved polynomial P(x) for x from -1 to 1, computed via real complex matrix multiplication for QSP degree d=1 through d=4 with all phases zero, showing the Chebyshev polynomials T_1 through T_4 with visibly increasing oscillation as d grows"
+  ariaLabel="The achieved polynomial P(x) for x from -1 to 1, computed via real complex matrix multiplication for QSP degree d=1 through d=4 with all phases zero, showing the Chebyshev polynomials T₁ through T₄ with visibly increasing oscillation as d grows"
 />
 
-The largest imaginary part anywhere across the four curves is {maxChebyshevImaginaryResidual}: not small, but zero, and zero in exact double-precision arithmetic rather than after rounding, because every $s$-factor in the $(0,0)$ entry arrives in a pair whose product is real. That is what $U_{\vec0}(x)=\cos(d\arccos x)I+i\sin(d\arccos x)X$ predicts, the $i\sin$ term sitting entirely off the diagonal. Each additional phase pair buys one more degree of oscillation, from a single monotonic ramp at $d=1$ to a four-lobed curve at $d=4$.
+The imaginary part is zero on all four curves, because every $s$-factor in the $(0,0)$ entry arrives in a pair whose product is real: in $U_{\vec0}(x)=\cos(d\arccos x)I+i\sin(d\arccos x)X$ the $i\sin$ term sits entirely off the diagonal. Each additional call to $W(x)$, with its phase, buys one more degree of oscillation, from a single monotonic ramp at $d=1$ to a four-lobed curve at $d=4$.
 
-## Phase Conventions and Achievable Polynomials
+## Is P(x) always real, with degree exactly d?
 
-<Callout type="warning">
-**Assuming the achieved polynomial always has degree *exactly* $d$.** The bound is *at most* $d$. The degree-collapse example above, $(\phi_0,\phi_1,\phi_2)=(0,\pi/2,0)$, is an explicit, verified $d=2$ sequence whose achieved polynomial is the *constant* $i$, a degree-$0$ result. The achievability theorem's degree bound is an upper bound, not an exact count, because special phase choices can make the leading coefficient's two unit-modulus terms cancel.
+<Callout type="mistake">
+**Assuming the achieved polynomial always has degree *exactly* $d$.** The bound is *at most* $d$. The degree-collapse example above, $(\phi_0,\phi_1,\phi_2)=(0,\pi/2,0)$, is an explicit $d=2$ sequence whose achieved polynomial is the *constant* $i$, a degree-$0$ result. The achievability theorem's degree bound is an upper bound, not an exact count, because special phase choices can make the leading coefficient's two unit-modulus terms cancel.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming $P(x)$ comes out real just because $x$ itself is real.** The $d=1$ nontrivial example, $(\phi_0,\phi_1)=(\pi/4,\pi/4)$, gives the purely imaginary $P(x)=ix$, checked explicitly above. The derived closed form $P(x)=e^{i(\phi_0+\phi_1)}x$ is real if and only if $\phi_0+\phi_1$ is an integer multiple of $\pi$; generic phase choices give a properly complex-valued polynomial, and realizing a specifically *real* (or purely imaginary, or any other prescribed) target requires choosing phases that satisfy that condition, not just any phases that satisfy the degree/parity/boundedness constraints.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the derived degree-1 closed form $P(x)=e^{i(\phi_0+\phi_1)}x$, what is the smallest positive value of $\phi_0+\phi_1$ (other than $0$) for which $P(x)$ comes out real and *negative* for $x>0$?
 
@@ -410,15 +402,15 @@ The largest imaginary part anywhere across the four curves is {maxChebyshevImagi
 
    The closed form multiplies the fixed real shape $x$ by the unit-modulus number $e^{i(\phi_0+\phi_1)}$, so $P$ is real and negative for $x>0$ exactly when that number is $-1$. On the unit circle, $e^{i\theta}=-1$ has solutions $\theta=\pi+2\pi n$, and the smallest positive one is $\pi$. Then $P(x)=-x$.
 
-   Running the sequence through this platform's own `Matrix` and `Complex` arithmetic at $x=0.4$ confirms it: $(\phi_0,\phi_1)=(\pi/2,\pi/2)$ gives $P=-0.400000000000$ with an imaginary part of $4.9\times10^{-17}$, and so do $(\pi,0)$ and $(\pi/3,2\pi/3)$, to the last displayed digit.
+   Check it at $x=0.4$: $(\phi_0,\phi_1)=(\pi/2,\pi/2)$ gives $P=-0.4$, and so do $(\pi,0)$ and $(\pi/3,2\pi/3)$.
 
-   Three wrong turns are each worth naming, because they fail differently.
+   Three other answers are tempting, and each is wrong for its own reason.
 
-   The first is answering $\pi/2$, on the intuition that a quarter turn is what flips a sign. It does not: $e^{i\pi/2}=i$, so $P(x)=ix$, purely *imaginary*. That is not a negative real number; it is not a real number at all, and this is the trap the lesson's second warning callout is about.
+   The first is answering $\pi/2$, on the intuition that a quarter turn is what flips a sign. It does not: $e^{i\pi/2}=i$, so $P(x)=ix$, purely *imaginary*. That is not a negative real number; it is not a real number at all.
 
    The second is answering $2\pi$. That does make $P$ real, since $e^{2\pi i}=1$, but real and *positive*: $P(x)=x$ again, the identity case in disguise. Being real is the condition $\phi_0+\phi_1\in\pi\mathbb{Z}$; being negative selects the *odd* multiples out of that set, and $2\pi$ is even.
 
-   The third is over-constraining, deciding that each phase individually must be $\pi$. At $d=1$ only the *sum* appears anywhere in the closed form, which is why all three of the numerically checked pairs above give the identical answer. The individual phases are not separately observable in $P$ at this depth. That degeneracy is real but it is a $d=1$ artifact: at $d=2$ the closed form already depends on $\phi_0+\phi_1+\phi_2$ and $\phi_0-\phi_1+\phi_2$ separately, so the middle phase becomes visible on its own.
+   The third is over-constraining, deciding that each phase individually must be $\pi$. At $d=1$ only the *sum* appears anywhere in the closed form, which is why all three pairs above give the identical answer. The individual phases are not separately observable in $P$ at this depth. That degeneracy belongs to $d=1$ only: at $d=2$ the closed form already depends on $\phi_0+\phi_1+\phi_2$ and $\phi_0-\phi_1+\phi_2$ separately, so the middle phase becomes visible on its own.
 
    </details>
 
@@ -430,16 +422,19 @@ The largest imaginary part anywhere across the four curves is {maxChebyshevImagi
    **The check.** $2\phi_1=3\pi$, and $3\pi\equiv\pi\pmod{2\pi}$, so the collapse condition holds. Writing $A=\phi_0+\phi_1+\phi_2=3\pi/2$ and $B=\phi_0-\phi_1+\phi_2=-3\pi/2$, and using $e^{i3\pi/2}=-i$ and $e^{-i3\pi/2}=+i$,
 
    $$
-   P(x)=(-i)x^2-(+i)(1-x^2)=-ix^2-i+ix^2=-i .
+   \begin{aligned}
+   P(x)&=(-i)x^2-(+i)(1-x^2)\\
+   &=-ix^2-i+ix^2=-i .
+   \end{aligned}
    $$
 
-   The constant is $-i$. Evaluating `qspUnitary(x, [0, 3*Math.PI/2, 0])` at $x=0,0.3,0.7,1$ returns an imaginary part of exactly $-1.000000000000$ at all four points, with real parts of order $10^{-16}$.
+   The constant is $-i$. Multiplying out the sequence $(0,3\pi/2,0)$ at $x=0,0.3,0.7,1$ gives $-i$ at all four points.
 
-   Notice that this is *not* the same constant as the lesson's $\phi_1=\pi/2$ example, which gave $+i$. The collapse condition pins only $2\phi_1$, that is, only the *difference* $A-B$; the surviving constant is determined by $B$, which the condition says nothing about. Reading "the coefficient vanishes, so we are back to the lesson's case" is the wrong turn here, and it is an easy one because both phase choices satisfy the same stated condition.
+   This is *not* the same constant as the lesson's $\phi_1=\pi/2$ example, which gave $+i$. The collapse condition pins only $2\phi_1$, that is, only the *difference* $A-B$; the surviving constant is determined by $B$, which the condition says nothing about. Reading "the coefficient vanishes, so we are back to the lesson's case" is a mistake, and an easy one because both phase choices satisfy the same stated condition.
 
    **Why the other coefficient can never vanish.** Because $|e^{iB}|=1$ for every real $B$. A complex exponential of a real argument lies on the unit circle and is never zero, so $\left|-e^{iB}\right|=1\neq0$, with no phase choice available to change that.
 
-   The structural reason is worth stating rather than just the modulus fact. Collect the closed form by powers:
+   There is also a structural reason. Collect the closed form by powers:
 
    $$
    P(x)=\big(e^{iA}+e^{iB}\big)x^2-e^{iB} .
@@ -447,11 +442,11 @@ The largest imaginary part anywhere across the four curves is {maxChebyshevImagi
 
    The $x^2$ coefficient is a *sum of two* unit vectors, and two unit vectors cancel when they are antiparallel, which is the condition $A-B=2\phi_1=\pi$. The constant coefficient is a *single* unit vector with nothing to cancel against. One term cannot destructively interfere with itself, whatever you set the phases to.
 
-   **What that implies about achievable constants.** Whenever the leading coefficient does vanish, what is left is $P(x)=-e^{iB}$, of modulus exactly $1$. So a $d=2$ sequence can produce *any* constant on the unit circle and no constant inside it. Sweeping $\phi_0$ with $\phi_1=\pi/2,\ \phi_2=0$ through the engine gives $P=i$, then $-0.295520+0.955336i$, then $-0.841471+0.540302i$, then $-0.909297-0.416147i$, each with $|P|=1.000000000000$ and each genuinely constant (identical to twelve decimals at $x=0.55$ and $x=0.91$). The zero polynomial is unreachable. So is the constant $\tfrac12$.
+   **What that implies about achievable constants.** Whenever the leading coefficient does vanish, what is left is $P(x)=-e^{iB}$, of modulus exactly $1$. So a $d=2$ sequence can produce *any* constant on the unit circle and no constant inside it. Setting $\phi_0=0,\,0.3,\,1,\,2$ with $\phi_1=\pi/2,\ \phi_2=0$ gives $P=i$, then $-0.295520+0.955336i$, then $-0.841471+0.540302i$, then $-0.909297-0.416147i$, each with $|P|=1$ and each the same at every $x$. The zero polynomial is unreachable. So is the constant $\tfrac12$.
 
-   That result is a good place to check the achievability theorem against the closed form, since the two arrive independently. For a constant $P=c$, the completeness condition $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ evaluated at $x=1$ forces $|c|=1$ immediately, and then $(1-x^2)|Q(x)|^2=0$ for all $x$ forces $Q\equiv0$. The theorem predicts unit-modulus constants and nothing else, which is what multiplying the matrices out produced. Two routes agreeing is evidence neither one quietly dropped a hypothesis.
+   The achievability theorem gives the same answer independently. For a constant $P=c$, the completeness condition $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ evaluated at $x=1$ forces $|c|=1$ immediately, and then $(1-x^2)|Q(x)|^2=0$ for all $x$ forces $Q\equiv0$. The theorem predicts unit-modulus constants and nothing else, which is what multiplying the matrices out produced.
 
-   It also says degree collapse is worse than it sounds. "Degree $0$" makes it sound like the sequence still computes something, just something simple. It does not: a unit-modulus constant multiplies the encoded block by a phase and destroys every trace of $x$. That is why the lesson's callout treats collapse as a failure mode to detect in a phase sequence rather than a shortcut to exploit.
+   This also makes degree collapse worse than it sounds. "Degree $0$" makes it sound like the sequence still computes something, just something simple. It does not: a unit-modulus constant turns the encoded block into a phase times the identity and destroys every trace of $x$. So treat collapse as a failure to detect in a phase sequence. It is no shortcut to exploit.
 
    </details>
 
@@ -460,17 +455,17 @@ The largest imaginary part anywhere across the four curves is {maxChebyshevImagi
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   There is exactly one place in the whole circuit where $x$ enters, namely $W(x)$, and a length-$d$ sequence contains exactly $d$ copies of it. Every other factor, $e^{i\phi_kZ}$, is a diagonal matrix of numbers that do not depend on $x$ at all. So the phases can reweight and interfere whatever the $W$'s produce, but they cannot manufacture any new dependence on $x$: whatever $x$-dependence exists in the output was carried in through those $d$ doors.
+   There is exactly one place in the whole circuit where $x$ enters, namely $W(x)$, and a length-$d$ sequence contains exactly $d$ copies of it. Every other factor, $e^{i\phi_kZ}$, is a diagonal matrix of numbers that do not depend on $x$ at all. So the phases can reweight and interfere whatever the $W$'s produce, but they cannot add any new dependence on $x$. All of it comes in through those $d$ copies of $W$.
 
-   Now count the budget exactly rather than by analogy. Expanding the matrix product term by term, each surviving term picks one entry out of each copy of $W(x)$, so each term is a product of $d$ factors drawn from $\{x,\,is\}$ with $s=\sqrt{1-x^2}$. A term using $j$ of the $is$ factors carries $x^{d-j}s^{j}$. Landing at the $(0,0)$ entry requires $j$ to be even, since each off-diagonal entry flips the row index and an odd number of flips ends at $(1,0)$ instead. Writing $j=2k$, the $s$ factors pair up into $s^{2k}=(1-x^2)^k$, a polynomial of degree exactly $2k$, so that term has degree $(d-2k)+2k=d$.
+   Now count. Expanding the matrix product term by term, each surviving term picks one entry out of each copy of $W(x)$, so each term is a product of $d$ factors drawn from $\{x,\,is\}$ with $s=\sqrt{1-x^2}$. A term using $j$ of the $is$ factors carries $x^{d-j}s^{j}$. Landing at the $(0,0)$ entry requires $j$ to be even, since each off-diagonal entry flips the row index and an odd number of flips ends at $(1,0)$ instead. Writing $j=2k$, the $s$ factors pair up into $s^{2k}=(1-x^2)^k$, a polynomial of degree exactly $2k$, so that term has degree $(d-2k)+2k=d$.
 
-   Every path spends the same total. **One consultation of $W(x)$ buys exactly one degree**, whether it is spent as a bare $x$ or as half of a $(1-x^2)$ pair. The phases contribute zero degrees, because they contribute no $x$. So the achievable degree is capped at $d$, with parity matching $d$, and the only thing the phases can do is make leading terms cancel, which spends the budget *down* in steps of two (question 2 above is that happening) and never up. Degree $d+1$ would require a $(d+1)$-th consultation of $x$, and the circuit does not contain one.
+   Every path has the same total. **Each call to $W(x)$ contributes exactly one degree**, as a bare $x$ or as half of a $(1-x^2)$ pair. The phases contribute zero degrees, because they contribute no $x$. So the achievable degree is capped at $d$, with parity matching $d$, and the only thing the phases can do is make leading terms cancel, which lowers the degree in steps of two (as in question 2) and never raises it. Degree $d+1$ would require a $(d+1)$-th consultation of $x$, and the circuit does not contain one.
 
-   The wrong turn worth naming is the opposite over-estimate. Seeing $s=\sqrt{1-x^2}$, noticing that $s^2=1-x^2$ is quadratic, and concluding that $d$ copies of $W$ could reach degree $2d$. Each $s$ costs a $W$-call of its own; a pair of them costs two calls and delivers two degrees, the same exchange rate as two bare $x$'s. At $d=2$ the all-$s$ path gives $(is)(is)=-(1-x^2)$, degree $2$, not degree $4$. And running the all-zero-phase $d=3$ sequence through the engine returns $T_3(x)=4x^3-3x$ to twelve decimals at both $x=0.37$ and $x=-0.8$, with an imaginary part of exactly zero: degree $3$, not $6$.
+   The opposite over-estimate is also wrong: seeing $s=\sqrt{1-x^2}$, noticing that $s^2=1-x^2$ is quadratic, and concluding that $d$ copies of $W$ could reach degree $2d$. Each $s$ costs a $W$-call of its own; a pair of them costs two calls and delivers two degrees, the same exchange rate as two bare $x$'s. At $d=2$ the all-$s$ path gives $(is)(is)=-(1-x^2)$, degree $2$, not degree $4$. And the all-zero-phase $d=3$ sequence returns $T_3(x)=4x^3-3x$: degree $3$, not $6$.
 
-   A second wrong turn is hoping the non-polynomial $s$ smuggles something in, on the grounds that the entries of $W$ are not all polynomials. They are not, and it does not matter: the parity structure keeps odd powers of $s$ out of the $(0,0)$ entry entirely. That is a fact about *which matrix element you read*, not about which phases you chose, so no phase sequence can reach around it.
+   You might also hope that the non-polynomial $s$ smuggles something in, since the entries of $W$ are not all polynomials. They are not, and it does not matter: the parity structure keeps odd powers of $s$ out of the $(0,0)$ entry entirely. That is a fact about *which matrix element you read*, not about which phases you chose, so no phase sequence can reach around it.
 
-   This accounting is not local to QSP. It is the same argument the polynomial method runs in query complexity, where $d$ queries to an input can only produce a degree-$d$ polynomial in that input's bits, and every conclusion is then drawn from properties a low-degree polynomial cannot have. The [Query Complexity and Lower Bounds](/lessons/apex/quantum-complexity-theory/query-complexity-and-lower-bounds) lesson runs that machinery in earnest. Here it appears in its simplest possible form, with a single real variable and a single qubit.
+   The polynomial method in query complexity runs the same argument: $d$ queries to an input can only produce amplitudes of degree at most $d$ in that input's bits, and so outcome probabilities of degree at most $2d$, and lower bounds follow from things a low-degree polynomial cannot do. [Query Complexity and Lower Bounds](/lessons/apex/quantum-complexity-theory/query-complexity-and-lower-bounds) develops it. QSP is its simplest case, with one real variable and one qubit.
 
    </details>
 
@@ -478,18 +473,6 @@ The largest imaginary part anywhere across the four curves is {maxChebyshevImagi
 
 ## Summary
 
-- **Quantum signal processing** alternates a fixed signal rotation $W(x)=\begin{pmatrix}x&is\\is&x\end{pmatrix}=e^{i\arccos(x)X}$ with tunable phase rotations $e^{i\phi_kZ}$; the resulting unitary's $(0,0)$ entry is a polynomial $P(x)$ with degree at most $d$, parity matching $d$, and $|P(x)|\leq1$, all three properties following directly from unitarity, not assumed.
-- Worked and verified exactly: $d=1$ gives $P(x)=e^{i(\phi_0+\phi_1)}x$ (a phase-rotated copy of $x$); $d=2$ gives $P(x)=e^{i(\phi_0+\phi_1+\phi_2)}x^2-e^{i(\phi_0-\phi_1+\phi_2)}(1-x^2)$, which reduces to the exact Chebyshev polynomial $T_d(x)=\cos(d\arccos x)$ for any $d$ when every phase is zero, and can even collapse to a lower-degree constant for special phases. All of it is confirmed against this platform's own `Complex`/`Matrix` linear algebra.
-- The deep direction, that essentially any polynomial meeting the degree/parity/boundedness/completeness conditions is *achievable* by some phase sequence, is a real theorem (Low, Chuang, and collaborators), cited here rather than proved; finding those phases is itself a separate, already-solved classical computational problem.
-- This is the field's master-key technique: reduce "what quantum algorithm solves problem $X$" to "what polynomial approximates the function I need," then realize that exact polynomial via QSP with no new circuit design, only new phase angles.
-
-## Finding the Phases Is Its Own Problem
-
-<NextDiscovery>
-  [The Quantum Singular Value Transformation](/lessons/apex/algorithmic-frontiers/the-quantum-singular-value-transformation)
-  generalizes this exact single-qubit machinery (the same alternating
-  structure, the same achievability theorem) from a single signal $x$ to an
-  entire block-encoded matrix's singular values at once, by combining this
-  lesson directly with the block-encoding construction from the lesson before
-  it.
-</NextDiscovery>
+- **Quantum signal processing** alternates a fixed signal rotation $W(x)=\begin{pmatrix}x&is\\is&x\end{pmatrix}=e^{i\arccos(x)X}$ with tunable phase rotations $e^{i\phi_kZ}$; the resulting unitary's $(0,0)$ entry is a polynomial $P(x)$ with degree at most $d$ and parity matching $d$, which come from the alternating structure, and with $|P(x)|\leq1$, which comes from unitarity.
+- $d=1$ gives $P(x)=e^{i(\phi_0+\phi_1)}x$, a phase-rotated copy of $x$. $d=2$ gives $P(x)=e^{i(\phi_0+\phi_1+\phi_2)}x^2-e^{i(\phi_0-\phi_1+\phi_2)}(1-x^2)$, which can collapse to a lower-degree constant for special phases. With every phase zero, a length-$d$ sequence gives the Chebyshev polynomial $T_d(x)=\cos(d\arccos x)$.
+- Essentially any polynomial meeting the degree/parity/boundedness/completeness conditions is *achievable* by some phase sequence (a theorem of Low, Chuang, and collaborators, cited here without proof), and finding those phases is a separate, solved classical problem.

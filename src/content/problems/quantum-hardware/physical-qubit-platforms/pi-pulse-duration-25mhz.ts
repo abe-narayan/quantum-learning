@@ -26,31 +26,31 @@ export const piPulseDuration25Mhz: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using t_π=π/(2Ω), what is the π-pulse duration (in nanoseconds) for a Rabi frequency Ω=2π×25 MHz?",
+    prompt: "With the resonant Rabi convention $P_1(t)=\\sin^2(\\Omega t)$, the $\\pi$-pulse time is $t_\\pi=\\pi/(2\\Omega)$. What is $t_\\pi$ (in nanoseconds) for $\\Omega = 2\\pi\\times 25$ MHz?",
     inputHint: "in nanoseconds",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.1,
-    incorrectFeedback: "Check the factor of 2 in the denominator: using π/Ω instead of π/(2Ω) doubles the answer. Then check units: the formula gives seconds, and the question asks for nanoseconds.",
+    incorrectFeedback: "Check the factor of 2 in the denominator: using $\\pi/\\Omega$ instead of $\\pi/(2\\Omega)$ doubles the answer. Then check units: the formula gives seconds, and the question asks for nanoseconds.",
     nearMisses: [
-      { value: 20, tolerance: 0.1, feedback: "20 ns is t = π/Ω, missing the factor of 2 in the denominator." },
-      { value: 40, tolerance: 0.2, feedback: "40 ns is 1/(25 MHz), the period of the frequency quoted inside Ω rather than a pulse duration. Under this track's convention the π-pulse takes a quarter of it." },
+      { value: 20, tolerance: 0.1, feedback: "20 ns is $t = \\pi/\\Omega$, missing the factor of 2 in the denominator." },
+      { value: 40, tolerance: 0.2, feedback: "40 ns is 1/(25 MHz), the period of the frequency quoted inside $\\Omega$ rather than a pulse duration. With $t_\\pi=\\pi/(2\\Omega)$ the $\\pi$-pulse takes a quarter of it." },
     ],
   },
   hints: [
-    { text: "You are handed both the formula and Ω, quoted as 2π times a frequency in MHz. The plan: substitute, cancel the 2π factors, and only then handle the unit conversion to nanoseconds." },
-    { text: "t_π = π/(2Ω). With Ω = 2π×25 MHz, the π in the numerator cancels against the 2π inside Ω, leaving t_π = 1/(4×25 MHz)." },
+    { text: "You are handed both the formula and $\\Omega$, quoted as $2\\pi$ times a frequency in MHz. The plan: substitute, cancel the $2\\pi$ factors, and only then handle the unit conversion to nanoseconds." },
+    { text: "$t_\\pi = \\pi/(2\\Omega)$. With $\\Omega = 2\\pi\\times 25$ MHz, the $\\pi$ in the numerator cancels against the $2\\pi$ inside $\\Omega$, leaving $t_\\pi = 1/(4\\times 25\\ \\text{MHz})$." },
     { text: "Evaluate 1/(4×25 MHz) = 1/(100 MHz), then express that time in nanoseconds." },
   ],
   solution: {
-    steps: [{ description: "t_π = π/(2×2π×25×10⁶) = 1/(4×25×10⁶) = 10⁻⁸ s = 10 ns." }],
+    steps: [{ description: "$t_\\pi = \\pi/(2\\times 2\\pi\\times 25\\times 10^6) = 1/(4\\times 25\\times 10^6) = 10^{-8}$ $s = 10$ ns." }],
     finalAnswer: "10 ns",
   },
   explanation: {
-    correctIdea: "This exactly reproduces the lesson's worked example, confirming a realistic superconducting-qubit gate time from the Rabi model alone.",
-    whyCorrect: "Verified against exactTwoLevelTransitionProbability(0,0,Ω,t_π), which gives P₁≈1.0 at this t_π.",
-    whyWrong: ["Forgetting the factor of 2 in the denominator (using t=π/Ω instead of π/(2Ω)) would double the correct answer."],
+    correctIdea: "A 25 MHz drive gives a 10 ns $\\pi$-pulse, a realistic superconducting-qubit gate time that follows from the Rabi model alone.",
+    whyCorrect: "Substituting $t_\\pi$ into $P_1(t)=\\sin^2(\\Omega t)$ gives $\\sin^{2}(\\pi/2) = 1$, a full transfer to $|1\\rangle$.",
+    whyWrong: ["Forgetting the factor of 2 in the denominator (using $t = \\pi/\\Omega$ instead of $\\pi/(2\\Omega)$) would double the correct answer."],
   },
 };

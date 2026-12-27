@@ -1,0 +1,60 @@
+/* StartActions on the homepage.
+   In a layer, so utilities still win over these classes
+   (docs/DESIGN_SYSTEM.md section 9). Order matters: the short-landscape block
+   comes last and overrides the width queries. */
+@layer components {
+  /* ------------------------------------------------------------ start actions */
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.625rem;
+    align-items: center;
+    margin: 1.875rem 0 0.875rem;
+  }
+  /* Two lines for both readers, so nothing below moves when progress is read. */
+  .meta {
+    max-width: 30rem;
+    min-height: 2lh;
+  }
+
+  /* ---------------------------------------------------------------- widths */
+
+  @media (width < 1100px) {
+    .actions {
+      margin: 1.375rem 0 0.75rem;
+    }
+  }
+  @media (width <= 700px) {
+    .actions {
+      gap: 0.75rem 1rem;
+      margin: 1.25rem 0 0.625rem;
+    }
+    /* "Keep learning" still shares its line with the link at 390px. */
+    .actions :global(.btn) {
+      padding-inline: 1rem;
+    }
+  }
+  /* Too narrow for the button and the link on one line: stack both states, so
+     nothing moves when progress is read. */
+  @media (width < 390px) {
+    .actions {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      margin-bottom: 0.375rem;
+    }
+  }
+  /* The first visit's line takes three lines here. */
+  @media (width < 360px) {
+    .meta {
+      min-height: 3lh;
+    }
+  }
+  /* A phone on its side: compact, so the button stays in view. */
+  @media (width > 700px) and (height <= 500px) {
+    .actions {
+      margin: 1.125rem 0 0.625rem;
+    }
+  }
+}

@@ -14,27 +14,27 @@ export const whyNoiseConfoundsDebugging: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "For the worked example's 4-qubit debugging scenario, explain specifically why running on real hardware would make it harder, not easier, to isolate a genuine circuit-logic bug.",
+    prompt: "For the worked example's 4-qubit debugging scenario, explain specifically why running on real hardware would make it harder, not easier, to isolate a circuit-logic bug.",
     placeholder: "If results look wrong on real hardware, this could be caused by...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["two possible causes", "two explanations", "two causes", "logic bug OR hardware", "bug or noise", "code or noise", "or hardware", "or noise", "can't tell which", "cannot tell", "can't tell", "ambiguous", "which one", "either"],
+        phrases: ["two possible causes", "two explanations", "two causes", "logic bug OR hardware", "bug or noise", "code or noise", "or hardware", "or noise", "can't tell which", "cannot tell", "can't tell", "ambiguous"],
         missingFeedback:
-          "Say what a wrong-looking result on hardware could be blamed on. There is more than one candidate, and that is the whole difficulty.",
+          "Say what a wrong-looking result on hardware could be blamed on. There is more than one candidate, and that is the difficulty.",
       },
       {
         phrases: ["simulator", "isolates", "zero physical error", "eliminates one cause"],
         missingFeedback:
-          "You have the ambiguity. Now say what running the same circuit locally does about it, in terms of how many of those candidate causes survive.",
+          "The ambiguity is half of it. The other half is what running the same circuit locally does to it, in terms of how many of those candidate causes survive.",
       },
     ],
     incorrectFeedback: "Two things. First, describe the position a debugger is in when a run on real hardware comes back wrong: how many candidate accounts are on the table, and can the result itself distinguish them? Second, describe what running the identical circuit somewhere with no physical faults does to that set of candidates.",
-    partialFeedback: "Good. Now name what a noiseless run buys you specifically: it removes one of the candidate accounts by construction, so a wrong answer there can only mean one thing.",
+    partialFeedback: "A noiseless run buys something specific: it removes one of the candidate accounts by construction, so a wrong answer there can only mean one thing.",
     modelAnswers: [
-      "On hardware a wrong result has two possible causes: a genuine logic bug in your circuit, or hardware noise. You cannot tell which one you are looking at, so the observation is ambiguous. A noiseless simulator has zero physical error, which eliminates one cause entirely and isolates the logic.",
+      "On hardware a wrong result has two possible causes: a logic bug in your circuit, or hardware noise. You cannot tell which one you are looking at, so the observation is ambiguous. A noiseless simulator has zero physical error, which eliminates one cause entirely and isolates the logic.",
       "If the counts look wrong you can't tell whether it is the code or noise. The simulator removes noise as an explanation, so anything still wrong there has to be a bug.",
     ],
   },
@@ -45,8 +45,8 @@ export const whyNoiseConfoundsDebugging: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "On real hardware, a wrong-looking result has two possible explanations: a genuine circuit-logic bug, or ordinary hardware noise (Noise, Decoherence & Scaling). There is no easy way to tell which from the result alone." },
-      { description: "A noiseless simulator has zero physical error by construction, so if it gives a wrong result the only possible explanation is a genuine circuit-logic bug." },
+      { description: "On real hardware, a wrong-looking result has two possible explanations: a circuit-logic bug, or ordinary hardware noise (Noise, Decoherence & Scaling). There is no easy way to tell which from the result alone." },
+      { description: "A noiseless simulator has zero physical error by construction, so if it gives a wrong result the explanation is a bug in the circuit (or, much less likely, in the simulator itself)." },
       { description: "That is why debugging circuit logic is strictly easier on a simulator. It eliminates one of the two possible causes entirely, isolating the question to what is being debugged." },
     ],
     finalAnswer: "Real hardware leaves two possible causes for a wrong result (logic bug or hardware noise); a noiseless simulator eliminates the hardware-noise possibility entirely, isolating logic bugs specifically.",

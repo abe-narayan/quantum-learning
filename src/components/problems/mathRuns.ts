@@ -1,38 +1,21 @@
+import { takePunctuation } from "../../lib/math/glue.mjs";
+
 /**
  * ============================================================
- * The problem system's server → client math contract
+ * The problem system's server to client math contract
  * ============================================================
- * Problem prose is plain TypeScript data (`src/content/problems/**`), not
- * MDX, so it never passes through `src/lib/mdx/rehypeKatexHtml.mjs` — the
- * plugin that renders every lesson equation to a KaTeX HTML string at build
- * time and is the reason no lesson page ships the 268KB / 74.1KB-gzip KaTeX
- * runtime (see docs/DEPLOYMENT.md; that change also took cold build memory
- * from ~6.6GB to ~3.1GB).
- *
- * Problem pages used to pay that runtime anyway. `ProblemView` is a client
- * component, `AnswerInput`/`HintPanel`/`SolutionPanel` render authored
- * strings through `ScrollableMathText` → `MathText` → `katex`, and none of
- * those files carries a `"use client"` directive of its own — they were
- * dragged across the boundary by their importer, which is why the two
- * existing katex guard tests (which pin `mdx-components.tsx` and
- * `LessonLayout.tsx` by name) never saw it.
- *
- * This module is the fix's contract, and it deliberately holds NO reference
- * to `katex`: it defines the shape a server renderer produces
- * (`renderProblemMath.ts`, which owns the `katex` import) and a client
- * component consumes (`RenderedMathText.tsx`, which only injects strings).
- * Types and the segment split live here, on the katex-free side, so that a
- * client component importing them cannot re-open the chain even by accident
- * — not even through a type-only import that a naive import-graph walker
- * might follow.
+ * Problem prose is plain TypeScript data, not MDX, so the server typesets it
+ * (`renderProblemMath.ts`) and the client components inject the markup
+ * (`RenderedMathText.tsx`). This module holds the shapes that cross, and no
+ * renderer: a client component may import it.
  */
 
 /** LaTeX source length (including the `$` delimiters) past which a run is
  *  treated as "can overflow a phone column". Chosen against the real corpus:
  *  it leaves the vast majority of inline symbols alone and catches the
  *  fraction/matrix/bra-ket chains that actually run wide. Owned here rather
- *  than in `ScrollableMathText` because the decision is now made where the
- *  math is rendered (the server), one step earlier than where it is wrapped. */
+ *  with the rest of the contract, so the server decides what the client
+ *  wraps. */
 export const WIDE_MATH_CHARS = 40;
 
 /** The inline-math delimiter split, shared by every reader of problem prose.
@@ -40,7 +23,7 @@ export const WIDE_MATH_CHARS = 40;
  *  module-level regex is safe to reuse. */
 const MATH_SEGMENT = /(\$[^$]+\$)/g;
 
-/** One authored segment of a problem string, before KaTeX sees it. */
+/** One authored segment of a problem string, before it is typeset. */
 export type MathSegment = {
   /** The authored source, `$` delimiters included when `math` is true. */
   source: string;
@@ -50,10 +33,8 @@ export type MathSegment = {
 };
 
 /**
- * Splits an authored string into alternating prose and inline-`$…$` segments
- * — the exact split `MathText` and the old `ScrollableMathText` each did
- * inline, hoisted to one place so the server renderer and the client renderer
- * cannot disagree about where a run begins.
+ * Splits an authored string into alternating prose and inline-`$…$` segments:
+ * one split for every surface, so no two can disagree about where math begins.
  */
 export function splitMathSegments(text: string): MathSegment[] {
   return text
@@ -66,12 +47,41 @@ export function splitMathSegments(text: string): MathSegment[] {
 }
 
 /**
- * A rendered run: either literal prose, or KaTeX's own HTML for one inline
+ * A string as runs, with the brackets and full stops that touch a formula
+ * handed to `typeset`, which keeps them with it.
+ */
+export function typesetRuns(
+  text: string,
+  typeset: (segment: MathSegment, touching: { before: string; after: string }) => MathRun
+): MathRuns {
+  const segments = splitMathSegments(text);
+  const sources = segments.map((segment) => segment.source);
+  const runs = segments.map((segment, i) => {
+    if (!segment.math) return null;
+    const previousIsText = segments[i - 1]?.math === false;
+    const nextIsText = segments[i + 1]?.math === false;
+    const touching = takePunctuation(previousIsText ? sources[i - 1] : "", nextIsText ? sources[i + 1] : "");
+    if (previousIsText) sources[i - 1] = touching.previous;
+    if (nextIsText) sources[i + 1] = touching.next;
+    return typeset(segment, touching);
+  });
+  return runs
+    .flatMap((run, i) => run ?? emphasis(sources[i]))
+    .filter((run) => "html" in run || run.text !== "");
+}
+
+/** `**word**` in prose is emphasis, the one piece of markup besides math. */
+function emphasis(text: string): MathRun[] {
+  return text.split(/\*\*([A-Za-z]+)\*\*/).map((part, i) => (i % 2 ? { text: part, strong: true } : { text: part }));
+}
+
+/**
+ * A rendered run: either literal prose, or the MathML of one inline
  * equation. `wide` rides along on the math case because the decision that
  * produced it (`WIDE_MATH_CHARS` against the *LaTeX source* length) is not
  * recoverable from the rendered HTML.
  */
-export type MathRun = { text: string } | { html: string; wide: boolean };
+export type MathRun = { text: string; strong?: true } | { html: string; wide: boolean };
 
 /** One authored string, rendered. */
 export type MathRuns = MathRun[];
@@ -81,10 +91,8 @@ export function isRenderedMath(run: MathRun): run is { html: string; wide: boole
   return "html" in run;
 }
 
-/** A `WhyWrongEntry`, rendered. `optionId` is carried through so
- *  `SolutionPanel` can still resolve the option's *displayed* letter — the
- *  one thing about an entry that cannot be decided before the reader's
- *  shuffle is known. */
+/** A `WhyWrongEntry`, rendered. `optionId` is carried through so that
+ *  `SolutionPanel` can head the entry with that choice. */
 export type WhyWrongMath = { optionId: string | null; text: MathRuns };
 
 /** An `Explanation`, rendered. */
@@ -95,13 +103,16 @@ export type ExplanationMath = {
 };
 
 /** A `Solution` (plus its optional `Explanation`), rendered. `latexHtml` is
- *  display-mode KaTeX HTML — the string `KatexMath` used to compute in the
- *  browser. */
+ *  a display `<math>`. */
 export type SolutionMath = {
   steps: { description: MathRuns; latexHtml: string | null }[];
   finalAnswer: MathRuns;
   explanation: ExplanationMath | null;
 };
+
+/** What the course checkpoint needs typeset for one problem, its prompt
+ *  included: it is a client component, so the lesson page renders this. */
+export type CheckpointMath = { prompt: MathRuns; problem: ProblemMath };
 
 /** Everything on a problem page that `ProblemView`'s client subtree renders
  *  as math, rendered. The prompt is absent on purpose: `ProblemLayout` is a
@@ -112,8 +123,14 @@ export type ProblemMath = {
    *  because `AnswerInput` displays options in a seeded shuffle. Empty for
    *  numeric and conceptual problems. */
   options: Record<string, MathRuns>;
+  /** A choice that has math, as words, by option id. It names the radio:
+   *  Chrome leaves MathML out of a label's accessible name. */
+  spoken: Record<string, string>;
   /** Hint text, in authored (ladder) order. */
   hints: MathRuns[];
+  /** A hint that has math, as words, in the same order; `null` for the rest.
+   *  It names the hint when focus moves there. */
+  hintSpoken: (string | null)[];
   solution: SolutionMath;
   /**
    * Grading feedback, keyed by the **authored string itself**, and holding
@@ -141,4 +158,7 @@ export type ProblemMath = {
    * falls back to the plain string for those.
    */
   feedback: Record<string, MathRuns>;
+  /** The same messages as words, for those with math: what the live region
+   *  announces, since a screen reader may drop radicals and signs from MathML. */
+  feedbackSpoken: Record<string, string>;
 };

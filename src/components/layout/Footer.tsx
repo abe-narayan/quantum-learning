@@ -1,167 +1,127 @@
 import Link from "next/link";
-import { Container } from "@/components/ui/Container";
+import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { Wordmark } from "@/components/layout/Wordmark";
-import { ROUTE_TO_PILLAR } from "@/components/layout/pillarRoutes";
-import { PILLAR_ORDER } from "@/lib/design/pillars";
-import { ENTRY_BAR_SHORT } from "@/lib/entryBar";
-import { FOOTER_REFERENCE_ITEMS, TRACK_NAV_ITEMS } from "@/lib/nav";
-import { getAllLessonsMeta } from "@/lib/content/lessons";
-import { cn } from "@/lib/utils";
+import { ReportLink } from "@/components/report/ReportLink";
+import { accountsEnabled } from "@/lib/accounts/config";
+import { FOOTER_REFERENCE_ITEMS, TRACK_NAV_ITEMS, type NavItem } from "@/lib/nav";
 
-// Same hover/focus/active convention as Navbar.tsx and Button.tsx: the
-// transition list + pressed-state scale from Button.tsx, and the focus ring
-// convention established by the skip-link in src/app/layout.tsx.
-const INTERACTIVE_CLASSES =
-  "transition-[color,background-color,transform] active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pillar focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const HEADING = "mb-1 text-t1 font-semibold leading-[1.3] tracking-normal text-ink-2";
 
-// A curriculum this size (six pillars, ~200+ lessons) earns a real site
-// index, not a row of links — this is deliberately the place a visitor who
-// scrolled past everything can still find their way into any pillar, so it
-// keeps the "Tracks" dropdown's grouping (Navbar.tsx) rather than flattening
-// it back into one undifferentiated list.
+const ACCOUNT_ITEM: NavItem = { label: "Account", href: "/account", description: "" };
+const TEACHERS_ITEM: NavItem = { label: "For teachers", href: "/teachers", description: "" };
+const SAVED_ITEM: NavItem = { label: "Saved lessons", href: "/saved", description: "" };
+const CHANGES_ITEM: NavItem = { label: "Changes", href: "/changes", description: "" };
+const LEGAL_LINKS = [
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+  ["/accessibility", "Accessibility"],
+  ["/licenses", "Licenses"],
+  ["/credits", "Credits"],
+] as const;
 
-export async function Footer() {
-  const year = new Date().getFullYear();
-  // Derived live, same source `Hero.tsx` uses (`getAllLessonsMeta().length`)
-  // — this used to be a hand-typed `LESSON_COUNT = 219` constant that could
-  // silently drift from the real count the next time a lesson was added or
-  // removed. See docs/UX_REVIEW.md P2-7. `getAllLessonsMeta()` reads the
-  // generated metadata registry (a small plain-data array — no MDX module
-  // imports; see src/lib/content/lessons.ts), so calling it from the footer
-  // of every page is genuinely cheap. That mattered: this exact call used to
-  // dynamically import all 219 compiled MDX modules, which put the whole
-  // corpus in every static-generation worker just to render this count.
-  const lessonCount = (await getAllLessonsMeta()).length;
-
+/** No prefetch: see the note at the top of Navbar.tsx. */
+function LinkList({ items, className }: { items: NavItem[]; className: string }) {
   return (
-    <footer className="relative border-t border-border">
-      <Container className="grid gap-10 py-14 sm:grid-cols-[1fr_1.3fr] lg:grid-cols-[1.1fr_1.4fr_1fr] lg:gap-16">
-        <div className="max-w-xs">
+    <ul className={className}>
+      {items.map((item) => (
+        <li key={item.href} className="break-inside-avoid">
+          <Link
+            href={item.href}
+            prefetch={false}
+            className="flex h-11 items-center leading-tight no-underline underline-offset-4 hover:underline"
+          >
+            {item.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="@container border-t border-rule">
+      {/* Columns: the brand slot the bar uses, then the two lists. Below 1024
+          the brand block spans them, and below 861 everything stacks. The
+          container queries stack them too when the text is set large. */}
+      <div className="wrap grid gap-y-6 py-8 text-t2 max-[701px]:pt-7 min-[861px]:max-lg:grid-cols-[17.5rem_minmax(0,1fr)] min-[861px]:max-lg:gap-x-6 lg:@min-[62rem]:grid-cols-[calc(var(--rail)+var(--rail-gap))_17.5rem_minmax(0,1fr)] min-[80rem]:@min-[77rem]:grid-cols-[calc(var(--rail)+var(--rail-gap))_21.25rem_minmax(0,1fr)]">
+        <div className="min-[701px]:max-lg:max-w-[30rem] min-[861px]:max-lg:col-span-2 lg:pr-11">
           <Link
             href="/"
-            // The wordmark's mark is 28px here, so the link is a 28px target.
-            // Padding cancelled by an equal negative margin lifts the hit area
-            // to 44px without moving the paragraph below it, and there is no
-            // adjacent target for the expanded box to collide with.
-            className={cn("-my-2 inline-flex items-center rounded-(--radius-tight) py-2", INTERACTIVE_CLASSES)}
+            prefetch={false}
+            className="-mt-2.5 inline-flex min-h-11 items-center rounded-[3px] no-underline"
           >
-            <Wordmark markClassName="h-7 w-7" />
+            <Wordmark />
           </Link>
-          {/* "Built for advanced high-school and early-college students" was
-              the narrowest audience statement on the site, and it excluded by
-              name the adult self-learner the homepage spends three paragraphs
-              welcoming. The entry bar is the honest way to say who this is
-              for, and it is the same bar `lib/entryBar.ts` states everywhere
-              else.
-
-              It now *is* that bar, rather than a paraphrase of it. "Open to
-              anyone who can rearrange an equation" was the pre-correction
-              claim, copied here by hand: it promised algebra and nothing
-              more, and the corpus needs trigonometry in radians by the second
-              lesson of both roots and assumes single-variable calculus from
-              the second physics course on. Every other surface that makes
-              this claim (the hero, /learn, /about, the tier ladder) was moved
-              onto `lib/entryBar.ts`; this footer was the last hand-kept copy,
-              which is exactly how the claim came to exist in six incompatible
-              wordings the first time.
-
-              `ENTRY_BAR_SHORT` rather than `ENTRY_BAR`, per that module's own
-              note: the sentence before it already says what is being
-              described, so the footnote form is the grammatical fit, and the
-              full three-sentence version would be the longest paragraph in
-              the footer by some margin. */}
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            A research console for quantum mechanics and quantum computing. {ENTRY_BAR_SHORT}
+          <p className="mt-0.5 text-t1 leading-normal text-pretty text-ink-2">
+            A free course in quantum mechanics and quantum computing, made by Abe, a high school student. You can{" "}
+            <Link href="/terms#content" prefetch={false} className="text-ink underline underline-offset-4">
+              use the lessons
+            </Link>{" "}
+            if you give credit.
           </p>
-          <p className="tech-label mt-6 text-subtle-foreground">
-            {/* "Tracks", not "pillars": /learn, the nav and the homepage all
-                say "track" to the reader now, and this footer line sits under
-                a column headed "Curriculum" listing those same six. `Pillar`
-                stays the internal data/CSS-token name everywhere. */}
-            {PILLAR_ORDER.length} tracks · {lessonCount} lessons
+          <p className="mt-2 text-t1 leading-normal text-ink-2">
+            <ReportLink
+              online={accountsEnabled()}
+              className="-my-2.5 inline-block py-2.5 text-ink underline underline-offset-4"
+            />
           </p>
         </div>
 
-        <nav aria-label="Curriculum tracks">
-          <p className="tech-label text-subtle-foreground">Curriculum</p>
-          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-2">
-            {TRACK_NAV_ITEMS.map((item) => {
-              const pillar = ROUTE_TO_PILLAR[item.href];
-              return (
-                <li key={item.href}>
+        <nav aria-labelledby="footer-tracks">
+          <h2 id="footer-tracks" className={HEADING}>
+            Tracks
+          </h2>
+          <LinkList
+            items={TRACK_NAV_ITEMS}
+            // On a phone the curriculum order reads across, as in the menu.
+            className="grid grid-flow-col justify-start grid-rows-[repeat(3,2.75rem)] auto-cols-[8rem] gap-x-6 lg:max-[80rem]:auto-cols-[7rem] max-[701px]:grid-flow-row max-[701px]:grid-cols-3 max-[701px]:grid-rows-[repeat(2,2.75rem)] max-[701px]:gap-x-3 max-[701px]:@max-[17rem]:grid-cols-2"
+          />
+        </nav>
+
+        <nav aria-labelledby="footer-site">
+          <h2 id="footer-site" className={HEADING}>
+            Site
+          </h2>
+          <LinkList
+            items={[
+              ...FOOTER_REFERENCE_ITEMS,
+              SAVED_ITEM,
+              CHANGES_ITEM,
+              TEACHERS_ITEM,
+              ...(accountsEnabled() ? [ACCOUNT_ITEM] : []),
+            ]}
+            // Columns that fit the space: this list grows, and must never widen the page.
+            className="columns-[10.5rem] gap-x-6 max-[701px]:columns-2 max-[701px]:gap-x-4"
+          />
+        </nav>
+
+        <div className="col-span-full flex items-center border-t border-rule pt-6 max-[701px]:flex-col-reverse max-[701px]:items-start max-[701px]:gap-3.5 max-[701px]:pt-5 min-[701px]:flex-wrap min-[701px]:gap-x-6 min-[701px]:max-lg:flex-row-reverse min-[701px]:max-lg:justify-between">
+          <p className="text-t1 text-ink-2 lg:w-[calc(var(--rail)+var(--rail-gap)-1.5rem)]">
+            © {new Date().getFullYear()} StudyQuantum
+          </p>
+          <ThemeSwitch name="theme-footer" />
+          {/* Under 1100 they need a line of their own, on the link column. */}
+          <nav aria-label="Legal" className="max-[701px]:@container max-[701px]:w-full lg:ml-auto lg:max-[68.75rem]:basis-full lg:max-[68.75rem]:pl-[calc(var(--rail)+var(--rail-gap))]">
+            {/* On a phone the five links sit three to a row, so none is left
+                alone. With large text there is no room for three, and they wrap;
+                a container query sees the text size, a media query does not. */}
+            <ul className="flex flex-wrap gap-x-5 max-[701px]:@min-[17rem]:grid max-[701px]:@min-[17rem]:grid-cols-[repeat(3,auto)] max-[701px]:justify-start">
+              {LEGAL_LINKS.map(([href, label]) => (
+                <li key={href}>
                   <Link
-                    href={item.href}
-                    className={cn("group flex min-h-11 items-start gap-2 rounded-sm", INTERACTIVE_CLASSES)}
+                    href={href}
+                    prefetch={false}
+                    className="flex h-11 min-w-11 items-center text-t1 no-underline underline-offset-4 hover:underline"
                   >
-                    <span
-                      data-pillar={pillar}
-                      aria-hidden="true"
-                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-pillar"
-                    />
-                    <span>
-                      <span className="block text-sm font-medium text-foreground group-hover:text-pillar-text">
-                        {item.label}
-                      </span>
-                      <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-                        {item.description}
-                      </span>
-                    </span>
+                    {label}
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <nav aria-label="Reference and tools">
-          <p className="tech-label text-subtle-foreground">Reference</p>
-          {/* The row pitch comes from the 44px targets themselves rather than
-              from a gap sized for 20px line boxes — but not from the targets
-              *alone*. `gap-y-0.5` (2px) left two 44px-tall rows two pixels
-              apart, which `responsive.mjs --widths 375` reports as "36x44,
-              2px to the nearest other target": tall enough, but a thumb aimed
-              at "Learn" lands as easily on "All lessons". `gap-y-1.5` (6px)
-              costs 4px per row in a footer that has room for it. */}
-          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:block sm:space-y-1.5">
-            {FOOTER_REFERENCE_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  // A bare 14px anchor is a 20px target. Not a WCAG 2.5.8
-                  // failure (the 8px gap kept the 24px circles from
-                  // intersecting) but well under the 44px floor this site
-                  // applies everywhere else, and this is the one place a
-                  // reader who scrolled past the whole page can still reach
-                  // every section. `min-h-11` rather than the
-                  // padding-and-negative-margin trick used on baseline-aligned
-                  // links elsewhere: at a 28px row pitch that trick would have
-                  // made adjacent targets overlap by 16px, which mis-taps
-                  // worse than an undersized target does.
-                  //
-                  // `flex w-full`, not `inline-flex`. The box used to hug its
-                  // label, on the stated grounds that a full-width target in a
-                  // two-column phone layout would put the two columns' boxes
-                  // against each other — which the 24px `gap-x-6` between
-                  // those columns already prevents. What hugging actually
-                  // produced was a 36x44 and a 38x44 target ("Learn",
-                  // "About"), reported by `responsive.mjs` on every route:
-                  // tall enough and half as wide as the floor, in the corner
-                  // of the screen where a thumb is least accurate. Filling the
-                  // grid cell makes every one of them at least 44 wide, and
-                  // the columns stay 24px apart.
-                  className={cn("flex min-h-11 w-full items-center rounded-sm text-muted-foreground hover:text-foreground", INTERACTIVE_CLASSES)}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </Container>
-
-      <Container className="border-t border-border py-6">
-        <p className="text-xs text-muted-foreground">© {year} StudyQuantum. All rights reserved.</p>
-      </Container>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }

@@ -2,7 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyCircuitBuilder } from "@/components/simulators/circuit-builder/LazyCircuitBuilder";
 import { QuantumCircuit, runCircuit, sampleMeasurements } from "@/lib/quantum/circuitBuilder";
-import { CircuitDiagramExplorer } from "@/components/visualizations/CircuitDiagramExplorer";
+import { CircuitDiagramExplorer, GhzCountDistribution, GhzShotFractions } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-software/programming-quantum-computers/writing-your-first-circuit"
@@ -15,25 +15,15 @@ export const ghzCount000 = ghzSampleCounts["000"] || 0;
 export const ghzCount111 = ghzSampleCounts["111"] || 0;
 
 export const ghzShotCounts = [100, 500, 1000, 5000, 20000, 100000];
-export const ghzFrames = ghzShotCounts.map((shots) => {
+export const ghzRuns = ghzShotCounts.map((shots) => {
   const counts = shots === 5000 ? ghzSampleCounts : sampleMeasurements(ghzSampleState, shots);
-  const count000 = counts["000"] || 0;
-  const count111 = counts["111"] || 0;
-  return {
-    paramLabel: `${shots.toLocaleString()} shots`,
-    bars: [
-      { label: "000", value: count000 / shots, caption: `${count000}` },
-      { label: "111", value: count111 / shots, caption: `${count111}`, highlight: true },
-    ],
-  };
+  return { shots, count000: counts["000"] || 0 };
 });
-
-export const ghzFractionAxisMax = Math.max(0.7, ...ghzFrames.flatMap((frame) => frame.bars.map((bar) => bar.value)));
 
 export const lessonMeta = {
   title: "Writing Your First Circuit",
   description:
-    "A complete, hands-on walkthrough: build a 3-qubit GHZ circuit, run it exactly to get its true probabilities, then sample it 5000 times and watch the measured counts wander by as much, and only as much, as binomial shot noise predicts. The full build-run-sample workflow in one worked example.",
+    "Build a three-qubit GHZ circuit, run it, and sample it 5,000 times.",
   course: "programming-quantum-computers",
   module: "writing-your-first-circuit",
   order: 1,
@@ -48,25 +38,19 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Build it, run it, sample it">
-Every previous lesson discussed the pattern conceptually. This one does it: build a real circuit, run it, and watch the measured counts converge toward the exact probabilities, end to end.
+A 3-qubit GHZ circuit gives `000` and `111` with probability one half each. Sample it 5000 times, though, and you will rarely get 2500 of each.
 </LessonHook>
 
-## From Workflow to Working Code
-
-The previous lessons described the build-run-read workflow; this one
-performs it, start to finish. It builds a 3-qubit GHZ circuit, runs it
-exactly, then samples it the way real hardware would, so both kinds of
-output this platform's engine can produce, exact amplitudes and
-shot-based samples, appear end to end below.
-
-## Walkthrough
+## Building, running and sampling a GHZ circuit
 
 ### Step 1: Build the circuit
 
 A **GHZ state** ($\frac1{\sqrt2}(|000\rangle+|111\rangle)$, a 3-qubit
-generalization of the Bell state) is built with:
+generalization of the Bell state) takes three gates. The code is
+TypeScript that calls a small simulator written for this course, which you
+can't install as a package (the Qiskit version comes further down):
 
-```
+```ts
 const circuit = new QuantumCircuit(3);
 circuit.h(0).cnot(0, 1).cnot(1, 2);
 ```
@@ -77,6 +61,8 @@ be executed. Here's that list taking shape one chained call at a time:
 
 <CircuitDiagramExplorer
   sliderLabel="After calling"
+  code
+  zeroed
   frames={[
     {
       paramLabel: "circuit.h(0)",
@@ -102,175 +88,135 @@ be executed. Here's that list taking shape one chained call at a time:
   ]}
 />
 
-Now build the same three instructions yourself, on the interactive circuit below:
+Now build the same three instructions in the circuit builder.
 
-<InteractiveSection title="Build the GHZ circuit yourself" description="Build this exact circuit yourself below (H on q0, then CNOT(0,1), then CNOT(1,2) on 3 qubits) and confirm you get the same two-peak distribution before reading Step 2's exact numbers.">
+<InteractiveSection title="Build the GHZ circuit yourself" description="Set Qubits to 3, press Clear circuit, then place H on q0, CNOT from q0 to q1 and CNOT from q1 to q2. Only $|000\rangle$ and $|111\rangle$ should end with any probability. (The builder's GHZ setup takes the second CNOT from q0, and makes the same state.)">
   <LazyCircuitBuilder />
 </InteractiveSection>
 
 ### How this looks in Qiskit
 
-As a static comparison only (not run by this platform's own simulator),
-here's the same 3-qubit GHZ circuit built with real Qiskit syntax,
-IBM's SDK, using only its long-stable circuit-construction API:
+In Qiskit, IBM's SDK, the same circuit needs only the long-stable
+circuit-construction API:
 
 ```python
-# Real Qiskit syntax, shown for comparison only.
+# For comparison only.
 from qiskit import QuantumCircuit
 
-qc = QuantumCircuit(3)   # same 3 qubits as new QuantumCircuit(3)
-qc.h(0)                  # same as circuit.h(0)
-qc.cx(0, 1)               # same as circuit.cnot(0, 1)
-qc.cx(1, 2)               # same as circuit.cnot(1, 2)
-qc.measure_all()          # add measurements, needed before sampling on a backend
+qc = QuantumCircuit(3)  # three qubits
+qc.h(0)                 # Hadamard on qubit 0
+qc.cx(0, 1)             # CNOT, 0 controls 1
+qc.cx(1, 2)             # CNOT, 1 controls 2
+# Add measurements before
+# sampling on a backend.
+qc.measure_all()
 ```
 
 Same three gates, same qubit indices, same resulting GHZ state
 $\frac1{\sqrt2}(|000\rangle+|111\rangle)$; only the method names
 (`.cx()` instead of `.cnot()`) and the explicit `measure_all()` call
-differ from this platform's own `QuantumCircuit`.
+differ from the `QuantumCircuit` used above.
 
 ### Step 2: Run it exactly
 
 <PredictBeforeReveal
-  question="Before running it, predict: what will state.probabilities() give for this 3-qubit GHZ circuit?"
+  question="Suppose the H came last instead of first, as in cnot(0, 1).cnot(1, 2).h(0). Starting from $|000\rangle$, what would state.probabilities() give?"
   options={[
-    { label: "0.125 on each of the 8 outcomes", value: "uniform" },
-    { label: "0.5 on |000⟩ and 0.5 on |111⟩", value: "ghz" },
-    { label: "1.0 on |000⟩, 0 everywhere else", value: "zero-only" },
+    { label: "0.5 on $|000\\rangle$ and 0.5 on $|111\\rangle$, as before", value: "ghz" },
+    { label: "1.0 on $|000\\rangle$, 0 everywhere else", value: "zero-only" },
+    { label: "0.5 on $|000\\rangle$ and 0.5 on the state with only qubit 0 flipped", value: "one-qubit" },
   ]}
-  correctValue="ghz"
-  explanation="H puts qubit 0 into superposition, and each CNOT then copies that superposition onto the next qubit, entangling all three into 1/√2(|000⟩+|111⟩). Only the all-zeros and all-ones outcomes get any probability (0.5 each), and every other 3-bit string stays at exactly 0."
+  correctValue="one-qubit"
+  explanation="Both CNOTs now see a control of 0 and do nothing, so only the H acts, on qubit 0 alone. In the original order H puts qubit 0 into superposition first, and each CNOT then copies the basis value, 0 or 1, onto the next qubit, branch by branch, entangling all three into $1/\sqrt{2}(|000\rangle +|111\rangle)$. That is not a copy of the superposition itself, which no-cloning forbids."
 />
 
-```
+```ts
 const state = runCircuit(circuit);
 ```
 
-This platform's engine confirms `state.probabilities()` gives exactly
-`[0.5, 0, 0, 0, 0, 0, 0, 0.5]`: probability $0.5$ each for
+Running the GHZ circuit, `state.probabilities()` gives `[0.5, 0, 0, 0, 0, 0, 0, 0.5]`: probability $0.5$ each for
 $|000\rangle$ and $|111\rangle$, zero everywhere else, matching the GHZ
 state.
 
 ### Step 3: Sample it like real hardware would
 
-```
+```ts
 const counts = sampleMeasurements(state, 5000);
 ```
 
-Real hardware (and honest simulators) don't hand back exact amplitudes.
+Real hardware (and sampling simulators) don't hand back exact amplitudes.
 They report a finite number of individual measurement shots
-(Qubit Readout Techniques). Running this platform's `sampleMeasurements`
-with 5000 shots gives counts close to (but not exactly) a 2500/2500
-split between "000" and "111". The run rendered on this page landed on
+(Qubit Readout Techniques). Running `sampleMeasurements` with 5000 shots gives counts close to (but not exactly) a 2500/2500
+split between "000" and "111". One run of 5000 shots gave
 {ghzCount000} and {ghzCount111}. The deviation from a perfectly even
 split is ordinary **statistical (shot) noise**, not a bug. It shrinks (relatively) as
 shot count grows, following the standard $1/\sqrt{\text{shots}}$
 statistical scaling any repeated-sampling estimate obeys.
 
-Here's one live run of that at 5000 shots: the exact probability is
-$0.5$ for each outcome by construction; the sampled fraction is this
-page's own `sampleMeasurements` call, jittering
-around 0.5 by whatever this particular run of 5000 shots happened to
-land on.
+Does that noise grow or shrink with more shots? It depends on whether you
+count shots or fractions. Below are `sampleMeasurements` runs (same GHZ
+state, same two outcomes) at 100, 500, 1000, 5000, 20,000, and
+100,000 shots. The sampled fractions tend to tighten around the exact 0.5 line as
+shots grow, following the $1/\sqrt{\text{shots}}$ scaling. Each is a single
+run, so any one can land closer or farther than usual, but the typical miss of
+the raw count from half the shots, $\sqrt{\text{shots}}/2$, grows with shots,
+while the typical miss of the fraction, $1/(2\sqrt{\text{shots}})$,
+shrinks.
 
-<BarChart
-  ariaLabel="Exact GHZ probabilities vs. one real 5000-shot sampled run"
-  bars={[
-    { label: "000 exact", value: 0.5 },
-    { label: "000 sampled", value: ghzCount000 / 5000, highlight: true },
-    { label: "111 exact", value: 0.5 },
-    { label: "111 sampled", value: ghzCount111 / 5000, highlight: true }
-  ]}
-  maxValue={0.6}
-/>
+<GhzShotFractions runs={ghzRuns} />
 
-Practice Question 2 asks whether statistical noise grows or shrinks
-with more shots, in absolute count versus as a fraction of shots. A
-single shot count can't show that; scrubbing across shot counts can.
-Below are this page's own `sampleMeasurements` calls (same GHZ
-state, same two outcomes) run at 100, 500, 1000, 5000, 20,000, and
-100,000 shots. Slide across them and watch the sampled bars visibly
-tighten around the exact 0.5 line as shots grow, the $1/\sqrt{\text{shots}}$
-scaling made visible: the raw count captioned above each bar swings by
-more in absolute terms at high shot counts, even as the fraction it
-represents converges.
+## Exact probabilities and sampled counts
 
-<BarChartExplorer
-  ariaLabel="Sampled GHZ state fractions for 000 and 111 at increasing shot counts, converging toward the exact 0.5/0.5 split"
-  sliderLabel="Shots"
-  maxValue={ghzFractionAxisMax}
-  frames={ghzFrames}
-/>
-
-## Where Exact Probabilities Meet Finite Shots
-
-The gap between Step 2's exact probabilities and Step 3's sampled counts
-*is* the central practical fact of running anything on real quantum
-hardware: you never directly observe $|\psi\rangle$'s <Term id="amplitude">amplitudes</Term>, only
-statistics accumulated over many runs, always with <Term id="shot-noise-standard-error">finite-shot noise</Term> on
+On real quantum hardware you never directly observe $|\psi\rangle$'s
+<Term id="amplitude">amplitudes</Term>, only statistics accumulated over many runs, always with
+<Term id="shot-noise-standard-error">finite-shot noise</Term> on
 top of whatever hardware error (Noise, Decoherence & Scaling) is also
-present.
+present. That is the gap between Step 2's exact probabilities and Step 3's
+sampled counts.
 
-<HistoricalMoment date="2016">
-IBM offers free cloud access to real superconducting quantum processors: a circuit built the same way as this lesson's GHZ circuit can be sent to run on actual hardware, not just a simulator.
-</HistoricalMoment>
+IBM has offered free cloud access to real superconducting quantum processors
+since 2016, and cloud platforms like Amazon Braket now offer similar
+(generally paid, pay-per-shot) access to real hardware across multiple
+vendors. You submit a circuit built the same way as the GHZ circuit above,
+choose a shot count, and download counts in the same form as Step 3's, with
+hardware error mixed in on top of the shot noise. Some of the deviation from
+2500 is then no longer sampling, and nothing in the returned counts tells you
+which part.
 
-This isn't a hypothetical. IBM has offered free cloud access to real
-superconducting quantum processors since 2016, and cloud platforms like
-Amazon Braket now offer similar (generally paid, pay-per-shot) access
-to real hardware across multiple vendors: submitting a circuit built the
-same way as this lesson's, choosing a shot count, and downloading a
-counts histogram that looks like Step 3's, just with real
-hardware error mixed into the shot noise on top. The first histogram a beginner
-downloads from an actual queued hardware job looks structurally
-identical to the bar chart above, only noisier.
+## How far from 2500 can a count be?
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/ec/IBM_Quantum_Computer_Demo.jpg"
-  alt="An IBM quantum computer demonstration unit on display at the ITU WTSA 2024 conference in Delhi"
-  caption="An IBM system on a conference floor in Delhi, 2024. The distance between a demonstration unit like this one and a queue slot is smaller than the photograph suggests: the same three chained calls built above, submitted with a shot count, come back as a counts dictionary in exactly the shape sampleMeasurements returns. What changes is the accounting. Some of the deviation from 2500 is no longer sampling, and nothing in the returned object tells you which part."
-  credit="Dev Jadiya / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:IBM_Quantum_Computer_Demo.jpg"
-  license="CC BY-SA 4.0"
-/>
-
-## How Far Should a Count Drift
-
-**Step 3 sampled this GHZ circuit 5000 times and got a `000` count that
-missed 2500. How far from 2500 should the count be allowed to drift
-before it stops being ordinary shot noise? Treat it as a binomial
-sampling process.**
+**The `000` count in Step 3 missed 2500. How far can it drift before it stops
+being ordinary shot noise? Treat the shots as a binomial process.**
 
 For $p=0.5$, $n=5000$: standard deviation
 $\sigma=\sqrt{np(1-p)}=\sqrt{5000\times0.25}=\sqrt{1250}\approx35.4$.
 A 95% range is roughly $\pm2\sigma\approx\pm71$ around the expected
 mean of 2500, so counts between about 2429 and 2571 are expected 95% of
 the time, purely from statistical shot noise, with a perfect,
-noiseless simulator and an exact 50/50 underlying probability. Check
-this page's own run ({ghzCount000} and {ghzCount111}) against that
-window: a count inside it is the sampler behaving exactly as it should,
-not a circuit that needs debugging.
+noiseless simulator and an exact 50/50 underlying probability. Compare the
+{ghzCount000} and {ghzCount111} above with that window: a count inside it is
+consistent with shot noise alone and gives no reason to debug the circuit.
 
-## Blaming Noise for Sampling
+<GhzCountDistribution observed={ghzCount000} />
 
-<Callout type="warning">
+## Common mistakes: shot noise and hardware error
+
+<Callout type="mistake">
 **Expecting sampled counts to exactly match the underlying probabilities.**
 Even with a perfect, noiseless <Term id="quantum-state">quantum state</Term>, finite-shot sampling
-always shows statistical fluctuation. The worked example's $\pm71$-count
-range at 5000 shots is real and expected, not evidence of a broken
-circuit.
+always shows statistical fluctuation. A spread of $\pm71$ counts at 5000
+shots is expected, and it is no evidence of a broken circuit.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Confusing shot noise (statistical, present even for a perfect
 simulator) with hardware error (physical, from Noise, Decoherence &
 Scaling's actual error sources).** Both contribute to real hardware
-results; only shot noise is present in this lesson's idealized
-`sampleMeasurements` example.
+results; only shot noise is present in the ideal `sampleMeasurements` runs
+above.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Write out (conceptually) the three `GateInstruction`s the GHZ
    circuit's `.h(0).cnot(0,1).cnot(1,2)` chain produces.
@@ -279,12 +225,11 @@ results; only shot noise is present in this lesson's idealized
    <summary>Answer</summary>
 
    An H instruction on qubit 0; a CNOT instruction with control 0 and
-   target 1; a CNOT instruction with control 1 and target 2. In the
-   engine's own words:
+   target 1; a CNOT instruction with control 1 and target 2. As printed:
 
    `[{"gate":"H","targets":[0]},{"gate":"CNOT","targets":[0,1]},{"gate":"CNOT","targets":[1,2]}]`
 
-   Three things in that list repay a second look.
+   Three things about that list are worth a second look.
 
    **The second CNOT's control is qubit 1, not qubit 0.** It is a chain,
    not a fan-out from a single control. That works because after the
@@ -293,20 +238,19 @@ results; only shot noise is present in this lesson's idealized
    propagates down the line.
 
    **A fan-out would also work, and is not what was written.** Building
-   `.h(0).cnot(0,1).cnot(0,2)` produces the same GHZ state. The chain
-   version is preferred because every gate in it acts on physically
-   adjacent qubits, so it needs only nearest-neighbour connectivity,
-   while the fan-out version needs qubit 0 coupled to qubit 2 as well.
-   On a linear chip that difference is the SWAP overhead the Compilation
-   course computes. The instruction list is where such a choice is
-   visible, and where a router can act on it.
+   `.h(0).cnot(0,1).cnot(0,2)` produces the same GHZ state. With qubits
+   0, 1 and 2 laid out in that order on a linear chip, every gate in the
+   chain acts on physically adjacent qubits, while the fan-out also needs
+   qubit 0 coupled to qubit 2. A router can pay for that with the SWAP
+   overhead the Compilation course computes, or, for a circuit this small,
+   avoid it by placing qubit 0 in the middle. The instruction list is
+   where such a choice is visible, and where a router can act on it.
 
    **Nothing has run.** These are three data objects sitting in an array.
    The state does not exist until `runCircuit`, at which point
-   `state.probabilities()` returns exactly
-   $[0.5,\ 0,\ 0,\ 0,\ 0,\ 0,\ 0,\ 0.5]$.
+   `state.probabilities()` returns $[0.5,\ 0,\ 0,\ 0,\ 0,\ 0,\ 0,\ 0.5]$.
 
-   The wrong turn is writing the CNOT's two qubits as an unordered pair.
+   It is a mistake to treat the CNOT's two qubits as an unordered pair.
    `targets` is positional: entry zero is the control and entry one is
    the target. `{gate:"CNOT", targets:[1,0]}` is a different gate, and on
    this circuit it would not build a GHZ state at all.
@@ -316,13 +260,16 @@ results; only shot noise is present in this lesson's idealized
 2. Using the same $\sqrt{np(1-p)}$ formula, estimate the standard
    deviation for 10,000 shots instead of 5000. Does statistical noise
    grow or shrink (in absolute count) with more shots? What about as a
-   FRACTION of total shots?
+   fraction of total shots?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    $$
-   \sigma = \sqrt{np(1-p)} = \sqrt{10000\times0.5\times0.5} = \sqrt{2500} = 50 \text{ counts}.
+   \begin{aligned}
+   \sigma &= \sqrt{np(1-p)} = \sqrt{10000\times0.5\times0.5} \\
+   &= \sqrt{2500} = 50 \text{ counts}.
+   \end{aligned}
    $$
 
    **In absolute count, noise grows.** From 35.4 counts at 5000 shots to
@@ -339,26 +286,26 @@ results; only shot noise is present in this lesson's idealized
    Down by the same factor of $\sqrt2$, because
    $\sigma/n\propto1/\sqrt n$.
 
-   Both statements are true at once, and the apparent tension is the
-   whole point of the question. The count wanders further from its
-   expected value as you take more shots; the *estimate of the
-   probability* gets better. Nothing is contradictory, because they are
-   ratios of different things.
+   Both are true at once. The count wanders further from its
+   expected value as you take more shots, while the *estimate of the
+   probability* gets better. They are different quantities, so there is no
+   contradiction.
 
-   The practical consequence is the one worth memorizing, and it is
-   discouraging. Precision improves as $1/\sqrt n$, so halving your error
+   This gets expensive. Precision improves as $1/\sqrt n$, so halving your error
    bar costs four times the shots, and a tenfold improvement costs a
-   hundredfold. Going from 0.7% to 0.07% would take five million shots
-   rather than five thousand. This is why the sampling cost, and not the
+   hundredfold. Going from 0.7% to 0.07% would take 500,000 shots rather than 5,000. This is why the sampling cost, and not the
    circuit depth, is what stalls a great deal of real variational work,
    and it is a statistical fact rather than a hardware limitation: a
-   perfect quantum computer obeys the same scaling.
+   perfect quantum computer sampled this way obeys the same scaling.
+   (Amplitude estimation can beat it, with error falling as $1/N$ in the
+   number $N$ of uses of the circuit, but only by running much deeper
+   circuits.)
 
-   The wrong turn is answering only one half. "More shots means less
-   noise" is the intuition everyone has, and it is right about the
-   fraction and wrong about the count. Look at the shot-count slider
-   above: the captioned raw counts swing by more at 100,000 shots than at
-   100, while the bars visibly tighten onto the 0.5 line.
+   "More shots means less noise" is right about the fraction and wrong
+   about the count, so give both halves. The typical miss in raw counts is
+   5 at 100 shots and about 158 at 100,000, while as a fraction it falls
+   from 0.05 to about 0.0016. Each point in the shot-count chart above is
+   one draw from that spread.
 
    </details>
 
@@ -378,8 +325,6 @@ results; only shot noise is present in this lesson's idealized
    or the three-bit string `111`, and nothing else, and afterwards the
    superposition is gone.
 
-   From there, everything follows.
-
    **Magnitudes need repetition.** $|\alpha|^2$ is a probability, and
    estimating a probability from samples is the only route to it, with
    the $1/\sqrt n$ tax question 2 just computed.
@@ -398,21 +343,17 @@ results; only shot noise is present in this lesson's idealized
    basis and exactly one outcome.
 
    **And there would be too many of them anyway.** A 50-qubit state has
-   $2^{50}$ amplitudes. Even granting a magic amplitude-reading
-   instrument, that is not a quantity of numbers a device could report.
+   $2^{50}$ amplitudes. Even granting an instrument that read amplitudes directly, that is not a quantity of numbers a device could report.
 
-   The clean inversion to carry away is about the simulator, not the
-   hardware. `runCircuit` can hand back exact amplitudes only because it
+   It is the simulator that is unusual here.
+   `runCircuit` can hand back exact amplitudes only because it
    is *holding them*, as ordinary classical numbers in an array. That is
    the same reason it costs $2^n$ memory, which is the wall the
    Simulating Quantum Systems course runs into. Real hardware never
    stores those numbers anywhere, which is why it is not
    subject to the memory wall and also why it cannot show you its state.
-   The two facts are one fact.
 
-   The wrong turn is treating this as a temporary engineering shortfall,
-   as though a better readout circuit might one day report amplitudes
-   directly. Readout fidelity can improve without limit and this does not
+   This is no temporary engineering shortfall that a better readout circuit might one day remove. Readout fidelity can improve without limit and this does not
    change, because the constraint is the measurement postulate rather
    than the instrument.
 
@@ -428,7 +369,7 @@ results; only shot noise is present in this lesson's idealized
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **Not shot noise. Not remotely.**
+   **No, shot noise can't explain it.**
 
    The worked example gives $\sigma=\sqrt{5000\times0.25}\approx35.4$
    counts around an expected 2500, so ordinary sampling lands between
@@ -439,13 +380,11 @@ results; only shot noise is present in this lesson's idealized
    \frac{1500}{35.4} \approx 42\ \sigma .
    $$
 
-   A 42-sigma excursion has a probability somewhere around $10^{-390}$.
+   A 42-sigma excursion has a Gaussian-tail probability below $10^{-380}$, and the exact binomial tail is smaller still.
    No number of experiments anyone will ever run makes that a live
-   possibility. Something is different about the experiment, and the
-   useful question is what.
+   possibility, so something about the experiment is different.
 
-   **Now the diagnostic part, which the numbers answer surprisingly
-   precisely.** Notice what did *not* happen: no counts appeared in
+   **The pattern of counts says what.** Notice what did *not* happen: no counts appeared in
    `001`, `010`, `011`, `100`, `101` or `110`. The state is still
    perfectly correlated, all three qubits agreeing on every single shot.
    Only the *weighting* between the two surviving outcomes is wrong.
@@ -460,20 +399,17 @@ results; only shot noise is present in this lesson's idealized
    on `000`. That is what you get if the first gate is not a Hadamard but
    a rotation through the wrong angle: an $R_y(\theta)$ with
    $\cos^2(\theta/2)=0.8$, so $\theta\approx0.927$ rad instead of the
-   $\pi/2$ a Hadamard delivers. The two CNOTs then faithfully copy that
-   unbalanced superposition onto the other two qubits, and you get a
-   perfectly entangled, perfectly correlated, perfectly wrong GHZ state.
+   $\pi/2$ a Hadamard delivers. The two CNOTs then faithfully carry that
+   unbalanced weighting onto the other two qubits, branch by branch. The result is
+   an entangled state whose three qubits always agree, with the wrong weights.
    Check it: at $p=0.8$ and $n=5000$, the expected count is 4000 with
    $\sigma=\sqrt{5000\times0.8\times0.2}\approx28$. The observation sits
    dead on the mean.
 
-   So the answer is a miscalibrated or misspecified first gate, and the
-   evidence is not merely that 42 sigma is too far but that the *pattern*
-   of the deviation points at one specific cause.
+   So the answer is a miscalibrated or misspecified first gate, and the evidence is the *pattern* of the deviation as well as its 42-sigma size.
 
-   The wrong turn is stopping at "that's outside the $\pm71$ window, so
-   something is wrong." True, and it leaves you no better off. The window
-   tells you to keep looking; which outcomes are missing tells you where.
+   Stopping at "that's outside the $\pm71$ window, so something is wrong" leaves you no better off. The window
+   tells you to keep looking, and which outcomes are missing tells you where.
 
    </details>
 
@@ -487,13 +423,5 @@ results; only shot noise is present in this lesson's idealized
 - `sampleMeasurements` illustrates what real hardware reports:
   shot-based counts with statistical fluctuation around the
   exact probabilities.
-- At 5000 shots on a perfect 50/50 state, roughly $\pm71$ counts of
-  deviation is expected 95% of the time from shot noise alone.
-
-## Adding a Real Device to the Picture
-
-<NextDiscovery>
-[Simulators vs. Real Hardware](/lessons/quantum-software/programming-quantum-computers/simulators-vs-real-hardware) adds actual hardware
-error on top of this lesson's pure shot noise, completing the picture of
-what a real device's output looks like.
-</NextDiscovery>
+- At 5000 shots on a perfect 50/50 state, shot noise alone keeps each
+  count within about 71 of 2500 roughly 95% of the time.

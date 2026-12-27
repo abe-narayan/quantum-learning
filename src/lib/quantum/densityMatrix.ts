@@ -97,7 +97,13 @@ export type DensityMatrixValidation = {
   isPositiveSemiDefinite: boolean | null;
 };
 
-/** Checks the defining physical properties of a density matrix: Hermitian, trace 1, and (for 2x2 only) positive semi-definite. */
+/**
+ * Checks the defining physical properties of a density matrix: Hermitian, trace 1, and (for 2x2 only) positive semi-definite.
+ *
+ * Library function with no production caller: the simulators' Hermitian and
+ * Tr(ρ)=1 readouts were removed, so only tests exercise it. Kept as a tested
+ * oracle for new density-matrix code, not as something the UI calls.
+ */
 export function validateDensityMatrix(rho: Matrix, tolerance = 1e-6): DensityMatrixValidation {
   if (rho.rows !== rho.cols) {
     throw new Error(`validateDensityMatrix requires a square matrix (got ${rho.rows}x${rho.cols}).`);

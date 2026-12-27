@@ -9,7 +9,7 @@ import { readGlobalsCss } from "./cssTokens";
  * has no space in it, so the browser's default line-break algorithm has
  * nowhere to break it: without `overflow-wrap`, a long token just keeps its
  * full width and pushes past the reading column. `body` carries
- * `overflow-x: clip` (see CLAUDE.md / DESIGN_SYSTEM.md), so that overflow
+ * `overflow-x: clip` (set in globals.css), so that overflow
  * produces no scrollbar and no ragged edge at 320px — the token's tail is
  * simply gone, invisible to anyone not measuring `scrollWidth` against
  * `clientWidth` on the element itself. Measured against the real corpus: 510
@@ -61,16 +61,16 @@ describe("inline code wrapping", () => {
   });
 
   it("excludes code inside a fenced block, which already scrolls instead of wrapping", () => {
-    // `pre code` gets its horizontal scrollbar from the typography plugin's
-    // own `pre` rule; wrapping it instead would defeat indentation. The
+    // `pre code` gets its horizontal scrollbar from the
+    // site's own `pre` rule; wrapping it instead would defeat indentation. The
     // selector has to say so explicitly, or a future find-and-replace could
     // widen it without anyone noticing the fenced-block case regressed.
     expect(SELECTOR).toContain(":not(:where(pre code))");
     expect(GLOBALS_CSS).toContain(SELECTOR);
   });
 
-  // Whether this rule actually outranks the typography plugin's own
-  // unlayered `code` rule (i.e. that it sits outside every `@layer`, and is
+  // Whether this rule actually outranks a plain
+  // `code` rule (i.e. that it sits outside every `@layer`, and is
   // entered in `INTENTIONALLY_UNLAYERED` with a real reason) is
   // `cascadeLayers.test.ts`'s job, not re-derived here with a weaker check:
   // it already fails if this selector is ever moved into a layer without

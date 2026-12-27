@@ -1,20 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
-import { useFrameIndex } from "./useFrameIndex";
-import { FrameSlider } from "./FrameSlider";
+import { useState } from "react";
+import { Figure } from "@/components/figure/Figure";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { Slider } from "@/components/figure/controls";
+import { Label, StateDot, Tex } from "@/components/figure/marks";
+import { COLOR, LEVEL_DASH, STROKE } from "@/components/figure/spec";
 
-const WIDTH = 480;
-const HEIGHT = 280;
-const PAD = 36;
-
-/**
- * Deterministic PRNG (mulberry32) so the two point clouds below are
- * reproducible on every render (server-rendered markup must match the
- * client's first paint) and across re-renders of the same frame, unlike
- * `Math.random()`. No seeded-RNG utility exists elsewhere in `src/lib` at
- * the time this was written, so it lives here, scoped to this component.
- */
+/** A seeded generator (mulberry32), so server and browser draw the same shots. */
 function mulberry32(seed: number): () => number {
   let a = seed;
   return () => {
@@ -26,239 +19,145 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** Box-Muller: turns two uniform (0,1) draws into two independent standard-normal draws. */
-function standardNormalPair(rng: () => number): [number, number] {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  const mag = Math.sqrt(-2 * Math.log(u));
-  return [mag * Math.cos(2 * Math.PI * v), mag * Math.sin(2 * Math.PI * v)];
+/** Box-Muller: `count` points of a unit normal cloud in the plane. */
+function cloud(seed: number, count: number) {
+  const random = mulberry32(seed);
+  return Array.from({ length: count }, () => {
+    const radius = Math.sqrt(-2 * Math.log(1 - random()));
+    const angle = 2 * Math.PI * random();
+    return { i: radius * Math.cos(angle), q: radius * Math.sin(angle) };
+  });
 }
 
-/** Abramowitz & Stegun 7.1.26 approximation of erf, max error ~1.5e-7 — plenty for a visualization. */
+const SHOTS = 80;
+/* The same noise at every separation, so the clouds slide instead of reshuffling. */
+const NOISE = [cloud(42, SHOTS), cloud(43, SHOTS)];
+
+/** Abramowitz and Stegun 7.1.26, error below 1.5e-7. */
 function erf(x: number): number {
-  const sign = x < 0 ? -1 : 1;
-  const ax = Math.abs(x);
-  const a1 = 0.254829592;
-  const a2 = -0.284496736;
-  const a3 = 1.421413741;
-  const a4 = -1.453152027;
-  const a5 = 1.061405429;
-  const p = 0.3275911;
-  const t = 1 / (1 + p * ax);
-  const y = 1 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * Math.exp(-ax * ax);
-  return sign * y;
+  const t = 1 / (1 + 0.3275911 * Math.abs(x));
+  const poly = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;
+  return Math.sign(x) * (1 - poly * Math.exp(-x * x));
 }
 
 /**
- * Analytic single-shot readout fidelity for two 1D-projected Gaussian
- * clusters (centered at `+separation/2` and `-separation/2`, each with
- * standard deviation `sigma`) classified by a threshold at the midpoint.
- * Each cluster's misclassification probability is the Gaussian tail
- * beyond the midpoint, `0.5 * erfc(separation / (2 * sigma * sqrt(2)))`;
- * by symmetry both clusters share that error rate, so fidelity is one
- * minus it. This is the real formula driving the live readout below —
- * nothing here is a hardcoded fidelity number.
+ * Fidelity for two Gaussian clouds of standard deviation `sigma` whose centres
+ * are `separation` apart, split halfway: 1 − erfc(separation / (2√2 σ)) / 2.
  */
-export function computeReadoutFidelity(separation: number, sigma: number): number {
-  if (sigma <= 0) return separation > 0 ? 1 : 0.5;
-  const z = separation / (2 * sigma * Math.SQRT2);
-  const erfc = 1 - erf(z);
-  return 1 - 0.5 * erfc;
+function computeReadoutFidelity(separation: number, sigma: number): number {
+  return 1 - 0.5 * (1 - erf(separation / (2 * sigma * Math.SQRT2)));
 }
 
-type Point = { x: number; y: number };
+/** Half the height of the plotted square, in units of σ. */
+const REACH = 6.5;
 
 /**
- * An IQ-plane (I horizontal, Q vertical) single-shot readout scatter: two
- * Gaussian point clouds, one for shots that landed near the "measured
- * |0>" demodulated voltage/phase and one for "measured |1>", separated by
- * a fixed decision boundary. Dragging the slider changes how far apart
- * the two clusters sit relative to their (fixed) noise spread, growing or
- * shrinking the region where they overlap — that overlap IS the readout
- * error the lesson's `BarChartExplorer` reports as a shot count. This
- * component shows the single-shot physical origin of that statistic; it
- * does not replace the bar chart's aggregate-outcome view.
- *
- * Every cluster's point positions and the live fidelity readout are
- * derived from the same two numbers (separation, sigma) via
- * `computeReadoutFidelity` — nothing is a hardcoded percentage.
+ * Single readout shots in the IQ plane: one cloud for each prepared state, split
+ * by a threshold. The reader moves the clouds apart and watches the wrong-side
+ * shots and the fidelity.
  */
-export function ReadoutScatter({
-  ariaLabel,
-  sliderLabel = "Separation-to-noise ratio",
-  pointsPerCluster = 36,
-  sigma = 1,
-  minSeparation = 1,
-  maxSeparation = 6,
-  steps = 6,
-  seed = 42,
-  label0 = "Measured |0⟩",
-  label1 = "Measured |1⟩",
-}: {
-  ariaLabel: string;
-  sliderLabel?: string;
-  pointsPerCluster?: number;
-  /** Fixed noise standard deviation shared by both clusters; only separation varies across frames. */
-  sigma?: number;
-  minSeparation?: number;
-  maxSeparation?: number;
-  steps?: number;
-  seed?: number;
-  label0?: string;
-  label1?: string;
-}) {
-  // Fixed, seeded noise offsets for each cluster — generated once and
-  // reused at every frame, so dragging the slider reads as the two clouds
-  // sliding apart/together rather than re-randomizing their shape.
-  const { offsets0, offsets1 } = useMemo(() => {
-    const rng0 = mulberry32(seed);
-    const rng1 = mulberry32(seed + 1);
-    const gen = (rng: () => number): Point[] =>
-      Array.from({ length: pointsPerCluster }, () => {
-        const [zx, zy] = standardNormalPair(rng);
-        return { x: zx * sigma, y: zy * sigma };
-      });
-    return { offsets0: gen(rng0), offsets1: gen(rng1) };
-  }, [seed, pointsPerCluster, sigma]);
+export function ReadoutScatter() {
+  const [separation, setSeparation] = useState(2);
+  const fidelity = computeReadoutFidelity(separation, 1);
+  // Prepared 0 is the upper cloud: a shot is wrong if it crosses the middle line.
+  const shots = NOISE.flatMap((points, state) =>
+    points.map(({ i, q }) => {
+      const up = (state === 0 ? 1 : -1) * (separation / 2) + q;
+      return { i, q: up, state: state as 0 | 1, wrong: state === 0 ? up < 0 : up > 0 };
+    }),
+  );
+  const wrong = shots.filter((s) => s.wrong).length;
 
-  const frames = useMemo(() => {
-    return Array.from({ length: steps }, (_, i) => {
-      const separation =
-        steps === 1 ? minSeparation : minSeparation + (i * (maxSeparation - minSeparation)) / (steps - 1);
-      const fidelity = computeReadoutFidelity(separation, sigma);
-      const points0 = offsets0.map((p) => ({ x: -separation / 2 + p.x, y: p.y }));
-      const points1 = offsets1.map((p) => ({ x: separation / 2 + p.x, y: p.y }));
-      return {
-        separation,
-        fidelity,
-        points0,
-        points1,
-        paramLabel: `SNR = ${separation.toFixed(1)}`,
-      };
-    });
-  }, [steps, minSeparation, maxSeparation, sigma, offsets0, offsets1]);
-
-  const { index, setIndex, frame } = useFrameIndex(frames);
-
-  const { xMin, xMax, yMin, yMax } = useMemo(() => {
-    const allPoints = frames.flatMap((f) => [...f.points0, ...f.points1]);
-    const xPad = 0.6;
-    const yPad = 0.6;
+  const draw = ({ width }: Frame) => {
+    const side = Math.min(width, 440);
+    const left = (width - side) / 2;
+    const unit = side / (2 * REACH);
+    const x = (i: number) => left + (i + REACH) * unit;
+    const y = (q: number) => 12 + (REACH - q) * unit;
     return {
-      xMin: Math.min(...allPoints.map((p) => p.x)) - xPad,
-      xMax: Math.max(...allPoints.map((p) => p.x)) + xPad,
-      yMin: Math.min(...allPoints.map((p) => p.y)) - yPad,
-      yMax: Math.max(...allPoints.map((p) => p.y)) + yPad,
+      height: side + 24,
+      content: (
+        <>
+          <line x1={left} y1={y(-REACH)} x2={left + side} y2={y(-REACH)} stroke={COLOR.ink} strokeWidth={STROKE.line} />
+          <line x1={left} y1={y(-REACH)} x2={left} y2={y(REACH)} stroke={COLOR.ink} strokeWidth={STROKE.line} />
+          <line x1={left} y1={y(0)} x2={left + side} y2={y(0)} stroke={COLOR.ink} strokeWidth={STROKE.line} strokeDasharray={LEVEL_DASH} />
+          {shots.map((s, n) =>
+            // A shot far outside the square is left out rather than drawn over the axes.
+            Math.abs(s.i) > REACH - 0.3 || Math.abs(s.q) > REACH - 0.3 ? null : (
+              <g key={n}>
+                <StateDot cx={Math.round(x(s.i) * 10) / 10} cy={Math.round(y(s.q) * 10) / 10} r={4.5} outcome={s.state} />
+                {s.wrong && (
+                  <circle
+                    cx={Math.round(x(s.i) * 10) / 10}
+                    cy={Math.round(y(s.q) * 10) / 10}
+                    r={8}
+                    fill="none"
+                    stroke={COLOR.ink}
+                    strokeWidth={STROKE.line}
+                  />
+                )}
+              </g>
+            ),
+          )}
+          <Label x={left + 8} y={y(REACH) + 14} muted halo="panel">
+            Q
+          </Label>
+          <Label x={left + side} y={y(-REACH) - 8} anchor="end" muted halo="panel">
+            I
+          </Label>
+          {/* At the left end, clear of the state names on the right. */}
+          <Label x={left + 8} y={y(0) - 8} halo="panel">
+            threshold
+          </Label>
+          <Label x={left + side} y={y(separation / 2) - 22} anchor="end" halo="panel">
+            prepared
+          </Label>
+          <Tex x={left + side} y={y(separation / 2)} anchor="end" color={COLOR.zero} halo="panel">
+            |0⟩
+          </Tex>
+          <Label x={left + side} y={y(-separation / 2) + 18} anchor="end" halo="panel">
+            prepared
+          </Label>
+          <Tex x={left + side} y={y(-separation / 2) + 40} anchor="end" color={COLOR.one} halo="panel">
+            |1⟩
+          </Tex>
+        </>
+      ),
     };
-  }, [frames]);
+  };
 
-  const xSpan = xMax - xMin || 1;
-  const ySpan = yMax - yMin || 1;
-  const plotW = WIDTH - 2 * PAD;
-  const plotH = HEIGHT - 2 * PAD;
-  const xOf = (x: number) => PAD + ((x - xMin) / xSpan) * plotW;
-  const yOf = (y: number) => PAD + (1 - (y - yMin) / ySpan) * plotH;
-
-  const errorsPer1000 = Math.round(1000 * (1 - frame.fidelity));
+  const percent = `${(fidelity * 100).toFixed(1)}%`;
 
   return (
-    <div className="not-prose space-y-3 panel-inset p-4">
-      <div className="overflow-x-auto">
-        <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label={`${ariaLabel} Currently: ${frame.paramLabel}, fidelity approximately ${(frame.fidelity * 100).toFixed(1)} percent.`}>
-          {/* The I and Q axes. Was `stroke-border`, the panel-edge token -
-              1.41:1 on `--surface-muted`, under the 3:1 WCAG 2.1 SC 1.4.11
-              floor - which left the frame a reader is meant to locate the
-              two clusters within all but invisible on the dark theme.
-              `--axis` clears 3:1 on every panel depth in both themes. */}
-          <line x1={PAD} y1={HEIGHT - PAD} x2={WIDTH - PAD} y2={HEIGHT - PAD} className="stroke-axis" strokeWidth={1.25} />
-          <line x1={PAD} y1={PAD} x2={PAD} y2={HEIGHT - PAD} className="stroke-axis" strokeWidth={1.25} />
-          {/* 10 -> 16 -> 17 units. The box is 254px, not 288px: 288 is the *page column* on a 320px phone
-              (320 less Container's `px-4` gutters), but this SVG renders inside
-              `panel-inset p-4`, and `panel-inset` (globals.css) supplies border,
-              radius and fill and no padding at all — the `p-4` does. Subtract
-              2 x (16px padding + 1px border) = 34px.
-              So the scale is 254/480 = 0.529, not the 0.6 the 16-unit pass
-              assumed: `text-[10px]` painted at 5.29px and 16 units at
-              **8.47px** — the 16 was chosen to land at "9.6px" and actually
-              landed under the floor. 17 units gives 9.00px. These name the
-              plane the whole figure lives in, so they are must-read.
-              Nothing had to move for the extra unit: "I (in-phase)" is ~102
-              units at 17 and ends at the right pad, "Q (quadrature)" is ~119
-              and starts at x = 28, and "decision boundary" sits centred near
-              x = 240 on the same baseline as Q with ~20 units of clearance. */}
-          <text x={WIDTH - PAD} y={HEIGHT - PAD + 20} textAnchor="end" fontSize={17} className="fill-axis">
-            I (in-phase)
-          </text>
-          <text x={PAD - 8} y={PAD - 10} textAnchor="start" fontSize={17} className="fill-axis">
-            Q (quadrature)
-          </text>
-
-          {/* dashed decision boundary at the fixed midpoint between the two cluster centers */}
-          <line
-            x1={xOf(0)}
-            y1={PAD}
-            x2={xOf(0)}
-            y2={HEIGHT - PAD}
-            className="stroke-foreground/60"
-            strokeWidth={1.5}
-            strokeDasharray="5 4"
+    <Figure
+      panel
+      caption="Each dot is one shot, placed by the two numbers I and Q that the electronics extract from the returning signal. A ring marks a shot that landed on the wrong side of the threshold. The clouds are drawn as ideal round Gaussians of equal size, with no relaxation during the readout, and the separation is measured in units of their spread."
+    >
+      {/* Controls sit beside the square plot where there is room, else under it. */}
+      <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
+        <div className="min-w-0 flex-[1_1_20rem]">
+          <FigureCanvas
+            widths={[350, 520]}
+            label={`Scatter of single readout shots: a cloud of dots for prepared state 0 above a threshold line and one for prepared state 1 below it, centres ${separation} noise widths apart. ${wrong} of the ${2 * SHOTS} dots are on the wrong side, and the fidelity for very many shots is ${percent}.`}
+            draw={draw}
           />
-          <text x={xOf(0)} y={PAD - 10} textAnchor="middle" fontSize={17} className="fill-foreground/80">
-            decision boundary
-          </text>
-
-          {/* cluster 0: circles */}
-          {frame.points0.map((p, i) => (
-            <circle key={`c0-${i}`} cx={xOf(p.x)} cy={yOf(p.y)} r={3.5} className="fill-brand/80" />
-          ))}
-
-          {/* cluster 1: diamonds (distinct shape, not just color, for colorblind/greyscale legibility) */}
-          {frame.points1.map((p, i) => {
-            const cx = xOf(p.x);
-            const cy = yOf(p.y);
-            const s = 4;
-            return (
-              <path
-                key={`c1-${i}`}
-                d={`M${cx},${cy - s} L${cx + s},${cy} L${cx},${cy + s} L${cx - s},${cy} Z`}
-                className="fill-warning/80"
-              />
-            );
-          })}
-        </svg>
+        </div>
+        <div className="min-w-0 flex-[1_1_15rem] font-sans">
+          <Slider
+            label="Separation between the clouds"
+            value={separation}
+            min={1}
+            max={6}
+            step={0.5}
+            unit="σ"
+            onChange={setSeparation}
+          />
+          <p className="mt-3">
+            Fidelity <span className="font-semibold">{percent}</span>, or about {Math.round(1000 * (1 - fidelity))} wrong
+            answers in 1000 shots. Here {wrong} of {2 * SHOTS} are wrong.
+          </p>
+        </div>
       </div>
-
-      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand/80" aria-hidden="true" />
-          {"●"} {label0}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rotate-45 bg-warning/80" aria-hidden="true" />
-          {"◆"} {label1}
-        </span>
-      </div>
-
-      <p className="text-sm text-foreground">
-        Single-shot fidelity at this separation:{" "}
-        <span className="font-mono font-medium">{(frame.fidelity * 100).toFixed(1)}%</span>{" "}
-        <span className="text-muted-foreground">
-          (≈ {errorsPer1000} misclassified shots per 1000, the same statistic the bar chart above reports)
-        </span>
-      </p>
-
-      {frames.length > 1 && (
-        <FrameSlider
-          label={sliderLabel}
-          valueLabel={frame.paramLabel}
-          index={index}
-          max={frames.length - 1}
-          onChange={setIndex}
-          boxed={false}
-        />
-      )}
-    </div>
+    </Figure>
   );
 }

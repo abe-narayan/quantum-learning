@@ -17,32 +17,32 @@ export const spinSquaredEigenvalue: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using j(j+1) with j=1/2, what is S²'s eigenvalue in units of ħ²?",
+    prompt: "What is the eigenvalue of $S^{2}$ for a spin-1/2 particle, in units of $\\hbar^{2}$?",
     inputHint: "as a decimal, not a fraction",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "Compute (1/2)(1/2+1) directly.",
+    incorrectFeedback: "$S^{2}$ has eigenvalue $j(j+1)$ in units of $\\hbar^{2}$. Evaluate it at $j = 1/2$.",
     nearMisses: [
-      { value: 0.25, feedback: "0.25 is j², not j(j+1). The eigenvalue of S² always exceeds the square of the largest S_z value, which is why a spin can never point exactly along an axis." },
-      { value: 0.5, feedback: "0.5 is j itself, the spin label. The S² eigenvalue is j(j+1) in units of ħ²." },
+      { value: 0.25, feedback: "0.25 is $j^{2}$, not $j(j+1)$. The eigenvalue of $S^{2}$ exceeds the square of the largest $S_z$ value, which is why even a state with $S_z=+\\hbar/2$ for certain keeps a nonzero spread in $S_x$ and $S_y$." },
+      { value: 0.5, feedback: "0.5 is $j$ itself, the spin label. The $S^{2}$ eigenvalue is $j(j+1)$ in units of $\\hbar^{2}$." },
       { value: 1.5, feedback: "1.5 is j+1. Both factors are needed: multiply j by j+1." },
     ],
   },
   hints: [
-    { text: "The general eigenvalue of J² is j(j+1), in units of ħ²." },
-    { text: "Substitute j = 1/2 into both factors: the second one is j+1, not j." },
-    { text: "Multiply the two. As a check, the answer should exceed j² = 1/4, which is why the spin vector never lies flat along z." },
+    { text: "The general eigenvalue of $J^{2}$ is $j(j+1)$, in units of $\\hbar^{2}$." },
+    { text: "Substitute $j = 1/2$ into both factors: the second one is $j+1$, not $j$." },
+    { text: "Multiply the two. As a check, the answer should exceed $j^{2} = 1/4$, the excess being the spread that $S_x$ and $S_y$ keep." },
   ],
   solution: {
-    steps: [{ description: "(1/2)(3/2) = 3/4 = 0.75." }],
+    steps: [{ description: "$(1/2)(3/2) = 3/4 = 0.75$." }],
     finalAnswer: "0.75",
   },
   explanation: {
-    correctIdea: "This matches the direct Pauli-matrix computation X²+Y²+Z²=3I exactly, divided by 4.",
-    whyCorrect: "Confirmed both by the general j(j+1) formula and by direct Pauli matrix algebra.",
-    whyWrong: ["Answering 0.25 uses j² instead of j(j+1). The two quantities coincide only at j=0."],
+    correctIdea: "This matches the direct Pauli-matrix computation $X^{2}+Y^{2}+Z^{2} = 3I$ exactly, divided by 4.",
+    whyCorrect: "Confirmed both by the general $j(j+1)$ formula and by direct Pauli matrix algebra.",
+    whyWrong: ["Answering 0.25 uses $j^{2}$ instead of $j(j+1)$. The two quantities coincide only at $j = 0$."],
   },
 };

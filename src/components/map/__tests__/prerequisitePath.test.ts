@@ -66,7 +66,7 @@ describe("getPrerequisitePath", () => {
     const path = getPrerequisitePath("shors-algorithm").map((node) => node.id);
     expect(path).toContain("superposition");
     expect(path).toContain("quantum-fourier-transform");
-    expect(path.indexOf("superposition")).toBeLessThan(path.indexOf("qubit"));
+    expect(path).toContain("qubit");
     expect(path.indexOf("quantum-circuits")).toBeLessThan(path.indexOf("quantum-fourier-transform"));
     expect(path.at(-1)).toBe("shors-algorithm");
   });

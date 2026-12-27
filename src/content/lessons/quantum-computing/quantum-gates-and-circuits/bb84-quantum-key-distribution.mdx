@@ -1,10 +1,12 @@
-import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
 import { StateVector } from "@/lib/quantum/state";
+import { BB84RoundTable, InterceptResend } from "@/components/visualizations/lazy";
+import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { Sym } from "@/components/figure/Symbols";
 import { applySingleQubitGate, HADAMARD } from "@/lib/quantum/gates";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { BB84RoundTable } from "@/components/visualizations/BB84RoundTable";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution"
@@ -28,26 +30,19 @@ export const bb84Frames = bb84Combos.map(([comboLabel, aliceState, bobMeasuresIn
   paramLabel: comboLabel,
   bars: (bobMeasuresInX ? applySingleQubitGate(aliceState, HADAMARD, 0) : aliceState)
     .probabilities()
-    .map((p, i) => ({ label: `Bob reads ${i}`, value: p, caption: p.toFixed(2) }))
+    .map((p, i) => ({ label: `|${i}⟩`, outcome: i, value: p }))
 }));
-
-export const eveAliceBit = 1;
-export const eveAliceState = zBasisEncode(eveAliceBit);
-export const eveMeasuresInX = applySingleQubitGate(eveAliceState, HADAMARD, 0);
-
-export const eveResendState = xBasisEncode(0);
-
-export const bobAfterEveProbabilities = eveResendState.probabilities();
 
 export const lessonMeta = {
   title: "BB84: Quantum Key Distribution",
   description:
-    "How Alice and Bob build a shared secret key by encoding bits in randomly-chosen conjugate bases, and why an eavesdropper intercepting the qubits necessarily introduces a detectable error rate.",
+    "How two people share a secret key with single qubits, and why an eavesdropper leaves errors behind.",
   course: "quantum-gates-and-circuits",
   module: "bb84-quantum-key-distribution",
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 40,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem"],
   objectives: [
     "Derive why matching-basis measurement recovers Alice's bit with certainty and mismatched-basis measurement gives a random result",
@@ -57,39 +52,35 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-hardware/physical-qubit-platforms/photonic-qubits",
-      note: "Real BB84 systems send this protocol's Z/X-basis qubits as a single photon's polarization. What this lesson calls 'apply H, then measure' is, in that hardware, a waveplate and a polarizing beamsplitter.",
+      note: "Some BB84 systems send this protocol's Z/X-basis qubits as the polarization of light, and many fiber systems use phase or time-bin encoding instead, usually with weak laser pulses standing in for single photons. In polarization hardware, what this lesson calls 'apply H, then measure' is a waveplate and a polarizing beamsplitter.",
     },
   ],
 };
 
-<LessonHook eyebrow="Detectable, not just secure">
+<LessonHook eyebrow="Catching an eavesdropper">
 Can two people agree on a secret string of bits over a channel anyone might be listening to, in a way that makes listening detectable? BB84 says yes, and the reason is the no-cloning theorem.
 </LessonHook>
 
-## What no-cloning forbids an eavesdropper
+## The idea: two bases and no copying
 
-The last lesson proved that an unknown qubit state cannot be copied, which
-reads like a mathematical curiosity until you notice what it forbids an
-eavesdropper from doing. Eve cannot make a quiet copy of each qubit, keep
-one, and pass the other along undisturbed. She has to interact with the
-only copy there is.
-
-BB84, the first <Term id="qkd-bb84">quantum key distribution</Term> protocol, turns that into a
-security guarantee you can put a number on. Every primitive it needs
-(encode a bit in a basis, change basis with $H$, measure) is already in
-this course's engine, so the whole protocol can be computed here rather
-than described.
+[The No-Cloning Theorem](/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem) proved that an unknown qubit state can't be copied, so
+an eavesdropper, Eve, can't keep a copy of each qubit and pass another along
+undisturbed. She has to interact with the only copy there is. BB84, the first <Term id="qkd-bb84">quantum key distribution</Term> protocol, turns that into a
+security guarantee you can put a number on, and it needs nothing beyond
+encoding a bit in a basis, changing basis with $H$, and measuring.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/0/09/High-Speed_Quantum_Key_System_Wins_Research_Award_%285884514398%29.jpg"
+  src="/images/photos/high-speed-quantum-key-system-wins-research-award.webp"
+  width={1280}
+  height={886}
   alt="NIST laboratory photograph of a high-speed fiber-optic quantum key distribution system"
-  caption="NIST's high-speed fiber-optic quantum key distribution hardware. It runs this lesson's protocol: bits encoded in conjugate bases and sent, one photon at a time, down an optical fiber."
+  caption="NIST's high-speed fiber-optic quantum key distribution hardware. NIST's fiber systems ran BB84 and its two-state relative B92, sending heavily attenuated laser pulses (about 0.1 photon per pulse on average) in place of true single photons."
+  title="High-Speed Quantum Key System Wins Research Award"
   credit="NIST"
   creditUrl="https://commons.wikimedia.org/wiki/File:High-Speed_Quantum_Key_System_Wins_Research_Award_(5884514398).jpg"
   license="Public domain (U.S. federal government work)"
+  changes="resized"
 />
-
-## Two conjugate bases, and no quiet copy
 
 A classical bit sent in the open can always be copied and read without
 leaving a trace. A qubit is different: it can be encoded in one of two
@@ -105,7 +96,7 @@ the bit values were. Wherever the bases matched, Bob's measurement recovered
 Alice's bit exactly; wherever they didn't, the result is discarded. What's
 left is a shared, secret string: the key.
 
-## Encode, measure, sift, and count the errors
+## The protocol step by step
 
 ### Encoding a bit in a basis
 
@@ -113,31 +104,38 @@ Encoding bit $b$ in the Z basis is just the basis state itself. Encoding it
 in the X basis means applying $H$ first:
 
 $$
-\text{Z-basis encode}(b) = |b\rangle \qquad \text{X-basis encode}(b) = H|b\rangle = \begin{cases}|+\rangle & b=0\\|-\rangle & b=1\end{cases}
+\begin{aligned}
+\text{Z-basis encode}(b) &= |b\rangle \\
+\text{X-basis encode}(b) &= H|b\rangle \\
+&= \begin{cases}|+\rangle & b=0\\|-\rangle & b=1\end{cases}
+\end{aligned}
 $$
 
-<div className="not-prose my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-  <QuantumStateDisplay state={aliceZState} label="Bit 1, Z basis: |1⟩" />
-  <QuantumStateDisplay state={aliceXState} label="Bit 1, X basis: H|1⟩ = |−⟩" />
-</div>
+With a bit of 0 <Sym name="up" /> or 1 <Sym name="down" /> and two bases to choose
+from, Alice has four possible preparations:
+
+| Alice's bit | Z basis | X basis |
+| --- | --- | --- |
+| 0 | $\zero{\lvert0\rangle}$ | $H\lvert0\rangle=\lvert{+}\rangle$ |
+| 1 | $\one{\lvert1\rangle}$ | $H\lvert1\rangle=\lvert{-}\rangle$ |
 
 ### Measuring in a basis
 
 Measuring in the Z basis is an ordinary computational-basis measurement:
-read off `state.probabilities()` directly. Measuring in the X basis means
+read off the measurement probabilities directly. Measuring in the X basis means
 first applying $H$ (which sends $|+\rangle\to|0\rangle$ and
 $|-\rangle\to|1\rangle$, undoing the encoding step above) and *then* reading
-off computational-basis probabilities, the same basis-change trick every
-earlier lesson in this course has used.
+off computational-basis probabilities, the same basis change used
+throughout this course.
 
 ### What happens when Bob's basis matches Alice's
 
 Alice encodes bit $1$; suppose Bob happens to measure in the *same* basis
 she encoded in. In the Z/Z case, Bob measures $|1\rangle$ directly:
 certainty. In the X/X case, Bob applies $H$ to $|-\rangle$, getting back
-$|1\rangle$ exactly, so again certainty. Matching bases always reproduce
-Alice's bit with probability 1, for any bit value, since the basis-change
-gate is applied and then exactly undone.
+$|1\rangle$, so again certainty. Matching bases always reproduce Alice's
+bit with probability 1, for any bit value, since the basis-change gate is
+applied and then undone.
 
 ### What happens when Bob's basis doesn't match
 
@@ -148,8 +146,11 @@ $|-\rangle$ measured directly in the Z basis is already $50/50$ by
 inspection. Either mismatch throws away all information about the original
 bit: Bob's outcome is a fair coin flip, uncorrelated with what Alice sent.
 
-<InteractiveSection title="Sweep all four basis combinations" description="Alice always encodes the bit 1. Scrub through all four (Alice basis, Bob basis) combinations and watch Bob's real computed measurement probabilities: certain and correct whenever the bases match, exactly 50/50 whenever they don't.">
+<InteractiveSection title="Sweep all four basis combinations" description="Alice always encodes the bit 1. Scrub through all four (Alice basis, Bob basis) combinations and watch Bob's measurement probabilities: certain and correct whenever the bases match, exactly 50/50 whenever they don't.">
   <BarChartExplorer
+    xName="Bob reads"
+    yName="probability"
+    percent
     frames={bb84Frames}
     sliderLabel="Basis combination"
     ariaLabel="Bob's measurement probabilities of reading 0 or 1, for each of the four Alice-basis, Bob-basis combinations, with Alice's bit fixed at 1"
@@ -164,37 +165,29 @@ announce *only their basis choices* for each one, never the bit values.
 Since the basis each of them picked was independent of the bit encoded,
 revealing it leaks nothing about the key. They keep exactly the positions
 where their bases agree (on average, half of them) and discard the rest.
-What remains, the **sifted key**, is identical on both sides with
-certainty, by the matching-basis case derived above, and unknown to anyone
+What remains, the **sifted key**, is identical on both sides on a noiseless,
+unattacked channel, by the matching-basis case derived above, and unknown to anyone
 who wasn't measuring the actual qubits.
 
-### Eve, and why intercepting is not free
+### The intercept-resend attack
 
 Suppose an eavesdropper Eve intercepts each qubit in transit, measures it
 in a randomly guessed basis, and resends whatever she <Term id="wavefunction-collapse">collapsed</Term> it to,
-hoping neither Alice nor Bob notices. <Term id="no-cloning-theorem">No-cloning</Term> is why she can't
-do better: she cannot duplicate the qubit and forward an untouched original
-while keeping a copy for herself, so she is forced to measure the real
-thing and pass along only what her own measurement leaves behind.
+hoping neither Alice nor Bob notices. <Term id="no-cloning-theorem">No-cloning</Term> means all she can
+pass along is what her measurement leaves behind.
 
-Concretely: Alice sends bit $1$ in the Z basis. Eve guesses the X basis:
+Concretely: Alice sends bit $1$ in the Z basis. Eve guesses the X basis.
+Her own outcome is $50/50$ (the mismatch case derived above), so half the
+time she collapses onto $|+\rangle$, and half the time onto $|-\rangle$. Not
+knowing she guessed wrong, she resends what she found, a fresh qubit prepared
+in the X basis. Bob, using the basis he and Alice will later discover *does*
+match Alice's original Z basis, measures the qubit Eve actually sent him:
 
-<QuantumStateDisplay state={eveMeasuresInX} label="Eve applies H (her guessed X-basis measurement) to Alice's |1⟩" />
-
-Eve's own outcome is $50/50$ (the mismatch case derived above), so half the
-time she collapses onto $|+\rangle$. Not knowing she guessed wrong, she
-resends exactly that: a fresh $|+\rangle$, prepared in the X basis.
-
-<QuantumStateDisplay state={eveResendState} label="Eve resends |+⟩" showProbabilities={false} />
-
-Bob, using the basis he and Alice will later discover *does* match Alice's
-original Z basis, measures the qubit Eve actually sent him:
-
-<QuantumStateDisplay state={eveResendState} label={`Bob measures Eve's resent qubit in Z: P(0)=${bobAfterEveProbabilities[0].toFixed(2)}, P(1)=${bobAfterEveProbabilities[1].toFixed(2)}`} />
+<InterceptResend />
 
 Alice's and Bob's bases agree here, an event they would normally treat as
 reliable, and yet Bob has only a $50\%$ chance of reading back Alice's
-original bit. That is the whole mechanism. Eve's wrong-basis guess forces
+original bit. Eve's wrong-basis guess forces
 her to resend a state in the wrong basis relative to the one Alice and Bob
 agreed on, and measuring a wrong-basis state is the $50/50$ case derived
 above.
@@ -208,85 +201,103 @@ above.
     { label: "50%", value: "50" },
   ]}
   correctValue="25"
-  explanation="Eve guesses the wrong basis with probability 1/2; conditioned on that, Bob's measurement (in the basis Alice actually used) disagrees with Alice's bit with probability 1/2, exactly the mismatch case derived above. Multiplying the two independent halves, 1/2 × 1/2 = 1/4, gives a 25% error rate on the sifted key, well above the 0% an untouched channel produces, which is exactly what makes Eve's presence detectable."
+  explanation="Eve guesses the wrong basis with probability 1/2. When she does, Bob's measurement, in the basis Alice used, disagrees with Alice's bit with probability 1/2, the mismatch case derived above. Multiplying the two independent halves, $\tfrac12\times\tfrac12=\tfrac14$, gives a 25% error rate on the sifted key, well above the 0% an untouched channel produces, so Eve can be detected."
 />
 
-### The resulting error rate
+The same count for one sifted position, branch by branch:
 
-Combine two independent probabilities: Eve guesses the wrong basis with
-probability $1/2$; conditioned on that, Bob's measurement (in the basis
-Alice actually used) disagrees with Alice's bit with probability $1/2$, as
-just computed. So on any given sifted-key bit (one where Alice's and Bob's
-bases matched), the probability Eve's interference introduced an error is
+<MeasurementTree
+  ariaLabel="One sifted position. Half the time Eve picks Alice's basis and Bob reads Alice's bit. Half the time she picks the other basis, and then Bob reads it right half the time and wrong half the time. One quarter of sifted positions are errors."
+  root={{
+    label: "One sifted position",
+    children: [
+      { label: "Eve picks Alice’s basis", probability: 0.5, children: [{ label: "Bob reads Alice’s bit", probability: 1 }] },
+      {
+        label: "Eve picks the other basis",
+        probability: 0.5,
+        highlight: true,
+        children: [
+          { label: "Bob reads Alice’s bit", probability: 0.5 },
+          { label: "Error", probability: 0.5, highlight: true },
+        ],
+      },
+    ],
+  }}
+/>
+
+<LabeledEquation labels={[
+  { term: "t-bb-right", symbol: "one half times zero", text: "Eve’s basis right: no error", narrow: "right\nbasis", side: "above" },
+  { term: "t-bb-wrong", symbol: "one half times one half", text: "Eve’s basis wrong: an error half the time", narrow: "wrong\nbasis", side: "below" },
+]}>
 
 $$
-P(\text{error on a sifted bit}) = \tfrac12 \times \tfrac12 = \tfrac14 = 25\%
+P(\text{error}) = \term{t-bb-right}{\tfrac12\cdot 0} + \term{t-bb-wrong}{\tfrac12\cdot\tfrac12} = \tfrac14
 $$
 
-Alice and Bob don't need to inspect every bit to catch this: they sacrifice
+</LabeledEquation>
+
+### Catching Eve by sampling
+
+Alice and Bob don't need to inspect every bit to catch the error rate: they sacrifice
 a random public sample of their sifted key, compare it bit by bit, and
 count disagreements. An honest channel gives $0\%$ mismatches (the
 matching-basis case is exact, probability 1); a full intercept-resend
-attack gives a $25\%$ mismatch rate on the sample, unmistakably above
-noise. They discard the sample and, if the error rate is too high, discard
+attack gives the elevated mismatch rate predicted above, unmistakably
+above noise. They discard the sample and, if the error rate is too high, discard
 the whole key and try again over a cleaner channel.
 
-The basis-combination sweep above is where this $25\%$ comes from. Those
-bars are `HADAMARD` and `.probabilities()` computing Bob's outcome
-distribution for all four basis combinations, not an illustration of it.
-Revisit it with the derivation in mind: the mismatch bars (Alice Z/Bob X
-and Alice X/Bob Z) are the $50/50$ distribution Eve inflicts on a sifted
-bit whenever she guesses her interception basis wrong.
+Intercept-resend is only the simplest attack, and proving security against
+every attack quantum mechanics allows takes a longer argument. The public
+classical channel also has to be authenticated, meaning Alice and Bob can
+tell it really connects them, or Eve can impersonate each to the other.
+
+You can see where the $25\%$ comes from in the basis sweep above. Its
+mismatch bars (Alice Z/Bob X and Alice X/Bob Z) are the $50/50$ distribution
+Eve inflicts on a sifted bit whenever she guesses her interception basis
+wrong.
 
 ### Watching sifting and the error rate over a full round
 
-The single-qubit sweep above shows one qubit's four possible outcomes. The
-two claims that make BB84 work (sifting keeps roughly half the qubits, and
-Eve shows up as an error rate on the *sifted* key) are statements about
-many qubits, and only become visible across a whole round. The table below
-runs
-a full round of $14$ simulated qubits through the real protocol above:
-Alice picks a random bit and basis for each one, Bob picks his own random
-basis, and, when the toggle is on, Eve intercepts every qubit with the
-same random-basis intercept-resend attack derived above. Click "New round"
-to draw a fresh batch and watch the kept count hover around half and the
-error rate on kept positions jump from about $0\%$ to about $25\%$ when
-Eve switches on.
+The sweep above follows a single qubit, and the sifted key and its error rate
+only show up over many. In a round of $14$ qubits the error rate on the kept
+positions is $0\%$ with Eve off, and with her on it averages about $25\%$,
+though one short round can land well above or below that.
 
-<InteractiveSection title="Simulate a full BB84 round" description="Each column is one qubit. The bottom row shows the sifted key: green means Bob's result matches Alice's bit, red means Eve's interference introduced an error, and grey means the position was discarded because Alice's and Bob's bases didn't match. Toggle Eve and generate new rounds to watch the ~50% keep rate and the ~0%-to-~25% error-rate jump happen live.">
+<InteractiveSection title="Simulate a full BB84 round" description="Each column is one qubit and the bottom row is the sifted key. Switching Eve on keeps the same qubits and adds her basis and result, so you can see that every error sits where her basis differed from Alice's. New rounds show how the keep rate scatters around 50% and, with Eve on, the error rate around 25%.">
   <BB84RoundTable
     numQubits={14}
-    ariaLabel="A simulated round of BB84 showing Alice's bit and basis, Bob's basis and result, and the resulting sifted key for each qubit."
+    ariaLabel="A simulated round of BB84: for each qubit, Alice's bit and basis, Eve's basis and result when she intercepts, Bob's basis and result, and the sifted key."
   />
 </InteractiveSection>
 
-## No entanglement anywhere in this protocol
+## Why no-cloning protects the key
 
-Nothing about BB84 requires entanglement or anything exotic. Every qubit
-Alice sends is in a definite, unentangled state, and the security comes
-from one fact: the $Z$ and $X$ bases are *conjugate*, non-commuting
-observables, in the same sense position and momentum are. Measuring one
-disturbs the other, which is the physics the <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>
-expresses elsewhere in this curriculum.
+The security comes from one fact: the $Z$ and $X$ bases are *conjugate*. They
+are the eigenbases of two observables that do not commute, and a state that is
+certain in one is a fair coin in the other. Measuring one disturbs the other,
+the physics that the <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>
+expresses.
 
 No-cloning closes the one loophole that would otherwise defeat all of it.
 Without it, Eve could copy each qubit as many times as she liked, measure
 the copies in every basis, reconstruct the state, and never touch the qubit
-Alice and Bob use. Because copying is impossible, she has to gamble on a
-basis for the one real qubit in transit, and gambling wrong is what makes
-her visible.
+Alice and Bob use. Because copying is impossible, whatever she learns has
+to be drawn from the one qubit in transit, and drawing it out disturbs the
+qubit. If she measures it, a measurement in the wrong basis is what
+introduces the detectable disturbance. Entangling a probe with it and
+measuring the probe later disturbs it too.
 
-## One bit, one basis match, one eavesdropper
+## Worked example: one intercepted qubit
 
 **Alice sends the bit $0$ in the X basis. Bob measures in the X basis (a
 basis match). Verify Bob recovers bit $0$ with certainty, then check what
 happens if Eve had intercepted and guessed the Z basis instead.**
 
 <DerivationSteps>
-  <DerivationStep annotation="X-basis encoding of 0 is H|0⟩ by definition from the encoding section above.">
+  <DerivationStep annotation="$X$-basis encoding of 0 is $H|0\rangle$ by definition from the encoding section above.">
 Alice's state: $X\text{-basis encode}(0) = H|0\rangle = |+\rangle$.
   </DerivationStep>
-  <DerivationStep annotation="Bob's basis matches Alice's, so applying H undoes the encoding exactly, as derived in the matching-basis case above.">
+  <DerivationStep annotation="Bob's basis matches Alice's, so applying $H$ undoes the encoding exactly, as derived in the matching-basis case above.">
 Bob measures in X, i.e. applies $H$ first: $H|+\rangle = |0\rangle$, giving
 probabilities $[1,0]$: he reads $0$ with certainty.
   </DerivationStep>
@@ -296,18 +307,18 @@ directly in the computational basis: probabilities $[0.5,0.5]$, a coin
 flip. Say she collapses to $|1\rangle$ and resends it unchanged (Z-basis
 encode of $1$).
   </DerivationStep>
-  <DerivationStep annotation="Bob still applies H, believing his basis matches Alice's. But the qubit he receives was re-prepared by Eve in the wrong basis.">
+  <DerivationStep annotation="Bob still applies $H$, believing his basis matches Alice's. But the qubit he receives was re-prepared by Eve in the wrong basis.">
 Bob, measuring in X as before, applies
 $H$ to $|1\rangle$: $H|1\rangle=|-\rangle$, probabilities $[0.5,0.5]$. Bob,
 who believes his basis matches Alice's, now has only even odds of reading
-back the $0$ Alice actually sent, exactly the $25\%$-on-average error
-mechanism derived above (here realized in one specific branch as a full
-$50\%$, since this particular branch of Eve's outcome was picked by hand
-rather than averaged).
+back the $0$ Alice actually sent. The error here is the full $50\%$ rather
+than $25\%$ because we assumed Eve guessed the wrong basis; averaging with the half of the time she
+guesses right, and causes no error, gives $25\%$. Her other outcome,
+$|0\rangle$, would have given Bob the same $50\%$.
   </DerivationStep>
 </DerivationSteps>
 
-## BB84 needs no entangled pairs
+## Two common mistakes
 
 <Callout type="warning">
 **"BB84 requires entanglement."** It doesn't. Every qubit Alice sends is a
@@ -323,15 +334,7 @@ random coin flip), so announcing "I used Z" or "I used X" carries no
 information about whether the underlying bit was $0$ or $1$.
 </Callout>
 
-<Callout type="warning">
-**"Eve can just copy the qubit, keep one, and resend the other
-untouched."** This is exactly what the no-cloning theorem forbids. Eve has
-no way to duplicate an unknown state; she must measure the one real qubit
-in transit, and measuring in the wrong basis is what introduces the
-detectable disturbance.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. Alice encodes bit $0$ in the Z basis. Using the same method as the
    single-bit walkthrough above, compute Bob's measurement probabilities
@@ -348,23 +351,20 @@ detectable disturbance.
 
    Bob measuring in X applies $H$ first, giving $H|0\rangle = |+\rangle$,
    whose computational-basis probabilities are $[\tfrac12, \tfrac12]$. A
-   fair coin, carrying nothing about Alice's bit. The engine returns
-   exactly these two distributions.
+   fair coin, carrying nothing about Alice's bit.
 
-   The structure is the same on every one of the four preparations, and it
-   is worth stating in the general form. Matching bases are certain because
-   Bob's basis change is literally the inverse of Alice's encoding gate:
+   The same holds for all four preparations. Matching bases are certain
+   because Bob's basis change is the inverse of Alice's encoding gate:
    $H$ applied and then $H$ applied again is $H^2 = I$, so nothing happened
    at all. Mismatched bases are exactly $50/50$ because $|\langle 0|+\rangle|^2 = |\langle 1|+\rangle|^2 = \tfrac12$,
    which is what makes Z and X *conjugate* bases: every state of one is
    maximally undecided in the other. Neither result is a near-miss that
    better hardware could improve.
 
-   The wrong turn is reporting the mismatched case as "Bob usually gets 0,
-   since Alice sent 0". There is no residual bias. All of the information
-   is gone, not most of it, and that total loss is what the protocol is
-   built on: it means announcing bases in public is safe, and it means Eve
-   in the wrong basis learns exactly nothing.
+   It is a mistake to report the mismatched case as "Bob usually gets 0,
+   since Alice sent 0". There is no residual bias: all of the information is
+   gone. The protocol is built on that total loss, which is why announcing
+   bases in public is safe and why Eve, in the wrong basis, learns nothing.
 
    </details>
 
@@ -405,27 +405,24 @@ detectable disturbance.
    \tfrac12 \times 0 + \tfrac12 \times \tfrac12 = \tfrac14 = 25\%.
    $$
 
-   Identical to the randomizing attack, engine confirmed. Eve's information
-   is identical too: half the sifted bits known exactly and half unknown,
-   which is $\tfrac12$ a bit per sifted bit either way. So this strategy
-   buys her nothing.
+   That is identical to the randomizing attack. Eve's information is
+   identical too: half the sifted bits known exactly and half unknown, which
+   is $\tfrac12$ a bit per sifted bit either way. So this strategy gains her
+   nothing.
 
-   What it costs her is stealth, and that is the part the averaged number
-   hides. The errors are no longer scattered uniformly; they are perfectly
+   It does cost her stealth, which the averaged number hides. The errors are no longer scattered uniformly; they are perfectly
    sorted by Alice's basis. If Alice and Bob bin their public sample by the
    basis they announced anyway and count separately, a randomizing Eve
    shows roughly $25\%$ in both bins, while this Eve shows about $0\%$ in
-   the Z bin and about $50\%$ in the X bin. Same headline number,
-   completely different fingerprint, and the bins cost nothing to compute
-   since the bases are already public.
+   the Z bin and about $50\%$ in the X bin. The overall rate is the same, but
+   the pattern across the two bins is completely different, and the bins cost
+   nothing to compute since the bases are already public.
 
-   The wrong turn is concluding that committing to one basis must be
-   better, because "at least she is right half the time for sure" instead
-   of gambling. The gamble was never the problem. The quantity that
-   matters is the probability her measurement leaves the qubit in a state
-   Bob will misread, and averaging $0\%$ and $50\%$ lands in exactly the
-   same place as $25\%$ everywhere. Removing the randomness only removed
-   the camouflage.
+   It is tempting to think committing to one basis must be better, because
+   "at least she is right half the time for sure" instead of gambling. But
+   what counts is the probability her measurement leaves the qubit in a state
+   Bob will misread, and averaging $0\%$ and $50\%$ gives the same result as
+   $25\%$ everywhere. Dropping the randomness only removed her camouflage.
 
    </details>
 
@@ -452,9 +449,8 @@ detectable disturbance.
    $m = 49$ suffices, where the value is $7.6\times10^{-7}$. Forty-eight
    bits is just short, at $1.007\times10^{-6}$.
 
-   Fifty sacrificed bits is nothing. That is the practical point: detection
-   confidence grows exponentially in the sample size while the cost grows
-   linearly, so a key of ten thousand sifted bits can buy near-certainty
+   Fifty sacrificed bits is very little. Detection confidence grows
+   exponentially in the sample size while the cost grows linearly, so a key of ten thousand sifted bits can buy near-certainty
    against a full intercept-resend attack for half a percent of its length.
 
    The sample has to be random because Eve chooses which qubits to attack.
@@ -467,18 +463,18 @@ detectable disturbance.
 
    The sample has to be discarded because comparing it made it public.
    Announcing those bit values over the classical channel hands them to
-   anyone listening, so they can no longer be key. Keeping them would be
-   the one flaw large enough to defeat everything else in the protocol.
+   anyone listening, so they can no longer be key. Keeping them would
+   defeat everything else in the protocol.
 
-   Two wrong turns are worth naming. The first is treating a clean sample
+   Two mistakes are common. The first is treating a clean sample
    as proof of no eavesdropping. It is a bound on the probability of having
    been fooled, not a certificate, which is why the size of $m$ has to be
    chosen against the confidence you want. The second is expecting an
    honest channel to give exactly $0\%$. Real hardware has loss and noise,
    so practical QKD sets a threshold error rate and runs privacy
    amplification below it, rather than aborting on a single disagreement.
-   The derivation here is the idealized case that sets where that threshold
-   can sit.
+   The calculation above is the idealized case that sets where that
+   threshold can sit.
 
    </details>
 
@@ -495,9 +491,9 @@ detectable disturbance.
 
    The error rate is $25\%$, exactly the same as the random-basis attack,
    but Eve's own guess is right $\cos^2\frac{\pi}{8} \approx 85.4\%$ of the
-   time instead of $75\%$. Same disturbance, better per-bit accuracy, and
-   the last paragraph of this answer explains why "better" is not the same
-   as "more information".
+   time instead of $75\%$. She causes the same disturbance with better
+   per-bit accuracy, though better accuracy turns out not to mean more
+   information.
 
    Take Alice sending bit $0$ in the Z basis, so $|0\rangle$, with Bob in
    the matching Z basis. Write $b_0$ and $b_1$ for Eve's two basis states.
@@ -513,31 +509,29 @@ detectable disturbance.
    P(\text{error}) = 2\cos^2\tfrac{\pi}{8}\sin^2\tfrac{\pi}{8} = \tfrac12\sin^2\tfrac{\pi}{4} = \tfrac14 .
    $$
 
-   The engine runs this for all four of Alice's preparations and returns
-   $0.25$ every time, along with $0.8536$ for Eve's guess. The symmetry is
-   the reason: the Breidbart basis sits at the same angle from Z as from X,
+   All four of Alice's preparations give the same $0.25$ error rate, and the
+   same $0.8536$ for Eve's guess. The symmetry is the reason: the Breidbart basis sits at the same angle from Z as from X,
    so it treats all four preparations identically, which is also why Eve
    has no basis choice left to get wrong.
 
    Compare the random-basis attack. There Eve is right with certainty on
    the half where she guessed Alice's basis and at chance on the other
-   half, so $\tfrac12 \times 1 + \tfrac12 \times \tfrac12 = 75\%$. The
-   headline lesson is that the $25\%$ figure is not the signature of one
-   naive attack. Two quite different intercept-resend strategies pay
-   exactly the same price, and Eve cannot buy her way under it by being
-   cleverer about her basis.
+   half, so $\tfrac12 \times 1 + \tfrac12 \times \tfrac12 = 75\%$. So the
+   $25\%$ figure is not the signature of one naive attack. Two quite
+   different intercept-resend strategies pay the same price, and Eve cannot
+   get under it by being cleverer about her basis.
 
-   The wrong turn is expecting the halfway basis to be a compromise that
-   halves the damage, on the reasoning that it is "half right" on every
-   qubit rather than fully wrong on half of them. Disturbance does not
-   average that way. What decides it is the overlap between Bob's basis and
-   whatever Eve resent, and Eve's resent state is always tilted $\pi/8$
-   away from what Alice prepared, which costs the same $25\%$ in
-   expectation as being at $\pi/2$ half the time.
+   You might expect the halfway basis to halve the damage, since it is "half
+   right" on every qubit instead of fully wrong on half of them. Disturbance
+   does not average that way. What decides it is the overlap between Bob's basis and
+   whatever Eve resent. Her resent state is usually tilted $\pi/8$ from what
+   Alice prepared (probability $0.854$) and otherwise $3\pi/8$ (probability
+   $0.146$), angles measured between state vectors. Those average to the
+   same $25\%$ that the random-basis attack pays by being $\pi/4$ off half
+   the time.
 
-   One further subtlety is worth the extra minute, because $85.4\%$ against
-   $75\%$ makes the Breidbart attack look like a free upgrade and it is
-   not. Higher guess accuracy is not the same as more information. Eve's
+   With $85.4\%$ against $75\%$, the Breidbart attack looks like a free
+   upgrade, but higher guess accuracy is not the same as more information. Eve's
    knowledge of a sifted bit is a binary symmetric channel, and its
    capacity is $1 - H(p)$ where $H$ is the binary entropy and $p$ the error
    rate. Breidbart gives $1 - H(0.1464) = 1 - 0.601 = 0.399$ bits per
@@ -546,8 +540,8 @@ detectable disturbance.
    bits. So the strategy with the better hit rate carries *less* usable
    information, because a uniform small edge on every bit is worth less
    than perfect knowledge of half of them. Which strategy Eve should prefer
-   depends on what she plans to do next, and that is a real question in
-   QKD security proofs rather than a quibble.
+   depends on what she plans to do next, a question QKD security proofs have
+   to take seriously.
 
    </details>
 
@@ -559,20 +553,11 @@ detectable disturbance.
   measures each qubit in his own randomly chosen basis.
 - Matching bases recover Alice's bit with certainty (probability 1);
   mismatched bases give a uniformly random result (probability $1/2$ each
-  way), both computed directly from `HADAMARD` and `.probabilities()`.
+  way).
 - Sifting (publicly comparing bases, never bits) keeps only the
   matching-basis positions, producing an identical shared key on both
   sides.
 - An intercept-resend eavesdropper, unable to clone the qubit (no-cloning),
-  must guess a basis; guessing wrong introduces a $25\%$ error rate on the
-  sifted key, detectable by sacrificing and comparing a public sample.
-
-## The same pieces, used the other way round
-
-<NextDiscovery>
-A related application built from the very same toolkit, a shared Bell
-pair, single-qubit gates, and measurement, is [Superdense Coding](/lessons/quantum-computing/quantum-gates-and-circuits/superdense-coding): where
-BB84 uses no entanglement at all to move classical bits securely,
-superdense coding uses one entangled pair to send *twice* as many classical
-bits per qubit as would otherwise be possible.
-</NextDiscovery>
+  must guess a basis. She guesses wrong half the time, and each wrong guess
+  makes Bob's bit wrong half the time, so $25\%$ of the sifted key comes out
+  wrong, which comparing a sacrificed public sample detects.

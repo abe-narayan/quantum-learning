@@ -22,16 +22,16 @@ export const cauchySchwarzCheck: NumericProblem = {
     type: "numeric",
     value: 0.5,
     tolerance: 0.01,
-    incorrectFeedback: "First compute ⟨u,v⟩ itself (a single number here, since both vectors are real), then square its magnitude.",
+    incorrectFeedback: "First compute $\\langle u,v\\rangle$ itself (a single number here, since both vectors are real), then square its magnitude.",
     nearMisses: [
-      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "1/√2 is ⟨u,v⟩ itself. The question asks for its squared magnitude." },
-      { value: 1, feedback: "1 is ‖u‖²‖v‖², the Cauchy-Schwarz upper bound. The actual overlap falls strictly below it, since u and v are not parallel." },
+      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "$1/\\sqrt{2}$ is $\\langle u,v\\rangle$ itself. The question asks for its squared magnitude." },
+      { value: 1, feedback: "1 is $\\Vert u\\Vert^{2}\\Vert v\\Vert^{2}$, the Cauchy-Schwarz upper bound. The actual overlap falls strictly below it, since $u$ and $v$ are not parallel." },
     ],
   },
   hints: [
-    { text: "⟨u,v⟩ = u1*·v1 + u2*·v2, with u=(1,0) and v=(1/√2, 1/√2)." },
-    { text: "Since u2 = 0, only the first term contributes." },
-    { text: "⟨u,v⟩ = 1/√2. Now square it." },
+    { text: "$\\langle u,v\\rangle = u_1^*\\cdot v_1 + u_2^*\\cdot v_2$, with $u = (1,0)$ and $v = (1/\\sqrt{2}, 1/\\sqrt{2})$." },
+    { text: "Since $u_{2} = 0$, only the first term contributes." },
+    { text: "$\\langle u,v\\rangle = 1/\\sqrt{2}$. Now square it." },
   ],
   solution: {
     steps: [
@@ -44,7 +44,7 @@ export const cauchySchwarzCheck: NumericProblem = {
     finalAnswer: "$|\\langle u,v\\rangle|^2 = 0.5$",
   },
   explanation: {
-    correctIdea: "Cauchy-Schwarz says this squared overlap can never exceed ‖u‖²‖v‖² = 1·1 = 1, and 0.5 respects that bound.",
+    correctIdea: "Cauchy-Schwarz says this squared overlap can never exceed $\\Vert u\\Vert^{2}\\Vert v\\Vert^{2} = 1\\cdot 1 = 1$, and 0.5 respects that bound.",
     whyCorrect: "Direct computation of the inner product, then squaring its magnitude, gives 0.5.",
     whyWrong: ["Squaring u and v's norms instead of the inner product itself would give 1, the bound rather than the overlap of 0.5."],
   },

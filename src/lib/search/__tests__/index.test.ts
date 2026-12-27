@@ -1,11 +1,15 @@
+import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Course, LessonMetaWithSlug } from "@/lib/content/types";
 import type { ProblemMeta } from "@/lib/problems/types";
 import { GLOSSARY_TERMS, type GlossaryTerm } from "@/lib/content/glossary";
+import { plainMath } from "@/lib/content/plainMath";
 import { START_LEARNING_HREF } from "@/lib/nav";
 import { buildSearchIndex } from "../index";
+import { unpackIndex, type PackedIndex } from "../pack";
+import { packIndex } from "../packIndex";
 import type { SearchEntry } from "../types";
 
 const COURSES: Course[] = [
@@ -104,7 +108,8 @@ describe("glossary terms in the index", () => {
     expect(term).toEqual({
       type: "term",
       title: TERMS[0].title,
-      description: TERMS[0].definition,
+      // Plain text: a row is matched and shown as characters, never TeX source.
+      description: plainMath(TERMS[0].definition),
       href: `/glossary#${TERMS[0].id}`,
       pillar: TERMS[0].pillar,
       // 0 because this call passes no link counts. The field is a ranking
@@ -116,11 +121,49 @@ describe("glossary terms in the index", () => {
   });
 });
 
+describe("what orders and widens the index", () => {
+  it("lists lessons in teaching order, and marks the harder ones", () => {
+    const course = { ...COURSES[0], modules: [{ slug: "intro", title: "Intro" }, { slug: "next", title: "Next" }] };
+    const later = { ...LESSONS[0], slug: "a-later-lesson", module: "next", difficulty: "advanced" as const };
+    const lessons = buildSearchIndex([later, LESSONS[0]], [], [course], []).filter((entry) => entry.type === "lesson");
+    expect(lessons.map((entry) => [entry.href, entry.level])).toEqual([
+      [`/lessons/${LESSONS[0].slug}`, undefined],
+      ["/lessons/a-later-lesson", 2],
+    ]);
+  });
+
+  it("carries the other names of a page", () => {
+    const page = buildSearchIndex([], [], COURSES, []).find((entry) => entry.href === "/about");
+    expect(page?.alsoKnownAs).toContain("who made this");
+  });
+});
+
+describe("the stored form of the index", () => {
+  it("gives back every entry it was handed", () => {
+    const lessons = [{ ...LESSONS[0], keywords: "born-rule superposition" }];
+    const index = buildSearchIndex(lessons, PROBLEMS, COURSES, TERMS);
+    expect(unpackIndex(JSON.parse(JSON.stringify(packIndex(index))) as PackedIndex)).toEqual(
+      // A link count of zero is left out.
+      index.map((entry) => {
+        const stored = { ...entry };
+        if (!stored.linkCount) delete stored.linkCount;
+        return stored;
+      })
+    );
+  });
+
+  it("stores a lesson keyword only when its title and description lack it", () => {
+    const lessons = [{ ...LESSONS[0], keywords: "born-rule lesson qubit" }];
+    const [lesson] = buildSearchIndex(lessons, [], COURSES, []).filter((entry) => entry.type === "lesson");
+    expect(lesson.keywords).toBe("born-rule");
+  });
+});
+
 describe("the generated search index", () => {
   // Read rather than rebuilt: this is the file the browser actually fetches.
   async function readGeneratedIndex(): Promise<SearchEntry[]> {
     const raw = await readFile(path.join(process.cwd(), "public/search-index.json"), "utf8");
-    return JSON.parse(raw) as SearchEntry[];
+    return unpackIndex(JSON.parse(raw) as PackedIndex);
   }
 
   it("contains a real entry for the navbar's 'Start learning' target", async () => {
@@ -152,6 +195,20 @@ describe("the generated search index", () => {
       const id = entry.href.replace("/glossary#", "");
       expect(realIds.has(id), `search index points at unknown glossary id "${id}"`).toBe(true);
     }
+  });
+
+  it("holds every page of the site a visitor may ask for", async () => {
+    const hrefs = new Set((await readGeneratedIndex()).map((entry) => entry.href));
+    const files = readdirSync("src/app", { recursive: true, encoding: "utf8" });
+    const routes = files
+      .filter((file) => path.basename(file) === "page.tsx")
+      .map((file) => `/${path.dirname(file).split(path.sep).join("/")}`)
+      // One page for many entries, or a page that nobody looks up: the homepage,
+      // the results page itself, an address from an email, and the account page,
+      // which a site without accounts does not have.
+      .filter((route) => !/[[(]/.test(route) && !/^\/(\.|search|account.*|email.*)$/.test(route));
+    expect(routes.length).toBeGreaterThan(20);
+    expect(routes.filter((route) => !hrefs.has(route))).toEqual([]);
   });
 
   it("has no duplicate hrefs within a kind", async () => {

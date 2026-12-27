@@ -1,6 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { QueryGrowthChart } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage"
@@ -9,97 +10,68 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Capstone: Comparing Quantum Advantage",
   description:
-    "Deutsch-Jozsa's exponential separation and Grover's quadratic one, side by side: what each algorithm proves, what has to be true for it to matter, and why 'quantum computers are exponentially faster' is not a fair summary of either.",
+    "Deutsch-Jozsa's exponential gap and Grover's quadratic one, and what has to be true for either to help.",
   course: "quantum-algorithms-i",
   module: "capstone-comparing-quantum-advantage",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification"],
   objectives: [
     "State the query complexity of Deutsch-Jozsa and Grover's algorithm precisely, classical vs. quantum",
     "Explain why Deutsch-Jozsa's exponential separation depends entirely on its promise",
     "Explain why Grover's quadratic speedup is provably optimal, not merely the best known",
   ],
+  related: [
+    {
+      slug: "apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims",
+      note: "A checklist for judging advantage claims in the literature, applied to real experiments rather than to Deutsch-Jozsa and Grover.",
+    },
+  ],
 };
 
 <LessonHook eyebrow="Two speedups, two shapes">
-Deutsch-Jozsa needs exactly one query, ever, no matter how large the problem grows. Grover needs roughly √N queries where a classical computer needs N. Both get called "quantum speedup." They're not the same kind.
+At $n=20$, the Deutsch-Jozsa algorithm needs $1$ query where a deterministic classical algorithm can need $2^{19}+1 = 524{,}289$ in the worst case. Grover's algorithm replaces about a million classical queries with about $804$. Both get called "quantum speedup," but they aren't the same kind: Deutsch-Jozsa's query count doesn't grow with $n$, while Grover's grows as $\sqrt N$. For each one, what is it faster at, compared to what, and under what assumptions?
 </LessonHook>
 
-## Putting a number on each claim
-
-Put a number on each claim before comparing them. At $n=20$,
-Deutsch-Jozsa replaces $2^{19}+1 = 524{,}289$ worst-case classical
-queries with $1$. Grover replaces about a million with about $804$. One
-advantage annihilates the problem size; the other tames it. This
-capstone puts the two algorithms side by side and asks the question
-neither individual lesson addressed: faster at what, compared to what,
-and under what assumptions? The answer to each turns out to be far more
-specific than "quantum computers win."
-
 <HistoricalMoment date="October 2019">
-Google announces that its 53-qubit Sycamore processor has sampled the output of random circuits faster than a classical supercomputer could simulate them. IBM disputes the classical cost estimate within days. The claim that survives the argument is narrow and real: one engineered sampling task, on one device, with nothing promised about useful problems. Read every "advantage" claim in this lesson with that same fine print in mind.
+Google announces that its 53-qubit Sycamore processor has sampled the output of random circuits faster than a classical supercomputer could simulate them. IBM had disputed the classical cost estimate even before the paper formally appeared, and by 2024 [classical simulations on 1,432 GPUs](https://arxiv.org/abs/2406.18889) reported sampling the same circuits faster than the chip had. The surviving claim is narrow. A real device performed one engineered sampling task, measured against a classical baseline that kept moving, and nothing was promised about useful problems. Other "advantage" claims deserve the same fine print.
 </HistoricalMoment>
 
-## The two separations, precisely stated
+## Deutsch-Jozsa and Grover compared
 
-### The comparison, precisely
+### The two query counts side by side
 
 | | Classical queries (worst case) | Quantum queries | Separation |
 |---|---|---|---|
-| Deutsch-Jozsa | $2^{n-1}+1$ | $1$ | Exponential |
+| Deutsch-Jozsa | $2^{n-1}+1$ (deterministic) | $1$ | Exponential, against deterministic classical algorithms only |
 | Grover's search | $N$ (i.e. $2^n$) | $O(\sqrt N)=O(2^{n/2})$ | Quadratic |
 
-Both numbers in the "quantum queries" column were *derived* in this
-course, not quoted: Deutsch-Jozsa's single query from the exact $\pm1$/$0$
-amplitude split, Grover's $O(\sqrt N)$ from the exact rotation-angle
-formula. Neither is asymptotic hand-waving. The two charts below split
-one comparison into two jobs a single linear axis cannot do at once.
-This first chart's job: show the *size* of the gap. Plotting Grover's
-actual $\frac{\pi}{4}\sqrt N$ formula against the classical $N$ on one
-shared linear axis makes that gap vivid, but it also buries Grover's own
-curve: next to $2^n$, even true $\sqrt N$ growth reads as a flat line
-sitting on the axis, which would wrongly suggest Grover's query count
-barely grows at all.
+Deutsch-Jozsa's single query comes from the exact $\pm1$/$0$ amplitude
+split, and Grover's $O(\sqrt N)$ from the exact rotation-angle formula. The
+chart below puts them on a logarithmic scale, where a count that doubles
+with every qubit is a straight line.
 
-<ParametricCurve
-  frames={[
-    {
-      paramLabel: "",
-      series: [
-        { label: "Classical (N = 2ⁿ)", color: "muted", points: Array.from({ length: 19 }, (_, i) => i + 2).map((n) => ({ x: n, y: 2 ** n })) },
-        {
-          label: "Grover quantum (~π/4·√N)",
-          color: "accent",
-          points: Array.from({ length: 19 }, (_, i) => i + 2).map((n) => ({ x: n, y: (Math.PI / 4) * Math.sqrt(2 ** n) }))
-        }
-      ]
-    }
-  ]}
-  ariaLabel="Classical query count versus Grover's quantum query count, as a function of n, for N = 2^n"
-/>
+<QueryGrowthChart />
 
-The gap widens fast: on this shared scale, Grover's line is compressed
-into a sliver near $y=0$ well before $n$ reaches double digits, while the
-classical curve rockets upward. That's real, but it's a statement about
-*how much bigger* the classical curve is, not about Grover's own growth
-rate, which this axis cannot show.
+Grover's line climbs at half the slope of the classical one, which is what a
+quadratic speedup looks like here: the exponent is halved. Deutsch-Jozsa's
+single query does not climb at all.
 
 <PredictBeforeReveal
-  question="Grover's own query count, π/4·√N, is plotted alone on its own y-axis (not next to the classical 2^n curve). What shape should that curve have?"
+  question="Grover's own query count, $\pi/4\cdot\sqrt{N}$, is now plotted alone on an ordinary linear scale, against the search size $N$ itself rather than the number of qubits $n$. What shape should that curve have?"
   options={[
-    { label: "A flat line near zero, like it looked next to 2^n", value: "flat" },
+    { label: "A flat line near zero, since $\\sqrt{N}$ is tiny next to $N$", value: "flat" },
     { label: "A straight line through the origin", value: "linear" },
     { label: "A concave curve that keeps rising, just more and more slowly", value: "concave" },
-    { label: "An exponential curve of the same kind as 2^n, only with a smaller base", value: "exponential-shape" },
+    { label: "An exponential curve of the same kind as $2^n$, only with a smaller base", value: "exponential-shape" },
   ]}
   correctValue="concave"
-  explanation="On its own scale, π/4·√N is visibly a square-root curve: rising, concave, ever-slowing, never flat and never exponential. It only looked flat a moment ago because it was being compared directly against 2^n on the same axis. A growth curve can still look negligible next to a big enough neighbor."
+  explanation="Against $N$, $\pi/4\cdot\sqrt{N}$ is a square-root curve that keeps rising, more and more slowly. It is small next to $N$, but it is not flat. Against $n$ the same counts look different: $\sqrt{N}$ is $\sqrt{2}$ raised to the power $n$, which is still exponential."
 />
 
-The second chart's job is different: show the *shape* of Grover's own
-growth, on a scale where it can be seen at all.
+Here is Grover's count alone, with the search size $N$ on the horizontal
+axis, up to $2^{20}$.
 
 <ParametricCurve
   frames={[
@@ -107,116 +79,111 @@ growth, on a scale where it can be seen at all.
       paramLabel: "",
       series: [
         {
-          label: "Grover quantum (~π/4·√N)",
-          color: "accent",
-          points: Array.from({ length: 19 }, (_, i) => i + 2).map((n) => ({ x: n, y: (Math.PI / 4) * Math.sqrt(2 ** n) }))
+          label: "Grover, π/4·√N",
+          points: Array.from({ length: 65 }, (_, i) => i * i * 256).map((N) => ({ x: N, y: (Math.PI / 4) * Math.sqrt(N) }))
         }
       ]
     }
   ]}
-  ariaLabel="Grover's quantum query count alone, as a function of n, showing its own square-root growth"
+  xAxisLabel="search size N"
+  yAxisLabel="Grover queries, π/4·√N"
+  ariaLabel="Grover's quantum query count alone, as a function of the search size N up to about one million, showing its own square-root growth"
+  caption="Grover's query count against the search size, both axes linear. The curve is π/4·√N itself; an actual run uses a whole number of iterations."
 />
 
-Seen on its own scale, Grover's curve is visibly the concave, ever-slowing
-shape of a square root, not a flat line: it grows, just far more slowly
-than $2^n$ does, and it never approaches Deutsch-Jozsa's flat, constant
-$1$ query either. Two different shapes of advantage, not two
-versions of the same thing. Neither chart alone tells the whole
-story: the first shows how large the gap to classical is; the second
-shows that Grover's queries still grow rather than being negligible.
+The count keeps growing, far more slowly than $N$, and never comes down to
+Deutsch-Jozsa's constant $1$ query. Against the qubit count $n$ the same
+numbers are $\frac{\pi}{4}2^{n/2}$, so they're still exponential, because a
+quadratic speedup halves the exponent without removing it.
 
 ### Why Deutsch-Jozsa's exponential gap depends entirely on the promise
 
-The $2^{n-1}+1$ classical bound is only a *worst-case adversarial* bound,
-and it only applies because the problem is a **promise problem**: $f$ is
-guaranteed to be constant or balanced, nothing else. Remove the promise
-(ask "is $f$ constant?" for an arbitrary $f$ with no guarantee), and the
-quantum algorithm from this course gives no reliable answer at all (its
-derivation used the promise explicitly to rule out every amplitude value
-except $0$ and $\pm1$). Deutsch-Jozsa's exponential separation is real, but
-it's a separation for a problem *engineered* to showcase interference, not
+The $2^{n-1}+1$ classical bound is only a *worst-case adversarial* bound for
+classical algorithms that must be certain. A randomized one needs about
+thirty queries for a one-in-a-billion error, since $k$ random queries to a
+balanced $f$ all agree with probability only $2^{1-k}$. The bound also
+depends on the problem being a **promise problem**, where $f$ is guaranteed
+to be constant or balanced and nothing else.
+
+Remove the promise (ask "is $f$ constant?" for an arbitrary $f$ with no
+guarantee) and the quantum algorithm can no longer settle the question. A
+nonzero outcome still proves $f$ is not constant, but all zeros proves
+nothing, because the derivation used the promise to rule out every amplitude
+value except $0$ and $\pm1$. Deutsch-Jozsa's exponential separation is real,
+but its problem was *engineered* to show off interference, so it isn't
 evidence that exponential speedups are available whenever you want one.
 
 ### Why Grover's speedup is provably optimal
 
-Unlike Deutsch-Jozsa, Grover's quadratic speedup isn't just "the best
-algorithm found so far": it's been proven (a result outside this course's
-scope, due to Bennett, Bernstein, Brassard, and Vazirani) that **no**
+Deutsch-Jozsa's single query is plainly optimal, since with no query at all
+nothing about $f$ can be learned. That Grover's $\sqrt N$ is optimal is far
+less obvious. Bennett, Bernstein, Brassard and Vazirani proved that **no**
 quantum algorithm can search an unstructured space of $N$ items in fewer
-than $\Omega(\sqrt N)$ oracle queries. Grover's algorithm doesn't just
-happen to be fast; unstructured search cannot go faster than
-quadratically, quantum or otherwise. This is a meaningfully different, and
-stronger, kind of result than "we haven't found a better classical
-algorithm yet."
+than $\Omega(\sqrt N)$ oracle queries. So Grover's count is optimal, which is
+a stronger kind of result than "we haven't found a better algorithm yet."
 
 ### What "quantum advantage" requires beyond a query count
 
-Both results share a hidden assumption worth stating explicitly: the
-speedup is counted in **<Term id="query-complexity-black-box-model">oracle queries</Term>**, not real-world running time.
-Building a working quantum oracle for some function of interest (encoding
-"is this database entry a match," say) as an efficient reversible circuit
-is a separate, often much harder engineering problem than the query-count
-theorems address. A quadratic (or even exponential) query-count advantage
-does not translate into a faster *wall-clock* algorithm for a real problem
-unless an efficient oracle exists for it. The gap between "provably fewer
-queries" and "useful today" is where most of the difficulty in quantum
-algorithm design still lives.
+Both results count the speedup in **<Term id="query-complexity-black-box-model">oracle queries</Term>**, which isn't the same
+as real-world running time. Building a working quantum oracle for some
+function of interest (encoding "is this database entry a match," say) as an
+efficient reversible circuit is a separate, often much harder engineering
+problem than the query-count theorems address. Unless an efficient oracle
+exists for a real problem, a quadratic (or even exponential) advantage in
+queries doesn't make a faster *wall-clock* algorithm. Getting from "provably
+fewer queries" to "useful today" is often the harder job.
 
-## Interference as the resource
+## What do the two speedups have in common?
 
-<Term id="phase-interference">Interference</Term> is the entire mechanism behind both results: Deutsch-Jozsa's
-amplitude on $|0\rangle^{\otimes n}$ collapsing to exactly $0$ or $\pm1$,
-Grover's rotation concentrating amplitude on the marked state. Interference
-is a quantum resource with no classical counterpart, and both speedups are
-spent out of that one account.
+Both come from <Term id="phase-interference">interference</Term>. Deutsch-Jozsa's amplitude on
+$|0\rangle^{\otimes n}$ comes out as exactly $0$ or $\pm1$, and Grover's
+rotation piles amplitude onto the marked state. Amplitudes can be negative
+and cancel, which classical probabilities can't do.
 
-What differs between the two algorithms is how much structure the *problem
-itself* offers for interference to exploit: an engineered promise (total,
-exponential advantage) versus a truly unstructured search (partial,
-quadratic advantage, but provably the most available). That difference is
-what the charts earlier in this lesson make visible: Grover's line
-bends but never flattens the way Deutsch-Jozsa's constant, single-query
-line does, because unstructured search leaves interference less to work
-with, not because Grover's algorithm is doing anything wrong.
+They differ in how much structure the *problem itself* gives interference to
+work with. Deutsch-Jozsa has an engineered promise and gets a total,
+exponential advantage. A truly unstructured search offers no such promise, so
+Grover's advantage is partial and quadratic, though provably the most
+available, and its query count keeps growing with $N$ while Deutsch-Jozsa's
+stays at one.
 
 ## Both algorithms at ten qubits
 
-**For $n=10$ ($N=1024$), compare Deutsch-Jozsa's and Grover's query
-counts to the corresponding classical worst case.**
+For $n=10$ ($N=1024$), compare Deutsch-Jozsa's and Grover's query
+counts to the corresponding classical worst case.
 
-Deutsch-Jozsa: classical $2^9+1=513$ queries vs. quantum $1$, a
-$513\times$ reduction.
+Deutsch-Jozsa: deterministic classical $2^9+1=513$ queries vs. quantum
+$1$, a $513\times$ reduction (against a randomized classical algorithm
+it is about thirty queries at any $n$).
 
 Grover: classical $1024$ queries vs. quantum
 $\approx\frac{\pi}{4}\sqrt{1024}=\frac{\pi}{4}(32)\approx25$ queries,
 about a $41\times$ reduction against the same worst case the table uses
 (about $20\times$ against the classical average case of $\approx512$).
-Deutsch-Jozsa manages $513\times$ at the same $n$.
 
-$n=10$ sits near the left edge of the charts plotted earlier, where both
-algorithms' query counts are still small in absolute terms. Even here the
-gap between "exponential" and "quadratic" is not a small difference, and
-it only widens as $n$ grows further.
+So even at $n=10$, Deutsch-Jozsa's $513\times$ dwarfs Grover's $41\times$,
+and the gap between "exponential" and "quadratic" only widens as $n$ grows.
 
-## Exponentially faster is not a general fact
+## Common mistakes
 
 <Callout type="mistake">
 **Treating "quantum computers are exponentially faster" as a general
-fact.** It's true for specially-constructed promise problems like
-Deutsch-Jozsa; it's false for unstructured search (Grover, quadratic,
+fact.** In the query model it holds for specially-constructed promise
+problems like Simon's, and for Deutsch-Jozsa only against deterministic
+classical algorithms. It's false for unstructured search (Grover, quadratic,
 provably optimal) and false in general: most problems have no known
 <Term id="quantum-advantage-supremacy">quantum speedup</Term> at all.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Equating query complexity with real-world speed.** Both results count
 oracle calls, not wall-clock time. A real speedup additionally requires an
-efficient way to actually build the oracle for the problem you care about:
-a separate, often harder, engineering question this course's toy oracles
-sidestepped by construction.
+efficient way to actually build the oracle for the problem you care about.
+That is a separate, often harder, engineering question, and toy oracles like
+the ones here skip it by construction.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $n=20$, compute Deutsch-Jozsa's classical query bound and Grover's
    approximate optimal quantum query count, and compare their respective
@@ -231,30 +198,23 @@ sidestepped by construction.
 
    Grover: $N = 2^{20} = 1{,}048{,}576$ classical queries in the worst case
    against about $\frac{\pi}{4}\sqrt N = \frac{\pi}{4}(1024) \approx 804.2$
-   quantum queries. `optimalGroverIterations(20)` returns $804$ exactly. The
+   quantum queries; the rounded optimal iteration count is $804$. The
    speedup factor is $1{,}048{,}576/804 \approx 1{,}304$.
 
    So at this one problem size Deutsch-Jozsa's factor is about $400$ times
-   larger than Grover's. What matters is not that ratio but how the two
+   larger than Grover's. More telling is how the two
    behave as $n$ grows: Deutsch-Jozsa's factor is $2^{n-1}+1$, doubling with
    every added qubit, while Grover's is $\sqrt N \cdot 4/\pi$, growing by
    only $\sqrt2 \approx 1.41$ per qubit. Twenty more qubits multiplies
-   Deutsch-Jozsa's advantage by a million and Grover's by a thousand. One
-   advantage compounds, the other merely grows.
-
+   Deutsch-Jozsa's advantage by a million and Grover's by a thousand.
    The comparison is nevertheless unfair in the direction that flatters
-   Deutsch-Jozsa, which the next question is about. Its $524{,}289$ is the
+   Deutsch-Jozsa. Its $524{,}289$ is the
    cost of *certainty* for a deterministic classical algorithm; a
    randomized one answers correctly with overwhelming probability in about
-   thirty queries at any $n$, so the honest factor is closer to $30$ and
-   does not grow at all. Grover's $N$ is the real cost for any classical
-   algorithm, randomized or not, and its factor of $1{,}304$ survives every
-   objection.
-
-   The wrong turn is comparing the two speedups as though the numerators
-   were commensurable. They are counts of queries to different oracles
-   solving different problems, and the useful comparison is between each
-   algorithm and its own best classical rival, not between the two factors.
+   thirty queries at any $n$, so the factor is closer to $30$ and
+   does not grow at all. Grover's $N$ is the cost for any classical
+   algorithm, randomized or not (on average it is $N/2$, which halves the
+   factor).
 
    </details>
 
@@ -275,36 +235,35 @@ sidestepped by construction.
    quantum algorithms, unstructured search costs $\Omega(\sqrt N)$ queries.
    It is a lower bound, proved against every algorithm anyone will ever
    write, so the $\sqrt N$ is not a current best effort waiting on someone
-   cleverer. Existence claims are cheap to improve on and easy to
-   over-read; universal claims are the ones you can build on.
+   cleverer.
 
-   The practical consequence is planning. If a quadratic speedup is
-   provably the ceiling for unstructured search, then any future algorithm
-   promising more must be exploiting structure, and the honest question
-   about a candidate problem becomes "what structure does it have" rather
-   than "how fast can search get". That reframing is worth more than a
-   larger number for a problem nobody has.
+   In practice this helps you plan. Since a quadratic speedup is provably the
+   ceiling for unstructured search, any future algorithm promising more must
+   be exploiting structure, so the question to ask about a candidate problem
+   is what structure it has. That is worth more than a larger number for a
+   problem nobody has.
 
    Cryptography is where the guarantee has already changed a
    recommendation. Brute-forcing a symmetric key is exactly unstructured
    search, so Grover halves the effective key length: a $128$-bit key
-   offers about $64$ bits of security against a quantum attacker, and
-   standards bodies now recommend $256$-bit keys for anything needing
-   long-term confidentiality. Note what the optimality proof buys here.
-   Without it, doubling the key length would be a guess; with it, doubling
-   is known to be enough, because no quantum algorithm can do better than
-   the square root.
+   offers about $64$ bits of security against a quantum attacker, which is
+   why some standards (the NSA's CNSA 2.0, for one) require $256$-bit
+   keys. Others, NIST among them, still accept $128$-bit keys, because
+   Grover's iterations must run one after another and each is costly, so
+   the practical attack is far harder than the query count suggests. The
+   optimality proof is what makes doubling the key length a sound
+   precaution: no quantum algorithm can do better than the square root
+   against a cipher with no exploitable structure.
 
-   The wrong turn is reading "provably optimal" as "provably useful".
+   "Provably optimal" doesn't mean "provably useful".
    Grover's bound is in the query model, which charges nothing for
    implementing the oracle, and a real search problem has to build that
    oracle as a circuit. That cost is invisible to the theorem and is
-   frequently what decides whether the speedup survives, which is the next
-   question but one.
+   frequently what decides whether the speedup survives.
 
    </details>
 
-3. Why doesn't Deutsch-Jozsa's algorithm work at all once the
+3. Why doesn't Deutsch-Jozsa's algorithm work once the
    constant-or-balanced promise is dropped? Point to the specific step in
    its derivation that relied on the promise.
 
@@ -314,7 +273,10 @@ sidestepped by construction.
    The step is the interpretation of the boxed amplitude
 
    $$
-   \text{amplitude on }|0\rangle^{\otimes n} = \frac{1}{2^n}\sum_x(-1)^{f(x)} .
+   \begin{aligned}
+   &\text{amplitude on }|0\rangle^{\otimes n} \\
+   &\quad = \frac{1}{2^n}\sum_x(-1)^{f(x)} .
+   \end{aligned}
    $$
 
    The derivation up to here is valid for every $f$; nothing about the
@@ -328,12 +290,12 @@ sidestepped by construction.
    $2^{n-1}+1$ ones on $n=3$ gives $\sum_x(-1)^{f(x)} = 8 - 2(5) = -2$, so
    the amplitude is $-2/8$ and $P(0) = 1/16$: small, nonzero, and
    compatible with neither of the two verdicts. A single run returning "not
-   all zeros" now tells you almost nothing, because both a balanced
-   function and a nearly balanced one produce that outcome with high
-   probability, and one measurement cannot separate $P(0)=0$ from
-   $P(0)=1/16$.
+   all zeros" still proves the function is not constant, but it no longer
+   says it is balanced: both a balanced function and a nearly balanced one
+   produce that outcome with high probability, and one measurement cannot
+   separate $P(0)=0$ from $P(0)=1/16$.
 
-   Read positively, the circuit measures whether the $\pm1$ pattern of
+   Put the other way round, the circuit measures whether the $\pm1$ pattern of
    $f$ sums to zero. The promise is what turns that one bit into a complete
    answer, by guaranteeing there is nothing between "sums to zero" and
    "sums to everything". Without it you would need many runs to estimate
@@ -341,11 +303,10 @@ sidestepped by construction.
    $O(1/\varepsilon^2)$ runs, which destroys the one-query claim
    completely.
 
-   The wrong turn is expecting a graceful degradation, where the algorithm
-   returns "roughly balanced" for a roughly balanced function. It does not
-   degrade gracefully in the sense that matters: certainty is lost at the
-   first departure from the promise, and $P(0)=1/16$ is much closer to the
-   balanced answer than the function is to being balanced.
+   You also can't expect the algorithm to report "roughly balanced" for a
+   roughly balanced function. Certainty is lost at the first
+   departure from the promise, and $P(0)=1/16$ sits close to the balanced
+   answer of $0$ even though the function is not balanced.
 
    </details>
 
@@ -357,7 +318,7 @@ sidestepped by construction.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The one to name, because it is the one the model hides: **the cost of
+   The one the model hides is **the cost of
    implementing the oracle as an actual circuit**. Query complexity counts
    calls to $U_f$ and charges nothing for building it. In a real search
    problem $U_f$ is a reversible circuit that evaluates the predicate you
@@ -367,29 +328,27 @@ sidestepped by construction.
    quadratic query advantage can be entirely eaten by the per-query
    constant.
 
-   Several other requirements matter and are worth listing, since any of
-   them can be the binding constraint. Enough logical qubits, which after
+   Several other requirements can be the binding constraint. Enough logical qubits, which after
    error correction means a far larger number of physical ones. A circuit
    depth that fits inside the machine's coherence time, or a
-   fault-tolerant architecture, whose $T$-gate cost is the real currency.
+   fault-tolerant architecture, where the $T$-gate cost is what you pay.
    A problem where the input can be loaded into a quantum state at all,
-   which for a database search is often the killer, since writing $N$
+   which often sinks a database search, since writing $N$
    classical items into amplitudes already costs $O(N)$. And a classical
-   competitor measured honestly, at its own best algorithm on modern
+   competitor measured at its own best algorithm on modern
    hardware, rather than at the textbook worst case.
 
-   The oracle model hides all of the first kind by construction, and it is
+   The oracle model hides the oracle's cost by construction, and that is
    not a flaw: abstracting the oracle is what makes a lower bound provable
    at all, and Grover's $\Omega(\sqrt N)$ would not exist without it. The
    error is in reading a query bound as a runtime, or a runtime as a
    wall-clock win.
 
-   The wrong turn is to conclude from this that query complexity is
-   academic. It is the right tool for the question it answers, which is
-   whether a speedup is possible in principle and how large it can be. What
-   it never answers is whether a speedup will be realized, and the honest
-   reading of every "quantum advantage" headline starts by asking which of
-   the two claims is being made.
+   None of this makes query complexity academic. It is the right tool for the
+   question it answers, which is whether a speedup is possible in principle
+   and how large it can be. It never answers whether a speedup will be
+   realized, so when you read a "quantum advantage" headline, first ask which
+   of the two claims is being made.
 
    </details>
 
@@ -408,21 +367,7 @@ sidestepped by construction.
 - Interference is the shared mechanism; how much of it a problem allows
   depends on how much structure the problem itself offers.
 
-## The nearest test case
-
-<NextDiscovery>
-Every algorithm ahead inherits the opening question, not the answer:
-faster at what, compared to what, under which assumptions. Shor's
-algorithm is the nearest test case. Its exponential speedup comes from a
-different kind of structured promise than Deutsch-Jozsa's (periodicity,
-not a constant-vs-balanced guarantee), and it's worth running the same
-three questions against it before taking "exponential" at face value
-again.
-
-**Quantum Algorithms I: Foundations** ends here. **Quantum Algorithms
-II: Advanced** reuses this course's machinery directly rather than
-starting over: Shor's algorithm applies phase estimation to period
-finding, and the variational algorithms, VQE and QAOA, introduce a
-structurally different, classically-assisted approach to quantum
-computation.
-</NextDiscovery>
+Ask the same questions of Shor's algorithm. Its speedup for factoring is
+superpolynomial over the best classical method known, though nobody has proved
+that a fast classical one is impossible, and it rests on a different structured
+promise, periodicity.

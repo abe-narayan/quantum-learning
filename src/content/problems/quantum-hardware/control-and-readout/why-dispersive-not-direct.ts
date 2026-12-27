@@ -21,9 +21,9 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["disturb", "uncontrolled", "collapse"],
+        phrases: ["disturb", "uncontrolled"],
         missingFeedback:
-          "Name the risk. Say what going straight at the qubit's energy levels does to the qubit you are trying to read.",
+          "Name the risk. Say what going straight at the qubit's energy levels does to the qubit you are trying to read. Collapse on its own is not it, since dispersive readout projects the state too.",
       },
       {
         phrases: ["resonator", "indirect", "dispersive", "coupled"],
@@ -35,7 +35,7 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
     partialFeedback: "Good. Now be explicit that the quantity actually measured belongs to the cavity, not to the qubit: the cavity's resonance sits at a different frequency depending on which state the qubit is in.",
     modelAnswers: [
       "Probing the qubit's levels directly risks disturbing the qubit in an uncontrolled way. Dispersive readout avoids that by measuring a coupled resonator instead, reading its state-dependent frequency shift rather than the qubit itself.",
-      "Direct probing means poking the qubit itself, which can collapse or disturb it unpredictably. The dispersive scheme is indirect: you interrogate the resonator the qubit is coupled to, so the probe never touches the qubit.",
+      "Direct probing means poking the qubit itself, which can disturb it in an uncontrolled way. The dispersive scheme is indirect: you interrogate the resonator the qubit is coupled to, so the probe never touches the qubit.",
     ],
   },
   hints: [
@@ -45,7 +45,7 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Directly probing a qubit's energy levels means interacting strongly and directly with the qubit itself, risking an uncontrolled disturbance or collapse of its state." },
+      { description: "Directly probing a qubit's energy levels means interacting strongly and directly with the qubit itself, risking an uncontrolled disturbance of its state." },
       { description: "Dispersive readout instead couples the qubit off-resonantly (weakly) to a separate microwave resonator, engineered so the resonator's own frequency shifts depending on the qubit state." },
       { description: "Measuring the resonator's frequency (via a probe tone and reflected/transmitted signal) reveals the qubit's state indirectly, without directly bombarding the qubit itself." },
     ],
@@ -53,7 +53,7 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "This is the lesson's central engineering motivation, stated as a precise risk-avoidance mechanism rather than a vague 'it's gentler' claim.",
-    whyCorrect: "The cavity's resonance shifts by ±χ depending on the qubit state, so probing the cavity reads the qubit without driving it.",
+    whyCorrect: "The cavity's resonance shifts by $\\pm\\chi$ depending on the qubit state, so probing the cavity reads the qubit without driving it.",
     whyWrong: ["Saying dispersive readout is 'more accurate' misses the point. It is about avoiding disturbance, not primarily about accuracy."],
   },
 };

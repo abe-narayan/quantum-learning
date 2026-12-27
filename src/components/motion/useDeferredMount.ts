@@ -25,13 +25,12 @@ import { useEffect, useRef, useState } from "react";
  * This exists because `ssr: false` only defers *server* rendering — the
  * `import()` still fires the moment the lazy component is actually
  * rendered on the client, regardless of whether it's on- or off-screen.
- * See docs/PERF_AUDIT.md's homepage findings for the measured effect of
- * gating this on the two homepage hero widgets specifically.
+ * Gating on these signals keeps the code of an off-screen widget out of the
+ * work a page does while it first loads.
  *
- * Deliberately a per-instance `IntersectionObserver`, unlike `Reveal`'s
- * shared one: this hook has at most one or two live instances on any page
- * (the two hero simulators), nowhere near the "dozens of revealed
- * elements" case that makes sharing worth the bookkeeping there.
+ * Deliberately a per-instance `IntersectionObserver`: this hook has at most
+ * one or two live instances on any page, too few for a shared observer to be
+ * worth its bookkeeping.
  */
 
 type UseDeferredMountOptions = {

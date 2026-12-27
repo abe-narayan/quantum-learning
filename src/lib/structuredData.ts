@@ -22,9 +22,12 @@ import { DIFFICULTY_LABEL } from "./content/types";
 // problem/lesson registries would. It is needed for `coursePrerequisites`,
 // which was emitting raw slugs.
 import { getCourse } from "./content/curriculum";
+import { plainMath } from "./content/plainMath";
 import type { ProblemDifficulty } from "./problems/types";
 import { PROBLEM_TO_DIFFICULTY } from "./problems/types";
 import { PROBLEM_METAS } from "./problems/problemMeta.generated";
+import { LESSON_METAS } from "./content/lessonMeta.generated";
+import { SIMULATOR_COUNT } from "@/components/home/siteFigures";
 
 // Single source of truth for the site origin — src/app/sitemap.ts, robots.ts,
 // and layout.tsx import this rather than redeclaring it (they used to carry
@@ -86,13 +89,18 @@ export const SITE_NAME = "StudyQuantum";
  * that test loudly rather than shipping the index.
  */
 export const PROBLEM_COUNT = PROBLEM_METAS.length;
+export const LESSON_COUNT = LESSON_METAS.length;
+export { SIMULATOR_COUNT };
 
 /** Kept verbatim in step with `description` in src/app/layout.tsx and
  *  `description` in src/app/manifest.ts, which now import this constant rather
  *  than restating it: the same claim reaches a reader three times, as the
  *  search-result snippet, as JSON-LD and as an installed shortcut's blurb, and
  *  a crawler that finds them disagreeing trusts neither. */
-export const SITE_DESCRIPTION = `Learn quantum mechanics and quantum computing from the ground up. 219 lessons, 14 simulators you can experiment with, and ${PROBLEM_COUNT} problems with worked solutions, from your first qubit to research-level fault tolerance.`;
+export const SITE_DESCRIPTION = `A free course in quantum mechanics and quantum computing: ${LESSON_COUNT} lessons, ${SIMULATOR_COUNT} simulators and ${PROBLEM_COUNT} problems with worked solutions. Starts from school algebra. No account needed.`;
+
+/** What /terms says about the lessons, for search engines. */
+const FREE_WITH_CREDIT = { isAccessibleForFree: true, license: `${BASE_URL}/terms#content` };
 
 /** A JSON-LD document: always includes "@context" and "@type". */
 export type JsonLd = Record<string, unknown>;
@@ -142,6 +150,12 @@ export function buildWebSiteSchema(): JsonLd {
     description: SITE_DESCRIPTION,
     publisher: { "@id": `${BASE_URL}/#organization` },
     inLanguage: "en",
+    // The results page, /search?q=.
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${BASE_URL}/search?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
   };
 }
 
@@ -181,10 +195,11 @@ export function buildLessonSchema(opts: {
     "@id": `${url}#lesson`,
     name: opts.title,
     headline: opts.title,
-    description: opts.description,
+    description: plainMath(opts.description),
     url,
     inLanguage: "en",
     learningResourceType: "Lesson",
+    ...FREE_WITH_CREDIT,
     educationalLevel: DIFFICULTY_LABEL[opts.difficulty],
     isPartOf: {
       "@type": "Course",
@@ -234,8 +249,9 @@ export function buildCourseSchema(course: Course, url: string): JsonLd {
     "@context": "https://schema.org",
     "@type": "Course",
     "@id": `${url}#course-${course.slug}`,
+    ...FREE_WITH_CREDIT,
     name: course.title,
-    description: course.description,
+    description: plainMath(course.description),
     url,
     inLanguage: "en",
     educationalLevel: DIFFICULTY_LABEL[course.difficulty],

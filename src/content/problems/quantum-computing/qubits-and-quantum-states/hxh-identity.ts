@@ -1,18 +1,11 @@
 import { StateVector } from "@/lib/quantum/state";
 import { HADAMARD, PAULI_X, applySingleQubitGate } from "@/lib/quantum/gates";
-import { formatAmplitudeLatex } from "@/lib/quantum/format";
+import { formatKetLatex } from "@/lib/quantum/format";
 import type { MultipleChoiceProblem } from "@/lib/problems/types";
 
 const afterFirstH = applySingleQubitGate(StateVector.basis(1, 1), HADAMARD, 0);
 const afterX = applySingleQubitGate(afterFirstH, PAULI_X, 0);
 const result = applySingleQubitGate(afterX, HADAMARD, 0);
-
-function ketLatex(state: StateVector): string {
-  const terms = state.amplitudes
-    .map((amplitude, index) => ({ amplitude, label: state.basisLabel(index) }))
-    .filter(({ amplitude }) => amplitude.magnitudeSquared() > 1e-9);
-  return terms.map(({ amplitude, label }) => `(${formatAmplitudeLatex(amplitude)})|${label}\\rangle`).join(" + ");
-}
 
 export const hxhIdentity: MultipleChoiceProblem = {
   meta: {
@@ -20,7 +13,7 @@ export const hxhIdentity: MultipleChoiceProblem = {
     title: "The HXH Identity",
     course: "qubits-and-quantum-states",
     lesson: "quantum-computing/qubits-and-quantum-states/building-qubit-circuits",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "multiple-choice",
     tags: ["circuits", "composition", "identities"],
@@ -28,44 +21,44 @@ export const hxhIdentity: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Compute $HXH|1\\rangle$ (apply the rightmost $H$ first, then $X$, then the outer $H$). What state results?",
+    prompt: "Compute $HXH|1\\rangle$ (apply the rightmost $H$ first, then $X$, then the outer $H$). What state vector results? Keep the overall sign: no measurement on this qubit can see it, but it is part of the result.",
     options: [
-      { id: "a", text: `$${ketLatex(result)}$` },
-      { id: "b", text: "$(1.00)|1\\rangle$" },
-      { id: "c", text: "$(1.00)|0\\rangle$" },
-      { id: "d", text: "$(-1.00)|0\\rangle$" },
+      { id: "a", text: `$${formatKetLatex(result)}$` },
+      { id: "b", text: "$|1\\rangle$" },
+      { id: "c", text: "$|0\\rangle$" },
+      { id: "d", text: "$-|0\\rangle$" },
     ],
   },
   answer: {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "That would mean HXH acts as the identity on |1⟩. Retrace the middle step: check what X does to |−⟩ before the second H is applied.",
-      c: "H alone sends |1⟩ to |−⟩, not to |0⟩. Check that the X and the second H are both being applied.",
-      d: "The sign is right, but the basis state is not. Recheck the last step: apply H to whatever X|−⟩ came out to be, and read off which basis state that lands on.",
+      b: "That would mean $HXH$ acts as the identity on $|1\\rangle$. Retrace the middle step: check what $X$ does to $|-\\rangle$ before the second $H$ is applied.",
+      c: "H alone sends $|1\\rangle$ to $|-\\rangle$, not to $|0\\rangle$. Check that the X and the second H are both being applied.",
+      d: "The sign is right, but the basis state is not. Recheck the last step: apply H to whatever $X|-\\rangle$ came out to be, and read off which basis state that lands on.",
     },
-    defaultIncorrectFeedback: "Track the state through each gate individually: |1⟩ → (H) → (X) → (H), the same method the lesson uses for HZH=X.",
+    defaultIncorrectFeedback: "Track the state through each gate individually: $|1\\rangle \\to (H)\\to (X)\\to (H)$, the same method the lesson uses for $HZH = X$.",
   },
   hints: [
-    { text: "First, apply H to |1⟩: this gives |−⟩." },
-    { text: "Next, apply X to |−⟩. Recall X|0⟩=|1⟩ and X|1⟩=|0⟩, applied term by term to |−⟩ = (|0⟩−|1⟩)/√2." },
-    { text: "Finally, apply H to whatever X|−⟩ turned out to be." },
+    { text: "First, apply H to $|1\\rangle$: this gives $|-\\rangle$." },
+    { text: "Next, apply $X$ to $|-\\rangle$. Recall $X|0\\rangle = |1\\rangle$ and $X|1\\rangle = |0\\rangle$, applied term by term to $|-\\rangle = (|0\\rangle -|1\\rangle)/\\sqrt{2}$." },
+    { text: "Finally, apply H to whatever $X|-\\rangle$ turned out to be." },
   ],
   solution: {
     steps: [
       { description: "$H|1\\rangle = |-\\rangle = \\frac{1}{\\sqrt2}(|0\\rangle-|1\\rangle)$." },
-      { description: "$X|-\\rangle = \\frac{1}{\\sqrt2}(X|0\\rangle-X|1\\rangle) = \\frac{1}{\\sqrt2}(|1\\rangle-|0\\rangle) = -|-\\rangle$." },
-      { description: "$H(-|-\\rangle) = -H|-\\rangle = -|1\\rangle$, since $H|-\\rangle=|1\\rangle$.", latex: `HXH|1\\rangle = ${ketLatex(result)}` },
+      { description: "$X|-\\rangle$ $= \\frac{1}{\\sqrt2}(X|0\\rangle-X|1\\rangle)$ $= \\frac{1}{\\sqrt2}(|1\\rangle-|0\\rangle)$ $= -|-\\rangle$." },
+      { description: "$H(-|-\\rangle) = -H|-\\rangle = -|1\\rangle$, since $H|-\\rangle=|1\\rangle$.", latex: `HXH|1\\rangle = ${formatKetLatex(result)}` },
     ],
-    finalAnswer: `$${ketLatex(result)}$`,
+    finalAnswer: `$${formatKetLatex(result)}$`,
   },
   explanation: {
-    correctIdea: "HXH = Z, exactly and with no phase caveat, so applying it to |1⟩ gives −|1⟩, which is what Z|1⟩ gives.",
-    whyCorrect: "This is a genuine identity, checkable the same step-by-step way the lesson verifies HZH=X, just with the roles of X and Z swapped.",
+    correctIdea: "$HXH = Z$, exactly and with no phase caveat, so applying it to $|1\\rangle$ gives $-|1\\rangle$, which is what $Z|1\\rangle$ gives.",
+    whyCorrect: "This is an identity, checkable the same step-by-step way the lesson verifies $HZH = X$, just with the roles of $X$ and $Z$ swapped.",
     whyWrong: [
-      { optionId: "b", text: "Drops the sign X produces when it acts on |−⟩. That −1 is the entire difference between this and the right answer." },
-      { optionId: "c", text: "Stops after the first H, or confuses where the sequence lands. H alone sends |1⟩ to |−⟩, not to |0⟩." },
-      { optionId: "d", text: "Carries the sign through but attaches it to the wrong basis state. HXH sends |1⟩ back to |1⟩, negated." },
+      { optionId: "b", text: "Drops the sign $X$ produces when it acts on $|-\\rangle$. That −1 is the only difference between this and the right answer: the two are the same physical state, but not the vector $HXH$ returns." },
+      { optionId: "c", text: "Stops after the first H, or confuses where the sequence lands. H alone sends $|1\\rangle$ to $|-\\rangle$, not to $|0\\rangle$." },
+      { optionId: "d", text: "Carries the sign through but attaches it to the wrong basis state. $HXH$ sends $|1\\rangle$ back to $|1\\rangle$, negated." },
     ],
   },
 };

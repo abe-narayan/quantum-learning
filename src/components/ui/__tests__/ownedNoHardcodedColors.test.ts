@@ -3,26 +3,22 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Static-analysis guard for the theme/light-mode audit pass: every color in
+ * Static-analysis guard for themes: every color in
  * this app is supposed to flow through a design token (`var(--foreground)`,
  * `text-muted-foreground`, `bg-pillar-wash`, ...) so it resolves correctly
- * in both the dark (default) and light ("laboratory notebook") themes. A
+ * in both the light and dark themes. A
  * literal hex/rgb value or a raw Tailwind palette class (`text-slate-400`,
  * `bg-zinc-900`) bypasses that system entirely and, by construction, looks
  * right in exactly one theme.
  *
  * `contrast.test.ts` (src/lib/design/__tests__) guards the token palette
- * itself; this guards the call sites this agent owns — the components that
+ * itself; this guards call sites, the components that
  * *compose* on top of those tokens, where a hard-coded color is most likely
  * to sneak in as "just this one place."
  *
- * Scoped deliberately to the directories/files this pass is responsible
- * for (see AGENTS.md-style ownership split during the dark-first rebuild):
- * eight other agents are editing curriculum/, layout/, search/, simulators/,
- * visualizations/, mdx/, narrative/, problems/, currentQuantum/, glossary/,
- * map/, and various app/ routes concurrently, and some of those
- * legitimately need literals — this test does not, and should not, reach
- * into any of that.
+ * It covers only the directories and files listed below. The sibling
+ * `auditedNoHardcodedColors.test.ts` covers others, and some places in neither
+ * list legitimately need literals.
  *
  * ## The literal-hex exception list, in full
  *
@@ -31,28 +27,31 @@ import { describe, expect, it } from "vitest";
  * rendered outside any CSS cascade, so a `var(--...)` in them would resolve
  * to nothing:
  *
- *   - `src/app/opengraph-image.tsx`  — Satori (`next/og`) cannot read custom
- *     properties.
- *   - `src/app/apple-icon.tsx`       — same renderer, same constraint.
+ *   - `src/lib/og/card.tsx`          — the palette for every Satori
+ *     (`next/og`) render: the site share card, each lesson's share card and
+ *     the app icon. Satori cannot read custom properties.
  *   - `src/app/manifest.ts`          — a JSON manifest consumed by the OS
  *     (`background_color`, `theme_color`); there is no stylesheet involved
  *     at all.
+ *   - `scripts/generate-favicon.mjs` — writes the binary favicon.ico, which
+ *     no stylesheet reaches either.
  *
- * The list used to name only the first, which read as "opengraph-image is
- * the one place" and left the other two looking like unflagged violations.
- * Neither scanner in this directory reaches any of the three (`manifest.ts`
- * is not even a `.tsx`), so this comment is the whole enforcement: anything
- * NOT on this list that carries a literal colour is a bug.
+ * Until the 2026-12 overhaul the Satori slot was two files
+ * (`opengraph-image.tsx` and `apple-icon.tsx`) each holding its own copy;
+ * both now import `OG_COLORS` from card.tsx, so a token change is mirrored in
+ * one place for every image the site generates. Neither scanner in this
+ * directory reaches any of the three, so this comment is the whole
+ * enforcement: anything NOT on this list that carries a literal colour is a
+ * bug.
  *
  * All three hold *resolved copies* of dark-theme tokens, so retuning
  * `--depth-0`, `--brand`, `--accent` or `--foreground` in globals.css means
- * updating them by hand. Each file names the token it copied in its own
- * header comment.
+ * updating them by hand. Each names the token it copied beside the value.
  */
 
 const SRC_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
-/** Files and directories this pass owns, exactly as scoped in the audit brief. */
+/** Files and directories this test covers. */
 const OWNED_DIRS = [
   "src/components/home",
   "src/components/lessons",
@@ -64,9 +63,6 @@ const OWNED_DIRS = [
 ];
 const OWNED_FILES = [
   "src/app/page.tsx",
-  "src/components/ui/Section.tsx",
-  "src/components/ui/Typography.tsx",
-  "src/components/ui/Panel.tsx",
 ];
 
 function walk(dir: string): string[] {
@@ -129,9 +125,9 @@ const HEX_LITERAL = /#[0-9a-fA-F]{3,8}\b/g;
 const RGB_LITERAL = /\brgba?\(/g;
 
 describe("owned files use design tokens, not hard-coded colors", () => {
-  it("found at least one owned .tsx file to scan", () => {
-    // A guard against the scan silently checking nothing if the ownership
-    // paths above ever drift from the real directory layout.
+  it("found at least one covered .tsx file to scan", () => {
+    // A guard against the scan silently checking nothing if the paths above
+    // ever drift from the real directory layout.
     expect(ownedFiles.length).toBeGreaterThan(10);
   });
 

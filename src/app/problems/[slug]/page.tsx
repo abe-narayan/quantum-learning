@@ -5,10 +5,11 @@ import { getProblem } from "@/lib/problems/registry";
 // the thing that pulls the full 547-problem graph in, though this page's
 // render genuinely needs it via `getProblem` above.
 import { getAllProblemMeta } from "@/lib/problems/metaRegistry";
-import { getAllLessonsMeta } from "@/lib/content/lessons";
+import { getAllLessonsMeta, getLessonMeta } from "@/lib/content/lessons";
 import { getCourse, getPillar } from "@/lib/content/curriculum";
-import { ProblemLayout, PREREQUISITE_ANCHOR_ID } from "@/components/problems/ProblemLayout";
+import { ProblemLayout } from "@/components/problems/ProblemLayout";
 import { ProblemView } from "@/components/problems/ProblemView";
+import { PreloadMathFont } from "@/components/ui/PreloadMathFont";
 import {
   BASE_URL,
   buildBreadcrumbSchema,
@@ -16,6 +17,7 @@ import {
   pillarUrl,
 } from "@/lib/structuredData";
 import { pageOpenGraph } from "@/lib/pageMetadata";
+import { problemDescription } from "@/lib/promptText";
 
 export function generateStaticParams() {
   return getAllProblemMeta().map((meta) => ({ slug: meta.slug }));
@@ -27,12 +29,20 @@ type ProblemPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/** The one description the meta tags and the structured data share. */
+function describeProblem({ meta, question }: NonNullable<ReturnType<typeof getProblem>>): string {
+  return problemDescription(meta.title, question.prompt, {
+    lesson: meta.lesson ? getLessonMeta(meta.lesson)?.title : undefined,
+    course: getCourse(meta.course)?.title,
+  });
+}
+
 export async function generateMetadata({ params }: ProblemPageProps): Promise<Metadata> {
   const { slug } = await params;
   const problem = getProblem(slug);
   if (!problem) return {};
 
-  const description = `Practice problem: ${problem.meta.title}.`;
+  const description = describeProblem(problem);
   const url = `${BASE_URL}/problems/${slug}`;
   const fullTitle = `${problem.meta.title} · StudyQuantum`;
 
@@ -54,12 +64,7 @@ export default async function ProblemPage({ params }: ProblemPageProps) {
   const problem = getProblem(slug);
   if (!problem) notFound();
 
-  // Fetched the same way lesson pages do, so "Builds on" / "Back to lesson"
-  // links can resolve full lesson titles regardless of which course they're in.
   const allLessons = await getAllLessonsMeta();
-  const homeLesson = problem.meta.lesson
-    ? allLessons.find((lesson) => lesson.slug === problem.meta.lesson)
-    : undefined;
 
   const course = getCourse(problem.meta.course);
   const pillar = course ? getPillar(course.pillar) : undefined;
@@ -67,7 +72,7 @@ export default async function ProblemPage({ params }: ProblemPageProps) {
   const problemSchema = buildProblemSchema({
     slug,
     title: problem.meta.title,
-    description: `Practice problem: ${problem.meta.title}.`,
+    description: describeProblem(problem),
     difficulty: problem.meta.difficulty,
     courseTitle: course?.title,
     courseUrl: pillar ? pillarUrl(pillar.slug) : undefined,
@@ -83,27 +88,12 @@ export default async function ProblemPage({ params }: ProblemPageProps) {
 
   return (
     <ProblemLayout problem={problem} allLessons={allLessons}>
+      <PreloadMathFont />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([problemSchema, breadcrumbSchema]) }}
       />
-      {/* Resolved here, server-side, from the lesson corpus `ProblemLayout`
-          already needs, so a wrong answer can offer "re-read the lesson this
-          came from" next to the feedback itself, without `ProblemView` (a
-          client component) importing anything that reaches the content
-          registry. See docs/DESIGN_SYSTEM.md §10. */}
-      <ProblemView
-        problem={problem}
-        lessonSlug={homeLesson?.slug}
-        lessonTitle={homeLesson?.title}
-        /* Only offered when there is something for the anchor to show: a
-           problem with no declared prerequisites renders the readout's "No
-           prerequisites, this is a starting point" line, which is not a
-           useful destination for a reader who just got the answer wrong. */
-        prerequisiteAnchorId={
-          (problem.meta.prerequisites?.length ?? 0) > 0 ? PREREQUISITE_ANCHOR_ID : undefined
-        }
-      />
+      <ProblemView problem={problem} allLessons={allLessons} />
     </ProblemLayout>
   );
 }

@@ -13,7 +13,7 @@ export const zOne = IDENTITY.tensor(PAULI_Z);
 export const lessonMeta = {
   title: "Degeneracy in Practice: A Worked System",
   description:
-    "Every idea from this course applied to one familiar system, a Bell state, using two-qubit observables to build a complete set of commuting observables and watch it resolve a degeneracy.",
+    "This course's ideas applied to a Bell state, with two-qubit observables that resolve a degeneracy.",
   course: "operators-observables-measurement",
   module: "degeneracy-in-practice",
   order: 1,
@@ -31,35 +31,34 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Every tool at once, on a Bell state">
-Spectral decomposition, compatible observables, complete sets, the generalized measurement postulate: every tool this course has built is about to be applied at once, to a system you already know. A Bell state.
+Measure one qubit of a Bell state in the 0/1 basis and the other qubit's outcome in that basis becomes certain.
 </LessonHook>
 
-## Running the machinery end to end
+## The system: a Bell state
 
-The target is a Bell state, built originally in the Quantum Gates &
-Circuits course. There is no new physics in this lesson. It runs this
-course's machinery end to end on a system you already know, which is the
-best way to find out whether the machinery makes sense to you.
+The system is the Bell state
+$|\Phi^+\rangle=\tfrac{1}{\sqrt2}(|00\rangle+|11\rangle)$, built in the
+Quantum Gates & Circuits course. Spectral projectors, compatible observables,
+a complete set and the generalized measurement postulate account for its
+correlation with no new physics.
 
-## Look at one qubit and degeneracy appears
+## Why single-qubit observables are degenerate on two qubits
 
 $\hat Z$ on a single qubit has two nondegenerate eigenvalues, no
 degeneracy to worry about. Move to *two* qubits, and an <Term id="observable">observable</Term> that
 only looks at *one* of them ($\hat Z$ on qubit 0, ignoring qubit 1
 entirely) automatically becomes degenerate on the 4-dimensional combined
 space: two different values of qubit 1 give the *same* eigenvalue. The
-degeneracy arises here for the most ordinary reason there is, an
-observable that ignores part of the system, rather than from a contrived
-construction.
+degeneracy comes from about the most ordinary cause there is, an observable
+that ignores part of the system.
 
-## Two observables, then two measurements in turn
+## Measuring Z₀ and then Z₁
 
 ### Building the observables
 
 Let $Z_0=Z\otimes I$ (Pauli-$Z$ on qubit 0, identity on qubit 1) and
 $Z_1=I\otimes Z$ (identity on qubit 0, Pauli-$Z$ on qubit 1), both
-constructed directly via this platform's existing `Matrix.tensor()`, no
-new engine code needed. Their eigenvalues on the four basis states:
+built as Kronecker products. Their eigenvalues on the four basis states:
 
 | State | $Z_0$ | $Z_1$ |
 |---|---|---|
@@ -78,9 +77,10 @@ is visible as repeated entries down the diagonal:
 
 <MatrixGrid
   matrix={zZero}
-  label="Z₀ = Z ⊗ I"
+  basis={["00", "01", "10", "11"]}
+  label="$Z_0 = Z\otimes I$"
   compareTo={zOne}
-  compareLabel="Z₁ = I ⊗ Z"
+  compareLabel="$Z_1 = I\otimes Z$"
   highlightDiagonal
   ariaLabel="Two four-by-four diagonal matrices side by side. Z-zero has diagonal entries 1, 1, minus 1, minus 1, so the value 1 appears twice in a row and minus 1 appears twice in a row. Z-one has diagonal entries 1, minus 1, 1, minus 1, alternating. Every off-diagonal entry of both matrices is zero."
 />
@@ -98,11 +98,15 @@ Operators acting on *different* tensor factors always commute: using
 $(A\otimes B)(C\otimes D)=(AC)\otimes(BD)$,
 
 $$
-Z_0Z_1 = (Z\otimes I)(I\otimes Z) = (ZI)\otimes(IZ) = Z\otimes Z = (IZ)\otimes(ZI) = (I\otimes Z)(Z\otimes I) = Z_1Z_0
+\begin{aligned}
+Z_0Z_1 &= (Z\otimes I)(I\otimes Z) \\
+&= (ZI)\otimes(IZ) = Z\otimes Z \\
+&= (IZ)\otimes(ZI) \\
+&= (I\otimes Z)(Z\otimes I) = Z_1Z_0
+\end{aligned}
 $$
 
-so $[Z_0,Z_1]=0$, confirmed by computation rather than asserted. Nothing
-in that line used any property of $Z$: $A\otimes I$ and $I\otimes B$
+so $[Z_0,Z_1]=0$. Nothing in that line used any property of $Z$: $A\otimes I$ and $I\otimes B$
 commute for *any* $A,B$, because they act on independent subsystems.
 
 ### Measuring $Z_0$ on an entangled state
@@ -110,8 +114,8 @@ commute for *any* $A,B$, because they act on independent subsystems.
 Take the Bell state $|\Phi^+\rangle=\tfrac{1}{\sqrt2}(|00\rangle+
 |11\rangle)$. In amplitude order $(|00\rangle,|01\rangle,|10\rangle,
 |11\rangle)$, this is $\left(\tfrac1{\sqrt2},0,0,\tfrac1{\sqrt2}\right)$.
-$Z_0$'s eigenvalue $+1$ projector is $P_+=\mathrm{projectorOntoSubspace}
-(\{|00\rangle,|01\rangle\})$ (degenerate, spans two basis states). By
+$Z_0$'s eigenvalue $+1$ projector is
+$P_+=|00\rangle\langle00|+|01\rangle\langle01|$ (degenerate, spans two basis states). By
 the generalized <Term id="born-rule">Born rule</Term>,
 
 $$
@@ -127,56 +131,45 @@ belonged to the outcome that did not occur. Dividing through by that norm
 ### Then measuring $Z_1$
 
 <PredictBeforeReveal
-  question="Z₀ has just been measured on |Φ+⟩ and returned +1, collapsing the state. Qubit 1 has not been touched. What does a subsequent Z₁ measurement give?"
+  question="Suppose $Z_0$ had been measured on $|\Phi^{+}\rangle$ and returned −1 instead, collapsing the state. Qubit 1 has not been touched. What does a subsequent $Z_1$ measurement give?"
   options={[
     { label: "+1, with certainty", value: "certain-plus" },
     { label: "−1, with certainty", value: "certain-minus" },
     { label: "+1 or −1, still a 50/50 coin flip", value: "random" },
     { label: "Undefined until qubit 1 is measured in some basis", value: "undefined" },
   ]}
-  correctValue="certain-plus"
-  explanation="+1, with no uncertainty left. Before the first measurement, Z₁ on |Φ+⟩ was a genuine 50/50. The Z₀ measurement collapsed the state to |00⟩, which is already a Z₁ eigenstate with eigenvalue +1, so the second measurement has nothing left to decide. Nothing was done to qubit 1: the correlation was in the state from the start, and the first measurement is what made it readable."
+  correctValue="certain-minus"
+  explanation="−1, with no uncertainty left. Before the first measurement, $Z_1$ on $|\Phi^{+}\rangle$ was a 50/50. The $Z_0 = -1$ outcome collapses the state to $|11\rangle$, which is already a $Z_1$ eigenstate with eigenvalue −1, and that leaves the second measurement nothing to decide. The +1 outcome works the same way and lands on $|00\rangle$. Nothing was done to qubit 1: $|\Phi^{+}\rangle$ contains only the $|00\rangle$ and $|11\rangle$ terms, so the $Z_0$ result selects which one survives."
 />
-
-On the now-collapsed $|00\rangle$, $Z_1$'s eigenvalue is $+1$ with
-**certainty** ($|00\rangle$ is already a $Z_1$-eigenstate). The full pair
-$(Z_0,Z_1)=(+1,+1)$ now uniquely identifies the state as $|00\rangle$,
-which is the CSCO machinery of this course doing on a real two-qubit
-state what the abstract argument said it would.
 
 <InteractiveSection
   title="Measure qubit 0, then read qubit 1"
-  description="Prepare |Φ+⟩ and measure qubit 0, then read qubit 1. Repeat it a dozen times, keeping a tally of both columns. How random each column is on its own and how the two columns relate to each other are two separate questions, and this lesson's Z₀/Z₁ collapse calculation answers only the second.">
-  <LazyTwoQubitExplorer />
+  description="Press Measure qubit 0 and then Measure qubit 1. Repeat a dozen times, choosing Bell pair again before each run, and keep a tally of both readings. Each value of $Z_0$ should turn up with probability one half; watch what $Z_1$ does with each.">
+  <LazyTwoQubitExplorer start="bell" />
 </InteractiveSection>
 
-## Perfect correlation, seen through the formalism
+On the $+1$ branch's collapsed state $|00\rangle$, $Z_1$ returns $+1$ with
+**certainty**, because $|00\rangle$ is already a $Z_1$-eigenstate. On the
+$-1$ branch, $P_-$ keeps the $|10\rangle,|11\rangle$ components of
+$|\Phi^+\rangle$, only $|11\rangle$ is present, and $Z_1$ returns $-1$.
+Either way the full pair, $(+1,+1)$ or $(-1,-1)$, uniquely identifies the
+state, as a CSCO should.
 
-This *is* the Bell state's famous perfect correlation, seen through this
-course's formalism instead of asserted as a special fact: measuring
-qubit 0 as $0$ forces qubit 1 to also be $0$, because the only
+## Bell-state correlations
+
+This *is* the Bell state's famous perfect correlation. Measuring qubit 0 as
+$0$ forces qubit 1 to also be $0$, because the only
 $|\Phi^+\rangle$-component consistent with $Z_0{=}{+}1$ is $|00\rangle$.
 There is no $|01\rangle$ component in $|\Phi^+\rangle$ at all. The
-"spooky" correlation from Bell States and Entanglement is this lesson's
-projector-and-collapse mechanics applied to an entangled input, with no
-extra ingredient.
+correlation from Bell States and Entanglement is projector-and-collapse
+bookkeeping applied to an entangled input, with no extra ingredient. The bookkeeping reproduces the correlation; it does not
+say whether the outcomes were somehow fixed in advance, and Bell's theorem
+(in the Entanglement, Mixed States & Bell Tests course) is what rules out
+pre-assigned outcomes that respect locality.
 
-## The same measurement with the other outcome
+## Common mistakes
 
-**Suppose the $Z_0$ outcome had instead been $-1$. What state results,
-and what does $Z_1$ then give with certainty?**
-
-$P_-$ keeps the $|10\rangle,|11\rangle$ components of $|\Phi^+\rangle$:
-only $|11\rangle$ is present, so the state collapses to $|11\rangle$
-directly. Measuring $Z_1$ on $|11\rangle$ then gives $-1$ with certainty.
-The two qubits are perfectly correlated again, at $Z_0=Z_1=-1$ this time,
-which is what $|\Phi^+\rangle$ containing only the $|00\rangle$ and
-$|11\rangle$ terms amounts to: whichever branch the first measurement
-selects, the second one is already decided.
-
-## Commuting is a fact about operators, not states
-
-<Callout type="note">
+<Callout type="mistake">
 **Thinking $Z_0$ and $Z_1$ commuting is special to the Bell state.**
 It's a property of the *operators* ($A\otimes I$ vs. $I\otimes B$),
 independent of which state they're applied to. The Bell state is an
@@ -184,13 +177,13 @@ interesting *input* to observables that were already compatible before it
 arrived.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Expecting $Z_0$ alone to fully determine the state.** It's degenerate
 on this 4-dimensional space by construction. Only the *pair*
 $(Z_0,Z_1)$ is a complete set here.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Confirm $Z_0$'s $-1$-eigenspace projector, applied to
    $|\Phi^+\rangle$, gives exactly $|11\rangle$ after normalizing (redo
@@ -215,22 +208,23 @@ $(Z_0,Z_1)$ is a complete set here.
    $$
 
    $$
-   P(Z_0{=}{-}1) = \left\|P_-|\Phi^+\rangle\right\|^2 = \frac12, \qquad \frac{P_-|\Phi^+\rangle}{\|P_-|\Phi^+\rangle\|} = \frac{(1/\sqrt2)|11\rangle}{1/\sqrt2} = |11\rangle
+   P(Z_0{=}{-}1) = \left\|P_-|\Phi^+\rangle\right\|^2 = \frac12
    $$
 
-   confirmed against the platform's `projectorOntoSubspace` applied to
-   $\{|10\rangle,|11\rangle\}$.
+   $$
+   \frac{P_-|\Phi^+\rangle}{\|P_-|\Phi^+\rangle\|} = \frac{(1/\sqrt2)|11\rangle}{1/\sqrt2} = |11\rangle
+   $$
 
    Notice that the projector is rank $2$, so the outcome is degenerate and
    nothing in the general rule promises a single basis state at the end.
    What produced one is a property of $|\Phi^+\rangle$ rather than of the
-   measurement: the state simply has no $|10\rangle$ component to keep. A
+   measurement: the state has no $|10\rangle$ component to keep. A
    rank-2 projector applied to a state with weight on both of its
-   directions would leave a genuine superposition, exactly as the previous
-   lesson's $N{=}1$ outcome did.
+   directions would leave a superposition, exactly as the $N{=}1$ outcome did in
+   [The Measurement Postulate, Generalized](/lessons/quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized).
 
-   The renormalization is the step most often skipped, and here it is
-   doing something visible. $P_-|\Phi^+\rangle$ has norm $1/\sqrt2$, not
+   Renormalization is the step most often skipped, and here you can see
+   what it does. $P_-|\Phi^+\rangle$ has norm $1/\sqrt2$, not
    $1$, because half the probability belonged to the outcome that did not
    occur. Dividing restores a unit vector, and the amplitude on
    $|11\rangle$ goes from $1/\sqrt2$ to $1$: from "half likely" to
@@ -253,30 +247,29 @@ $(Z_0,Z_1)$ is a complete set here.
    entries:
 
    $$
-   P_+|\Psi^+\rangle = \left(0,\,\tfrac1{\sqrt2},\,0,\,0\right), \qquad P(Z_0{=}{+}1) = \left|\tfrac1{\sqrt2}\right|^2 = \frac12
+   P_+|\Psi^+\rangle = \left(0,\,\tfrac1{\sqrt2},\,0,\,0\right)
+   $$
+
+   $$
+   P(Z_0{=}{+}1) = \left|\tfrac1{\sqrt2}\right|^2 = \frac12
    $$
 
    and normalizing gives $|01\rangle$. Measuring $Z_1$ afterwards then
    returns $-1$ with certainty, since $|01\rangle$ is a $Z_1$-eigenstate
    with qubit 1 in $|1\rangle$.
 
-   The comparison with $|\Phi^+\rangle$ is the substance. The single-qubit
-   statistics are identical: both Bell states give $P(Z_0{=}{+}1)=\tfrac12$,
+   Now compare $|\Phi^+\rangle$. The single-qubit statistics are identical: both Bell states give $P(Z_0{=}{+}1)=\tfrac12$,
    so measuring qubit 0 alone cannot tell them apart, and neither can
    measuring qubit 1 alone. What differs is the *correlation*.
    $|\Phi^+\rangle$ collapses to $|00\rangle$ or $|11\rangle$, so the two
    readings always agree; $|\Psi^+\rangle$ collapses to $|01\rangle$ or
-   $|10\rangle$, so they always disagree. Perfect correlation against
-   perfect anticorrelation, invisible in either qubit's own marginal
-   distribution.
+   $|10\rangle$, so they always disagree. One pair is perfectly correlated
+   and the other perfectly anticorrelated, and neither fact shows in either
+   qubit's own marginal distribution.
 
-   That is worth holding onto because it is what "entanglement is not in
-   either part" means concretely. Both states look maximally random from
-   qubit 0's point of view, and the difference between them lives entirely
-   in the joint outcomes. The $(Z_0,Z_1)$ pair is a CSCO for this space, so
-   its joint eigenvalues do distinguish the four basis states; what a
-   single member of the set cannot do is distinguish the two entangled
-   *superpositions* built from them.
+   That is what "entanglement is not in either part" means. Neither $Z_0$
+   nor $Z_1$ alone can tell the two entangled states apart; the pair can,
+   because it reads the correlation.
 
    </details>
 
@@ -297,14 +290,19 @@ $(Z_0,Z_1)$ is a complete set here.
    which multiplies the two factors independently:
 
    $$
-   X_0Z_1 = (X\otimes I)(I\otimes Z) = (XI)\otimes(IZ) = X\otimes Z = (IX)\otimes(ZI) = (I\otimes Z)(X\otimes I) = Z_1X_0
+   \begin{aligned}
+   X_0Z_1 &= (X\otimes I)(I\otimes Z) \\
+   &= (XI)\otimes(IZ) = X\otimes Z \\
+   &= (IX)\otimes(ZI) \\
+   &= (I\otimes Z)(X\otimes I) = Z_1X_0
+   \end{aligned}
    $$
 
-   The awkward pair $X$ and $Z$ never meet. On qubit 0 the product is
+   $X$ and $Z$ never meet. On qubit 0 the product is
    $X$ against $I$, and on qubit 1 it is $I$ against $Z$; multiplying by
    the identity commutes with everything. Their failure to commute is a
    fact about two operators acting on the *same* factor, which is a
-   situation this construction never creates. The engine's commutator
+   situation this construction never creates. Direct multiplication
    confirms $[X_0,Z_1]=0$ and $[X_0,Z_0]\ne0$, the second being the same
    two matrices reunited on one qubit.
 
@@ -340,13 +338,4 @@ $(Z_0,Z_1)$ is a complete set here.
   directly-verified fact, not specific to this example.
 - Measuring $Z_0$ on the Bell state $|\Phi^+\rangle$ and collapsing gives
   exactly the correlated outcome Bell States and Entanglement already
-  described qualitatively, now derived from this course's own
-  machinery.
-
-## The capstone this course has been building to
-
-<NextDiscovery>
-The [Operators, Observables & Measurement Challenge](/lessons/quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge) is a capstone
-synthesizing every idea from this course against the postulates it
-generalizes.
-</NextDiscovery>
+  described qualitatively, now derived from projectors and collapse.

@@ -15,7 +15,7 @@ export const queryLowerBoundVersusWallClockTime: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "An engineer runs unstructured search on real hardware. On the bench there is no black box: the marking step is a compiled circuit of roughly ten thousand gates that evaluates f and flips the sign of the marked basis state, and the diffusion step sitting in between has to be executed too. This lesson established Q₂(OR_N) = Θ(√N) twice over, by the adversary method and by the polynomial method. Explain (a) what that result is a statement about, given the way the model it was proved in defines an algorithm's cost, and (b) why it fixes no figure in seconds for this device, in either direction.",
+      "An engineer runs unstructured search on real hardware. On the bench there is no black box: the marking step is a compiled circuit of roughly ten thousand gates that evaluates $f$ and flips the sign of the marked basis state, and the diffusion step sitting in between has to be executed too. The bound $Q_2(\\mathrm{OR}_N) = \\Theta(\\sqrt{N})$ is proved twice over, by the adversary method and by the polynomial method. Explain (a) what that result is a statement about, given the way the model it was proved in defines an algorithm's cost, and ($b$) why it fixes no figure in seconds for this device, in either direction.",
     placeholder:
       "Name the single quantity the theorem bounds. Then say what the model charges an algorithm nothing for, why that exemption is what makes the proof possible, and what the same exemption costs you when you try to predict a duration on real hardware.",
   },
@@ -68,11 +68,11 @@ export const queryLowerBoundVersusWallClockTime: ConceptualProblem = {
     steps: [
       {
         description:
-          "The query model charges an algorithm for exactly one thing: calls to the oracle gate. Every other unitary between calls is free, unlimited, and allowed to depend arbitrarily on everything seen so far. $\\Theta(\\sqrt N)$ is therefore a statement about a count of oracle calls, and about nothing else.",
+          "The query model charges an algorithm for exactly one thing: calls to the oracle gate. Every other unitary between calls is free and unlimited. These unitaries are fixed in advance, independent of the input, and whatever the queries have revealed lives in the quantum state they act on. $\\Theta(\\sqrt N)$ is therefore a statement about a count of oracle calls, and about nothing else.",
       },
       {
         description:
-          "That exemption is not a simplification the proofs tolerate; it is what makes them possible. Both the adversary method and the polynomial method need to rule out every conceivable algorithm at once. Granting the algorithm unlimited free computation means the proof never has to reason about what that computation is: the adversary method only needs that one query moves a progress measure by a bounded amount, and the polynomial method only needs that one query raises the degree of the acceptance probability by at most one.",
+          "That exemption is not a simplification the proofs tolerate; it is what makes them possible. Both the adversary method and the polynomial method need to rule out every conceivable algorithm at once. Granting the algorithm unlimited free computation means the proof never has to reason about what that computation is: the adversary method only needs that one query moves a progress measure by a bounded amount, and the polynomial method only needs that one query raises the degree of each amplitude by at most one, and so the degree of the acceptance probability by at most two.",
       },
       {
         description:
@@ -80,11 +80,11 @@ export const queryLowerBoundVersusWallClockTime: ConceptualProblem = {
       },
       {
         description:
-          "The bound also carries a suppressed constant, so it does not even pin the count exactly for one $N$. This platform's own Grover helper puts the optimal iteration count at 3 for $N=16$, while the hand-computed $\\mathrm{ADV}(\\mathrm{OR}_{16})$ is 4, and $Q_2(f)=\\Omega(\\mathrm{ADV}(f))$ is consistent with that for any constant $c\\le3/4$. What the bound does establish is a growth rate that has no ceiling, so no fixed query count works for every $N$.",
+          "The bound also carries a suppressed constant, so it does not even pin the count exactly for one $N$. The success-maximizing Grover iteration count is 3 for $N=16$, while the hand-computed $\\mathrm{ADV}(\\mathrm{OR}_{16})$ is 4, and $Q_2(f)=\\Omega(\\mathrm{ADV}(f))$ is consistent with that for any constant $c\\le3/4$. What the bound does establish is a growth rate that has no ceiling, so no fixed query count works for every $N$.",
       },
     ],
     finalAnswer:
-      "Θ(√N) counts oracle calls and nothing else. All computation between queries is free in the model, and that exemption is exactly what lets one proof cover every conceivable algorithm. On real hardware the exemption is fiction and one query is a circuit of thousands of gates, so the gate cost of the oracle and the cost of the diffusion step would both have to be measured before any figure in seconds followed; the theorem sets neither a floor nor a ceiling on wall-clock time.",
+      "$\\Theta(\\sqrt{N})$ counts oracle calls and nothing else. All computation between queries is free in the model, and that exemption is exactly what lets one proof cover every conceivable algorithm. On real hardware the exemption is fiction and one query is a circuit of thousands of gates, so the gate cost of the oracle and the cost of the diffusion step would both have to be measured before any figure in seconds followed; the theorem sets neither a floor nor a ceiling on wall-clock time.",
   },
   explanation: {
     correctIdea:

@@ -1,6 +1,9 @@
 "use client";
 
-import { Fragment, useId, useMemo, useState } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { Segmented } from "@/components/figure/controls";
+import { Figure } from "@/components/figure/Figure";
+import { COLOR, STROKE } from "@/components/figure/spec";
 import { cn } from "@/lib/utils";
 
 export type StabilizerGeneratorEntry = {
@@ -10,39 +13,55 @@ export type StabilizerGeneratorEntry = {
   pattern: string;
 };
 
-type PauliChar = "I" | "X" | "Y" | "Z";
-
-const PAULI_STYLES: Record<PauliChar, string> = {
-  I: "text-muted-foreground",
-  X: "text-brand font-semibold",
-  Y: "text-warning font-semibold",
-  Z: "text-accent font-semibold",
-};
-
 /** Two single-qubit Pauli operators commute unless they're distinct and both non-identity. */
 function paulisCommute(a: string, b: string): boolean {
   return a === "I" || b === "I" || a === b;
 }
 
-/**
- * A single-qubit X or Z error at position `qubit` (1-indexed) anticommutes
- * with a Pauli string exactly when the string's character at that position
- * doesn't commute with the error — the only nonzero term in the usual
- * support-overlap parity sum, since a single-qubit error has weight 1.
- */
+/** A one-qubit error has weight 1, so only the character on that qubit decides. */
 function anticommutesWithError(pattern: string, qubit: number, errorType: "X" | "Z"): boolean {
-  const charAtQubit = pattern[qubit - 1] ?? "I";
-  return !paulisCommute(charAtQubit, errorType);
+  return !paulisCommute(pattern[qubit - 1] ?? "I", errorType);
+}
+
+/* "g1" as the lessons set it: an italic g with its number below. */
+function generatorName(label: string) {
+  const [, letter, number] = /^([a-z])(\d+)$/.exec(label) ?? [];
+  return letter ? (
+    <span className="font-serif">
+      <i>{letter}</i>
+      <sub>{number}</sub>
+    </span>
+  ) : (
+    label
+  );
+}
+
+/* A Pauli entry: crossed diagonals for X, level lines for Z, both for Y, and
+   the letter in a disc. No viewBox, so the letter stays 16px at both sizes. */
+function Tile({ pauli, patterns, marked, size }: { pauli: string; patterns: string; marked: boolean; size: string }) {
+  const fills = pauli === "Y" ? ["x", "z"] : [pauli.toLowerCase()];
+  return (
+    <svg
+      aria-hidden="true"
+      className={cn("mx-auto block", size)}
+      style={marked ? { outline: `${STROKE.curve}px solid ${COLOR.ink}`, outlineOffset: 1 } : undefined}
+    >
+      {fills.map((fill) => (
+        <rect key={fill} width="100%" height="100%" fill={`url(#${patterns}${fill})`} />
+      ))}
+      <rect width="100%" height="100%" fill="none" stroke={COLOR.ink} strokeWidth={2 * STROKE.outline} />
+      <circle cx="50%" cy="50%" r={8} fill={COLOR.panel} />
+      <text x="50%" y="50%" dy={5.5} textAnchor="middle" fill={COLOR.ink}>
+        {pauli}
+      </text>
+    </svg>
+  );
 }
 
 /**
- * Renders a set of stabilizer generators (Pauli strings, one row each) as a
- * qubit-by-qubit grid, then lets the reader pick any single-qubit X or Z
- * error and see live which generators anticommute with it (i.e. which
- * syndrome bits that error would flip) — generalizing a single worked
- * example to all `n * 2` single-qubit errors. Anticommutation is computed
- * from the generator patterns passed in, not hardcoded, so this component
- * works for any stabilizer code, not just the one it's first used on.
+ * Stabilizer generators as rows of Pauli entries, one column per qubit. The
+ * reader puts an X or Z error on a qubit and sees which checks read 1.
+ * Anticommutation is computed from the patterns passed in.
  */
 export function StabilizerTable({
   generators,
@@ -55,190 +74,190 @@ export function StabilizerTable({
   ariaLabel: string;
   defaultQubit?: number;
   defaultErrorType?: "X" | "Z";
-  /**
-   * Shifts only the *displayed* qubit numbers (column headers, qubit-picker
-   * buttons, and the live-announcement text) by subtracting this value —
-   * internal indexing into each generator's pattern string stays 1-indexed
-   * regardless. Defaults to 0 (labels shown as 1..n, matching the
-   * component's original 1-indexed convention); pass 1 for a 0-indexed
-   * qubit labeling (labels shown as 0..n-1).
-   */
+  /** Subtracted from the displayed qubit numbers: 1 gives 0-indexed labels. */
   qubitLabelOffset?: number;
 }) {
-  // `useId()` rather than a literal id string. Two instances of this figure
-  // on one page emitted duplicate ids, which is invalid HTML and leaves
-  // every reference ambiguous: an `id` lookup resolves to the first match in
-  // document order, so the second instance's references silently pointed at
-  // the first instance's element. Harmless while both are identical, wrong
-  // the moment they are not. Matches `ProjectionShadow`, which already does
-  // this.
-  const idBase = useId();
-  const numQubits = generators[0]?.pattern.length ?? 0;
-  const qubits = useMemo(() => Array.from({ length: numQubits }, (_, i) => i + 1), [numQubits]);
-
-  const [selectedQubit, setSelectedQubit] = useState(defaultQubit);
+  const patterns = `paulis-${useId().replace(/\W/g, "")}`;
+  const qubits = Array.from({ length: generators[0]?.pattern.length ?? 0 }, (_, i) => i + 1);
+  const [selected, setSelected] = useState(defaultQubit);
   const [errorType, setErrorType] = useState<"X" | "Z">(defaultErrorType);
 
-  const anticommutingLabels = generators
-    .filter((g) => anticommutesWithError(g.pattern, selectedQubit, errorType))
-    .map((g) => g.label);
+  const flipped = generators.filter((g) => anticommutesWithError(g.pattern, selected, errorType)).map((g) => g.label);
+  const names: ReactNode[] = flipped.map((label, i) => (
+    <span key={label}>
+      {i === 0 ? "" : i === flipped.length - 1 ? " and " : ", "}
+      {generatorName(label)}
+    </span>
+  ));
+  // Past four qubits the columns of a phone are under 44px, so buttons of their own take over.
+  const crowded = qubits.length > 4;
+  const tableWidth = 92 + qubits.length * 56;
+  const boxSize = crowded ? "size-6.5 @min-[32rem]:size-9" : "size-9";
+  // The error: a solid ink square with its letter.
+  const square = (q: number) => (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid place-items-center border",
+        boxSize,
+        q === selected ? "border-ink bg-ink text-panel" : "border-rule text-transparent"
+      )}
+    >
+      {errorType}
+    </span>
+  );
 
   return (
-    // `tabIndex={0}` on the scroll container. The stabilizer grid below is
-    // `auto repeat(numQubits, minmax(2.25rem, 1fr))` — 36px per qubit column
-    // plus the generator-label column — so the Steane code's seven qubits are
-    // ~290px and larger codes more, against a ~256px content box inside
-    // `panel-inset p-4` on a 320px phone. An `overflow-x-auto` div is
-    // focusable by default in no browser but Firefox, so a keyboard-only
-    // reader could read the first few Pauli columns of each generator and had
-    // no way to reach the rest of the pattern — which is the whole check the
-    // figure is for.
-    //
-    // The container does hold focusable elements (the qubit and error-type
-    // pickers), but they are NOT a substitute for this stop: those buttons sit
-    // in a `flex-wrap` row that wraps rather than overflows, so tabbing
-    // through them never scrolls the container, and the wide part — the grid —
-    // has no focusable content of its own at all. The extra stop is the only
-    // way to reach it, and it arrives already named by the `aria-label` above.
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      tabIndex={0}
-      className="not-prose space-y-4 overflow-x-auto panel-inset p-4"
+    <Figure
+      panel
+      className="not-prose"
+      caption="A check reads 1 when its generator anticommutes with the error: on that qubit the two letters differ and neither is I. Crossed lines mark X and level lines mark Z. Pick a qubit number to move the error."
     >
-      <div className="flex flex-wrap items-start gap-6">
-        <section aria-labelledby={`${idBase}-qubit-heading`}>
-          <h3 id={`${idBase}-qubit-heading`} className="tech-label">
-            Qubit
-          </h3>
-          <div role="group" aria-label="Qubit to error" className="mt-2 flex flex-wrap gap-1.5">
-            {qubits.map((q) => {
-              const active = q === selectedQubit;
-              return (
-                <button
-                  key={q}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedQubit(q)}
-                  className={cn(
-                    // `h-11 w-11` (44px), up from `h-8 w-8` (32px): this is
-                    // a row of up to n small round targets sitting right
-                    // next to each other, the worst case for a fingertip,
-                    // and 32px is under the WCAG 2.5.8 minimum. The border
-                    // is now unconditional so selecting a qubit doesn't
-                    // shrink its button by 2px and shuffle the row.
-                    "flex h-11 w-11 items-center justify-center rounded-full border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pillar focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                    active
-                      ? "border-pillar bg-pillar text-brand-foreground"
-                      : "border-border bg-surface text-muted-foreground hover:bg-surface-muted"
-                  )}
-                >
-                  {q - qubitLabelOffset}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section aria-labelledby={`${idBase}-error-heading`}>
-          <h3 id={`${idBase}-error-heading`} className="tech-label">
-            Error type
-          </h3>
-          <div role="group" aria-label="Error type" className="mt-2 flex gap-1.5">
-            {(["X", "Z"] as const).map((type) => {
-              const active = type === errorType;
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setErrorType(type)}
-                  className={cn(
-                    // `min-h-11` (44px) — the pill was ~28px tall, under the
-                    // WCAG 2.5.8 minimum — and the same unconditional border
-                    // and pillar-channel selected fill as the qubit picker
-                    // above and `PresetToggle`, so the three pill controls a
-                    // reader meets in this directory behave and look alike.
-                    "inline-flex min-h-11 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pillar focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                    active
-                      ? "border-pillar bg-pillar text-brand-foreground"
-                      : "border-border bg-surface text-muted-foreground hover:bg-surface-muted"
-                  )}
-                >
-                  {type}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      </div>
-
-      <div
-        className="inline-grid gap-px overflow-hidden rounded-(--radius-tight) border border-border bg-border"
-        style={{ gridTemplateColumns: `auto repeat(${numQubits}, minmax(2.25rem, 1fr))` }}
-      >
-        <div className="bg-surface px-2 py-2 text-xs font-semibold text-muted-foreground">g</div>
-        {qubits.map((q) => (
-          <div
-            key={`head-${q}`}
-            className={cn(
-              "flex items-center justify-center bg-surface px-2 py-2 font-mono text-xs font-semibold",
-              q === selectedQubit ? "text-brand" : "text-muted-foreground"
-            )}
-          >
-            {q - qubitLabelOffset}
-          </div>
-        ))}
-
-        {generators.map((g) => {
-          const rowAnticommutes = anticommutingLabels.includes(g.label);
-          return (
-            <Fragment key={g.label}>
-              <div
-                className={cn(
-                  "flex items-center bg-surface px-2 py-2 font-mono text-xs",
-                  rowAnticommutes ? "font-bold text-brand" : "text-foreground"
-                )}
-              >
-                {g.label}
+      <svg width={0} height={0} className="absolute" aria-hidden="true">
+        <defs>
+          <pattern id={`${patterns}x`} width={10} height={10} patternUnits="userSpaceOnUse">
+            <path d="M0 0L10 10M10 0L0 10" stroke={COLOR.ink} strokeWidth={STROKE.line} opacity={0.4} />
+          </pattern>
+          <pattern id={`${patterns}z`} width={10} height={6} patternUnits="userSpaceOnUse">
+            <path d="M0 3H10" stroke={COLOR.ink} strokeWidth={STROKE.line} opacity={0.55} />
+          </pattern>
+        </defs>
+      </svg>
+      <div role="group" aria-label={ariaLabel} className="@container font-sans">
+        {/* In a wide panel the choice and what it does stand beside the table. */}
+        <div
+          className="grid @min-[48rem]:grid-cols-[var(--table)_minmax(0,1fr)] @min-[48rem]:grid-rows-[auto_1fr] @min-[48rem]:gap-x-9"
+          style={{ "--table": `${tableWidth}px` } as CSSProperties}
+        >
+          <div className="pb-5 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1 @min-[48rem]:border-l @min-[48rem]:border-rule @min-[48rem]:pl-9">
+            <Segmented
+              label="Error type"
+              className="max-w-56"
+              options={[
+                { value: "X", label: "X error" },
+                { value: "Z", label: "Z error" },
+              ]}
+              value={errorType}
+              onChange={setErrorType}
+            />
+            {crowded && (
+              <div role="group" aria-label="Error on qubit" className="mt-4 @min-[32rem]:hidden print:hidden">
+                <p aria-hidden="true">Error on qubit</p>
+                <div className="mt-1 grid grid-cols-[repeat(4,2.75rem)] gap-2">
+                  {qubits.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      aria-pressed={q === selected}
+                      aria-label={`Qubit ${q - qubitLabelOffset}: put the error here`}
+                      onClick={() => setSelected(q)}
+                      className={cn("size-11 border border-ink font-semibold", q === selected && "bg-ink text-panel")}
+                    >
+                      {q - qubitLabelOffset}
+                    </button>
+                  ))}
+                </div>
               </div>
-              {g.pattern.split("").map((char, i) => {
-                const qubit = i + 1;
-                const isSelectedColumn = qubit === selectedQubit;
-                const pauli = (char as PauliChar) in PAULI_STYLES ? (char as PauliChar) : "I";
-                return (
-                  <div
-                    key={`${g.label}-${qubit}`}
-                    className={cn(
-                      "flex items-center justify-center bg-surface px-2 py-2 font-mono text-xs sm:text-sm",
-                      PAULI_STYLES[pauli],
-                      isSelectedColumn && rowAnticommutes && "bg-brand/10",
-                      isSelectedColumn && !rowAnticommutes && "bg-surface-muted/60"
+            )}
+          </div>
+          <table
+            className="w-full table-fixed border-collapse self-start border-y border-ink text-center @min-[48rem]:col-start-1 @min-[48rem]:row-span-2 @min-[48rem]:row-start-1"
+            style={{ maxWidth: tableWidth }}
+          >
+            <thead className="border-b border-ink">
+              <tr className="text-t1 text-ink-2">
+                <td className="w-7 @min-[32rem]:w-9" />
+                <th scope="colgroup" colSpan={qubits.length} className="pt-2 font-normal">
+                  qubit
+                </th>
+                <th scope="col" className="w-11 pt-2 font-normal @min-[32rem]:w-13">
+                  reads
+                </th>
+              </tr>
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">Generator</span>
+                </th>
+                {qubits.map((q) => (
+                  <th key={q} scope="col" className="p-0">
+                    {/* Buttons are not printed, so paper gets the number alone. */}
+                    <span className="hidden print:block">{q - qubitLabelOffset}</span>
+                    {crowded && (
+                      <span className="flex flex-col items-center gap-1 pt-1 pb-2 font-semibold @min-[32rem]:hidden print:hidden">
+                        {q - qubitLabelOffset}
+                        {square(q)}
+                      </span>
                     )}
-                  >
-                    {char}
-                  </div>
+                    <button
+                      type="button"
+                      aria-pressed={q === selected}
+                      aria-label={`Qubit ${q - qubitLabelOffset}: put the error here`}
+                      onClick={() => setSelected(q)}
+                      className={cn(
+                        "flex w-full flex-col items-center gap-1 pt-1 pb-2 font-semibold",
+                        crowded && "@max-[32rem]:hidden"
+                      )}
+                    >
+                      {q - qubitLabelOffset}
+                      {square(q)}
+                    </button>
+                  </th>
+                ))}
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {generators.map((g) => {
+                const reads = flipped.includes(g.label);
+                return (
+                  <tr key={g.label} className="border-t border-rule">
+                    <th scope="row" className={cn("py-2 text-left", reads ? "font-semibold" : "font-normal")}>
+                      {generatorName(g.label)}
+                    </th>
+                    {g.pattern.split("").map((pauli, i) => (
+                      <td key={i} className="p-0 py-2">
+                        {pauli === "I" ? (
+                          <span className="font-serif text-ink-2">I</span>
+                        ) : (
+                          <>
+                            <Tile pauli={pauli} patterns={patterns} marked={reads && i + 1 === selected} size={boxSize} />
+                            <span className="sr-only">{pauli}</span>
+                          </>
+                        )}
+                      </td>
+                    ))}
+                    <td className="p-0 py-2">
+                      <span
+                        className={cn(
+                          "mx-auto grid size-7 place-items-center rounded-full border-[1.75px] font-semibold leading-none",
+                          reads ? "border-fig-edge bg-fig-one text-fig-on-fill" : "border-ink"
+                        )}
+                      >
+                        {reads ? 1 : 0}
+                      </span>
+                    </td>
+                  </tr>
                 );
               })}
-            </Fragment>
-          );
-        })}
+            </tbody>
+          </table>
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className="pt-4 font-serif @min-[48rem]:col-start-2 @min-[48rem]:row-start-2 @min-[48rem]:border-l @min-[48rem]:border-rule @min-[48rem]:pt-0 @min-[48rem]:pl-9"
+          >
+            <i>{errorType}</i>
+            <sub>{selected - qubitLabelOffset}</sub>{" "}
+            {flipped.length === 0 ? (
+              "anticommutes with none of the generators, so no check reads 1. This code’s stabilizers cannot detect it."
+            ) : (
+              <>
+                anticommutes with {names}, flipping {flipped.length === 1 ? "that syndrome bit" : "those syndrome bits"}.
+              </>
+            )}
+          </p>
+        </div>
       </div>
-
-      {/* `aria-atomic="true"`. The sentence is a fixed frame around two
-          changing fragments, and picking a different qubit changes only the
-          digit after the Pauli letter. A role-less element's implicit
-          `aria-atomic` is `false`, so that press announced a bare number with
-          no verb and no generator list. Atomic re-reads the whole claim. */}
-      <p aria-live="polite" aria-atomic="true" className="text-sm text-foreground">
-        {errorType}
-        {selectedQubit - qubitLabelOffset} anticommutes with{" "}
-        {anticommutingLabels.length === 0
-          ? "none of the generators: this error is undetectable by this code's stabilizers."
-          : `exactly ${anticommutingLabels.length === 1 ? anticommutingLabels[0] : anticommutingLabels.join(", ")}, flipping ${
-              anticommutingLabels.length === 1 ? "that syndrome bit" : "those syndrome bits"
-            }.`}
-      </p>
-    </div>
+    </Figure>
   );
 }

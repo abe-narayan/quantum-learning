@@ -25,32 +25,32 @@ export const hhWithDephasingP0: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Running H then H (ideally identity) on |0⟩, with dephasing (λ=0.2) interleaved after each gate, what is the resulting P(0)?",
+    prompt: "Running H then H (ideally identity) on $|0\\rangle$, with a dephasing channel interleaved after each gate (it multiplies the off-diagonal coherence of the density matrix by $1-\\lambda$, with $\\lambda = 0.2$), what is the resulting $P(0)$?",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "If you answered the ideal value, you ignored the interleaved dephasing: the coherence present between the two H gates is partially destroyed, so P(0) must land below the noiseless result. This is the lesson's own worked example.",
+    incorrectFeedback: "If you answered the ideal value, you ignored the interleaved dephasing: the coherence present between the two H gates is partially destroyed, so $P(0)$ must land below the noiseless result. This is the noise-simulation lesson's worked example.",
     nearMisses: [
-      { value: 1, feedback: "1 is the noiseless result, since H·H = I. The interleaved dephasing damages the coherence that lives between the two Hadamards, so some weight leaks to |1⟩." },
-      { value: 0.8, tolerance: 0.005, feedback: "0.8 is the surviving coherence factor 1 − λ. P(0) is (1 + that factor)/2, since the second Hadamard turns the surviving X-coherence into a Z-population." },
-      { value: 0.5, feedback: "0.5 is full decoherence, what λ = 1 would give. At λ = 0.2 most of the coherence survives." },
+      { value: 1, feedback: "1 is the noiseless result, since $H\\cdot H = I$. The interleaved dephasing damages the coherence that lives between the two Hadamards, so some weight leaks to $|1\\rangle$." },
+      { value: 0.8, tolerance: 0.005, feedback: "0.8 is the surviving coherence factor $1 -\\lambda$. $P(0)$ is (1 + that factor)/2, since the second Hadamard turns the surviving X-coherence into a Z-population." },
+      { value: 0.5, feedback: "0.5 is full decoherence, what $\\lambda = 1$ would give. At $\\lambda = 0.2$ most of the coherence survives." },
     ],
   },
   hints: [
-    { text: "Without noise, H,H=I exactly, giving P(0)=1." },
-    { text: "With dephasing interleaved, the circuit no longer returns perfectly to |0⟩." },
-    { text: "Re-derive the lesson's worked example: only the coherence present between the two H gates gets damaged, and the surviving coherence fixes how far below one P(0) lands." },
+    { text: "Without noise, $H$,$H = I$ exactly, giving $P(0) = 1$." },
+    { text: "With dephasing interleaved, the circuit no longer returns perfectly to $|0\\rangle$." },
+    { text: "Re-derive the lesson's worked example: only the coherence present between the two H gates gets damaged, and the surviving coherence fixes how far below one $P(0)$ lands." },
   ],
   solution: {
-    steps: [{ description: "With dephasing (λ=0.2) interleaved after each H, P(0)≈0.9, not the ideal 1.0." }],
+    steps: [{ description: "With dephasing $(\\lambda = 0.2)$ interleaved after each H, $P(0) \\approx 0.9$, not the ideal 1.0." }],
     finalAnswer: "≈0.9",
   },
   explanation: {
     correctIdea: "This directly reproduces the lesson's central numerical demonstration of noise degrading an otherwise-perfect identity circuit.",
-    whyCorrect: "The two Hadamards would undo each other exactly, but they can only do so through the coherence that sits between them. Dephasing at λ = 0.2 shrinks that off-diagonal weight to 0.8 of its value, and P(0) = (1 + 0.8)/2 = 0.9 follows. runNoisyCircuit computes the same number.",
+    whyCorrect: "The two Hadamards would undo each other exactly, but they can only do so through the coherence that sits between them. Dephasing at $\\lambda = 0.2$ shrinks that off-diagonal weight to 0.8 of its value, and $P(0) = (1 + 0.8)/2 = 0.9$ follows. runNoisyCircuit computes the same number.",
     whyWrong: ["Answering exactly 1.0 would ignore the noise entirely: that's the no-noise (identity channel) case, not this dephasing scenario."],
   },
 };

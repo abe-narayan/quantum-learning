@@ -7,85 +7,232 @@ import {
   probabilityInsideBarrier,
 } from "@/lib/quantum/timeEvolution";
 import { barrierPotential, freeParticlePotential } from "@/lib/quantum/potentials";
-import { PRESETS, defaultParamValues, getPreset } from "../wavefunction-explorer/presets";
-import { DEFAULT_AUTOPLAY_FRAMES } from "../wavefunction-explorer/autoplayRun";
+import { defaultParamValues, getPreset } from "../wavefunction-explorer/presets";
+import { makeRun, measure, momentumSpectrum, parseLink, SPECS, startState, type Kind, type Spec, type State } from "../wavefunction-explorer/model";
 
 /**
- * What the Wavefunction Explorer actually puts on screen, checked against
- * closed-form physics rather than against the engine that produced it.
- *
- * The engine's own suites already prove the split-operator method is
- * unitary and that the closed-form eigenstates are what they claim to be.
- * What nothing covered is the *configurations this instrument can be driven
- * into*: eight presets, each with sliders, evaluated at their ends rather
- * than at the author's defaults.
+ * What the Wavefunction simulator puts on screen, checked against closed-form
+ * physics rather than against the engine that produced it, at the ends of its
+ * sliders and not only where it opens.
  */
 
-/**
- * The instrument's own automatic first playback. Imported rather than typed:
- * the budget now lives in `autoplayRun.ts` and a preset may override it (only
- * `tunneling` does). Every preset exercised in this file uses the default.
- */
-const AUTOPLAY_FRAMES = DEFAULT_AUTOPLAY_FRAMES;
+/** The opening state of a setup, then each slider alone at its two ends. */
+function extremes(kind: Kind): State[] {
+  const states = [startState(kind)];
+  for (const [key, spec] of Object.entries<Spec>(SPECS[kind])) {
+    for (const value of [spec.min, spec.max]) {
+      const state = startState(kind);
+      state.params[key] = value;
+      states.push(state);
+    }
+  }
+  return states;
+}
 
-describe("wavefunction explorer presets", () => {
-  it("starts every preset from a normalized state, at every slider extreme", () => {
-    for (const preset of PRESETS) {
-      const configurations = [defaultParamValues(preset)];
-      for (const param of preset.params) {
-        configurations.push({ ...defaultParamValues(preset), [param.key]: param.min });
-        configurations.push({ ...defaultParamValues(preset), [param.key]: param.max });
-      }
-      for (const params of configurations) {
-        const setup = preset.build(params);
-        expect(setup.psi0.norm(), `${preset.id} ${JSON.stringify(params)}`).toBeCloseTo(1, 9);
-        for (const amplitude of setup.psi0.amplitudes) {
-          expect(Number.isFinite(amplitude.re) && Number.isFinite(amplitude.im)).toBe(true);
+const corners = (params: Record<string, number>): State => ({
+  kind: "free-gaussian",
+  params: { ...startState("free-gaussian").params, ...params },
+});
+
+/* The square barrier's textbook transmission, averaged over the momenta of the
+   opening packet (width 3, so a spread of 1/6 in momentum). `above` is the part
+   of it that had more energy than the barrier, and so did not tunnel. */
+function transmitted(momentum: number, height: number, halfWidth: number) {
+  let through = 0;
+  let total = 0;
+  let above = 0;
+  for (let k = momentum - 2; k <= momentum + 2; k += 0.0005) {
+    const weight = Math.exp(-18 * (k - momentum) ** 2);
+    total += weight;
+    const energy = (k * k) / 2;
+    const gap = height - energy;
+    if (k <= 0) continue;
+    const q = Math.sqrt(2 * Math.abs(gap)) * 2 * halfWidth;
+    const wave = gap > 0 ? Math.sinh(q) : Math.sin(q);
+    const part = Math.abs(gap) < 1e-9 ? weight / (1 + height * 2 * halfWidth ** 2) : weight / (1 + (height * height * wave * wave) / (4 * energy * Math.abs(gap)));
+    through += part;
+    if (gap < 0) above += part;
+  }
+  return { through: through / total, above: above / through };
+}
+
+const name = (state: State) => `${state.kind} ${JSON.stringify(state.params)}`;
+
+describe("wavefunction simulator setups", () => {
+  it("keeps total probability at 1.0000 from the first frame to the last", () => {
+    for (const kind of Object.keys(SPECS) as Kind[]) {
+      for (const state of extremes(kind)) {
+        const run = makeRun(state);
+        for (const frame of [0, Math.round(run.last / 2), run.last]) {
+          const psi = run.psi(frame);
+          expect(measure(psi).total.toFixed(4), `${name(state)} frame ${frame}`).toBe("1.0000");
+          expect(momentumSpectrum(psi).total.toFixed(4), `${name(state)} momentum`).toBe("1.0000");
         }
       }
     }
+  }, 120_000);
+
+  it("never lets a packet reach the ends of the grid, where it would wrap around", () => {
+    const free = [-6, -0.2, 0, 0.2, 6].flatMap((momentum) =>
+      [0.5, 4].flatMap((width) => [-30, 0].map((center) => corners({ momentum, width, center }))),
+    );
+    const barrier: State[] = [1, 6].flatMap((momentum) =>
+      [0.5, 8].flatMap((barrierHeight) =>
+        [0.25, 3].map((barrierHalfWidth) => ({
+          kind: "tunneling" as const,
+          params: { momentum, barrierHeight, barrierHalfWidth },
+        })),
+      ),
+    );
+    for (const state of [...free, ...barrier]) {
+      const run = makeRun(state);
+      expect(probabilityNearGridEdges(run.psi(run.last)), name(state)).toBeLessThan(1e-3);
+    }
+  }, 120_000);
+
+  it("moves a free packet at p/m and spreads it as sigma(t)^2 = sigma^2 + (t/2 sigma)^2", () => {
+    const state = startState("free-gaussian");
+    const run = makeRun(state);
+    const { momentum, width, center } = state.params;
+    for (const frame of [50, run.last]) {
+      const t = frame * run.frameTime;
+      const stats = measure(run.psi(frame));
+      expect(stats.mean).toBeCloseTo(center + momentum * t, 6);
+      expect(stats.spread).toBeCloseTo(Math.hypot(width, t / (2 * width)), 6);
+      expect(momentumSpectrum(run.psi(frame)).mean).toBeCloseTo(momentum, 6);
+    }
   });
 
-  /**
-   * The number the "Analytical vs. numerical" panel puts an Error percentage
-   * on. It is computed from the FFT-based kinetic energy plus the
-   * position-space potential integral, so it is a genuinely independent
-   * route to E_n = n²π²/(2mL²) and to hbar*omega*(n+1/2), not a restatement
-   * of the closed forms the eigenstate presets are built from.
-   */
-  it("reproduces the closed-form energy level for every eigenstate preset at every slider extreme", () => {
-    const cases: { id: Parameters<typeof getPreset>[0]; params: Record<string, number>; tolerancePercent: number }[] = [
-      { id: "infinite-well-ground", params: { halfWidth: 2 }, tolerancePercent: 0.6 },
-      { id: "infinite-well-ground", params: { halfWidth: 7 }, tolerancePercent: 0.6 },
-      { id: "infinite-well-excited", params: { halfWidth: 2, n: 4 }, tolerancePercent: 0.6 },
-      { id: "infinite-well-excited", params: { halfWidth: 7, n: 1 }, tolerancePercent: 0.6 },
-      { id: "harmonic-ground", params: { omega: 0.5 }, tolerancePercent: 0.01 },
-      { id: "harmonic-ground", params: { omega: 3 }, tolerancePercent: 0.01 },
-      { id: "harmonic-excited", params: { omega: 0.5, n: 3 }, tolerancePercent: 0.01 },
-      { id: "harmonic-excited", params: { omega: 3, n: 1 }, tolerancePercent: 0.01 },
+  it("prints the closed-form energy of every level, to the printed digits", () => {
+    for (let n = 1; n <= 4; n++) {
+      for (const halfWidth of [2, 5, 7]) {
+        const run = makeRun({ kind: "infinite-well", params: { n, m: 2, share: 0, halfWidth } });
+        const exact = (n * n * Math.PI ** 2) / (2 * (2 * halfWidth) ** 2);
+        expect(run.energy(run.psi(0)).toFixed(4)).toBe(exact.toFixed(4));
+        // And the state on screen has that energy: its wavenumber is n pi / L.
+        const psi = run.psi(0);
+        const { x, dx } = psi.grid;
+        let kinetic = 0;
+        for (let i = 1; i < x.length; i++) {
+          kinetic += (psi.amplitudes[i].re - psi.amplitudes[i - 1].re) ** 2 / (2 * dx);
+        }
+        expect(kinetic).toBeCloseTo(exact, 3);
+      }
+    }
+    for (let n = 0; n <= 3; n++) {
+      for (const omega of [0.5, 1, 3]) {
+        const run = makeRun({ kind: "harmonic-level", params: { n, omega } });
+        for (const frame of [0, run.last]) {
+          expect(run.energy(run.psi(frame)).toFixed(2), `n ${n} omega ${omega}`).toBe((omega * (n + 0.5)).toFixed(2));
+        }
+        const before = run.psi(0).probabilityDensity();
+        const after = run.psi(run.last).probabilityDensity();
+        expect(Math.max(...after.map((p, i) => Math.abs(p - before[i])))).toBeLessThan(1e-3);
+      }
+    }
+  }, 60_000);
+
+  it("swings a coherent state like the classical particle, without changing its shape", () => {
+    const state = startState("harmonic-coherent");
+    const { x0, omega } = state.params;
+    const run = makeRun(state);
+    for (const frame of [40, 157, run.last]) {
+      const t = frame * run.frameTime;
+      const stats = measure(run.psi(frame));
+      expect(stats.mean).toBeCloseTo(x0 * Math.cos(omega * t), 3);
+      expect(run.ball(t).x).toBeCloseTo(stats.mean, 3);
+      expect(stats.spread).toBeCloseTo(1 / Math.sqrt(2 * omega), 3);
+    }
+    expect(run.energy(run.psi(run.last)).toFixed(2)).toBe((omega / 2 + (omega * omega * x0 * x0) / 2).toFixed(2));
+  });
+
+  it("repeats a mix of two well levels after 2 pi over their energy gap", () => {
+    const run = makeRun(startState("superposition"));
+    const gap = (3 * Math.PI ** 2) / 200;
+    expect(run.last * run.frameTime).toBeCloseTo((2 * Math.PI) / gap, 9);
+    const start = run.psi(0).probabilityDensity();
+    const half = measure(run.psi(run.last / 2));
+    const end = run.psi(run.last).probabilityDensity();
+    expect(Math.max(...end.map((p, i) => Math.abs(p - start[i])))).toBeLessThan(1e-9);
+    expect(half.mean).toBeCloseTo(-measure(run.psi(0)).mean, 9);
+  });
+
+  it("splits the opening barrier run into the lesson's 20% through, nearly all of it tunneled", () => {
+    const run = makeRun(startState("tunneling"));
+    expect(run.energy(run.psi(0)).toFixed(2)).toBe("2.01");
+    const { momentum, barrierHeight, barrierHalfWidth } = startState("tunneling").params;
+    const { near, far } = measure(run.psi(run.last), barrierHalfWidth);
+    // The closed-form rectangular barrier, averaged over the packet's momenta, gives 19.88%.
+    expect((100 * far).toFixed(1)).toBe("19.9");
+    expect((100 * near).toFixed(1)).toBe("80.1");
+    // It is the main example of tunneling, so what gets through must be tunneling.
+    expect(transmitted(momentum, barrierHeight, barrierHalfWidth).above).toBeLessThan(0.05);
+    // The energy that is printed is the energy the state keeps.
+    const setup = getPreset("tunneling").build(defaultParamValues(getPreset("tunneling")));
+    expect(run.psi(run.last).expectationEnergy(setup.potential)).toBeCloseTo(run.energy(run.psi(0)), 3);
+  });
+
+  it("runs a slow collision to its end, and agrees with the closed form there", () => {
+    const corners = [
+      // momentum, height, half-width, then the points of a percent allowed
+      [2, 3, 0.5, 0.05],
+      [2, 3, 1, 0.05],
+      [2, 3, 3, 0.1],
+      [1, 0.5, 0.25, 0.3],
+      [6, 8, 3, 0.1],
+      [5, 8, 3, 0.1],
     ];
-    for (const { id, params, tolerancePercent } of cases) {
-      const setup = getPreset(id).build(params);
-      expect(setup.analyticalEnergy).toBeDefined();
-      const numerical = setup.psi0.expectationEnergy(setup.potential, 1);
-      const percentError = (100 * Math.abs(numerical - setup.analyticalEnergy!)) / Math.abs(setup.analyticalEnergy!);
-      expect(percentError, `${id} ${JSON.stringify(params)}`).toBeLessThan(tolerancePercent);
+    for (const [momentum, barrierHeight, barrierHalfWidth, points] of corners) {
+      const run = makeRun({ kind: "tunneling", params: { momentum, barrierHeight, barrierHalfWidth } });
+      const { near, far } = measure(run.psi(run.last), barrierHalfWidth);
+      const at = `p=${momentum} V=${barrierHeight} a=${barrierHalfWidth}`;
+      expect(1 - near - far, at).toBeLessThan(1e-3);
+      expect(Math.abs(100 * far - 100 * transmitted(momentum, barrierHeight, barrierHalfWidth).through), at).toBeLessThan(points);
     }
+  }, 120_000);
+
+  it("ends a barrier run while the wave is still in the picture, which runs from -32 to 32", () => {
+    for (const momentum of [1, 2, 2.6, 4, 6]) {
+      for (const barrierHeight of [0.5, 3, 8]) {
+        for (const barrierHalfWidth of [0.25, 3]) {
+          const state: State = { kind: "tunneling", params: { momentum, barrierHeight, barrierHalfWidth } };
+          const run = makeRun(state);
+          const psi = run.psi(run.last);
+          const { density } = measure(psi);
+          const shown = psi.grid.x.reduce((sum, x, i) => (Math.abs(x) <= 32 ? sum + density[i] * psi.grid.dx : sum), 0);
+          expect(shown, name(state)).toBeGreaterThan(0.7);
+        }
+      }
+    }
+  }, 120_000);
+
+  it("can be tuned to let about half through by lowering the barrier", () => {
+    const state = startState("tunneling");
+    state.params.barrierHeight = 2;
+    const run = makeRun(state);
+    const { far } = measure(run.psi(run.last), state.params.barrierHalfWidth);
+    expect(far).toBeGreaterThan(0.4);
+    expect(far).toBeLessThan(0.55);
+  });
+});
+
+describe("links to the simulator", () => {
+  const open = (query: string) => parseLink(new URLSearchParams(query));
+
+  it("still opens the addresses written before the four setups", () => {
+    expect(open("wave_preset=infinite-well-excited&wave_params=%7B%22n%22%3A4%2C%22halfWidth%22%3A3%7D")?.params).toEqual(
+      { n: 4, m: 2, share: 0, halfWidth: 3 },
+    );
+    expect(open("wave_preset=superposition&wave_params=%7B%22n2%22%3A4%7D")?.params).toMatchObject({ m: 4, share: 50 });
+    expect(open("wave_preset=harmonic-excited")).toMatchObject({ kind: "harmonic-level", params: { n: 1 } });
+    expect(open("wave_preset=free-gaussian&wave_mode=momentum")?.view).toBe("momentum");
   });
 
-  it("keeps every eigenstate preset stationary through a full autoplay pass", () => {
-    for (const id of ["infinite-well-ground", "harmonic-ground", "harmonic-excited"] as const) {
-      const preset = getPreset(id);
-      const setup = preset.build(defaultParamValues(preset));
-      const evolver = new SplitOperatorEvolver(setup.grid, setup.potential, setup.dt, 1);
-      let psi = setup.psi0;
-      for (let frame = 0; frame < AUTOPLAY_FRAMES; frame++) psi = evolver.stepMultiple(psi, setup.stepsPerFrame);
-      expect(psi.norm(), `${id} norm`).toBeCloseTo(1, 9);
-      // |psi(t)|^2 unchanged is what "stationary" means, and the panel shows it as a fidelity.
-      expect(psi.overlapProbability(setup.psi0), `${id} fidelity`).toBeGreaterThan(0.99);
-      const energy = psi.expectationEnergy(setup.potential, 1);
-      expect(Math.abs(energy - setup.psi0.expectationEnergy(setup.potential, 1)), `${id} energy drift`).toBeLessThan(1e-6);
-    }
+  it("clamps values from outside a slider's range, and ignores a mangled one", () => {
+    expect(open("wave_preset=tunneling&wave_params=%7B%22momentum%22%3A99%7D")?.params.momentum).toBe(6);
+    expect(open("wave_preset=tunneling&wave_params=nonsense")).toMatchObject(startState("tunneling"));
+    expect(open("wave_preset=unknown")).toBeNull();
+    expect(open("")).toBeNull();
   });
 });
 
@@ -109,26 +256,15 @@ describe("periodic-box wrap detection", () => {
         break;
       }
       // Until the detector fires, the reported centre must still be moving
-      // forward, which is exactly the claim the narration makes.
+      // forward.
       expect(meanX).toBeGreaterThan(previousMeanX - 1e-9);
       previousMeanX = meanX;
     }
     expect(wrapped, "a momentum-6 packet must reach the box edge inside one autoplay pass").toBe(true);
 
-    // Norm is still exactly 1 after wrapping: the Norm readout gives no
-    // warning, which is why a separate detector is needed at all.
+    // Norm is still exactly 1 after wrapping: the norm gives no warning, which
+    // is why a separate detector is needed at all.
     expect(psi.norm()).toBeCloseTo(1, 9);
-  });
-
-  it("stays quiet for the whole autoplay pass at the free-particle preset's defaults", () => {
-    const preset = getPreset("free-gaussian");
-    const setup = preset.build(defaultParamValues(preset));
-    const evolver = new SplitOperatorEvolver(setup.grid, setup.potential, setup.dt, 1);
-    let psi = setup.psi0;
-    for (let frame = 0; frame < AUTOPLAY_FRAMES; frame++) {
-      psi = evolver.stepMultiple(psi, setup.stepsPerFrame);
-      expect(probabilityNearGridEdges(psi)).toBeLessThan(1e-3);
-    }
   });
 });
 
@@ -141,13 +277,15 @@ describe("tunneling phase detection", () => {
 
     // t = 0: the whole packet is left of the barrier and has never touched
     // it. That is not a reflection probability of 1.
-    expect(probabilityInsideBarrier(psi, setup.potential)).toBeLessThan(1e-4);
+    expect(1 - measure(psi, 1).near - measure(psi, 1).far).toBeLessThan(1e-4);
     expect(probabilityLeftAndRightOf(psi, setup.boundary!).right).toBeLessThan(1e-4);
 
     const phasesSeen = new Set<string>();
     for (let frame = 0; frame < 600; frame++) {
       psi = evolver.stepMultiple(psi, setup.stepsPerFrame);
-      const inside = probabilityInsideBarrier(psi, setup.potential);
+      // The barrier's edges are smoothed, so its potential is not zero outside it.
+      const { near, far } = measure(psi, 1);
+      const inside = 1 - near - far;
       const { left, right } = probabilityLeftAndRightOf(psi, setup.boundary!);
       expect(left + right).toBeCloseTo(1, 9);
       phasesSeen.add(inside > 1e-4 ? "crossing" : right > 1e-4 ? "settled" : "approaching");

@@ -3,7 +3,9 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Complex } from "@/lib/quantum/complex";
 import { tensorProduct, exchangeParticles } from "@/lib/quantum/identicalParticles";
 import { vectorToExchangeGrid } from "@/components/visualizations/ExchangeDiagram";
-import { ExchangeDiagramExplorer } from "@/components/visualizations/ExchangeDiagramExplorer";
+import { CollisionIdentity, ExchangeDiagramExplorer } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/identical-particles/indistinguishability"
@@ -39,17 +41,18 @@ export const exchangePresets = [
 export const lessonMeta = {
   title: "Indistinguishability",
   description:
-    "Two identical quantum particles cannot be tracked as 'particle 1' and 'particle 2': swapping their labels must leave every physical prediction unchanged, which forces the combined wavefunction to be either symmetric or antisymmetric under exchange.",
+    "Why swapping two identical particles can change a state only by its sign.",
   course: "identical-particles",
   module: "indistinguishability",
   order: 1,
   difficulty: "advanced",
   estimatedMinutes: 25,
+  symbols: ["classicalBall"],
   prerequisites: ["quantum-mechanics/approximation-methods/time-dependent-perturbation-theory"],
   objectives: [
     "Explain why quantum indistinguishability is stronger than classical 'looks the same'",
-    "Define the exchange operator P₁₂ and show its eigenvalues must be ±1",
-    "Build a two-particle product state and confirm it is (in general) neither a +1 nor a -1 exchange eigenstate",
+    "Define the exchange operator $P_{12}$ and show its eigenvalues must be ±1",
+    "Build a two-particle product state and confirm it is (in general) neither a +1 nor a −1 exchange eigenstate",
   ],
 };
 
@@ -57,45 +60,66 @@ export const lessonMeta = {
 Two classical billiard balls of the same mass and color are identical in every measurable property, yet you could in principle paint a tiny dot on one and track it. Two electrons cannot be told apart even in principle: there is no dot to paint, no trajectory to follow between measurements.
 </LessonHook>
 
-## Information nobody bothered to collect
+## Classical and quantum indistinguishability
 
-Classical indistinguishability is a statement about information nobody
-bothered to collect. Two billiard balls of the same mass and colour have
-distinct trajectories whether or not anyone follows them, and painting a
-dot on one would settle the matter without disturbing the physics.
+When two classical objects are called indistinguishable, that only means
+nobody bothered to collect the information that would tell them apart. Each
+one still follows its own trajectory. A quantum particle has no trajectory
+between measurements, so "which particle went where" is not information
+that exists and is hidden. It was never defined.
 
-Quantum mechanics offers no dot. Between measurements there are no
-trajectories to follow, so "which particle went where" is not information
-that exists and is hidden; it is information that was never defined. This
-lesson turns that sentence into an operator equation, and the equation
-turns out to constrain the allowed states of matter severely enough to
-explain why atoms have structure at all.
+A head-on collision shows the difference. Two classical balls
+<Sym name="classicalBall" /> can be numbered before they meet, and the numbers
+stay with them because each path is unbroken. Two quantum wave packets overlap
+in the middle, and on the way out nothing says which one came from which side.
+
+<CollisionIdentity ariaLabel="A head-on collision in two columns, time running downward. Left, two classical balls numbered 1 and 2 approach, touch and bounce apart, each on its own continuous path, so ball 1 is still on the left at the end. Right, the quantum density of the same event: two humps labeled from left and from right move together, merge into one hump twice as tall, and separate into two humps each marked with a question mark." />
+
+The fact that nothing can say which particle is which, written as an operator
+equation, constrains the allowed states of matter severely enough to explain
+why atoms have structure at all.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/a/af/Bose_Einstein_condensate.png"
+  src="/images/photos/bose-einstein-condensate.webp"
+  width={500}
+  height={329}
   alt="Three false-color snapshots of the velocity distribution of a rubidium atom cloud, showing a sharp peak emerging as the gas cools toward a Bose-Einstein condensate"
-  caption="The 1995 JILA velocity-distribution data confirming the first Bose-Einstein condensate: as the rubidium gas cools, atoms pile into the very same quantum state, something no collection of classically-trackable, individually-labelable particles could ever do. It is only possible because, as this lesson argues, identical quantum particles carry no 'which one is which' information to begin with."
+  caption="The 1995 JILA velocity-distribution data confirming the first Bose-Einstein condensate: as the rubidium gas cools, atoms pile into the very same quantum state while the gas is still warm compared with the spacing of its energy levels. Particles that could be tracked and labeled, counted classically, would at that temperature be spread over very many states. The difference comes from the exchange symmetry of identical bosons."
+  title="Bose Einstein condensate"
   credit="NIST / JILA / CU-Boulder"
   creditUrl="https://commons.wikimedia.org/wiki/File:Bose_Einstein_condensate.png"
   license="Public domain (U.S. federal government work)"
+  changes="resized"
 />
 
-## The swap operator, and what its square forces
-
-### The exchange operator
+## The exchange operator and its eigenvalues
 
 For a two-particle state $\psi(1,2)$ (particle 1 in some situation,
-particle 2 in another), define the **exchange operator**
-$P_{12}\psi(1,2)=\psi(2,1)$: it swaps which particle is "assigned" to
+particle 2 in another), define the **exchange operator** $P_{12}$ by
+
+<LabeledEquation labels={[
+  { term: "t-ip-p12", symbol: "P₁₂", text: "exchange operator", side: "above" },
+  { term: "t-ip-swapped", symbol: "ψ(2,1)", text: "the particles swapped", narrow: "swapped", side: "below" },
+]}>
+
+$$
+\term{t-ip-p12}{P_{12}}\,\psi(1,2) = \term{t-ip-swapped}{\psi(2,1)}
+$$
+
+</LabeledEquation>
+
+It swaps which particle is "assigned" to
 which single-particle state. Since the particles are physically
-identical, swapping them must leave every <Term id="observable">observable</Term> prediction unchanged:
-$|P_{12}\psi|^2=|\psi|^2$ everywhere. Note what this does *not* say. It
-leaves $P_{12}\psi$ free to differ from $\psi$ by a phase, and the next
-step is what pins that phase down.
+identical, swapping them must leave every <Term id="observable">observable</Term> prediction unchanged,
+so in particular $|P_{12}\psi|^2=|\psi|^2$ everywhere. That condition alone
+leaves $P_{12}\psi$ free to differ from $\psi$ by a phase, even one that
+varies from point to point. Taking $P_{12}\psi$ to be the same physical
+state as $\psi$, off by at most one constant phase, is a further step, and
+the argument below pins that constant down.
 
-### Why the eigenvalues are exactly ±1
+### Why the eigenvalues are ±1
 
-Applying $P_{12}$ twice returns the original labeling exactly:
+Applying $P_{12}$ twice returns the original labeling:
 $P_{12}^2\psi(1,2)=P_{12}\psi(2,1)=\psi(1,2)$, so $P_{12}^2=I$. If
 $\psi$ is an <Term id="eigenvalue-eigenvector">eigenstate</Term>, $P_{12}\psi=\lambda\psi$, then
 $P_{12}^2\psi=\lambda^2\psi=\psi$, forcing $\lambda^2=1$, so
@@ -105,39 +129,38 @@ it has to return the identity.
 
 Nature uses both. Particles with $\lambda=+1$ (symmetric wavefunctions)
 are **bosons**; those with $\lambda=-1$ (antisymmetric) are **fermions**.
-The next lesson connects the choice to spin.
+[Bosons & Fermions](/lessons/quantum-mechanics/identical-particles/bosons-and-fermions) connects the choice to spin.
 
 <Callout type="note">
-One step above is quieter than it looks. The argument shows that *if*
+One step above hides an assumption. The argument shows that *if*
 $\psi$ is an eigenstate of $P_{12}$ then $\lambda=\pm1$; that every
 physical state of identical particles must be such an eigenstate is an
-additional assumption, usually called the symmetrization postulate. It is
-not idle bookkeeping: in genuinely two-dimensional systems the exchange
-path cannot be undone by a continuous deformation, the $P_{12}^2=I$ step
-fails, and particles called anyons acquire arbitrary phases $e^{i\theta}$
-instead. Three-dimensional matter has only bosons and fermions.
+additional assumption, usually called the symmetrization postulate.
+Relabeling always squares to the identity, but in two-dimensional systems
+physically carrying one particle around another is more than a
+relabeling. A double exchange there cannot be undone by a
+continuous deformation, so it need not return the state to itself, and
+particles called anyons can pick up phases $e^{i\theta}$ other than $\pm1$
+when exchanged. Three-dimensional matter has only bosons and fermions.
 </Callout>
 
-### A generic product state is not an eigenstate
+### Is a product state an eigenstate?
 
 Given two single-particle states $|a\rangle,|b\rangle$ (built as
 ordinary vectors in some orbital basis), the plain product
 $|a\rangle\otimes|b\rangle$ (particle 1 in $a$, particle 2 in $b$) is
 *not*, in general, an eigenstate of $P_{12}$. Exchanging gives
-$|b\rangle\otimes|a\rangle$, a different vector whenever $a\neq b$, and
-an eigenstate must return as a multiple of itself.
+$|b\rangle\otimes|a\rangle$, and when $a$ and $b$ are different states that
+is neither the original <Term id="amplitude">amplitude</Term> vector nor its
+negative. An eigenstate has to come back as a multiple of itself. The
+symmetric and antisymmetric combinations built in
+[Bosons & Fermions](/lessons/quantum-mechanics/identical-particles/bosons-and-fermions)
+do, returning $+1$ or $-1$ times the input when their labels are swapped.
 
-This platform's `exchangeParticles` performs the swap on a combined
-<Term id="amplitude">amplitude</Term> vector. Applied to a plain tensor product it returns neither
-the original nor its negative; applied to `symmetrize(a,b)` or
-`antisymmetrize(a,b)` it returns exactly $+1$ and $-1$ times the input
-(both built in the next lesson).
-
-So the four-dimensional space of two-particle states in a
-two-state basis is not all available. Only the symmetric part is open to
-bosons and only the antisymmetric part to fermions, and a real pair of
-identical particles never occupies the rest of it. It is worth counting
-how much of the space that leaves.
+With a two-state basis, then, the four-dimensional space of two-particle
+states is not all available. Only the symmetric part is open to bosons and
+only the antisymmetric part to fermions, and a pair of identical particles
+never occupies the rest of it.
 
 <PredictBeforeReveal
   question="Two identical particles share a single-particle basis with just two states, so their combined space has four dimensions. How many of those four are open to a boson pair, and how many to a fermion pair?"
@@ -147,50 +170,50 @@ how much of the space that leaves.
     { label: "All 4 for bosons and 2 for fermions", value: "four-two" },
   ]}
   correctValue="three-one"
-  explanation="Write out the four basis products. |0⟩⊗|0⟩ and |1⟩⊗|1⟩ are already symmetric, and the remaining pair combines into one symmetric state (|0⟩⊗|1⟩ + |1⟩⊗|0⟩)/√2 and one antisymmetric state (|0⟩⊗|1⟩ − |1⟩⊗|0⟩)/√2. That is 3 symmetric against 1 antisymmetric, and the split is never even. Look at what the fermion count says: with two orbitals available, two identical fermions have exactly one state to be in, the one that uses both orbitals. Neither of them can double up. The Pauli exclusion principle is already visible in the dimension count, two lessons before it is named."
+  explanation="Write out the four basis products. $|0\rangle\otimes|0\rangle$ and $|1\rangle\otimes|1\rangle$ are already symmetric, and the remaining pair combines into one symmetric state $(|0\rangle\otimes|1\rangle  +|1\rangle\otimes|0\rangle)/\sqrt{2}$ and one antisymmetric state $(|0\rangle\otimes|1\rangle  -|1\rangle\otimes|0\rangle)/\sqrt{2}$. That is 3 symmetric against 1 antisymmetric, and the split is never even. With two orbitals available, two identical fermions have exactly one state to be in, the one that uses both orbitals, and neither can double up. The Pauli exclusion principle is already visible in the dimension count, before the next lesson names it."
 />
 
-## Why a product state describes nothing real
+## Why a product of two different states is not allowed
 
-Because a plain product state is not an exchange eigenstate, "particle 1
-in state $a$, particle 2 in state $b$" is not a physically meaningful
-description of two identical particles. Only the symmetric or
-antisymmetric combination is. The claim "you cannot track which particle
-is which" is not a limit on the observer; the state has no such fact in
+Because a plain product of two different states is not an exchange
+eigenstate, "particle 1 in state $a$, particle 2 in state $b$" is not a
+physically meaningful description of two identical particles. Only the symmetric or
+antisymmetric combination is. When we say you cannot track which particle
+is which, the limit is not in the observer. The state has no such fact in
 it to be read.
 
-The consequences are not subtle. Restricting to the symmetric subspace is
-what lets a gas of helium atoms condense into a single state, as in the
-photograph above; restricting to the antisymmetric subspace is what stops
-two electrons from doing the same, which is why atoms have shells and
-matter takes up space. Two lessons from here, both follow from the sign
-chosen in this section.
+Restricting to the symmetric subspace is what lets a gas of rubidium atoms
+pile into a single state, as in the images above. Restricting to the
+antisymmetric subspace is what stops two electrons from doing the same,
+which is why atoms have shells and matter takes up space. Both come down to
+the sign of the exchange eigenvalue.
 
 ## Checking that a product state fails the test
 
-**Confirm numerically that $|0\rangle\otimes|1\rangle$ is not an
-eigenstate of exchange, using a 3-dimensional single-particle basis
+**Show that $|0\rangle\otimes|1\rangle$ is not an eigenstate of
+exchange, using a 3-dimensional single-particle basis
 $\{|0\rangle,|1\rangle,|2\rangle\}$.**
 
-`tensorProduct(e0, e1)` gives the combined vector with a 1 in the "particle
-1 in state 0, particle 2 in state 1" slot; `exchangeParticles` on that
-vector gives the "particle 1 in state 1, particle 2 in state 0" vector.
+The product $|0\rangle\otimes|1\rangle$ is the combined vector with a 1 in
+the "particle 1 in state 0, particle 2 in state 1" slot; exchange turns
+it into the "particle 1 in state 1, particle 2 in state 0" vector.
 That is neither the original nor its negative, so the product state fails
-the eigenstate test outright.
+the eigenstate test.
 
-What the product state carries, and a valid two-identical-particle state
-cannot, is a fact about which particle is where. The grid below shows the
-single nonzero entry moving to a different cell, which is that spurious
-fact being displaced.
+This product state carries a fact about which particle is where, which a
+valid state of two identical particles cannot. In the grid below, the
+position of the single nonzero entry records which particle is in which
+orbital, and exchange moves it to a different cell, which changes that
+record.
 
-<InteractiveSection title="See which entry moves" description="Each grid's (row, column) entry is the amplitude for 'particle 1 in the row state, particle 2 in the column state'. Switch between a ≠ b, where exchange moves the 1 into a different cell and the state fails the eigenstate test, and a = b, where the 1 sits on the diagonal and does not move at all, making it a +1 eigenstate. That second case is practice question 3, and it is the one product state that happens to be legal.">
+<InteractiveSection title="See which entry moves" description="Each grid's (row, column) entry is the amplitude for 'particle 1 in the row state, particle 2 in the column state'. Switch between $a \ne b$, where exchange moves the 1 into a different cell and the state fails the eigenstate test, and $a = b$, where the 1 sits on the diagonal and does not move at all, making it a +1 eigenstate. A product with both particles in the same state is the one kind of product state that is legal, and only for bosons.">
   <ExchangeDiagramExplorer
     presets={exchangePresets}
-    ariaLabel="Two 3-by-3 coefficient grids side by side, before and after the exchange operator, with rows and columns labelled 0, 1, 2. In the a ≠ b preset the single entry of 1 starts at row 0, column 1, and afterwards sits at row 1, column 0: a different cell, so the state is not an eigenstate. In the a = b preset the single 1 starts at row 0, column 0, on the diagonal, and the after grid is identical to the before grid, so that state is an eigenstate with eigenvalue +1. Every other cell in both grids is zero."
+    ariaLabel="Two 3-by-3 coefficient grids side by side, before and after the exchange operator, with rows and columns labeled 0, 1, 2. In the a ≠ b preset the single entry of 1 starts at row 0, column 1, and afterwards sits at row 1, column 0: a different cell, so the state is not an eigenstate. In the a = b preset the single 1 starts at row 0, column 0, on the diagonal, and the after grid is identical to the before grid, so that state is an eigenstate with eigenvalue +1. Every other cell in both grids is zero."
   />
 </InteractiveSection>
 
-## Hard to tell apart is the weaker claim
+## Common mistakes about identical particles
 
 <Callout type="mistake">
 **Thinking indistinguishability just means "hard to tell apart in
@@ -201,14 +224,15 @@ physically meaningful state can carry "particle 1 vs particle 2"
 information at all.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming any two-particle wavefunction automatically has a definite
-exchange symmetry.** As the worked example shows, a bare product state
-$|a\rangle\otimes|b\rangle$ does not. Definite exchange symmetry is a
-special property that must be built in explicitly (next lesson).
+exchange symmetry.** As the worked example shows, a bare product
+$|a\rangle\otimes|b\rangle$ of two different states does not. Definite
+exchange symmetry is a special property that must be built in explicitly, as
+[Bosons & Fermions](/lessons/quantum-mechanics/identical-particles/bosons-and-fermions) does.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Show algebraically that $P_{12}^2=I$ follows directly from the
    definition $P_{12}\psi(1,2)=\psi(2,1)$.
@@ -223,25 +247,27 @@ special property that must be built in explicitly (next lesson).
    Now apply $P_{12}$ a second time, to $\phi$ rather than to $\psi$:
 
    $$
-   P_{12}^2\psi(1,2) = P_{12}\phi(1,2) = \phi(2,1) = \psi(1,2)
+   \begin{aligned}
+   P_{12}^2\psi(1,2) &= P_{12}\phi(1,2) \\
+   &= \phi(2,1) = \psi(1,2)
+   \end{aligned}
    $$
 
    The last step reads $\phi$'s defining relation with the labels
    interchanged. Since this holds for every $\psi$, the operator identity
    is $P_{12}^2=I$.
 
-   The step people skip is exactly the one named above. Writing
-   "$P_{12}\psi(2,1)=\psi(1,2)$" directly looks like the same thing and is
-   sloppy in a way that matters: $P_{12}$ acts on a function, not on a
-   particular set of arguments, so the rule has to be applied to whatever
-   function it is handed. Introducing $\phi$ makes that explicit and the
-   argument stops being a shuffle of symbols.
+   The step people skip is naming $\phi$. Writing
+   "$P_{12}\psi(2,1)=\psi(1,2)$" directly looks like the same thing, but it
+   is sloppy: $P_{12}$ acts on a function, not on a particular set of
+   arguments, so the rule has to be applied to whatever function it is
+   handed. With $\phi$ written out, the argument stops being a shuffle of
+   symbols.
 
-   Two consequences worth banking. $P_{12}$ is its own inverse, and since
-   it is also unitary (it permutes an orthonormal basis, preserving inner
-   products), $P_{12}^\dagger=P_{12}^{-1}=P_{12}$, so it is Hermitian too.
-   Being Hermitian is why it has real eigenvalues and an orthogonal
-   eigenbasis, which is what the next question makes use of.
+   It follows that $P_{12}$ is its own inverse. It is also unitary (it
+   permutes an orthonormal basis, preserving inner products), so
+   $P_{12}^\dagger=P_{12}^{-1}=P_{12}$, which makes it Hermitian too, with
+   real eigenvalues and an orthogonal eigenbasis.
 
    </details>
 
@@ -258,30 +284,35 @@ special property that must be built in explicitly (next lesson).
    From $P_{12}\psi=\lambda\psi$ and $P_{12}^2=I$:
 
    $$
-   \psi = P_{12}^2\psi = P_{12}(\lambda\psi) = \lambda^2\psi \implies \lambda^2 = 1 \implies \lambda = \pm1
+   \begin{aligned}
+   \psi &= P_{12}^2\psi = P_{12}(\lambda\psi) = \lambda^2\psi \\
+   &\implies \lambda^2 = 1 \implies \lambda = \pm1
+   \end{aligned}
    $$
 
-   Test a candidate to see the difference bite. Take
+   Try a candidate. Take
    $\lambda=e^{i\pi/3}$, which certainly has modulus $1$. Then
    $\lambda^2=e^{2i\pi/3}\neq1$, so applying the swap twice would return
    $e^{2i\pi/3}\psi$ rather than $\psi$, and the labels would not be back
    where they started. Only $\theta=0$ and $\theta=\pi$ survive.
 
-   Tracing where each condition came from is the real content here.
+   Now trace where each condition came from.
    Physical indistinguishability, $|P_{12}\psi|^2=|\psi|^2$, gives only
    $|\lambda|=1$: it permits any phase, because a phase is unobservable.
    What cuts the circle down to two points is the *operator* identity
-   $P_{12}^2=I$, which is a statement about the geometry of exchanging
-   labels twice in three-dimensional space, not about what is observable.
+   $P_{12}^2=I$, which holds for the relabeling $P_{12}$ by its
+   definition, in any number of dimensions. The physical assumption is that
+   exchanging two particles is nothing more than that relabeling.
 
-   And that is the step that fails in two dimensions, as the
-   note above flags. Confined to a plane, exchanging two particles twice
-   traces a loop that winds one around the other, and no continuous
-   deformation unwinds it, so $P_{12}^2\ne I$. The circle reopens and
-   arbitrary phases $e^{i\theta}$ become available. Those are anyons, and
-   the fact that they exist in real two-dimensional systems is the best
-   evidence that the $\pm1$ here was earned by an argument rather than
-   assumed.
+   That assumption is what fails in two dimensions, as the note above
+   says. Confined to a plane, physically carrying two particles around
+   each other twice winds one around the other, and no continuous
+   deformation unwinds it, so nothing forces the state to return to itself.
+   The phase $e^{i\theta}$ picked up in one exchange then need not square
+   to $1$. Particles like that are anyons, and they have been observed as
+   quasiparticles in two-dimensional electron systems. The restriction to
+   $\pm1$ is therefore a fact about three-dimensional space as much as
+   about algebra.
 
    </details>
 
@@ -296,62 +327,53 @@ special property that must be built in explicitly (next lesson).
    $|a\rangle\otimes|a\rangle$ to $|a\rangle\otimes|a\rangle$, the same
    vector, so it is returned as $+1$ times itself.
 
-   This is the one product state that is legal, and it is legal for a
-   reason worth stating: there is no fact about which particle is which to
-   displace, because both assignments are the same assignment. The
-   explorer above shows it as the entry sitting on the diagonal of the
-   coefficient grid, where the swap has nothing to move.
+   This is the one kind of product state that is legal, and only for bosons.
+   There is no fact about which particle is which to displace, because both
+   assignments are the same assignment. In the explorer above it is the
+   entry sitting on the diagonal of the coefficient grid, where the swap has
+   nothing to move.
 
-   Two payoffs follow immediately, and they are the whole of the next two
-   lessons in miniature.
-
-   Bosons can occupy the same state. $|a\rangle\otimes|a\rangle$ is
-   symmetric, hence available, which is what a Bose-Einstein condensate
-   does at scale: every atom in one single-particle state, the
-   photographed peak at the top of this lesson.
+   Bosons can share a state: $|a\rangle\otimes|a\rangle$ is symmetric and
+   therefore available. A Bose-Einstein condensate does this at scale, with
+   nearly every atom in one single-particle state, which is the peak in the
+   velocity images near the top of the page.
 
    Fermions cannot. Antisymmetrizing $|a\rangle$ with itself gives
    $\tfrac{1}{\sqrt2}(|a\rangle\otimes|a\rangle - |a\rangle\otimes|a\rangle)=0$,
-   the zero vector, which is not a state at all. The exclusion principle
-   is not an extra rule bolted on later; it is what antisymmetry says when
-   two labels coincide.
+   the zero vector, which is not a state at all. The exclusion principle is
+   what antisymmetry says when two labels coincide, so it needs no extra
+   rule.
 
    </details>
 
 4. Explain, in one sentence, why "particle 1 is in state $a$" is not a
    physically meaningful statement for two identical particles, using
-   this lesson's exchange-operator argument.
+   the exchange operator.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the only state that could express it, the product
-   $|a\rangle\otimes|b\rangle$, is not an eigenstate of $P_{12}$ and
-   therefore is not an allowed state of identical particles at all, while
-   every allowed state gives both particles the same amplitude to be found
-   in $a$, leaving no fact in the state for the sentence to be true of.
-
-   The distinction that keeps this from collapsing into "nothing can be
-   said" is worth drawing carefully, because it is where the idea usually
-   gets over-applied.
-
-   Meaningless: "particle 1 is in $a$." That is an assignment of labels to
-   states, and both the symmetric and antisymmetric combinations
+   The only state that would say it, the product
+   $|a\rangle\otimes|b\rangle$ with $b$ different from $a$, is not an
+   eigenstate of $P_{12}$, so it is not an allowed state, while the allowed
+   combinations
    $\tfrac1{\sqrt2}(|a\rangle\otimes|b\rangle\pm|b\rangle\otimes|a\rangle)$
-   spread their amplitude across both assignments with equal magnitude.
+   give the two assignments amplitudes of equal size.
 
-   Perfectly meaningful: "one particle is in $a$ and one is in $b$." That
-   is a statement about *occupation*, it is true of both combinations
-   above, and it survives exchange untouched. Measuring the two particles'
-   energies really does return $E_a$ and $E_b$; what no measurement
-   returns is which of the two is the one you would have called particle 1.
+   By contrast, "one particle is in $a$ and one is in $b$" is perfectly
+   meaningful. That is a statement about *occupation*, it is true of both
+   combinations above, and it survives exchange untouched. If $a$ and $b$ are
+   energy eigenstates, measuring the two particles' energies really does
+   return $E_a$ and $E_b$; what no measurement returns is which of the two is
+   the one you would have called particle 1.
 
-   Which is why the natural language for identical particles is occupation
+   That is why the natural language for identical particles is occupation
    numbers, "how many particles are in each single-particle state," a
    description in which the labels never appear and so cannot be asked
-   about. That reformulation is second quantization, and it exists mainly
-   to stop people writing down states like $|a\rangle\otimes|b\rangle$ in
-   the first place.
+   about. That reformulation is second quantization. It builds the exchange
+   symmetry in from the start, so a bare $|a\rangle\otimes|b\rangle$ with
+   $a\neq b$ cannot even be written down, and it also handles processes
+   that create or destroy particles.
 
    </details>
 
@@ -363,16 +385,7 @@ special property that must be built in explicitly (next lesson).
   on which identical particle is "labeled" which, a far stronger
   statement than classical indistinguishability.
 - The exchange operator $P_{12}$ satisfies $P_{12}^2=I$, forcing its
-  eigenvalues to be exactly $+1$ or $-1$.
+  eigenvalues to be $+1$ or $-1$.
 - A bare product state $|a\rangle\otimes|b\rangle$ is generally not a
-  $P_{12}$ eigenstate at all, confirmed directly by this platform's
-  `exchangeParticles` function, so it isn't, by itself, a valid state
-  of two identical particles.
-
-## Building the eigenstates the test demands
-
-<NextDiscovery>
-Up next, [Bosons & Fermions](/lessons/quantum-mechanics/identical-particles/bosons-and-fermions) builds the actual $+1$ and $-1$
-eigenstates explicitly (symmetrization and antisymmetrization) and
-verifies their eigenvalues directly.
-</NextDiscovery>
+  $P_{12}$ eigenstate at all, since swapping the labels gives a different
+  vector. By itself it isn't a valid state of two identical particles.

@@ -11,7 +11,7 @@ export const oxygen2pElectronCount: NumericProblem = {
     title: "How Many 2p Electrons Does Oxygen Have?",
     course: "identical-particles",
     lesson: "quantum-mechanics/identical-particles/multi-electron-atoms-introduction",
-    difficulty: "intermediate",
+    difficulty: "beginner",
     estimatedMinutes: 4,
     problemType: "numeric",
     tags: ["shell-filling"],
@@ -29,7 +29,7 @@ export const oxygen2pElectronCount: NumericProblem = {
     incorrectFeedback: "8 total, minus 2 (1s) minus 2 (2s), leaves the 2p count.",
     nearMisses: [
       { value: 6, feedback: "6 is the 2p subshell's full capacity, not oxygen's occupancy of it. Only 4 electrons are left once 1s and 2s are filled." },
-      { value: 2, feedback: "2 subtracts only one full subshell. Both 1s and 2s fill before 2p starts." },
+      { value: 2, feedback: "2 is the capacity of 1s, and also of 2s, taken alone. Both are full, so 2p receives what is left after removing both: 8 − 2 − 2." },
     ],
   },
   hints: [
@@ -43,11 +43,11 @@ export const oxygen2pElectronCount: NumericProblem = {
       { description: "2s: 2 more electrons (4 total so far)." },
       { description: "Remaining: 8-4=4 electrons go into 2p." },
     ],
-    finalAnswer: "4 (configuration 1s²2s²2p⁴, matching oxygen's known configuration)",
+    finalAnswer: "4 (configuration $1s^{2}2s^{2}2p^{4}$, matching oxygen's known configuration)",
   },
   explanation: {
     correctIdea: "This applies the worked example's carbon method to a different atom, using only the shell-filling logic (no lookup table needed).",
-    whyCorrect: "1s²2s²2p⁴ is oxygen's standard electron configuration, reproduced here purely from the fill-lowest-shells-first method.",
+    whyCorrect: "$1s^{2}2s^{2}2p^{4}$ is oxygen's standard electron configuration, reproduced here purely from the fill-lowest-shells-first method.",
     whyWrong: ["Forgetting that 1s and 2s are already full before 2p starts filling would misallocate the remaining electron count."],
   },
 };

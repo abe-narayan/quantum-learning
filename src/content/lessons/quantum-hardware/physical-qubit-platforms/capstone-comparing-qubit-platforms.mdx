@@ -1,46 +1,14 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { GraphDiagram } from "@/components/visualizations/GraphDiagram";
-import { HardwarePlatformSchematic } from "@/components/visualizations/HardwarePlatformSchematic";
+import { GraphDiagram, PlatformGallery, PlatformTimes } from "@/components/visualizations/lazy";
 
-export const gateBudgetFrames = [
-  {
-    paramLabel: "Superconducting: ~10 ns gate, ~10 μs coherence",
-    bars: [{ label: "Gate budget (10^n gates)", value: 3, caption: "~10³ gates" }],
-  },
-  {
-    paramLabel: "Trapped ion: ~10 μs two-qubit gate, ~1 s coherence",
-    bars: [{ label: "Gate budget (10^n gates)", value: 5, highlight: true, caption: "~10⁵ gates" }],
-  },
+export const platformTimes = [
+  { name: "Superconducting", gate: 1e-8, coherence: 1e-5, gateText: "10 ns", coherenceText: "10 μs" },
+  { name: "Spin qubits", gate: 1e-7, coherence: 1e-3, gateText: "100 ns", coherenceText: "1 ms" },
+  { name: "Neutral atoms", gate: 1e-6, coherence: 13, gateText: "1 μs", coherenceText: "13 s" },
+  { name: "Trapped ions", gate: 1e-4, coherence: 1, gateText: "100 μs", coherenceText: "1 s", twoQubit: true },
 ];
-
-export const coherenceSecondsByPlatform = [
-  { label: "Super-conducting", seconds: 1e-5, caption: "~10 μs" },
-  { label: "Spin qubits", seconds: 1e-3, caption: "~1 ms" },
-  { label: "Trapped ions", seconds: 1, caption: "~1 s" },
-  { label: "Neutral atoms", seconds: 13, caption: "~13 s", highlight: true },
-];
-export const coherenceTimeBars = coherenceSecondsByPlatform.map(({ label, seconds, caption, highlight }) => ({
-  label,
-  value: Math.log10(seconds) + 6,
-  caption,
-  highlight,
-}));
-
-export const gateSecondsByPlatform = [
-  { label: "Super-conducting", seconds: 1e-8, caption: "~10 ns (1-qubit)" },
-  { label: "Spin qubits", seconds: 1e-7, caption: "~100 ns (1-qubit)" },
-  { label: "Neutral atoms", seconds: 1e-6, caption: "~1 μs (1-qubit)" },
-  { label: "Trapped ions", seconds: 1e-5, caption: "~10 μs (2-qubit)", highlight: true },
-];
-export const gateTimeBars = gateSecondsByPlatform.map(({ label, seconds, caption, highlight }) => ({
-  label,
-  value: -Math.log10(seconds),
-  caption,
-  highlight,
-}));
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/physical-qubit-platforms/capstone-comparing-qubit-platforms"
@@ -49,7 +17,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Capstone: Comparing Qubit Platforms",
   description:
-    "No single platform wins on every axis: putting superconducting circuits, trapped ions, neutral atoms, photons, and spin qubits side by side on coherence time, gate speed, two-qubit gate fidelity, connectivity, and scalability makes the engineering tradeoff space visible at once.",
+    "Five kinds of qubit side by side: coherence, speed, fidelity, connectivity and scale.",
   course: "physical-qubit-platforms",
   module: "capstone-comparing-qubit-platforms",
   order: 1,
@@ -63,180 +31,145 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Nothing here wins outright">
-Five platforms, five sets of physics, and no row in the table below that beats the others on every column. What is left is an engineering decision, and this is where it gets made.
+<LessonHook>
+A trapped-ion qubit stays coherent for about 1 s, a superconducting qubit for about 10 μs. But the superconducting qubit runs a gate in about 10 ns, while the ion's two-qubit gate takes about 100 μs. Which would you build a computer from?
 </LessonHook>
 
-## Five Platforms, One Decision
+## Comparing the five platforms
 
-Superconducting circuits, trapped ions, <Term id="neutral-atoms">neutral atoms</Term>, photons and <Term id="spin-qubits">spin
-qubits</Term> each looked like the obvious answer inside their own lesson.
-That is what reading one platform at a time does to you. Set against
-each other on the same five axes, coherence time, gate speed, two-qubit
-gate fidelity, connectivity, and scaling path, they stop being five
-candidate answers and become one tradeoff surface.
+Put superconducting circuits, trapped ions, <Term id="neutral-atoms">neutral atoms</Term>, photons and <Term id="spin-qubits">spin
+qubits</Term> side by side on the same five axes (coherence time, gate
+speed, two-qubit gate fidelity, connectivity, and scaling path) and none
+of them beats the others on every one. Choosing between them is an
+engineering decision about which tradeoff you can live with.
 
-This capstone adds no new physics. The thing to watch as the table and
-the two charts below fill in is not which row comes out on top: it is
-which pair of columns keeps moving in opposite directions, because that
-pattern turns out to have a physical cause, and naming it is what lets
-you predict where a platform you have never met will sit.
+Coherence time and gate speed move in opposite directions. That pattern
+has a physical cause, and once you know it you can predict where a
+platform you have never met will sit.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/5e/QuEra_Aquila_Optical_Layout.jpg"
-  alt="The optical table and beam layout of QuEra's first-generation Aquila neutral-atom quantum computer"
-  caption="What five chapters of qubit physics have left out until now: the machine built around the qubits. This is the optical bench of a neutral-atom system, with no cryostat anywhere in it, because a tweezer array needs vacuum and stabilized lasers instead. Every row of the table below carries its own version of this bill, and Control & Readout is where it comes due."
-  credit="QuEra Computing, Inc., via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:QuEra_Aquila_Optical_Layout.jpg"
-  license="CC BY 4.0"
-/>
-
-## The Tradeoff Space, Side by Side
-
-Same five axes, five platforms, one table: this is what a decision
-between them rests on.
+## Comparison table
 
 | Platform | Coherence time | Gate speed | Two-qubit gate fidelity | Connectivity | Scaling path |
 |---|---|---|---|---|---|
-| Superconducting | ~microseconds | ~nanoseconds (fast) | ~99.5-99.9% | mostly nearest-neighbor | lithographic fabrication, many labs/companies actively scaling |
-| Trapped ions | ~seconds (long) | ~microseconds (slow) | ~99.9% (best published at or above 99.9%) | all-to-all within a trap | chain length limited; modular/networked traps an active research direction |
+| Superconducting | ~10-100 μs | ~nanoseconds (fast) | ~99.5-99.9% | mostly nearest-neighbor | lithographic fabrication, many labs/companies actively scaling |
+| Trapped ions | ~seconds (long) | ~tens to hundreds of microseconds (slow) | ~99.9% | all-to-all within a trap | chain length limited; modular/networked traps an active research direction |
 | Neutral atoms | ~seconds (long) | ~microseconds | ~99.5% | flexible, reconfigurable geometry | thousands of atoms already trapped (6,100 in one 2025 array); the largest current counts, though trapped-atom count is not yet gate-ready qubit count |
 | Photonic | effectively no decoherence in flight; loss-limited instead | very fast per operation | probabilistic fusion gates: succeed or fail heralded, a different regime from a fidelity spec | naturally networked (light travels) | strong for communication/networking; two-qubit gates remain the hard problem |
 | Spin qubits | intermediate to long (purified silicon) | ~10-100 ns | ~99%, best published above 99.5% | nearest-neighbor (dot-to-dot) | leverages existing semiconductor fabrication tooling; registers still around ten qubits |
 
-(These are representative orders of magnitude for illustrating the
-tradeoff space, drawn from published results through the mid-2020s, not
-specifications of any particular device; real numbers vary by
-generation and vendor, and continue to improve. Read every figure here
-as carrying an implicit date, and go looking for the current one before
-quoting any of them in an argument that matters. The
-fidelity column especially rewards that caution: it moves fastest, and
-the gap between a platform's best published result and its typical
-device is often wide. The photonic entry isn't a dodge: a fusion gate
-either succeeds or heralds its own failure, so "what fraction succeed"
-and "how faithful the survivors are" are two separate questions, and
-compressing them into one percentage would misrepresent the platform.)
+These are representative orders of magnitude from published results
+through late 2025, not specifications of any particular device. Real
+numbers vary by generation and vendor, and continue to improve, so check
+for a current figure before quoting one in an argument that matters. That
+goes most for fidelity, which moves fastest, and where the gap between a
+platform's best published result and its typical device is often wide. The
+photonic fidelity entry is different in kind because a fusion gate either
+succeeds or heralds its own failure. "What fraction succeed" and "how
+faithful the survivors are" are two separate questions, and one percentage
+would misrepresent the platform.
 
-The table's five rows are five physically distinct structures, not just
-five sets of numbers; each platform lesson's own schematic,
-side by side, makes that concrete:
+The five rows are five physically different structures:
 
-<div className="not-prose grid grid-cols-1 gap-4 [&>div]:min-w-0 sm:grid-cols-2 lg:grid-cols-3">
+<PlatformGallery />
 
-<div>
-<HardwarePlatformSchematic variant="superconducting" ariaLabel="Superconducting transmon qubit: an LC circuit with a Josephson junction replacing the inductor" />
-<p className="mt-1 text-center text-xs text-muted-foreground">Superconducting</p>
-</div>
-
-<div>
-<HardwarePlatformSchematic variant="trapped-ion" ariaLabel="Trapped ions: a linear chain of ions confined by RF electrodes, sharing a motional mode" />
-<p className="mt-1 text-center text-xs text-muted-foreground">Trapped ions</p>
-</div>
-
-<div>
-<HardwarePlatformSchematic variant="neutral-atom" ariaLabel="Neutral atoms: an optical tweezer array with a reconfigurable subset of traps loaded" />
-<p className="mt-1 text-center text-xs text-muted-foreground">Neutral atoms</p>
-</div>
-
-<div>
-<HardwarePlatformSchematic variant="photonic" ariaLabel="Photonic qubits: a single beam's polarization, viewed head-on as two perpendicular field-oscillation directions" />
-<p className="mt-1 text-center text-xs text-muted-foreground">Photonic</p>
-</div>
-
-<div>
-<HardwarePlatformSchematic variant="spin-qubit" ariaLabel="Spin qubits: an electron confined in a gate-defined quantum dot on a semiconductor substrate" />
-<p className="mt-1 text-center text-xs text-muted-foreground">Spin qubits</p>
-</div>
-
-</div>
-
-Five different physical mechanisms for the same underlying job (an
-isolated, controllable two-level system) is why the table above has no
-row that wins on every column: each structure's own geometry is what
-produces its particular coherence/speed/connectivity tradeoff.
-
-### Coherence time, on an actual log scale
-
-The table's "~microseconds" vs. "~seconds" entries aren't just different
-adjectives, they're different by up to six orders of magnitude. Plotting
-the representative numbers each platform's own lesson already worked
-with (bar height is $\log_{10}(\text{seconds})$, shifted up by 6 so every
-bar is positive; the caption on each bar is the real value) makes the
-size of that gap honest instead of ordinal:
-
-<BarChart
-  ariaLabel="Coherence time in seconds, log scale, across four platforms: superconducting around 10 microseconds, spin qubits around 1 millisecond, trapped ions around 1 second, neutral atoms around 13 seconds"
-  bars={coherenceTimeBars}
-  maxValue={8}
+<ExternalFigure
+  src="/images/photos/quera-aquila-optical-layout.webp"
+  width={1280}
+  height={961}
+  alt="An optical table packed with mirrors, lenses and mounts, lit blue and violet in a dark room"
+  caption="The optical table of QuEra’s first neutral-atom quantum computer. Laser light holds the atoms and drives them, so this platform spends its engineering on optics and vacuum and needs no dilution refrigerator."
+  title="QuEra Aquila Optical Layout"
+  credit="QuEra Computing, Inc., via Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:QuEra_Aquila_Optical_Layout.jpg"
+  license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="resized"
 />
 
-Read the top two bars as the same order of magnitude, not as a ranking.
-Their provenance is not matched. The neutral-atom figure is one specific
-published result, the 12.6 s hyperfine coherence of the 2025 Caltech
-tweezer array; the trapped-ion figure is the conservative round number
-this track's worked comparisons use, and single trapped ions have been
-held coherent for far longer than a second in dedicated experiments. The
-chart is honest about the six-order-of-magnitude gap between the
-solid-state platforms and the atomic ones, which is the point it exists
-to make. It is not evidence about which of the two atomic platforms
-holds a record.
+All five do the same job, making an isolated, controllable two-level
+system, by different physical mechanisms, and each structure's geometry
+produces its own tradeoff among coherence, speed, and connectivity. That
+is why no row wins on every column.
 
-<Term id="photonic-qubits">Photonic qubits</Term> aren't on this chart at all, deliberately. $T_1$/$T_2$
-decay is a *rate*, something that happens gradually and can be assigned a
-time constant; "no decoherence in flight" describes the absence of that
-gradual-decay mechanism entirely, not an unusually long rate the other
-four platforms also share. Forcing it onto this axis with some large placeholder number would
-misrepresent it as "just longer," when the Photonic Qubits lesson's whole
-point is that its dominant error (loss) has a different mathematical
-shape entirely.
+### Coherence and gate times on log scales
 
-### Gate speed, the same way
+The coherence times, from microseconds to seconds, differ by up to six
+orders of magnitude, while the gate times span about four. Plotting one time
+against the other, both on logarithmic axes, shows the two numbers and their ratio,
+the gate budget:
 
-Gate time spans just as many orders of magnitude, in the opposite
-direction from coherence: here a taller bar means *faster* (the value
-plotted is $-\log_{10}(\text{seconds})$), so the platforms that were tall
-on the coherence chart tend to be short here, and vice versa:
+$$
+N = \frac{T_{\text{coherence}}}{t_{\text{gate}}}
+$$
 
-<BarChart
-  ariaLabel="Gate speed across four platforms, log scale with taller meaning faster: single-qubit gate times for superconducting around 10 nanoseconds, spin qubits around 100 nanoseconds, and neutral atoms around 1 microsecond, plus the two-qubit entangling gate time for trapped ions around 10 microseconds"
-  bars={gateTimeBars}
-  maxValue={8}
-/>
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$N$</dt>
+<dd>is the number of gates that fit into one coherence time,</dd>
+<dt>$T_{\text{coherence}}$</dt>
+<dd>is how long the qubit keeps its state,</dd>
+<dt>$t_{\text{gate}}$</dt>
+<dd>is how long one gate takes.</dd>
+</dl>
+</div>
 
-One caution about reading this chart: the bars don't all measure the
-same kind of gate, and the captions say which is which. The
-superconducting, spin-qubit, and neutral-atom bars are *single-qubit*
-gate times; the trapped-ion bar is the platform's *two-qubit* entangling
-gate, because that shared-motion step is the operation that sets the
-platform's pace (the Trapped Ions lesson noted a single-qubit
-ion gate, a direct laser drive with no shared motion involved, runs
-considerably faster). Plotting the ion's defining bottleneck rather than
-its best case is the honest comparison, but only with the mismatch
-labeled.
+On these axes every point with the same $N$ lies on one straight line.
 
-Photonic is excluded here too, for a related but different reason: a
-passive polarization rotation has essentially no drive time at all, while
-the platform's real bottleneck, the probabilistic two-photon gate, isn't
-clocked the way a Rabi-driven pulse is. There's no single "gate time"
-number to plot for a gate that sometimes doesn't happen.
+<PlatformTimes points={platformTimes} />
 
-Lay the two charts side by side and the "no free lunch" pattern turns
-from assertion into arithmetic: superconducting and spin qubits sit
-at the fast end of the gate-speed chart and the short end of the
-coherence chart; trapped ions and neutral atoms sit at the opposite end
-of both. No platform is tall on both charts at once.
+Superconducting and spin qubits sit lower left, with fast gates and short
+coherence. Trapped ions and neutral atoms sit upper right. None of the four
+is both fast and long-lived.
 
-### Connectivity: a shared mode versus a redrawable map
+The points don't all measure the same kind of gate. The superconducting,
+spin-qubit and neutral-atom points use *single-qubit* gate times. The
+trapped-ion point uses the platform's *two-qubit* entangling gate, because
+that shared-motion step sets the platform's pace. A single-qubit ion gate, a
+direct laser drive with no shared motion, runs considerably faster. Using the
+bottleneck is still the fairer comparison, as long as the mismatch is
+labeled. The ion's 100 μs is a round value, and real machines spread widely
+around it, as the Trapped Ions lesson sets out.
 
-The table's <Term id="qubit-routing-swap-overhead">connectivity</Term> column hides two different
-mechanisms behind similar-sounding phrases. Trapped ions get all-to-all
-coupling for free from one shared vibrational mode; superconducting
-qubits get nearest-neighbor coupling from fixed, lithographically-drawn
-wires; neutral atoms get something in between, not an intrinsically
-richer graph, but a graph that can be *redrawn* between shots because
-each atom sits in its own independently-steerable tweezer:
+Don't rank the two atomic platforms from this chart. Their gate times are of
+different kinds, and their sources aren't matched. The neutral-atom coherence
+is one published result, the 12.6 s hyperfine coherence of the 2025 Caltech
+tweezer array. The trapped-ion figure is the conservative round number used in
+this track's worked comparisons, and single trapped ions have been held
+coherent for far longer than a second in dedicated experiments. The
+superconducting 10 μs is this track's conservative round number too: good
+transmons of the mid-2020s reached about 100 μs, which moves that disc up to
+the $10^4$ line. The chart
+shows a gap of three to six orders of magnitude in coherence between the
+solid-state platforms and the atomic ones, and says nothing about which of the
+two atomic platforms holds a record.
 
-<div className="not-prose grid grid-cols-1 gap-4 [&>div]:min-w-0 sm:grid-cols-2 lg:grid-cols-3">
+<Term id="photonic-qubits">Photonic qubits</Term> aren't on this chart. $T_1$/$T_2$ decay is a *rate*,
+something that happens gradually and can be assigned a time constant. "No
+decoherence in flight" means that gradual mechanism is absent altogether,
+which is different from having a very long time constant like the atomic
+platforms. A large placeholder number would make it look merely longer,
+when its dominant error, loss, is a different kind of failure: it is
+counted per kilometer of flight instead of per second of waiting, and it
+removes the qubit instead of degrading it.
+
+Their gates don't fit either. A passive polarization rotation has
+essentially no drive time, while the platform's bottleneck, the
+probabilistic two-photon gate, isn't clocked the way a Rabi-driven pulse
+is. There's no single "gate time" to plot for a gate that sometimes doesn't
+happen.
+
+### Connectivity
+
+Similar phrases in the table's <Term id="qubit-routing-swap-overhead">connectivity</Term> column hide
+different mechanisms. Trapped ions get all-to-all coupling from one shared
+vibrational mode, and superconducting qubits get nearest-neighbor coupling
+from fixed, lithographically drawn wires. Neutral atoms fall in between.
+At any instant their graph is sparse, but it can be *redrawn*, between runs
+or partway through a circuit, because each atom sits in its own
+independently steerable tweezer:
+
+<div className="not-prose my-(--gap-figure) grid grid-cols-1 items-end gap-x-4 gap-y-8 sm:grid-cols-2 [&_figure]:my-0 [&>div]:min-w-0">
 
 <div>
 <GraphDiagram
@@ -253,9 +186,9 @@ each atom sits in its own independently-steerable tweezer:
     { from: "2", to: "3" },
     { from: "3", to: "4" }
   ]}
+  caption="Superconducting: fixed, nearest-neighbor"
   ariaLabel="Five superconducting qubits with edges only between adjacent neighbors: a fixed, lithographically-drawn nearest-neighbor graph"
 />
-<p className="mt-1 text-center text-xs text-muted-foreground">Superconducting: fixed, nearest-neighbor</p>
 </div>
 
 <div>
@@ -273,12 +206,12 @@ each atom sits in its own independently-steerable tweezer:
     { from: "2", to: "3" }, { from: "2", to: "4" },
     { from: "3", to: "4" }
   ]}
+  caption="Trapped ions: fixed, all-to-all"
   ariaLabel="Five trapped ions with an edge between every pair: fixed, all-to-all connectivity from the shared vibrational mode"
 />
-<p className="mt-1 text-center text-xs text-muted-foreground">Trapped ions: fixed, all-to-all</p>
 </div>
 
-<div className="space-y-2">
+<div>
 <GraphDiagram
   nodes={[
     { id: "0", x: 0.1, y: 0.5 },
@@ -290,8 +223,12 @@ each atom sits in its own independently-steerable tweezer:
   edges={[
     { from: "0", to: "1" }, { from: "1", to: "2" }, { from: "2", to: "3" }, { from: "3", to: "4" }
   ]}
+  caption="Neutral atoms, one layout"
   ariaLabel="The same five neutral atoms laid out as a straight line, one of two geometries shown"
 />
+</div>
+
+<div>
 <GraphDiagram
   nodes={[
     { id: "0", x: 0.5, y: 0.12 },
@@ -303,84 +240,61 @@ each atom sits in its own independently-steerable tweezer:
   edges={[
     { from: "2", to: "0" }, { from: "2", to: "1" }, { from: "2", to: "3" }, { from: "2", to: "4" }
   ]}
-  ariaLabel="The same five neutral atoms rearranged between shots into a star geometry centered on one atom"
+  caption="The same 5 atoms after moving them"
+  ariaLabel="The same five neutral atoms rearranged into a star geometry centered on one atom"
 />
-<p className="mt-1 text-center text-xs text-muted-foreground">Neutral atoms: the same 5 atoms, reconfigured between runs</p>
 </div>
 
 </div>
 
-The first two graphs are each one fixed structure; the third is the same
-five qubits shown in two different layouts, because the whole point of
-an optical-tweezer array is that its geometry isn't baked in at
-fabrication time the way the other two are.
+The first two graphs are each one fixed structure. The last two show the same
+five qubits in two layouts, because an optical-tweezer array's geometry
+isn't set at fabrication.
 
-### The general pattern: no free lunch
+### Isolation and gate speed
 
 <PredictBeforeReveal
-  question="Every lesson in this course isolated its qubit from the environment as strongly as possible to protect coherence. Based on the coherence and gate-speed charts above, what would you predict about a platform's gate speed if you pushed its environmental isolation even further?"
+  question="The atomic platforms in this course isolated their qubits from the environment very strongly to protect coherence. Based on the chart of coherence and gate times above, what would you predict about a platform's gate speed if you pushed its environmental isolation even further?"
   options={[
     { label: "It improves too: cleaner qubits take control better", value: "improve" },
     { label: "It stays put: isolation and coupling are separate knobs", value: "unrelated" },
-    { label: "It gets worse: the wall blocking noise blocks control", value: "worse" },
+    { label: "It gets worse: control has a harder time getting in", value: "worse" },
   ]}
   correctValue="worse"
-  explanation="This is the pattern underneath every row of the table above: trapped ions and neutral atoms isolate their qubits extremely well (seconds-long coherence) and pay for it with microsecond gates driven through comparatively weak mechanical or Rydberg coupling; superconducting and spin qubits accept noisier, shorter-lived qubits in exchange for the strong, fast coupling a solid-state circuit or gate voltage can provide directly. The same physical mechanism that keeps the environment out also keeps the control fields' coupling weak."
+  explanation="The same pattern runs under every row of the table above. Trapped ions and neutral atoms isolate their qubits extremely well (seconds-long coherence) and pay for it when two qubits have to interact: ions go through a weak mechanical coupling that typically takes tens of microseconds or more, and neutral atoms get a strong one only by lifting the qubit out of its protected states into a fragile Rydberg state. Superconducting and spin qubits accept noisier, shorter-lived qubits in exchange for the strong, fast coupling a solid-state circuit or gate voltage can provide directly. What keeps the environment out also makes a controlled coupling harder to get."
 />
 
-Every platform trades something for something else: superconducting
-qubits trade coherence for speed and fabrication maturity; trapped ions
-and neutral atoms trade gate speed for coherence and (for neutral atoms)
-flexible geometry; photons trade an entirely different error model
-(loss, not decoherence) for a much harder gate mechanism; spin qubits
-trade smaller, more standard fabrication for intermediate performance on
-every other axis. This isn't a temporary state of immaturity to be
-"solved." It reflects a physics tradeoff: strong environmental
-isolation, which improves coherence, tends to also weaken the coupling
-needed for fast gates.
+Beyond coherence and speed, neutral atoms get a flexible geometry.
+Photons swap decoherence for a different error, loss, and face a much
+harder gate mechanism. Spin qubits get small, standard fabrication and are
+intermediate on the other axes.
 
-## Choosing for a Specific Workload
+## Which platforms suit a long computation?
 
 **A research group needs to run a long calculation requiring many
 sequential gates, but connectivity between arbitrary qubits matters less
 than raw operation count. Which platform's tradeoff profile favors this?**
 
-Trapped ions or neutral atoms: both offer long coherence times, giving a
-large "gate budget" (as computed directly in the Trapped Ions lesson's
-worked example: $\sim10^5$ gates before decoherence dominates, versus
-$\sim10^3$ for a representative superconducting device), favoring
-platforms where coherence time, not raw gate speed, is the limiting
-resource for this specific priority.
+Trapped ions or neutral atoms. Both offer long coherence times and so a
+large "gate budget". In the Trapped Ions worked example, about $10^4$ gates
+fit before decoherence dominates, against about $10^3$ for a superconducting
+device at the conservative 10 μs. For this workload coherence time matters
+more than raw gate speed.
 
-<InteractiveSection title="Toggle between the two gate budgets" description="Slide between the two data points computed above: a representative superconducting device's ~10 ns gate and ~10 μs coherence time give a gate budget of ~10³ operations, while a trapped ion's much slower ~10 μs gate paired with its ~1 s coherence time gives ~10⁵, a factor of 100 more room despite each individual gate being roughly 1000 times slower. The bar height is the base-10 exponent (3 or 5), not the raw count, so both fit on one readable scale.">
-  <BarChartExplorer
-    frames={gateBudgetFrames}
-    sliderLabel="Platform"
-    ariaLabel="Gate budget comparison: superconducting device at roughly 10 to the 3 gates versus trapped ion at roughly 10 to the 5 gates, from this lesson's worked example"
-    maxValue={5}
-  />
-</InteractiveSection>
+In the chart above, those are the trapped-ion point on the $10^4$ line and
+the superconducting point on the $10^3$ line.
 
-## Looking for the Row That Wins Everything
+Coherence is only one ceiling. At the table's two-qubit fidelity of about
+99.9%, a trapped-ion gate fails about once in a thousand, and at 99.5% a
+neutral-atom gate fails about once in two hundred. Without error correction,
+gate error therefore limits the circuit first, at roughly a thousand
+two-qubit gates on the ions and a couple of hundred on the atoms.
 
-<Callout type="note">
-**Looking for a single "best" platform.** This lesson's comparison table
-has no row that wins on every column. The right platform depends on
-which axis a specific application needs most.
-</Callout>
-
-<Callout type="note">
-**Treating these numbers as fixed, permanent specifications.** Every
-platform's numbers have improved substantially over time and continue
-to; this table describes representative *orders of magnitude* and
-qualitative tradeoffs, not a snapshot to memorize as timeless fact.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. An application has to distribute entanglement between two
-   superconducting processors sitting in different buildings. Using this
-   lesson's table, which platform's entry suits the link itself, and what
+   superconducting processors sitting in different buildings. Using the
+   comparison table, which platform's entry suits the link itself, and what
    has to be added at each end before that link can attach to a
    superconducting processor at all?
 
@@ -393,36 +307,34 @@ qualitative tradeoffs, not a snapshot to memorize as timeless fact.
    encodes its qubit in something bolted to a chip, a trap or a
    refrigerator. A photon is in motion by its nature, its dominant error
    grows with distance flown rather than with time elapsed, and the
-   installed telecom fibre between two buildings was built around the
+   installed telecom fiber between two buildings was built around the
    wavelength where that loss is smallest.
 
-   It is worth being explicit about why the other rows' real strengths do
-   not help. A trapped ion's seconds-long coherence is a superb property
-   of a stationary qubit, and coherence does not transport a state
-   anywhere.
-   Superconducting qubits' nanosecond gates shorten the local circuits at
-   each end and leave the distance untouched. Spin qubits' density is a
-   fabrication property of an endpoint. All three are answers to a
-   different question.
+   The other rows' strengths don't help here. A trapped ion's
+   seconds-long coherence is a superb property of a stationary qubit, and
+   coherence does not transport a state anywhere. Superconducting qubits'
+   nanosecond gates shorten the local circuits at each end and leave the
+   distance untouched. Spin qubits' density is a fabrication property of an
+   endpoint. None of them moves a state from one building to the other.
 
-   **What has to be added: a transducer at each end.** This is the part
-   the table hides, and it is the hard part. A superconducting qubit's
+   **What has to be added: a transducer at each end.** The table leaves
+   this out, and it is the hard part. A superconducting qubit's
    excitation is a microwave photon at a few gigahertz, living inside a
    10 mK refrigerator. The link carries an optical photon at a few
-   hundred terahertz, at room temperature, in a fibre. Nothing connects
+   hundred terahertz, at room temperature, in a fiber. Nothing connects
    those two by default, so each processor needs a microwave-to-optical
    converter, and the return path needs the reverse.
 
    Microwave-to-optical transduction is an active research problem
    because current converters are lossy and add noise, and the
    architecture's entanglement-distribution rate is set by that step
-   rather than by the fibre. The fibre is the easy, solved part of this
+   rather than by the fiber. The fiber is the easy, solved part of this
    design. Note also that the conversion has to happen at the cold end
    and its own dissipation lands in the refrigerator's budget, which is
    the wiring-and-cooling problem the Control & Readout course takes up.
 
-   One structural point in the link's favour, since it changes the
-   protocol available. Photon loss is heralded: a detector that does not
+   One thing favors the link, because it changes the protocol available.
+   Photon loss is heralded: a detector that does not
    fire tells you the attempt failed. So entanglement distribution runs
    as repeat-until-success, and a lossy link costs rate rather than
    correctness. That is a much better failure mode than an error you
@@ -440,26 +352,29 @@ qualitative tradeoffs, not a snapshot to memorize as timeless fact.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because isolation and controllability are the same quantity read
-   twice. A qubit's coherence is protected by having only weak couplings
+   Because isolation and controllability tend to be set by the same coupling
+   strength. A qubit's coherence is protected by having only weak couplings
    to degrees of freedom outside itself, and your control field is a
-   degree of freedom outside itself. There is no filter that admits the
-   drive you want and rejects the bath you do not, because at the level
-   of the interaction they are the same kind of term.
+   degree of freedom outside itself. Filters help where the noise
+   arrives through a channel you know about, such as a Purcell filter on a
+   readout line, but no filter admits the drive you want and rejects the
+   whole bath, because at the level of the interaction they tend to be
+   the same kind of term.
 
-   **Trapped ions, worked through.** The qubit lives in two internal
+   **Trapped ions.** The qubit lives in two internal
    levels of a single atom, floating in ultra-high vacuum, physically
    touching nothing. Nothing in its surroundings couples to it, which is
    exactly why coherence reaches seconds. Now try to entangle it with
    another ion. There is no wire to run between them and no direct
-   interaction between two sets of internal atomic levels micrometres
+   interaction between two sets of internal atomic levels micrometers
    apart. The only channel available is indirect: the chain's collective
    mechanical motion, reached through laser sidebands. Excite it
    conditionally on one ion, sense it with the other. It works, and it
-   takes microseconds, because you are steering a qubit through its
-   own mechanical vibration rather than driving it directly.
+   typically takes tens to hundreds of microseconds, because you are steering
+   a qubit through its own mechanical vibration rather than driving it
+   directly.
 
-   **Superconducting circuits, the other end.** Two transmons can be
+   **Superconducting circuits** sit at the other end. Two transmons can be
    coupled by putting a capacitor between them, which is about as direct
    as coupling gets, and the gates take tens of nanoseconds. The same
    circuit is embedded in a real solid: amorphous oxide near the
@@ -467,81 +382,66 @@ qualitative tradeoffs, not a snapshot to memorize as timeless fact.
    out to room-temperature electronics. Every one of those is a channel
    too, and $T_1$ comes out in microseconds, drifting between
    calibrations as two-level-system defects move around. The strong
-   coupling that makes the gate fast is not accidentally accompanied by
-   the loss; it is the same accessibility.
+   coupling that makes the gate fast and the loss come from the same
+   accessibility.
 
-   **Neutral atoms make the tradeoff explicit rather than implicit.**
-   Their gate mechanism is to promote an atom to a Rydberg state, whose
-   enormous orbit interacts strongly with a neighbour. That is
-   deliberately making the qubit far less isolated, for the duration of
-   the gate and no longer. The Rydberg state's radiative lifetime and its
-   sensitivity to stray fields are the bill, and it arrives exactly when
-   the coupling is used. Nowhere is the tradeoff clearer: the platform
-   buys coupling by temporarily giving up isolation, and pays in fidelity
-   for the window it is given up.
+   **Neutral atoms** show the tradeoff most plainly. Their gate mechanism is
+   to promote an atom to a Rydberg state, whose enormous orbit interacts
+   strongly with a neighbor. That deliberately makes the qubit far less
+   isolated, for the duration of the gate and no longer. The price is the
+   Rydberg state's radiative lifetime and its sensitivity to stray fields,
+   paid while the coupling is in use. The platform gets coupling by giving
+   up isolation for a while, and pays for that window in fidelity.
 
-   The wrong turn is imagining that better shielding would let you have
-   both, that with enough engineering you could block the noise and leave
-   the control channel open. Shielding does help, and it is why filtered,
-   attenuated coaxial lines and magnetic shields exist. But it addresses
-   noise arriving *through a specific channel you already knew about*.
-   The tradeoff described here is about the qubit's intrinsic coupling
+   Better shielding doesn't get you both. Shielding does help, and it is why
+   filtered, attenuated coaxial lines and magnetic shields exist, but it
+   deals with noise arriving *through a specific channel you already knew
+   about*. The tradeoff here is set by the qubit's intrinsic coupling
    strength to the outside world, and that number appears in both the
    decoherence rate and the gate rate.
 
    </details>
 
 3. If a new fabrication breakthrough dramatically improved superconducting
-   qubits' coherence time without changing anything else, would this
-   table's fundamental "no free lunch" pattern disappear? Why or why not?
+   qubits' coherence time without changing anything else, would the
+   table's "no free lunch" pattern (no platform wins on every axis)
+   disappear? Why or why not?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   No, and the reason is worth separating into two claims that get
-   confused with each other.
+   No.
 
    **The numbers would change, and that matters.** A superconducting
    device with, say, a millisecond of coherence at 10 ns gates would have
-   a $10^5$ gate budget, matching trapped ions while keeping gates a
+   a $10^5$ gate budget, ten times the trapped-ion figure, with gates ten
    thousand times faster. For a great many workloads that would settle
-   the platform question outright. Nothing in this lesson says such an
-   improvement is impossible; the lesson says the opposite, that every
-   platform's numbers have improved substantially and continue to, and
-   warns against reading the table as a permanent specification.
+   the platform question outright. Nothing rules out such an improvement.
+   Every platform's numbers have improved substantially and continue to,
+   which is why the table is not a permanent specification.
 
-   **The pattern would not disappear, because the table has five columns
-   and the pattern is about the whole surface.** Improving one cell in
-   one row does not produce a row that wins everywhere. Superconducting
-   connectivity would still be nearest-neighbour, fixed at fabrication
+   **The pattern would survive, because the table has five columns and the
+   pattern is about all of them.** Improving one cell in one row does not
+   produce a row that wins everywhere. Superconducting
+   connectivity would still be nearest-neighbor, fixed at fabrication
    time, so an algorithm needing arbitrary pairs would still pay SWAP
    routing that a trapped-ion chain does not. Neutral atoms would still
-   be the only row whose geometry can be redrawn between shots. Photons
+   have the most freely redrawn geometry. Photons
    would still be the only carrier that travels, so the networking
    argument of question 1 would be untouched. "No free lunch" is the
    claim that no row dominates every column, and one improved cell leaves
    that claim standing.
 
-   **Now the part that requires care, because the hypothesis is doing
-   real work.** The question says the improvement changes *nothing else*,
-   and the underlying claim of this lesson is a mechanism, not a
-   coincidence: strong isolation improves coherence and weakens the
-   coupling that fast gates need. A device that genuinely reached
+   **The question's assumption needs care.** It says the improvement changes
+   *nothing else*, and the pattern rests on a mechanism: strong isolation improves coherence and weakens the
+   coupling that fast gates need. A device that reached
    seconds of coherence *while keeping* nanosecond gates would be
    evidence against that mechanism, or at least evidence that it does not
-   bind as tightly as the current data suggests. So the honest answer is
+   bind as tightly as the current data suggests. So the answer is
    conditional. The mechanism has not been repealed by an improvement
    that leaves the coupling strength alone, but a platform that broke the
    isolation-versus-coupling link in a demonstrated way would be a real
    counterexample and should be treated as one.
-
-   The wrong turn is to treat "no free lunch" as a conservation law: some
-   metaphysical rule that every gain must be paid for, so improvement is
-   futile. That is not a physical statement and it is not what the lesson
-   argues. The argument is specific and falsifiable, about isolation and
-   coupling strength being two readings of one number, and the right
-   response to a breakthrough is to ask which number moved rather than to
-   assume something must have gotten worse.
 
    </details>
 
@@ -565,37 +465,38 @@ qualitative tradeoffs, not a snapshot to memorize as timeless fact.
    reaches inside the blockade radius, so at any instant the coupling
    graph is whatever the current arrangement of the tweezers makes it,
    which is sparse. What the platform buys instead is the ability to
-   *choose that sparse graph* and to change it between runs, because
-   every atom sits at its own separately steerable focus.
+   *choose that sparse graph* and to change it, between runs or in the
+   middle of a circuit, because every atom sits at its own separately
+   steerable focus.
 
-   **The difference, stated sharply.** Ions have a fixed graph that
-   happens to be complete. Atoms have a sparse graph that happens to be
-   redrawable. Those are not the same advantage and they do not have the
-   same cost.
+   **The difference.** Ions have a fixed graph that is complete. Atoms have
+   a sparse graph that can be redrawn. Those are different advantages with
+   different costs.
 
    The ion's version is free within a shot and degrades with size: more
    ions in one trap means more motional modes, crowded closer together,
    more spectator modes for the drive to touch by accident, and more
    heating, so fidelity and speed both fall as the chain grows.
 
-   The atom's version costs time rather than fidelity. Rearranging the
-   array happens between shots, and it is slow compared with the gates,
-   so a large neutral-atom machine can return fewer shots per second than
-   a small superconducting chip. Nothing degrades inside the shot; you
-   simply wait between them.
+   The atom's version costs time. Moving atoms takes far longer than a
+   gate, whether it sets up the array before a run or brings two qubits
+   together inside a circuit. Loading a fresh array also slows the shot
+   rate, so a large neutral-atom machine can return fewer shots per second
+   than a small superconducting chip.
 
-   The consequence for a compiler is the practical version of this.
-   Against ions there is no routing problem: every logical pair maps to a
-   physical pair. Against atoms there is a routing problem, but the
-   compiler has a primitive no chip-based platform offers, which is to
-   physically move a qubit instead of SWAPping its state along a chain.
+   A compiler sees the difference directly. Within a single ion chain there is no routing problem: every logical
+   pair maps to a physical pair (larger ion machines split the ions
+   across several trap zones and transport them between). Against atoms
+   there is a routing problem, but the compiler can physically move a
+   qubit instead of SWAPping its state along a chain, something ion
+   processors with several trap zones can also do and a superconducting
+   chip cannot.
 
-   The wrong turn is reading "reconfigurable" as a synonym for
-   "all-to-all," which quietly upgrades the atom row into the ion row.
-   Redrawable is strictly weaker inside any one circuit. It is also worth
-   not crediting superconducting qubits with either mechanism: their
-   graph is drawn in lithography, so it is neither complete nor
-   changeable afterwards, which is why the routing overhead the
+   Don't read "reconfigurable" as "all-to-all". At any instant only atoms
+   within the blockade radius can interact, and reaching a distant partner
+   takes the time of a move. Superconducting qubits have neither
+   mechanism: their graph is drawn in lithography, so it is neither complete
+   nor changeable afterwards, which is why the routing overhead the
    Quantum Software track develops falls hardest on that platform.
 
    </details>
@@ -606,21 +507,8 @@ qualitative tradeoffs, not a snapshot to memorize as timeless fact.
 
 - Comparing coherence time, gate speed, two-qubit gate fidelity,
   connectivity, and scalability side by side shows every platform
-  trading strength on one axis for weakness on another; no platform
-  dominates across the board.
-- This reflects a physical tradeoff (isolation vs. coupling strength),
-  not immature engineering that will resolve itself.
+  trading strength on one axis for weakness on another.
+- The tradeoff has a physical source (isolation vs. coupling strength),
+  beyond immature engineering.
 - Application priorities (raw gate count vs. fast iteration vs.
   networking) should drive platform choice, not a single "best" ranking.
-
-## Platforms as Moving Targets
-
-<NextDiscovery>
-None of these five platforms has appeared, in this course, as anything
-more than the physics inside a vacuum chamber or a cryostat. **Control &
-Readout** is where that changes: cryogenics, control electronics, and
-calibration, the classical engineering that drives and reads out the
-qubits described here, one layer deeper into whichever platform
-a reader is most drawn to. **Physical Qubit Platforms** closes on that
-note.
-</NextDiscovery>

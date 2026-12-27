@@ -1,75 +1,62 @@
-"use client";
-
-import { MatrixCellGrid, type MatrixCell } from "./MatrixGrid";
-import { useFrameIndex } from "./useFrameIndex";
-import { PresetToggle } from "./PresetToggle";
-
-export type MatrixPanel = {
-  label?: string;
-  cells: MatrixCell[][];
-  highlightDiagonal?: boolean;
-};
+import { Figure } from "@/components/figure/Figure";
+import { MathText } from "@/components/ui/MathText";
+import { MatrixRow, type MatrixBasis, type MatrixPanel } from "./MatrixGrid";
+import { MatrixPresetSwitch } from "./MatrixPresetSwitch";
 
 export type MatrixPreset = {
-  /** Button text, e.g. "Standard basis {|0⟩, |1⟩}". */
+  /** Button text, with math between `$...$`. */
   label: string;
   panels: MatrixPanel[];
 };
 
+/** Past this many characters two choices no longer sit side by side on a phone. */
+const LONG_LABEL = 24;
+const length = (label: string) => label.replace(/\\[a-zA-Z]+|[$\\{}_^]/g, "").length;
+
 /**
- * `MatrixGrid` behind a discrete preset selector — the same idea as the
- * simulators' "state presets" button row, generalized for any lesson that
- * wants to show how a claimed matrix relationship (completeness, M vs M†,
- * a tensor product) plays out for more than one concrete example. Cells
- * must already be plain data (`matrixToCells` from a real `Matrix`,
- * computed in the lesson's own MDX body) — a `Matrix` class instance can't
- * cross the server/client boundary this component sits on.
+ * `MatrixGrid` behind a choice of examples. A Server Component: every example
+ * is typeset at build time and the browser only switches between them. Cells
+ * are plain data (`matrixToCells` in the lesson's own MDX body).
  */
 export function MatrixGridExplorer({
   presets,
   ariaLabel,
-  digits = 2,
+  basis,
+  digits,
 }: {
   presets: MatrixPreset[];
   ariaLabel: string;
+  /** For every panel that does not name its own. */
+  basis?: MatrixBasis;
   digits?: number;
 }) {
-  const { index, setIndex, frame: preset } = useFrameIndex(presets);
+  const options = presets.map((preset) => ({
+    label: <MathText text={preset.label} />,
+    content: (
+      <MatrixRow
+        panels={preset.panels.map((panel) => ({ basis, ...panel }))}
+        digits={digits}
+        ariaLabel={ariaLabel}
+      />
+    ),
+  }));
+  const shape = ({ panels }: MatrixPreset) => panels.map((p) => `${p.cells.length}x${p.cells[0]?.length}`).join();
+  const oneShape = new Set(presets.map(shape)).size === 1;
+  const columns = presets.length > 4 ? "grid-cols-3 sm:grid-cols-6" : "";
+  const stack = presets.some((preset) => length(preset.label) > LONG_LABEL) ? "max-sm:grid-cols-1" : "";
 
   return (
-    <div className="not-prose space-y-4 panel-inset p-4">
-      {presets.length > 1 && (
-        <PresetToggle options={presets} index={index} onChange={setIndex} ariaLabel={ariaLabel} />
+    <Figure>
+      {options.length > 1 ? (
+        <MatrixPresetSwitch
+          label={ariaLabel}
+          options={options}
+          holdHeight={oneShape}
+          className={`not-prose mb-5 max-w-measure ${columns} ${stack}`}
+        />
+      ) : (
+        options[0].content
       )}
-      {/* `role="group"` + `tabIndex={0}`, not `role="img"` — same reasoning as
-          `MatrixGrid`, which this shares `MatrixCellGrid` with, and with one
-          extra edge: the composed label ends in `preset.label`, so `img` made
-          the preset toggle announce a new figure *name* while erasing the only
-          thing the toggle actually changes — the entries. A reader pressing
-          through "Standard basis" → "Hadamard basis" heard the caption change
-          and could never reach a single number that had changed with it.
-          `group` keeps that live label (still spoken on entry and on focus)
-          and gives the cells back.
-
-          The tab stop is not decorative: the panels are `minmax(3.5rem, 1fr)`
-          columns, so any 4×4 preset is 224px and wider presets more, against a
-          ~256px content box on a 320px phone, and `overflow-x-auto` is
-          keyboard-reachable by default only in Firefox. */}
-      <div
-        role="group"
-        aria-label={`${ariaLabel}: ${preset.label}`}
-        tabIndex={0}
-        className="flex flex-wrap items-start gap-6 overflow-x-auto"
-      >
-        {preset.panels.map((panel, i) => (
-          <div key={i} className="space-y-2">
-            {panel.label ? (
-              <p className="tech-label">{panel.label}</p>
-            ) : null}
-            <MatrixCellGrid cells={panel.cells} digits={digits} highlightDiagonal={panel.highlightDiagonal} />
-          </div>
-        ))}
-      </div>
-    </div>
+    </Figure>
   );
 }

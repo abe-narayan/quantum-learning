@@ -1,9 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazyRabiExplorer } from "@/components/simulators/rabi-explorer/LazyRabiExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { RydbergBlockadeDiagram } from "@/components/visualizations/RydbergBlockadeDiagram";
-import { HardwarePlatformSchematic } from "@/components/visualizations/HardwarePlatformSchematic";
+import { RydbergBlockadeDiagram, TweezerRearrangement } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { AnnotatedFigure } from "@/components/narrative/AnnotatedFigure";
 
 export const practiceProblems = getProblemMetaForLesson(
@@ -13,12 +12,12 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Neutral Atoms",
   description:
-    "Uncharged atoms held in place by focused laser light (optical tweezers) rather than electric fields: trading trapped ions' Coulomb-based confinement for a scheme that scales to thousands of individually-trapped atoms in reconfigurable 2D and 3D arrangements.",
+    "Uncharged atoms held in place by focused laser light, in arrays you can rearrange.",
   course: "physical-qubit-platforms",
   module: "neutral-atoms",
   order: 1,
   difficulty: "intermediate",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-hardware/physical-qubit-platforms/trapped-ions"],
   objectives: [
     "Explain how optical tweezers trap a neutral (uncharged) atom, in contrast to an ion trap's electric fields",
@@ -28,61 +27,59 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
-      note: "A 'Rydberg state' is a hydrogen-like high-n state named for this lesson's Rydberg energy unit; the same Eₙ=-13.6 eV/n² physics is why exciting an atom's outer electron to large n gives it the enormous, strongly-interacting orbit Rydberg blockade depends on.",
+      note: "A 'Rydberg state' is a hydrogen-like high-n state named, like the Rydberg energy unit, after Johannes Rydberg; the same Eₙ=-13.6 eV/n² physics is why exciting an atom's outer electron to large n gives it the enormous, strongly-interacting orbit Rydberg blockade depends on.",
     },
   ],
 };
 
-<LessonHook eyebrow="No charge, no repulsion, no limit">
-An uncharged atom feels no long-range Coulomb repulsion from its neighbors, which opens the door to a trapping scheme that scales to thousands of individually-addressable traps.
+<LessonHook>
+Trapped ions are held by their electric charge, and that same charge makes them repel each other, which limits how densely they can be packed into a single trap.
 </LessonHook>
 
-## Trapping Without Charge
+## Trapping without charge
 
-Trapped ions rely on the ion's electric charge, but that same charge
-means ions repel each other, limiting how densely they can be packed in
-a single trap. <Term id="neutral-atoms">Neutral atoms</Term> sidestep this entirely.
+<Term id="neutral-atoms">Neutral atoms</Term> don't have that problem. An uncharged atom feels no
+long-range Coulomb repulsion from its neighbors, which allows a trapping
+scheme that scales to thousands of individually addressable traps.
 
 <AnnotatedFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/5e/1225_site_cold_cesium_atom_array.png"
-  alt="A false-color fluorescence image of a 1225-site optical tweezer array holding laser-cooled cesium atoms, arranged in a square grid roughly 100 microns wide"
-  caption="A real optical tweezer array: 1,225 trap sites on a 3-micron pitch, holding laser-cooled cesium atoms whose fluorescence is imaged directly by camera. Each bright dot is a site that caught an atom, in the reconfigurable geometry this lesson describes."
+  src="/images/photos/1225-site-cold-cesium-atom-array.webp"
+  alt="A false-color fluorescence image of a 1225-site optical trap array holding laser-cooled cesium atoms, arranged in a square grid roughly 100 microns wide"
+  caption="An optical trap array of 1,225 sites on a 3-micron pitch, loaded with laser-cooled cesium atoms. The picture is an average of several camera images, so it shows where the sites are, not which were filled in any one run. This grid is fixed; the tweezer arrays described below can be rearranged."
   aspect="aspect-square"
   pins={[
-    { id: "atom", x: 29, y: 55, label: "One bright dot is one cesium atom, held at the focus of its own optical tweezer: a tightly focused laser beam the atom is drawn toward, since no net charge means no electric field can grip it." },
-    { id: "spacing", x: 57, y: 37, label: "Neighboring traps sit about 3 μm apart. That separation is the design knob for Rydberg blockade: atoms meant to entangle go inside the blockade radius, atoms meant to stay independent go outside it." },
-    { id: "extent", x: 6, y: 93, label: "The array's outer edge: 1,225 separately-steerable tweezers inside roughly 100 μm square, about the cross-section of a human hair. Because each trap is its own steerable laser focus, the whole geometry can be rearranged between experiments, or even mid-experiment." },
+    { id: "atom", x: 27.5, y: 55.3, label: "One bright dot is one trap site, seen in an average of several images. In this array the laser is tuned above the cesium resonance (blue-detuned), so each atom is pushed into a dark spot surrounded by light. A tweezer tuned below resonance does the reverse and pulls the atom to a bright focus. Either way the light acts on an induced dipole, and no net charge is needed." },
+    { id: "spacing", x: 57.4, y: 36.1, label: "Neighboring traps sit about 3 μm apart. Separation decides which pairs Rydberg blockade acts on: atoms meant to entangle go inside the blockade radius, and atoms meant to stay independent go outside it." },
+    { id: "extent", x: 4, y: 95, label: "The array's outer edge: 1,225 trap sites inside roughly 100 μm square, about the cross-section of a human hair. This grid is fixed by a patterned mask. Machines that rearrange atoms add separately steerable tweezers to move them." },
   ]}
+  title="1,225-site cold cesium atom array"
   credit="Preston Huft / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:1225_site_cold_cesium_atom_array.png"
   license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="cropped and resized"
 />
 
-## Tweezers, Arrays, and the Rydberg Blockade
+## Tweezers, arrays, and the Rydberg blockade
 
-### Optical tweezers: trapping without charge
+### Optical tweezers
 
 A neutral atom has no net charge for a static or oscillating electric
 field to grip the way an ion trap does. Instead, **optical tweezers**
-use a tightly focused laser beam: an atom is attracted toward the point
+use a tightly focused laser beam: with the light tuned below the atom's
+resonance (red-detuned), the atom is attracted toward the point
 of highest light intensity (a consequence of how an atom's induced
 electric dipole interacts with the light field), effectively pinning it
 at the beam's focus. Because each tweezer is just a separately-steerable
 focused laser spot, an experiment can create many independent traps
 arranged in essentially any 2D (or even 3D) pattern, a qualitatively
-different scaling path from a trapped-ion chain's fixed linear geometry:
-
-<HardwarePlatformSchematic variant="neutral-atom" ariaLabel="A 2D optical tweezer array with some traps loaded (filled) and others empty" />
-
-Each dot above is one independently-steerable tweezer; the filled ones
-show a real array can be loaded sparsely and arbitrarily, in whatever
-pattern your experiment calls for.
+different scaling path from a trapped-ion chain's fixed linear geometry.
 
 ### Reconfigurable arrays
 
 Since each atom sits in its own independently-controlled optical
-tweezer, the *entire array geometry* can be reconfigured between
-experiments (or even mid-experiment): atoms can be rearranged, and
+tweezer, the *entire array geometry* can be reconfigured, between
+experiments and even in the middle of one: atoms can be rearranged, and
 individual defects (a trap that failed to load an atom) can sometimes be
 corrected by moving a neighboring atom into the gap. This flexibility
 has let neutral-atom platforms scale to thousands of trapped atoms, the
@@ -91,104 +88,135 @@ trapped atoms and count computational qubits separately, though: an
 array that holds thousands of atoms is not yet an array that runs
 thousands of high-fidelity entangling gates.
 
-### Rydberg blockade: how two-qubit gates work
+<TweezerRearrangement />
+
+Recent processors also move atoms while a circuit is running. In a
+[2022 experiment](https://arxiv.org/abs/2112.03923), some atoms sat in fixed
+traps and others in movable ones. The machine brought chosen atoms together
+in pairs, ran a Rydberg gate on every pair at once, then moved the movable
+traps in parallel to make the next set of pairs. Two entangled atoms could be
+carried 110 μm apart in 300 μs without disturbing their entanglement. A
+[later processor with up to 280 atoms](https://arxiv.org/abs/2312.03982) had
+separate zones for storage, gates and readout, and shuttled atoms between
+them during the computation. It measured some atoms about 100 μm away from
+the rest, while the stored ones kept their quantum state.
+
+### Two-qubit gates with Rydberg blockade
 
 Neutral atoms don't have a shared mechanical mode the way trapped ions
-do, so they need a different trick for two-qubit gates. Instead,
-two-qubit gates typically use **Rydberg blockade**: briefly
-exciting an atom to a highly excited ("Rydberg") state, whose enormously
-large electron orbit creates a strong interaction with any *nearby*
-atom also being excited, strong enough to shift the neighbor's energy
-levels and prevent it from being excited to the same Rydberg state at
-the same time. This blockade effect, one atom's excitation
-conditionally suppressing its neighbor's, is what implements an
-entangling two-qubit gate, conceptually similar in spirit to Quantum
-Algorithms I's <Term id="cnot-controlled-gates">controlled-phase gates</Term>, with atomic physics here doing the
-work an abstract circuit element does there.
+do. Their two-qubit gates typically use **Rydberg blockade** instead. One atom
+is briefly excited to a highly excited ("Rydberg") state, whose
+enormously large electron orbit interacts strongly with any *nearby* atom
+that is also being excited, strongly enough to shift the neighbor's energy
+levels and keep it from being excited to the same Rydberg state at the
+same time. One atom's excitation conditionally suppressing its neighbor's
+is what implements an entangling two-qubit gate. It is similar in spirit
+to the <Term id="cnot-controlled-gates">controlled-phase gates</Term> of Quantum Algorithms I, with atomic
+physics doing the job of the abstract circuit element.
 
 <PredictBeforeReveal
-  question="Atom B starts well outside atom A's blockade radius r_b and gets dragged steadily closer. What happens to its ability to be excited to the Rydberg state as it crosses r_b?"
+  question="Atom B starts well outside atom A's blockade radius and gets dragged steadily closer. What happens to its ability to be excited to the Rydberg state as it crosses that radius?"
   options={[
-    { label: "It excites normally until r_b, then is suppressed inside", value: "threshold" },
+    { label: "It excites normally until the blockade radius, then is suppressed inside", value: "threshold" },
     { label: "It weakens gradually the whole way in, no sharp boundary", value: "gradual" },
     { label: "Distance from atom A doesn't affect atom B's excitation at all", value: "no-effect" },
   ]}
-  correctValue="threshold"
-  explanation="The blockade radius is a real distance threshold, not a gradual fade: outside r_b atom B excites to |r⟩ just like an isolated atom would, and inside r_b the interaction shifts its levels enough that the same laser can no longer reach |r⟩ at all. Drag the slider below across r_b and watch the crossover land right at the boundary."
+  correctValue="gradual"
+  explanation="The blockade radius marks a gradual crossover. The interaction between the two atoms grows as they approach, typically as $1/r^6$, and the blockade radius is the distance where it equals $\hbar\Omega$, the scale the exciting laser can bridge. Well outside it, atom B excites almost as an isolated atom would. Well inside it, the excitation is almost completely suppressed, and in between the suppression is partial. The sixth power makes the change steep, as the curve further down shows."
 />
 
-<RydbergBlockadeDiagram ariaLabel="Two neutral atoms: atom A excited to a Rydberg state with an enormously expanded orbital and a surrounding blockade radius; a separation slider moves atom B closer to or farther from atom A, crossing the blockade radius" />
-
-Atom A's expanded Rydberg orbital is what creates the blockade radius
-around it; atom B, sitting inside that radius, has its energy levels
-shifted enough that the same laser can no longer excite it to |r⟩. Its
-excitation attempt is suppressed, not merely weaker. The effect is
-strictly *distance-limited*:
-drag the slider above to pull atom B away from atom A and
-find the separation at which its excitation stops being suppressed and
-starts succeeding. That crossover, right at the blockade radius r_b, is
-the boundary a real Rydberg-blockade gate is engineered around: atoms
-meant to interact are placed inside it, and atoms meant to stay
-independent are placed outside it.
-
 The excitation step itself, driving an atom from its ground state up to
-the Rydberg state, is a laser resonantly coupling two atomic levels: the
-same two-level Rabi problem every other platform in this course uses to
-implement a <Term id="single-qubit-gates">single-qubit gate</Term>, just aimed at a different pair of levels
-here:
+the Rydberg state, is a laser resonantly coupling two atomic levels. It is
+the same two-level Rabi problem behind the <Term id="single-qubit-gates">single-qubit gates</Term> of
+superconducting qubits and trapped ions, aimed at a different pair of
+levels. With atom A already in the Rydberg state, atom B's transition is
+pushed off resonance by the interaction energy $V$, and the highest
+probability the laser can give atom B is
 
-<InteractiveSection title="Drive the ground-to-Rydberg transition" description="The transition being driven here is ground state to Rydberg state, the step a blockade gate opens with, and V plays the role of the exciting laser's Rabi frequency. Drive a full π-pulse on resonance first, then walk detuning off zero and read the achievable population ceiling again at each step. On this platform that ceiling is the gate: an atom the laser only half-excites neither reliably blockades its neighbour nor reliably stays out of the way, which is why the Rydberg laser's frequency stability is a gate-fidelity specification rather than a convenience.">
-  <LazyRabiExplorer />
-</InteractiveSection>
+$$
+P_{\max} = \frac{1}{1 + \left(V/\hbar\Omega\right)^2}
+$$
 
-## Reconfigurability as the Real Advantage
+where the shift depends on the separation $r$:
 
-Neutral atoms' central engineering advantage isn't raw speed, and it
-isn't per-qubit <Term id="coherence">coherence time</Term> alone. It's *scalable, flexible
-geometry*: the ability to lay out and rearrange large numbers of
-identical, naturally-uniform qubits (since, like trapped ions, they're
-real atoms, not fabricated devices that vary chip-to-chip).
+<LabeledEquation labels={[
+  { term: "na-v", symbol: "V", text: "shift from the neighbor", narrow: "shift", side: "above" },
+  { term: "na-w", symbol: "ħΩ", text: "what the laser can bridge", narrow: "laser's reach", side: "below" },
+]}>
 
-This scaling path is not hypothetical. In September 2025 a Caltech group
-published, in Nature, a tweezer array holding more than 6,100 cesium
-atoms across roughly 12,000 sites, with a hyperfine coherence time of
-12.6 s and an imaging survival probability of 99.989% per round. Read
-those two numbers for what they are: coherence and non-destructive
-imaging at that scale, not entangling-gate fidelity, which the same
-paper does not claim. What they do establish is that adding atoms did
-not cost qubit quality. That is also why this is the platform with
-paying customers today:
-QuEra's Aquila system has been cloud-accessible for years, Pasqal sells
-neutral-atom systems directly to industrial and government labs in
-Europe, and Atom Computing and Harvard/QuEra collaborations have pushed
-past 1,000 and then 3,000 atoms in a single array. The
-reconfigurable-tweezer argument this lesson makes about scaling is the
-argument each of those roadmaps is selling.
+$$
+\term{na-v}{V} = \term{na-w}{\hbar\Omega}\left(\frac{r_b}{r}\right)^6
+$$
 
-### What a tweezer array pays for
+</LabeledEquation>
 
-Set against that, three costs are real and specific to tweezer arrays:
+Here $\Omega$ is the laser's Rabi frequency in the convention of the
+blockade literature, where a π-pulse lasts $\pi/\Omega$. Drag atom B below
+and watch the level with both atoms excited move away from the laser:
 
-- **Atoms fall out.** A tweezer holds an atom for seconds, not
+<RydbergBlockadeDiagram />
+
+The change is steep because $V$ falls off as the sixth power of the distance
+and $P_{\max}$ depends on $V$ squared, but it has no edge: at $r = r_b$ the
+probability is one half.
+A Rydberg-blockade gate is designed around that scale, with atoms meant to
+interact placed well inside it and atoms meant to stay independent well
+outside it. The laser's frequency matters too. An atom the
+laser only half-excites neither reliably blockades its neighbor nor reliably
+stays out of the way, so the Rydberg laser's frequency stability is part of
+the gate-fidelity specification.
+
+## What reconfigurable arrays offer
+
+The central engineering advantage of neutral atoms is *scalable, flexible
+geometry*, more than raw speed or per-qubit <Term id="coherence">coherence time</Term> alone. Large
+numbers of identical qubits can be laid out and rearranged, and they are
+naturally uniform because, like trapped ions, they're atoms, not
+fabricated devices that vary chip-to-chip.
+
+In September 2025 a Caltech group published, in Nature, a tweezer array
+holding more than 6,100 cesium atoms across roughly 12,000 sites, with a
+hyperfine coherence time of 12.6 s and an imaging survival probability of
+99.989% per round. Those two numbers measure coherence and
+non-destructive imaging at that scale; the paper does not claim
+entangling-gate fidelity. What they do establish is that adding atoms did
+not cost qubit quality. Neutral-atom machines also have paying
+customers already:
+QuEra's Aquila system has been cloud-accessible for years, and Pasqal
+sells neutral-atom systems directly to industrial and government labs in
+Europe. On size, Atom Computing and Harvard/QuEra collaborations have
+pushed past 1,000 and then 3,000 atoms in a single array. Each of these
+companies is betting on the same thing, that reconfigurable tweezers
+scale.
+
+### Atom loss, speed, and fidelity
+
+Tweezer arrays also have three costs of their own:
+
+- **Atoms fall out.** A tweezer holds an atom for seconds to minutes (the
+  Caltech array above reports a 23-minute lifetime), not
   indefinitely, and a trap that loses its atom mid-circuit produces a
   qubit that is neither $|0\rangle$ nor $|1\rangle$ but *absent*. That is
   a leakage error: it takes the qubit outside the computational
-  subspace, so a code built to catch bit flips and phase flips cannot
-  see it at all until the loss itself is detected. Loaded-site imaging
-  and mid-circuit reloading exist to detect and repair it, and both cost
-  time.
-- **The duty cycle is slow.** Loading, imaging, and rearranging an array
-  into the requested geometry happens between shots, and takes far
-  longer than the gates do. A neutral-atom device can be enormous and
-  still return fewer shots per second than a small superconducting chip.
+  subspace, which a code built to catch bit flips and phase flips is not
+  designed to handle. Its checks stop returning reliable answers, and
+  they cannot repair the loss until it is detected as a loss. Loaded-site
+  imaging and mid-circuit reloading exist to detect and repair it, and
+  both cost time.
+- **The duty cycle is slow.** Loading, imaging, and arranging an array
+  into the starting geometry happens before each run, and takes far
+  longer than the gates do. Moving atoms inside a circuit is slow too,
+  hundreds of microseconds in the 2022 experiment above. A neutral-atom
+  device can be enormous and still return fewer shots per second than a
+  small superconducting chip.
 - **Gate fidelity trails the leaders.** The Rydberg-blockade entangling
   gate is harder to make clean than a trapped ion's motional gate or a
   transmon's coupler, and published two-qubit fidelities for this
   platform have historically sat behind both. Scale and fidelity are
-  separate axes; this platform leads on the first, not yet on the
-  second.
+  separate axes, and this platform leads on scale but not yet on
+  fidelity.
 
-## Why There Is No Shared Bus Here
+## Why two-qubit gates need the Rydberg state
 
 **Why can't a plain (non-Rydberg) neutral atom implement a two-qubit
 gate as directly as an ion's shared vibrational mode?**
@@ -199,19 +227,20 @@ it easy to trap densely in the first place, but it also means
 two ordinary neutral atoms sitting near each other don't naturally
 influence one another's quantum state. Rydberg blockade solves this by
 *temporarily* creating a strong interaction on demand (via the Rydberg
-excitation), where trapped ions rely on an always-on coupling through
-their shared vibrational mode.
+excitation). Trapped ions are different: their shared vibrational mode is
+always there, though it links two qubits only while a gate drive couples
+their internal states to it.
 
-## Assuming Neutral Means Non-Interacting
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming "neutral" means "no interactions, ever."** Neutral atoms have
 no long-range Coulomb interaction, but Rydberg excitation deliberately
 creates a strong, controllable interaction on demand. The platform's
 entire two-qubit gate mechanism depends on this being possible.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Confusing optical tweezers with a laser used to drive a gate.**
 Tweezers are for *trapping/positioning* the atom; gates and readout
 generally use separate, differently-tuned lasers. Trapping and
@@ -219,7 +248,7 @@ manipulation are distinct engineering functions, even though both use
 light.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does an ion trap need electric fields specifically, while a
    neutral atom cannot be trapped the same way?
@@ -233,38 +262,38 @@ light.
    The force an electric field exerts on a charge is $\mathbf F=q\mathbf
    E$. That is the entire mechanism a Paul trap runs on, and it is
    linear in the charge. Set $q=0$ and the force is zero, no matter how
-   strong the field or how cleverly the electrodes are shaped. There is
-   nothing to fix.
+   strong the field or how cleverly the electrodes are shaped.
 
-   An optical tweezer does something structurally different. Light is
+   An optical tweezer works differently. Light is
    also an electric field, but instead of pulling on a charge that is
    already there, it *induces* a dipole in the atom, $\mathbf d=\alpha
    \mathbf E$, and then acts on the dipole it just created. The
    interaction energy goes as $U\propto-\alpha\langle E^2\rangle$, which
    is proportional to intensity rather than to field, so the force is a
-   gradient of intensity and points toward the brightest spot. Focus a
-   beam tightly and the brightest spot is the focus, so that is where the
-   atom collects.
+   gradient of intensity. For light tuned below the atom's resonance
+   (red-detuned, $\alpha>0$) it points toward the brightest spot. Focus
+   such a beam tightly and the brightest spot is the focus, so that is
+   where the atom collects. Light tuned above resonance flips the sign and
+   holds atoms in dark spots, as in the array pictured above.
 
-   The wrong turn worth naming is "a neutral atom has no charge, so
-   electric fields do nothing to it." That is exactly backwards about
-   the mechanism actually used. A neutral atom has no net charge but is
-   very much polarizable, and the whole platform runs on that
-   polarizability. The correct statement is narrower: no *net* charge
-   means no first-order force, so trapping has to come from the
-   second-order, induced-dipole response instead.
+   It would be wrong to say "a neutral atom has no charge, so electric
+   fields do nothing to it". That is backwards about the mechanism used. A
+   neutral atom has no net charge but is very much polarizable, and the
+   whole platform runs on that polarizability. The correct statement is
+   narrower: no *net* charge means no first-order force, so trapping has to
+   come from the second-order, induced-dipole response instead.
 
-   That "second-order" is not a footnote, because it sets the platform's
-   costs. The field must first induce the dipole and then act on it, so
+   "Second-order" also sets the platform's costs. The field must first
+   induce the dipole and then act on it, so
    the trap is weak: tweezer depths are in the millikelvin range, and
-   an atom stays for seconds rather than indefinitely. When one leaves,
+   an atom stays for seconds to minutes rather than indefinitely. When one leaves,
    the site holds no qubit at all, which is the leakage-style error mode
    the lesson describes.
 
-   A second, related mistake is picturing the beam as *pushing* the
-   atom. Radiation pressure does exist and does push, along the beam
-   direction. It is not the trapping force. Trapping is the dipole
-   gradient force, and a tweezer is engineered around it: the beam is
+   It is also a mistake to picture the beam as *pushing* the atom.
+   Radiation pressure does exist and does push, along the beam direction,
+   but it is not the trapping force. Trapping is the dipole gradient force,
+   and a tweezer is engineered around it: the beam is
    held far off resonance on purpose, so that it shifts the atom's
    levels without exciting it, and it is focused tightly enough that
    the intensity gradient at the focus dominates the scattering push.
@@ -279,16 +308,18 @@ light.
 
    The array's *geometry* is a control parameter, set by where the beams
    are pointed rather than by physics or by fabrication, and it can be
-   changed between shots or even mid-experiment.
+   changed between shots, and in recent processors between the gate layers
+   of one circuit.
 
    In a linear Paul trap the ions' positions are not chosen. They are the
    equilibrium of mutual Coulomb repulsion against the trap's confinement,
-   which puts the ions in a line with a spacing the trap dictates. You
-   cannot decide that ion 3 should sit beside ion 17. In a tweezer array
+   which puts the ions in a line with a spacing the trap dictates.
+   Changing which ion sits beside which takes extra trap zones and
+   transport. In a tweezer array
    every atom sits at its own separately steerable focus, so any 2D or
    even 3D pattern is available and can be redrawn.
 
-   Three concrete payoffs follow.
+   That pays off in three ways.
 
    **Defect repair.** Tweezer loading is stochastic: a given site catches
    an atom or does not. Rather than accepting the holes, an experiment
@@ -309,24 +340,22 @@ light.
    more ions share the trap's motional modes, the modes crowd together,
    and gate fidelity and speed both degrade.
 
-   Two wrong turns are worth flagging, because both overstate the
-   advantage in ways the lesson explicitly guards against.
+   Two readings overstate the advantage.
 
    The first is reading "thousands of atoms" as "thousands of qubits."
    The Caltech result reports coherence and non-destructive imaging at
-   that scale. It does not claim entangling-gate fidelity at that scale,
-   and the paper does not pretend otherwise. Trapped-atom count and
-   gate-ready qubit count are separate numbers.
+   that scale. It does not claim entangling-gate fidelity at that scale.
+   Trapped-atom count and gate-ready qubit count are separate numbers.
 
-   The second is reading "reconfigurable" as "all-to-all." It is not the
-   same property. A trapped-ion chain genuinely has every edge available
+   The second is reading "reconfigurable" as "all-to-all." They are
+   different properties. A trapped-ion chain has every edge available
    at once, through the shared mode. A tweezer array has a graph you can
-   *redraw between runs*, which is a different and in some ways weaker
-   thing: within a single shot the available edges are still whatever the
-   current geometry provides. Rearrangement also happens between shots
-   and is slow compared with the gates, so a very large neutral-atom
-   machine can still return fewer shots per second than a small
-   superconducting chip.
+   *redraw*, which is a different and in some ways weaker thing: at any
+   instant the available edges are only those the current geometry
+   provides. Reaching another partner means moving atoms, between runs or
+   between gate layers, and a move is slow compared with a gate. Loading a
+   fresh array also takes time, so a very large neutral-atom machine can
+   return fewer shots per second than a small superconducting chip.
 
    </details>
 
@@ -342,8 +371,8 @@ light.
    and therefore a strong interaction with any nearby atom, and that
    interaction shifts atom B's Rydberg level far enough that the laser
    which was resonant for B no longer reaches it. So while A is excited,
-   B cannot be excited to the same state at all: suppressed, not merely
-   weakened.
+   the excitation of a B deep inside that range is almost completely
+   suppressed.
 
    **The condition.** Write the interaction energy between two Rydberg
    atoms a distance $r$ apart as $V(r)$, and let $\Omega$ be the Rabi
@@ -356,11 +385,11 @@ light.
    $$
 
    The blockade radius $r_b$ is where those two are equal, $V(r_b)=\hbar
-   \Omega$. Inside it the shift wins and B stays in its ground state;
-   outside it the laser wins and B excites as though A were not there.
+   \Omega$. Well inside it the shift wins and B stays in its ground state;
+   well outside it the laser wins and B excites as though A were not there.
    Since $V(r)$ falls off steeply with distance, typically as $1/r^6$ for
-   the van der Waals case, the crossover is sharp, which is why the
-   lesson's slider shows a threshold rather than a fade.
+   the van der Waals case, the crossover is steep: halving the distance multiplies
+   $V$ by 64, so on a linear distance axis it behaves close to a threshold.
 
    Notice what the condition implies about driving harder. A stronger
    Rydberg laser raises $\Omega$, which shrinks $r_b$. Turning up the
@@ -369,11 +398,10 @@ light.
    the array's spacing has to be designed against the drive you intend to
    use.
 
-   Two wrong pictures to discard. The first is mechanical: the huge
-   Rydberg orbital does not push B away. Neither atom moves; what moves
-   is where B's energy levels sit. The second is global: blockade is not
-   a suppression across the whole array. It is radius-limited, and it has
-   to be, because a suppression that applied everywhere and always would
+   Two pictures are wrong. The huge Rydberg orbital does not push B away;
+   neither atom moves, and what shifts is where B's energy levels sit. Nor
+   does blockade suppress excitation across the whole array. It is
+   radius-limited, and it has to be, because a suppression that applied everywhere and always would
    leave no conditional dependence between one specific pair, which is
    the thing the entangling gate is built out of.
 
@@ -392,23 +420,26 @@ light.
    and that lasts only as long as the Rydberg laser says so. The coupling
    is created for the gate and destroyed afterwards.
 
-   Ions are the opposite. Coulomb repulsion between two charges cannot be
-   turned off, and the shared motional mode it produces is there whether
-   the current circuit wants it or not.
+   Ions differ in what is permanent. Coulomb repulsion between two charges
+   cannot be turned off, so the shared motional modes are there whether
+   the current circuit wants them or not. The coupling between two ion
+   qubits is still switched: it exists only while a gate drive ties their
+   internal states to a mode.
 
-   Three consequences for gate design follow, and they cut in both
-   directions.
+   For gate design this has three consequences, some helpful and some
+   costly.
 
-   **Idle qubits are genuinely idle.** With no default coupling, an atom
+   **Idle qubits are idle.** With no default coupling, an atom
    not being addressed is not weakly coupled to anything, so there is no
-   accumulating spectator phase from its neighbours to undo. A large part
-   of trapped-ion gate design is about *not* exciting couplings you did
-   not ask for, and about closing the excursion into a mode that is
-   always available to be excited. Neutral atoms simply do not have that
-   bookkeeping when the Rydberg laser is off.
+   accumulating spectator phase from its neighbors to undo. Idle ions do
+   not couple to each other through the motion either, but the modes are
+   always available to be excited, so a large part of trapped-ion gate
+   design is about driving only the couplings you asked for and closing
+   the excursion into the motion. Neutral atoms have no shared mode to
+   close.
 
    **The cost is concentrated into the gate window.** The Rydberg state
-   is a genuinely fragile place to keep an atom: it decays radiatively on
+   is a fragile place to keep an atom: it decays radiatively on
    a timescale far shorter than the ground hyperfine coherence time the
    platform advertises, and its enormous orbit that makes the interaction
    strong also makes it very sensitive to stray electric fields. So the
@@ -421,13 +452,13 @@ light.
    coupling only reaches inside $r_b$, the compiler's connectivity graph
    is set by where the tweezers put the atoms. Combined with question 2,
    that means the coupling graph is chosen twice over: once by placing
-   atoms inside or outside the blockade radius, and again by rearranging
-   them between shots.
+   atoms inside or outside the blockade radius, and again by moving them,
+   between shots or between layers of gates.
 
-   The wrong turn is treating "no interaction by default" as unqualified
-   good news, the same overreach as "neutral means non-interacting."
-   Switchable coupling removes the always-on crosstalk problem and buys a
-   new one: every entangling operation now requires driving a transition
+   Treating "no interaction by default" as unqualified
+   good news is the same overreach as "neutral means non-interacting."
+   Switchable coupling removes the always-on crosstalk problem and brings
+   a new one: every entangling operation now requires driving a transition
    to a fragile state and getting back down cleanly, and the fidelity of
    that round trip is the platform's binding constraint.
 
@@ -445,15 +476,8 @@ light.
   largest trapped-atom counts of any current platform, which is not the
   same claim as the largest count of gate-ready qubits.
 - Two-qubit gates use Rydberg blockade: a temporary, deliberately
-  induced strong interaction between neighboring excited atoms, not an
-  always-on coupling like trapped ions' shared vibrational mode.
-- The bill comes as atom loss (a leakage error, not a bit flip), a slow
-  load-image-rearrange cycle between shots, and entangling-gate
+  induced strong interaction that exists only while atoms are excited,
+  with no permanent shared mode like the one in an ion chain.
+- The costs are atom loss (a leakage error, not a bit flip), a slow
+  load-image-rearrange cycle before each shot, and entangling-gate
   fidelities that have historically trailed both ions and transmons.
-
-## A Platform That Traps Nothing
-
-<NextDiscovery>
-[Photonic Qubits](/lessons/quantum-hardware/physical-qubit-platforms/photonic-qubits) is a platform that doesn't trap anything at all:
-information travels rather than sits still.
-</NextDiscovery>

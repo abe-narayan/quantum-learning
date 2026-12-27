@@ -22,10 +22,10 @@ export const postulateProbabilityCalculation: NumericProblem = {
     type: "numeric",
     value: 0.25,
     tolerance: 0.01,
-    incorrectFeedback: "P(+1) = |cos(π/3)|², not cos(π/3) itself. cos(π/3) = 0.5.",
+    incorrectFeedback: "$P(+1) = |\\cos(\\pi/3)|^{2}$, not $\\cos(\\pi/3)$ itself. $\\cos(\\pi/3) = 0.5$.",
     nearMisses: [
-      { value: 0.5, feedback: "0.5 is cos(π/3), the amplitude. The Born rule squares it." },
-      { value: 0.75, feedback: "0.75 is P(−1) = sin²(π/3). The question asks for the +1 outcome, whose coefficient is the cosine." },
+      { value: 0.5, feedback: "0.5 is $\\cos(\\pi/3)$, the amplitude. The Born rule squares it." },
+      { value: 0.75, feedback: "0.75 is $P(-1) = \\sin^{2}(\\pi/3)$. The question asks for the +1 outcome, whose coefficient is the cosine." },
     ],
   },
   hints: [
@@ -42,7 +42,7 @@ export const postulateProbabilityCalculation: NumericProblem = {
   },
   explanation: {
     correctIdea: "Postulate 3 gives outcome probability as the squared magnitude of the overlap with the eigenvector.",
-    whyCorrect: "0.5² = 0.25 directly, and P(-1) = sin²(π/3) = 0.75, summing correctly to 1.",
-    whyWrong: ["Using cos(π/3)=0.5 directly as the probability skips the Born rule's squaring step."],
+    whyCorrect: "$0.5^{2} = 0.25$ directly, and $P(-1) = \\sin^{2}(\\pi/3) = 0.75$, summing correctly to 1.",
+    whyWrong: ["Using $\\cos(\\pi/3) = 0.5$ directly as the probability skips the Born rule's squaring step."],
   },
 };

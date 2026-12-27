@@ -12,7 +12,7 @@ const value = correlationExpectation(rho, spinObservableInXZPlane(theta), spinOb
 export const sameAxisPerfectCorrelation: NumericProblem = {
   meta: {
     slug: "same-axis-perfect-correlation",
-    title: "E(a,a)=1 for Any Shared Measurement Axis",
+    title: "Correlation When Both Parties Use the Same Axis",
     course: "entanglement-and-measurement",
     lesson: "quantum-computing/entanglement-and-measurement/the-chsh-inequality",
     difficulty: "intermediate",
@@ -31,28 +31,28 @@ export const sameAxisPerfectCorrelation: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "θ_a-θ_b = 0 whenever both angles are equal, regardless of what that shared angle is.",
+    incorrectFeedback: "$\\theta_a-\\theta_b = 0$ whenever both angles are equal, regardless of what that shared angle is.",
     nearMisses: [
       {
         value: Math.cos(theta),
         tolerance: 0.005,
-        feedback: "cos(0.9) uses the shared angle itself. The correlator depends on the difference θ_a − θ_b, which is 0 when both parties measure along the same axis.",
+        feedback: "cos(0.9) uses the shared angle itself. The correlator depends on the difference $\\theta_a - \\theta_b$, which is 0 when both parties measure along the same axis.",
       },
       { value: 0, feedback: "Zero correlation is what you would get for axes a quarter turn apart. Here both angles are the same, so their difference vanishes." },
     ],
   },
   hints: [
-    { text: "E(a,a) = cos(θ_a - θ_a)." },
-    { text: "θ_a - θ_a = 0 for any value of θ_a." },
+    { text: "$E(a,a) = \\cos(\\theta_a - \\theta_a)$." },
+    { text: "$\\theta_a - \\theta_a = 0$ for any value of $\\theta_a$." },
     { text: "The cosine of a vanishing angle takes its maximum value. That maximum is your answer, whatever the shared axis was." },
   ],
   solution: {
-    steps: [{ description: "$E(a,a) = \\cos(\\theta-\\theta) = \\cos(0) = 1$, for any shared angle θ." }],
-    finalAnswer: "E(a,a) = 1, regardless of which specific axis is chosen.",
+    steps: [{ description: "$E(a,a) = \\cos(\\theta-\\theta) = \\cos(0) = 1$, for any shared angle $\\theta$." }],
+    finalAnswer: "$E(a,a) = 1$ for any shared angle $\\theta$ in the $x$-$z$ plane.",
   },
   explanation: {
-    correctIdea: "Measuring both qubits of |Φ+⟩ along the same axis, whatever that axis is, always gives perfect correlation.",
-    whyCorrect: "This generalizes Bell States and Entanglement's original Z-basis and X-basis observations to every possible shared axis at once.",
-    whyWrong: ["Assuming the correlation depends on the specific angle 0.9 misses that only the difference θ_a−θ_b matters, and it's always 0 here."],
+    correctIdea: "Measuring both qubits of $|\\Phi^{+}\\rangle$ along the same axis in the $x$-$z$ plane (the plane $E(a,b) = \\cos(\\theta_{a}-\\theta_{b})$ describes) always gives perfect correlation.",
+    whyCorrect: "This generalizes the Z-basis and X-basis observations in Bell States and Entanglement to every shared axis in the $x$-$z$ plane at once. Axes with a $y$-component behave differently: for $|\\Phi^{+}\\rangle$ the same-axis correlation along $y$ is −1.",
+    whyWrong: ["Assuming the correlation depends on the specific angle 0.9 misses that only the difference $\\theta_a - \\theta_b$ matters, and it's always 0 here."],
   },
 };

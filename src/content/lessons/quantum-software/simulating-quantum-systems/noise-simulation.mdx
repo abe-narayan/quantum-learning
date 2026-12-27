@@ -1,51 +1,21 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyNoiseExplorer } from "@/components/simulators/noise-explorer/LazyNoiseExplorer";
-import { Complex } from "@/lib/quantum/complex";
-import { Matrix } from "@/lib/quantum/matrix";
-import { StateVector } from "@/lib/quantum/state";
-import { HADAMARD } from "@/lib/quantum/gates";
-import { pureStateDensityMatrix, purity, densityMatrixMeasurementProbability } from "@/lib/quantum/densityMatrix";
-import { dephasingChannel } from "@/lib/quantum/openSystems";
-import { runNoisyCircuit } from "@/lib/quantum/noisyCircuitSimulation";
+import { NoisyHadamards } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-software/simulating-quantum-systems/noise-simulation"
 );
 
-export const noiseSimZero = new StateVector([Complex.ONE, Complex.ZERO]);
-export const noiseSimRho0 = pureStateDensityMatrix(noiseSimZero);
-export const noiseSimDephasing = dephasingChannel(0.2);
-export const noiseSimProjector0 = new Matrix([
-  [Complex.ONE, Complex.ZERO],
-  [Complex.ZERO, Complex.ZERO],
-]);
-export const noiseSimProjector1 = new Matrix([
-  [Complex.ZERO, Complex.ZERO],
-  [Complex.ZERO, Complex.ONE],
-]);
-export const noiseSimGateCounts = [1, 2, 3];
-export const noiseSimResults = noiseSimGateCounts.map((n) =>
-  runNoisyCircuit(noiseSimRho0, Array(n).fill(HADAMARD), noiseSimDephasing)
-);
-export const noiseSimFrames = noiseSimResults.map((result, i) => ({
-  paramLabel: `${noiseSimGateCounts[i]} noisy H gate${noiseSimGateCounts[i] === 1 ? "" : "s"}`,
-  bars: [
-    { label: "P(0)", value: densityMatrixMeasurementProbability(result, noiseSimProjector0) },
-    { label: "P(1)", value: densityMatrixMeasurementProbability(result, noiseSimProjector1) },
-    { label: "Purity", value: purity(result), highlight: true },
-  ],
-}));
-
 export const lessonMeta = {
   title: "Noise Simulation",
   description:
-    "A noisy simulator interleaves ideal gate evolution with a Kraus-channel noise model after every gate: H then H should implement identity, returning perfectly to |0⟩ with zero noise, verified, but with dephasing interleaved, the same two-gate circuit returns only 90% of the way to |0⟩ instead.",
+    "How a simulator adds noise after each gate, and what that does to a circuit that should do nothing.",
   course: "simulating-quantum-systems",
   module: "noise-simulation",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 20,
+  estimatedMinutes: 25,
   prerequisites: [
     "quantum-software/simulating-quantum-systems/state-vector-simulation",
     "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
@@ -53,62 +23,46 @@ export const lessonMeta = {
   objectives: [
     "Explain how a noisy simulator interleaves ideal unitary evolution with a Kraus-channel noise model",
     "Compute the difference between an ideal and noisy circuit's output for a concrete example",
-    "State this platform's specific scope limitation (single-qubit circuits) honestly, and why a general version needs more machinery",
+    "State why the worked simulator handles only one qubit, and what a general version needs",
   ],
   related: [
     {
       slug: "quantum-software/simulating-quantum-systems/tensor-network-methods",
-      note: "The previous lesson in this course's sequence, but not a dependency: nothing here uses tensor networks. The machinery this lesson actually leans on is the density-matrix/Kraus formalism listed as a prerequisite.",
+      note: "Comes before this lesson in the course but is not needed for it: nothing here uses tensor networks. This lesson builds on the density matrix and Kraus formalism listed as a prerequisite.",
+    },
+    {
+      slug: "quantum-hardware/noise-decoherence-and-scaling/sources-of-noise",
+      note: "Where the noise channels simulated here come from physically, and which of them no calibration can remove.",
     },
   ],
 };
 
 <LessonHook eyebrow="Before it ever touches real hardware">
-Every simulation this course has discussed so far assumed an ideal, noiseless circuit. Real quantum programming needs to predict what a NOISY device will produce (a noise simulator's job) before ever touching real hardware.
+Apply a Hadamard twice to $|0\rangle$ and you should get $|0\rangle$ back every time. Put a little dephasing after each gate and you get it back only 90% of the time. A noise simulator predicts numbers like that for an imperfect device before any scarce hardware time is spent.
 </LessonHook>
 
-## Predicting What a Real Device Will Say
+## How a noisy simulator works
 
-A noise simulator predicts what an imperfect physical device will output
-before any scarce hardware time gets spent. This lesson builds and
-runs one directly, reusing Advanced Topics in Quantum Mechanics'
-Kraus-channel machinery unchanged: ideal gate evolution and a
-noise channel, alternating after every gate.
+### A gate, then a noise channel
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/1/12/Quantum_refrigerator_at_UCL_%2817626619658%29.jpg"
-  alt="A dilution refrigerator at UCL, used to cool samples to within a fraction of a degree of absolute zero"
-  caption="A dilution refrigerator at UCL. Everything this lesson models as a Kraus channel (dephasing, relaxation, readout error) is what happens to a qubit inside a machine like this, and the whole point of simulating it first is to spend the answer, not the fridge time, on finding out."
-  credit="UCL Mathematical & Physical Sciences, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Quantum_refrigerator_at_UCL_(17626619658).jpg"
-  license="CC BY 2.0"
-/>
-
-## Interleaving Gates With Channels
-
-### Interleaving ideal evolution with a noise channel
-
-A noisy circuit simulator alternates two steps for every gate: (1) apply
-the gate's IDEAL <Term id="unitary-evolution">unitary evolution</Term> to a density matrix
+A noisy circuit simulator alternates two steps for every gate, using the
+Kraus-channel machinery of Advanced Topics in Quantum Mechanics: (1) apply
+the gate's ideal <Term id="unitary-evolution">unitary evolution</Term> to a density matrix
 (`evolveDensityMatrix`, $\rho\to U\rho U^\dagger$), then (2) apply a
 <Term id="noise-decoherence">noise channel</Term> (Advanced Topics in Quantum Mechanics' `applyKrausChannel`)
 modeling whatever physical error process (Noise, Decoherence & Scaling's
-T1/T2, or others) affects the real device between operations. This
-platform's `runNoisyCircuit` implements this two-step loop,
-literally two function calls per gate, both already built and tested
-elsewhere.
+T1/T2, or others) affects the real device between operations. `runNoisyCircuit` implements this two-step loop,
+two function calls per gate.
 
-### A concrete demonstration
+### H twice, with dephasing after each gate
 
 $H$ then $H$ again is, ideally, the identity ($HH=I$): applied to
-$|0\rangle$, it should return cleanly to $|0\rangle$. This platform's
-engine confirms it with a trivial (identity) noise channel: `purity=1`,
-`P(0)=1`, no deviation at all.
+$|0\rangle$, it should return cleanly to $|0\rangle$. With no noise it does:
+the purity stays 1 and $P(0)=1$.
 
 Now interleave a real dephasing channel ($\lambda=0.2$) after each of
 those two $H$ gates. Both gates are identical, and both are followed by
-the identical noise channel, so the natural expectation is that each one
-costs the same amount of purity.
+the identical noise channel.
 
 <PredictBeforeReveal
   question="H, then dephasing, then H, then the same dephasing again. Does the second noisy H gate cost the same purity the first one did?"
@@ -118,100 +72,66 @@ costs the same amount of purity.
     { label: "No; the second gate costs strictly more than the first", value: "more" },
   ]}
   correctValue="flat"
-  explanation="The first H sends the Bloch vector from the north pole out to the equator, along x, where dephasing shortens it to 0.8 and purity falls to ≈0.82. The second H rotates that shortened vector onto the z axis, and dephasing shrinks only x and y, so it finds nothing to act on: purity holds at ≈0.82. A third noisy H swings the vector back onto x, dephasing bites again, and purity drops to ≈0.70. Noise accumulation trends downward overall, but not gate by gate without exception. Check all three values on the live bars below."
+  explanation="The first H sends the Bloch vector from the north pole out to the equator, along x, where dephasing shortens it to 0.8 and purity falls to ≈0.82. The second H rotates that shortened vector onto the z axis, and dephasing shrinks only x and y, so it finds nothing to act on: purity holds at ≈0.82. A third noisy H swings the vector back onto x, dephasing bites again, and purity drops to ≈0.70. Purity trends downward overall, but not every gate lowers it. Step the figure below to the end to see all three values."
 />
 
 With that dephasing channel interleaved, the *same* circuit no longer
 returns cleanly: $P(0)\approx0.9$ (not $1.0$), and purity drops to
-$\approx0.82$, a directly computed illustration of what "noise degrades
-circuit fidelity" means numerically, not just qualitatively.
+${\approx}0.82$. That is what "noise degrades circuit fidelity" means in
+numbers. Step through the six operations below and watch where the arrow is
+each time the channel acts:
 
-Those numbers come from this page's own live runs, not from a quoted
-result. The bars below re-run `runNoisyCircuit` right here, so the
-demonstration can be watched rather than taken on trust:
+<NoisyHadamards />
 
-<InteractiveSection title="The demonstration, computed live" description="Each frame re-runs this platform's own runNoisyCircuit from |0⟩ with 1, 2, or 3 noisy H gates (dephasing λ=0.2 interleaved after every gate, exactly as runNoisyCircuit's loop does). Slide to 2 gates: that is this section's H-then-H circuit, coming back to only P(0)≈0.9 instead of returning cleanly to |0⟩. Watch the purity bar as you step from 1 gate to 2, and then to 3." mode="observe">
-  <BarChartExplorer
-    sliderLabel="Noisy H gates applied"
-    ariaLabel="P(0), P(1), and purity after 1, 2, or 3 noisy H gates"
-    maxValue={1}
-    frames={noiseSimFrames}
-  />
-</InteractiveSection>
+### Why only one qubit?
 
-### An honest scope limitation
-
-This platform's `runNoisyCircuit` is deliberately scoped to
-single-qubit circuits. Extending it correctly to multiple qubits
+`runNoisyCircuit` handles single-qubit circuits only. Extending it correctly to multiple qubits
 requires expanding each gate into a full $2^n\times2^n$ unitary (via
 <Term id="tensor-product">tensor products</Term> with identity on every untouched qubit) before applying
-it to a multi-qubit density matrix. This is well-understood
-machinery, just not needed by anything this course's lessons
-demonstrate, an explicit, stated scope choice, not a hidden limitation.
+it to a multi-qubit density matrix. This is well-understood machinery that
+nothing in this course needs, and production noise simulators do handle
+multi-qubit circuits. The single-qubit limit is a choice made here.
 
-## How Production Noise Models Work
+## How production noise models work
 
-This is how real noisy-simulator software (Qiskit Aer's noise models,
-for instance) works at a conceptual level:
-combine an ideal circuit description with a noise model, and predict
-what the actual (imperfect) output distribution will look like, letting
-researchers estimate real-hardware performance without consuming real,
+Noisy-simulator software (Qiskit Aer's noise models, for instance) works
+the same way in outline: it combines an ideal circuit description with a
+noise model and predicts what the imperfect output distribution will look
+like, so researchers can estimate hardware performance without consuming
 scarce hardware time (Programming Quantum Computers' queue-time
 discussion).
 
-## Watching Fidelity Fall, Unevenly
+## Does purity drop after every noisy gate?
 
-**Does purity decrease monotonically with every additional noisy gate,
-or can it stay flat for some steps?**
-
-This platform's own test suite shows purity after 1 noisy $H$ gate
-($\approx0.82$) equals purity after 2 noisy $H$ gates (also
-$\approx0.82$), so purity does not strictly decrease at every step. But
-purity after 3 gates ($\approx0.70$) is strictly less than after 1. The
+No. Purity after 1 noisy $H$ gate (${\approx}0.82$) equals purity after 2
+noisy $H$ gates (also ${\approx}0.82$), so purity does not strictly decrease
+at every step. But purity after 3 gates (${\approx}0.70$) is strictly less
+than after 1. The
 mechanism is $H$'s specific relationship to the dephasing channel's
 axis. Dephasing shrinks the Bloch vector's $x$ and $y$ components and
 leaves $z$ alone, and $H$ swaps $x$ with $z$. So the vector alternates:
 after gate 1 it lies along $x$, where the channel shortens it; after
-gate 2 it lies along $z$, where the channel has nothing to grip; after
-gate 3 it is back on $x$ and loses length again. Noise accumulation
-isn't monotonic step by step, even though it trends downward overall.
+gate 2 it lies along $z$, where the channel has nothing to shrink; after
+gate 3 it is back on $x$ and loses length again. With this channel purity
+never rises, but it does not fall at every step either. How the gates sit
+relative to the channel's axis decides the cost, along with how many gates
+there are.
 
-One question the worked example leaves open: is this behavior specific
-to dephasing, or would an energy-loss channel act the same way? The
-Noise & Decoherence Explorer below exists for this kind of
-qualitative question. It applies a channel repeatedly to a fixed state,
-with no gates interleaved, so its numbers won't reproduce this lesson's
-$\approx0.82$ and $\approx0.70$; treat it as a map of what each channel
-type does, and to which states it does it. Start from $|0\rangle$ with
-phase scrambling (T2) selected and nothing decays at all: a
-computational-basis state has no coherence for dephasing to destroy,
-which is why this lesson's demonstration needed its $H$ gates
-first, to rotate into a state the noise could act on. Then switch to
-energy loss (T1) starting from $|1\rangle$ and watch the same state
-decay immediately.
+Would an energy-loss channel act the same way? The Decoherence simulator
+below applies one channel again and again to a state you choose, with no
+gates in between, so its numbers will not reproduce the ${\approx}0.82$ and
+${\approx}0.70$ above. Set Start $\theta$ to $0^\circ$, which is
+$|0\rangle$, choose Phase flip (dephasing) and nothing decays at all. A
+computational-basis state has no coherence for dephasing to destroy, which
+is why the circuit above needed its $H$ gate first. Then choose Amplitude
+damping (energy loss), set Start $\theta$ to $180^\circ$, which is
+$|1\rangle$, and watch that state decay from the first step.
 
-<InteractiveSection title="Explore the channel types qualitatively" description="Pick a starting state and a channel (energy loss T1, or phase scrambling T2), then step the channel forward. Look for which state-and-channel pairs lose purity and which sit still. The exact numbers won't match this lesson's runNoisyCircuit results, since no gates are interleaved here; the payoff is qualitative, a feel for what each channel type attacks." mode="observe">
+<InteractiveSection title="Which states each channel changes" description="Choose a channel and a start state, then step it forward, and look for the pairs that lose purity and the pairs that do not move.">
   <LazyNoiseExplorer />
 </InteractiveSection>
 
-## Assuming Every Gate Degrades the State
-
-<Callout type="warning">
-**Assuming purity must strictly decrease after every single noisy gate.**
-The worked example shows this is FALSE in general. The specific gate
-sequence and its relationship to the noise channel's structure matters,
-not just the gate count.
-</Callout>
-
-<Callout type="note">
-**Assuming this platform's single-qubit scope is a permanent, general
-limitation of noise simulation.** It's a deliberate, stated scope choice
-for *this* platform's lessons. Real noise simulators (and a correctly
-generalized version of this engine) do handle multi-qubit circuits, via
-the tensor-product gate expansion this lesson names but doesn't build.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. Describe the two-step loop `runNoisyCircuit` performs for each gate
    in a circuit.
@@ -226,27 +146,28 @@ the tensor-product gate expansion this lesson names but doesn't build.
    noiseless simulator would apply it, with nothing degraded.
 
    **Step 2, the noise channel.** `applyKrausChannel(rho, noiseChannel)`
-   applies $\rho\to\sum_i K_i\rho K_i^\dagger$, modelling whatever
+   applies $\rho\to\sum_i K_i\rho K_i^\dagger$, modeling whatever
    physical error the real device accumulates around that operation.
 
    Then move to the next gate and do both again. That is the entire
-   function: two calls per gate, both to machinery built and tested in
-   earlier courses, with no new physics anywhere in it.
+   function, two calls per gate, with no new physics in it.
 
-   The structural point worth extracting is *why the state is a density
-   matrix at all*. Every other simulator in this course carries a
-   `StateVector`. This one carries a `Matrix`, and it has to, because a
-   noise channel maps a pure state to a mixed one and a state vector
-   cannot represent a mixed state. There is no amplitude array
-   corresponding to "the qubit is $|0\rangle$ half the time and
-   $|1\rangle$ half the time, incoherently." So the switch from
-   $|\psi\rangle$ to $\rho$ is forced by the presence of noise rather
-   than chosen for convenience, and it is what the whole density-matrix
-   formalism exists for.
+   Why is the state a density matrix at all? Every other simulator in this course carries a
+   `StateVector`. This one carries a `Matrix`, because a noise channel
+   maps a pure state to a mixed one and a single state vector cannot
+   represent a mixed state. There is no amplitude array corresponding to
+   "the qubit is $|0\rangle$ half the time and $|1\rangle$ half the time,
+   incoherently." The density matrix holds that exactly, in one pass.
 
-   Two details in the ordering are worth noticing.
+   It is not the only way to simulate noise. A simulator can keep a state
+   vector, pick one Kraus operator at random at each noise step with its
+   Born-rule probability, and average over many runs (trajectory
+   sampling). That trades an exact answer for a sampled one that needs far
+   less memory. `runNoisyCircuit` takes the exact route.
 
-   The noise comes *after* the gate, modelling error accrued during and
+   Two details in the ordering matter.
+
+   The noise comes *after* the gate, modeling error accrued during and
    around that operation. Nothing forbids a different placement, and real
    noise models often attach different channels to different gate types
    or add idle-time noise to qubits doing nothing. The interleaving
@@ -255,14 +176,13 @@ the tensor-product gate expansion this lesson names but doesn't build.
 
    And the ideal step remains exactly ideal. The gate is not "applied
    noisily"; a perfect gate is applied and then a separate channel
-   degrades the result. That factorization is what makes the noise model
-   a swappable component, which is exactly how production tools such as
-   Qiskit Aer are built.
+   degrades the result. That factorization makes the noise model a
+   swappable component, which is how production tools such as Qiskit Aer
+   are built.
 
-   The wrong turn is expecting a noisy simulator to need a different
-   physics engine, some approximate gate application that bakes error in.
-   It needs a different *state representation* and one extra function
-   call per gate.
+   A noisy simulator therefore needs no approximate gate with the error
+   baked in. The exact version needs a different *state representation* and
+   one extra function call per gate.
 
    </details>
 
@@ -274,7 +194,7 @@ the tensor-product gate expansion this lesson names but doesn't build.
    <summary>Answer</summary>
 
    **No.** Purity after one noisy $H$ is $0.820000$, and purity after two
-   is $0.820000$: identical, to every digit the engine prints. The second
+   is $0.820000$: identical, to every digit printed. The second
    noisy gate cost nothing.
 
    **The mechanism is geometric.** Track the Bloch vector, and recall
@@ -283,24 +203,24 @@ the tensor-product gate expansion this lesson names but doesn't build.
 
    Start at the north pole, $z=1$, $r=1$, purity 1. The first $H$ swings
    the vector onto the $x$ axis. Dephasing shrinks $x$ and $y$ and leaves
-   $z$ untouched, so it finds the vector lying entirely in its own
-   contraction plane and shortens it to $x=0.800$, giving
+   $z$ untouched, so it finds the vector lying entirely in the plane it
+   shrinks and shortens it to $x=0.800$, giving
    $\tfrac12(1+0.64)=0.82$.
 
    The second $H$ swaps $x$ with $z$, putting the vector along the $z$
-   axis at $z=0.800$. Dephasing now has nothing to grip: $x$ and $y$ are
-   already zero, and $z$ is exactly what it does not touch. Length
+   axis at $z=0.800$. Dephasing now has nothing to shrink: $x$ and $y$ are
+   already zero, and $z$ is what it does not touch. Length
    unchanged, purity unchanged at 0.82.
 
    The third $H$ swings it back onto $x$, dephasing bites again,
    $x=0.640$, and purity falls to $\tfrac12(1+0.4096)=0.7048$.
 
-   The engine's staircase, computed live: purity runs
+   Purity forms a staircase,
    $1$, $0.8200$, $0.8200$, $0.7048$, $0.7048$, $0.6311$, $0.6311$ across zero
    through six gates. Down on odd gates, flat on even ones. The trend is
    downward and the step-by-step claim is false.
 
-   **And the failure is worse than "sometimes flat."** Swap dephasing for
+   **Purity can even rise.** Swap dephasing for
    amplitude damping at the same strength and purity after one, two and
    three noisy $H$ gates comes out $0.920000$, $0.935108$, $0.894148$. It
    *rose* at the second gate. Nothing is wrong: amplitude damping's fixed
@@ -310,15 +230,14 @@ the tensor-product gate expansion this lesson names but doesn't build.
    increase purity, because purity measures how close the state is to
    *some* pure state, not how much information survives.
 
-   The wrong turn is treating purity as a running total of damage, a
-   quantity that only goes one way, like entropy in a closed system. It
-   is a property of the current state and nothing else. What actually
-   accumulates is the channel's effect on the *information*, and purity
-   is an imperfect proxy for that: informative when the geometry
-   cooperates, misleading when it does not.
+   So purity is not a running total of damage that only goes one way, like
+   entropy in a closed system. It is a property of the current state and
+   nothing else. What accumulates is the channel's effect on the
+   *information*, and purity is an imperfect proxy for that, informative
+   when the geometry cooperates and misleading when it does not.
 
-   Practically, the lesson is to be careful with per-step fidelity or
-   purity checks as a debugging signal. A step that costs nothing may
+   So be careful with per-step fidelity or purity checks as a debugging
+   signal. A step that costs nothing may
    only mean the state was pointing somewhere the channel could not
    reach, on that particular step.
 
@@ -330,21 +249,18 @@ the tensor-product gate expansion this lesson names but doesn't build.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because nothing in this course needs the multi-qubit version, and
-   building it would mean adding machinery no lesson exercises. It is a
-   stated scope decision, not a limitation of the formalism.
+   Nothing in this course needs the multi-qubit version. The formalism
+   itself has no such limit.
 
    **What extending it requires:** each single-qubit gate has to be
    expanded into a full $2^n\times2^n$ unitary, by taking tensor products
    with the identity on every untouched qubit, before it can act on a
    multi-qubit density matrix. The single-qubit Kraus operators need the
-   same lifting, so that a channel modelling noise on one qubit acts as
+   same lifting, so that a channel modeling noise on one qubit acts as
    the identity on the others. Both are standard, well-understood
    constructions.
 
-   Three tempting explanations for the scope are wrong, and each is worth
-   dismissing individually because each contains a true statement pointed
-   at the wrong target.
+   Three other explanations sound plausible and are wrong.
 
    **"Kraus channels are defined for a single system."** They are not.
    The formalism is dimension-agnostic: a channel on any finite
@@ -356,19 +272,19 @@ the tensor-product gate expansion this lesson names but doesn't build.
    Nothing about that is impractical. The cost argument is real but bites
    far later: $4^{20}\approx1.1\times10^{12}$ entries, about 17.6 TB, and
    notice that this is the same figure as a *40-qubit* state vector.
-   That equivalence is the useful way to hold it: a density matrix on $n$
-   qubits costs what a state vector on $2n$ qubits costs, so noisy
-   simulation halves your reachable qubit count.
+   A density matrix on $n$ qubits costs what a state vector on $2n$ qubits
+   costs, so density-matrix simulation halves your reachable qubit count.
+   Trajectory sampling keeps the state-vector size and pays in repeated
+   runs instead.
 
    **"Correlated noise across qubits has no agreed model."** Correlated
    noise models are standard, and crosstalk in particular is very well
-   characterized on real devices. This turns an unbuilt feature into an
-   unsettled research question, which it is not.
+   characterized on real devices. The missing feature is unbuilt, and there
+   is no open research question behind it.
 
-   The distinction the lesson is drawing, and the reason it says so
-   explicitly, is between something that *cannot* be done and something
-   that *has not been done here*. A lesson that names exactly what the
-   extension would require is describing the second.
+   So this is something that *has not been done here*, which is different
+   from something that *cannot* be done, and the extension it needs is the
+   one above.
 
    </details>
 
@@ -384,10 +300,8 @@ the tensor-product gate expansion this lesson names but doesn't build.
 
    **Queue time is the direct link.** A device is one machine in one
    building, shared, and a submitted job waits. A design loop that
-   iterates against a queue proceeds in days. The same loop against a
-   simulator proceeds in seconds, and the whole point of predicting the
-   noisy output first is to spend the answer rather than the fridge time
-   on finding out.
+   iterates against a plain job queue proceeds in days. The same loop against a
+   simulator proceeds in seconds and costs no fridge time.
 
    Four things a noisy simulator does that neither an ideal simulator nor
    hardware can.
@@ -417,8 +331,7 @@ the tensor-product gate expansion this lesson names but doesn't build.
    protocol needs to know how an observable behaves as noise strength is
    varied.
 
-   Two honest limits, so this does not read as a claim that hardware is
-   optional.
+   Hardware is still needed, for two reasons.
 
    A noise model is a model. Real devices have noise that drifts between
    calibrations, that is correlated across qubits, and that is not
@@ -427,10 +340,11 @@ the tensor-product gate expansion this lesson names but doesn't build.
    is adequate for that circuit, not proof it is right.
 
    And the simulation is more expensive than the ideal one. A density
-   matrix costs $4^n$ rather than $2^n$, so switching noise on halves the
-   qubit count you can reach. Noisy simulation is a tool for small
-   circuits, which is precisely the regime where you are still deciding
-   whether the large one is worth running.
+   matrix costs $4^n$ rather than $2^n$, so it halves the qubit count you
+   can reach, and sampling noisy trajectories with a state vector avoids
+   that only by running the circuit many times. Noisy simulation is at its
+   most useful on small circuits, which is precisely the regime where you
+   are still deciding whether the large one is worth running.
 
    </details>
 
@@ -442,17 +356,8 @@ the tensor-product gate expansion this lesson names but doesn't build.
   Kraus-channel noise model after every gate. `runNoisyCircuit`
   implements this directly, reusing `evolveDensityMatrix` and
   `applyKrausChannel` unchanged.
-- Demonstrated concretely: $H,H$ (ideally identity) returns exactly to
-  $|0\rangle$ with no noise, but only to $P(0)\approx0.9$ with dephasing
-  interleaved, a computed fidelity loss.
-- Purity doesn't always decrease monotonically gate-by-gate (confirmed
-  by direct computation), an honest, checked nuance, not assumed.
-
-## What This Closes, and What It Opens
-
-<NextDiscovery>
-This closes **Simulating Quantum Systems**. The next course,
-**Compilation & Hybrid Algorithms**, covers what happens to a circuit
-between being written and being run: the transpilation and gate
-decomposition steps a real backend performs before execution.
-</NextDiscovery>
+- $H,H$ (ideally the identity) returns to $|0\rangle$ with certainty when
+  there is no noise, and only with $P(0)\approx0.9$ when dephasing follows
+  each gate.
+- Purity need not drop at every gate: the second noisy $H$ leaves it
+  unchanged.

@@ -14,7 +14,7 @@ export const distinctJointEigenvaluePairs: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For N = diag(1,1,2) and M = diag(5,-5,7) on C^3, how many distinct (N, M) eigenvalue pairs occur across the 3 basis states?",
+    prompt: "For $N = \\operatorname{diag}(1,1,2)$ and $M = \\operatorname{diag}(5,-5,7)$ on $\\mathbb{C}^3$, how many distinct ($N$, $M$) eigenvalue pairs occur across the 3 basis states?",
     inputHint: "an integer",
   },
   answer: {
@@ -23,7 +23,7 @@ export const distinctJointEigenvaluePairs: NumericProblem = {
     tolerance: 0.001,
     incorrectFeedback: "List the (N,M) pair for each basis state and count how many distinct pairs appear. If you counted N's eigenvalues alone, you missed that the joint pair resolves N's degeneracy.",
     nearMisses: [
-      { value: 2, feedback: "2 counts N's distinct eigenvalues, 1 and 2. The joint pair adds M's value, which separates the two states that share N = 1." },
+      { value: 2, feedback: "2 counts N's distinct eigenvalues, 1 and 2. The joint pair adds M's value, which separates the two states that share $N = 1$." },
       { value: 6, feedback: "6 counts every combination of N's and M's values. Only the three combinations actually realized by a basis state occur." },
     ],
   },

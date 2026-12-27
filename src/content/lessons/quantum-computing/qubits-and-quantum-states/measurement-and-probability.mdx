@@ -2,6 +2,7 @@ import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/La
 import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
+import { BasisShadows, MagnetBasis } from "@/components/visualizations/lazy";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 
 export const practiceProblems = getProblemMetaForLesson(
@@ -26,7 +27,7 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality",
-      note: "The general inner-product and orthogonality machinery this lesson's Born rule P(e_i) = |⟨e_i|ψ⟩|² is a direct, qubit-specific instance of.",
+      note: "The general inner-product and orthogonality machinery this lesson's Born rule $P(e_i) = |\\langle e_i|\\psi\\rangle|^2$ is a direct, qubit-specific instance of.",
     },
     {
       slug: "quantum-hardware/control-and-readout/qubit-readout-techniques",
@@ -36,46 +37,36 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="A menu of possible questions">
-The computational basis picks out two points on a whole sphere of states. "Is this |+⟩ or |−⟩?" is an equally legitimate question to ask a qubit, and it comes with its own menu of answers.
+Since What Is a Qubit? you've used the <Term id="born-rule">Born rule</Term>, $P(0)=|\alpha|^2$ and $P(1)=|\beta|^2$, which answers one question about a qubit: is it 0 or 1? But a qubit lives on a whole sphere of states, and the computational basis is only two points on it.
 </LessonHook>
 
-## The question the Born rule leaves open
+Nothing about the sphere singles out $|0\rangle$ and $|1\rangle$, so you can
+ask about other pairs of points too. When you do, the relative phase $\varphi$, invisible to
+every measurement you have made so far, becomes something you can read off a
+detector.
 
-The <Term id="born-rule">Born rule</Term> ($P(0)=|\alpha|^2$, $P(1)=|\beta|^2$) has been used
-informally since Lesson 1. Here is the question it leaves open: what if you
-wanted to ask a qubit something other than "are you 0 or 1"? A qubit lives
-on a whole sphere of states, and the computational basis is two points on
-it. Nothing about the sphere singles those two out.
-
-This lesson generalizes the measurement postulate to any pair of points you
-like. The payoff arrives in the X-basis calculation, where the relative
-phase $\varphi$, invisible to every measurement you have made so far,
-becomes something you can read off a detector.
-
-## Asking a different question of the same qubit
+## Measurement bases
 
 Measuring is like asking a question with a fixed menu of possible answers.
 "Is this 0 or 1?" is one question: the menu is $\{|0\rangle,|1\rangle\}$.
 But "is this $|+\rangle$ or $|-\rangle$?" is an equally legitimate
 question, with a different menu. Which question you ask is a choice you
 make (by choosing what to measure); which answer you get, for a fixed
-question, is irreducibly random, weighted by how much your prepared state
-overlaps with each possible answer.
+question, is random as far as the theory goes, weighted by how much your
+prepared state overlaps with each possible answer.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/51/Stern-Gerlach_experiment.svg"
-  alt="Diagram of the Stern-Gerlach experiment: a beam of silver atoms passes through an inhomogeneous magnetic field and splits into two discrete spots on a detector, instead of the smeared-out classical prediction"
-  caption="The Stern-Gerlach experiment from Lesson 1, seen from a new angle: the magnet's orientation is the measurement basis. Turn the magnet and you are asking the atom a different question, with its own two answers, which is what this lesson generalizes."
-  credit="Tatoute / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Stern-Gerlach_experiment.svg"
-  license="CC BY-SA 4.0"
-/>
+In the Stern-Gerlach experiment from What Is a Qubit?, the magnet's
+orientation is the measurement basis. Turn the magnet and you are asking the
+atom a different question, with its own two answers. In the figure below you
+can turn the magnet and watch the two answers and their chances change.
+
+<MagnetBasis />
 
 <HistoricalMoment date="1922">
 The Stern-Gerlach experiment sends a beam of silver atoms through an inhomogeneous magnetic field. It splits into two discrete spots on a detector, never a continuous smear. Rotating the magnet does not add outcomes; it changes which two you get.
 </HistoricalMoment>
 
-## Any orthonormal basis, and what it gives
+## Measuring in an orthonormal basis
 
 ### The measurement postulate
 
@@ -86,9 +77,9 @@ notation gave us. Measuring $|\psi\rangle$ "in this basis" means:
 
 <EquationReveal
   terms={[
-    { id: "Pei", symbol: "P(e_i)", gloss: "The probability of getting outcome e_i when you measure." },
-    { id: "ei", symbol: "|e_i⟩", gloss: "One of the two basis states of the chosen measurement: an item on the menu of possible answers." },
-    { id: "psi", symbol: "|ψ⟩", gloss: "The state being measured, before collapse." },
+    { id: "Pei", symbol: "$P(e_i)$", gloss: "the probability of getting outcome $e_i$ when you measure," },
+    { id: "ei", symbol: "$|e_i\\rangle$", gloss: "one of the two basis states of the chosen measurement: an item on the menu of possible answers," },
+    { id: "psi", symbol: "$|\\psi\\rangle$", gloss: "the state being measured, before collapse." },
   ]}
 >
 $$
@@ -96,13 +87,16 @@ P(e_i) = |\langle e_i|\psi\rangle|^2
 $$
 </EquationReveal>
 
-and afterward, the state has <Term id="wavefunction-collapse">collapsed</Term> to exactly $|e_i\rangle$: every
+After the measurement the state has <Term id="wavefunction-collapse">collapsed</Term> to $|e_i\rangle$: every
 trace of the original superposition is gone. This is the general Born
-rule; the computational-basis version from Lesson 1 is the special case
+rule; the computational-basis version from What Is a Qubit? is the special case
 $\{|e_0\rangle,|e_1\rangle\}=\{|0\rangle,|1\rangle\}$:
 
 $$
-P(0) = |\langle0|\psi\rangle|^2 = |\alpha|^2, \qquad P(1) = |\langle1|\psi\rangle|^2 = |\beta|^2
+\begin{gathered}
+P(0) = |\langle0|\psi\rangle|^2 = |\alpha|^2, \\
+P(1) = |\langle1|\psi\rangle|^2 = |\beta|^2
+\end{gathered}
 $$
 
 using $\langle0|\psi\rangle=\langle0|(\alpha|0\rangle+\beta|1\rangle)=\alpha$
@@ -112,7 +106,7 @@ $|0\rangle$, and the resemblance in the notation is no accident.
 ### Measuring in the X-basis
 
 Take $\{|+\rangle,|-\rangle\}$ instead, with
-$|\pm\rangle=\frac{1}{\sqrt2}(|0\rangle\pm|1\rangle)$. For a general
+$|{\pm}\rangle=\frac{1}{\sqrt2}(|0\rangle\pm|1\rangle)$. For a general
 $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$:
 
 $$
@@ -129,9 +123,14 @@ and $P(+)$ turns out to depend on the *relative phase* between $\alpha$ and
 $\beta$ (through $\operatorname{Re}(\alpha^*\beta)$), not only on their
 individual sizes. So two states with identical $P(0)$ and $P(1)$ can have
 entirely different $P(+)$ and $P(-)$: $|+\rangle$ and $|-\rangle$ are both
-50/50 in the Z basis, but one gives $P(+)=1$ and the other $P(+)=0$. This
-is the first place in the course where interference appears as a number a
-detector could report.
+50/50 in the Z basis, but one gives $P(+)=1$ and the other $P(+)=0$. That is
+interference, showing up as a number a detector can report.
+
+Both chances can be read from the Bloch vector of the state. Its height $z$
+gives $P(0)=\tfrac{1+z}{2}$, and its reach $x$ toward $|+\rangle$ gives
+$P(+)=\tfrac{1+x}{2}$.
+
+<BasisShadows />
 
 ### Why one measurement isn't enough
 
@@ -145,34 +144,37 @@ computing the fraction of 0s. This is a hard physical constraint, not a
 technological limitation: once you measure, the superposition is gone, so
 you cannot "measure again more carefully."
 
-## Choosing a basis is choosing what to observe
+## What a measurement basis is physically
 
-Choosing a measurement basis is choosing which physical property to
-observe (for a real qubit, e.g. photon polarization, this might mean
-literally orienting a polarizing filter one way vs. another). The
-outcome's randomness is not error or noise to be engineered away. The
-postulate puts it in the theory at the ground floor, and nothing in
-quantum mechanics predicts which outcome a given run will give.
+Choosing a measurement basis means choosing which physical property to
+observe. For a photon's polarization, for instance, it can mean turning a
+polarizing filter one way or another. The randomness in the outcome is not
+error or noise that better engineering could remove. The postulate builds it
+into the theory: quantum mechanics predicts the probabilities and, unless one
+of them is 1, not which outcome a given run will give.
 
-## Borrowing one gate a lesson early
+## The Hadamard gate
 
-The experiment below needs one gate, the **Hadamard gate** $H$, a lesson
-ahead of where it is properly introduced. Two facts about it are enough
-here, and they are the two the next lesson starts from: $H$ is
-linear, so it acts on a superposition term by term, and on the two basis
-states it does
+With the **Hadamard gate** $H$ you can get X-basis probabilities from an
+apparatus that only measures 0 or 1.
+[Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) introduces it properly, starting from the two facts you need
+here: $H$ is linear, so it acts on a superposition term by term, and on the
+two basis states it does
 
 $$
-H|0\rangle = |+\rangle = \tfrac{1}{\sqrt2}(|0\rangle+|1\rangle), \qquad H|1\rangle = |-\rangle = \tfrac{1}{\sqrt2}(|0\rangle-|1\rangle)
+\begin{gathered}
+H|0\rangle = |+\rangle = \tfrac{1}{\sqrt2}(|0\rangle+|1\rangle), \\
+H|1\rangle = |-\rangle = \tfrac{1}{\sqrt2}(|0\rangle-|1\rangle)
+\end{gathered}
 $$
 
-That is everything the prediction needs: apply those two rules to
+Before you answer the question below, apply those two rules to
 $|+\rangle = \tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$, collect terms, and
-read off what the Born rule then says about a $Z$-basis measurement of
-the result, and it takes two lines of calculation to get there.
+read off what the Born rule says about a $Z$-basis measurement of the
+result.
 
 <PredictBeforeReveal
-  question="Prepare |+⟩, apply an H gate to it, then measure in the computational (Z) basis. What outcome do you expect?"
+  question="Prepare $|+\rangle$, apply an H gate to it, then measure in the computational (Z) basis. What outcome do you expect?"
   options={[
     { label: "0, every single time", value: "0" },
     { label: "1, every single time", value: "1" },
@@ -180,10 +182,10 @@ the result, and it takes two lines of calculation to get there.
     { label: "Random, with different odds each run", value: "random" },
   ]}
   correctValue="0"
-  explanation="H sends |+⟩ to |0⟩. That is a deterministic rotation, not a random one, so measuring afterward always reads 0. This is the trick behind 'measure in the X basis': applying H and then measuring in Z is mathematically the same as measuring directly in the {|+⟩,|−⟩} basis, and here it converts a state that was 50/50 in the Z basis into a certain outcome."
+  explanation="H sends $|+\rangle$ to $|0\rangle$. That is a deterministic rotation, not a random one, so measuring afterward always reads 0. This is the trick behind 'measure in the X basis': applying H and then measuring in Z gives the same outcome probabilities as measuring directly in the {$|+\rangle$,$|-\rangle$} basis (what differs is the state left behind, $|0\rangle$ or $|1\rangle$ instead of $|+\rangle$ or $|-\rangle$), and here it converts a state that was 50/50 in the Z basis into a certain outcome."
 />
 
-<InteractiveSection title="Measure in Z, then fake an X-basis measurement" description={`Prepare |+⟩ using the preset, then click Measure several times in a row (using Reset or the preset button to re-prepare |+⟩ between clicks, since each measurement collapses the state). You should see roughly even 0s and 1s. The simulator's Measure button always measures in the computational (Z) basis, but you can measure in the X-basis with the tools you already have: apply H, then Measure. Try it from |+⟩: H sends |+⟩ to |0⟩ exactly (the next lesson derives why), so measuring afterward is deterministic, a clean way to see that "measure in the X basis" and "rotate then measure in Z" are the same operation.`}>
+<InteractiveSection title="Measure $|+\rangle$ in Z, then in X using H" description={`Prepare $|+\\rangle$ using the preset, then click Measure several times in a row (using the $|+\\rangle$ preset button to re-prepare $|+\\rangle$ between clicks, since each measurement collapses the state; Reset goes back to $|0\\rangle$ instead). You should see roughly even 0s and 1s. The simulator's Measure button always measures in the computational (Z) basis, but you can measure in the X-basis with the tools you already have: apply H, then Measure. Try it from $|+\\rangle$ and see whether repeated runs agree. Measuring in the X basis and rotating then measuring in Z give the same outcome probabilities.`}>
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
@@ -196,7 +198,7 @@ $\alpha^*\beta = \frac{1}{\sqrt2}\cdot\frac{i}{\sqrt2} = \frac{i}{2}$, which
 is purely imaginary: $\operatorname{Re}(\alpha^*\beta)=0$.
 
 <DerivationSteps>
-  <DerivationStep annotation="Substitute Re(α*β)=0 into the P(+) formula derived above.">
+  <DerivationStep annotation="Substitute $\operatorname{Re}(\alpha^*\beta)=0$ into the $P(+)$ formula derived above.">
 $$
 P(+) = \frac{1+2\operatorname{Re}(\alpha^*\beta)}{2} = \frac{1+0}{2} = \frac12
 $$
@@ -209,22 +211,22 @@ The geometry says the same thing: $|{+i}\rangle$ is $90°$ of longitude from
 $|+\rangle$, so its Bloch vector is perpendicular to the X axis and has no
 preference for either X-basis outcome.
 
-<InteractiveSection title="Sweeping the relative phase" description={`Switch the explorer below to two-amplitude mode. P(0)=|α|² and P(1)=|β|² never move, since relative phase is invisible in the state's own basis. The P(+) and P(−) bars beneath, computed from the formula P(+) = (1+2Re(α*β))/2 derived above, trace out a continuous (1+cos φ)/2 curve as you drag the relative-phase slider through a full turn. Try landing near φ=90° (the |+i⟩ case just worked out by hand) and check the bars read close to 50/50, then push toward φ=0° or φ=180° to see P(+) sweep all the way to 1 or down to 0.`}>
+<InteractiveSection title="Sweeping the relative phase" description={`In the explorer below, $P(0) = |\\alpha|^2$ and $P(1) = |\\beta|^2$ never move, since relative phase is invisible in the computational basis. Leave $|\\alpha|$ at 0.71 and the $P(+)$ bar follows $(1+\\cos \\delta)/2$ as you drag the relative phase $\\delta$ (the $\\varphi$ of the Bloch sphere) through a full turn. Set $\\delta = 90^{\\circ}$ (the $|{+i}\\rangle$ case just worked out by hand) and check that the bars read 50/50, then $\\delta = 0^{\\circ}$ and $\\delta = 180^{\\circ}$ to see $P(+)$ go to 1 and to 0.`}>
   <LazyComplexAmplitudeExplorer twoAmplitudeVariant="basis-change" />
 </InteractiveSection>
 
-## One measurement is one bit
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Believing a measurement "reveals" $\theta$ or $\varphi$.** A single
-measurement gives one bit (which outcome occurred), full stop. Only
+measurement gives one bit: which outcome occurred. Only
 statistics over *many* identical preparations approximate a probability,
 and even then you only recover $\theta$-like information from one basis
 and $\varphi$-like information from a different basis, never both from
 one series of measurements in one basis.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Applying the computational-basis Born rule to a different basis by
 habit.** $P(0)=|\alpha|^2$ is specific to measuring in
 $\{|0\rangle,|1\rangle\}$. For any other basis, go back to
@@ -232,7 +234,7 @@ $P(e_i)=|\langle e_i|\psi\rangle|^2$ and compute the inner product
 directly.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $P(0)$ and $P(1)$ for $|\psi\rangle=\frac{1}{2}|0\rangle+\frac{\sqrt3}{2}|1\rangle$,
    then compute $P(+)$ and $P(-)$ for the same state.
@@ -243,7 +245,10 @@ directly.
    In the computational basis, read the amplitudes off and square:
 
    $$
-   P(0) = \left|\tfrac12\right|^2 = \tfrac14 = 25\%, \qquad P(1) = \left|\tfrac{\sqrt3}{2}\right|^2 = \tfrac34 = 75\%.
+   \begin{gathered}
+   P(0) = \left|\tfrac12\right|^2 = \tfrac14 = 25\%, \\
+   P(1) = \left|\tfrac{\sqrt3}{2}\right|^2 = \tfrac34 = 75\%.
+   \end{gathered}
    $$
 
    In the X basis you cannot read anything off, because $\alpha$ and $\beta$ are
@@ -253,15 +258,22 @@ directly.
    is real, so $\operatorname{Re}(\alpha^*\beta) = \tfrac{\sqrt3}{4}$ and
 
    $$
-   P(+) = \frac{1 + \tfrac{\sqrt3}{2}}{2} \approx 0.933, \qquad P(-) = \frac{1 - \tfrac{\sqrt3}{2}}{2} \approx 0.067.
+   \begin{gathered}
+   P(+) = \frac{1 + \tfrac{\sqrt3}{2}}{2} \approx 0.933, \\
+   P(-) = \frac{1 - \tfrac{\sqrt3}{2}}{2} \approx 0.067.
+   \end{gathered}
    $$
 
    Check: they sum to 1, as any complete set of outcomes must.
 
-   The result is worth pausing on. This state is heavily biased toward 1 in the
+   This state is heavily biased toward 1 in the
    Z basis (75/25) and *more* heavily biased toward $+$ in the X basis (93/7).
-   There is no conservation law forcing a state that is lopsided in one basis
-   to be balanced in another; the two questions are close to independent.
+   That does not make the two biases independent. A pure qubit's Bloch vector
+   has length 1, so $x^2 + z^2 \le 1$, where $z = P(0) - P(1)$ and
+   $x = P(+) - P(-)$. Here $z = -\tfrac12$ and $x = \tfrac{\sqrt3}{2}$, which
+   sit exactly on that limit: with a 75/25 split in $Z$, the X basis could not
+   lean any harder. At the extreme, certainty in one of the two bases forces a
+   coin flip in the other.
 
    The common wrong answer is $P(+) = P(-) = \tfrac12$, from an unspoken rule
    that "measuring in the wrong basis gives a coin flip". That is true only for
@@ -284,8 +296,7 @@ directly.
    $|\langle+|\psi\rangle| \le 1$ with equality only when the two vectors are
    parallel, so $|\psi\rangle = e^{i\gamma}|+\rangle$: the same physical state.
 
-   The same conclusion falls out of the expanded formula without invoking a
-   named theorem. $P(+) = \frac{1+2\operatorname{Re}(\alpha^*\beta)}{2} = 1$
+   You can also get there from the expanded formula without a named theorem. $P(+) = \frac{1+2\operatorname{Re}(\alpha^*\beta)}{2} = 1$
    requires $\operatorname{Re}(\alpha^*\beta) = \tfrac12$. But
    $|\alpha^*\beta| \le \tfrac{|\alpha|^2+|\beta|^2}{2} = \tfrac12$ for any
    normalized state (that is the arithmetic-geometric mean inequality), so
@@ -295,11 +306,10 @@ directly.
    is lost taking the real part. Those two conditions say the amplitudes are
    equal in size and in phase, which is $|+\rangle$.
 
-   The reason to insist on the uniqueness argument rather than just naming the
-   state: "certainty in the X basis" is a much stronger constraint than
-   "50/50 in the Z basis". Plenty of states satisfy the second, including
-   $|-\rangle$, $|{+i}\rangle$ and $|{-i}\rangle$, and all of them have
-   $P(+) \ne 1$. $|-\rangle$ in particular has $P(+) = 0$, the opposite extreme,
+   The uniqueness argument is worth having because "certainty in the X basis"
+   is a much stronger constraint than "50/50 in the Z basis". Plenty of states
+   satisfy the second, including $|-\rangle$, $|{+i}\rangle$ and
+   $|{-i}\rangle$, and each of those has $P(+) \ne 1$. $|-\rangle$ in particular has $P(+) = 0$, the opposite extreme,
    despite being indistinguishable from $|+\rangle$ in the computational basis.
 
    </details>
@@ -310,9 +320,10 @@ directly.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   A single measurement returns one bit, and $47°$ is not one bit.
+   One measurement returns one bit, which is not enough to fix an angle like
+   $47°$.
 
-   Two separate problems, and it is worth keeping them apart.
+   There are two separate problems.
 
    *What comes out.* Measuring in the computational basis produces the symbol
    0 or 1, nothing else. There is no dial reading $\theta$. To estimate
@@ -331,9 +342,8 @@ directly.
 
    And even done properly, one basis is not enough for a full answer. The Z
    statistics give $\theta$ and say nothing at all about $\varphi$; recovering
-   the longitude needs a second series in a different basis. The claim is
-   wrong about the number of outcomes, the number of trials, and the number of
-   bases at once.
+   the longitude takes two more series, in the X and Y bases, because X
+   statistics fix only $\cos\varphi$ (question 4).
 
    </details>
 
@@ -344,14 +354,17 @@ directly.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   When their longitudes are reflections of each other about the $x$-axis:
+   When their longitudes are mirror images across longitude zero (the $x$-$z$ plane):
    $\varphi_2 = -\varphi_1$, equivalently $\varphi_2 = 2\pi - \varphi_1$.
 
    Substitute the canonical form into the X-basis formula. With
    $\alpha = \cos(\theta/2)$ and $\beta = e^{i\varphi}\sin(\theta/2)$,
 
    $$
-   \operatorname{Re}(\alpha^*\beta) = \cos\!\left(\tfrac{\theta}{2}\right)\sin\!\left(\tfrac{\theta}{2}\right)\cos\varphi = \tfrac12\sin\theta\cos\varphi,
+   \begin{aligned}
+   \operatorname{Re}(\alpha^*\beta) &= \cos\!\left(\tfrac{\theta}{2}\right)\sin\!\left(\tfrac{\theta}{2}\right)\cos\varphi \\
+   &= \tfrac12\sin\theta\cos\varphi,
+   \end{aligned}
    $$
 
    so
@@ -369,10 +382,10 @@ directly.
 
    Concretely: $|{+i}\rangle$ ($\varphi = \pi/2$) and $|{-i}\rangle$
    ($\varphi = -\pi/2$) both give $P(+) = P(-) = \tfrac12$, yet they are
-   orthogonal, as different as two qubit states can be. An X measurement simply
-   cannot tell them apart; a Y measurement separates them completely.
+   orthogonal, as different as two qubit states can be. An X measurement
+   cannot tell them apart, and a Y measurement separates them completely.
 
-   One degenerate case to name: if $\sin\theta = 0$, the poles, then $\varphi$
+   One degenerate case: if $\sin\theta = 0$, the poles, then $\varphi$
    drops out of the formula entirely and *every* pair of longitudes agrees.
    That is not a real exception, because at a pole the two states were never
    different in the first place.
@@ -393,10 +406,6 @@ directly.
 - A single measurement yields one classical bit; probabilities require
   many repeated preparations and measurements.
 
-## The six operators, defined at last
-
-<NextDiscovery>
-Up next, [Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) finally defines the $X,Y,Z,H,S,T$
-operators precisely, and connects each one to a specific rotation of the
-Bloch vector.
-</NextDiscovery>
+Next: [Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates), which covers the $X,Y,Z,H,S,T$
+gates, explains why every gate must be unitary, and connects each one to a
+specific rotation of the Bloch vector.

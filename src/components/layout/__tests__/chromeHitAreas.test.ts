@@ -3,41 +3,30 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { TOUCH_TARGET_CLASSES } from "@/components/ui/IconButton";
-
 /**
  * ============================================================
  * The 44px hit area in the site chrome
  * ============================================================
- * The header row is the one place on this site where several controls sit
- * side by side at the edge of a phone screen, and it is also the place where
- * the painted control deliberately stays smaller than its target: a row of
- * instrument faces has to share a baseline, so `IconButton` grows the hit
- * area on a transparent `::after` and leaves the 40px face where it is.
+ * Every link and button in the bar, the menus, search, the footer and the
+ * theme switch is a box at least 44px (2.75rem, `h-11`) tall. A browser
+ * measures that; this pins the classes that give it, because a control that
+ * dropped them reads the same in review as one that never had them.
  *
- * That idiom is invisible in a rendered box measurement — `getBoundingClient-
- * Rect()` on the button returns 40x40 — which cuts both ways. It made
- * `scripts/audit/responsive.mjs` report five correct controls as failures
- * until it learned to resolve the pseudo-element, and it means a control that
- * simply *forgot* the idiom looks identical in the source to one that has it.
- * So the two facts a browser cannot cheaply re-derive are pinned here:
- * that the shared constant still means "at least 44px, never a shrink", and
- * that the controls which need it still ask for it.
- *
- * It has since grown past the chrome, because the same question — "is the
- * target still bigger than the mark?" — turns out to be un-askable of source
- * anywhere it is asked. The breadcrumbs and the glossary's two alphabets are
- * pinned below for the same reason the navbar's brand link is: a control that
- * dropped the idiom reads identically to one that never had it.
+ * It has grown past the chrome, because the same question is un-askable of
+ * source anywhere it is asked: the breadcrumbs
+ * and the glossary's alphabet are pinned below too.
  */
 
 const read = (path: string) => readFileSync(resolve(import.meta.dirname, path), "utf8");
 const NAVBAR = read("../Navbar.tsx");
 const FOOTER = read("../Footer.tsx");
+const THEME_SWITCH = read("../ThemeSwitch.tsx");
+// The dialog, and the results it shares with /search.
+const SEARCH = read("../../search/SearchOverlay.tsx") + read("../../search/SearchResults.tsx");
 const LESSON_LAYOUT = read("../../lessons/LessonLayout.tsx");
 const PROBLEM_LAYOUT = read("../../problems/ProblemLayout.tsx");
 const COURSE_PAGE = read("../../../app/courses/[slug]/page.tsx");
-const GLOSSARY_FILTER = read("../../glossary/GlossaryFilter.tsx");
+const GLOSSARY_CSS = read("../../../app/glossary/glossary.css");
 
 /** The `<nav aria-label="Breadcrumb">…</nav>` block of a layout, source text. */
 const breadcrumbOf = (source: string) => {
@@ -48,66 +37,46 @@ const breadcrumbOf = (source: string) => {
   return source.slice(start, end);
 };
 
-describe("TOUCH_TARGET_CLASSES", () => {
-  it("declares a 44px box centred on the control", () => {
-    expect(TOUCH_TARGET_CLASSES).toContain("after:absolute");
-    expect(TOUCH_TARGET_CLASSES).toContain("after:h-11");
-    expect(TOUCH_TARGET_CLASSES).toContain("after:w-11");
-    expect(TOUCH_TARGET_CLASSES).toContain("after:-translate-x-1/2");
-    expect(TOUCH_TARGET_CLASSES).toContain("after:-translate-y-1/2");
-    // Without `content-['']` the pseudo-element is not generated at all and
-    // the whole thing is silently inert — the class list still looks right.
-    expect(TOUCH_TARGET_CLASSES).toContain("after:content-['']");
-    // `relative`, or the box escapes to some ancestor and covers the wrong
-    // region entirely.
-    expect(TOUCH_TARGET_CLASSES).toContain("relative");
+/** The value of a `const NAME =` class string in a source file. */
+const classes = (source: string, name: string) => {
+  const match = source.match(new RegExp(`const ${name} =\\s*(?:cn\\()?\\s*"([^"]+)"`));
+  expect(match, `no class string called ${name}`).not.toBeNull();
+  return match![1].split(" ");
+};
+
+describe("the chrome's controls", () => {
+  it("gives every bar link, menu trigger, Search and Menu a 44px box", () => {
+    expect(classes(NAVBAR, "BAR_ITEM")).toContain("h-11");
+    expect(classes(NAVBAR, "SIDE_ITEM")).toEqual(expect.arrayContaining(["h-11", "min-w-11"]));
+    // Both kinds of item use the shared strings.
+    expect(NAVBAR).toContain("cn(BAR_ITEM");
+    expect(NAVBAR).toContain("className={SIDE_ITEM}");
+    expect(NAVBAR).toContain("cn(SIDE_ITEM");
   });
 
-  it("can only grow a control, never shrink one", () => {
-    // `min-h-full`/`min-w-full` are what make this `max(44px, own size)`.
-    // Drop them and the constant becomes a hard 44px, which would *shrink*
-    // the hit area of any labelled trigger wider than that — the search
-    // button with its visible "Search" text, for one.
-    expect(TOUCH_TARGET_CLASSES).toContain("after:min-h-full");
-    expect(TOUCH_TARGET_CLASSES).toContain("after:min-w-full");
-  });
-});
-
-describe("the chrome's undersized controls", () => {
-  it("gives the navbar's brand link the shared hit area", () => {
-    // Below 400px `Wordmark`'s label is `sr-only`, so this link is the 32x32
-    // mark alone — the smallest target in the chrome, at the screen edge
-    // where a thumb is least accurate. Measured at 32x32 at both 320 and
-    // 375px before this. The mark itself must stay 32px: the header row's
-    // width budget at 320px is accounted for to the pixel in Navbar's own
-    // comment, so the growth has to happen on the pseudo-element.
-    const brandLink = NAVBAR.slice(NAVBAR.indexOf('href="/"'), NAVBAR.indexOf("<Wordmark"));
-    expect(brandLink).toContain("TOUCH_TARGET_CLASSES");
+  it("keeps both brand links at a 44px box", () => {
+    for (const source of [NAVBAR, FOOTER]) {
+      const brandLink = source.slice(source.indexOf('href="/"'), source.indexOf("<Wordmark"));
+      expect(brandLink).toContain("min-h-11");
+    }
   });
 
-  it("keeps the footer's brand link at a 44px box", () => {
-    // A different idiom, and deliberately so: the footer mark is 28px with a
-    // paragraph directly under it, so padding cancelled by an equal negative
-    // margin lifts the target without moving the text. There is no adjacent
-    // control for the grown box to collide with there.
-    const brandLink = FOOTER.slice(FOOTER.indexOf('href="/"'), FOOTER.indexOf("<Wordmark"));
-    expect(brandLink).toMatch(/-my-2[\s\S]*py-2/);
+  it("keeps menu rows 52px and footer links a full 44px row", () => {
+    expect(classes(NAVBAR, "SHEET_TOP")).toContain("min-h-13");
+    // The compact menu's two kinds of row and the desktop menu's rows.
+    expect(NAVBAR.match(/group relative -mx-2\.5[^"]*min-h-13/g)).toHaveLength(3);
+    expect(FOOTER).toContain('className="flex h-11 items-center');
   });
 
-  it("keeps every footer reference link a full 44px row", () => {
-    // `min-h-11` rather than the padding trick, because these sit at a 28px
-    // pitch and the padding trick would overlap adjacent targets by 16px —
-    // which mis-taps worse than an undersized target does.
-    //
-    // `flex w-full`, not the `inline-flex` box-hugs-the-label this asserted
-    // before. Hugging was justified as keeping the two phone columns' boxes
-    // apart, which `gap-x-6` (24px) already does; what it actually produced
-    // was 36x44 and 38x44 targets for "Learn" and "About", reported by
-    // `responsive.mjs --widths 375` on every route in the site. Filling the
-    // grid cell is what makes the *width* clear 44 too, so the assertion is
-    // stricter than it was, not looser.
-    expect(FOOTER).toContain("flex min-h-11 w-full items-center rounded-sm");
-    expect(FOOTER).not.toContain("inline-flex min-h-11 items-center rounded-sm");
+  it("keeps the theme switch and the search page's controls at 44px", () => {
+    expect(THEME_SWITCH).toContain("relative flex h-11 min-w-18");
+    // The radio covers its whole segment, so the segment is the target.
+    expect(THEME_SWITCH).toContain("absolute inset-0 m-0 size-full");
+    // Close, the kind links (rail and compact row) and "Show all".
+    expect(SEARCH).toContain('cn("h-11 min-w-11');
+    expect(SEARCH).toContain("flex min-h-11 w-full items-center justify-between");
+    expect(SEARCH).toContain('className="flex min-h-11 items-center gap-1.5"');
+    expect(SEARCH).toContain("mt-1 min-h-11");
   });
 });
 
@@ -132,22 +101,23 @@ describe("undersized targets outside the chrome", () => {
     ] as const) {
       const crumbs = breadcrumbOf(source);
       const links = crumbs.match(/<Link\b/g)?.length ?? 0;
-      const boxed = crumbs.match(/min-h-11/g)?.length ?? 0;
       expect(links, `${name} breadcrumb has no links`).toBeGreaterThan(0);
+      // An inline trail has no boxes. Padding makes its links 44px high, and the
+      // rows of a phone must be 44px apart or the lower link covers the upper.
+      if (/\[&_a\]:py-3\.5/.test(crumbs)) {
+        expect(crumbs, `${name} breadcrumb rows overlap on a phone`).toContain("max-[700px]:leading-11");
+        continue;
+      }
+      const boxed = crumbs.match(/min-h-11/g)?.length ?? 0;
       expect(boxed, `${name} has a breadcrumb link with no 44px box`).toBe(links);
     }
   });
 
-  it("keeps the glossary's touch A-Z at 44x44 and its mouse rail at 24x24", () => {
-    // Two copies of one alphabet, `lg:hidden` and `hidden lg:flex`, and the
-    // sizes are deliberately different: 26 adjacent targets 2px apart is the
-    // classic mis-tap row under a thumb, while at `lg` the pointer is a mouse
-    // and a 44px rail would be 1194px tall, i.e. an index you have to scroll
-    // to read. Pinned because the touch strip was `h-11 w-8` for a while,
-    // which reads as a considered pair of numbers rather than as one
-    // dimension that had been left short of the site's own floor.
-    expect(GLOSSARY_FILTER).toContain("flex h-11 w-11 shrink-0 items-center justify-center rounded");
-    expect(GLOSSARY_FILTER).not.toContain("h-11 w-8");
-    expect(GLOSSARY_FILTER).toContain("flex h-6 w-6 items-center justify-center rounded");
+  it("keeps the glossary's letters at 44x44 on a phone and 44x40 beside the list", () => {
+    // Four to a row beside the list, where the pointer is a mouse and 40 high
+    // clears the 24px minimum; seven to a row and 44 high under a thumb.
+    expect(GLOSSARY_CSS).toContain("grid-template-columns: repeat(4, 44px)");
+    expect(GLOSSARY_CSS).toMatch(/\.gl-az > \* \{[^}]*height: 40px/);
+    expect(GLOSSARY_CSS).toMatch(/\.gl-az > \* \{\s*width: auto;\s*height: 44px/);
   });
 });

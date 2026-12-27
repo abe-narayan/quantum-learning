@@ -1,523 +1,862 @@
 "use client";
 
-import { useMemo } from "react";
-import { cn } from "@/lib/utils";
-import { useFrameIndex } from "./useFrameIndex";
-import { FrameSlider } from "./FrameSlider";
+import { useId, type CSSProperties, type ReactNode, useState } from "react";
+import { Figure } from "@/components/figure/Figure";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { ApparatusRect, Label, labelWidth, Leader, Tex, type Point } from "@/components/figure/marks";
+import { Axes, Dots, plotFrame, type Plot } from "@/components/figure/plot";
+import { niceTicks } from "@/components/figure/scale";
+import { COLOR, LEVEL_DASH, NARROW, STROKE } from "@/components/figure/spec";
 
 export type CurveSeries = {
+  /** Written at the curve. Unicode math, no TeX. */
   label: string;
-  color?: "brand" | "accent" | "muted" | "warning";
-  points: { x: number; y: number }[];
   /**
-   * `"line"` (the default) joins the points into a polyline. `"points"` draws
-   * each point as a discrete marker and draws no connecting stroke.
-   *
-   * Use `"points"` for anything that was *measured* or *sampled* at a handful
-   * of specific values rather than evaluated on a grid. Faking that with a
-   * line series is not a cosmetic compromise: two sampled heights joined by a
-   * stroke are visually identical to a fitted line through them, so a figure
-   * whose whole point is "these two measurements, and the line drawn through
-   * them" shows the reader one line where there should be two points and a
-   * line. Lessons worked around the absence of this mode with degenerate
-   * two-point series, which is where that confusion came from.
+   * "reference": what the main curve is compared with (a bound, the classical
+   * count, the case without the effect). "marker": an upright line at the
+   * current value. "apparatus": a wall. The last two span the height of the
+   * plot and have no say in either axis.
    */
+  role?: "reference" | "marker" | "apparatus";
+  /** "points" for values measured or sampled at a few places: no joining line. */
   mode?: "line" | "points";
-  /**
-   * Draw this series but let it contribute nothing to either axis domain.
-   *
-   * For annotation geometry — a "current value" rule, a wall, a threshold
-   * spike — whose extent is chosen to be *conspicuous* rather than to be
-   * data. Without it, a marker authored as a full-height y=0..1 bar silently
-   * becomes the axis: in `crosstalk.mdx` a fidelity curve covering
-   * 0.98446..1 was rescaled against a [0,1] axis into 2.3 of the 148 viewBox
-   * units this plot has, about 1.2 CSS pixels at a 320px viewport, and the
-   * caption's "watch it fall away" described a flat line on the top edge.
-   *
-   * An excluded series is clamped to the plot rect when drawn, so the natural
-   * authoring of a marker — "from 0 to 1, i.e. as tall as you have" — comes
-   * out as "floor to ceiling of whatever the data domain turned out to be"
-   * instead of escaping the viewBox.
-   */
-  excludeFromDomain?: boolean;
+  points: { x: number; y: number }[];
 };
 
 export type CurveFrame = {
-  /** Pre-formatted, e.g. "η = 0.30" — computed by the caller, not this component, so no function props cross the server/client boundary. */
+  /** Pre-formatted by the lesson, e.g. "η = 0.30": no function crosses the client boundary. */
   paramLabel: string;
   series: CurveSeries[];
 };
 
-const WIDTH = 480;
-const HEIGHT = 220;
-/**
- * Asymmetric padding (same idea as DecayCurve's PAD_LEFT/PAD_TOP/PAD_BOTTOM):
- * extra room on the left and bottom for the axis tick labels added below,
- * modest room on top/right since only the (pre-existing) referenceLines
- * text lives there, anchored inward. A few px larger than the old uniform
- * PAD=32 on the labeled sides so the plot area shrinks only slightly —
- * every frame still maps its own min/max to the new plot rect exactly, so
- * curve shapes are unaffected, they just gain a labeled margin.
- *
- * PAD_LEFT is no longer a constant: it is derived per-render from the
- * widest y-tick label (see `padLeft` below). At the old fixed 68 a
- * scientific-notation tick like "1.0×10⁻²⁷" — which `formatTick` genuinely
- * produces for path-integral amplitudes and ħ/2-scale domains — was ~108
- * units wide at the new type size and ran straight off the left edge of the
- * viewBox, silently clipped by the SVG. Sizing the gutter to the content
- * makes clipping structurally impossible while still giving short labels
- * like "0" or "1.5" their plot width back.
- */
-const PAD_RIGHT = 28;
-const PAD_TOP = 28;
-const PAD_BOTTOM = 44;
+/** Solid for the first curve. 6 4 is kept for reference levels. */
+const DASHES = [undefined, "10 5", "2 4", "14 4 2 4"];
+const HEIGHT = { wide: 300, narrow: 264 };
+const KEY_ROW = 24;
+const WALL = 8;
+/** Between the marks that stand for a curve which would not show as a line. */
+const MARK_GAP = 28;
 
-/**
- * Tick-label type size, in viewBox units.
- *
- * This component renders `w-full`, so authored SVG type is scaled by
- * (rendered width / viewBox width). The narrowest real width is NOT the 288px
- * this note used to claim. The box is 254px, not 288px: 288 is the *page column* on a 320px phone
- * (320 less Container's `px-4` gutters), but this SVG renders inside
- * `panel-inset p-4`, and `panel-inset` (globals.css) supplies border,
- * radius and fill and no padding at all — the `p-4` does. Subtract
- * 2 x (16px padding + 1px border) = 34px.
- * The real box is 254px and the scale is 254/480 = 0.529.
- *
- * Recomputed against it: the original `text-[9px]` painted at **4.76px**, not
- * 5.4px, and 18 units lands at **9.53px effective**, not 10.8px. 18 still
- * clears the ~9px floor, so the tick size itself stands — but the reference
- * labels below, which were authored as TICK_FONT - 3 = 15, painted at
- * **7.94px** and did not. They are TICK_FONT - 1 = 17 (9.00px) now; they name
- * the horizontal lines a reader is meant to compare the curve against, so they
- * are must-read, not annotation, and one step of hierarchy below the ticks is
- * all the differentiation they need.
- *
- * On a full-width desktop figure (~700px) 18 units is ~26px, which is why the
- * surrounding chrome (legend, slider) is left at its existing DOM-pixel sizes:
- * only the SVG interior is subject to this scaling penalty.
- */
-const TICK_FONT = 18;
-/**
- * Advance width of one monospace digit at TICK_FONT, used only to size the
- * left gutter and to decide whether three x-ticks fit. Deliberately a rough
- * 0.6em estimate rather than a measurement: this runs during render on the
- * server as well as the client, so it cannot touch the DOM, and being a few
- * units generous only costs a sliver of plot width.
- */
-const TICK_CHAR_W = TICK_FONT * 0.6;
-/** Length of the small perpendicular tick marks now drawn at each labelled value. */
-const TICK_LEN = 5;
+const isRule = (s: CurveSeries) => s.role === "marker" || s.role === "apparatus";
+const px = (value: number) => Math.round(value * 100) / 100;
 
-const COLOR_CLASSES: Record<NonNullable<CurveSeries["color"]>, string> = {
-  brand: "stroke-brand",
-  accent: "stroke-accent",
-  muted: "stroke-muted-foreground",
-  warning: "stroke-warning",
-};
+/* ---------------------------------------------------------------- numbers */
 
-const FILL_CLASSES: Record<NonNullable<CurveSeries["color"]>, string> = {
-  brand: "fill-brand",
-  accent: "fill-accent",
-  muted: "fill-muted-foreground",
-  warning: "fill-warning",
-};
+const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-/**
- * Radius of a `mode: "points"` marker, in viewBox units.
- *
- * 6 units is 12 across, which at this component's narrowest real scale
- * (254/480 = 0.529, see TICK_FONT) paints a 6.3px mark: small, but a mark
- * whose *shape* is still resolvable, which is the whole requirement. Larger
- * would start to hide the curve the points are meant to be read against on a
- * ~700px desktop figure, where the same 12 units paint at ~17px.
- */
-const MARKER_R = 6;
+/* Very large or small values are divided by a power of ten, named on the axis,
+   so ticks stay short numbers. */
+function powerOfTen(values: number[]) {
+  const size = Math.max(0, ...values.map(Math.abs));
+  if (size === 0 || (size >= 0.01 && size < 10000)) return { factor: 1, suffix: "" };
+  const exponent = Math.floor(Math.log10(size));
+  const digits = String(Math.abs(exponent)).replace(/\d/g, (d) => SUPERSCRIPTS[Number(d)]);
+  return { factor: 10 ** exponent, suffix: ` (×10${exponent < 0 ? "⁻" : ""}${digits})` };
+}
 
-/**
- * Marker shapes, cycled over the point-mode series in a frame.
- *
- * Keyed by position among the *point* series, not among all series, so that
- * the first set of measurements in a figure is always a circle whether or not
- * a fitted line was declared before it. Otherwise adding a curve above the
- * data would silently restyle the data.
- *
- * Deliberately a shape sequence and not only the four series colours: these
- * figures are read in grayscale (print stylesheet, e-ink, monochrome
- * printing) and by readers who cannot separate the brand and accent hues, and
- * a legend that says "brand = measured at λ=1, accent = measured at λ=3" is
- * worth nothing to either. Circle / square / triangle / diamond survive both,
- * and each is drawn with the panel's own background as a halo stroke so a
- * marker sitting on the curve it was sampled from stays a distinct object.
- */
-const MARKER_SHAPES = ["circle", "square", "triangle", "diamond"] as const;
-type MarkerShape = (typeof MARKER_SHAPES)[number];
-
-/** One marker, centred on (cx, cy), as an SVG element. */
-function MarkerShapeGlyph({ shape, cx, cy, r, className }: { shape: MarkerShape; cx: number; cy: number; r: number; className: string }) {
-  const common = { className, strokeWidth: 2 } as const;
-  if (shape === "circle") return <circle cx={cx} cy={cy} r={r} {...common} />;
-  if (shape === "square") return <rect x={cx - r * 0.88} y={cy - r * 0.88} width={r * 1.76} height={r * 1.76} {...common} />;
-  if (shape === "triangle") {
-    // Centroid-balanced so a triangle reads as the same visual weight as the
-    // circle beside it rather than sitting high.
-    const pts = `${cx},${cy - r * 1.15} ${cx + r * 1.05},${cy + r * 0.75} ${cx - r * 1.05},${cy + r * 0.75}`;
-    return <polygon points={pts} {...common} />;
+/* The data's range widened to round values, and down to zero when it is near.
+   A reference level (one of `levels`) on the bottom edge would lie on the x
+   axis and not show, so it gets a step of room below. */
+function valueAxis(values: number[], levels: number[]): { domain: [number, number]; ticks?: number[] } {
+  let lo = Math.min(...values);
+  let hi = Math.max(...values);
+  if (hi - lo <= 1e-9 * Math.max(1, Math.abs(hi))) {
+    const pad = Math.abs(hi) / 2 || 1;
+    lo -= pad;
+    hi += pad;
   }
-  const pts = `${cx},${cy - r * 1.2} ${cx + r * 1.2},${cy} ${cx},${cy + r * 1.2} ${cx - r * 1.2},${cy}`;
-  return <polygon points={pts} {...common} />;
+  const span = hi - lo;
+  if (lo > 0 && lo <= span / 4) lo = 0;
+  if (hi < 0 && -hi <= span / 4) hi = 0;
+  const ticks = niceTicks(lo, hi);
+  if (ticks.length < 2) return { domain: [lo, hi] };
+  const step = ticks[1] - ticks[0];
+  const clean = (v: number) => Number(v.toPrecision(12));
+  const bottom = clean(Math.floor(lo / step + 1e-6) * step);
+  const onAxis = levels.some((y) => y !== 0 && Math.abs(y - bottom) < 1e-3 * step);
+  const domain: [number, number] = [onAxis ? clean(bottom - step) : bottom, clean(Math.ceil(hi / step - 1e-6) * step)];
+  // The widened range can be numbered more coarsely than it was rounded, which
+  // leaves its lowest value unnamed, and a curve ending there reads as ending at
+  // zero. Such an axis is numbered at the step it was rounded to.
+  if (niceTicks(...domain)[0] - domain[0] < 1e-3 * step) return { domain };
+  const count = Math.round((domain[1] - domain[0]) / step) + 1;
+  return { domain, ticks: Array.from({ length: count }, (_, i) => clean(domain[0] + i * step)) };
 }
 
-const SUPERSCRIPT_DIGITS: Record<string, string> = {
-  "0": "⁰",
-  "1": "¹",
-  "2": "²",
-  "3": "³",
-  "4": "⁴",
-  "5": "⁵",
-  "6": "⁶",
-  "7": "⁷",
-  "8": "⁸",
-  "9": "⁹",
-  "-": "⁻",
+/* Lessons format values with toFixed, which writes a hyphen for minus. */
+const minus = (text: string) => text.replace(/(^|[=(,\s])-(?=[\d\sπ])/g, "$1−");
+
+const multiples = (step: number, lo: number, hi: number) => {
+  const first = Math.ceil(lo / step) * step;
+  return Array.from({ length: Math.floor((hi - first) / step) + 1 }, (_, i) => first + i * step);
 };
 
-function toSuperscript(text: string): string {
-  return text
-    .split("")
-    .map((ch) => SUPERSCRIPT_DIGITS[ch] ?? ch)
-    .join("");
-}
-
-/**
- * Formats a single axis tick value to ~2-3 significant figures — same
- * precision-handling problem as `EnergyLevelDiagram.tsx`'s `formatEnergy()`,
- * generalized for an arbitrary (not just energy-scale) domain: values too
- * small to show without absurd precision (e.g. a ~10⁻²⁷ path-integral
- * amplitude, or the ħ/2-natural-units case) fall back to scientific
- * notation instead of collapsing to "0.000...".
- */
-function formatTick(value: number): string {
-  if (value === 0) return "0";
-  const abs = Math.abs(value);
-  if (abs < 0.001 || abs >= 100000) {
-    const [mantissa, exponent] = value.toExponential(1).split("e");
-    return `${mantissa}×10${toSuperscript(exponent.replace("+", ""))}`;
+/* The horizontal axis ends where the data ends, plus room for `marks` there to
+   stand clear of the y axis. */
+function inputAxis(values: number[], marks: boolean, degrees: boolean) {
+  let lo = Math.min(...values);
+  let hi = Math.max(...values);
+  if (!(hi > lo)) {
+    lo -= 0.5;
+    hi += 0.5;
   }
-  // Round to 3 significant figures, then round-trip through Number to drop
-  // trailing zeros (and any exponential form toPrecision might otherwise
-  // pick for this value) — abs is already confined above to a range where
-  // the plain decimal form is never unreasonably long.
-  return Number(value.toPrecision(3)).toString();
+  const ofPi = (v: number) => Math.abs((v * 12) / Math.PI - Math.round((v * 12) / Math.PI)) < 1e-6;
+  let ticks = niceTicks(lo, hi, ofPi(lo) && ofPi(hi) ? Math.PI : 1);
+  const distinct = [...new Set(values)].sort((a, b) => a - b);
+  // Angles are read in thirds and halves of a right angle.
+  if (degrees) {
+    const step = [15, 30, 45, 90].find((s) => multiples(s, lo, hi).length <= 6) ?? 180;
+    ticks = multiples(step, lo, hi);
+  } else if (values.every(Number.isInteger)) {
+    // A count (qubits, steps) has no half values, and a short one is read off
+    // tick by tick: at its own values when they are few and apart.
+    if (distinct.length <= 7 && distinct.every((v, i) => i === 0 || v - distinct[i - 1] >= (hi - lo) / 8)) ticks = distinct;
+    else ticks = hi - lo <= 12 ? multiples(hi - lo <= 6 ? 1 : 2, lo, hi) : ticks.filter(Number.isInteger);
+  }
+  const pad = marks ? (hi - lo) * 0.04 : 0;
+  return { domain: [lo - pad, hi + pad] as const, ticks };
 }
 
-/** 2-4 evenly spaced tick values across [min, max], deduped for a collapsed (single-point) domain. */
-function tickValues(min: number, max: number): number[] {
-  const candidates = [min, min + (max - min) / 2, max];
-  return candidates.filter((v, i) => candidates.indexOf(v) === i);
+/* ------------------------------------------------------------------ words */
+
+const FUNCTIONS = /(?<![A-Za-z])(?:sin|cos|tan|exp|log|ln|max|min|Re|Im)(?![A-Za-z])/g;
+/** A label with no word or unit in it is math. */
+const isMath = (text: string) => !/[A-Za-z]{2}|[µμ][ms]/.test(text.replace(FUNCTIONS, ""));
+
+/* STIX at 18 runs wider than the label face, mostly in its spaced operators. */
+const nameWidth = (text: string) => labelWidth(text) * (isMath(text) ? 1.2 : 1.02);
+
+/* The label face has no good Greek or angle brackets. */
+function mixed(text: string): ReactNode {
+  return text.split(/([Α-Ωα-ω⟨⟩]+)/).map((part, i) =>
+    i % 2 ? (
+      <tspan key={i} style={{ fontFamily: "var(--serif)", fontSize: 18 }}>
+        {part}
+      </tspan>
+    ) : (
+      part
+    ),
+  );
 }
+
+/** `leader` joins a name that stands away from its curve to the curve. */
+type Placed = { text: string; x: number; y: number; anchor: "start" | "middle" | "end"; leader?: [Point, Point] };
+
+function Name({ text, x, y, anchor, halo }: Omit<Placed, "leader"> & { halo?: "ground" }) {
+  const props = { x: px(x), y: px(y), anchor, halo };
+  return isMath(text) ? <Tex {...props}>{text}</Tex> : <Label {...props}>{mixed(text)}</Label>;
+}
+
+/* ------------------------------------------------------- where labels go */
+
+type Box = readonly [x0: number, y0: number, x1: number, y1: number];
+
+function boxOf({ text, x, y, anchor }: Placed): Box {
+  const width = nameWidth(text);
+  const left = anchor === "start" ? x : anchor === "middle" ? x - width / 2 : x - width;
+  return [left, y - 14, left + width, y + 5];
+}
+
+const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const inside = ([x, y]: Point, b: Box) => x > b[0] - 2 && x < b[2] + 2 && y > b[1] - 1 && y < b[3] + 1;
+const distance = ([x, y]: Point, b: Box) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
+
+/* Points bucketed by where they are, so that a spot is tested against those near
+   it alone: with every frame's curves there are tens of thousands of them.
+   `cloud(x0, y0, x1, y1, hit)` hands `hit` at least every point in the
+   rectangle, and stops when it returns true. */
+const CELL = 8;
+const COLUMN = 100_003;
+
+function bucket(points: Point[]) {
+  const cells = new Map<number, Point[]>();
+  for (const p of points) {
+    const key = Math.floor(p[0] / CELL) * COLUMN + Math.floor(p[1] / CELL);
+    const cell = cells.get(key);
+    if (cell) cell.push(p);
+    else cells.set(key, [p]);
+  }
+  return (x0: number, y0: number, x1: number, y1: number, hit: (p: Point) => boolean) => {
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i += 1) {
+      for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j += 1) {
+        const cell = cells.get(i * COLUMN + j);
+        if (cell) for (const p of cell) if (hit(p)) return true;
+      }
+    }
+    return false;
+  };
+}
+
+type Cloud = ReturnType<typeof bucket>;
+
+/* Each curve point covered costs 10. A label or an edge in the way costs
+   BLOCKED, so such a spot wins only when every spot is one. */
+const CROWDED = 30;
+const BLOCKED = 1e9;
+
+function cheapest(candidates: Placed[], limits: Box, taken: Box[], points: Cloud, extra?: (b: Box, i: number) => number) {
+  let best = { cost: Infinity, at: candidates[0] };
+  candidates.forEach((at, i) => {
+    const box = boxOf(at);
+    let cost = box[0] < limits[0] || box[2] > limits[2] || box[1] < limits[1] || box[3] > limits[3] ? BLOCKED : 0;
+    for (const other of taken) if (overlaps(box, other)) cost += BLOCKED;
+    // Costs only add up, so a spot already dearer than the best is left there.
+    const beaten = () => cost > best.cost + 1e-6;
+    if (beaten()) return;
+    points(box[0] - 2, box[1] - 1, box[2] + 2, box[3] + 1, (p) => {
+      if (inside(p, box)) cost += 10;
+      return beaten();
+    });
+    if (beaten()) return;
+    cost += extra?.(box, i) ?? 0;
+    if (cost < best.cost) best = { cost, at };
+  });
+  return best;
+}
+
+/* Points every few pixels along a polyline. */
+function densify(points: Point[]) {
+  const out: Point[] = [];
+  points.forEach(([x, y], i) => {
+    out.push([x, y]);
+    const next = points[i + 1];
+    if (!next) return;
+    const steps = Math.floor(Math.hypot(next[0] - x, next[1] - y) / 4);
+    for (let k = 1; k < steps; k += 1) out.push([x + ((next[0] - x) * k) / steps, y + ((next[1] - y) * k) / steps]);
+  });
+  return out;
+}
+
+/* The pixels each series covers. Rules are dealt with apart. */
+const coverOf = (plot: Plot, series: CurveSeries[]) =>
+  series.map((s) => {
+    if (isRule(s)) return [];
+    const points = s.points.map((p): Point => [plot.x(p.x), plot.y(p.y)]).filter(([, y]) => Number.isFinite(y));
+    return s.mode === "points" ? points : densify(points);
+  });
+
+const upright = (plot: Plot, s: CurveSeries) =>
+  densify([[plot.x(s.points[0].x), plot.top], [plot.x(s.points[0].x), plot.bottom]]);
+
+/* Level lines, and the zero line of signed data. */
+function linesOf(plot: Plot, levels: Level[]) {
+  const [low, high] = plot.yAxis.domain;
+  const across = [...levels.map((l) => l.y), ...(low < 0 && high > 0 ? [0] : [])];
+  return across.flatMap((y) => densify([[plot.left, plot.y(y)], [plot.right, plot.y(y)]]));
+}
+
+/* Whether line i lies along an earlier line from end to end. */
+const onEarlier = (series: CurveSeries[], cover: Point[][], i: number) =>
+  series[i].mode !== "points" &&
+  cover[i].length > 0 &&
+  cover.some(
+    (other, j) => j < i && series[j].mode !== "points" && other.length > 0 &&
+      cover[i].every(([x, y]) => other.some(([a, b]) => Math.abs(a - x) < 4 && Math.abs(b - y) < 4)),
+  );
+
+/* A curve lying under an earlier one, or along zero, does not show as a line. */
+function hiddenIn(plot: Plot, series: CurveSeries[]) {
+  const cover = coverOf(plot, series);
+  return cover.map((own, i) => {
+    if (series[i].mode === "points" || own.length === 0) return false;
+    return own.every(([, y]) => Math.abs(y - plot.y(0)) < 1) || onEarlier(series, cover, i);
+  });
+}
+
+/* Points `gap` pixels apart along a dense polyline, the first after `first`. */
+function spaced(points: Point[], gap: number, first: number) {
+  const out: Point[] = [];
+  let due = first;
+  let travelled = 0;
+  for (let k = 1; k < points.length; k += 1) {
+    travelled += Math.hypot(points[k][0] - points[k - 1][0], points[k][1] - points[k - 1][1]);
+    if (travelled >= due) {
+      out.push(points[k]);
+      due += gap;
+    }
+  }
+  return out;
+}
+
+type Level = { y: number; label: string };
+
+/** Where names may go: inside the box, clear of the y axis name and of a key. */
+function room(plot: Plot, width: number, keyed: boolean) {
+  // Room above the top tick lets a name sit on a peak that touches it.
+  const limits: Box = [plot.left + 2, plot.top - 24, width, plot.bottom - 2];
+  const taken: Box[] = [[0, 0, keyed ? width : nameWidth(plot.yAxis.name), plot.top - (keyed ? 21 : 13)]];
+  return { limits, taken };
+}
+
+/* A little air above and below, so two names do not read as a list. */
+const padded = (at: Placed): Box => {
+  const [x0, y0, x1, y1] = boxOf(at);
+  return [x0 - 4, y0 - 6, x1 + 4, y1 + 6];
+};
+
+/* A rule is named at its head, above the data, or else beside it. */
+const besideRule = (plot: Plot, s: CurveSeries): Placed[] => {
+  const x = plot.x(s.points[0].x);
+  const middle = (plot.top + plot.bottom) / 2;
+  const sides = [plot.top + 14, plot.bottom - 8, middle, plot.top + 36, plot.bottom - 30].flatMap((y): Placed[] => [
+    { text: s.label, x: x + 8, y, anchor: "start" },
+    { text: s.label, x: x - 8, y, anchor: "end" },
+  ]);
+  return [{ text: s.label, x, y: plot.top - 7, anchor: "middle" }, ...sides];
+};
+
+/* How far above or below the middle half of a box the points pass. */
+function columnGap(points: Point[], [x0, y0, x1, y1]: Box) {
+  const quarter = (x1 - x0) / 4;
+  let gap = Infinity;
+  for (const [x, y] of points) {
+    if (x > x0 + quarter && x < x1 - quarter) gap = Math.min(gap, Math.max(y0 - y, y - y1, 0));
+  }
+  return gap;
+}
+
+/* Whether some point comes nearer than `within` to the box. */
+const reaches = (points: Cloud, box: Box, within: number) =>
+  points(box[0] - within, box[1] - within, box[2] + within, box[3] + within, (p) => distance(p, box) < within);
+
+/* What may be taken for curve i. A measured mark lying on it is part of it. */
+const rivals = (series: CurveSeries[], cover: Point[][], own: Point[], i: number) =>
+  cover.flatMap((points, j) => {
+    if (j === i) return [];
+    return series[j].mode === "points"
+      ? points.filter(([x, y]) => !own.some(([a, b]) => Math.hypot(a - x, b - y) < 4))
+      : points;
+  });
+
+/* Aslant and straight out from a curve, where a name may stand on a leader. */
+const OFFSETS = [[1, -1], [1, 1], [-1, -1], [-1, 1], [0, -1], [0, 1]] as const;
 
 /**
- * Drops the midpoint x-tick when the three labels would collide.
- *
- * Three ticks is already this plot's floor — it is min / midpoint / max,
- * and the two endpoints must always be labelled or the reader cannot tell
- * what domain they are looking at — so "thin the ticks at narrow widths"
- * here means exactly one decision: keep the midpoint, or don't. The plot is
- * a fixed-aspect viewBox, so narrowness never changes the *layout*; what
- * changes is label WIDTH, and a domain formatted in scientific notation
- * ("1.0×10⁻²⁷", ~10 characters) produces labels three times wider than
- * "0.5". Keeping the midpoint in that case overlapped the endpoint labels
- * into an unreadable smear, which is strictly worse than one fewer
- * reference value.
+ * The best spot for a curve's name: against the curve, or else a short leader
+ * away. A cost of CROWDED or more means no spot reads as this curve's alone.
  */
-function thinXTicks(ticks: number[], labels: string[], plotWidth: number): number[] {
-  if (ticks.length < 3) return ticks;
-  const widest = Math.max(...labels.map((l) => l.length)) * TICK_CHAR_W;
-  // Endpoint labels are anchored inward (start / end), the midpoint is
-  // centred, so the worst case is half the midpoint's width plus a full
-  // endpoint's width, twice over, plus a gap on each side.
-  const needed = widest * 2 + 12;
-  return plotWidth >= needed ? ticks : [ticks[0], ticks[ticks.length - 1]];
+function nameCurve(
+  plot: Plot,
+  text: string,
+  own: Point[],
+  others: Cloud,
+  isPoints: boolean,
+  obstacles: Cloud,
+  limits: Box,
+  taken: Box[],
+) {
+  // Spots a few pixels apart, so a narrow gap between curves is not stepped over.
+  const step = isPoints ? 1 : Math.max(2, Math.floor(own.length / 90));
+  const along: Point[] = [];
+  for (let k = own.length - 1; k >= 0; k -= step) along.push(own[k]);
+  // Names go near the right end when there is room.
+  const early = ([x]: Point) => (plot.right - x) / (plot.right - plot.left);
+
+  const gap = isPoints ? 4 : 0;
+  const sides = along.flatMap(([x, y]) =>
+    ([
+      { x, y: y - 9 - gap, anchor: "middle" },
+      { x, y: y + 21 + gap, anchor: "middle" },
+      { x: x + 4, y: y - 8, anchor: "start" },
+      { x: x - 4, y: y - 8, anchor: "end" },
+      { x: x + 4, y: y + 19, anchor: "start" },
+      { x: x - 4, y: y + 19, anchor: "end" },
+      { x: x + 9, y: y + 5, anchor: "start" },
+      { x: x - 9, y: y + 5, anchor: "end" },
+    ] as const).map((side) => ({ from: [x, y] as Point, at: { text, ...side } as Placed })),
+  );
+  const close = cheapest(sides.map((s) => s.at), limits, taken, obstacles, (box, k) => {
+    // A name that another curve comes about as near, or passes straight above
+    // or below more closely, could be read as that curve's.
+    const reach = distance(sides[k].from, box) + 10;
+    let ambiguous = reaches(others, box, reach);
+    if (!ambiguous && !isPoints) {
+      const gap = Math.min(columnGap(own, box), 48);
+      const quarter = (box[2] - box[0]) / 4;
+      ambiguous = others(box[0] + quarter, box[1] - gap, box[2] - quarter, box[3] + gap, ([x, y]) =>
+        x > box[0] + quarter && x < box[2] - quarter && Math.max(box[1] - y, y - box[3], 0) < gap,
+      );
+    }
+    return (ambiguous ? CROWDED : 0) + early(sides[k].from);
+  });
+  if (close.cost < CROWDED) return close;
+
+  // Leaders are dearer to test, so from every third spot.
+  const near = ([x, y]: Point, within: number) =>
+    others(x - within, y - within, x + within, y + within, ([a, b]) => Math.hypot(a - x, b - y) < within);
+  const led = along
+    .filter((from, k) => k % 3 === 0 && !near(from, 12))
+    .flatMap((from) =>
+      OFFSETS.flatMap(([dx, dy]) =>
+        [28, 46].map((length): Placed => {
+          const end: Point = [from[0] + dx * length * 0.7, from[1] + dy * length];
+          const size = Math.hypot(end[0] - from[0], end[1] - from[1]);
+          const start: Point = [from[0] + ((end[0] - from[0]) * 3) / size, from[1] + ((end[1] - from[1]) * 3) / size];
+          return {
+            text,
+            x: end[0] + dx * 3,
+            y: end[1] + (dx ? 5 : dy < 0 ? -8 : 17),
+            anchor: dx > 0 ? "start" : dx < 0 ? "end" : "middle",
+            leader: [start, end],
+          };
+        }),
+      ),
+    );
+  const away = cheapest(led, limits, taken, obstacles, (box, k) => {
+    const [start, end] = led[k].leader!;
+    // The label stands clear of other curves and the leader crosses none.
+    if (reaches(others, box, 6)) return BLOCKED;
+    const crosses = densify([start, end]).some((p) => near(p, 4) || taken.some((other) => inside(p, other)));
+    return crosses ? BLOCKED : 1 + early(start);
+  });
+  // Ten is one curve point under the label.
+  return away.cost < 10 ? away : close;
+}
+
+const samePoints = (a: CurveSeries["points"], b: CurveSeries["points"]) =>
+  a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y);
+
+/**
+ * The names that hold still while the slider moves: those of the levels, and of
+ * the rules and curves that stay put. They are chosen once, against the curves
+ * of every frame. A rule or level name with no spot clear of other names is left
+ * out, and a curve name with no clear spot is left to `place`.
+ */
+function placeFixed(plot: Plot, frames: CurveSeries[][], levels: Level[], width: number, keyed: boolean) {
+  const still = frames[0].map(
+    (first, i) =>
+      isRule(first) &&
+      frames.every((f) => f[i] && isRule(f[i]) && f[i].label === first.label && f[i].points[0].x === first.points[0].x),
+  );
+  const rules = frames[0].filter((_, i) => still[i]);
+  const covers = frames.map((series) => coverOf(plot, series));
+  const obstacles = bucket([...covers.flat(2), ...rules.flatMap((s) => upright(plot, s)), ...linesOf(plot, levels)]);
+  const { limits, taken } = room(plot, width, keyed);
+  const labels: Placed[] = [];
+  const put = (at: Placed) => {
+    labels.push(at);
+    taken.push(padded(at));
+  };
+  const offer = (candidates: Placed[]) => {
+    const best = cheapest(candidates, limits, taken, obstacles);
+    if (best.cost < BLOCKED) put(best.at);
+  };
+
+  for (const s of rules) if (s.label) offer(besideRule(plot, s));
+  const across = plot.right - plot.left;
+  for (const level of levels) {
+    if (!level.label) continue;
+    const y = plot.y(level.y);
+    const spots = [
+      [1, "end"],
+      [8 / across, "start"],
+      [1 / 2, "middle"],
+      [1 / 4, "start"],
+      [3 / 4, "end"],
+      [3 / 8, "middle"],
+      [5 / 8, "middle"],
+      [1 / 8, "middle"],
+      [7 / 8, "middle"],
+    ] as const;
+    offer(
+      spots.flatMap(([part, anchor]): Placed[] => {
+        const x = plot.left + part * across;
+        return [
+          { text: level.label, x, y: y - 8, anchor },
+          { text: level.label, x, y: y + 19, anchor },
+        ];
+      }),
+    );
+  }
+
+  const data = frames[0].filter((s) => !isRule(s)).length;
+  frames[0].forEach((first, i) => {
+    if (frames.length < 2 || data < 2 || isRule(first) || first.mode === "points" || !first.label) return;
+    const own = covers[0][i];
+    if (own.length === 0 || onEarlier(frames[0], covers[0], i)) return;
+    if (!frames.every((f) => f[i] && f[i].label === first.label && samePoints(f[i].points, first.points))) return;
+    const others = bucket(frames.flatMap((series, f) => rivals(series, covers[f], own, i)));
+    const best = nameCurve(plot, first.label, own, others, false, obstacles, limits, taken);
+    if (best.cost >= CROWDED) return;
+    put(best.at);
+    still[i] = true;
+  });
+  return { labels, still };
 }
 
 /**
- * A slider-driven line plot over a set of precomputed frames — the same
- * "scrub through a precomputed array" pattern the Rabi and Noise explorers
- * already use, generalized into a reusable primitive. Every frame's data
- * must be computed by the LESSON itself (a plain module-scope `const`
- * calling real `@/lib/quantum/*` functions, exactly like this platform's
- * existing `QuantumStateDisplay` usage) — this component only draws
- * whatever points it's handed, and never computes physics itself. Frames
- * are required (not a live compute callback) because MDX lesson files are
- * Server Components by default; a function prop can't cross that boundary,
- * but a plain array of numbers can.
- *
- * **The client half.** Lessons render `<ParametricCurve>` (./ParametricCurve.tsx),
- * a Server Component that rounds `frames` to the precision this renderer can
- * actually distinguish before they are serialized across the boundary. Import
- * that, not this, from anywhere a lesson can reach: the whole point of the
- * split is that nothing hands raw IEEE-754 sample arrays to this component.
+ * Adds the names of one frame's curves and moving rules to the fixed ones.
+ * `clear` is false when some curve's name has no free spot, or two curves lie on
+ * each other: then the figure carries a key instead.
+ */
+function place(
+  plot: Plot,
+  series: CurveSeries[],
+  levels: Level[],
+  fixed: ReturnType<typeof placeFixed>,
+  width: number,
+  keyed: boolean,
+) {
+  const dense = coverOf(plot, series);
+  const rules = series.flatMap((s) => (isRule(s) ? upright(plot, s) : []));
+  const obstacles = bucket([...dense.flat(), ...rules, ...linesOf(plot, levels)]);
+  const { limits, taken } = room(plot, width, keyed);
+  const labels = [...fixed.labels];
+  taken.push(...labels.map(padded));
+  let clear = true;
+
+  const put = (at: Placed) => {
+    labels.push(at);
+    taken.push(padded(at));
+  };
+
+  series.forEach((s, i) => {
+    if (!isRule(s) || !s.label || fixed.still[i]) return;
+    const best = cheapest(besideRule(plot, s), limits, taken, obstacles);
+    if (best.cost < BLOCKED) put(best.at);
+  });
+
+  const data = series.filter((s) => !isRule(s)).length;
+  series.forEach((s, i) => {
+    const own = dense[i];
+    // One curve is named by its axis.
+    if (data < 2 || isRule(s) || !s.label || own.length === 0 || fixed.still[i]) return;
+    const others = rivals(series, dense, own, i);
+    const best = nameCurve(plot, s.label, own, bucket(others), s.mode === "points", obstacles, limits, taken);
+    if (onEarlier(series, dense, i) || best.cost >= CROWDED) clear = false;
+    put(best.at);
+  });
+
+  return { labels, clear };
+}
+
+/* ------------------------------------------------------ names past the end */
+
+/**
+ * The room for names past the right end of the plot, for two or three curves
+ * that part only toward that end. 0 when the figure cannot be named so.
+ */
+function endRoom(plot: Plot, frames: CurveSeries[][]) {
+  let widest = 0;
+  for (const series of frames) {
+    const cover = coverOf(plot, series);
+    const ends: number[] = [];
+    for (const [i, s] of series.entries()) {
+      if (isRule(s)) continue;
+      const last = cover[i].at(-1);
+      if (s.mode === "points" || !s.label || !last || last[0] < plot.right - 2 || onEarlier(series, cover, i)) return 0;
+      ends.push(last[1]);
+      widest = Math.max(widest, nameWidth(s.label));
+    }
+    ends.sort((a, b) => a - b);
+    if (ends.length < 2 || ends.length > 3 || ends.some((y, i) => i > 0 && y - ends[i - 1] < 8)) return 0;
+  }
+  return Math.ceil(widest) + 16;
+}
+
+/* Each name beside the end of its curve, moved apart where the ends are close. */
+function endNames(plot: Plot, series: CurveSeries[]): Placed[] {
+  const ends = series
+    .filter((s) => !isRule(s))
+    .map((s) => ({ text: s.label, end: plot.y(s.points.filter((p) => Number.isFinite(p.y)).at(-1)!.y) }))
+    .sort((a, b) => a.end - b.end);
+  let below = -Infinity;
+  const rows = ends.map(({ end }) => (below = Math.max(end, below + 22)));
+  const over = Math.max(0, below - (plot.bottom - 6));
+  return ends.map(({ text, end }, i) => {
+    const y = rows[i] - over;
+    const moved = Math.abs(y - end) > 3;
+    return {
+      text,
+      x: plot.right + 10,
+      y: y + 5,
+      anchor: "start",
+      leader: moved ? [[plot.right + 1, end], [plot.right + 8, y]] : undefined,
+    };
+  });
+}
+
+/* -------------------------------------------------------------------- key */
+
+const SAMPLE = 26;
+
+function keyItems(series: CurveSeries[], width: number) {
+  let x = 0;
+  let row = 0;
+  const items = series.map((s) => {
+    const size = SAMPLE + 8 + nameWidth(s.label);
+    if (x > 0 && x + size > width) {
+      x = 0;
+      row += 1;
+    }
+    // The first row of the key is under the y axis name.
+    const at = { x, y: row * KEY_ROW + 40 };
+    x += size + 24;
+    return at;
+  });
+  return { items, height: (row + 1) * KEY_ROW + 14 };
+}
+
+/* The line style of each series: rules and marks are not counted, references
+   come last. */
+function dashes(series: CurveSeries[], hidden: boolean[]) {
+  const ranked = series
+    .filter((s, i) => !isRule(s) && s.mode !== "points" && !hidden[i])
+    .sort((a, b) => Number(a.role === "reference") - Number(b.role === "reference"));
+  return series.map((s) => DASHES[Math.max(0, ranked.indexOf(s)) % DASHES.length]);
+}
+
+function Sample({ marks, x, y, dash, ring }: { marks: boolean; x: number; y: number; dash?: string; ring: boolean }) {
+  if (marks) {
+    return <circle cx={x + SAMPLE / 2} cy={y - 5} r={4} fill={ring ? COLOR.ground : COLOR.ink} stroke={COLOR.ink} strokeWidth={STROKE.outline} />;
+  }
+  return <line x1={x} y1={y - 5} x2={x + SAMPLE} y2={y - 5} stroke={COLOR.ink} strokeWidth={STROKE.curve} strokeDasharray={dash} />;
+}
+
+/* ----------------------------------------------------------------- figure */
+
+/* What holds still while the slider moves is worked out once per figure and
+   width, not again at every step. */
+const solved = new WeakMap<CurveFrame[], Map<string, unknown>>();
+
+function once<T>(figure: CurveFrame[], key: string, work: () => T): T {
+  let answers = solved.get(figure);
+  if (!answers) solved.set(figure, (answers = new Map()));
+  if (!answers.has(key)) answers.set(key, work());
+  return answers.get(key) as T;
+}
+
+/**
+ * A line plot of precomputed frames, with a slider when there is more than one.
+ * It draws the points it is given and computes no physics. Lessons render
+ * `<ParametricCurve>`, which rounds the samples before they reach this file.
  */
 export function ParametricCurveView({
   frames,
   sliderLabel = "",
   referenceLines = [],
+  xTicks,
   ariaLabel,
   xAxisLabel,
   yAxisLabel,
+  caption,
+  initialFrame = 0,
 }: {
   frames: CurveFrame[];
-  /** Required when `frames.length > 1` (the slider needs a label); ignored for a single static frame. */
+  /** Required when there is more than one frame. */
   sliderLabel?: string;
-  referenceLines?: { y: number; label: string }[];
+  /** Where the slider starts, for a figure whose first frame shows little. */
+  initialFrame?: number;
+  referenceLines?: Level[];
+  /** Where the x axis is numbered, when the default leaves out a value the reader needs. */
+  xTicks?: number[];
   ariaLabel: string;
-  /**
-   * Name (and, where there is one, unit) of the horizontal quantity — e.g.
-   * "qubit count n" or "time t (ns)". Optional and unset at every existing
-   * call site, so nothing regresses, but a plot whose axes carry only bare
-   * numbers is asking the reader to infer what is being plotted from the
-   * surrounding prose. New call sites should pass both.
-   */
-  xAxisLabel?: string;
-  /** Name (and unit) of the vertical quantity. See `xAxisLabel`. */
-  yAxisLabel?: string;
+  /** Name of the horizontal quantity, with its unit. */
+  xAxisLabel: string;
+  /** Name of the vertical quantity, with its unit. */
+  yAxisLabel: string;
+  caption?: ReactNode;
 }) {
-  const { index, setIndex, frame } = useFrameIndex(frames);
+  const sliderId = useId();
+  const [chosen, setIndex] = useState(initialFrame);
+  const index = Math.min(chosen, frames.length - 1);
+  const frame = frames[index];
+  const slider = frames.length > 1;
 
-  const { xMin, xMax, yMin, yMax } = useMemo(() => {
-    const allPoints = frames.flatMap((f) => f.series.flatMap((s) => s.points));
-    // The y-domain is derived only from series that opted IN to it. A
-    // full-height annotation (a "current value" rule, a wall, a threshold
-    // spike) that carries `excludeFromDomain` is still drawn — clamped to the
-    // plot rect below — but it no longer votes on the axis, so it cannot
-    // rescale the real curve into a hairline.
-    const domainPoints = frames.flatMap((f) => f.series.filter((s) => !s.excludeFromDomain).flatMap((s) => s.points));
-    // Degenerate case: every series opted out. Nothing is left to set a scale,
-    // so fall back to all points rather than producing NaN bounds from an
-    // empty reduction. A plot whose annotations rescale it is a bug; a plot
-    // that renders nothing at all is a worse one.
-    const scalePoints = domainPoints.length > 0 ? domainPoints : allPoints;
-    const allY = [...scalePoints.map((p) => p.y), ...referenceLines.map((r) => r.y)];
-    return {
-      xMin: Math.min(...scalePoints.map((p) => p.x)),
-      xMax: Math.max(...scalePoints.map((p) => p.x)),
-      yMin: Math.min(...allY),
-      yMax: Math.max(...allY),
-    };
-  }, [frames, referenceLines]);
-  const xSpan = xMax - xMin || 1;
-  const ySpan = yMax - yMin || 1;
-
-  const yTicks = tickValues(yMin, yMax);
-  const yTickLabels = yTicks.map(formatTick);
-  // Gutter = widest y label + the tick mark + breathing room, floored at 44
-  // so a single-character domain ("0" .. "1") still has a sane left margin.
-  const padLeft = Math.max(
-    44,
-    Math.ceil(Math.max(...yTickLabels.map((l) => l.length)) * TICK_CHAR_W) + TICK_LEN + 10
+  // One pair of axes for every frame, so the slider moves the curve alone.
+  const all = frames.flatMap((f) => f.series);
+  const measured = all.filter((s) => !isRule(s));
+  const data = (measured.length > 0 ? measured : all).flatMap((s) => s.points);
+  const xs = data.map((p) => p.x).filter(Number.isFinite);
+  const ys = [...data.map((p) => p.y), ...referenceLines.map((l) => l.y)].filter(Number.isFinite);
+  const xPower = powerOfTen(xs);
+  const yPower = powerOfTen(ys);
+  const scaled = frames.map((f) =>
+    f.series.map((s) => ({
+      ...s,
+      label: minus(s.label),
+      points: s.points.map((p) => ({ x: p.x / xPower.factor, y: p.y / yPower.factor })),
+    })),
   );
-  // A pathological domain could in principle demand more gutter than the
-  // viewBox has; clamp so the plot never inverts (negative width).
-  const plotW = Math.max(80, WIDTH - padLeft - PAD_RIGHT);
-  const plotH = HEIGHT - PAD_TOP - PAD_BOTTOM;
-  const xOf = (x: number) => padLeft + ((x - xMin) / xSpan) * plotW;
-  const yOf = (y: number) => PAD_TOP + (1 - (y - yMin) / ySpan) * plotH;
-  const clampX = (px: number) => Math.min(WIDTH - PAD_RIGHT, Math.max(padLeft, px));
-  const clampY = (py: number) => Math.min(HEIGHT - PAD_BOTTOM, Math.max(PAD_TOP, py));
-  const allXTicks = tickValues(xMin, xMax);
-  const xTicks = thinXTicks(allXTicks, allXTicks.map(formatTick), plotW);
-  const axisY = HEIGHT - PAD_BOTTOM;
-  /** Shape assigned to each series, by its rank among the point-mode series. */
-  const shapeOf = new Map<number, MarkerShape>();
-  frame.series.forEach((s, i) => {
-    if (s.mode === "points") shapeOf.set(i, MARKER_SHAPES[shapeOf.size % MARKER_SHAPES.length]);
-  });
+  const levels = referenceLines.map((l) => ({ label: minus(l.label), y: l.y / yPower.factor }));
+  const marked = measured.some((s) => s.mode === "points");
+  const xAxis = {
+    name: xAxisLabel + xPower.suffix,
+    ...inputAxis(xs.map((x) => x / xPower.factor), marked, xAxisLabel.includes("(degrees)")),
+    ...(xTicks && { ticks: xTicks.map((x) => x / xPower.factor) }),
+  };
+  const yAxis = {
+    name: yAxisLabel + yPower.suffix,
+    ...valueAxis(ys.map((y) => y / yPower.factor), levels.map((l) => l.y)),
+  };
+  const current = scaled[Math.min(index, scaled.length - 1)];
 
-  return (
-    <div className="not-prose space-y-3 panel-inset p-4">
-      <div className="overflow-x-auto">
-        <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label={ariaLabel}>
-          {/* Horizontal ruling at each labelled y value. `--axis-grid` on
-              purpose: this is the optional ruling that makes it easier to
-              read a curve's height off the axis, and it must stay quieter
-              than both the curve and the axis itself. */}
-          {yTicks.map((v, i) => (
-            <line
-              key={`ygrid-${i}`}
-              x1={padLeft}
-              y1={yOf(v)}
-              x2={WIDTH - PAD_RIGHT}
-              y2={yOf(v)}
-              className="stroke-axis-grid"
-              strokeWidth={1}
-            />
-          ))}
+  const draw = ({ width, narrow }: Frame) => {
+    const height = narrow ? HEIGHT.narrow : HEIGHT.wide;
+    const frameAt = (top: number, right?: number) =>
+      plotFrame({ width, height, x: xAxis, y: yAxis, at: [0, top], right });
+    const bare = frameAt(0);
+    // Decided over frames from end to end, so the plot does not jump while the
+    // slider moves. Five stand for all: some figures have sixty.
+    const sample = scaled.filter((_, i) => i % Math.ceil(scaled.length / 5) === 0 || i === scaled.length - 1);
+    const settled = JSON.stringify([width, xAxisLabel, yAxisLabel, xTicks, referenceLines]);
+    const { under, bareFixed, first, unclear, room, past } = once(frames, settled, () => {
+      const under = sample.map((series) => hiddenIn(bare, series));
+      const bareFixed = placeFixed(bare, scaled, levels, width, false);
+      const first = place(bare, sample[0], levels, bareFixed, width, false);
+      const unclear = !(first.clear && sample.slice(1).every((series) => place(bare, series, levels, bareFixed, width, false).clear));
+      // Curves that part toward the right end are named past it, where there is room.
+      const room = unclear && width >= NARROW ? endRoom(bare, sample) : 0;
+      return { under, bareFixed, first, unclear, room, past: room > 0 && room <= width * 0.3 };
+    });
+    // The first frame's names on the bare plot are already placed.
+    const placed = current === scaled[0] ? first : null;
+    const hidden = current.map((_, i) => under.every((frame) => frame[i]));
+    // Otherwise the frames that need a key carry one, over room kept on all.
+    const keyed = unclear && !past && !(placed ?? place(bare, current, levels, bareFixed, width, false)).clear;
+    // A key lists the curves. Markers, walls and levels keep their names on
+    // their lines.
+    const listed = (series: CurveSeries[]) => series.filter((s) => !isRule(s));
+    const unnamed = (series: CurveSeries[]) => series.map((s) => (isRule(s) ? s : { ...s, label: "" }));
+    const key = keyed ? keyItems(listed(current), width) : null;
+    const keyHeight =
+      unclear && !past ? Math.max(...scaled.map((series) => keyItems(listed(series), width).height)) : 0;
+    const plot = frameAt(keyHeight, past ? room : undefined);
+    // With every name in the drawing, the plot is the bare one.
+    const fixed = unclear
+      ? once(frames, `${settled} ${keyed}`, () =>
+          placeFixed(plot, keyed || past ? scaled.map(unnamed) : scaled, levels, width, keyed),
+        )
+      : bareFixed;
+    const { labels } =
+      placed && !unclear ? placed : place(plot, keyed || past ? unnamed(current) : current, levels, fixed, width, keyed);
+    if (past) labels.push(...endNames(plot, current));
+    const dash = dashes(current, hidden);
+    // Measured points are discs, then rings. Marks on a hidden curve start with
+    // rings, which show on a line.
+    let measuredSeries = 0;
+    let hiddenSeries = 0;
+    const ringOf = current.map((s, i) =>
+      hidden[i] ? hiddenSeries++ % 2 === 0 : s.mode === "points" && measuredSeries++ % 2 === 1,
+    );
+    const cover = coverOf(plot, current);
 
-          {/* Axes. Was `stroke-border` at strokeWidth 1 — `--border` is the
-              panel-edge token, measured at 1.41:1 on `--surface-muted`,
-              against the 3:1 WCAG 2.1 SC 1.4.11 floor for a graphical
-              object a reader must perceive. `--axis` clears 3:1 on every
-              panel depth in both themes; the extra quarter-unit of weight
-              keeps the axis distinguishable from the gridlines it now
-              shares a plot with. */}
-          <line
-            x1={padLeft}
-            y1={axisY}
-            x2={WIDTH - PAD_RIGHT}
-            y2={axisY}
-            className="stroke-axis"
-            strokeWidth={1.25}
-          />
-          <line x1={padLeft} y1={PAD_TOP} x2={padLeft} y2={axisY} className="stroke-axis" strokeWidth={1.25} />
-
-          {yTicks.map((v, i) => (
-            <g key={`y-${i}`}>
-              <line x1={padLeft - TICK_LEN} y1={yOf(v)} x2={padLeft} y2={yOf(v)} className="stroke-axis" strokeWidth={1.25} />
-              <text
-                x={padLeft - TICK_LEN - 4}
-                y={yOf(v) + TICK_FONT * 0.35}
-                textAnchor="end"
-                fontSize={TICK_FONT}
-                className="fill-axis font-mono"
-              >
-                {yTickLabels[i]}
-              </text>
-            </g>
-          ))}
-          {xTicks.map((v, i) => (
-            <g key={`x-${i}`}>
-              <line x1={xOf(v)} y1={axisY} x2={xOf(v)} y2={axisY + TICK_LEN} className="stroke-axis" strokeWidth={1.25} />
-              <text
-                x={xOf(v)}
-                y={axisY + TICK_LEN + TICK_FONT}
-                textAnchor={i === 0 ? "start" : i === xTicks.length - 1 ? "end" : "middle"}
-                fontSize={TICK_FONT}
-                className="fill-axis font-mono"
-              >
-                {formatTick(v)}
-              </text>
-            </g>
-          ))}
-
-          {/* Axis names, when the caller supplies them. Drawn in the plot's
-              own top corners rather than in the margins: the margins are
-              sized for the tick labels, and stealing more of them would eat
-              plot width on exactly the narrow screens this pass exists for. */}
-          {yAxisLabel ? (
-            <text x={padLeft + 4} y={PAD_TOP - 8} textAnchor="start" fontSize={TICK_FONT} className="fill-axis">
-              {yAxisLabel}
-            </text>
-          ) : null}
-          {xAxisLabel ? (
-            <text x={WIDTH - PAD_RIGHT} y={HEIGHT - 6} textAnchor="end" fontSize={TICK_FONT} className="fill-axis">
-              {xAxisLabel}
-            </text>
-          ) : null}
-
-          {referenceLines.map((ref, i) => (
-            <g key={i}>
-              {/* Left at `stroke-foreground/50` deliberately: a threshold
-                  line has to out-rank the axis it crosses, and half-alpha
-                  foreground already sits well above `--axis` in contrast.
-                  Converting it to `stroke-axis` for consistency's sake
-                  would have made this line dimmer, not clearer. */}
-              <line
-                x1={padLeft}
-                y1={yOf(ref.y)}
-                x2={WIDTH - PAD_RIGHT}
-                y2={yOf(ref.y)}
-                className="stroke-foreground/50"
-                strokeWidth={1.5}
-                strokeDasharray="4 3"
-              />
-              <text
-                x={WIDTH - PAD_RIGHT}
-                y={yOf(ref.y) - 5}
-                textAnchor="end"
-                fontSize={TICK_FONT - 1}
-                className="fill-foreground/80"
-              >
-                {ref.label}
-              </text>
-            </g>
-          ))}
-          {frame.series.map((series, i) => {
-            const color = series.color ?? "brand";
-            // A series that opted out of the domain had no say in these
-            // bounds, so it is the one series that can genuinely fall outside
-            // them. Clamp rather than clip: a marker authored "0 to 1" should
-            // read as "the full height of this plot", which is what the author
-            // meant, and an SVG with no clipPath would otherwise paint it
-            // straight over the tick labels.
-            const px = series.excludeFromDomain ? (x: number) => clampX(xOf(x)) : xOf;
-            const py = series.excludeFromDomain ? (y: number) => clampY(yOf(y)) : yOf;
-            if (series.mode === "points") {
-              return (
-                <g key={i}>
-                  {series.points.map((p, j) => (
-                    <MarkerShapeGlyph
-                      key={j}
-                      shape={shapeOf.get(i) ?? "circle"}
-                      cx={px(p.x)}
-                      cy={py(p.y)}
-                      r={MARKER_R}
-                      className={cn(FILL_CLASSES[color], "stroke-surface-muted")}
-                    />
-                  ))}
-                </g>
+    return {
+      height: height + keyHeight,
+      content: (
+        <>
+          {/* The y axis name stays at the top, above the key. */}
+          <Axes plot={{ ...plot, at: [0, 0] }} />
+          {levels.map(
+            (l, i) =>
+              // A level on the x axis would only break the axis into dashes.
+              Math.abs(plot.y(l.y) - plot.bottom) > 0.5 && (
+                <line
+                  key={i}
+                  x1={px(plot.left)}
+                  y1={px(plot.y(l.y))}
+                  x2={px(plot.right)}
+                  y2={px(plot.y(l.y))}
+                  stroke={COLOR.ink}
+                  strokeWidth={STROKE.line}
+                  strokeDasharray={LEVEL_DASH}
+                />
+              ),
+          )}
+          {current.map((s, i) => {
+            if (isRule(s)) {
+              const x = plot.x(s.points[0].x);
+              return s.role === "apparatus" ? (
+                <ApparatusRect key={i} x={px(x - WALL / 2)} y={px(plot.top)} width={WALL} height={px(plot.bottom - plot.top)} />
+              ) : (
+                <line key={i} x1={px(x)} y1={px(plot.top)} x2={px(x)} y2={px(plot.bottom)} stroke={COLOR.ink} strokeWidth={STROKE.line} />
               );
             }
-            const path = series.points
-              .map((p, j) => `${j === 0 ? "M" : "L"}${px(p.x).toFixed(1)},${py(p.y).toFixed(1)}`)
-              .join(" ");
-            return <path key={i} d={path} fill="none" className={COLOR_CLASSES[color]} strokeWidth={2} />;
+            if (s.mode === "points") {
+              return <Dots key={i} plot={plot} points={s.points.map((p) => [p.x, p.y] as const)} ring={ringOf[i]} />;
+            }
+            if (hidden[i]) {
+              const marks = spaced(cover[i], MARK_GAP, ringOf[i] ? MARK_GAP / 2 : MARK_GAP);
+              return (
+                <Dots key={i} plot={plot} points={marks.map(([x, y]) => [plot.x.invert(x), plot.y.invert(y)])} ring={ringOf[i]} />
+              );
+            }
+            let pen = "M";
+            let d = "";
+            for (const p of s.points) {
+              if (!Number.isFinite(p.y)) {
+                pen = "M";
+                continue;
+              }
+              d += `${pen}${px(plot.x(p.x))} ${px(plot.y(p.y))}`;
+              pen = "L";
+            }
+            return (
+              <path
+                key={i}
+                d={d}
+                fill="none"
+                stroke={COLOR.ink}
+                strokeWidth={STROKE.curve}
+                strokeLinejoin="round"
+                strokeDasharray={dash[i]}
+              />
+            );
           })}
-        </svg>
-      </div>
-
-      {frame.series.length > 1 && (
-        <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-          {frame.series.map((series, i) => (
-            <span key={i} className="flex items-center gap-1.5">
-              {series.mode === "points" ? (
-                /* The legend swatch repeats the marker's own shape, not just
-                   its colour, so the mapping from legend entry to mark holds
-                   in grayscale and in print. 20 x 20 with r = 7 matches the
-                   line swatch's optical weight beside it. */
-                <svg width={20} height={20} viewBox="0 0 20 20" aria-hidden="true" className="shrink-0">
-                  <MarkerShapeGlyph
-                    shape={shapeOf.get(i) ?? "circle"}
-                    cx={10}
-                    cy={10}
-                    r={7}
-                    className={cn(FILL_CLASSES[series.color ?? "brand"], "stroke-surface-muted")}
-                  />
-                </svg>
-              ) : (
-                /* Was `h-0.5 w-3` — a 2px × 12px hairline, small enough that
-                   telling two series' colours apart in the legend was harder
-                   than telling their curves apart in the plot, which defeats
-                   the point of having a legend. 4px × 20px matches the 2-unit
-                   curve stroke's on-screen weight at typical figure widths. */
-                <span className={cn("h-1 w-5 rounded-full", COLOR_CLASSES[series.color ?? "brand"].replace("stroke-", "bg-"))} />
-              )}
-              {series.label}
-            </span>
+          {labels.map(({ leader, ...label }, i) => (
+            <g key={i}>
+              {leader && <Leader points={leader} />}
+              <Name {...label} halo="ground" />
+            </g>
           ))}
+          {key?.items.map(({ x, y }, k) => {
+            const s = listed(current)[k];
+            const i = current.indexOf(s);
+            return (
+              <g key={i}>
+                <Sample marks={s.mode === "points" || hidden[i]} x={x} y={y} dash={dash[i]} ring={ringOf[i]} />
+                <Name text={s.label} x={x + SAMPLE + 8} y={y} anchor="start" />
+              </g>
+            );
+          })}
+        </>
+      ),
+    };
+  };
+
+  const value = minus(frame.paramLabel);
+  const ends = [frames[0], frames[frames.length - 1]].map((f) => minus(f.paramLabel));
+
+  return (
+    <Figure panel={slider} caption={caption} className="not-prose">
+      {/* The extra sheet keeps a 320 px phone from shrinking the drawing, then growing. */}
+      <FigureCanvas label={ariaLabel} draw={draw} smallest={280} />
+      {slider && (
+        <div className="mt-4 max-w-md font-sans text-t2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <label htmlFor={sliderId}>{sliderLabel}</label>
+            <span className="font-semibold">{value}</span>
+          </div>
+          <input
+            id={sliderId}
+            type="range"
+            min={0}
+            max={frames.length - 1}
+            step={1}
+            value={index}
+            onChange={(event) => setIndex(Number(event.target.value))}
+            aria-valuetext={value}
+            style={{ "--p": `${(index / (frames.length - 1)) * 100}%` } as CSSProperties}
+          />
+          {/* Long frame names would not fit under the two ends of the track. */}
+          {ends.every((end) => end.length <= 14) && (
+            <div aria-hidden className="flex justify-between gap-2 text-t1 leading-tight text-ink-2">
+              <span>{ends[0]}</span>
+              <span>{ends[1]}</span>
+            </div>
+          )}
         </div>
       )}
-
-      {frames.length > 1 && (
-        <FrameSlider
-          label={sliderLabel}
-          valueLabel={frame.paramLabel}
-          index={index}
-          max={frames.length - 1}
-          onChange={setIndex}
-          boxed={false}
-        />
-      )}
-    </div>
+    </Figure>
   );
 }

@@ -11,7 +11,7 @@ export const zeroNoiseExtrapolationAtP01: NumericProblem = {
     title: "Zero-Noise Extrapolation at p = 0.1",
     course: "compilation-and-hybrid-algorithms",
     lesson: "quantum-software/compilation-and-hybrid-algorithms/quantum-error-mitigation",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["quantum-error-mitigation", "zero-noise-extrapolation"],
@@ -28,33 +28,33 @@ export const zeroNoiseExtrapolationAtP01: NumericProblem = {
     value: extrapolatedToZeroNoise,
     tolerance: 0.001,
     incorrectFeedback:
-      "First compute ⟨O⟩(1)=(0.9)^1 and ⟨O⟩(3)=(0.9)^3, then plug both into (3⟨O⟩(1)-⟨O⟩(3))/2.",
+      "First compute $\\langle O\\rangle(1)=(0.9)^1$ and $\\langle O\\rangle(3)=(0.9)^3$, then plug both into $(3\\langle O\\rangle(1)-\\langle O\\rangle(3))/2$.",
     nearMisses: [
-      { value: 1, feedback: "The true ideal value is 1, but a two-point linear fit to an exponential decay cannot reach it exactly. The small shortfall is the O(p²) curvature the fit discards." },
-      { value: 0.9, tolerance: 0.002, feedback: "0.9 is the raw λ=1 measurement, before any extrapolation." },
-      { value: 0.729, tolerance: 0.002, feedback: "0.729 is the λ=3 measurement, the deliberately noisier one. Extrapolation combines both to reach back toward λ=0." },
+      { value: 1, feedback: "The true ideal value is 1, but a two-point linear fit to an exponential decay cannot reach it exactly. The small shortfall is the $O(p^{2})$ curvature the fit discards." },
+      { value: 0.9, tolerance: 0.002, feedback: "0.9 is the raw $\\lambda = 1$ measurement, before any extrapolation." },
+      { value: 0.729, tolerance: 0.002, feedback: "0.729 is the $\\lambda = 3$ measurement, the deliberately noisier one. Extrapolation combines both to reach back toward $\\lambda = 0$." },
     ],
   },
   hints: [
-    { text: "⟨O⟩(1) = (1-0.1)^1 = 0.9." },
-    { text: "⟨O⟩(3) = (1-0.1)^3 = 0.729." },
-    { text: "Extrapolated value = (3 × 0.9 − 0.729) / 2 = (2.7 − 0.729) / 2." },
+    { text: "$\\langle O\\rangle(1) = (1-0.1)^1 = 0.9$." },
+    { text: "$\\langle O\\rangle(3) = (1-0.1)^3 = 0.729$." },
+    { text: "Extrapolated value = $(3\\times  0.9 - 0.729)/ 2 = (2.7 - 0.729)/ 2$." },
   ],
   solution: {
     steps: [
-      { description: "Compute the two noisy measurements from the exponential decay formula.", latex: "\\langle O\\rangle(1)=(0.9)^1=0.9,\\qquad \\langle O\\rangle(3)=(0.9)^3=0.729" },
-      { description: "Apply the two-point linear extrapolation formula to those two values.", latex: "\\langle O\\rangle(0) \\approx \\tfrac32(0.9) - \\tfrac12(0.729) = 1.35 - 0.3645 = 0.9855" },
-      { description: "This lands close to, but not exactly at, the true ideal value 1. The residual of about 1.45% is the O(p²) curvature the linear fit drops, larger than the lesson's own p=0.05 case (about 0.37%) because the residual scales roughly with p², and (0.1/0.05)²=4." },
+      { description: "Compute the two noisy measurements from the exponential decay formula.", latex: "\\begin{gathered} \\langle O\\rangle(1)=(0.9)^1=0.9, \\\\ \\langle O\\rangle(3)=(0.9)^3=0.729 \\end{gathered}" },
+      { description: "Apply the two-point linear extrapolation formula to those two values.", latex: "\\begin{aligned} \\langle O\\rangle(0) &\\approx \\tfrac32(0.9) - \\tfrac12(0.729) \\\\ &= 1.35 - 0.3645 \\\\ &= 0.9855 \\end{aligned}" },
+      { description: "This lands close to, but not exactly at, the true ideal value 1. The residual of about 1.45% is the $O(p^{2})$ curvature the linear fit drops, larger than the lesson's own $p = 0.05$ case (about 0.37%) because the residual scales roughly with $p^{2}$, and $(0.1/0.05)^{2} = 4$." },
     ],
     finalAnswer: `≈ ${extrapolatedToZeroNoise.toFixed(4)}`,
   },
   explanation: {
     correctIdea:
-      "This applies the lesson's own zero-noise extrapolation formula to a larger noise strength (p=0.1 instead of p=0.05), using the same two-point linear fit at λ=1 and λ=3.",
-    whyCorrect: "Evaluating (1-p)^λ at λ=1 and λ=3 gives two points on the noise-amplification curve, and the straight line through them, extended back to λ=0, is the mitigated estimate. The lesson runs the same two-point procedure at p=0.05.",
+      "This applies the lesson's own zero-noise extrapolation formula to a larger noise strength ($p = 0.1$ instead of $p = 0.05$), using the same two-point linear fit at $\\lambda = 1$ and $\\lambda = 3$.",
+    whyCorrect: "Evaluating $(1-p)^\\lambda$ at $\\lambda = 1$ and $\\lambda = 3$ gives two points on the noise-amplification curve, and the straight line through them, extended back to $\\lambda = 0$, is the mitigated estimate. The lesson runs the same two-point procedure at $p = 0.05$.",
     whyWrong: [
       "Answering exactly 1 forgets that the two-point formula is only a linear approximation to the true exponential decay. It gets close, not exact, and the gap grows as p grows.",
-      "Answering 0.9 (just ⟨O⟩(1), the raw unmitigated measurement) skips the extrapolation step entirely.",
+      "Answering 0.9 (just $\\langle O\\rangle(1)$, the raw unmitigated measurement) skips the extrapolation step entirely.",
     ],
   },
 };

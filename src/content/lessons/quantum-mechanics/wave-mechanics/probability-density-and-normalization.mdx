@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
-import { RegionProbability } from "@/components/visualizations/RegionProbability";
+import { RegionProbability } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/probability-density-and-normalization"
@@ -10,7 +10,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Probability Density and Normalization",
   description:
-    "Making the Born rule precise for continuous position: what normalization requires, how it survives time evolution, and how the platform's numerical engine enforces both.",
+    "What it means for |ψ|² to be a density, and why the total stays 1 as time passes.",
   course: "wave-mechanics",
   module: "probability-density-and-normalization",
   order: 1,
@@ -24,28 +24,19 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Imposed once, and it never slips">
-The last lesson derived ∫|ψ(x)|²dx = 1 from a continuum limit. This lesson treats that condition as a working tool: normalizing wavefunctions, computing region probabilities, and understanding why a correctly-evolving quantum state can never drift out of normalization.
+<LessonHook>
+In 1989 Akira Tonomura's group sent electrons one at a time past an electron
+biprism, a fine filament that splits each electron's wave onto two paths as two
+slits would. Each electron left a single dot on the screen. One dot tells you
+little, but as they piled up into the thousands they traced out stripes, the
+shape of the probability density $|\psi(x)|^2$.
 </LessonHook>
 
-## A condition you impose once and never again
+You impose normalization, $\int|\psi|^2dx=1$, once, at $t=0$, and after that
+the dynamics keep the total probability at 1 on their own. What Is a
+Wavefunction? derived the condition from a continuum limit.
 
-Normalization is a condition you impose once, at $t=0$. Nothing after
-that moment re-imposes it: the dynamics keep the total probability at 1
-on their own, and that is a claim you can check against a live numerical
-engine rather than take on faith. This lesson turns $\int|\psi|^2dx=1$
-into a working tool, then watches the norm hold under real evolution.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/3/32/Double-slit_experiment_results_Tanamura_4.jpg"
-  alt="Four panels showing the buildup of a two-slit interference pattern from individual electron detections: 11, 200, 6000, and 140000 electrons"
-  caption="Tonomura's 1989 single-electron double-slit experiment: each dot is one detected electron, yet as enough of them accumulate the pattern traces out the probability density this lesson works with."
-  credit="Dr. Akira Tonomura / Hitachi (via Belsazar and MikeRun, Wikimedia Commons)"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tanamura_4.jpg"
-  license="CC BY-SA 3.0"
-/>
-
-## Density, in the same sense as mass density
+## Probability density
 
 $|\psi(x)|^2$ is a probability density in the same sense as a mass density or a
 population density: to get an actual probability (a plain number between
@@ -53,7 +44,21 @@ population density: to get an actual probability (a plain number between
 integrated over all of space must be exactly 1, because the particle is
 *somewhere* with certainty.
 
-## Rescaling, regions, and why the norm holds
+<ExternalFigure
+  src="/images/photos/double-slit-experiment-results-tanamura-4.webp"
+  width={1280}
+  height={754}
+  alt="Four panels showing the buildup of a two-slit interference pattern from individual electron detections: 11, 200, 6000, and 140000 electrons"
+  caption="Tonomura's 1989 single-electron interference experiment, with an electron biprism in place of two slits: each dot is one detected electron, yet as enough of them accumulate the pattern traces out the probability density |ψ(x)|²."
+  title="Double-slit experiment results"
+  credit="Dr. Akira Tonomura / Hitachi (via Belsazar and MikeRun, Wikimedia Commons)"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tanamura_4.jpg"
+  license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
+/>
+
+## Normalization, region probabilities and unitarity
 
 ### Normalization
 
@@ -69,106 +74,116 @@ $\int|\psi/\sqrt N|^2 dx = (1/N)\int|\psi|^2 dx = N/N = 1$.
 
 The probability of finding the particle in $[a,b]$ is
 
+<EquationReveal
+  terms={[
+    { id: "psi", symbol: "$\\psi(x)$", gloss: "the wavefunction at position $x$," },
+    { id: "density", symbol: "$|\\psi(x)|^2$", gloss: "the probability per unit length there," },
+    { id: "ends", symbol: "$a, b$", gloss: "the two ends of the region." },
+  ]}
+>
+
 $$
 P(a \le x \le b) = \int_a^b |\psi(x)|^2\,dx
 $$
 
-which is what `Wavefunction1D.probabilityDensity()` returns
-pointwise, summed (as a Riemann sum, `probability * dx`) over the
-relevant grid points. The `probabilityLeftAndRightOf`
-function used by the Wavefunction Explorer's <Term id="quantum-tunneling">tunneling</Term> comparison is
-this same integral, split at the barrier.
+</EquationReveal>
+
+On a grid this is the pointwise density summed (a Riemann sum,
+density times $\Delta x$) over the relevant grid points. In the Wavefunction
+simulator's Barrier setup, the share that gets through a <Term id="quantum-tunneling">tunneling</Term> barrier
+and the share that stays on the near side are this same integral, taken on
+each side of the barrier.
 
 ### Why normalization survives time evolution
 
 This is not a separate assumption. It's forced by the dynamics postulate.
 Time evolution is $|\psi(t)\rangle = U(t)|\psi(0)\rangle$ for a <Term id="unitary-operator">unitary</Term>
-$U(t)$ (derived from Hermiticity of $H$ in the Time Evolution lesson of the
-last course, and reproven directly for position space two lessons ahead).
+$U(t)$ (derived from Hermiticity of $H$ in [Time Evolution and the Schrödinger Equation](/lessons/quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation), and put to work for position space in [The Schrödinger Equation in Position Space](/lessons/quantum-mechanics/wave-mechanics/the-schrodinger-equation-in-position-space)).
 Unitary operators preserve inner products exactly:
 
 $$
-\langle\psi(t)|\psi(t)\rangle = \langle\psi(0)|U^\dagger(t)U(t)|\psi(0)\rangle = \langle\psi(0)|\psi(0)\rangle = 1
+\begin{aligned}
+\langle\psi(t)|\psi(t)\rangle &= \langle\psi(0)|U^\dagger(t)U(t)|\psi(0)\rangle \\
+&= \langle\psi(0)|\psi(0)\rangle = 1
+\end{aligned}
 $$
 
 using $U^\dagger U = I$. So if $\psi(0)$ starts normalized, it stays
-normalized at every later time: not approximately, not on
-average, but as an identity. The Wavefunction Explorer's split-operator time
-evolution is built from three factors that are each individually a pure
-phase (multiplication by a unit-modulus number, either pointwise in
-position space or via a unitary Fourier transform), so the simulator's
-`Norm ‖ψ‖` readout staying at $1.0000$ for as long as you let it run isn't
-a coincidence or good luck. It's this unitarity theorem, holding to
-floating-point precision.
+normalized at every later time, exactly, as an identity. Every setup in the
+Wavefunction simulator evolves its state with factors that are each a pure
+phase (multiplication by a unit-modulus number, whether pointwise in position
+space, in momentum space through a unitary Fourier transform, or on each level
+of the well), so its Total probability readout stays at $1.0000$ for as long as
+you let it run. That is the theorem, to floating-point precision.
 
 <InteractiveSection
-  title="Evolve the packet, watch the norm hold at 1"
-  description="Run any preset and watch the Norm readout as the packet evolves and spreads. Does it ever drift from 1?">
+  title="Watch the total probability"
+  description="Press Play on any setup and watch the Total probability readout while the wave moves and spreads. Does it ever drift from 1?">
   <LazyWavefunctionExplorer />
 </InteractiveSection>
 
-## Norm conservation is particle conservation
+## What a drifting norm would mean
 
 Norm conservation is probability conservation: the particle doesn't
-appear or disappear, get created or destroyed, as time passes. Any
-numerical method that lets the norm drift is quietly violating this, one
+appear or disappear, get created or destroyed, as time passes. A
+numerical method that lets the norm drift violates this, which is one
 of the reasons the split-operator method, built from exact-phase factors,
 is the right tool here. A naive explicit finite-difference scheme does not
 preserve the norm on its own, and can diverge outright.
 
-## A Gaussian, normalized and then integrated
+## Worked example: a Gaussian wavefunction
 
 **$\psi(x) = A\,e^{-x^2/(2\sigma^2)}$ for a real constant $\sigma$. Find
 $A$, and find $P(-\sigma \le x \le \sigma)$.**
 
 <PredictBeforeReveal
-  question="Before computing: what should P(−σ ≤ x ≤ σ) come out to for this Gaussian wavefunction?"
+  question="Before computing: what should $P(-\sigma \le x \le \sigma)$ come out to for this Gaussian wavefunction?"
   options={[
     { label: "About 0.68, the familiar ±1 standard deviation rule", value: "68" },
     { label: "About 0.84", value: "84" },
     { label: "About 0.95", value: "95" },
   ]}
   correctValue="84"
-  explanation="The 68% rule applies to the density's standard deviation, and the density here is |ψ(x)|² ∝ e^(−x²/σ²), whose standard deviation is σ/√2, not σ. Integrating out to ±σ therefore covers ±√2 standard deviations of the actual probability density, and the integral below evaluates to erf(1) ≈ 0.843. The σ in the wavefunction's exponent is not the σ of the probabilities it predicts."
+  explanation="About 0.84. The 68% rule counts standard deviations of the density, and the density here is $|\psi(x)|^2\propto \exp(-x^2/\sigma^2)$, whose standard deviation is $\sigma/\sqrt{2}$. The $\sigma$ in the wavefunction's exponent is not the spread of the probabilities it predicts."
 />
 
-$\int_{-\infty}^{\infty} e^{-x^2/\sigma^2}\,dx = \sigma\sqrt{\pi}$ (a
-standard Gaussian integral), so normalization requires
-$|A|^2\sigma\sqrt\pi = 1$, giving $A = (\pi\sigma^2)^{-1/4}$. The region
-probability $P(-\sigma\le x\le\sigma) = \int_{-\sigma}^{\sigma}|\psi|^2 dx$
-evaluates to $\mathrm{erf}(1) \approx 0.843$.
+  <details className="answer-reveal">
+  <summary>Answer</summary>
 
-The width mismatch flagged in the prediction is worth stating once more in
-symbols, because it is the most common slip in this calculation. The
-wavefunction carries $\sigma$ in its exponent, but the density carries
-$\sigma/\sqrt2$: squaring $e^{-x^2/(2\sigma^2)}$ gives
-$e^{-x^2/\sigma^2}$, which is a Gaussian of standard deviation
-$\sigma/\sqrt2$. Integrating out to $\pm\sigma$ therefore covers
-$\pm\sqrt2$ standard deviations of the density, and $0.843$ is the
-familiar $68\%$ figure evaluated at $\sqrt2$ rather than at $1$.
+  $\int_{-\infty}^{\infty} e^{-x^2/\sigma^2}\,dx = \sigma\sqrt{\pi}$ (a
+  standard Gaussian integral), so normalization requires
+  $|A|^2\sigma\sqrt\pi = 1$, giving $A = (\pi\sigma^2)^{-1/4}$. The region
+  probability $P(-\sigma\le x\le\sigma) = \int_{-\sigma}^{\sigma}|\psi|^2 dx$
+  needs the width of the density, not of the wavefunction. Squaring
+  $e^{-x^2/(2\sigma^2)}$ gives $e^{-x^2/\sigma^2}$, a Gaussian of standard
+  deviation $\sigma/\sqrt2$. Integrating out to $\pm\sigma$ therefore covers
+  $\pm\sqrt2$ standard deviations of the density, and the probability is
+  $\mathrm{erf}(1)\approx0.843$.
+
+  </details>
 
 <InteractiveSection
-  title="Drag the bounds, watch P(a ≤ x ≤ b) update"
-  description="Same normalized Gaussian as the worked example above (σ = 1). Set a = -1 and b = 1 to reproduce erf(1) ≈ 0.843, then drag either bound to see the region probability numerically integrate |ψ(x)|² live (trapezoidal rule).">
+  title="Move the two bounds"
+  description="This is the Gaussian of the worked example with $\sigma = 1$. It opens on the left half, from $a = -2$ to $b = 0$. Drag either bound; setting them to $-1$ and $1$ gives the region of the worked example. The probability is the shaded area under $|\psi(x)|^2$.">
   <RegionProbability />
 </InteractiveSection>
 
-## What squaring is for, and what cannot be normalized
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting to square before integrating.** Normalization uses
 $|\psi(x)|^2$, not $\psi(x)$. For a complex $\psi$, that's
 $\psi(x)^*\psi(x)$, not $\psi(x)^2$.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming any function can be normalized.** If $\int|\psi|^2 dx$
 diverges (e.g. $\psi(x)=1$ for all $x$, a plane wave), no rescaling fixes
 it. Such states aren't normalizable at all and require special
-handling (briefly touched on in the Free-Particle Wave Packets lesson).
+handling (see Free-Particle Wave Packets).
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $\psi(x) = A$ on $[-2,3]$ and $0$ elsewhere, find $A$.
 
@@ -181,13 +196,16 @@ handling (briefly touched on in the Free-Particle Wave Packets lesson).
    support, not where it sits:
 
    $$
-   \int_{-2}^{3}|A|^2\,dx = |A|^2\,\big(3-(-2)\big) = 5|A|^2 = 1 \quad\Longrightarrow\quad A = \frac{1}{\sqrt5}
+   \begin{aligned}
+   \int_{-2}^{3}|A|^2\,dx &= |A|^2\,\big(3-(-2)\big) = 5|A|^2 = 1 \\
+   &\Longrightarrow\quad A = \frac{1}{\sqrt5}
+   \end{aligned}
    $$
 
    taking $A$ real and positive.
 
-   The error this question is built to catch is treating the interval as
-   having length $3$, reading the upper limit as the width and getting
+   It's easy to treat the interval as having length $3$, reading the upper
+   limit as the width and getting
    $A=1/\sqrt3\approx0.577$. The interval runs from $-2$, not from $0$, and
    its width is $b-a=5$. Translating the same top-hat anywhere along the
    line changes nothing about $A$: $[0,5]$, $[-2,3]$ and $[100,105]$ all
@@ -202,7 +220,7 @@ handling (briefly touched on in the Free-Particle Wave Packets lesson).
 
 2. Write out the chain
    $\langle\psi(t)|\psi(t)\rangle=\langle\psi(0)|U^\dagger U|\psi(0)\rangle=1$
-   in this lesson's position-space integral notation, and say precisely
+   in position-space integral notation, and say precisely
    which equality in it is the one $U^\dagger U=I$ licenses.
 
    <details className="answer-reveal">
@@ -211,40 +229,28 @@ handling (briefly touched on in the Free-Particle Wave Packets lesson).
    In integrals, the chain reads
 
    $$
-   \int|\psi(x,t)|^2\,dx = \langle\psi(t)|\psi(t)\rangle = \langle\psi(0)|U^\dagger(t)U(t)|\psi(0)\rangle = \langle\psi(0)|\psi(0)\rangle = \int|\psi(x,0)|^2\,dx = 1
+   \begin{aligned}
+   \int|\psi(x,t)|^2\,dx &= \langle\psi(t)|\psi(t)\rangle \\
+   &= \langle\psi(0)|U^\dagger(t)U(t)|\psi(0)\rangle \\
+   &= \langle\psi(0)|\psi(0)\rangle \\
+   &= \int|\psi(x,0)|^2\,dx = 1
+   \end{aligned}
    $$
 
    and the equality $U^\dagger U=I$ licenses is the *third* one, the step
    from $\langle\psi(0)|U^\dagger U|\psi(0)\rangle$ to
-   $\langle\psi(0)|\psi(0)\rangle$. Everything else in the chain is
-   definition or bookkeeping.
+   $\langle\psi(0)|\psi(0)\rangle$.
 
-   Worth separating out what each of the other steps is doing, because
-   only one of them is a theorem.
-
-   The first equality is the definition of the inner product in position
-   space: $\langle\phi|\psi\rangle=\int\phi(x)^*\psi(x)\,dx$, so
-   $\langle\psi|\psi\rangle$ is $\int\psi^*\psi\,dx = \int|\psi|^2dx$. No
-   physics, just what the bracket means once the basis is a continuum.
-
-   The second is the substitution $|\psi(t)\rangle = U(t)|\psi(0)\rangle$
-   together with the adjoint rule $\langle U\phi| = \langle\phi|U^\dagger$.
-   Again no physics: this is how adjoints are defined.
-
-   The third is the only place a property of $U$ enters, and it is the
-   whole argument. The last is the initial condition, imposed by hand at
-   $t=0$ and never again.
-
-   The instructive slip is to think unitarity has to be re-checked at each
-   instant, or that "the norm is conserved" is an approximate statement
-   about slowly varying states. It is neither. The chain has no $t$-
-   dependence left in it once the third step is taken, so
-   $\int|\psi(x,t)|^2dx = 1$ holds identically, at every real $t$, for
-   every initial state, with no smallness assumption anywhere. That is why
-   the simulator's norm readout sitting at $1.0000$ indefinitely is not
-   evidence of a well-behaved run: it is a consequence the method was built
-   to guarantee, which is why the next question's scenario is
-   diagnostic.
+   The other steps use definitions. The first and fourth write the inner
+   product as $\int\psi^*\psi\,dx$, the second substitutes
+   $|\psi(t)\rangle = U(t)|\psi(0)\rangle$ and takes its adjoint, and the
+   final $1$ is the initial condition, imposed by hand at $t=0$. Nothing in
+   the chain assumes that $t$ is small or the state is special, so
+   $\int|\psi(x,t)|^2dx = 1$ at every $t$ for every normalized initial state.
+   The simulator's Total probability readout sits at $1.0000$ for a parallel
+   reason, each of its split-operator factors being unitary, so a steady
+   readout is no evidence that a run is accurate. A norm that moves, as in the
+   next question, is what would tell you something.
 
    </details>
 
@@ -263,33 +269,35 @@ handling (briefly touched on in the Free-Particle Wave Packets lesson).
    The argument above leaves no room for a physical explanation. Exact
    Schrödinger evolution preserves the norm identically, so a drift is a
    discrepancy between the discrete map the computer applies and the
-   continuous map the equation specifies. Three concrete causes account for
-   nearly every real instance.
+   continuous map the equation specifies. Three causes account for nearly
+   every instance.
 
-   The scheme is not norm-preserving by construction. A naive explicit
-   finite-difference or forward-Euler step is $I-\tfrac{i}{\hbar}H\Delta t$
-   truncated, which is not unitary for any finite $\Delta t$; its norm
-   drifts every step and the drift compounds. The split-operator method
-   this platform uses avoids this by being built from three factors that
-   are each exactly a pure phase, so its norm is preserved regardless of
-   $\Delta t$.
+   The scheme is not norm-preserving by construction. A forward-Euler step,
+   $I-\tfrac{i}{\hbar}H\Delta t$, is not unitary for any finite $\Delta t$.
+   It can only raise the norm, because
+   $\|(I-\tfrac{i}{\hbar}H\Delta t)\psi\|^2 =
+   \|\psi\|^2+(\Delta t/\hbar)^2\|H\psi\|^2$, but other non-unitary schemes
+   can lower it. The split-operator method used in the simulator is built
+   from three factors that are each a pure phase, so its norm is preserved
+   for any $\Delta t$.
 
-   Probability has run off the edge of the grid. A finite grid is not the
-   infinite line, and a spreading or travelling packet that reaches the
-   boundary either wraps around or is clipped, depending on the boundary
-   condition. The norm computed over the retained region then falls
-   honestly, and the fix is a wider grid or a shorter run, not a better
-   integrator.
+   Probability has run off the edge of the grid and been thrown away. A
+   finite grid is not the infinite line, and what a packet does on reaching
+   the boundary depends on the boundary condition. If it is clipped, the
+   norm computed over the retained region falls, and the fix is a wider grid
+   or a shorter run, not a better integrator. If it wraps around, as it does
+   on the simulator's periodic grid, the norm stays exactly $1$: the run is
+   just as spoiled, and the Total probability readout will not say so.
 
    The non-unitarity was put in deliberately. Absorbing boundary layers and
    complex "optical" potentials are standard tools for simulating a
-   particle leaving the region of interest, and they work precisely by
+   particle leaving the region of interest, and they work by
    making $H$ non-Hermitian so that norm is lost on purpose. A drift then
    means the model is behaving as designed.
 
-   What the number does *not* tell you is how accurate the run was. The
-   lesson on numerical evolution makes the point in the opposite direction:
-   a method can hold the norm at exactly $1.0000$ while getting the energy
+   What the number does *not* tell you is how accurate the run was. It can go
+   the other way too, as Numerically Evolving Quantum States shows: a method
+   can hold the norm at exactly $1.0000$ while getting the energy
    wrong by a factor of thirty. Norm conservation and accuracy are separate
    guarantees, so $0.998$ is evidence of one specific defect, and $1.0000$
    is evidence of the absence of that one specific defect and nothing more.
@@ -305,13 +313,4 @@ handling (briefly touched on in the Free-Particle Wave Packets lesson).
 - Any wavefunction with finite $\int|\psi|^2 dx$ can be normalized by
   rescaling.
 - Unitary time evolution preserves the <Term id="inner-product">inner product</Term> exactly, so a
-  normalized state stays normalized forever: a theorem, not an
-  approximation, and one the simulator's exact norm conservation
-  demonstrates directly.
-
-## From the density to concrete predictions
-
-<NextDiscovery>
-[Expectation Values in Position Space](/lessons/quantum-mechanics/wave-mechanics/expectation-values-in-position-space) turns $|\psi(x)|^2$ into
-concrete predictions like $\langle x\rangle$ and $\langle x^2\rangle$.
-</NextDiscovery>
+  normalized state stays normalized forever.

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { COURSES } from "@/lib/content/curriculum";
 import { getAllLessonSlugs } from "@/lib/content/lessons";
 import { getAllProblemMeta } from "@/lib/problems/metaRegistry";
+import { SIMULATORS } from "@/lib/simulators";
 
 import { BASE_URL } from "@/lib/structuredData";
 
@@ -23,6 +24,19 @@ const STATIC_ROUTES = [
   "/glossary",
   "/map",
   "/current-quantum",
+  "/changes",
+  "/review",
+  "/progress",
+  "/practice",
+  "/start",
+  "/report",
+  "/teachers",
+  "/problems/weekly",
+  "/privacy",
+  "/terms",
+  "/accessibility",
+  "/licenses",
+  "/credits",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -60,5 +74,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticEntries, ...courseEntries, ...lessonEntries, ...problemEntries];
+  const simulatorEntries: MetadataRoute.Sitemap = SIMULATORS.map((simulator) => ({
+    url: `${BASE_URL}/simulators/${simulator.id}`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...simulatorEntries, ...courseEntries, ...lessonEntries, ...problemEntries];
 }

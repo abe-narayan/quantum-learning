@@ -111,11 +111,7 @@ const SRC = path.resolve(import.meta.dirname, "../../..");
  *
  *   Note the limit of this map, unchanged by that: each number is the *shell*
  *   box, not a per-figure one. A simulator that sinks its canvas into a
- *   further well inside its own body gets less, and the one real instance is
- *   `WavefunctionHeroExplorer`, whose `rounded-panel border p-3` gives
- *   `WavefunctionCanvas` 254 - 26 = 228px on the homepage. It does not bind:
- *   that canvas's only in-SVG type is gated `hidden @min-[340px]:block` and
- *   is therefore scored at 340px, not at the root box, in either direction.
+ *   further well inside its own body gets less.
  */
 const COVERED_ROOTS: Record<string, number> = {
   "content/lessons": 254,
@@ -193,31 +189,16 @@ function narrowestPaintedWidth(className: string): { width: number | null; decid
  * figure stops needing it, never because it became inconvenient, and a new
  * figure that paints under the floor gets bigger type, not a line here.
  */
-const EXCUSED_UNDER_FLOOR: Record<string, string> = {
-  // `className={cn("…", isDragging ? … : …, className)}` — the caller supplies
-  // the last segment, so whether this figure is `w-full` and what caps it are
-  // not readable here. Measured instead: every mount passes `w-full`, and the
-  // narrowest box any of them produces is the 254px stage of a lesson
-  // simulator embed or of the `/simulators` bench, which now agree (the
-  // `max-w-[280px]` in CompareStatesExplorer, the `max-w-sm` in NoiseExplorer
-  // and the `max-w-[260px]` in RabiExplorer are all above it, so none of them
-  // binds; so is the 254px the Bloch hero hands it). The axis names and poles
-  // are 17 units on a 400-unit viewBox: 17 x 254/400 = 10.80px.
-  "components/simulators/bloch-sphere/BlochSphereCanvas.tsx#0":
-    "className comes from the caller, but every mount passes w-full and the narrowest is the 254px stage of a lesson simulator embed or the /simulators bench; 17 units on a 400-unit viewBox is 17 x 254/400 = 10.80px",
-};
+const EXCUSED_UNDER_FLOOR: Record<string, string> = {};
 
 /**
  * The ratchet. The number of figures standing excused. It may go down and
  * never up: a new figure either clears the floor or fails, and it cannot be
  * waved through by appending an entry, because doing so trips this bound.
  *
- * 1 at the 2026-08-29 audit, and still 1 after `components/simulators` joined
- * COVERED_ROOTS: `TunnelingIntroCanvas` left the list in the same pass, because
- * the in-`<svg>` container gate that had made it unmeasurable is now modelled
- * (see `gatedRegions`) rather than excused. Re-tighten on every reduction.
+ * 1 at the 2026-08-29 audit, 0 once `BlochSphereCanvas` was deleted.
  */
-const EXCUSED_TOTAL_AT_AUDIT = 1;
+const EXCUSED_TOTAL_AT_AUDIT = 0;
 
 // ---------------------------------------------------------------------------
 // Extraction
@@ -528,9 +509,11 @@ const REPORTABLE = ALL_FIGURES.filter(
 describe("the figure scan itself", () => {
   it("finds the figures that exist in this tree", () => {
     // An extractor that silently stopped matching would make every other
-    // assertion here pass while checking nothing.
-    expect(ALL_FIGURES.length).toBeGreaterThan(50);
-    expect(ALL_FIGURES.filter((f) => f.minFont !== null).length).toBeGreaterThan(30);
+    // assertion here pass while checking nothing. Figures that move to the kit
+    // in components/figure set text at true size and leave this count, so the
+    // floor only has to show that the walk still reaches figures. That sizes
+    // are read off them is what the fixtures below prove.
+    expect(ALL_FIGURES.length).toBeGreaterThan(10);
   });
 
   it("resolves a viewBox and a font size through module constants", () => {
@@ -740,8 +723,11 @@ describe("hand-rolled SVG figures", () => {
       "components/visualizations": 254,
       "components/simulators": 254,
     });
+    // Lessons hold no drawing of their own any more. A root may be empty only
+    // when nothing in it opens an `<svg>`, so a scan that stops seeing them fails.
     for (const root of Object.keys(COVERED_ROOTS)) {
-      expect(ALL_FIGURES.some((f) => f.file.startsWith(`${root}/`)), `no figures found under src/${root}`).toBe(true);
+      const drawn = walk(path.join(SRC, root)).some((file) => /<svg\b/.test(stripComments(readFileSync(file, "utf8"))));
+      expect(ALL_FIGURES.some((f) => f.file.startsWith(`${root}/`)), `scan and source disagree on src/${root}`).toBe(drawn);
     }
   });
 

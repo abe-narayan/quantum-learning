@@ -1,0 +1,307 @@
+[
+  {
+    "q": "hydrogen energy levels degeneracy",
+    "best": ["/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels", "/problems/n-equals-2-total-degeneracy", "/problems/why-coulomb-energy-ignores-l"],
+    "why": "the lesson derives E_n and its n^2 degeneracy"
+  },
+  {
+    "q": "particle in a box",
+    "best": ["/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well", "/problems/infinite-well-energy-level"],
+    "why": "textbook name for the infinite square well"
+  },
+  {
+    "q": "time independent perturbation theory",
+    "best": ["/lessons/quantum-mechanics/approximation-methods/time-independent-perturbation-theory", "/glossary#perturbation-theory"],
+    "why": "exact lesson title"
+  },
+  {
+    "q": "degenerate perturbation theory",
+    "best": ["/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure", "/glossary#degenerate-perturbation-theory"],
+    "why": "must reach the degenerate case, not the ordinary one"
+  },
+  {
+    "q": "fermi golden rule",
+    "best": ["/lessons/quantum-mechanics/approximation-methods/time-dependent-perturbation-theory"],
+    "why": "the lesson says where the rule comes from"
+  },
+  {
+    "q": "stark effect",
+    "best": ["/lessons/quantum-mechanics/approximation-methods/time-independent-perturbation-theory"],
+    "why": "treated inside the perturbation lesson"
+  },
+  {
+    "q": "zeeman splitting",
+    "best": ["/lessons/quantum-mechanics/operators-observables-measurement/spectral-decomposition-and-degeneracy", "/lessons/quantum-mechanics/the-hydrogen-atom/central-potentials", "/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure"],
+    "why": "a field lifting degeneracy"
+  },
+  {
+    "q": "clebsch gordan coefficients",
+    "best": ["/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/clebsch-gordan-coefficients-and-the-wigner-eckart-theorem", "/glossary#clebsch-gordan-wigner-eckart", "/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum"],
+    "why": "standard table students are assigned"
+  },
+  {
+    "q": "adding two spins singlet triplet",
+    "best": ["/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum", "/problems/singlet-matches-bell-state", "/problems/triplet-up-jz-eigenvalue"],
+    "why": "two spin-1/2 addition homework"
+  },
+  {
+    "q": "commutator of x and p",
+    "best": ["/lessons/quantum-mechanics/classical-to-quantum/position-and-momentum", "/lessons/quantum-mechanics/wave-mechanics/the-position-and-momentum-operators", "/glossary#commutator"],
+    "why": "canonical commutation relation"
+  },
+  {
+    "q": "schrodinger equation time evolution",
+    "best": ["/lessons/quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation", "/glossary#schrodinger-equation"],
+    "why": "typed without the umlaut"
+  },
+  {
+    "q": "tunneling through a barrier",
+    "best": ["/lessons/quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier", "/glossary#quantum-tunneling", "/simulators/wavefunction-explorer"],
+    "why": "standard 1D problem, also simulated"
+  },
+  {
+    "q": "finite square well bound states",
+    "best": ["/lessons/quantum-mechanics/one-dimensional-systems/the-finite-square-well-setting-up-the-equation", "/lessons/quantum-mechanics/one-dimensional-systems/solving-the-finite-well-numerically", "/problems/synthesis-well-depth-and-bound-state-count", "/problems/why-finite-well-always-binds"],
+    "why": "finite well, not the infinite one"
+  },
+  {
+    "q": "delta function potential bound state",
+    "best": ["/lessons/quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents"],
+    "why": "the delta well is solved in the Green's function lesson"
+  },
+  {
+    "q": "harmonic oscillator ladder operators",
+    "best": ["/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator", "/lessons/quantum-mechanics/classical-to-quantum/position-and-momentum", "/glossary#ladder-operators", "/glossary#quantum-harmonic-oscillator"],
+    "why": "oscillator algebra, not angular momentum ladders"
+  },
+  {
+    "q": "spherical harmonics",
+    "best": ["/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics", "/glossary#spherical-harmonics"],
+    "why": "named functions with a lesson"
+  },
+  {
+    "q": "radial equation hydrogen",
+    "best": ["/lessons/quantum-mechanics/the-hydrogen-atom/the-radial-equation"],
+    "why": "exact lesson"
+  },
+  {
+    "q": "stern gerlach",
+    "best": ["/lessons/quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment", "/glossary#stern-gerlach-experiment"],
+    "why": "experiment name, typed without hyphen"
+  },
+  {
+    "q": "pauli exclusion principle",
+    "best": ["/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle", "/glossary#pauli-exclusion-principle"],
+    "why": "named principle"
+  },
+  {
+    "q": "wkb approximation",
+    "best": ["/lessons/quantum-mechanics/approximation-methods/the-wkb-approximation", "/glossary#wkb-approximation"],
+    "why": "named method"
+  },
+  {
+    "q": "variational method ground state energy",
+    "best": ["/lessons/quantum-mechanics/approximation-methods/the-variational-method", "/glossary#variational-method", "/problems/proving-the-variational-theorem"],
+    "why": "approximation method homework"
+  },
+  {
+    "q": "hermitian operators real eigenvalues",
+    "best": ["/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators", "/glossary#hermitian-operator"],
+    "why": "first proof most courses assign"
+  },
+  {
+    "q": "berry phase",
+    "best": ["/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase", "/glossary#adiabatic-theorem-berry-phase"],
+    "why": "named geometric phase"
+  },
+  {
+    "q": "partial wave scattering cross section",
+    "best": ["/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/three-dimensional-scattering-and-the-s-matrix", "/glossary#partial-wave-scattering-s-matrix"],
+    "why": "3D scattering, not the 1D step"
+  },
+  {
+    "q": "how to normalize a wavefunction",
+    "best": ["/lessons/quantum-mechanics/wave-mechanics/probability-density-and-normalization", "/glossary#normalization", "/problems/top-hat-normalization-constant"],
+    "why": "first homework on wavefunctions"
+  },
+  {
+    "q": "spin orbit coupling fine structure",
+    "best": ["/lessons/quantum-mechanics/the-hydrogen-atom/fine-structure-introduction", "/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure", "/glossary#spin-orbit-coupling"],
+    "why": "hydrogen corrections"
+  },
+  {
+    "q": "density matrix partial trace",
+    "best": ["/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states", "/glossary#partial-trace", "/glossary#density-matrices"],
+    "why": "reduced state calculation"
+  },
+  {
+    "q": "string theory",
+    "best": [],
+    "why": "the site does not teach it",
+    "none": true
+  },
+  {
+    "q": "landau levels magnetic field",
+    "best": [],
+    "why": "no treatment of a charge in a magnetic field",
+    "none": true
+  },
+  {
+    "q": "aharonov bohm effect",
+    "best": [],
+    "why": "not covered; Aharonov appears only as a paper author",
+    "none": true
+  },
+  {
+    "q": "heisenberg picture",
+    "best": [],
+    "why": "the picture is not taught; uncertainty pages would mislead",
+    "none": true
+  },
+  {
+    "q": "klein gordon equation",
+    "best": [],
+    "why": "no relativistic wave equations; Klein's inequality is unrelated",
+    "none": true
+  },
+  {
+    "q": "grover oracle and diffusion operator",
+    "best": ["/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-oracle-and-diffusion", "/glossary#grover-diffusion-operator", "/simulators/grover-explorer"],
+    "why": "the two parts of the Grover iterate"
+  },
+  {
+    "q": "how many grover iterations",
+    "best": ["/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification", "/problems/why-more-iterations-isnt-always-better", "/problems/grover-success-probability-closed-form", "/simulators/grover-explorer"],
+    "why": "optimal iteration count and overshoot"
+  },
+  {
+    "q": "shors algorithm factoring 15",
+    "best": ["/lessons/quantum-computing/quantum-algorithms-ii/worked-example-factoring-15", "/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding"],
+    "why": "the worked example, typed without apostrophe"
+  },
+  {
+    "q": "quantum fourier transform circuit",
+    "best": ["/lessons/quantum-computing/quantum-algorithms-i/the-quantum-fourier-transform", "/glossary#quantum-fourier-transform"],
+    "why": "QFT, not the continuous Fourier transform"
+  },
+  {
+    "q": "phase estimation how many precision qubits",
+    "best": ["/lessons/quantum-mastery/advanced-algorithms-and-complexity/phase-estimation-precision-and-qft-depth", "/lessons/quantum-computing/quantum-algorithms-i/quantum-phase-estimation", "/glossary#quantum-phase-estimation-precision"],
+    "why": "register size versus accuracy"
+  },
+  {
+    "q": "deutsch jozsa",
+    "best": ["/lessons/quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm", "/glossary#deutsch-jozsa"],
+    "why": "algorithm name without hyphen"
+  },
+  {
+    "q": "bernstein vazirani",
+    "best": ["/lessons/quantum-computing/quantum-gates-and-circuits/interference-in-quantum-circuits", "/lessons/quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm"],
+    "why": "no own lesson; the same phase-readout pattern"
+  },
+  {
+    "q": "teleportation bob correction gates",
+    "best": ["/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation", "/problems/teleportation-correction-for-01", "/glossary#quantum-teleportation"],
+    "why": "which X and Z to apply"
+  },
+  {
+    "q": "no cloning theorem proof",
+    "best": ["/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem", "/glossary#no-cloning-theorem"],
+    "why": "named theorem"
+  },
+  {
+    "q": "bloch sphere rotation gates",
+    "best": ["/lessons/quantum-computing/qubits-and-quantum-states/single-qubit-rotations", "/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere", "/simulators/bloch-sphere"],
+    "why": "Rx Ry Rz seen on the sphere"
+  },
+  {
+    "q": "chsh inequality violation",
+    "best": ["/lessons/quantum-computing/entanglement-and-measurement/the-chsh-inequality", "/glossary#chsh-inequality", "/simulators/chsh-bell-test"],
+    "why": "named inequality with a simulator"
+  },
+  {
+    "q": "bb84 eavesdropper error rate",
+    "best": ["/lessons/quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution", "/problems/bb84-fixed-eve-strategy-error-rate", "/problems/bb84-mismatch-equals-eve-probability"],
+    "why": "the usual assigned calculation"
+  },
+  {
+    "q": "universal gate set clifford t",
+    "best": ["/lessons/quantum-computing/quantum-gates-and-circuits/universal-quantum-computation", "/glossary#universal-gate-set", "/problems/why-clifford-alone-isnt-universal"],
+    "why": "why Clifford needs T"
+  },
+  {
+    "q": "bit flip code syndrome table",
+    "best": ["/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code", "/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map", "/simulators/syndrome-explorer"],
+    "why": "first error correction homework"
+  },
+  {
+    "q": "surface code distance",
+    "best": ["/lessons/apex/fault-tolerance-frontiers/surface-codes-in-depth", "/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction", "/glossary#code-distance", "/glossary#surface-codes"],
+    "why": "how distance relates to size"
+  },
+  {
+    "q": "threshold theorem",
+    "best": ["/lessons/apex/fault-tolerance-frontiers/the-threshold-theorem", "/glossary#quantum-threshold-theorem"],
+    "why": "named theorem"
+  },
+  {
+    "q": "magic state distillation",
+    "best": ["/lessons/apex/fault-tolerance-frontiers/magic-states-and-distillation", "/glossary#magic-state-distillation"],
+    "why": "exact topic"
+  },
+  {
+    "q": "t1 t2 relaxation dephasing",
+    "best": ["/lessons/quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence", "/glossary#t1-t2-coherence-times"],
+    "why": "coherence times, typed without ampersand or subscripts"
+  },
+  {
+    "q": "trapped ions vs superconducting qubits",
+    "best": ["/lessons/quantum-hardware/physical-qubit-platforms/capstone-comparing-qubit-platforms", "/lessons/quantum-hardware/physical-qubit-platforms/trapped-ions", "/lessons/quantum-hardware/physical-qubit-platforms/superconducting-qubits"],
+    "why": "platform comparison essay"
+  },
+  {
+    "q": "rabi oscillations detuning",
+    "best": ["/simulators/rabi-explorer", "/glossary#rabi-oscillation", "/glossary#detuning", "/lessons/quantum-hardware/control-and-readout/calibration"],
+    "why": "driven qubit, with a detuning slider"
+  },
+  {
+    "q": "vqe ansatz",
+    "best": ["/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits", "/lessons/quantum-computing/quantum-algorithms-ii/vqe-a-worked-toy-example", "/glossary#vqe", "/glossary#ansatz"],
+    "why": "variational eigensolver"
+  },
+  {
+    "q": "qaoa maxcut",
+    "best": ["/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example", "/simulators/qaoa-explorer", "/lessons/quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization"],
+    "why": "Max-Cut typed as one word"
+  },
+  {
+    "q": "is np contained in bqp",
+    "best": ["/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp", "/glossary#p-np-bqp-containments", "/problems/capstone-np-not-subset-bqp-conjecture"],
+    "why": "complexity class question"
+  },
+  {
+    "q": "hhl algorithm",
+    "best": ["/lessons/apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems", "/glossary#quantum-linear-systems-qsvt"],
+    "why": "initials absent from the lesson title"
+  },
+  {
+    "q": "amplitude damping kraus operators",
+    "best": ["/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi", "/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators", "/glossary#amplitude-damping", "/glossary#kraus-operators-cptp-maps"],
+    "why": "channel written in Kraus form"
+  },
+  {
+    "q": "trotter error bound",
+    "best": ["/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization", "/glossary#hamiltonian-simulation-trotterization", "/problems/trotter-steps-for-target-error"],
+    "why": "Hamiltonian simulation error"
+  },
+  {
+    "q": "holevo bound",
+    "best": ["/glossary#holevo-quantity", "/lessons/quantum-mastery/quantum-shannon-theory/capstone-what-can-be-sent-through-noise"],
+    "why": "students say bound, the glossary says quantity"
+  },
+  {
+    "q": "schmidt decomposition entanglement",
+    "best": ["/lessons/quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification", "/glossary#schmidt-decomposition"],
+    "why": "named decomposition"
+  }
+]

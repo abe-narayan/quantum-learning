@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazySyndromeExplorer } from "@/components/simulators/syndrome-explorer/LazySyndromeExplorer";
-import { StabilizerTable } from "@/components/visualizations/StabilizerTable";
+import { StabilizerTable } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics"
@@ -16,7 +16,7 @@ export const generatorEntries = Object.entries(generatorPatterns).map((entry) =>
 export const lessonMeta = {
   title: "Stabilizer Formalism Basics",
   description:
-    "The bit-flip code's syndrome measurements, renamed and generalized: Z0Z1 and Z1Z2 are the code's stabilizer generators, and a syndrome bit flipping from 0 to 1 is the statement that an error anticommutes with that generator.",
+    "The bit-flip code's checks as operators, and errors as the operators that anticommute with them.",
   course: "error-correction-and-fault-tolerance",
   module: "stabilizer-formalism-basics",
   order: 1,
@@ -24,7 +24,7 @@ export const lessonMeta = {
   estimatedMinutes: 25,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both"],
   objectives: [
-    "Define a stabilizer generator and verify Z0Z1, Z1Z2 stabilize the bit-flip code's two basis states",
+    "Define a stabilizer generator and verify $Z_0Z_1$, $Z_1Z_2$ stabilize the bit-flip code's two basis states",
     "Explain syndrome measurement as measuring stabilizer generators' ±1 eigenvalues",
     "Derive why an X error anticommutes with exactly the stabilizers whose syndrome it flips",
   ],
@@ -37,28 +37,37 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="You have been using it already">
-The last three lessons built two codes from scratch, gate by gate. The stabilizer formalism is the language every real code is written in, and the point of this lesson is that you have been using it already without the name.
+The bit-flip code's decode table has four rows. The [surface code](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction) has hundreds of parity checks, and nobody writes those down as a lookup table.
 </LessonHook>
 
-## Truth tables run out fast
+## Why lookup tables do not scale
 
-Three-qubit codes can be described with a truth table. Real codes cannot:
-the surface code two lessons from now has hundreds of parity checks, and
-nobody writes those down as a lookup table.
+What replaces the table is an algebra, the stabilizer formalism, which is the
+language most quantum codes are written in. You have been using it already. The
+two syndrome measurements built for the bit-flip code *are* stabilizer
+measurements, and the decode table you read off a diagram can be derived from
+which operators anticommute with which. Once you can compute the syndrome
+from the algebra, the size of the code stops mattering.
 
-What replaces the table is an algebra. The two syndrome measurements
-already built for the bit-flip code *are* stabilizer measurements, and the
-decode table you read off a diagram is derivable instead from which
-operators anticommute with which. Once you can compute the syndrome from
-the algebra, the size of the code stops mattering.
-
-## Generators, and syndromes as eigenvalue flips
-
-### Stabilizer generators, defined
+## Stabilizer generators and syndromes
 
 A **<Term id="stabilizer-formalism">stabilizer</Term>** for a quantum code is an operator $g$ (built from tensor
-products of <Term id="pauli-matrices">Paulis</Term>) satisfying $g|\psi\rangle=+|\psi\rangle$ for every
-valid codeword $|\psi\rangle$. Stabilizers multiply to give stabilizers
+products of <Term id="pauli-matrices">Paulis</Term>) that leaves every
+valid codeword $|\psi\rangle$ unchanged:
+
+<LabeledEquation labels={[
+  { term: "t-stab-g", symbol: "g", text: "a product of Paulis", narrow: "Paulis", side: "above" },
+  { term: "t-stab-psi", symbol: "|ψ⟩", text: "any codeword", side: "below" },
+  { term: "t-stab-plus", symbol: "+", text: "eigenvalue +1", side: "above" },
+]}>
+
+$$
+\term{t-stab-g}{g}\,\term{t-stab-psi}{|\psi\rangle}=\term{t-stab-plus}{+}|\psi\rangle
+$$
+
+</LabeledEquation>
+
+Stabilizers multiply to give stabilizers
 ($g_1|\psi\rangle=+|\psi\rangle$ and $g_2|\psi\rangle=+|\psi\rangle$
 together force $g_1g_2|\psi\rangle=+|\psi\rangle$), so the full set of a
 code's stabilizing operators forms a group; a **generator** is one of a
@@ -76,11 +85,11 @@ $Z_0Z_1|000\rangle=(+1)(+1)|000\rangle=+|000\rangle$; $Z|1\rangle=-|1\rangle$,
 so $Z_0Z_1|111\rangle=(-1)(-1)|111\rangle=+|111\rangle$. Both basis terms
 are $+1$ eigenstates, so their superposition is too (both terms scale by
 the identical $+1$). The same check applies to $Z_1Z_2$. **These two
-operators are the parities `runBitFlipCorrectionCycle`'s ancillas
+operators are the parities the bit-flip code's ancillas
 extract.** Measuring $Z_0Z_1$ through an ancilla-CNOT-measurement circuit
-computes "does qubit 0 agree with qubit 1." Same computation, now named as
-measuring a stabilizer's eigenvalue rather than described as an ad-hoc
-parity check.
+computes "does qubit 0 agree with qubit 1." It is the same computation, now
+called measuring a stabilizer's eigenvalue instead of an ad-hoc parity
+check.
 
 ### Syndromes are eigenvalue flips
 
@@ -95,10 +104,16 @@ so $E|\psi\rangle$ is a **$-1$** eigenstate of $g$: measuring $g$ after
 the error gives $-1$ (syndrome bit $1$) instead of $+1$ (syndrome bit
 $0$). $X_0$ anticommutes with $Z_0Z_1$, since $X$ and $Z$ anticommute on
 the same qubit:
-$XZ=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ while
-$ZX=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, so $XZ=-ZX$. It *commutes*
+
+$$
+XZ=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+\qquad
+ZX=\begin{pmatrix}0&1\\-1&0\end{pmatrix}
+$$
+
+so $XZ=-ZX$. It *commutes*
 with $Z_1Z_2$, which acts on different qubits entirely. That reproduces
-Lesson 2's decode table entry $(1,0)\to$ qubit 0, now derived
+the decode table entry $(1,0)\to$ qubit 0, now derived
 from (anti)commutation rather than read off a truth table.
 
 The general rule, and the reason this scales, is a counting statement:
@@ -106,81 +121,61 @@ two Pauli strings commute when they anticommute on an *even* number of
 qubits (zero included) and anticommute when they do so on an odd number.
 Each qubit contributes its own factor of $-1$ or $+1$, and the strings'
 overall sign is the product of those factors. A single-qubit error
-overlaps a generator on at most one qubit, so in this course the count is
-only ever zero or one, but the same rule settles every commutation
-question in a code with hundreds of generators.
-
-## No new physics, a better language
-
-The stabilizer formalism adds no physics to what Lessons 2 and 3 built. It
-gives the same syndrome-measurement idea an algebraic language: which Pauli
-operators stabilize the code, and which errors anticommute with which
-stabilizers.
-
-The payoff is scale. A truth table's size grows with the number of possible
-errors; an anticommutation rule's does not. That is what makes codes with
-hundreds of checks, like the <Term id="surface-codes">surface codes</Term> two lessons from now, describable
-at all.
+overlaps a generator on at most one qubit, so for single-qubit errors the
+count is only ever zero or one. Wider errors can overlap on two or more,
+and the same rule settles them, as it settles every commutation question in
+a code with hundreds of generators.
 
 ## Which stabilizers one error anticommutes with
 
-**Verify $X_1$ anticommutes with both $Z_0Z_1$ and $Z_1Z_2$, reproducing
-the decode table's $(1,1)\to$ qubit 1 entry.**
-
+The decode table's $(1,1)\to$ qubit 1 entry comes from the error $X_1$.
 $X_1$ acts nontrivially only on qubit 1, so it anticommutes with any
 stabilizer containing a $Z$ on qubit 1 and commutes with any that
 doesn't touch qubit 1 at all. Both $Z_0Z_1$ (has $Z$ on qubit 1) and
 $Z_1Z_2$ (also has $Z$ on qubit 1) contain a $Z$ there, so $X_1$
 anticommutes with *both* and flips both syndrome bits to $1$. Syndrome
-$(1,1)$, matching Lesson 2's qubit-1 decode entry, this time derived from
+$(1,1)$, matching the qubit-1 decode entry, this time derived from
 the operators' structure rather than quoted from a table.
 
-The grid below runs the same anticommutation check generally: $g_1=Z_0Z_1$
-and $g_2=Z_1Z_2$ as Pauli strings, labeled with this lesson's own
-0-indexed qubits, with a qubit and X/Z error-type selector that
-highlights live which generator(s) anticommute with the chosen
-single-qubit error. It opens on qubit $2$: predict the result before
-checking it.
+The table below runs the same check for any single $X$ or $Z$ error on
+$g_1=Z_0Z_1$ and $g_2=Z_1Z_2$, with qubits numbered from 0. It opens on
+qubit $0$. Before you switch it to qubit $2$, predict that case.
 
 <PredictBeforeReveal
-  question="X_2 acts only on qubit 2. Of the two generators, g1 = Z0Z1 and g2 = Z1Z2, which one(s) does X_2 anticommute with?"
+  question="$X_2$ acts only on qubit 2. Of the two generators, $g_1 = Z_0Z_1$ and $g_2 = Z_1Z_2$, which one($s$) does $X_2$ anticommute with?"
   options={[
-    { label: "Both g1 and g2", value: "both" },
-    { label: "Only g1 (Z0Z1)", value: "g1" },
-    { label: "Only g2 (Z1Z2)", value: "g2" },
-    { label: "Neither, X_2 is undetectable by this code", value: "neither" },
+    { label: "Both $g_1$ and $g_2$", value: "both" },
+    { label: "Only $g_1$ $(Z_0Z_1)$", value: "g1" },
+    { label: "Only $g_2$ $(Z_1Z_2)$", value: "g2" },
+    { label: "Neither, $X_2$ is undetectable by this code", value: "neither" },
   ]}
   correctValue="g2"
-  explanation="An operator anticommutes with a stabilizer only through the qubits they both act on. X_2 touches qubit 2; g1 = Z0Z1 never touches qubit 2, so they commute trivially. g2 = Z1Z2 has a Z on qubit 2, and X and Z on the same qubit anticommute, so g2 flips. Syndrome (0,1), which is Lesson 2's qubit-2 decode entry. Notice that you did not need to know what the code was protecting, or what α and β were, to work that out."
+  explanation="An operator anticommutes with a stabilizer only through the qubits they both act on. $X_2$ touches qubit 2; $g_1 = Z_0Z_1$ never touches qubit 2, so they commute trivially. $g_2 = Z_1Z_2$ has a $Z$ on qubit 2, and $X$ and $Z$ on the same qubit anticommute, so $g_2$ flips. Syndrome (0,1), which is the qubit-2 decode entry. You did not need to know what the code was protecting, or what $\alpha$ and $\beta$ were, to work that out."
 />
 
-<StabilizerTable generators={generatorEntries} ariaLabel="Interactive table of the bit-flip code's two stabilizer generators g1 (Z0Z1) and g2 (Z1Z2) across qubits 0 through 2, with a qubit and X/Z error-type selector that highlights which generators anticommute with the chosen single-qubit error" defaultQubit={3} qubitLabelOffset={1} />
+<StabilizerTable generators={generatorEntries} ariaLabel="Interactive table of the bit-flip code's two stabilizer generators g₁ (Z₀Z₁) and g₂ (Z₁Z₂) across qubits 0 through 2, with a qubit and X/Z error-type selector that highlights which generators anticommute with the chosen single-qubit error" defaultQubit={1} qubitLabelOffset={1} />
 
-Try qubit $0$ or qubit $1$ afterward to reproduce the lesson's other two
-hand-derived cases the same way.
+Set it to qubit $2$ to check your guess, then to qubit $1$ to see the case
+worked by hand above.
 
-<InteractiveSection title="Both stabilizers flip for the same error" description="Inject an X error on qubit 1. Watch which stabilizer's sign flips: the (1,1) syndrome you see is Z0Z1 AND Z1Z2 both anticommuting with X1, exactly as derived above, not a coincidence.">
-  <LazySyndromeExplorer mode="bit-flip" />
-</InteractiveSection>
+## Common mistakes
 
-## This is not unrelated new material
-
-<Callout type="note">
-**Treating the stabilizer formalism as unrelated new material.** Every
-stabilizer-language fact in this lesson ($Z_0Z_1,Z_1Z_2$ as generators;
-syndromes as eigenvalue flips) was already built, concretely, in Lesson
-2. This lesson only supplies the general vocabulary.
+<Callout type="mistake">
+**Treating the stabilizer formalism as unrelated new material.** The
+generators $Z_0Z_1,Z_1Z_2$ and the syndromes as eigenvalue flips were already
+there in [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code). The formalism adds the general vocabulary.
 </Callout>
 
-<Callout type="warning">
-**Assuming any two Pauli operators either always commute or always
-anticommute.** It depends on which qubits they act on and which specific
-Paulis: same-qubit $X$ and $Z$ anticommute; operators acting on entirely
-different qubits always commute; same-qubit identical Paulis (like
-$Z_0Z_1$ and $Z_0$ alone) commute.
+<Callout type="mistake">
+**Assuming that an operator built from $X$s and one built from $Z$s must
+anticommute.** It depends on the qubits they share. $X$ and $Z$ on the same
+qubit anticommute, operators on different qubits commute, and identical
+Paulis on the same qubit commute, as $Z_0Z_1$ and $Z_0$ do. Two Pauli
+strings always either commute or anticommute, and the even/odd count says
+which.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. A $Y_1$ error acts as $Y$ on qubit 1. Using $Y=iXZ$ and the
    even/odd counting rule, work out which of $Z_0Z_1$ and $Z_1Z_2$ it
@@ -190,8 +185,7 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Both, giving syndrome $(1,1)$: the identical answer to $X_1$. That
-   coincidence is the whole content of the question.
+   Both, giving syndrome $(1,1)$, the same answer as for $X_1$.
 
    Take it factor by factor. $Y_1=iX_1Z_1$, and the global $i$ has no
    effect on commutation, since it passes through everything. On qubit 1,
@@ -207,15 +201,15 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
    commutes with everything the generators contain, they are
    indistinguishable to this code's checks.
 
-   Now the consequence, which is the reason to ask. Syndrome $(1,1)$
+   That has a consequence. Syndrome $(1,1)$
    sends the decoder to the table entry for qubit 1, and it applies
    $X_1$. What remains on the register is $X_1Y_1 \propto Z_1$, an
    uncorrected phase flip, which is a logical $Z$ on the encoded qubit.
-   The code confidently reports a repair and delivers a logical error,
-   the same failure Lesson 3's question 3 traced by hand and this
-   formalism now predicts in two lines.
+   The code reports a repair and delivers a logical error. The phase-flip
+   lesson's third practice question traced this failure by hand, and here it
+   takes two lines.
 
-   The stabilizer language also says exactly when two errors *can* be
+   The stabilizer language also tells you when two errors *can* be
    told apart: $E$ and $E'$ produce different syndromes precisely when
    $E^\dagger E'$ anticommutes with some generator. Here
    $X_1^\dagger Y_1\propto Z_1$, which commutes with both generators and
@@ -226,8 +220,8 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
    </details>
 
 2. Explain why $Z_0$ (a phase-flip error, not the code's stabilizer)
-   commutes with both $Z_0Z_1$ and $Z_1Z_2$, consistent with Lesson 2's
-   finding that this code is blind to $Z$ errors entirely.
+   commutes with both $Z_0Z_1$ and $Z_1Z_2$, consistent with the bit-flip
+   lesson's finding that this code is blind to $Z$ errors entirely.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -262,12 +256,12 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
 
    Since a logical operator of weight $1$ exists, the code's distance as
    a general quantum code is $1$. Its distance $3$ is a claim about $X$
-   errors only, and the difference between those two sentences is the
-   entire reason Lessons 3 and 4 exist.
+   errors only, and that gap is why you need the phase-flip and Shor
+   codes.
 
    </details>
 
-3. For the phase-flip code (Lesson 3), what are the stabilizer generators,
+3. For the phase-flip code, what are the stabilizer generators,
    in terms of $X$ instead of $Z$? (Hint: use the $HZH=X$ conjugation.)
 
    <details className="answer-reveal">
@@ -280,15 +274,18 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
    then
 
    $$
+   \begin{aligned}
    \big(H^{\otimes3}gH^{\otimes3}\big)\big(H^{\otimes3}|\psi\rangle\big)
-   = H^{\otimes3}g|\psi\rangle = +H^{\otimes3}|\psi\rangle,
+   &= H^{\otimes3}g|\psi\rangle\\
+   &= +H^{\otimes3}|\psi\rangle,
+   \end{aligned}
    $$
 
    so the conjugated operator stabilizes the conjugated state. Apply
    $HZH=X$ on each qubit and $Z_0Z_1\to X_0X_1$, $Z_1Z_2\to X_1X_2$.
 
-   The direct check confirms it. The codewords are $|+++\rangle$ and
-   $|---\rangle$, and $X|+\rangle=+|+\rangle$ while $X|-\rangle=-|-\rangle$,
+   The direct check confirms it. The codewords are $|{+}{+}{+}\rangle$ and
+   $|{-}{-}{-}\rangle$, and $X|+\rangle=+|+\rangle$ while $X|-\rangle=-|-\rangle$,
    so $X_0X_1$ gives $(+1)(+1)=+1$ on the first and $(-1)(-1)=+1$ on the
    second. Both codewords are $+1$ eigenstates, and so is any
    superposition of them.
@@ -300,10 +297,9 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
    pass through it untouched, exactly as phase flips pass through the
    bit-flip code.
 
-   The habit worth taking from this is that you never re-derive a
-   conjugated code. Generators, logical operators, decode table and blind
-   spot all move together under $H^{\otimes n}$, so one line of algebra
-   relocates the whole structure.
+   So you never need to re-derive a conjugated code. Generators, logical
+   operators, decode table and blind spot all move together under
+   $H^{\otimes n}$, and one line of algebra relocates the whole structure.
 
    </details>
 
@@ -314,44 +310,46 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because otherwise the code space is empty. Not smaller, not
-   degenerate: empty. Two anticommuting operators have no simultaneous
-   $+1$ eigenstate at all.
+   Because otherwise the code space is empty: two anticommuting operators
+   have no simultaneous $+1$ eigenstate at all.
 
    Suppose $g_1g_2=-g_2g_1$ and some $|\psi\rangle$ satisfies both
    $g_1|\psi\rangle=|\psi\rangle$ and $g_2|\psi\rangle=|\psi\rangle$.
    Evaluate $g_1g_2|\psi\rangle$ two ways:
 
    $$
-   g_1g_2|\psi\rangle = g_1|\psi\rangle = |\psi\rangle,
-   \qquad
-   g_1g_2|\psi\rangle = -g_2g_1|\psi\rangle = -g_2|\psi\rangle = -|\psi\rangle.
+   \begin{aligned}
+   g_1g_2|\psi\rangle &= g_1|\psi\rangle = |\psi\rangle,\\
+   g_1g_2|\psi\rangle &= -g_2g_1|\psi\rangle\\
+   &= -g_2|\psi\rangle = -|\psi\rangle.
+   \end{aligned}
    $$
 
    So $|\psi\rangle=-|\psi\rangle$, which forces $|\psi\rangle=0$. There
    is nothing to encode into.
 
-   The same fact has a second face worth seeing, because it is how the
-   condition is usually stated. Anticommuting Pauli strings satisfy
+   The condition is usually stated another way. Anticommuting Pauli strings
+   satisfy
 
    $$
    (g_1g_2)^2 = g_1(g_2g_1)g_2 = -g_1^2g_2^2 = -I,
    $$
 
    so $-I$ is a product of stabilizers and therefore in the group. But
-   $-I|\psi\rangle=|\psi\rangle$ has the same empty solution set. The
-   requirements "the generators commute" and "$-I$ is not in the group"
-   are two ways of ruling out the same collapse.
+   $-I|\psi\rangle=|\psi\rangle$ has the same empty solution set. So the
+   usual condition, "$-I$ is not in the group," already forces the
+   generators to commute. The converse fails: $Z$ and $-Z$ commute, yet
+   they multiply to $-I$. A code needs commuting generators and, beyond
+   that, no product of them equal to $-I$.
 
-   The operational failure is just as concrete. A syndrome is supposed to
+   It would also fail in operation. A syndrome is supposed to
    be a stable, repeatable readout. Measuring $g_1$ then $g_2$ then $g_1$
    again, with the two anticommuting, returns a fresh coin flip on the
    third measurement, because measuring $g_2$ destroys any definite value
    of $g_1$. There would be no syndrome to decode, only noise, and no way
    to tell an error from the previous measurement's back-action.
 
-   This is not a hypothetical constraint that never binds. It is exactly
-   what blocks the cheap fix from Lesson 3: bolting the phase-flip
+   This constraint is what blocks the cheap fix from the phase-flip lesson: bolting the phase-flip
    checks onto the bit-flip code's three qubits fails because $Z_0Z_1$
    and $X_1X_2$ overlap on qubit 1 alone, an odd count, so they
    anticommute. The commuting requirement is also what fixes a code's
@@ -367,25 +365,16 @@ $Z_0Z_1$ and $Z_0$ alone) commute.
 
 - $Z_0Z_1,Z_1Z_2$ are the bit-flip code's stabilizer generators, verified
   directly against both codewords.
-- Syndrome measurement is exactly measuring a stabilizer's $\pm1$
-  eigenvalue; an error flips it exactly when the error anticommutes with
-  that stabilizer.
-- Every entry in Lesson 2's decode table is re-derivable from
-  (anti)commutation relations alone. The stabilizer formalism is a
-  compact restatement of what Lesson 2 already built, not new content.
+- Syndrome measurement is measuring a stabilizer's $\pm1$ eigenvalue; an
+  error flips it exactly when the error anticommutes with that stabilizer.
+- Every entry in the bit-flip code's decode table is re-derivable from
+  (anti)commutation relations alone. The stabilizer formalism is a compact
+  way of restating that code.
 - Two Pauli strings commute exactly when they anticommute on an even
   number of qubits, which is the rule that lets codes with hundreds of
   generators be handled without a lookup table.
 
-## Formalizing the whole correction loop
-
-<NextDiscovery>
-Up next, [Syndrome Measurement and the Recovery Map](/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map) formalizes the
-full error-correction procedure (detect, decode, correct) in the language
-this lesson introduced.
-
-This lesson's two-generator, 3-qubit picture is generalized to arbitrary
-$[[n,k,d]]$ stabilizer codes, and the $[[7,1,3]]$ Steane code is built
-explicitly from a classical Hamming code, in
-[CSS Codes and the General Stabilizer Formalism](/lessons/quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism).
-</NextDiscovery>
+[CSS Codes and the General Stabilizer Formalism](/lessons/quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism)
+generalizes the two-generator, 3-qubit picture to arbitrary $[[n,k,d]]$
+stabilizer codes and builds the $[[7,1,3]]$ Steane code from a classical
+Hamming code.

@@ -14,8 +14,8 @@ export const lossVsDecoherence: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain the structural difference between photon loss and gradual T1/T2 decoherence, in terms of what actually happens to the qubit's information.",
-    placeholder: "T1/T2 decoherence gradually... while photon loss is instead a binary...",
+    prompt: "Explain the structural difference between photon loss and gradual $T_1/T_2$ decoherence, in terms of what actually happens to the qubit's information.",
+    placeholder: "T₁/T₂ decoherence does... while photon loss instead...",
   },
   answer: {
     type: "conceptual",
@@ -34,26 +34,26 @@ export const lossVsDecoherence: ConceptualProblem = {
     incorrectFeedback: "Both error types have to be described, and the point is the shape of each rather than the physics behind it. One of them degrades a quantity smoothly, a little more with every passing microsecond. The other has exactly two outcomes per trial and nothing in between. Say which is which, and say what that difference does to how you would model each one.",
     partialFeedback: "Good. Now put the two side by side rather than describing one of them: name the shape of each outcome, and say what statistical object you would fit to each.",
     modelAnswers: [
-      "T1 and T2 decoherence is gradual: the information degrades continuously over time, so you can talk about partial loss of coherence. Photon loss is not like that at all. It is binary, all or nothing: either the photon arrives or it does not.",
+      "T1 and T2 decoherence is gradual: the information degrades continuously over time, so you can talk about partial loss of coherence. Photon loss is an erasure instead: it is binary, all or nothing, because either the photon arrives or it does not.",
       "Decoherence is a continuous decay over time. Loss is a present or absent outcome, so the two need completely different treatment: you track one as a rate of degradation and the other as a survive or lost event.",
     ],
   },
   hints: [
-    { text: "T1/T2 processes chip away at coherence a little at a time; there is a curve to draw." },
+    { text: "$T_1/T_2$ processes chip away at coherence a little at a time; there is a curve to draw." },
     { text: "A photon either arrives at the detector or it does not. Per trial, how many outcomes are there?" },
     { text: "Ask what you would fit to each: a decay curve, or a probability of getting through?" },
   ],
   solution: {
     steps: [
-      { description: "T1/T2 decoherence is a gradual, continuous process: coherence and populations decay smoothly over time, as the dephasing and amplitude-damping channels demonstrate numerically." },
+      { description: "$T_{1}/T_{2}$ decoherence is a gradual, continuous process: coherence and populations decay smoothly over time, as the dephasing and amplitude-damping channels demonstrate numerically." },
       { description: "Photon loss is instead a binary, all-or-nothing outcome per trial. The photon either survives to be detected, or it is absorbed or scattered and never arrives." },
-      { description: "That is a different statistical structure, requiring different error-modeling and mitigation strategies than gradual decoherence." },
+      { description: "What differs is what a run leaves behind: a decayed or dephased qubit that is still there with nothing to flag it, or no qubit at all, which a missing detection reveals. The two need different error modeling and mitigation." },
     ],
-    finalAnswer: "T1/T2 decoherence is gradual and continuous; photon loss is a binary survive-or-lost outcome. They are structurally different error types requiring different treatment.",
+    finalAnswer: "$T_1/T_2$ decoherence is gradual and continuous; photon loss is a binary survive-or-lost outcome. They are structurally different error types requiring different treatment.",
   },
   explanation: {
-    correctIdea: "This connects the photonic-qubit-specific error mode directly back to Advanced Topics in Quantum Mechanics' already-built decoherence machinery, making the contrast concrete rather than abstract.",
-    whyCorrect: "Decoherence acts on an ensemble average, degrading it a little at every instant; loss acts on a single trial, which either delivers a photon or does not. One is described by a decay curve and the other by a survival probability, and mitigating them calls for different machinery.",
-    whyWrong: ["Describing photon loss as 'just another form of decoherence' misses the structural gradual-versus-binary distinction this lesson emphasizes."],
+    correctIdea: "Photon loss is an erasure error, a different structure from the gradual dephasing and amplitude damping that $T_{1}$ and $T_{2}$ describe.",
+    whyCorrect: "Decoherence leaves the qubit in its two-level space with a degraded state, and nothing flags which run went wrong. Loss removes the carrier from that space, and a missing detection says which qubit it was. A located error and an unlocated one call for different correction machinery.",
+    whyWrong: ["Describing photon loss as 'just another form of decoherence' misses the structural difference between gradual dephasing and erasure."],
   },
 };

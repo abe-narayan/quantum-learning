@@ -1,8 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { Callout } from "@/components/mdx/Callout";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
+import { SycamoreTimeline } from "@/components/visualizations/lazy";
+import { TwoAxisMap } from "@/components/visualizations/TwoAxisMap";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims"
@@ -11,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Evaluating Quantum Advantage Claims",
   description:
-    "A five-question checklist, built directly on this course's own classically-easy criteria, for turning any 'quantum advantage' headline into a set of concrete, checkable claims about a specific task, a specific classical baseline, and a specific assumption.",
+    "Five questions to ask of a quantum advantage headline: which task, which classical baseline, which assumptions.",
   course: "research-methods-and-synthesis",
   module: "evaluating-quantum-advantage-claims",
   order: 3,
@@ -24,49 +24,44 @@ export const lessonMeta = {
   objectives: [
     "Build an explicit checklist for evaluating a 'quantum advantage/supremacy' claim: what specific task was solved, what specific classical baseline was compared against, was that baseline actually the best known classical approach, and what complexity-theoretic assumption (if any) underlies the claimed classical hardness",
     "Apply the checklist to the real, well-documented history of quantum advantage claims being challenged or narrowed by improved classical algorithms, correctly identifying what this pattern does and doesn't mean about the field's validity",
-    "Explain the crucial distinction between a quantum advantage claim for a specifically-engineered task versus for a genuinely useful computational problem, and why this distinction matters for evaluating real-world impact",
+    "Explain the distinction between a quantum advantage claim for a specifically-engineered task versus for a useful computational problem, and why this distinction matters for evaluating real-world impact",
   ],
   related: [
     {
       slug: "apex/simulation-and-compilation-frontiers/when-classical-simulation-works",
-      note: "That lesson's two classical-simulability loopholes, Gottesman-Knill/stabilizer structure and bounded bond-dimension/entanglement growth, are the exact structural checks this lesson's checklist asks a claimed-hard task to survive.",
+      note: "Its two routes to efficient classical simulation, Gottesman-Knill/stabilizer structure and bounded bond-dimension/entanglement growth, are the structural checks that question 4 asks a claimed-hard task to survive.",
+    },
+    {
+      slug: "quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage",
+      note: "The earlier, smaller case: query-complexity separations for Deutsch-Jozsa and Grover, with the promise and optimality caveats made explicit.",
     },
   ],
 };
 
-<LessonHook eyebrow="Turning a headline into five checkable claims">
-  "Quantum computer achieves quantum advantage" is the single most
-  publicly visible, most routinely overclaimed, and most routinely
-  under-claimed sentence in the whole field. It decomposes into exactly
-  five separate, checkable questions.
+<LessonHook>
+  In 2019 a paper reported that a quantum processor took 200 seconds for a
+  task estimated to need 10,000 years on a classical supercomputer. Which of
+  those numbers can you check?
 </LessonHook>
 
-## What Would Actually Convince You
+## When should you believe a quantum advantage claim?
 
-What would it take for you to believe a "quantum advantage" headline?
-You already own most of the answer. Distinguishing Theorem from
-Heuristic gave you the vocabulary to sort a result by its epistemic
-status: proven, conjectured, or merely observed to work. When Classical
-Simulation Works gave you something sharper and more structural: two
-specific, checkable reasons a quantum circuit might collapse to
+You already have two tools for judging a headline like that. [Distinguishing
+Theorem from
+Heuristic](/lessons/apex/research-methods-and-synthesis/distinguishing-theorem-from-heuristic)
+gave you the vocabulary to sort a result by its epistemic status: proven,
+conjectured, or merely observed to work. [When Classical Simulation
+Works](/lessons/apex/simulation-and-compilation-frontiers/when-classical-simulation-works)
+gave you two specific, checkable reasons a quantum circuit might collapse to
 something a laptop can simulate efficiently, namely
-Gottesman-Knill/stabilizer structure and bounded bond-dimension growth
-(low entanglement, simulable by a matrix product state). Put those two
-tools together and you have almost everything you need.
+Gottesman-Knill/stabilizer structure and bounded bond-dimension growth (low
+entanglement, simulable by a matrix product state).
 
-This lesson does not introduce new physics. It assembles a checklist,
-five questions in a fixed order, that turns a vague headline into a set
-of claims you can actually check, and it applies that checklist to the
-field's own real history, including the uncomfortable parts. That
-history is not a scandal. Read correctly, it is what a healthy research
-field looks like from the outside, and knowing how to read it that way
-is the point of this lesson.
-
-## The Checklist
+## The five-question checklist
 
 Given any claim of the form "quantum computer X achieved quantum advantage
-(or supremacy) on task Y," ask these five questions, in this order. Each
-one either survives the claim or narrows what the claim is actually saying.
+(or supremacy) on task Y," ask these five questions, in this order. The
+claim either survives each question or comes out narrower than it sounded.
 
 <DefinitionBox title="The five-question quantum advantage checklist">
 
@@ -84,45 +79,31 @@ one either survives the claim or narrows what the claim is actually saying.
    run on comparable hardware.
 3. **Does the claimed classical hardness rest on an unconditional proof,
    or a plausible-but-unproven complexity-theoretic assumption?** As the
-   Complexity Theory capstone established, essentially every real
+   Complexity Theory capstone established, essentially every
    classical-hardness argument for a sampling task rests on something
-   like the polynomial hierarchy not collapsing: a real, Tier 2
-   argument, not a Tier 1 theorem. Naming the assumption is not a
+   like the polynomial hierarchy not collapsing: a conjecture-level
+   argument, short of a theorem. Naming the assumption is not a
    weakness in the claim; failing to name it is a weakness in how the
    claim is being reported.
-4. **Using this course's own two classical-simulability criteria, does the
-   task structurally avoid *both* known efficient-simulation loopholes?**
+4. **Does the task structurally avoid *both* efficient-simulation loopholes
+   from When Classical Simulation Works?**
    Concretely: is the circuit provably far from Clifford/stabilizer
    structure (Gottesman-Knill doesn't apply), and does its entanglement
-   grow with system size rather than staying bounded (no efficient
-   matrix-product-state representation)? A task that quietly falls into
+   grow faster than logarithmically with system size (logarithmic growth
+   still allows a polynomial bond dimension, and so an efficient
+   matrix-product-state representation)? A task that falls into
    either loophole is not hard to classically simulate at all. It just
-   hasn't been noticed yet.
+   hasn't been noticed yet. Clearing both is necessary, not sufficient:
+   matchgate circuits, low T-counts and low-treewidth layouts are further
+   efficient routes.
 5. **Is the demonstrated task practically useful, or specifically
    engineered to be hard for classical computers with no other purpose?**
    This is a separate axis from every question above. A claim can pass
    questions 1–4 cleanly and still be a demonstration of raw hardware
    capability with no direct economic or scientific payoff of its own.
-   That is worth knowing explicitly, not discovering later.
+   Know that up front.
 
 </DefinitionBox>
-
-<PipelineDiagram
-  ariaLabel="A left-to-right pipeline diagram: a vague quantum-advantage headline is narrowed by five questions asked in a fixed order. Q1, the exact computational task actually solved. Q2, the specific classical baseline compared against, and whether it was actually the best known approach at the time (highlighted). Q3, whether the claimed classical hardness rests on an unconditional proof or an unproven complexity-theoretic assumption. Q4, whether the task structurally avoids both of this course's classical-simulability loopholes, Gottesman-Knill structure and bounded bond-dimension growth. Q5, whether the demonstrated task is practically useful or specifically engineered to be classically hard (highlighted). The pipeline ends at five separate, checkable statements rather than one vague headline."
-  steps={[
-    { label: "\"Quantum advantage\" headline", detail: "vague, unevaluable" },
-    { label: "Q1: the task", detail: "exact input/output spec" },
-    { label: "Q2: the baseline", detail: "best known classical approach?", highlight: true },
-    { label: "Q3: the assumption", detail: "proof, or unproven conjecture?" },
-    { label: "Q4: the structural check", detail: "avoids both simulability loopholes?" },
-    { label: "Q5: usefulness", detail: "useful, or engineered to be hard?", highlight: true },
-  ]}
-/>
-
-Read left to right, that is the whole checklist as one pipeline: each
-question either survives the claim or narrows what it is actually
-saying, and what comes out the other end is five separate, checkable
-statements instead of one unevaluable headline.
 
 <PredictBeforeReveal
   question="A 2019 press release says a sampling task took the processor 200 seconds and would take the best classical supercomputer 10,000 years. Three years later a classical team reproduces the same distribution in about a day. Which checklist question does that later result bear on most directly?"
@@ -133,28 +114,19 @@ statements instead of one unevaluable headline.
     { label: "Q5: it shows the task was not useful after all", value: "q5" },
   ]}
   correctValue="q2"
-  explanation="Q2. The later result supplies a better classical baseline than the one the original comparison was measured against, which is exactly what Question 2's 'best known at the time' clause exists to anticipate. It is not Q3: a faster classical algorithm for one circuit family at one size does not disprove a hardness argument built on the polynomial hierarchy not collapsing, which is a statement about asymptotics rather than about a single 53-qubit instance. And it touches neither Q1 nor Q5, both of which the original paper answered on its own terms and neither of which a runtime number can change."
+  explanation="Q2. The later result supplies a better classical baseline than the one the original comparison was measured against, which is what Question 2's 'best known at the time' clause exists to anticipate. It is not Q3: a faster classical algorithm for one circuit family at one size does not disprove a hardness argument built on the polynomial hierarchy not collapsing, which is a statement about asymptotics rather than about a single 53-qubit instance. And it touches neither Q1 nor Q5, both of which the original paper answered on its own terms and neither of which a runtime number can change."
 />
 
-Notice what this checklist is not. It is not a way to debunk every
-claim, and it is not a way to declare every claim solid. It is a fixed
-set of questions that forces a headline to become five separate,
-checkable statements. A claim that answers all five precisely is a
-strong claim, in the same measure that a claim dodging two or three of
-them is a weak one.
+The checklist neither debunks every claim nor certifies it. It forces a
+headline to become five separate, checkable statements, and a claim that
+answers all five precisely is a strong one, in the same measure that a claim
+dodging two or three of them is weak.
 
-## Hard to Simulate Is Not Useful
+## Is a hard-to-simulate task useful?
 
-<InsightBlock>
-  "Hard to classically simulate" and "practically useful" are two
-  independent axes. A claim that answers one tells you nothing about
-  the other, and most public confusion about quantum advantage comes
-  from collapsing them into one.
-</InsightBlock>
-
-Every one of these five questions maps onto a real distinction that gets
-collapsed constantly in how quantum computing results reach the public,
-and the collapse runs in both directions.
+Each of the five questions guards a distinction that often gets collapsed
+when quantum computing results reach the public, and the collapse runs in
+both directions.
 
 **The pro-quantum collapse.** A headline says "quantum computer solves
 in 200 seconds what would take a classical supercomputer 10,000 years,"
@@ -162,8 +134,7 @@ without naming the task, the specific classical algorithm the
 10,000-year estimate came from, or the assumption behind the
 classical-hardness claim. Readers come away believing something like
 "quantum computers are now generally faster than classical ones," a
-claim questions 1, 2, and 5 above would immediately show is far too
-broad. The actual claim is almost always narrower: *for one specific,
+claim questions 1, 2, and 5 above would show at once is far too broad. The actual claim is almost always narrower: *for one specific,
 often practically-useless task*, *against one specific classical
 baseline*, *under one specific unproven assumption*.
 
@@ -176,22 +147,21 @@ with, so an improved classical algorithm challenging it isn't a
 refutation of anything. It is the assumption being tested the way a
 conjecture should be tested.
 
-**The most important single distinction: hard-to-simulate versus useful.**
-Question 5 deserves to be stated as its own principle, because conflating
-it with questions 1–4 is the single most common source of public confusion
-about what these results mean:
-
-<Callout type="note">
-**"Hard to classically simulate" and "practically useful" are two separate
-axes.** A task can be hard to simulate and useless (most random circuit
-sampling experiments), useful and easy to simulate for most real
-instances (many chemistry problems on small molecules), or useful *and*
-hard to simulate for the instances that matter (the open goal of
-quantum simulation for classically-intractable molecules and
-materials), which is the valuable target. Treating "hard to simulate"
-as a synonym for "important" or vice versa produces the whiplash
-between overclaiming and dismissiveness described above.
-</Callout>
+**Hard to simulate versus useful.** These are two separate axes, and
+running question 5 together with questions 1–4 is a common source of public
+confusion. A task can be hard to simulate and useless (most random circuit
+sampling experiments), useful and easy to simulate for most instances (many
+chemistry problems on small molecules), or useful *and* hard to simulate for
+the instances that matter (the open goal of quantum simulation for
+classically-intractable molecules and materials), which is the valuable
+target. Treating "hard to simulate" as a synonym for "important" or vice
+versa produces the whiplash between overclaiming and dismissiveness
+described above. Some useful instances are classically easy, some are hard,
+and which is which is often the entire open research question. Reporting
+that treats every "quantum advantage" demonstration as if it were also
+economically significant, or dismisses every useful-but-currently-easy
+quantum computation for lacking a supremacy claim, makes the same category
+error in opposite directions.
 
 Random circuit sampling and boson-sampling-style demonstrations are
 **deliberately** chosen because they satisfy question 4 cleanly: they
@@ -201,7 +171,10 @@ quantum hardware capability and indirect evidence for a real
 quantum-classical complexity separation. That is real scientific value.
 But the task itself, sampling from one specific random circuit's output
 distribution, has essentially no direct economic or scientific use on
-its own. Nobody wants that particular sample for its own sake.
+its own. Nobody wants that particular sample for its own sake. (One
+application is being tried: generating certifiably random bits, shown in
+a [2025 trapped-ion demonstration](https://arxiv.org/abs/2503.20498)
+whose security analysis covers a restricted class of adversaries.)
 
 Contrast that with Simulation and Compilation Frontiers' molecular
 ground-state energy problem. Finding a molecule's ground-state energy
@@ -209,41 +182,41 @@ is independently, practically valuable (to chemistry, to materials
 design, to drug discovery) regardless of whether that energy turns out
 to be classically easy or classically hard to compute for any specific
 molecule. Usefulness there doesn't depend on hardness at all. Some
-molecules are classically tractable (weak entanglement growth, question
-4 fails to apply) and still worth computing; others are believed
+molecules are classically tractable (weak entanglement growth, so they fail
+question 4) and still worth computing; others are believed
 classically intractable and would be worth computing because
 a quantum computer could reach them. The task's value and the task's
-hardness answer two different questions, and a claim that only answers
-one of them has told you half of what you need to know.
+hardness answer two different questions, and a claim that answers only one
+of them has told you half of what you need.
 
-## Worked Example: Classifying a Real Pattern
+## Worked example: the 2019 random-circuit experiment
 
-**Apply the checklist to the following, carefully scoped statement: "A
-2019 superconducting-processor experiment claimed a large classical-runtime
-gap for a random-circuit-sampling task; subsequent classical algorithms
-have, more than once, narrowed or contested the classical-hardness margin
-for specific instances of this kind of experiment. Does this mean quantum
-advantage claims in this line of work are unreliable?"**
+Apply the checklist to this carefully scoped statement:
 
-The statement is scoped deliberately, but it is not hypothetical, and the
-checklist is easier to trust once you can see the actual papers on both
-sides of it.
+> "A 2019 superconducting-processor experiment claimed a large
+> classical-runtime gap for a random-circuit-sampling task; subsequent
+> classical algorithms have, more than once, narrowed or contested the
+> classical-hardness margin for specific instances of this kind of
+> experiment. Does this mean quantum advantage claims in this line of work
+> are unreliable?"
+
+The statement is not hypothetical, and these are the papers on both sides of
+it.
 
 <ResearchConnection
   title="The 2019 random-circuit-sampling experiment"
-  source="Arute et al., Nature 574, 505 (2019) (arXiv:1910.11333)"
+  source="Arute et al., Nature 574, 505 (2019)"
   url="https://arxiv.org/abs/1910.11333"
 >
-  Google's Sycamore result. Read it for Question 1 and Question 2: the
+  Google's Sycamore result. It answers Question 1 and Question 2 itself: the
   task is specified as sampling from a fixed random-circuit family at 53
   qubits and depth 20, and the classical-runtime estimate is attached to a
-  named simulation method rather than left as a bare number. Both are what
-  a claim looks like when it answers the checklist itself.
+  named simulation method rather than left as a bare number.
 </ResearchConnection>
 
 <ResearchConnection
   title="Where the classical-hardness argument comes from"
-  source="Bouland, Fefferman, Nirkhe & Vazirani, Nature Physics 15, 159 (2019) (arXiv:1803.04402)"
+  source="Bouland, Fefferman, Nirkhe & Vazirani, Nat. Phys. 15, 159 (2019)"
   url="https://arxiv.org/abs/1803.04402"
 >
   The complexity-theoretic case that random circuit sampling is hard to
@@ -256,37 +229,45 @@ sides of it.
 
 <ResearchConnection
   title="A classical algorithm that narrowed the margin"
-  source="Pan, Chen & Zhang, Phys. Rev. Lett. 129, 090502 (2022) (arXiv:2111.03011)"
+  source="Pan, Chen & Zhang, Phys. Rev. Lett. 129, 090502 (2022)"
   url="https://arxiv.org/abs/2111.03011"
+  more={[{ source: "Pednault et al., arXiv:1910.09534 (2019)", url: "https://arxiv.org/abs/1910.09534" }]}
 >
-  A tensor-network contraction method that produced correlated samples
-  from the same Sycamore circuit distribution in on the order of a day on
-  a several-hundred-GPU cluster. Question 2's "best known at the time" is doing visible work
-  here: the 2019 estimate was not wrong about the 2019 baseline, and this
-  result is what testing a Tier 2 claim looks like when it succeeds.
+  A tensor-network contraction method that produced one million
+  uncorrelated samples from the Sycamore circuit distribution, at
+  fidelity about 0.0037, in about 15 hours on a 512-GPU cluster.
+  This is where Question 2's "best known at the time" shows. The 2019
+  estimate was contested from the start, when Pednault and coauthors at
+  IBM argued that October that the Summit supercomputer, using disk
+  storage, could do the task in days. This result is what testing a
+  conjecture looks like when it succeeds.
 </ResearchConnection>
 
 <DerivationSteps>
-<DerivationStep annotation="Not a useful computation but a deliberately chosen sampling problem, at the level of specificity Question 1 demands.">
+<DerivationStep annotation="A deliberately chosen sampling problem and no useful computation, stated as precisely as Question 1 demands.">
 **Question 1, the specific task.** Sampling from the output distribution of one particular family of random quantum circuits on a fixed number of qubits and circuit depth.
 </DerivationStep>
-<DerivationStep annotation="'Best known at the time' is a moving target, not a permanent ceiling. That distinction is what the rest of this reasoning turns on.">
-**Question 2, the classical baseline.** The original classical-runtime estimate was produced by the best classical simulation technique known and published *at that time*.
+<DerivationStep annotation="'Best known at the time' is a moving target with no permanent ceiling, and the argument below turns on that.">
+**Question 2, the classical baseline.** The original classical-runtime estimate came from the authors' chosen method, a hybrid Schrödinger–Feynman simulation. Whether that was the best approach available *at that time* was disputed at once: IBM argued in October 2019 that Summit, using disk storage, could do the task in days.
 </DerivationStep>
 <DerivationStep annotation="This was true on day one, not a detail that emerged later. Naming the assumption up front is what makes later classical progress a test, not a refutation.">
-**Question 3, the assumption.** The classical-hardness argument rests on a citable complexity-theoretic argument tied to the polynomial hierarchy not collapsing: Tier 2, not Tier 1.
+**Question 3, the assumption.** The classical-hardness argument rests on a citable complexity-theoretic argument tied to the polynomial hierarchy not collapsing: a conjecture, not a theorem. It also concerns ideal or very-low-noise sampling. With a constant error rate per gate there is a polynomial-time classical sampler for typical random circuits ([Aharonov and coauthors, 2022](https://arxiv.org/abs/2211.03999)), impractical today but enough that the asymptotic argument does not protect a noisy device as it grows.
 </DerivationStep>
 <DerivationStep annotation="This is why circuits like this were chosen as the demonstration task in the first place.">
-**Question 4, the structural check.** Built from gates outside the Clifford group (no Gottesman-Knill shortcut), run deep enough that entanglement grows across the whole system (no efficient matrix-product-state description).
+**Question 4, the structural check.** Built from gates outside the Clifford group (no Gottesman-Knill shortcut), run deep enough that entanglement across the system grows much faster than logarithmically with its size (no efficient matrix-product-state description).
 </DerivationStep>
 <DerivationStep annotation="Its value is entirely as a capability benchmark and as empirical evidence bearing on Question 3's underlying complexity assumption, not as a computation anyone wants for its own sake.">
-**Question 5, usefulness.** None, directly. The sampling task has no independent economic or scientific application.
+**Question 5, usefulness.** None, directly. The sampling task has no established economic or scientific application of its own.
 </DerivationStep>
 </DerivationSteps>
 
-**Now the actual question: does classical progress against these claims
-mean the line of work is unreliable?** No, and the reasoning matters
-more than the conclusion:
+Set side by side, the classical figures for this one task fall from 10,000
+years to under two minutes in five years.
+
+<SycamoreTimeline />
+
+**So does classical progress against these claims mean the line of work is
+unreliable?** No, for three reasons.
 
 - Improving classical algorithms *in direct response to* a quantum
   claim is the correct scientific process, provided the original claim
@@ -294,13 +275,15 @@ more than the conclusion:
   known at the time," not "best possible ever"). A conjecture that
   invites attempts to break it, and gets tested by them, is a
   conjecture behaving as a conjecture should.
-- A narrowed margin usually leaves an advantage standing, just a
-  smaller one. Going
-  from "10,000 classical years" to "a few classical days" for a
-  specific instance is a massive change in the classical-hardness
-  margin, but it does not necessarily erase an advantage entirely, and
-  each specific case has to be checked on its own terms rather than
-  treated as a uniform "debunking."
+- A narrowed margin does not by itself erase an advantage, though it can
+  go on narrowing until it does. Going from "10,000 classical years" to
+  about 15 hours on a 512-GPU cluster was a massive change in the
+  classical-hardness margin, and in 2024 a
+  [1,432-GPU simulation](https://arxiv.org/abs/2406.18889) reported
+  running the same 53-qubit task about seven times faster than Sycamore
+  had, which removes the speed advantage for that instance. Each later
+  experiment has to be checked on its own terms rather than treated as
+  part of a uniform "debunking."
 - Designing new demonstrations specifically harder for the improved
   classical algorithms to catch is itself legitimate, valuable ongoing
   research: an arms-race dynamic that shows up constantly elsewhere in
@@ -308,113 +291,37 @@ more than the conclusion:
   subsequent attacks is the clearest classical parallel) and is not
   unique to, or discrediting of, quantum computing specifically.
 
-The honest summary: *this pattern (real, documented more than once,
-well known within the field's own literature) is the community's
-healthy self-correction process working in public, not a sign the
-underlying research program is broken.*
+This pattern, documented more than once and well known in the field's own
+literature, is the community correcting itself in public. It does not show
+that the research program is broken.
 
-## The Two-Axis Map
+## Classical difficulty against practical use
 
-<ScrollableFigure label="Two axis map of quantum advantage claims, classical simulability against practical usefulness" className="my-8">
-  <div className="grid min-w-[560px] grid-cols-[120px_1fr_1fr] gap-2">
-    <div />
-    <div className="rounded-(--radius-tight) px-3 py-2 text-center text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-      Low practical usefulness
-    </div>
-    <div className="rounded-(--radius-tight) px-3 py-2 text-center text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-      High practical usefulness
-    </div>
+<TwoAxisMap />
 
-    <div className="flex items-center justify-center rounded-(--radius-tight) px-3 py-2 text-center text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-      Hard to<br />classically<br />simulate
-    </div>
-    <div className="rounded-(--radius-tight) border border-brand/40 bg-brand/5 p-4">
-      <p className="text-sm font-semibold text-brand">Random circuit sampling / boson sampling</p>
-      <div className="mt-2 text-sm leading-snug text-foreground">
-        Avoids both Gottesman-Knill and bounded-bond-dimension loopholes by
-        design. A real test of raw hardware capability and indirect
-        evidence for a quantum-classical complexity separation, but the
-        sampled distribution itself has no independent economic or
-        scientific use.
-      </div>
-    </div>
-    <div className="rounded-(--radius-tight) border border-accent/40 bg-accent/5 p-4">
-      <p className="text-sm font-semibold text-accent">Ground-state energy of a classically-intractable molecule</p>
-      <div className="mt-2 text-sm leading-snug text-foreground">
-        The valuable target: independently useful (chemistry, materials,
-        drug design) <em>and</em>, for the hard instances, structurally
-        resistant to both classical-simulability loopholes. Whether any
-        specific molecule lands here is the open, case-by-case question
-        quantum chemistry is built around.
-      </div>
-    </div>
+The map asks two questions of a task: question 5, whether anyone needs the
+answer, and whether it can be simulated classically. The two answers are
+independent. Random circuit sampling sits with the hard, little-use tasks
+because it was built to sit there. Molecular simulation's research program aims
+at tasks that are hard and useful, but most of its current results are
+classically tractable today and sit with the easy, useful ones. That is no
+failure, only an accurate description of where the field stands.
 
-    <div className="flex items-center justify-center rounded-(--radius-tight) px-3 py-2 text-center text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-      Classically<br />easy
-    </div>
-    <div className="rounded-(--radius-tight) border border-border bg-surface-muted/60 p-4">
-      <p className="text-sm font-semibold text-foreground">A Clifford-only or shallow, low-entanglement demonstration circuit</p>
-      <div className="mt-2 text-sm leading-snug text-foreground">
-        Falls into one of the prerequisite lesson's own loopholes
-        (Gottesman-Knill or bounded bond dimension), so it is efficiently
-        classically simulable regardless of how it's marketed. No
-        advantage claim survives question 4 here.
-      </div>
-    </div>
-    <div className="rounded-(--radius-tight) border border-border bg-surface-muted/60 p-4">
-      <p className="text-sm font-semibold text-foreground">Ground-state energy of a small, weakly-entangled molecule</p>
-      <div className="mt-2 text-sm leading-snug text-foreground">
-        Practically useful to compute, but classically tractable for this
-        specific case: a legitimate quantum computation with no quantum
-        advantage claim attached, and none needed for it to be worth doing.
-      </div>
-    </div>
-  </div>
-</ScrollableFigure>
+## Does a faster classical algorithm debunk a claim?
 
-Read this grid as the visual form of question 5: the right column and
-the top row answer two independent questions. Random circuit sampling
-sits in the top-left because it was built to sit there. Molecular
-simulation's whole research program is aimed at reaching the top-right.
-Most of its actual, current results, being classically tractable today,
-sit in the bottom-right instead, which is not a failure, just an
-accurate description of where the field currently stands.
-
-## Dismissal as the Opposite Error
-
-<Callout type="note">
-**Treating a narrowed quantum-advantage margin after improved classical
-algorithms as proof the original claim was fraudulent or the field is
-broken.** It means science is working correctly. The original claim
-rested on a stated, plausible-but-unproven assumption (question 3) and
+No. A narrowed margin after improved classical algorithms is no proof that
+the original claim was fraudulent or that the field is broken. The claim
+rested on a stated, plausible-but-unproven assumption (question 3) and on
 the best classical approach known *at the time* (question 2), both
-explicitly provisional by their own nature. A later, better classical
-algorithm testing that provisional claim, and narrowing or contesting
-it for specific instances, is the field checking its own extraordinary
-claims the way a healthy field should, provided the original
-researchers were careful about what they claimed. The failure mode
-would be an original claim asserting unconditional, permanent classical
-impossibility. That would be false regardless of what happened later,
-and it is not, in the well-documented cases, what careful original
-papers actually asserted.
-</Callout>
+provisional by nature. A later, better classical algorithm that narrows or
+contests it for specific instances is the field checking its own
+extraordinary claims, as a healthy field should, provided the original
+researchers were careful about what they claimed. The failure would be an
+original claim of unconditional, permanent classical impossibility. That
+would be false regardless of what happened later, and in the well-documented
+cases it is not what careful original papers asserted.
 
-<Callout type="note">
-**Treating "hard to classically simulate" and "practically useful" as the
-same axis, or assuming one implies the other.** A task engineered to be
-maximally hard for classical computers (question 4 passing cleanly)
-tells you nothing about question 5, and a practically important task (a
-real molecule, a real optimization problem) tells you nothing about
-question 4 on its own. Some useful instances are classically easy, some
-are hard, and which is which is often the entire open research
-question. Reporting
-that treats every "quantum advantage" demonstration as if it were also
-economically significant, or dismisses every useful-but-currently-easy
-quantum computation for lacking a supremacy claim, is making the same
-category error in opposite directions.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. A hypothetical claim: "A trapped-ion processor sampled from a random
    circuit on 60 qubits at depth 20; the best classical tensor-network
@@ -445,11 +352,10 @@ category error in opposite directions.
    probabilities classically, so the verification is only feasible in the
    regime where classical simulation is feasible. That tension is
    structural rather than a flaw in this hypothetical: a task is being
-   certified by the very computation it claims to be beyond.
+   certified by the computation it claims to be beyond.
 
-   Worth noting the task has no input and no useful output. Nothing is
-   being decided or computed for anyone. Question 5 is going to have
-   something to say.
+   The task has no input and no useful output. Nothing is being decided or
+   computed for anyone, which Question 5 will pick up.
 
    **Question 2: the baseline.** "Best published in 2023" is a
    respectable standard and it is not the same as "best known at the
@@ -467,15 +373,15 @@ category error in opposite directions.
    classical hardware is comparable in cost or power to the quantum
    system.
 
-   One point in the claim's favour on the way past. A trapped-ion device
+   One point in the claim's favor. A trapped-ion device
    has all-to-all connectivity, so there is no 1D or 2D geometry for a
    tensor-network contraction to exploit, and the entanglement across
    every cut grows faster than it would on a planar superconducting chip.
-   That makes depth 20 more likely to be genuinely scrambling here than
-   the same depth would be elsewhere, which is a real structural argument
+   That makes depth 20 more likely to be scrambling here than the same
+   depth would be elsewhere, which is a real structural argument
    and belongs in Question 4.
 
-   **Question 3: the status of the hardness argument.** Tier 2, resting
+   **Question 3: the status of the hardness argument.** A conjecture, resting
    on two unproven assumptions rather than one. The chain is that an
    efficient *exact* classical sampler would collapse the polynomial
    hierarchy, and since real hardware samples approximately, bridging to
@@ -485,17 +391,18 @@ category error in opposite directions.
    proven.
 
    And one more scoping point that is easy to lose: both are *asymptotic*
-   statements. They say nothing about 60 qubits specifically. The theory
-   motivates the belief that this family gets hard; the 3-year figure is
+   statements. They say nothing about 60 qubits specifically, and they do
+   not cover a noisy device in the limit: at a constant error rate per
+   gate, typical random circuits can be sampled classically in polynomial
+   time. The theory motivates the belief that the ideal family gets hard; the 3-year figure is
    an empirical estimate about one finite instance, and no theorem
    certifies it.
 
    </details>
 2. Two years later, an improved classical algorithm reduces the
    estimated classical runtime for that same circuit family from 3 years
-   to 3 weeks. Using this lesson's worked example and its Common Mistakes
-   callout, explain why this development alone does not mean the
-   original claim was "debunked," and state precisely what would have
+   to 3 weeks. Using the worked example, explain why this development alone
+   does not mean the original claim was "debunked," and state precisely what would have
    had to be true about the *original* claim for that word to apply.
 
    <details className="answer-reveal">
@@ -523,12 +430,11 @@ category error in opposite directions.
    contraction of one circuit family at one fixed size is not an
    asymptotic statement and cannot contradict one.
 
-   It is also worth doing the arithmetic before reaching for a verdict.
-   Three years is 156 weeks, so this is a $52\times$ classical speedup,
+   Start with the arithmetic. Three years is 156 weeks, so this is a $52\times$ classical speedup,
    which is substantial, and it leaves three weeks of classical
    computation against seconds of quantum runtime. The margin narrowed by
    a large factor and did not close. "Debunked" describes a claim that
-   fell, not one that shrank.
+   fell, and this one only shrank.
 
    **What would have made the word right.** Four things, in ascending
    order of how damning each is.
@@ -551,16 +457,16 @@ category error in opposite directions.
    And if the faster classical method had already been published before
    the quantum claim was made. Then the original comparison was against
    the wrong baseline at the moment it was made, Question 2 was failed on
-   the day of publication, and "debunked" is precisely the right word.
+   the day of publication, and "debunked" is the right word.
    That is a claim about the authors' diligence, not about the passage of
-   time, and the two are worth never confusing.
+   time, and the two should never be confused.
 
    </details>
 
 3. A separate claim states: "our quantum processor computed the
    ground-state energy of a 12-atom cluster relevant to battery-catalyst
    design, a computation intractable for classical methods." Apply
-   Question 4 (this course's two classical-simulability loopholes) and
+   Question 4 (the two classical-simulability loopholes) and
    Question 5 (usefulness) to this claim: what specific structural
    evidence would you need to see to confirm Question 4, and how does
    this claim's position on the usefulness axis differ from the
@@ -570,9 +476,9 @@ category error in opposite directions.
    <summary>Answer</summary>
 
    **Question 4 is where this claim is most exposed, and "12 atoms" is
-   not the number that decides it.** The number that decides it is the
-   size of the correlated active space in spin-orbitals, which the
-   sentence does not give. A 12-atom cluster can be anything from a
+   not the number that decides it.** The size of the correlated active space
+   in spin-orbitals decides it, and the sentence does not give that. A
+   12-atom cluster can be anything from a
    trivial 8-orbital problem to something well past exact
    diagonalization, depending on the basis set and how the active space
    was chosen.
@@ -590,8 +496,8 @@ category error in opposite directions.
    chemistry claim, because molecular ground states tend to be
    *low*-entanglement, which is why DMRG and coupled-cluster
    methods work as well as they do. The evidence to ask for is a
-   converged DMRG study showing the energy does not settle at achievable
-   bond dimension, together with evidence that coupled-cluster fails,
+   careful DMRG study showing the energy is still drifting at the largest
+   achievable bond dimension, together with evidence that coupled-cluster fails,
    which usually means demonstrating strong static correlation, a small
    HOMO-LUMO gap, or significant multireference character.
 
@@ -608,24 +514,23 @@ category error in opposite directions.
    to $50$ millihartree answers no chemical question.
 
    **Question 5: the usefulness axis, where this claim sits opposite the
-   sampling one.** Random circuit sampling is honestly useless and does
+   sampling one.** Random circuit sampling is useless and does
    not pretend otherwise; its entire purpose is to be classically hard.
    A catalyst's electronic structure is something a chemist actually
    wants. So if this claim survived Question 4, it would matter far more
-   than any sampling result, and that asymmetry is real and worth saying.
+   than any sampling result, and that asymmetry is real.
 
    But the usefulness assertion needs its own scrutiny, and "relevant to"
    is the tell. Catalyst design does not turn on one ground-state energy
    at one geometry. It turns on *differences*: reaction barriers along a
    pathway, across many geometries, each to chemical accuracy, with the
    errors correlated enough to cancel. A single energy, even an exact
-   one, typically changes no design decision. So the honest question is
+   one, typically changes no design decision. So the question is
    not "is this useful" but "how many such computations, at what
    accuracy, would a decision require, and does the demonstrated method
    scale to that?"
 
-   **The two claims therefore fail on opposite questions, which is the
-   thing to carry.** The sampling claim passes Question 4 comfortably and
+   **So the two claims fail on opposite questions.** The sampling claim passes Question 4 comfortably and
    concedes Question 5. This one asserts Question 5 and is in real
    trouble on Question 4. Neither is obviously the better result, and a
    reader who only owns one of the two questions will misjudge one of the
@@ -640,8 +545,8 @@ category error in opposite directions.
 - A "quantum advantage" claim decomposes into five checkable questions:
   the specific task, the specific classical baseline (and whether it was
   actually the best known one), the specific assumption behind any claimed
-  classical hardness, whether the task structurally avoids both of this
-  course's classical-simulability loopholes (Gottesman-Knill structure and
+  classical hardness, whether the task structurally avoids both of the
+  classical-simulability loopholes (Gottesman-Knill structure and
   bounded bond-dimension growth), and whether the task is practically
   useful or specifically engineered to be hard.
 - The field's real, well-documented pattern of classical algorithms
@@ -653,19 +558,4 @@ category error in opposite directions.
   axes. Random circuit sampling occupies hard-to-simulate/low-usefulness by
   design; a molecule's ground-state energy is independently useful
   regardless of where it lands on the hardness axis; conflating the two
-  axes is a common, real source of public confusion about what these
-  results mean.
-- The practical payoff: turning a vague, unevaluable headline into five
-  concrete, checkable questions is the single most useful skill for
-  assessing any current or future claim about quantum computing's
-  progress.
-
-## From Judging Claims to Designing Them
-
-<NextDiscovery>
-  Continue to [Reproducing and Designing
-  Experiments](/lessons/apex/research-methods-and-synthesis/reproducing-and-designing-experiments),
-  which takes this lesson's checklist one step further: not just evaluating
-  an existing claim, but what a reproducible benchmark and a well-designed
-  new experiment actually require.
-</NextDiscovery>
+  axes is a common source of public confusion about what these results mean.

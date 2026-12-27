@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { ExternalFigure } from "@/components/mdx/ExternalFigure";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { DepolarizingRegimes } from "@/components/visualizations/lazy";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
@@ -17,12 +17,12 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Capstone: What Can Be Sent Through Noise",
   description:
-    "The course's throughline, generalized measurement, Stinespring dilation, entropy, data processing, entanglement distillation, converges on one computable question: how many classical bits and how many quantum bits survive one use of a noisy channel, and why those two numbers can be worlds apart.",
+    "How many classical bits and how many qubits a noisy channel can carry, and why the two numbers differ.",
   course: "quantum-shannon-theory",
   module: "capstone-what-can-be-sent-through-noise",
   order: 6,
   difficulty: "master",
-  estimatedMinutes: 25,
+  estimatedMinutes: 45,
   prerequisites: [
     "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality",
     "quantum-mastery/quantum-shannon-theory/entanglement-distillation-and-typical-subspaces",
@@ -30,7 +30,7 @@ export const lessonMeta = {
   objectives: [
     "State the classical capacity of a quantum channel (Holevo-Schumacher-Westmoreland theorem, via the Holevo quantity) and the quantum capacity (via the coherent information, LSD theorem), and explain precisely what each one means operationally",
     "Compute the Holevo quantity for a concrete ensemble sent through a real depolarizing/dephasing channel and compare it to the classical Shannon capacity intuition",
-    "Explain why quantum capacity can be zero even when classical capacity through the same channel is positive, and connect this to the whole course's throughline: what a channel destroys, and what survives",
+    "Explain why quantum capacity can be zero even when classical capacity through the same channel is positive, and connect this to what a channel destroys and what survives it",
   ],
   related: [
     {
@@ -150,46 +150,48 @@ export const capacityFrames = [
     paramLabel: "",
     series: [
       {
-        label: "Classical: Holevo chi(p), BB84 ensemble {|0⟩,|+⟩} (exact)",
-        color: "brand",
+        label: "C(p)",
+        points: depolarizingParams.map((p) => ({ x: p, y: classicalCapacity(p) })),
+      },
+      {
+        label: "χ for |0⟩, |+⟩",
         points: depolarizingParams.map((p, i) => ({ x: p, y: chiBB84Samples[i] })),
       },
       {
-        label: "Quantum: hashing-bound lower bound on Q(p) (exact formula, certified only, not proven tight)",
-        color: "accent",
+        label: "hashing bound",
         points: depolarizingParams.map((p, i) => ({ x: p, y: quantumSamples[i] })),
       },
+      { label: "Q = 0 from 1/3", role: "marker", points: [{ x: 1 / 3, y: 0 }] },
+      { label: "p = 2/3", role: "marker", points: [{ x: 2 / 3, y: 0 }] },
     ],
   },
 ];
 
 <LessonHook eyebrow="Two different numbers">
-  Hand a noisy channel to two parties and let them use it as many times
-  as they like. Exactly how many classical bits, and separately, how
-  many quantum bits, can get through per use? The gap
-  between those two numbers is this course's most dramatic single fact.
+  Alice and Bob have a noisy channel and may use it as many times as they
+  like. How many classical bits can get through per use, and how many
+  quantum bits? The two can be far apart: a channel can carry a positive
+  number of classical bits per use while its quantum capacity is exactly
+  zero.
 </LessonHook>
 
-## Six Modules, One Vocabulary
+## The question: how much can a noisy channel carry?
 
-Six modules in this course built one continuous vocabulary. POVMs and
-Naimark's theorem showed every generalized measurement is a projective
-one on a larger space. Stinespring dilation showed every physical
-channel is secretly a unitary on system-plus-environment. Von Neumann
-entropy, quantum mutual information, and conditional entropy (which,
-unlike its classical counterpart, can go *negative*) gave the
-vocabulary to quantify uncertainty and correlation. The data-processing
-inequality supplied the real content behind "a channel can't manufacture
-information," bounding what any physical process can do to correlations
-it didn't have a hand in creating. Entanglement distillation gave
-entanglement itself an operational price tag: how many near-perfect
-Bell pairs a noisy supply of them is worth. Every one of those
-results was a statement about a single quantum system or a single use
-of a resource. This capstone asks the question that was always waiting
-underneath all of them, and names the two resulting numbers the
-channel's <Term id="quantum-channel-capacity">**classical capacity** and **quantum capacity**</Term>.
+The tools are already in place. Naimark's theorem makes every
+generalized measurement a projective one on a larger space, and
+Stinespring dilation makes every physical channel a unitary on system
+plus environment. Von Neumann entropy, quantum mutual information and
+conditional entropy (which, unlike its classical counterpart, can go
+*negative*) measure uncertainty and correlation. The data-processing
+inequality bounds what a physical process can do to correlations it had no
+hand in creating, and entanglement distillation says how many near-perfect
+Bell pairs a noisy supply of entanglement is worth. Most of those results
+were about a single quantum system or a single use of a resource;
+distillation was the first to count over many copies. Asked over many uses
+of a channel, the question has two answers, the channel's
+<Term id="quantum-channel-capacity">**classical capacity** and **quantum capacity**</Term>.
 
-## Holevo, HSW, and LSD
+## The Holevo quantity and the two capacity theorems
 
 ### The Holevo quantity and Holevo's theorem
 
@@ -199,7 +201,7 @@ For an ensemble $\{p_i,\rho_i\}$ of quantum states prepared with
 probabilities $p_i$, the **Holevo quantity** is
 
 $$
-\chi(\{p_i,\rho_i\}) \;=\; S\!\left(\sum_i p_i\rho_i\right) - \sum_i p_i\,S(\rho_i)
+\chi(\{p_i,\rho_i\}) \;=\; S\left(\sum_i p_i\rho_i\right) - \sum_i p_i\,S(\rho_i)
 $$
 
 the entropy of the average state minus the average entropy of the
@@ -212,26 +214,21 @@ individual states.
 For any measurement (any POVM) performed on an ensemble
 $\{p_i,\rho_i\}$, the classical mutual information between the
 preparation label $i$ and the measurement outcome is at most
-$\chi(\{p_i,\rho_i\})$. This predates and stands independently of the
-full channel-capacity theory below: it is a statement about *one*
-ensemble and *any* single measurement on it, not yet about repeated
-channel uses at all.
+$\chi(\{p_i,\rho_i\})$.
 
+<TheoremNote>
+
+This predates and stands independently of the full channel-capacity theory
+below: it is a statement about *one* ensemble and *any* single measurement
+on it, not yet about repeated channel uses at all.
+
+</TheoremNote>
 </TheoremBox>
 
 $\chi\geq 0$ always (a direct consequence of the concavity of von
 Neumann entropy, a standard property cited rather than proved anywhere in
 this track), and $\chi=0$ exactly when every $\rho_i$ is identical, the
 case in which no label-dependent signal survives at all.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/3/38/Holevo%2C_Alexander2.jpg"
-  alt="Alexander Holevo in a head-and-shoulders portrait from the Oberwolfach research institute's photo collection, looking toward the camera against a plain background"
-  caption="Alexander Holevo, whose 1973 bound on how much classical information a quantum measurement can extract from an ensemble gives this section's quantity its name, and whose later capacity theorem, proved independently of Schumacher and Westmoreland's, turned that single-measurement bound into the full channel-capacity result (HSW) this lesson uses to compute C(p) below."
-  credit="Renate Schmid / Mathematisches Forschungsinstitut Oberwolfach, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Holevo,_Alexander2.jpg"
-  license="CC BY-SA 2.0 DE"
-/>
 
 ### The classical capacity: HSW
 
@@ -240,13 +237,18 @@ the largest Holevo quantity achievable by any input ensemble sent
 through $\mathcal N$ once.
 
 <TheoremBox title="Holevo-Schumacher-Westmoreland theorem" provenance="cited">
+<TheoremNote>
 
 **Hypotheses.** $\mathcal N$ is CPTP on a finite-dimensional system. The
 encoder may prepare *any* state of $n$ inputs, entangled across channel
 uses included, and the decoder may perform *any* joint POVM on all $n$
-outputs at once. Those two freedoms are why the limit below
-cannot be dropped: restricting to product inputs and per-use
-measurements gives a strictly smaller quantity for some channels.
+outputs at once. The first freedom is why the limit below
+cannot be dropped in general: with product inputs the best rate is
+$\chi^*(\mathcal N)$, and for some channels entangled inputs beat it. The
+joint measurement matters too, but it is already counted in $\chi^*$;
+measuring the outputs one at a time can fall short of it.
+
+</TheoremNote>
 
 The classical capacity of $\mathcal N$, the number of classical bits
 per channel use reliably transmittable in the limit of arbitrarily many
@@ -267,16 +269,16 @@ closed form for $C(\mathcal N)$ is known. Whether $\chi^*$ is additive
 for *every* channel was a famous open conjecture until Hastings
 constructed an explicit counterexample in 2009 disproving it in general.
 For specific, highly symmetric channels, including the depolarizing and
-dephasing channels this lesson uses, $\chi^*$ **is** known to be
-additive (a real theorem, not an assumption), so $C(\mathcal N)=\chi^*(\mathcal N)$
-single-letter, with no regularization needed. That special-case
-cleanliness is what makes the worked example below an honest,
-checkable computation rather than a hand-wave.
+dephasing channels used here, $\chi^*$ **is** known to be
+additive (a theorem, not an assumption), so $C(\mathcal N)=\chi^*(\mathcal N)$
+single-letter, with no regularization needed. That is why the worked
+example below can compute it.
 
 ### The quantum capacity: LSD
 
 The quantum analogue replaces the Holevo quantity with the **coherent
-information**, first defined in Quantum Entropy and Information Measures
+information**, first defined in
+[Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures)
 and extended here to channels:
 
 $$
@@ -285,16 +287,16 @@ $$
 
 where $S_e$ is the entropy of the channel's *environment* after the
 interaction (the entropy exchange). This matches that earlier formula
-exactly, not just in spirit: purify the channel's action by coupling
-input to environment via a reference system $A$, so the joint
+exactly. Purify the input with a reference system $A$ and let the channel
+act through its Stinespring dilation, so that the joint
 reference-output-environment state is pure. In a pure global state, a
 subsystem and its complement always share the same entropy, so
 $S(\rho_{AB}) = S_e$. That gives $I_c(\rho,\mathcal N) = S(\rho_B) -
 S(\rho_{AB}) = -S(A|B)$, that lesson's
 coherent information, just with $S_e$ standing in for $S(\rho_{AB})$
 because the environment is easier to reason about for a channel than an
-explicit reference system. Unlike $\chi$, $I_c$ can be negative, itself
-a real and meaningful fact from that earlier lesson.
+explicit reference system. Unlike $\chi$, $I_c$ can be negative, because
+$S(A|B)$ can be positive.
 
 <TheoremBox title="Lloyd-Shor-Devetak (LSD) theorem" provenance="cited">
 
@@ -308,62 +310,61 @@ $$
 
 </TheoremBox>
 
-This regularization is not a technicality that specific theorems quietly
-resolve the way HSW's does for depolarizing and dephasing channels: for
-most channels, including the depolarizing channel used throughout this
-lesson, whether the single-letter coherent information already equals
-$Q(\mathcal N)$ is an open question. Some special channel
+No theorem removes this regularization for the depolarizing channel the way
+King's removes HSW's. Its single-letter coherent information is *known* to
+fall short of $Q(\mathcal N)$ at some noise levels (DiVincenzo, Shor and
+Smolin, 1998), so the limit cannot be dropped. Some special channel
 classes (**degradable** channels, where the environment's state is
 recoverable from the output) are proven single-letter; the depolarizing
-channel is not known to be degradable, so its exact quantum capacity is
-not known in closed form at all, only bounded. Computing exact channel
-capacities in general is an actively researched, unresolved problem in
-quantum Shannon theory, not a solved textbook exercise, and this
-capstone is an honest place to say so plainly rather than paper over it.
+channel is not degradable for any $p>0$, and its exact quantum capacity is
+not known in closed form, only bounded. Computing exact channel
+capacities in general is an unresolved problem and an active area of
+research in quantum Shannon theory.
 
-## The Question the Whole Course Was Building Toward
+## What a capacity means in practice
 
-This is, in exact technical language, the question "how much can I
-trust this noisy qubit, fiber link, or gate to carry information
-reliably." $Q(\mathcal N)=0$ is not "error correction for this channel
-is hard": it is a proof that **no quantum error-correcting code, at any
-rate, run for any number of uses, can protect quantum information sent
-through $\mathcal N$**. The quantum analogue of the classical
-noisy-channel coding theorem says so directly. $Q(\mathcal N)>0$ is the
-converse promise: a good enough code exists in principle, even if
-nobody has built it yet. Every real hardware platform's fight against
-decoherence, and every quantum-repeater design for long-distance
-entanglement distribution, is a fight to keep some real physical
-channel's $Q$ strictly positive, phrased in this vocabulary
-rather than only in a $T_1$/$T_2$ number. The worked example below shows
-why that fight is so much harder for quantum information than for
-classical information sent down the identical physical wire.
+A capacity answers the engineering question of how much information a
+noisy qubit, fiber link or gate can carry reliably. $Q(\mathcal N)=0$ is
+not "error correction for this channel is hard": it is a proof that **no
+quantum error-correcting code, at any rate, run for any number of uses,
+can protect quantum information sent through $\mathcal N$** on its own.
+It follows from the quantum analogue of the classical noisy-channel coding
+theorem. $Q(\mathcal N)>0$ is the opposite promise: a good enough code
+exists in principle, even if nobody has built it yet. Protecting qubits
+against decoherence with a code means staying on the positive side of that
+line, which a $T_1$ or $T_2$ time alone doesn't tell you.
+For one family of such codes, see
+[Surface Codes in Depth](/lessons/apex/fault-tolerance-frontiers/surface-codes-in-depth). Quantum
+repeaters work differently: classical messages sent back and forth let
+them distribute entanglement over links whose $Q$ is zero, such as a fiber
+that loses more than half its photons, so what matters for them is a
+larger, two-way assisted capacity. The worked example below shows why
+sending quantum information unaided is so much harder than sending
+classical information down the same physical wire.
 
-## Both Capacities, Computed on One Channel
+## Capacities of the depolarizing channel
 
-**Send the BB84-style ensemble $\{\tfrac12,|0\rangle\langle0|;\ \tfrac12,|+\rangle\langle+|\}$
-(the same two conjugate-basis states BB84: Quantum Key Distribution
-encodes bit $0$ in, one per basis) through the depolarizing channel
+**Problem.** Send the two-state ensemble $\{\tfrac12,|0\rangle\langle0|;\ \tfrac12,|+\rangle\langle+|\}$
+(the alphabet of the B92 key-distribution protocol, and one state from each
+basis of BB84: Quantum Key Distribution) through the depolarizing channel
 $\mathcal N_p(\rho)=(1-p)\rho+p\,I/2$, compute the exact Holevo quantity
-$\chi(p)$, then find where the channel's quantum capacity hits
-zero.**
+$\chi(p)$, then find what can be proved about where the channel's quantum
+capacity vanishes.
 
 ### The classical side: $\chi(p)$ for a non-orthogonal ensemble
 
-`vonNeumannEntropy`, `convexCombination`, and `maximallyMixedState`, all
-this platform's real density-matrix engine, give directly:
+The von Neumann entropies of the output states give
 
 $\chi(0) =$ {chiAt0.toFixed(5)} bits.
 
 Notice this is **not** $1$ bit, even at zero noise. An *orthogonal*
 ensemble like $\{|0\rangle,|1\rangle\}$ does reach exactly the
 noiseless maximum, $\chi(0)=$ {orthogonalChiAt0.toFixed(0)} bit, computed
-the identical way; BB84's whole security argument rests on using
-$|0\rangle$ and $|+\rangle$ because they are **not**
+the same way. Quantum key distribution is built on exactly this kind
+of pair: $|0\rangle$ and $|+\rangle$ are **not**
 orthogonal ($|\langle0|+\rangle|^2=\tfrac12$), which is why
-$\chi(0)\approx0.601$ here, strictly less than $1$. Holevo's bound is
-already doing real work on this ensemble before any channel noise is
-even added.
+$\chi(0)\approx0.601$ here, strictly less than $1$. Holevo's bound
+already limits this ensemble before any channel noise is added.
 
 Turning on the channel:
 
@@ -374,68 +375,64 @@ $\chi(p)\to0$ exactly at $p=1$: full depolarization erases every trace
 of which state was sent, so no measurement can recover any information,
 matching Holevo's theorem at its own boundary case.
 
-This $\chi(p)$ is one specific ensemble's number, an honest, real
-computation, but by HSW's proven additivity for the depolarizing
-channel, the *actual* classical capacity $C(p)=\chi^*(p)$ is achieved
-by an **orthogonal** ensemble instead (a cited symmetry result, not
-re-derived here): $C(p)=1-S(\mathcal N_p(|0\rangle\langle0|))$, giving
+This $\chi(p)$ is one ensemble's number. The *actual* classical capacity
+is $C(p)=\chi^*(p)$, because $\chi^*$ is additive for the depolarizing
+channel (King's theorem, 2003), and $\chi^*$ is reached by an
+**orthogonal** ensemble (a symmetry result, cited here):
+$C(p)=1-S(\mathcal N_p(|0\rangle\langle0|))$, giving
 $C(0.2)=$ {capacityAt02.toFixed(5)}, $C(0.5)=$ {capacityAt05.toFixed(5)},
 $C(0.8)=$ {capacityAt08.toFixed(5)}, strictly positive for every
 $p<1$, hitting exactly zero only at full depolarization $p=1$.
 
 <PredictBeforeReveal
-  question="At depolarizing strength p=0.5, this lesson's own C(0.5) shows the classical capacity is still clearly positive. Do you expect the same channel, at that same noise level, to still carry quantum information reliably (positive quantum capacity)?"
+  question="At depolarizing strength $p = 0.5$ the classical capacity $C(0.5)$ is still clearly positive. Do you expect the same channel, at that same noise level, to still carry quantum information reliably (positive quantum capacity)?"
   options={[
-    { label: "Yes, since if classical bits get through, qubits should too, just at a lower rate", value: "yes" },
-    { label: "No, the certified quantum rate is already zero well before classical capacity gets anywhere near zero", value: "no" },
-    { label: "No information of any kind survives past p=0.5", value: "nothing" },
+    { label: "Yes, though at a lower rate than classical bits", value: "yes" },
+    { label: "No, its quantum capacity is already zero", value: "no" },
+    { label: "Yes, at the same rate as classical bits", value: "nothing" },
   ]}
   correctValue="no"
-  explanation="The hashing-bound lower bound on Q(p) is already negative (clamped to 0) by around p≈0.25, and the channel is proven entanglement-breaking (hence Q=0 exactly) from p=2/3 onward. Meanwhile C(0.5) computed below is still comfortably positive. The same physical channel, at the same noise level, keeps carrying classical bits long after it can no longer carry any quantum information at all. That is this course's central fact."
+  explanation="The hashing-bound lower bound on $Q(p)$ is already negative (clamped to 0) by around $p \approx 0.25$. A no-cloning argument gives $Q = 0$ exactly for every $p \ge 1/3$, and from $p = 2/3$ the channel is also entanglement-breaking. Meanwhile $C(0.5)$, computed above, is still comfortably positive."
 />
 
-### The quantum side: where $Q(p)$ dies
+### The quantum capacity of the depolarizing channel
 
-Two different, both rigorous, facts about this same channel's
-quantum capacity:
+Two rigorous facts about it are within reach, a lower bound and an exact
+zero.
 
 **A certified lower bound.** Feeding the maximally mixed state into
 $\mathcal N_p$ and computing its coherent information gives the
 **hashing bound**, the rate a one-way entanglement-distillation
-protocol (this course's own previous module) can certify:
+protocol (see [Entanglement Distillation and Typical Subspaces](/lessons/quantum-mastery/quantum-shannon-theory/entanglement-distillation-and-typical-subspaces)) can certify:
 
 $$
 Q(p)\;\geq\;1-H_2\!\left(\tfrac{3p}{4}\right)-\tfrac{3p}{4}\log_2 3
 $$
 
-a closed-form quantity (not a fit or an approximation),
-using $\mathcal N_p(I/2)=I/2$ exactly and the fact that, for a Pauli
+in closed form, using $\mathcal N_p(I/2)=I/2$ and the fact that, for a Pauli
 channel acting on the maximally mixed input, the environment ends up in
 a classical mixture over "which error happened," diagonal with exactly
 the Kraus probabilities. This bound is positive only for
 $p\lesssim$ {hashingZeroCrossing.toFixed(4)}, and strictly negative (hence
 uninformative, clamped to $0$ in the figure below) beyond that.
 
-**An exact zero.** Separately, and completely rigorously: a channel is
+**An exact zero.** A channel is
 called **entanglement-breaking** if sending half of a maximally
 entangled pair through it always leaves a *separable* (unentangled)
 output, and every entanglement-breaking channel has $Q(\mathcal N)=0$
 exactly, since no entanglement, hence no quantum information, survives
 even in principle. Building the Choi-like state
-$(1-p)|\Phi^+\rangle\langle\Phi^+|+p\,I_4/4$ with this platform's real
-`convexCombination` and `maximallyMixedState(4)`, then taking the
+$(1-p)|\Phi^+\rangle\langle\Phi^+|+p\,I_4/4$ and taking the
 partial transpose over the channel's output qubit, gives (by the
 Peres-Horodecki criterion, exact for two qubits) eigenvalues
 $\tfrac12-\tfrac p4$ (three-fold) and $\tfrac{3p}4-\tfrac12$ (the
 singlet direction). The singlet eigenvalue is the only candidate for
-negativity, and it is computed directly here via
-`densityMatrixExpectationValue` against the exact $|\Psi^-\rangle$
-projector.
+negativity; it is the expectation value in $|\Psi^-\rangle$.
 
 At $p=0.5$ the singlet eigenvalue is
-{singletEigenvalueBelowThreshold.toFixed(5)}: negative, so the state is
+{singletEigenvalueBelowThreshold.toFixed(5).replace("-", "−")}: negative, so the state is
 still entangled and the channel is not yet entanglement-breaking. At
-$p=\tfrac23$ it is {singletEigenvalueAtThreshold.toFixed(5)}, exactly
+$p=\tfrac23$ it is {Math.abs(singletEigenvalueAtThreshold).toFixed(5)}, exactly
 zero, which is the threshold.
 
 Past that threshold the eigenvalue turns positive, the Choi state is PPT
@@ -445,31 +442,43 @@ $p\geq\tfrac23\approx$ {entanglementBreakingThreshold.toFixed(4)}.
 
 Put the two facts side by side: the certified achievable rate already
 hits $0$ by $p\approx0.25$, while classical capacity $C(p)$ computed
-above is still comfortably positive there ($C(0.2)\approx0.531$ bits,
-nowhere near zero). Between $p\approx0.25$ and $p=\tfrac23$, the *exact*
-value of $Q(p)$ is an open computation: known to be $\geq0$
-trivially and proven exactly $0$ only once entanglement-breaking sets
-in at $p=\tfrac23$. Nobody currently knows the exact depolarizing-channel
-quantum capacity curve in that range. That is an honest, unresolved
-research question, not a hole in this lesson's derivation.
+above is still comfortably positive there (about $0.456$ bits at
+$p=0.25$). The entanglement-breaking argument certifies
+$Q(p)=0$ only from $p=\tfrac23$, and a sharper argument exists. The
+no-cloning argument (the channel at $p=\tfrac13$ is what
+the optimal $1\to2$ cloner leaves on each copy, so it is symmetric
+extendible; Bruss and coauthors, 1998) shows $Q(p)=0$ for every
+$p\geq\tfrac13$. For $0<p<\tfrac13$ the exact value of the
+depolarizing-channel quantum capacity is unknown. Below
+$p\approx0.2524$ the hashing bound at least shows it is positive; between
+there and $\tfrac13$ it is not even known where it reaches zero, although
+positive values are known for some $p$ past the hashing zero. That is an
+unresolved research question. On a line in $p$, what is known looks like
+this.
+
+<DepolarizingRegimes
+  hashingZero={hashingZeroCrossing}
+  caption="What is known about the depolarizing channel as p grows. The boundaries are to scale."
+/>
+
+Plotting the numbers against $p$ gives three curves: the classical capacity
+$C(p)$, the Holevo quantity of the two-state ensemble above, and the
+hashing bound on $Q(p)$.
 
 <ParametricCurve
   frames={capacityFrames}
   xAxisLabel="depolarizing strength p"
   yAxisLabel="bits per channel use"
-  referenceLines={[{ y: 0, label: "capacity = 0" }]}
-  ariaLabel="Classical Holevo chi(p) for the BB84 ensemble through a depolarizing channel, an exact computed curve decreasing from about 0.601 bits to 0 only at p=1, plotted against the hashing-bound certified lower bound on quantum capacity, which is also an exact closed-form quantity but only a lower bound, clamped to zero once it goes negative near p=0.25; the true quantum capacity is proven exactly zero only at the separately derived entanglement-breaking threshold p=2/3, well before the classical curve approaches zero"
+  caption="C(p), the capacity; χ(p) for the ensemble |0⟩, |+⟩, which stays below it; and the hashing lower bound on Q(p), set to zero once it turns negative at p ≈ 0.25. Q is exactly zero from the first upright line on, and from the second the channel is also entanglement-breaking."
+  ariaLabel="Three curves against the depolarizing strength p from 0 to 1. The classical capacity C(p) falls from 1 bit to 0 only at p = 1. The Holevo quantity of the ensemble of ket zero and ket plus falls from about 0.601 to 0, always below C(p). The hashing lower bound on the quantum capacity falls from 1 to 0 near p = 0.25. Upright lines mark p = 1/3 and p = 2/3, from which the quantum capacity is proven exactly zero."
 />
 
-The quantum curve touches zero (as far as this bound can certify) at
-roughly a third of the way across the plot; the classical curve is
-still clearly positive there and only approaches zero as $p\to1$ at the
-plot's far right edge. That gap is this whole course's payoff in one
-picture: the same physical channel, at the same noise level, can still
-reliably carry classical bits long after it has stopped being able to
-carry any quantum information at all.
+The lower bound on $Q$ reaches zero about a quarter of the way across.
+$C(p)$ is still clearly positive there and reaches zero only at $p=1$. So
+from $p=\tfrac13$ up to $p=1$ the channel still carries classical bits and
+carries no quantum information at all.
 
-## What a Capacity Bound Does Not Say
+## What a capacity bound does not say
 
 <Callout type="mistake">
 **Treating $\chi(\{p_i,\rho_i\})$ itself as "the capacity."** $\chi$ is
@@ -480,28 +489,30 @@ many-uses limit, and HSW is the (nontrivial) theorem that this
 maximum is achievable, not merely an upper bound on it.
 </Callout>
 
-<Callout type="warning">
-**Assuming every channel's capacity formula is single-letter, since the
-depolarizing and dephasing examples in this lesson are.** Both HSW's
+<Callout type="mistake">
+**Assuming every capacity formula is single-letter, since the classical
+capacity computed above is.** Both HSW's
 $\chi^*$ and LSD's coherent information can require
-regularization for general channels; additivity failing in general
-(proven by Hastings for $\chi^*$) is why this lesson's clean
-closed forms are special-case facts about *these particular* channels'
-symmetry, not evidence that every channel behaves this simply.
+regularization for general channels. Additivity failing in general
+(proven by Hastings for $\chi^*$) is why the closed form
+for $C(p)$ is a special-case fact about this channel's symmetry. The same
+depolarizing channel's quantum capacity is *not* given by one use.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Reading "the hashing bound is negative here" as "quantum capacity is
 zero here."** A negative or clamped-to-zero lower bound only means
 *that specific protocol* certifies nothing; it does not prove the true
-$Q(p)$ is zero. Only the separate entanglement-breaking argument above
-proves an exact zero, and only from $p=\tfrac23$ onward.
+$Q(p)$ is zero. An exact zero needs its own proof: the
+entanglement-breaking argument above gives one from $p=\tfrac23$ onward,
+and the no-cloning argument in the worked example gives a stronger one,
+from $p=\tfrac13$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Using this lesson's exact numbers, explain in your own words why
-   $\chi(0)\approx0.601$ bits for the BB84 ensemble $\{|0\rangle,|+\rangle\}$
+1. Using the numbers above, explain in your own words why
+   $\chi(0)\approx0.601$ bits for the ensemble $\{|0\rangle,|+\rangle\}$
    rather than the full $1$ bit an orthogonal ensemble achieves, tying
    the answer directly to $|\langle0|+\rangle|^2=\tfrac12$.
 
@@ -520,11 +531,14 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    eigenvalues $(1\pm1/\sqrt2)/2=0.853553$ and $0.146447$, hence
 
    $$
-   \chi(0)=S(\bar\rho)=H_2(0.853553)=0.600876\ \text{bits}.
+   \begin{aligned}
+   \chi(0)&=S(\bar\rho)=H_2(0.853553) \\
+   &=0.600876\ \text{bits}.
+   \end{aligned}
    $$
 
-   The overlap enters through that Bloch length, and the connection is
-   exact rather than approximate. Two pure qubit states with overlap
+   The overlap enters through that Bloch length. Two pure qubit states with
+   overlap
    $s=|\langle\psi_1|\psi_2\rangle|$ sit at Bloch angle $2\theta$ with
    $\cos\theta=s$, so their average vector has length exactly
    $\cos\theta=s$. Therefore for any equal mixture of two pure qubit
@@ -538,9 +552,9 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    $|\langle0|{+}\rangle|^2=\tfrac12$, and the formula returns $0.6009$.
    The two limits check out: $s=0$ gives $H_2(\tfrac12)=1$ bit, the
    orthogonal ensemble's full bit, and $s=1$ gives $H_2(1)=0$, since two
-   identical states carry no information about which was sent. The BB84
-   ensemble sits between, and $0.601$ is not a rounding artifact of any
-   kind but the exact value of a binary entropy at $(1+1/\sqrt2)/2$.
+   identical states carry no information about which was sent. This
+   ensemble sits between: $0.601$ is the binary entropy at
+   $(1+1/\sqrt2)/2$.
 
    The physical reading is that Alice put a full bit of randomness in and
    the channel is noiseless, so nothing was lost in transit. What limits
@@ -549,32 +563,39 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    orthogonal, and Holevo's bound quantifies the resulting shortfall at
    $1-0.601=0.399$ bits.
 
-   For BB84 that shortfall is the entire point rather than a defect. The
-   protocol's legitimate parties recover the bit by publicly reconciling
-   bases and keeping only the rounds where Alice and Bob used the same one,
-   in which the two possible states *are* orthogonal. An eavesdropper who
-   does not know the basis faces exactly the $\{|0\rangle,|{+}\rangle\}$
-   ensemble computed here, and $\chi=0.601$ bits is a hard ceiling on what
-   she can learn per qubit.
+   For key distribution that shortfall is useful. In the
+   B92 protocol $|0\rangle$ and $|{+}\rangle$ stand for the two bit values,
+   and $\chi=0.601$ bits caps what one intercepted qubit can reveal. BB84
+   uses four states, and there $|0\rangle$ and $|{+}\rangle$ both stand for
+   bit $0$. An eavesdropper who wants the bit without knowing the basis
+   faces two mixtures, $\{|0\rangle,|{+}\rangle\}$ in equal parts for bit
+   $0$ and $\{|1\rangle,|{-}\rangle\}$ for bit $1$. Their Bloch vectors are
+   opposite, each of length $1/\sqrt2$, so her Holevo bound is
+   $\chi=1-0.601=0.399$ bits per qubit, as long as she must measure before
+   the bases are announced. The protocol's legitimate parties recover the
+   bit by publicly reconciling bases and keeping only the rounds where
+   Alice and Bob used the same one, in which the two possible states *are*
+   orthogonal.
 
-   A number worth having beside $\chi$, because it shows Holevo's bound is
-   not tight: the best *actual* measurement on this ensemble is the
+   Holevo's bound is also not tight for the ensemble in the question,
+   $\{|0\rangle,|{+}\rangle\}$. The best *actual* measurement on it is the
    Helstrom one, with error probability
    $\tfrac12(1-\sqrt{1-s^2})=0.1464$, conveying
    $1-H_2(0.1464)=0.3991$ bits. The accessible information is well below
    $\chi=0.6009$. Holevo bounds what a single measurement on a single copy
    can extract; reaching $\chi$ requires block coding over many uses, which
-   is what HSW's theorem supplies. (That $0.3991$ happens to
-   equal $1-\chi$ here is a coincidence of $s=1/\sqrt2$, where the trace
-   distance equals the overlap, and not a general identity.)
+   is what HSW's theorem supplies. ($0.3991$ equals $1-\chi$ here only
+   because $s=1/\sqrt2$ makes the trace distance equal the overlap; it is
+   not a general identity.)
 
    </details>
 
-2. The hashing bound goes negative for $p\gtrsim0.25$, but the channel
-   is only proven entanglement-breaking (hence $Q=0$ exactly) at
-   $p=\tfrac23$. In your own words, what would it take to close that
-   gap, either way, and why is doing so a hard problem rather
-   than a routine calculation?
+2. The hashing bound goes negative for $p\gtrsim0.25$, the channel
+   is entanglement-breaking (hence $Q=0$ exactly) at
+   $p=\tfrac23$, and the no-cloning bound already gives $Q=0$ for
+   $p\geq\tfrac13$. In your own words, what would it take to close the
+   remaining gap between about $0.2524$ and $\tfrac13$, either way, and
+   why is doing so a hard problem rather than a routine calculation?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -588,11 +609,12 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    single channel use with the maximally mixed input. Beating it requires
    either a better input state or, more importantly, codes that entangle
    inputs across many uses, since coherent information is superadditive and
-   the capacity is the regularized limit. This direction has genuinely
-   moved: DiVincenzo, Shor and Smolin showed in 1998 that random
-   *degenerate* codes achieve positive rates for the depolarizing channel
-   past the hashing bound's zero crossing, so $Q(p)>0$ is known for some
-   $p$ above $0.2524$. Degenerate codes work by mapping distinct errors
+   the capacity is the regularized limit. This direction has
+   moved: DiVincenzo, Shor and Smolin showed in 1998 that a short
+   repetition-style "cat" code placed inside a random code achieves
+   positive rates for the depolarizing channel past the hashing bound's zero
+   crossing, so $Q(p)>0$ is known for some $p$ above $0.2524$. The inner
+   code is *degenerate*: degenerate codes work by mapping distinct errors
    onto the same syndrome, so the code does not have to identify which
    error occurred, only undo it. That trick has no classical counterpart,
    which is part of why the classical intuition of "hashing is
@@ -603,14 +625,12 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    a ceiling. What is needed is a quantity that is (i) additive by
    construction, (ii) provably above $Q$, and (iii) computable. The
    available families are entanglement-breaking and PPT arguments (which is
-   what gives $p=\tfrac23$ here), antidegradability plus no-cloning, and
-   Rains-type and approximate-degradability bounds, and the best known
-   upper bounds for the depolarizing channel do sit strictly below the
-   entanglement-breaking threshold. But none of them close on the lower
-   bound, so a genuine interval remains where the value is unknown.
+   what gives $p=\tfrac23$ here), antidegradability plus no-cloning (which
+   gives $p=\tfrac13$), and Rains-type and approximate-degradability
+   bounds. None of them close on the lower bound, so an interval remains
+   where the value is unknown.
 
-   **Why it is not routine.** The obstruction is structural rather than
-   computational. $Q$ is defined by a limit over $n$, and the quantity
+   **Why it is not routine.** The obstruction is structural. $Q$ is defined by a limit over $n$, and the quantity
    being maximized is neither additive nor concave in the input state, so
    no finite computation is known to certify the limit. Worse, zero
    capacity is not even a local property: Smith and Yard exhibited two
@@ -619,12 +639,6 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    demands. A method that settled the depolarizing channel would have to
    handle all of that, which is why the exact quantum capacity of the
    single most-studied qubit channel is still open.
-
-   Worth keeping in view: this is the one place in the course where the
-   answer is genuinely unknown rather than merely uncomputed here. The
-   classical capacity of the same channel is known in closed form. The
-   quantum capacity is not, and the gap between $0.2524$ and $0.6667$ is
-   the honest width of that ignorance.
 
    </details>
 
@@ -641,8 +655,8 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    overturned tomorrow. $Q(\mathcal N)=0$ quantifies over *every* code, at
    every rate, at every block length, forever.
 
-   The converse direction of the coding theorem is what supplies the
-   "forever". A coding theorem has two halves: achievability, that any rate
+   The "forever" comes from the converse direction of the coding theorem. A
+   coding theorem has two halves: achievability, that any rate
    below the capacity is attainable with vanishing error, and the converse,
    that any rate strictly above it is not, no matter what the code is. The
    converse is a proof about all possible encoders and decoders, obtained
@@ -655,21 +669,18 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
    That is a different kind of claim from "expensive". For a channel with
    $Q>0$ but small, a low rate is a resource problem: more physical qubits
    per logical qubit, longer blocks, more syndrome extraction, but the
-   threshold theorem says the fight is winnable by spending. For $Q=0$
-   there is nothing to spend. The channel is on the far side of a boundary,
-   and adding qubits moves you along a line that never crosses it.
+   coding theorem says the fight is winnable by spending. For $Q=0$
+   there is nothing to spend, since adding qubits never changes the answer.
 
-   The mechanism at this lesson's own threshold makes the finality
-   tangible. At $p\geq\tfrac23$ the channel is entanglement-breaking, which
+   At the threshold above you can see why. At $p\geq\tfrac23$ the channel is entanglement-breaking, which
    means it is equivalent to measuring the input, sending a classical
    description of the outcome, and preparing a fresh state from that
    description. Written that way, the impossibility needs no capacity
-   theory at all: a classical description can be copied, so a channel that
-   factors through one could clone quantum states, and no-cloning forbids
-   it. The channel is a classical channel wearing a quantum costume, and
-   the costume is the only quantum thing about it.
+   theory at all: a classical description can be copied, so if any decoder
+   could recover a quantum state from it, running that decoder on two copies
+   would clone the state, and no-cloning forbids it.
 
-   One qualification keeps "final" honest, and it is a genuinely surprising
+   "Final" needs one qualification, and it is a surprising
    one. $Q(\mathcal N)=0$ is final for $\mathcal N$ used *alone*. Smith and
    Yard showed that two channels each of zero quantum capacity can, used
    together, have strictly positive capacity, a phenomenon with no
@@ -689,34 +700,19 @@ proves an exact zero, and only from $p=\tfrac23$ onward.
   theorem that $\max_{\text{ensembles}}\chi$, regularized in general,
   is exactly the many-uses-limit achievable rate, with depolarizing and
   dephasing channels among the special cases proven single-letter.
-- The BB84 ensemble's exact computed $\chi(p)$ falls from
-  $\approx0.601$ bits at $p=0$ to exactly $0$ at $p=1$, using this
-  platform's real `vonNeumannEntropy` and `convexCombination`; the
+- The $\{|0\rangle,|+\rangle\}$ ensemble's $\chi(p)$ falls from
+  $\approx0.601$ bits at $p=0$ to exactly $0$ at $p=1$; the
   orthogonal-basis classical capacity $C(p)$ stays strictly positive
   for every $p<1$.
 - The **quantum capacity**, via LSD's regularized coherent information,
   is far more fragile: a computed hashing-bound lower bound goes
   to zero by $p\approx0.25$, and the depolarizing channel is proven
   **exactly** zero-capacity from $p=\tfrac23$ onward via the
-  entanglement-breaking criterion, derived and numerically verified
-  above from this platform's own Choi-state and partial-transpose
-  machinery.
-- Exactly where $Q(p)$ truly reaches zero, versus merely where a known
-  bound stops certifying it, is an open computation for the depolarizing
-  channel; computing exact channel capacities in general is an active
+  entanglement-breaking criterion (derived above from the Choi state and
+  its partial transpose), and from
+  $p=\tfrac13$ onward by the no-cloning bound.
+- The exact value of $Q(p)$ is open for every $0<p<\tfrac13$, and so is
+  where between about $0.2524$ and $\tfrac13$ it reaches zero;
+  computing exact channel capacities in general is an active
   research area in quantum Shannon theory, not a closed textbook
-  question. That is an honest note to end the course on.
-
-## The Gap Between the Two Capacities
-
-<NextDiscovery>
-  This completes **Quantum Shannon Theory**. The gap between classical
-  and quantum capacity derived here is what
-  [Fault Tolerance Frontiers](/lessons/apex/fault-tolerance-frontiers/surface-codes-in-depth)
-  exists to close: error-correcting codes are the engineering answer to a
-  channel whose quantum capacity would otherwise sit at zero. The
-  Choi-matrix machinery this lesson's entanglement-breaking proof leaned
-  on comes from [Quantum Channels: Kraus and
-  Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi),
-  which is the place to reread if that step moved quickly.
-</NextDiscovery>
+  question.

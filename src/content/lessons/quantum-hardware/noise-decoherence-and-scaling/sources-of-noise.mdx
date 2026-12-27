@@ -2,7 +2,7 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyNoiseExplorer } from "@/components/simulators/noise-explorer/LazyNoiseExplorer";
-import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
+import { ErrorAccumulation } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/noise-decoherence-and-scaling/sources-of-noise"
@@ -11,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Sources of Noise",
   description:
-    "Every hardware course so far treated noise as a single abstract 'decoherence.' This lesson catalogs its physical sources, and classifies each as a coherent (gate) error or an incoherent (environment) error using the Kraus-channel language already built in Advanced Topics in Quantum Mechanics.",
+    "Where the errors in a quantum device come from, sorted into coherent and incoherent.",
   course: "noise-decoherence-and-scaling",
   module: "sources-of-noise",
   order: 1,
@@ -20,42 +20,30 @@ export const lessonMeta = {
   prerequisites: ["quantum-hardware/control-and-readout/calibration"],
   objectives: [
     "Distinguish coherent errors (miscalibration, systematic) from incoherent errors (environmental decoherence)",
-    "Name at least four concrete physical noise sources across this platform's covered hardware types",
+    "Name at least four concrete physical noise sources across the hardware platforms covered earlier",
     "Explain why classifying a noise source correctly (coherent vs. incoherent) determines how it can be mitigated",
   ],
   related: [
     {
       slug: "quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
-      note: "The abstract mathematics behind this lesson's 'incoherent error' category: a numerical demonstration of why environmental coupling is irreversible and can't be recalibrated away.",
+      note: "The abstract mathematics behind incoherent errors: a numerical demonstration of why environmental coupling is irreversible and can't be recalibrated away.",
+    },
+    {
+      slug: "quantum-software/simulating-quantum-systems/noise-simulation",
+      note: "The same coherent-versus-incoherent distinction, implemented: how a simulator injects the incoherent channels cataloged here.",
     },
   ],
 };
 
 <LessonHook eyebrow="Could be a dozen things">
-Ask an experimentalist why yesterday's calibration is off today, and the honest answer is usually "could be a dozen things."
+Ask an experimentalist why yesterday's calibration is off today, and the usual answer is "could be a dozen things."
 </LessonHook>
 
-## Naming What Goes Wrong
+## Coherent and incoherent errors
 
-Advanced Topics
-in Quantum Mechanics built the mathematics of open-system <Term id="coherence">decoherence</Term> in
-the abstract; Control & Readout hinted at specific error sources
-(readout error, miscalibration) without organizing them. This lesson
-does the sorting: it catalogs the real physical culprits and splits them
-into two categories that call for different fixes.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/4/48/Basic_Science_%2854395491965%29.jpg"
-  alt="A neutral-atom quantum computing vacuum chamber at Sandia National Laboratories, showing objective lenses for single-atom traps and surrounding magnetic field coils"
-  caption="Real noise-mitigation hardware: at Sandia, a custom Faraday cage inside this vacuum chamber minimizes the stray electric field around trapped atoms. That is physical isolation: the fix this lesson prescribes for incoherent (environmental) errors, and a different move from the recalibration that fixes a coherent one."
-  credit="Craig Fritz / Sandia National Laboratories, U.S. Department of Energy"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Basic_Science_(54395491965).jpg"
-  license="Public domain (U.S. federal government work)"
-/>
-
-## Coherent Against Incoherent, and Why It Matters
-
-### Coherent vs. incoherent errors
+The physical causes of error fall into two groups that call for different
+fixes. Coherent errors can be repaired by recalibration, while
+incoherent errors (open-system <Term id="coherence">decoherence</Term>) need isolation or error correction.
 
 A **coherent error** is a systematic, deterministic deviation: the
 device does something slightly wrong, consistently, the same way every
@@ -73,77 +61,38 @@ to recover.
 
 ### A catalog of physical sources
 
-- **Miscalibration drift** (coherent): Control & Readout's Calibration
-  lesson; slow <Term id="calibration-drift">parameter drift</Term> between calibration runs.
-- **Amplitude damping / energy relaxation** (incoherent): the qubit
-  spontaneously decays to its ground state, releasing energy to the
-  environment; modeled by `amplitudeDampingChannel`.
-- **Dephasing** (incoherent): random phase kicks from fluctuating
-  fields (e.g., flux noise in superconducting qubits, magnetic field
-  noise for trapped ions); modeled by `dephasingChannel`.
-- **Thermal photon population** (incoherent): Cryogenic Systems'
-  $\bar n$; residual thermal photons directly perturb the qubit.
-- **Control line noise**: imperfections in the classical electronics
-  generating drive pulses (Control Electronics), which can be either
-  coherent (a systematic pulse-shape distortion) or incoherent (random
-  electronic noise on the line), depending on its specific origin.
-- **<Term id="crosstalk">Crosstalk</Term>**: unwanted coupling between supposedly-independent
-  qubits (next lesson's dedicated topic).
+The type of each source points to its fix. Two of the six can be of either
+type, depending on where the particular error comes from.
 
-The catalog sorts cleanly into the two categories, and each branch
-points to a different fix:
+| Source | Type | What happens | Fix |
+|---|---|---|---|
+| Miscalibration drift | coherent | Slow <Term id="calibration-drift">parameter drift</Term> between calibration runs (Control & Readout's Calibration lesson). | Recalibration |
+| Amplitude damping (energy relaxation) | incoherent | The qubit decays to its ground state and releases energy to the environment; modeled by an amplitude-damping channel. | Isolation or error correction |
+| Dephasing | incoherent | Random phase kicks from fluctuating fields, such as flux noise in superconducting qubits or magnetic field noise for trapped ions; modeled by a dephasing channel. | Isolation or error correction |
+| Thermal photon population | incoherent | Residual thermal photons, Cryogenic Systems' $\bar n$, directly perturb the qubit. | Isolation or error correction |
+| Control line noise | either | Imperfections in the electronics that generate drive pulses (Control Electronics). A systematic pulse-shape distortion is coherent; random noise on the line is incoherent. | Recalibration if systematic, else isolation or error correction |
+| <Term id="crosstalk">Crosstalk</Term> | either | Unwanted coupling between qubits that should be independent (the topic of [Crosstalk](/lessons/quantum-hardware/noise-decoherence-and-scaling/crosstalk)). | Compensating pulses if systematic, else isolation or error correction |
 
-<MeasurementTree
-  root={{
-    label: "Noise source",
-    children: [
-      {
-        label: "Coherent (systematic)",
-        children: [
-          { label: "Miscalibration drift" },
-          { label: "Fix: recalibration", highlight: true },
-        ],
-      },
-      {
-        label: "Incoherent (environmental)",
-        children: [
-          { label: "Amplitude damping" },
-          { label: "Dephasing" },
-          { label: "Thermal photon population" },
-          { label: "Fix: isolation or error correction", highlight: true },
-        ],
-      },
-    ],
-  }}
-  ariaLabel="Noise sources split into coherent errors (fixed by recalibration) and incoherent errors (mitigated by isolation or error correction)"
-/>
-
-Control line noise and crosstalk aren't shown above since, as the
-catalog notes, which branch they fall into depends on their specific
-origin rather than being fixed in advance.
-
-Two of the incoherent sources in the catalog above,
-`amplitudeDampingChannel` and `dephasingChannel`, are directly steppable
-below. A coherent miscalibration is a deterministic, reversible rotation
-by the wrong angle: undo the rotation and the error is gone. Watch
-instead how each incoherent channel below pulls the Bloch vector toward
-a fixed point it can never rotate back from on its own. That's the
-irreversibility that makes "just recalibrate it" the wrong fix for this
-branch of the catalog:
+A coherent miscalibration is a deterministic, reversible rotation by
+the wrong angle, and undoing the rotation removes the error. Amplitude
+damping and dephasing, which you can step through below, behave
+differently. Each one pulls the Bloch vector toward a fixed point that
+it can never rotate back from on its own, and this irreversibility is
+why "just recalibrate it" is the wrong fix for an incoherent error:
 
 <PredictBeforeReveal
-  question="A qubit starts on the Bloch sphere's equator (a superposition, z=0). Repeated applications of dephasing act on it. Where does the Bloch point end up?"
+  question="A qubit starts on the Bloch sphere's equator (a superposition, $z = 0$). Repeated applications of dephasing act on it. Where does the Bloch point end up?"
   options={[
-    { label: "At the north pole |0⟩", value: "north" },
-    { label: "At the south pole |1⟩", value: "south" },
+    { label: "At the north pole $|0\\rangle$", value: "north" },
+    { label: "At the south pole $|1\\rangle$", value: "south" },
     { label: "At the sphere's exact center", value: "center" },
     { label: "Still on the equator's surface", value: "equator" },
   ]}
   correctValue="center"
-  explanation="Dephasing shrinks x and y toward zero while leaving z untouched. Starting at the equator, z is already 0, so shrinking x and y to 0 lands the point at the exact center: the maximally mixed state. Amplitude damping moves the state differently: it pulls everything toward the north pole instead. Neither motion is a rotation a later recalibration could undo, which is why both sit in the incoherent branch of the tree above."
+  explanation="Dephasing shrinks x and y toward zero while leaving z untouched. Starting at the equator, z is already 0, so shrinking x and y to 0 lands the point at the exact center: the maximally mixed state. Amplitude damping moves the state differently: it pulls everything toward the north pole instead. Neither motion is a rotation a later recalibration could undo, which is why both count as incoherent."
 />
 
-<InteractiveSection title="Watch an incoherent channel act" description="Pick amplitude damping or dephasing, pick a starting state, and step through applications. Amplitude damping pulls everything toward |0⟩; dephasing shrinks x and y toward zero while leaving z untouched. Neither motion is a rotation a later, better-calibrated pulse could undo, and that's why these sit in the incoherent branch of the tree above.">
+<InteractiveSection title="Watch an incoherent channel act" description="Pick amplitude damping or the phase flip (dephasing), pick a start state, and step forward. Watch where the Bloch point moves for each channel, and whether any step looks like a rotation a better-calibrated pulse could undo.">
   <LazyNoiseExplorer />
 </InteractiveSection>
 
@@ -160,7 +109,29 @@ Misidentify which category an error falls into and the engineering
 effort is wasted: recalibrating against a source that's actually
 environmental accomplishes nothing.
 
-### The catalog, per platform
+### How fast does each kind add up?
+
+The two kinds also grow differently with circuit depth. Suppose every gate
+misses by a small rotation $\epsilon$ about the $x$ axis, on a qubit that
+starts in $|0\rangle$. If the miss has the same sign every time, $N$ of them
+make one rotation by $N\epsilon$. If each sign is random, they partly cancel,
+as the steps of a random walk do. Writing $F$ for the fidelity after $N$
+gates, averaged over the signs in the second case, the infidelity is
+
+$$
+\begin{aligned}
+\text{same sign:}\quad 1-F &= \sin^2(N\epsilon/2) \\
+\text{random sign:}\quad 1-F &= \tfrac{1}{2}\left(1-\cos^N\epsilon\right)
+\end{aligned}
+$$
+
+While $N\epsilon$ is small, the first grows as $(N\epsilon/2)^2$ and the second
+as $N\epsilon^2/4$. At $\epsilon=0.02$ rad one gate costs $10^{-4}$ either way.
+After 100 gates the repeated error has cost 0.71 and the random one 0.0099:
+
+<ErrorAccumulation mode="infidelity" />
+
+### Noise sources by platform
 
 Several entries above (flux noise, thermal photons) are really
 superconducting-specific culprits. Each platform from Physical Qubit
@@ -170,28 +141,38 @@ Platforms has its own characteristic short list:
 |---|---|
 | Superconducting | Charge and flux noise, thermal photons leaking into the readout resonator, two-level-system (TLS) defects in the circuit's materials |
 | Trapped ions | Motional heating of the shared vibrational mode, laser phase and intensity noise on the drive beams |
-| Neutral atoms | Atom loss from the optical tweezer, photon scattering off the trap light itself |
+| Neutral atoms | Rydberg-state decay, photon scattering and laser noise during two-qubit gates, atom loss from the optical tweezer, scattering off the trap light itself |
 | Spin qubits | Charge noise coupling in through the gate electrodes that define the dot, and, on unpurified silicon, the nuclear-spin bath of the host material |
 | Photonic | Photon loss (fiber, components, coupling), detector inefficiency |
 
-The photonic row deserves the flag Photonic Qubits promised this course
-would deliver: photon loss is an *erasure-type* channel, an error that
-announces which qubit vanished (the detector simply never fires) rather
-than silently flipping a bit or a phase, and error correction can
-exploit that located-ness in ways it cannot for the other rows'
-bit-flip and dephasing errors.
+As Photonic Qubits pointed out, photon loss is an *erasure-type*
+channel. It announces which qubit vanished (the detector simply never
+fires), where a bit flip or a phase flip happens unannounced. Error
+correction can use that known location in ways it can't for the
+bit-flip and dephasing errors in the other rows.
 
-## The Hardware Face of a Familiar Split
+<ExternalFigure
+  src="/images/photos/basic-science.webp"
+  width={330}
+  height={495}
+  alt="A neutral-atom quantum computing vacuum chamber at Sandia National Laboratories, showing objective lenses for single-atom traps and surrounding magnetic field coils"
+  caption="A neutral-atom machine at Sandia. A custom Faraday cage inside this vacuum chamber minimizes the stray electric field around trapped atoms: physical isolation, a fix for errors that come from the surroundings."
+  title="Basic Science"
+  credit="Craig Fritz / Sandia National Laboratories, U.S. Department of Energy"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Basic_Science_(54395491965).jpg"
+  license="Public domain (U.S. federal government work)"
+  changes="resized"
+/>
 
-This distinction is the practical, hardware-facing version of a theme
-this platform's Advanced Topics in Quantum Mechanics course already
-established: decoherence (this lesson's incoherent errors) is
-irreducibly different from a deterministic, correctable mistake. Every
-real device's overall error budget is a mix of both categories, and
-serious engineering effort goes into correctly attributing observed
-errors to the right bucket.
+## How does this relate to decoherence theory?
 
-## Classifying an Error From Its Behavior
+Advanced Topics in Quantum Mechanics drew the same line: decoherence,
+which covers the incoherent errors here, is irreducibly different from
+a deterministic, correctable mistake. Every device's error budget mixes
+the two categories, and serious engineering effort goes into assigning
+each observed error to the right one.
+
+## Classifying an error from its behavior
 
 **A device's gate fidelity drops over the course of a day, but is
 restored to its original value immediately after recalibration. Is this
@@ -203,23 +184,23 @@ change, is the signature of a systematic, deterministic parameter drift
 wouldn't be fixable just by re-measuring and re-setting a classical
 control parameter.
 
-## Calling Every Error Decoherence
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming all noise is "decoherence."** Miscalibration and other
 coherent errors are a different (and often more easily fixed) category.
 Lumping everything together as "decoherence" obscures which mitigation
 strategy applies.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming incoherent errors can be "calibrated away."** Recalibration
 fixes systematic, deterministic errors; it cannot recover information
 already lost to an uncontrolled environment. That requires isolation
 improvements or active error correction instead.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Classify each as coherent or incoherent: (a) a stale Rabi frequency
    value from Control & Readout, (b) amplitude damping from spontaneous
@@ -230,27 +211,25 @@ improvements or active error correction instead.
 
    **(a) Coherent. (b) Incoherent. (c) Incoherent.**
 
-   The test to apply, in every case, is: *would remeasuring and resetting
-   a classical control parameter undo this?*
+   In every case, ask: *would remeasuring and resetting a classical
+   control parameter undo this?*
 
    **(a) A stale $\Omega$ is coherent.** Nothing has gone wrong
    physically. The drive strength has a definite value, the hardware is
-   faithfully executing the pulse it was asked for, and the only fault is
-   that the number used to compute the pulse duration is out of date.
-   Every gate is therefore wrong by the same factor, in the same
-   direction, every time. Remeasure $\Omega$ and the error is gone
-   completely.
+   executing the pulse it was asked for, and the only fault is that the
+   number used to compute the pulse duration is out of date. Every gate
+   is therefore wrong by the same factor, in the same direction, every
+   time. Remeasure $\Omega$ and the error is gone completely.
 
-   **(b) Amplitude damping is incoherent.** The qubit released a real
-   energy quantum into its surroundings, and that quantum is not on the
-   device any more. Something in the environment is now holding a record
+   **(b) Amplitude damping is incoherent.** The qubit released an energy
+   quantum into its surroundings, and that quantum is not on the device
+   any more. Something in the environment is now holding a record
    of which state the qubit was in, and that record is what destroys the
    superposition. No control parameter on the device is wrong, so there
    is nothing to reset.
 
-   **(c) Dephasing from fluctuating flux is incoherent, and the word
-   doing the work is "fluctuating."** This one is worth taking slowly,
-   because the same physical mechanism can land in either category. If
+   **(c) Dephasing from fluctuating flux is incoherent because the flux
+   fluctuates.** The same physical mechanism can land in either category. If
    the local flux were offset by a *fixed*, unchanging amount, the qubit
    would simply pick up the same extra $Z$ rotation on every run, which
    is a deterministic unitary and therefore a coherent error you could
@@ -260,12 +239,12 @@ improvements or active error correction instead.
    displacing it. The Bloch vector's $x$ and $y$ components shrink toward
    zero instead of rotating to a new place.
 
-   The wrong turn most people take here is classifying by timescale:
-   slow drift feels like decoherence, sudden events feel like faults. The
-   timescale is not the axis. A coherent error is free to appear
-   gradually over hours, which is precisely what (a) does, and an
-   incoherent one can act in nanoseconds. The deciding question is
-   whether retuning a number brings the fidelity back.
+   A common mistake is classifying by timescale:
+   slow drift feels like decoherence, sudden events feel like faults.
+   Timescale doesn't decide it. A coherent error can appear gradually
+   over hours, as (a) does, and an incoherent one can act in
+   nanoseconds. What decides it is whether retuning a number brings the
+   fidelity back.
 
    </details>
 
@@ -282,8 +261,7 @@ improvements or active error correction instead.
    In the coherent case nothing was lost. The state the qubit ended up in
    is a definite, known, reversible rotation away from the state you
    wanted. Measure the parameter properly, recompute the pulse, and the
-   error does not merely shrink; it is gone, with no new hardware and no
-   extra qubits.
+   error is gone completely, with no new hardware and no extra qubits.
 
    In the incoherent case the missing information is not sitting anywhere
    on the device in a form you could correct by adjusting a setting. It
@@ -292,25 +270,24 @@ improvements or active error correction instead.
    fluctuation nobody recorded. There is no number to fix because no
    number is wrong.
 
-   The sharpest way to say this uses purity. A coherent error is a
-   unitary, and unitaries are invertible, so some other unitary undoes
-   it. Every unitary also *preserves* purity exactly. An incoherent
-   channel reduces purity, which means no gate, however perfectly
-   calibrated, can undo it: applying a unitary to a mixed state leaves it
-   exactly as mixed as it was. The best-calibrated pulse in the world is
-   still a unitary.
+   In terms of reversibility, a coherent error is a unitary, and
+   unitaries are invertible, which means some other unitary undoes it.
+   An incoherent channel is not a unitary: it pushes different states
+   closer together, as amplitude damping does by driving both
+   $|0\rangle$ and $|1\rangle$ toward $|0\rangle$. No gate, however
+   perfectly calibrated, can pull them apart again, because a unitary
+   keeps the distance between states exactly as it was, and even the
+   best-calibrated pulse is still a unitary.
 
-   That is also what this lesson's explorer is showing. Dephasing pulls
-   the Bloch vector straight toward the $z$-axis and amplitude damping
-   pulls it toward the north pole. Both are contractions of the sphere,
+   On the Bloch sphere, dephasing pulls the vector straight toward the
+   $z$-axis and amplitude damping pulls it toward the north pole. Both are contractions of the sphere,
    and a rotation cannot invert a contraction, because a rotation moves
    points around the sphere and never moves them inward or outward. A
    coherent error moves the vector to the wrong place on the surface;
    an incoherent one moves it off the surface.
 
-   The wrong turn is to conclude from all this that incoherent errors are
-   simply hopeless. They are not correctable *by recalibration*, which is
-   a much narrower claim. Question 3 is about what does work.
+   None of this makes incoherent errors hopeless. They can't be
+   corrected *by recalibration*, which is a much narrower claim.
 
    </details>
 
@@ -322,11 +299,11 @@ improvements or active error correction instead.
 
    **First: better physical isolation.** Reduce the coupling to the
    environment in the first place, so the information has less
-   opportunity to leak. This is a materials and hardware programme, and
-   the course is full of specific instances. A Faraday cage inside the
+   opportunity to leak. This is a materials and hardware program, and
+   it takes many forms. A Faraday cage inside the
    vacuum chamber, cutting the stray electric field around trapped atoms.
-   Isotopically purified silicon-28 for spin qubits, removing the
-   nuclear-spin bath entirely rather than fighting its effects. Staged
+   Isotopically purified silicon-28 for spin qubits, suppressing the
+   nuclear-spin bath at the source rather than fighting its effects. Staged
    attenuation down a dilution refrigerator, stripping thermal photons
    off the control lines at each stage. A Purcell filter, transparent at
    the readout frequency and opaque at the qubit's, closing the path by
@@ -340,10 +317,10 @@ improvements or active error correction instead.
    correct. The redundancy supplies what isolation could not: a way to
    detect and undo a loss that has already happened.
 
-   A third is worth knowing because it looks deceptively like
+   A third looks like
    recalibration and is not: **dynamical decoupling**. A train of
    refocusing pulses causes the phase accumulated during one interval to
-   be cancelled by the next, so the qubit becomes insensitive to
+   be canceled by the next, so the qubit becomes insensitive to
    environmental fluctuations slower than the pulse spacing. It works by
    reshaping which frequencies of noise the qubit is exposed to, not by
    correcting any parameter, and it is why the millisecond spin-qubit
@@ -351,7 +328,7 @@ improvements or active error correction instead.
 
    **Why none of these is recalibration.** Recalibration adjusts a
    classical control parameter and works only when the fault was a wrong
-   parameter. These three do something else entirely. Isolation changes
+   parameter. These three do something else. Isolation changes
    the physical coupling itself, and costs materials, shielding, cooling
    and design time rather than a measurement. Error correction adds
    redundancy, and costs physical qubits, gate depth and syndrome
@@ -359,15 +336,15 @@ improvements or active error correction instead.
    Roadmaps to Fault Tolerance comes from. Dynamical decoupling costs
    pulses and circuit time and only suppresses noise in a particular
    frequency band. Run any of them against a stale $\Omega$ and nothing
-   improves; run recalibration against amplitude damping and nothing
-   improves. The categories select the tool.
+   improves, and the same goes for recalibration against amplitude
+   damping.
 
-   One thing deliberately not on this list: error *mitigation*, in the
-   sense of zero-noise extrapolation. It is a real and valuable
-   technique, and it is neither of these, because it never produces a
-   less noisy state. It recovers a better estimate of an expectation
-   value by running noisy circuits and extrapolating. The Quantum Error
-   Mitigation lesson develops that distinction properly.
+   Error *mitigation*, in the sense of zero-noise extrapolation, is
+   neither isolation nor error correction, because it never produces a
+   less noisy state. It is a valuable technique that recovers a better
+   estimate of an expectation value by running noisy circuits and
+   extrapolating. The Quantum Error Mitigation lesson develops that
+   distinction.
 
    </details>
 
@@ -378,53 +355,51 @@ improvements or active error correction instead.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **Coherent.** The number of qubits involved is not what the
-   classification is about.
+   **Coherent.** The classification doesn't depend on how many qubits
+   are involved.
 
-   Read the definition again: a coherent error is a systematic,
-   deterministic deviation, the same way every time, correctable in
-   principle once diagnosed. A crosstalk term that applies exactly the
-   same unwanted rotation to a spectator qubit on every run satisfies
-   that word for word. It is a unitary, so it is invertible, so it is
-   correctable by control-side means: characterize the leaked rotation
-   once, then compensate for it with a corrective pulse, a reshaped
-   envelope, or a schedule that avoids the offending pair. This is
-   exactly what crosstalk compensation on real devices does.
+   A coherent error is a systematic, deterministic deviation, the same
+   way every time, correctable in principle once diagnosed. A crosstalk
+   term that applies the same unwanted rotation to a spectator qubit on
+   every run fits that definition. It is a unitary and therefore
+   invertible, which means you can correct it from the control side:
+   characterize the leaked rotation once, then compensate for it with a
+   corrective pulse, a reshaped envelope, or a schedule that avoids the
+   offending pair. Crosstalk compensation on real devices does this.
 
-   The wrong turn is the intuitive one: crosstalk involves a second
-   qubit, the second qubit is "outside" the first, so surely the first
-   qubit is losing information to something external and this is
-   environmental. The distinction that actually matters is whether the
-   deviation is a deterministic unitary you could in principle undo, not
-   whether its origin is on the chip or off it. A neighbouring qubit you
-   control and can model is not an uncontrolled environment.
+   It's tempting to argue that crosstalk involves a second qubit, the
+   second qubit is "outside" the first, and so the first qubit must be
+   losing information to its environment. What decides the category is
+   whether the deviation is a deterministic unitary you could in
+   principle undo, wherever it starts, on the chip or off it. A
+   neighboring qubit you control and can model is not an uncontrolled
+   environment.
 
-   So why does this lesson pull crosstalk out and give it its own
-   chapter, if it is just another coherent error? Because of the
-   conditional in the question. Real crosstalk is deterministic *given
-   the full context of what every other qubit is doing at that moment*,
+   If it's just another coherent error, why does crosstalk get separate
+   treatment? Look at the "if" in the question. Real crosstalk is
+   deterministic *given the full context of what every other qubit is
+   doing at that moment*,
    and that context changes gate by gate and circuit by circuit. A
-   spectator's leaked rotation depends on which neighbours are being
+   spectator's leaked rotation depends on which neighbors are being
    driven, with what pulses, at the same time. There is no single number
-   to calibrate; there is a table over simultaneous-operation contexts,
-   and the number of contexts grows with the device. Correctable in
-   principle, and expensive in practice, which is a different problem
-   from being incorrigible.
-
-   Two further notes worth carrying.
+   to calibrate, only a table over simultaneous-operation contexts, and
+   the number of contexts grows with the device. That makes crosstalk
+   correctable in principle and expensive in practice, which is
+   different from being incorrigible.
 
    In practice crosstalk is usually not purely systematic. Some of it
-   tracks parameters that drift, and some of it depends on neighbours in
+   tracks parameters that drift, and some of it depends on neighbors in
    ways that look random from the point of view of a circuit that does
    not model them, so a real device shows a mixture with both a coherent
    and an effectively stochastic component.
 
-   And being coherent is not the same as being harmless. As Calibration
-   showed, coherent errors accumulate in the rotation angle and so grow
+   Being coherent doesn't make it harmless. As Calibration showed,
+   coherent errors accumulate in the rotation angle and grow
    quadratically with circuit depth, while stochastic errors accumulate
-   linearly. A small deterministic crosstalk rotation is more dangerous
-   over a deep circuit than a stochastic error of the same per-gate size,
-   not less.
+   linearly. A small deterministic crosstalk rotation that repeats with
+   the same sign is more dangerous over a deep circuit than a stochastic
+   error of the same per-gate size. One that alternates in sign, or is
+   echoed away, cancels instead.
 
    </details>
 
@@ -436,18 +411,8 @@ improvements or active error correction instead.
   calibration); incoherent errors are information lost to an
   environment (mitigated by isolation or error correction, not
   recalibration).
-- Real noise sources include miscalibration drift, amplitude damping,
+- Noise sources include miscalibration drift, amplitude damping,
   dephasing, thermal photon population, control line noise, and
   crosstalk, spanning both categories.
 - Correctly classifying an observed error is a prerequisite for choosing
   an effective mitigation strategy.
-
-## Putting Numbers on the Two Big Ones
-
-<NextDiscovery>
-[T1 & T2 Decoherence](/lessons/quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence) quantifies the two specific
-incoherent error channels (amplitude damping, dephasing) this lesson
-named, connecting Advanced Topics in Quantum Mechanics' discrete Kraus
-channels directly to the continuous decay times real hardware datasheets
-report.
-</NextDiscovery>

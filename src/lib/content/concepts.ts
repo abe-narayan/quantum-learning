@@ -1,15 +1,13 @@
-import { PILLARS } from "./curriculum";
 import type { Pillar } from "./types";
 
 /**
- * A real simulator anchor on `/simulators` (each `<section>` there is
- * addressable as `/simulators#${simulatorId}`). The page carries fourteen;
- * the thirteen below are the ones a concept or glossary term points at.
- * `compare-states-explorer` is reachable only from `/simulators` itself and
- * is deliberately absent rather than listed and unused.
+ * The id of a simulator, each with its own page at `/simulators/<id>`. The
+ * registry in `../simulators.ts` lists what every one of them is.
  */
 export type SimulatorId =
   | "bloch-sphere"
+  | "compare-states-explorer"
+  | "hydrogen-orbital-explorer"
   | "two-qubit-explorer"
   | "complex-amplitude-explorer"
   | "density-matrix-explorer"
@@ -57,7 +55,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "superposition",
     title: "Superposition",
     definition:
-      "A quantum system's state can be a weighted combination of basis states, written with complex amplitudes rather than classical probabilities. That is what lets contributions cancel as well as add, and it is the idea every other concept here builds on.",
+      "A quantum system's state can be a weighted combination of basis states, written with complex amplitudes rather than classical probabilities. That is what lets contributions cancel as well as add, and most of quantum theory builds on it.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/classical-to-quantum/superposition-interference-and-phase"],
     prerequisiteIds: [],
@@ -66,7 +64,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "measurement",
     title: "Measurement",
     definition:
-      "Measurement returns exactly one outcome from a state that held several, with probability given by the squared magnitude of that outcome's amplitude (the Born rule), and leaves the system in the state matching what was seen, so an immediate repeat returns the same answer.",
+      "Measurement returns exactly one outcome from a state that held several, with probability given by the squared magnitude of that outcome's amplitude (the Born rule). An ideal projective measurement also leaves the system in the state matching what was seen, so an immediate repeat returns the same answer.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized"],
     prerequisiteIds: ["superposition"],
@@ -87,7 +85,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "hamiltonians-time-evolution",
     title: "Hamiltonians & Time Evolution",
     definition:
-      "The Hamiltonian is the operator standing for a system's total energy, and it is also what pushes the system forward in time: the Schrödinger equation turns Ĥ into the unitary U(t) = e^(−iĤt/ℏ) that carries the state from one moment to the next. Writing down Ĥ is therefore the whole act of specifying a quantum system.",
+      "The Hamiltonian is the operator standing for a system's total energy, and it is also what pushes the system forward in time: when $\\hat H$ does not change with time the Schrödinger equation turns it into the unitary $U(t) = e^{-i\\hat H t/\\hbar}$, which carries the state from one moment to the next. Writing down $\\hat H$ is therefore the whole act of specifying a quantum system.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation"],
     prerequisiteIds: ["superposition"],
@@ -96,7 +94,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "angular-momentum-spin",
     title: "Angular Momentum & Spin",
     definition:
-      "Spin is an intrinsic quantum angular momentum with no classical analogue; spin-1/2 systems are the physical basis for many real qubit implementations.",
+      "Angular momentum comes in discrete steps in quantum mechanics: for a quantum number $j$, $J^2$ equals $j(j+1)\\hbar^2$ and the component along any one axis runs from $-j\\hbar$ to $j\\hbar$ in steps of $\\hbar$. Orbital angular momentum, from motion through space, allows only whole-number values of $j$. Spin is an intrinsic angular momentum with no classical analogue, and its $j$ can also be a half-integer; spin-$1/2$ systems are the physical basis for many real qubit implementations.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems"],
     prerequisiteIds: ["measurement"],
@@ -115,7 +113,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "hydrogen-atom",
     title: "The Hydrogen Atom",
     definition:
-      "Solving the Schrödinger equation for an electron in a Coulomb potential yields quantized energy levels and orbitals, showing where atomic quantum numbers come from.",
+      "Solving the Schrödinger equation for an electron in a Coulomb potential yields the quantized energy levels and orbitals of its bound states, showing where atomic quantum numbers come from.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels"],
     prerequisiteIds: ["angular-momentum-spin", "wave-mechanics"],
@@ -128,17 +126,17 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "qubit",
     title: "Qubit",
     definition:
-      "The quantum unit of information, the counterpart of a classical bit. A bit holds 0 or 1; a qubit holds a weighted combination of both, α|0⟩ + β|1⟩, and measurement is what forces one of the two. Those weights are complex numbers, so they can cancel as well as add, which is where a quantum algorithm's advantage comes from.",
+      "The quantum unit of information, the counterpart of a classical bit. A bit holds 0 or 1; a qubit holds a weighted combination of both, $\\alpha|0\\rangle + \\beta|1\\rangle$, and measurement is what forces one of the two. Those weights are complex numbers, so they can cancel as well as add, which is where a quantum algorithm's advantage comes from.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/qubits-and-quantum-states/what-is-a-qubit"],
     simulatorId: "bloch-sphere",
-    prerequisiteIds: ["superposition"],
+    prerequisiteIds: [],
   },
   {
     id: "quantum-gates",
     title: "Quantum Gates",
     definition:
-      "The operations a quantum circuit is built out of: each one takes a qubit's state and turns it into another, the way a classical logic gate turns bits into bits. Every quantum gate is a *unitary*, meaning it is reversible and leaves total probability at 1, which is the hard constraint that classical gates like AND do not have to obey.",
+      "The operations a quantum circuit is built out of: each one takes the state of one or a few qubits and turns it into another, the way a classical logic gate turns bits into bits. Every quantum gate is a unitary, meaning it is reversible and leaves total probability at 1, which is the hard constraint that classical gates like AND do not have to obey.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/qubits-and-quantum-states/quantum-gates"],
     simulatorId: "bloch-sphere",
@@ -148,7 +146,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "entanglement",
     title: "Entanglement",
     definition:
-      "Two or more qubits can share correlations too strong for any account in which each qubit already held a definite value of its own. Neither part then has a state by itself; only the pair does. Measuring one half sends the other nothing a distant experimenter could detect: the correlation appears only once the two sets of results are brought together and compared. Bell's theorem turns that gap into something an experiment can settle, and the correlations are the resource teleportation spends and error correction is built from.",
+      "What two or more qubits have when their joint state cannot be built by preparing each qubit separately and, at most, agreeing over a classical channel on which states to prepare. In a pure entangled pair neither qubit has a pure state of its own, and the two can show correlations too strong for any account in which each already held a definite value. Measuring one half sends the other nothing a distant experimenter could detect: the correlation appears only once the two sets of results are brought together and compared. Bell's theorem turns the gap between these correlations and any such account into something an experiment can settle, and entanglement is the resource teleportation spends and error correction is built from. A mixed state is entangled when it is not separable, meaning it is not a probabilistic mixture of product states, and some entangled mixed states violate no Bell inequality.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement"],
     simulatorId: "two-qubit-explorer",
@@ -158,7 +156,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "bell-states",
     title: "Bell States",
     definition:
-      "The four maximally entangled two-qubit states, the simplest being (|00⟩+|11⟩)/√2: neither qubit has a definite value on its own, yet measuring both always gives matching results. Testing their correlations against the CHSH inequality is the clearest experimental proof that nature isn't locally classical.",
+      "Four maximally entangled two-qubit states that together form a basis, the simplest being $(|00\\rangle+|11\\rangle)/\\sqrt{2}$. In each of the four, neither qubit has a definite value on its own, yet the two 0/1 results are perfectly linked: always matching in two of them, always opposite in the other two. Testing their correlations against the CHSH inequality is the clearest experimental evidence that no local hidden-variable account describes nature.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
@@ -172,7 +170,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "density-matrices",
     title: "Density Matrices",
     definition:
-      "The general way to write a quantum state: a matrix ρ rather than a vector, with ρ = |ψ⟩⟨ψ| reproducing an ordinary state vector and weighted sums of such terms covering everything a vector cannot. Two situations force it: a statistical mixture of possible preparations, and one half of an entangled pair considered on its own.",
+      "The general way to write a quantum state: a matrix $\\rho$ rather than a vector, with $\\rho = |\\psi\\rangle\\langle\\psi|$ reproducing an ordinary state vector and weighted sums of such terms covering everything a vector cannot. Two situations force it: a statistical mixture of possible preparations, and one half of an entangled pair considered on its own.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/entanglement-and-measurement/from-state-vectors-to-density-matrices"],
     simulatorId: "density-matrix-explorer",
@@ -182,7 +180,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-circuits",
     title: "Quantum Circuits",
     definition:
-      "One line per qubit, read left to right as time, gates as boxes where they act. The picture is the program, in every real quantum framework.",
+      "One line per qubit, read left to right as time, gates as boxes where they act. The picture is the program, in every quantum framework.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/quantum-gates-and-circuits/quantum-circuit-notation"],
     simulatorId: "circuit-builder",
@@ -204,7 +202,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "grovers-algorithm",
     title: "Grover's Algorithm",
     definition:
-      "A quantum search algorithm that finds a marked item among N unsorted possibilities in roughly √N steps, where checking them one at a time averages N/2. Each step calls an oracle that recognises the marked item, then reflects the state so that item's share of the amplitude grows; that is amplitude amplification, and the gain it buys is quadratic rather than exponential.",
+      "A quantum search algorithm that finds a marked item among $N$ unsorted possibilities in roughly $\\sqrt{N}$ steps, where checking them one at a time averages $N/2$. Each step calls an oracle that recognizes the marked item, then reflects the state so that item's share of the amplitude grows; that is amplitude amplification, and the gain it buys is quadratic rather than exponential.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/quantum-algorithms-i/grovers-algorithm-oracle-and-diffusion"],
     simulatorId: "grover-explorer",
@@ -214,7 +212,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "shors-algorithm",
     title: "Shor's Algorithm",
     definition:
-      "Reduces integer factoring to finding the period of a modular exponentiation function, then finds that period exponentially faster than any known classical algorithm using the quantum Fourier transform.",
+      "Reduces integer factoring to finding the period of a modular exponentiation function, then finds that period superpolynomially faster than any known classical algorithm using the quantum Fourier transform.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding",
@@ -240,7 +238,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-error-correction",
     title: "Quantum Error Correction",
     definition:
-      "Encodes one logical qubit across several physical qubits so that errors can be detected via syndrome measurement and corrected without ever directly measuring (and collapsing) the protected state.",
+      "Encodes one logical qubit across several physical qubits so that errors of the kinds the code covers, on few enough of those qubits, can be detected via syndrome measurement and corrected without ever directly measuring (and collapsing) the protected state.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code",
@@ -257,7 +255,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "superconducting-qubits",
     title: "Superconducting Qubits",
     definition:
-      "Qubits encoded in the quantized energy levels of a superconducting circuit built from Josephson junctions, the platform behind most of today's largest quantum processors.",
+      "Qubits encoded in the quantized energy levels of a superconducting circuit built from Josephson junctions, one of the leading platforms for today's quantum processors.",
     pillar: "quantum-hardware",
     lessonSlugs: ["quantum-hardware/physical-qubit-platforms/superconducting-qubits"],
     prerequisiteIds: ["qubit"],
@@ -275,7 +273,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "qubit-control",
     title: "Qubit Control & Readout",
     definition:
-      "Turning an abstract gate into a real microwave or laser pulse, and reading a qubit's state back out, both governed by the Rabi model of a driven two-level system.",
+      "Turning an abstract gate into a real microwave or laser pulse, which the Rabi model of a driven two-level system describes, and reading the qubit's state back out, for superconducting qubits through the state-dependent frequency of a coupled resonator.",
     pillar: "quantum-hardware",
     lessonSlugs: ["quantum-hardware/control-and-readout/control-electronics", "quantum-hardware/control-and-readout/calibration"],
     simulatorId: "rabi-explorer",
@@ -285,7 +283,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "noise-decoherence",
     title: "Noise & Decoherence",
     definition:
-      "No qubit is ever isolated. It leaks what it holds into its surroundings over timescales T1 for energy and T2 for phase, as Kraus-operator channels that shrink its Bloch vector toward a fixed point.",
+      "No qubit is ever isolated. It leaks what it holds into its surroundings, over a timescale $T_1$ for energy and $T_2$ for phase. Both are described by Kraus-operator channels acting on its Bloch vector: dephasing pulls it in toward the vertical axis, and relaxation pulls it toward the $|0\\rangle$ pole.",
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
@@ -302,7 +300,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-circuit-simulation",
     title: "Quantum Circuit Simulation",
     definition:
-      "Simulating a quantum circuit classically by tracking the full state vector, which costs 16×2ⁿ bytes and becomes intractable around 30-50 qubits. It is the technique this platform's own simulators use.",
+      "The most direct way to simulate a quantum circuit classically is to track the full state vector, which costs $16 \\times 2^n$ bytes of memory and becomes intractable somewhere between 30 and 50 qubits. Some circuits, stabilizer circuits among them, can be simulated far beyond that by other methods.",
     pillar: "quantum-software",
     lessonSlugs: ["quantum-software/simulating-quantum-systems/state-vector-simulation"],
     prerequisiteIds: ["quantum-circuits"],
@@ -311,7 +309,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "sdks-programming",
     title: "SDKs & Programming",
     definition:
-      "Real quantum software builds a circuit as data before running it: the shared pattern behind SDKs like Qiskit, Cirq, and PennyLane, and behind this platform's own QuantumCircuit class.",
+      "Real quantum software builds a circuit as data before running it: the shared pattern behind SDKs like Qiskit, Cirq, and PennyLane.",
     pillar: "quantum-software",
     lessonSlugs: [
       "quantum-software/programming-quantum-computers/quantum-sdks-overview",
@@ -327,7 +325,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "self-adjoint-operator",
     title: "Self-Adjoint Operators",
     definition:
-      "An operator that equals its own adjoint, domain included: A = A† demands that the domains of A and A† match, not merely that ⟨φ|Aψ⟩=⟨Aφ|ψ⟩ holds. The distinction is invisible for finite-dimensional matrices but essential on the infinite-dimensional spaces quantum mechanics is set in, since self-adjointness alone guarantees a genuine spectral decomposition and unitary time evolution.",
+      "An operator that equals its own adjoint, domain included: $A = A^{\\dagger}$ demands that the domains of $A$ and $A^{\\dagger}$ match, not merely that $\\langle\\varphi|A\\psi\\rangle = \\langle A\\varphi|\\psi\\rangle$ holds. The distinction is invisible for finite-dimensional matrices but essential on the infinite-dimensional spaces quantum mechanics is set in, since self-adjointness alone guarantees a genuine spectral decomposition and unitary time evolution.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness"],
     prerequisiteIds: ["wave-mechanics"],
@@ -336,7 +334,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "spectral-theorem-pvm",
     title: "Spectral Theorem (Projection-Valued Measures)",
     definition:
-      "Every self-adjoint operator can be written as an integral over its spectrum, A=∫λ dE(λ), for a unique projection-valued measure E. When the spectrum is discrete this reduces to the familiar A=Σλᵢ Pᵢ, and the same statement extends Born's rule to cover discrete and continuous spectra at once.",
+      "Every self-adjoint operator can be written as an integral over its spectrum, $A = \\int \\lambda\\, dE(\\lambda)$, for a unique projection-valued measure $E$. When the spectrum is discrete this reduces to the familiar $A = \\sum_i \\lambda_i P_i$, and the same statement extends Born's rule to cover discrete and continuous spectra at once.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators",
@@ -347,7 +345,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "clebsch-gordan-wigner-eckart",
     title: "Clebsch-Gordan Coefficients & the Wigner-Eckart Theorem",
     definition:
-      "Clebsch-Gordan coefficients give the general recipe for coupling two angular momenta j₁⊗j₂ into total-j eigenstates; the Wigner-Eckart theorem then shows any spherical tensor operator's matrix elements factor into one of these coefficients (all the angular dependence) times a single reduced matrix element, yielding selection rules like Δl=±1 from symmetry alone.",
+      "Clebsch-Gordan coefficients give the general recipe for coupling two angular momenta $j_1 \\otimes j_2$ into total-$j$ eigenstates; the Wigner-Eckart theorem then shows any spherical tensor operator's matrix elements factor into one of these coefficients (all the dependence on orientation) times a single reduced matrix element, yielding selection rules such as $\\Delta m = q$ from symmetry alone. Adding parity then gives the dipole rule $\\Delta l = \\pm 1$.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/symmetry-scattering-and-semiclassical-methods/clebsch-gordan-coefficients-and-the-wigner-eckart-theorem",
@@ -358,7 +356,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "adiabatic-theorem-berry-phase",
     title: "Adiabatic Theorem & Berry Phase",
     definition:
-      "A quantum system whose Hamiltonian changes slowly enough tracks its instantaneous eigenstate, up to a phase, provided the level it started in stays non-degenerate the whole way: slow means slow compared with the energy gap, so a gap that closes voids the theorem rather than merely weakening it. That phase splits into an ordinary dynamical part and a geometric (Berry) part that depends only on the path traced through parameter space, not on how long the path takes. For a spin-1/2 dragged around a cone it is exactly minus half the solid angle enclosed.",
+      "A quantum system whose Hamiltonian changes slowly enough tracks its instantaneous eigenstate, up to a phase, provided the level it started in stays non-degenerate the whole way: slow means slow compared with the energy gap, so a gap that closes voids the theorem rather than merely weakening it. That phase splits into an ordinary dynamical part and a geometric (Berry) part that depends only on the path traced through parameter space, not on how long the path takes. For a spin-$1/2$ aligned with a field that is carried around a cone, it is exactly minus half the solid angle enclosed.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase",
@@ -369,7 +367,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "schmidt-decomposition",
     title: "Schmidt Decomposition",
     definition:
-      "Every bipartite pure state can be written as a single sum Σₖ√λₖ|uₖ⟩|wₖ⟩ over matched orthonormal bases of each subsystem, proved via the singular value decomposition of the state's amplitude matrix. It is the theorem that explains why a pure state's two reduced density matrices always share the same nonzero eigenvalues.",
+      "Every bipartite pure state can be written as a single sum $\\sum_k \\sqrt{\\lambda_k}\\,|u_k\\rangle|w_k\\rangle$ over matched orthonormal bases of each subsystem, proved via the singular value decomposition of the state's amplitude matrix. It is the theorem that explains why a pure state's two reduced density matrices always share the same nonzero eigenvalues.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification"],
     prerequisiteIds: ["entanglement", "density-matrices"],
@@ -378,7 +376,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "trace-distance-fidelity",
     title: "Trace Distance & Fidelity",
     definition:
-      "The two standard, non-equivalent ways to measure how close two quantum states are: trace distance is exactly twice the best possible measurement's power to tell them apart (Helstrom's formula), while fidelity measures their overlap via Uhlmann's theorem; the Fuchs–van de Graaf inequalities sandwich one between bounds built from the other.",
+      "The two standard, non-equivalent ways to measure how close two quantum states are: trace distance is exactly twice the largest edge over guessing that any measurement can give when the two states are equally likely (Helstrom's formula), while fidelity measures their overlap via Uhlmann's theorem; the Fuchs–van de Graaf inequalities sandwich one between bounds built from the other.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-information-theory/trace-distance-and-fidelity"],
     prerequisiteIds: ["schmidt-decomposition", "density-matrices"],
@@ -387,7 +385,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "lindblad-master-equation",
     title: "Lindblad Master Equation",
     definition:
-      "The most general continuous-time differential equation generating valid (completely positive, trace-preserving) Markovian open-system dynamics, dρ/dt=−i[H,ρ]+Σₖ(LₖρLₖ†−½{Lₖ†Lₖ,ρ}). It is the generator underneath discrete noise channels like amplitude damping, and the T2≤2T1 bound follows directly from it.",
+      "The most general continuous-time differential equation generating valid (completely positive, trace-preserving) Markovian open-system dynamics, $d\\rho/dt = -i[H,\\rho] + \\sum_k \\left(L_k \\rho L_k^{\\dagger} - \\{L_k^{\\dagger} L_k, \\rho\\}/2\\right)$. It is the generator underneath discrete noise channels like amplitude damping, and for a single qubit undergoing relaxation and pure dephasing the bound $T_2 \\le 2T_1$ follows directly from it.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-information-theory/the-lindblad-master-equation"],
     prerequisiteIds: ["noise-decoherence"],
@@ -396,7 +394,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "css-stabilizer-codes",
     title: "CSS Codes & General Stabilizer Formalism",
     definition:
-      "General stabilizer codes, written [[n,k,d]] for n physical qubits encoding k logical qubits at code distance d, and the CSS construction that builds one directly from two nested classical linear codes. This is the machinery behind the Steane [[7,1,3]] code and every large-scale fault-tolerant proposal, including surface codes, extending the 3-qubit bit-flip code's syndrome idea to codes that correct arbitrary single-qubit errors.",
+      "General stabilizer codes, written $[[n,k,d]]$ for $n$ physical qubits encoding $k$ logical qubits at code distance $d$, and the CSS construction that builds one directly from two nested classical linear codes. This is the machinery behind the Steane $[[7,1,3]]$ code and most large-scale fault-tolerant proposals, including surface codes, extending the 3-qubit bit-flip code's syndrome idea to codes that correct arbitrary single-qubit errors.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism",
@@ -416,7 +414,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "hamiltonian-simulation-trotterization",
     title: "Hamiltonian Simulation & Trotterization",
     definition:
-      "Approximates e^{-iHt} for a Hamiltonian H=A+B whose pieces do not commute by alternating e^{-iAδ}e^{-iBδ} in n short steps. For bounded A and B the total error is provably bounded by (t²/2n)‖[A,B]‖, shrinking as the number of Trotter steps grows. Boundedness is load-bearing: for an unbounded pair such as p̂²/2m and V(x̂), ‖[A,B]‖ is infinite and the bound says nothing.",
+      "Approximates $e^{-iHt}$ for a Hamiltonian $H = A+B$ whose pieces do not commute by alternating $e^{-iA\\delta}e^{-iB\\delta}$ in $n$ short steps of length $\\delta = t/n$. For bounded $A$ and $B$ the total error is provably bounded by $(t^2/2n)\\,\\|[A,B]\\|$, shrinking as the number of Trotter steps grows. Boundedness is load-bearing: for an unbounded pair such as $\\hat p^2/2m$ and $V(\\hat x)$, $\\|[A,B]\\|$ is infinite and the bound says nothing.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization",
@@ -427,7 +425,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-walks",
     title: "Quantum Walks",
     definition:
-      "A coin-and-conditional-shift quantum analogue of a random walk that spreads ballistically (∝t) rather than diffusively (∝√t), a direct consequence of its momentum-space dispersion relation having a bounded, nonzero group velocity; continuous-time quantum walks on a graph are exactly Hamiltonian simulation of that graph's adjacency matrix.",
+      "A quantum analogue of a random walk, built from a coin qubit and a conditional shift. On a line, with the same Hadamard coin at every site and step, it spreads ballistically ($\\propto t$) rather than diffusively ($\\propto \\sqrt{t}$), because its momentum-space dispersion relation has a bounded, nonzero group velocity. Continuous-time quantum walks on a graph are exactly Hamiltonian simulation of that graph's adjacency matrix.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/advanced-algorithms-and-complexity/quantum-walks"],
     prerequisiteIds: ["hamiltonian-simulation-trotterization"],
@@ -436,7 +434,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "barren-plateaus",
     title: "Barren Plateaus",
     definition:
-      "Averaged over random parameter initializations a variational circuit's gradient has zero mean, and for sufficiently deep, expressive ansätze measured against a global cost function its variance shrinks exponentially in qubit count (a concentration-of-measure effect). That is the reason gradient-based training of large variational circuits can stall even when nothing else is wrong.",
+      "For deep, random-like variational circuits, the gradient averaged over random parameter initializations is zero and its variance shrinks exponentially in qubit count (a concentration-of-measure effect). A cost function that measures every qubit at once suffers this even in shallow circuits. Either way the gradient becomes too small to estimate from a practical number of shots, so training a large variational circuit can stall even when nothing else is wrong.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability",
@@ -450,7 +448,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "povms-generalized-measurement",
     title: "POVMs & Generalized Measurement",
     definition:
-      "A POVM {E_i} generalizes projective measurement to any set of positive semi-definite operators summing to the identity, allowing more outcomes than the Hilbert space's dimension and provably optimal state discrimination that no projective measurement can match; Naimark's theorem shows every POVM is secretly a projective measurement on a larger system plus an ancilla.",
+      "What a measurement can do once its outcomes may outnumber the Hilbert space's dimension. Two non-orthogonal pure states can be told apart with no wrong answers, at the cost of sometimes getting no answer (unambiguous discrimination), and for equally likely states no projective measurement does as well. When the aim is the lowest error rate instead, the best measurement (Helstrom's) is projective. Naimark's theorem shows that every POVM is a projective measurement on a larger system that includes an ancilla.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/povms-and-generalized-measurement"],
     prerequisiteIds: ["measurement", "density-matrices", "spectral-theorem-pvm"],
@@ -459,7 +457,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "stinespring-dilation",
     title: "Stinespring Dilation",
     definition:
-      "Every completely positive trace-preserving channel arises from a unitary on system-plus-environment followed by discarding the environment, E(ρ)=Tr_E[U(ρ⊗|0⟩⟨0|_E)U†]; Kraus operators are literally the blocks of that unitary, and Kraus-representation non-uniqueness is exactly the residual freedom to rotate the environment's readout basis.",
+      "Every completely positive trace-preserving channel arises from a unitary on system-plus-environment followed by discarding the environment, $N(\\rho) = \\mathrm{Tr}_E[U(\\rho \\otimes |0\\rangle\\langle 0|_E)U^{\\dagger}]$; Kraus operators are literally the blocks of that unitary, and Kraus-representation non-uniqueness is exactly the residual freedom to rotate the environment's readout basis.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification"],
     prerequisiteIds: ["povms-generalized-measurement", "density-matrices", "schmidt-decomposition"],
@@ -468,7 +466,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "data-processing-inequality",
     title: "Data-Processing Inequality",
     definition:
-      "Quantum relative entropy can only shrink under any physical channel, S(N(ρ)‖N(σ)) ≤ S(ρ‖σ), forcing the corollary that mutual information between two systems can never increase when one side is processed by a channel, I(A:B) ≥ I(A:B'); this is the quantitative reason LOCC cannot increase entanglement and underlies QKD eavesdropper-information bounds.",
+      "Quantum relative entropy can never grow under a physical channel $N$, $S(N(\\rho)\\|N(\\sigma)) \\le S(\\rho\\|\\sigma)$, so mutual information cannot increase when one side alone is processed: $I(A:B') \\le I(A:B)$. It underlies bounds on what a QKD eavesdropper can learn. It says nothing of the kind about LOCC as a whole, since a classical message between the two sides can raise $I(A:B)$.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/the-data-processing-inequality"],
     prerequisiteIds: ["stinespring-dilation", "density-matrices"],
@@ -477,7 +475,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "entanglement-distillation-typical-subspaces",
     title: "Entanglement Distillation & Typical Subspaces",
     definition:
-      "A protocol that converts many weakly entangled pairs into fewer near-perfect Bell pairs using only local operations and classical communication (LOCC). Given n copies of a partially-entangled pure state whose reduced density matrix on one side is ρ, almost all the probability weight concentrates on a typical subspace of dimension ≈2^(nS(ρ)); projecting onto it and relabeling (entanglement concentration) distills ≈nS(ρ) near-perfect Bell pairs, giving entanglement entropy an operational, protocol-defined meaning.",
+      "A protocol that converts many weakly entangled pairs into fewer near-perfect Bell pairs using only local operations and classical communication (LOCC). Some entangled mixed states cannot be distilled at all. Given $n$ copies of a partially-entangled pure state whose reduced density matrix on one side is $\\rho$, almost all the probability weight concentrates on a typical subspace of dimension $\\approx 2^{nS(\\rho)}$. Alice and Bob reach it by measuring only the type (for qubits, how many are in one basis state), which leaves an exactly maximally entangled state; relabeling that (entanglement concentration) distills $\\approx nS(\\rho)$ Bell pairs for large $n$, giving entanglement entropy an operational, protocol-defined meaning.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/entanglement-distillation-and-typical-subspaces"],
     prerequisiteIds: ["schmidt-decomposition", "entanglement", "data-processing-inequality"],
@@ -486,7 +484,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-channel-capacity",
     title: "Quantum Channel Capacity (Holevo, HSW & LSD)",
     definition:
-      "A channel's classical capacity is the regularized Holevo quantity (HSW theorem) while its quantum capacity is the regularized coherent information (LSD theorem); the two can differ dramatically, letting a channel carry classical bits reliably long after its coherent information, and hence any ability to carry quantum information, has hit zero.",
+      "A channel's classical capacity is the regularized Holevo quantity (HSW theorem) while its quantum capacity is the regularized coherent information (LSD theorem); the two can differ dramatically, letting a channel carry classical bits reliably long after its quantum capacity, which counts what it can carry without help from classical messages or a second channel, has hit zero.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/capstone-what-can-be-sent-through-noise"],
     prerequisiteIds: [
@@ -502,7 +500,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "block-encoding-lcu",
     title: "Block Encoding & Linear Combination of Unitaries",
     definition:
-      "Embeds an arbitrary matrix A (not necessarily unitary, ‖A‖≤1) as the top-left ancilla-|0⟩ sub-block of a larger unitary U; the LCU construction builds one explicitly for any A=Σᵢαᵢ Uᵢ via a PREPARE–SELECT–PREPARE† circuit, making it the modern universal input model for quantum linear algebra.",
+      "Embeds an arbitrary matrix $A$ (not necessarily unitary, $\\|A\\| \\le 1$) as the top-left ancilla-$|0\\rangle$ sub-block of a larger unitary $U$; for any $A = \\sum_i \\alpha_i U_i$ with $\\alpha_i > 0$, the LCU construction builds one for $A/\\|\\alpha\\|_1$ from a PREPARE–SELECT–PREPARE$^{\\dagger}$ circuit, making it the modern universal input model for quantum linear algebra.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries"],
     prerequisiteIds: ["quantum-gates", "quantum-circuits", "hamiltonian-simulation-trotterization"],
@@ -511,7 +509,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-signal-processing",
     title: "Quantum Signal Processing (QSP)",
     definition:
-      "Computes a polynomial of a number x on a quantum computer using only one qubit. Alternating the fixed rotation W(x) = e^{i·arccos(x)·X}, whose angle encodes the signal x, with tunable phase gates e^{iφZ} yields a unitary whose top-left entry is a controllable polynomial P(x) of degree ≤d, and any polynomial meeting the degree, parity, and boundedness conditions is achievable by choosing the phases alone.",
+      "Computes a polynomial of a number $x$ on a quantum computer using only one qubit. Alternating the fixed rotation $W(x) = e^{i\\,\\mathrm{arccos}(x) X}$, whose angle encodes the signal $x$, with tunable phase gates $e^{i\\varphi Z}$ yields a unitary whose top-left entry is a controllable polynomial $P(x)$ of degree $\\le d$, and a polynomial meeting the degree, parity, and boundedness conditions is achievable by choosing the phases alone when it also satisfies a completeness condition: $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ for a suitable polynomial $Q$.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/quantum-signal-processing"],
     prerequisiteIds: ["block-encoding-lcu", "phase-interference"],
@@ -520,7 +518,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-singular-value-transformation",
     title: "Quantum Singular Value Transformation (QSVT)",
     definition:
-      "Generalizes quantum signal processing from a single signal qubit to an entire block-encoded matrix by alternating the block-encoding unitary with projector-controlled phase rotations, applying one chosen polynomial P simultaneously to every singular value of A; now understood to unify Grover's algorithm, Hamiltonian simulation, and linear-systems solving as special cases of one construction.",
+      "Generalizes quantum signal processing from a single signal qubit to an entire block-encoded matrix by alternating the block-encoding unitary with projector-controlled phase rotations, applying one chosen polynomial $P$, of definite parity and no larger than 1 in size on $[-1,1]$, simultaneously to every singular value of $A$; now understood to unify Grover's algorithm, Hamiltonian simulation, and linear-systems solving as special cases of one construction.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/the-quantum-singular-value-transformation"],
     prerequisiteIds: ["quantum-signal-processing", "block-encoding-lcu", "hamiltonian-simulation-trotterization"],
@@ -529,7 +527,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "amplitude-estimation-qpe-free",
     title: "Amplitude Estimation (QPE-Free)",
     definition:
-      "Estimates a Grover-iterate amplitude to Heisenberg-limited O(1/ε) precision, quadratically better than classical Monte Carlo's O(1/ε²), using only a classical schedule of plain Grover-iterate depths combined by maximum likelihood, matching the original phase-estimation-based algorithm's scaling without its wide coherent ancilla register or QFT.",
+      "Estimates a Grover-iterate amplitude to precision $\\varepsilon$ with $O(1/\\varepsilon)$ uses of the iterate (the Heisenberg limit), quadratically better than the $O(1/\\varepsilon^2)$ samples classical Monte Carlo needs, using only plain Grover-iterate runs at classically chosen depths and classical post-processing (maximum likelihood, or an iteratively narrowed confidence interval), matching the original phase-estimation-based algorithm's scaling without its wide coherent ancilla register or QFT. The iterative version is proven to do so up to a doubly logarithmic factor; for maximum likelihood the support is a Cramér-Rao argument and simulations.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/amplitude-estimation-without-phase-estimation"],
     prerequisiteIds: ["grovers-algorithm", "quantum-fourier-transform"],
@@ -538,7 +536,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-linear-systems-qsvt",
     title: "Quantum Linear Systems via QSVT",
     definition:
-      "Applies QSVT with a polynomial approximating 1/x (regularized away from the block encoding's smallest singular value) to produce a quantum state proportional to A⁻¹|b⟩, the modern successor to HHL; the speedup is real but conditional on A being well-conditioned, efficiently block-encodable, |b⟩ being efficiently preparable, and the desired output being a small readout rather than the full solution vector.",
+      "Applies QSVT with a polynomial approximating a rescaled $1/x$ (regularized away from the block encoding's smallest singular value) to produce a quantum state proportional to $A^{-1}|b\\rangle$, the modern successor to HHL; the speedup is real but conditional on $A$ being well-conditioned, efficiently block-encodable, $|b\\rangle$ being efficiently preparable, and the desired output being a small readout rather than the full solution vector.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems"],
     prerequisiteIds: ["quantum-singular-value-transformation"],
@@ -550,7 +548,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "surface-code-lattice",
     title: "Surface Codes (Explicit Lattice Construction)",
     definition:
-      "A topological stabilizer code built by placing physical qubits on a 2D lattice with local vertex (Z-type) and face (X-type) stabilizers, so every check touches only a few physically-adjacent qubits; a distance-d patch encodes one logical qubit whose X̄/Z̄ operators are Pauli strings running between opposite lattice boundaries, with code distance equal to the shortest such string.",
+      "A topological stabilizer code built by placing physical qubits on a 2D lattice with local vertex (Z-type) and face (X-type) stabilizers, so every check touches only a few physically-adjacent qubits; a distance-$d$ patch encodes one logical qubit whose $\\bar X$ and $\\bar Z$ operators are Pauli strings running between opposite lattice boundaries, with code distance equal to the shortest such string.",
     pillar: "apex",
     lessonSlugs: [
       "apex/fault-tolerance-frontiers/surface-codes-in-depth",
@@ -562,7 +560,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "mwpm-decoding",
     title: "Syndrome Decoding & Minimum-Weight Matching",
     definition:
-      "Reads a surface code's measured syndrome (which stabilizers flipped) and infers the most likely physical error by building a weighted graph of syndrome 'defects' and finding a minimum-weight perfect matching between them; below a threshold physical error rate p_th, the resulting logical error rate falls exponentially with code distance d, roughly as (p/p_th)^((d+1)/2).",
+      "Reads a surface code's measured syndrome (which stabilizers flipped) and infers a likely physical error by building a weighted graph of syndrome 'defects' and finding a minimum-weight perfect matching between them. For independent errors of one type, with weights set from their probabilities, the matching is the single most probable error with that syndrome. Below a threshold physical error rate $p_{\\text{th}}$, the resulting logical error rate falls exponentially with code distance $d$, roughly as $(p/p_{\\text{th}})^{(d+1)/2}$.",
     pillar: "apex",
     lessonSlugs: [
       "apex/fault-tolerance-frontiers/decoding-surface-codes",
@@ -574,7 +572,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "magic-state-distillation",
     title: "Magic-State Distillation",
     definition:
-      "The Eastin-Knill theorem rules out a *universal* transversal gate set on any error-detecting code, and on a 2D topological code like the surface code the Bravyi-König theorem confines every locality-preserving logical gate to the Clifford group. Universal fault-tolerant computation therefore injects a non-Clifford 'magic state' via a Clifford-only teleportation-style circuit; distillation protocols (e.g. 15-to-1) consume many noisy copies to output fewer copies at cubically suppressed error, making the injected resource affordable.",
+      "The Eastin-Knill theorem rules out a universal transversal gate set on any error-detecting code, and on a 2D topological code like the surface code the Bravyi-König theorem confines every locality-preserving logical gate to the Clifford group. Universal fault-tolerant computation therefore injects a non-Clifford 'magic state' via a Clifford-only teleportation-style circuit; distillation protocols (e.g. 15-to-1) consume many noisy copies to output fewer copies at cubically suppressed error, making the injected resource affordable.",
     pillar: "apex",
     lessonSlugs: [
       "quantum-computing/quantum-gates-and-circuits/universal-quantum-computation",
@@ -587,7 +585,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-threshold-theorem",
     title: "The Quantum Threshold Theorem",
     definition:
-      "Proves that if the physical error rate per gate sits below a constant threshold p_th, recursively concatenating (or scaling up) a quantum error-correcting code drives the logical error rate arbitrarily close to zero at only polylogarithmic qubit overhead in the target precision. The standard proof also assumes faults are local and close to independent, which is why a correlated source such as crosstalk cannot be cleared simply by checking its rate against p_th. It is the theorem that turned fault-tolerant quantum computing from a theoretical possibility into a scalable engineering target.",
+      "Proves that if the physical error rate per gate sits below a constant threshold $p_{\\text{th}}$, recursively concatenating (or scaling up) a quantum error-correcting code drives the logical error rate arbitrarily close to zero at only polylogarithmic qubit overhead in the target precision. The standard proof also assumes faults are local and close to independent, which is why a correlated source such as crosstalk cannot be cleared simply by checking its rate against $p_{\\text{th}}$. It is the theorem that turned fault-tolerant quantum computing from a theoretical possibility into a scalable engineering target.",
     pillar: "apex",
     lessonSlugs: [
       "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
@@ -603,7 +601,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "qma-quantum-verification",
     title: "QMA & Quantum Verification",
     definition:
-      "QMA (Quantum Merlin-Arthur) is the quantum analogue of NP: a language is in QMA if YES instances have some polynomial-size quantum witness accepted with probability ≥2/3 by a polynomial-time verifier circuit, while every possible witness for a NO instance is accepted with probability ≤1/3. The obvious way to amplify that gap is to send several independent copies of the witness, because no-cloning means a quantum witness cannot be duplicated the way a classical certificate can; Marriott and Watrous later showed the gap can in fact be amplified from a single copy.",
+      "QMA (Quantum Merlin-Arthur) is the quantum analogue of NP: a language is in QMA if YES instances have some polynomial-size quantum witness accepted with probability $\\ge 2/3$ by a polynomial-time verifier circuit, while every possible witness for a NO instance is accepted with probability $\\le 1/3$. The obvious way to amplify that gap is to send several independent copies of the witness, because no-cloning means a quantum witness cannot be duplicated the way a classical certificate can; Marriott and Watrous later showed the gap can in fact be amplified from a single copy.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/qma-and-quantum-verification"],
     prerequisiteIds: ["bqp-oracle-complexity"],
@@ -612,7 +610,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "local-hamiltonian-problem",
     title: "The Local Hamiltonian Problem",
     definition:
-      "The k-Local Hamiltonian problem asks whether a Hamiltonian built from polynomially many terms, each acting on at most a constant k qubits, has ground-state energy below one threshold or above another, given an inverse-polynomial promise gap. It is QMA-complete (Kitaev's theorem, via a 'history state' reduction), making it the quantum analogue of Cook-Levin's NP-completeness of 3-SAT, with hardness surviving down to 2-local terms and physically realistic 2D lattice models.",
+      "The $k$-Local Hamiltonian problem asks whether a Hamiltonian built from polynomially many terms, each acting on at most a constant $k$ qubits, has ground-state energy below one threshold or above another, given an inverse-polynomial promise gap. It is QMA-complete (Kitaev's theorem, via a 'history state' reduction), making it the quantum analogue of Cook-Levin's NP-completeness of 3-SAT, with hardness surviving down to 2-local terms and physically realistic 2D lattice models.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/the-local-hamiltonian-problem"],
     // Nothing in the QMA-completeness statement uses Trotterization; what it
@@ -626,7 +624,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-query-lower-bound-methods",
     title: "Quantum Query Lower-Bound Methods",
     definition:
-      "The quantum adversary method (Ambainis) and the polynomial method (Beals-Buhrman-Cleve-Mosca-de Wolf) are two structurally independent techniques for proving unconditional lower bounds on quantum query complexity. One tracks a distinguishability progress measure across hard instance pairs, the other shows a quantum algorithm's acceptance probability is a low-degree polynomial in the oracle bits, and both independently establish the identical Θ(√N) optimality bound for Grover's search.",
+      "The quantum adversary method (Ambainis) and the polynomial method (Beals-Buhrman-Cleve-Mosca-de Wolf) are two structurally independent techniques for proving unconditional lower bounds on quantum query complexity. One tracks a distinguishability progress measure across hard instance pairs, the other shows a quantum algorithm's acceptance probability is a low-degree polynomial in the oracle bits, and both independently establish the $\\Omega(\\sqrt{N})$ lower bound that makes Grover's search optimal.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/query-complexity-and-lower-bounds"],
     prerequisiteIds: ["bqp-oracle-complexity", "grovers-algorithm"],
@@ -638,7 +636,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "matrix-product-states",
     title: "Tensor Networks & Matrix Product States",
     definition:
-      "Represents an n-qubit state exactly as a chain of small tensors linked by bond indices, built via repeated SVD across each cut; the bond dimension at a cut equals the Schmidt rank there, so an area-law state (entanglement entropy bounded independent of system size) admits an MPS whose bond dimension never has to grow, making it classically tractable.",
+      "A matrix product state, the chain-shaped kind of tensor network, writes an $n$-qubit state as one tensor per qubit, linked by bond indices and built via repeated SVD across each cut; the bond dimension at a cut then equals the Schmidt rank there. This is exact, but for a general state the tensors toward the middle of the chain are exponentially large. When the Schmidt values fall off quickly, as in the ground states of gapped one-dimensional systems, a small bond dimension is enough for high accuracy, which makes such states classically tractable.",
     pillar: "apex",
     lessonSlugs: ["apex/simulation-and-compilation-frontiers/tensor-networks-and-matrix-product-states"],
     prerequisiteIds: ["schmidt-decomposition", "entanglement"],
@@ -656,7 +654,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "clifford-t-synthesis",
     title: "Clifford+T Synthesis & T-Count",
     definition:
-      "Compiling an arbitrary single-qubit unitary into a finite Clifford+T sequence to precision ε costs a T-count that depends heavily on the synthesis algorithm: generic Solovay-Kitaev synthesis scales as O(log^c(1/ε)) for a construction-dependent constant c, while number-theoretic algorithms like Ross-Selinger exploit the ring ℤ[1/√2, i] to reach near-optimal, ~3-4·log₂(1/ε) T-count for the structured Rz(θ) family, a gap of orders of magnitude at realistic precision.",
+      "Compiling an arbitrary single-qubit unitary into a finite Clifford+T sequence to precision $\\varepsilon$ costs a T-count that depends heavily on the synthesis algorithm: generic Solovay-Kitaev synthesis scales as $O(\\log^c(1/\\varepsilon))$ for a construction-dependent constant $c$, while number-theoretic algorithms like Ross-Selinger exploit the ring $\\mathbb{Z}[1/\\sqrt{2}, i]$ to reach a near-optimal T-count, about 3 times $\\log_2(1/\\varepsilon)$ for a typical angle and 4 times in the worst case, for the structured $R_z(\\theta)$ family, a gap of orders of magnitude at realistic precision.",
     pillar: "apex",
     lessonSlugs: ["apex/simulation-and-compilation-frontiers/clifford-t-synthesis-and-resource-counting"],
     prerequisiteIds: ["quantum-gates", "quantum-error-correction"],
@@ -686,7 +684,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-advantage-claims",
     title: "Evaluating Quantum Advantage Claims",
     definition:
-      "A five-question checklist for turning a 'quantum advantage/supremacy' headline into a set of separately checkable technical claims: what the specific task was, whether the classical comparison used the best known classical algorithm, whether the claimed classical hardness rests on an unconditional proof or an unproven complexity assumption, whether the task structurally avoids both known efficient-classical-simulation loopholes, and whether it is practically useful or merely engineered to be hard.",
+      "A five-question checklist for turning a 'quantum advantage/supremacy' headline into a set of separately checkable technical claims: what the specific task was, whether the classical comparison used the best known classical algorithm, whether the claimed classical hardness rests on an unconditional proof or an unproven complexity assumption, whether the task structurally avoids two common routes to efficient classical simulation (stabilizer circuits, and low entanglement), and whether it is practically useful or merely engineered to be hard.",
     pillar: "apex",
     lessonSlugs: [
       "apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims",
@@ -696,150 +694,14 @@ export const CONCEPT_NODES: ConceptNode[] = [
   },
 ];
 
-export type ConceptNodeLayout = ConceptNode & {
-  x: number;
-  y: number;
-  /** Longest-path depth from a root (no-prerequisite) concept, via Kahn's algorithm. */
-  depth: number;
-};
-
-export type ConceptGraph = {
-  nodes: ConceptNodeLayout[];
-  edges: { from: string; to: string }[];
-  width: number;
-  height: number;
-};
-
-const PILLAR_ORDER: Pillar[] = PILLARS.map((pillar) => pillar.slug);
-
-const COLUMN_WIDTH = 620;
-const ROW_HEIGHT = 160;
-const NODE_GAP_X = 160;
-// Must match ConceptMapExplorer.tsx's NODE_WIDTH, used here only to pad the
-// graph's bounding box so a rendered node's edges never clip outside it.
-const NODE_WIDTH = 152;
-const MARGIN_X = 140;
-const MARGIN_Y = 100;
-
-/**
- * Computes a deterministic, non-force-directed layout for `CONCEPT_NODES`:
- * x is the concept's pillar (one column per pillar, six of them), y is its longest-path depth
- * in the prerequisite DAG (computed via Kahn's algorithm: concepts with no
- * prerequisites sit at the top, deeper concepts sit lower). No layout
- * library or force simulation involved.
- */
-export function buildConceptGraph(): ConceptGraph {
-  const byId = new Map(CONCEPT_NODES.map((node) => [node.id, node]));
-
-  // Kahn's algorithm over the "prerequisite -> concept" edges, relaxing a
-  // longest-path depth as each node's indegree reaches zero.
-  const indegree = new Map<string, number>();
-  const dependents = new Map<string, string[]>();
-  const depth = new Map<string, number>();
-
-  for (const node of CONCEPT_NODES) {
-    const validPrereqs = node.prerequisiteIds.filter((id) => byId.has(id));
-    indegree.set(node.id, validPrereqs.length);
-    depth.set(node.id, 0);
-    for (const prereqId of validPrereqs) {
-      if (!dependents.has(prereqId)) dependents.set(prereqId, []);
-      dependents.get(prereqId)!.push(node.id);
-    }
-  }
-
-  const queue: string[] = CONCEPT_NODES.filter((node) => indegree.get(node.id) === 0).map((node) => node.id);
-  const order: string[] = [];
-
-  while (queue.length > 0) {
-    const id = queue.shift()!;
-    order.push(id);
-    for (const dependentId of dependents.get(id) ?? []) {
-      depth.set(dependentId, Math.max(depth.get(dependentId)!, depth.get(id)! + 1));
-      const remaining = indegree.get(dependentId)! - 1;
-      indegree.set(dependentId, remaining);
-      if (remaining === 0) queue.push(dependentId);
-    }
-  }
-  // Any node not reached (a cycle, which shouldn't happen with hand-authored
-  // data) keeps its default depth of 0 rather than being dropped.
-
-  // Group nodes by (pillar, depth) to spread siblings horizontally within
-  // their column instead of stacking them on top of each other.
-  const groups = new Map<string, string[]>();
-  for (const node of CONCEPT_NODES) {
-    const key = `${node.pillar}:${depth.get(node.id)}`;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(node.id);
-  }
-
-  // Sibling spreading (`offset` below) can push a node's raw x left of 0
-  // within its column, so the true bounding box's left edge isn't at x=0, so
-  // track the real min/max here rather than assuming it, otherwise the
-  // leftmost node(s) render partially outside `width`, and any viewport
-  // centered on `[0, width]` clips them (this was a real, visible bug: the
-  // "Qubit" node was cropped on initial map load).
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let maxY = 0;
-
-  const rawNodes = CONCEPT_NODES.map((node) => {
-    const nodeDepth = depth.get(node.id) ?? 0;
-    const columnIndex = Math.max(0, PILLAR_ORDER.indexOf(node.pillar));
-    const groupKey = `${node.pillar}:${nodeDepth}`;
-    const group = groups.get(groupKey)!;
-    const indexInGroup = group.indexOf(node.id);
-    const offset = (indexInGroup - (group.length - 1) / 2) * NODE_GAP_X;
-
-    const x = MARGIN_X + columnIndex * COLUMN_WIDTH + COLUMN_WIDTH / 2 + offset;
-    const y = MARGIN_Y + nodeDepth * ROW_HEIGHT;
-
-    minX = Math.min(minX, x);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-
-    return { ...node, x, y, depth: nodeDepth };
-  });
-
-  // Shift everything so the leftmost node's left edge (accounting for its
-  // half-width) lands exactly at MARGIN_X, and re-derive `width` from the
-  // shifted, true right edge. Both now bound every node.
-  const shiftX = -minX + NODE_WIDTH / 2 + MARGIN_X;
-  const nodes: ConceptNodeLayout[] = rawNodes.map((node) => ({ ...node, x: node.x + shiftX }));
-
-  const edges: { from: string; to: string }[] = [];
-  for (const node of CONCEPT_NODES) {
-    for (const prereqId of node.prerequisiteIds) {
-      if (byId.has(prereqId)) edges.push({ from: prereqId, to: node.id });
-    }
-  }
-
-  return {
-    nodes,
-    edges,
-    width: maxX + shiftX + NODE_WIDTH / 2 + MARGIN_X,
-    height: maxY + MARGIN_Y,
-  };
-}
-
-export function getConcept(id: string): ConceptNode | undefined {
-  return CONCEPT_NODES.find((node) => node.id === id);
-}
-
 /**
  * The full prerequisite chain leading to `id`: every concept you have to
  * understand first, ordered so that each entry's own prerequisites appear
  * before it (roots first), followed by `id` itself last.
  *
- * This is the single most useful question a dependency graph can answer for
- * someone new ("what do I need to learn before this?"), so it lives here as
- * a pure function rather than inside the map component: `/map`'s graph uses
- * it to highlight the chain, and `ConceptDetailPanel` renders it as an
- * ordered, clickable route.
- *
  * Post-order depth-first search, which yields a valid topological order for
- * a DAG. Unknown prerequisite ids are skipped (matching `buildConceptGraph`,
- * which also drops edges to ids that don't exist) and the `visiting` set
- * makes it terminate even if hand-authored data ever introduced a cycle.
+ * a DAG. Unknown prerequisite ids are skipped and the `visiting` set makes it
+ * terminate even if hand-authored data ever introduced a cycle.
  * Returns `[]` for an id that isn't on the map at all.
  */
 export function getPrerequisitePath(id: string): ConceptNode[] {

@@ -1,29 +1,15 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { BornRuleArrow } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/probability-and-quantum-states"
 );
 
-export const workedExampleCPlus = 0.6;
-export const workedExampleCMinus = 0.8;
-export const workedExamplePPlus = workedExampleCPlus ** 2;
-export const workedExamplePMinus = workedExampleCMinus ** 2;
-
-export const bornRuleCMinus = (cPlusPercent) => Math.sqrt(1 - (cPlusPercent / 100) ** 2);
-export const bornRuleFrame = (cPlusPercent) => ({
-  paramLabel: `c₊ = ${(cPlusPercent / 100).toFixed(2)}, c₋ = ${bornRuleCMinus(cPlusPercent).toFixed(2)}`,
-  bars: [
-    { label: "P(+1)", value: (cPlusPercent / 100) ** 2 },
-    { label: "P(-1)", value: bornRuleCMinus(cPlusPercent) ** 2 }
-  ]
-});
-
 export const lessonMeta = {
   title: "Probability and Quantum States",
   description:
-    "The postulates that connect all of this course's linear algebra to physical predictions: states as unit vectors, observables as Hermitian operators, the Born rule, and expectation values, with every consistency check derived rather than assumed.",
+    "The rules that turn linear algebra into predictions: unit vectors, Hermitian operators and the Born rule.",
   course: "mathematical-foundations",
   module: "probability-and-quantum-states",
   order: 1,
@@ -38,57 +24,61 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Where the algebra starts predicting">
-  Everything so far has been linear algebra: true, but not yet about
-  anything. Four postulates turn it into predictions a laboratory can
-  check.
+  Prepare many systems in the same state, one whose overlaps with two
+  eigenvectors are 0.6 and 0.8, and measure each one. About 36% of them give
+  one outcome and about 64% the other. Three postulates turn linear algebra
+  into predictions like that, which a laboratory can check.
 </LessonHook>
 
-## Nine lessons of mathematics, now aimed at something
+## From linear algebra to predictions
 
-Nine lessons of linear algebra have built unit vectors, inner products,
-Hermitian and unitary operators, eigenvalues, and tensor products. None of
-that, by itself, is physics. It's mathematics that happens to be useful
-for physics. This lesson supplies the missing piece: the specific
-postulates that connect the mathematics to actual, checkable predictions
-about what an experiment will show.
+Unit vectors, inner products, Hermitian and unitary operators, eigenvalues
+and tensor products are mathematics that happens to be useful for physics,
+and none of them is physics by itself. The postulates below connect them to
+checkable predictions about what an experiment will show.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Max_Born.jpg"
+  src="/images/photos/max-born.webp"
+  width={500}
+  height={667}
   alt="Formal black-and-white portrait photograph of Max Born"
-  caption="Max Born, who proposed the probabilistic interpretation of the quantum state that gives this lesson's Born rule its name."
+  caption="Max Born, who proposed the probabilistic interpretation of the quantum state. The Born rule is named after him."
+  title="Max Born"
   credit="Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Max_Born.jpg"
   license="Public domain"
+  changes="resized"
+  className="max-w-72"
 />
 
-## Where every earlier lesson was heading
+## States, observables and outcomes
 
-Every earlier lesson in this course quietly built toward one destination:
-a state is a unit vector; an <Term id="observable">observable</Term> is a Hermitian operator; a
-measurement outcome is one of that operator's eigenvalues; and the
-*probability* of getting a particular outcome comes from how much the
-state "overlaps" with the corresponding eigenvector. Every piece of that
-sentence is a lesson you've already done the work for.
+A state is a unit vector, an <Term id="observable">observable</Term> is a Hermitian
+operator, and a measurement outcome is one of that operator's eigenvalues. The
+*probability* of getting a particular outcome comes from how much the state
+"overlaps" with the corresponding eigenvector.
 
-## The four postulates, stated and connected
+## The three postulates
 
 ### Postulate 1: states are unit vectors
 
-A quantum system's state is a vector $|\psi\rangle$ with
+A quantum system's **pure state** is a vector $|\psi\rangle$ with
 $\big\||\psi\rangle\big\|=1$, in a complex <Term id="vector-space">vector space</Term> equipped with an
-inner product (a **Hilbert space**, the name for the structure built
-across this course).
+inner product and complete in its norm (a **Hilbert space**; completeness is
+automatic in finite dimensions). (One part of an entangled system, or a random mixture
+of preparations, has no such vector and needs a density matrix; this course
+stays with pure states.)
 Two states are the same if they differ only by an overall phase:
 $|\psi\rangle$ and $e^{i\alpha}|\psi\rangle$ represent the identical
-physical situation, for any real $\alpha$, a fact this lesson will
-justify below rather than just assert.
+physical situation, for any real $\alpha$, because no measurement can tell
+them apart.
 
 ### Postulate 2: observables are Hermitian operators
 
 A measurable physical quantity corresponds to a Hermitian operator $A$.
-Its possible outcomes are its eigenvalues and nothing else, guaranteed
-real by the Hermitian Operators lesson, which is the physical requirement
-that measurement outcomes be real numbers.
+Its possible outcomes are its eigenvalues and nothing else. A Hermitian
+operator's eigenvalues are real (Hermitian Operators lesson), as measurement
+outcomes have to be.
 
 ### Postulate 3 (the Born rule): outcome probabilities
 
@@ -98,9 +88,9 @@ $|\psi\rangle$, the probability of measuring outcome $\lambda_i$ is:
 
 <EquationReveal
   terms={[
-    { id: "P", symbol: "P(λᵢ)", gloss: "The probability of measuring outcome λᵢ: a number between 0 and 1." },
-    { id: "e", symbol: "⟨eᵢ|ψ⟩", gloss: "The overlap between the state ψ and the eigenvector eᵢ for outcome λᵢ, measuring how much of ψ 'points along' that outcome." },
-    { id: "mod", symbol: "| · |²", gloss: "Squared modulus, the step that turns a complex amplitude into a real, non-negative probability." },
+    { id: "P", symbol: "$P(\\lambda_i)$", gloss: "the probability of measuring outcome $\\lambda_i$: a number between 0 and 1," },
+    { id: "e", symbol: "$\\langle e_i|\\psi\\rangle$", gloss: "the overlap between the state $\\psi$ and the eigenvector $e_i$ for outcome $\\lambda_i$, measuring how much of $\\psi$ 'points along' that outcome," },
+    { id: "mod", symbol: "$|\\,\\cdot\\,|^2$", gloss: "squared modulus, the step that turns a complex amplitude into a real, non-negative probability." },
   ]}
 >
 $$
@@ -108,41 +98,59 @@ P(\lambda_i) = |\langle e_i|\psi\rangle|^2
 $$
 </EquationReveal>
 
-This is a genuine postulate: nothing in this course, or anywhere else in
-physics, derives it from more basic principles. But it isn't an arbitrary
-choice either, it's the *unique* rule consistent with everything already
-built. Expand $|\psi\rangle=\sum_i c_i|e_i\rangle$
+This course takes it as a postulate and does not derive it. Whether it
+follows from something more basic is debated, though Gleason's theorem
+shows that in three or more dimensions the only noncontextual ways to
+assign probabilities are this rule and its extension to statistical
+mixtures of states. It isn't an arbitrary choice either, because it fits
+the structure already built. Expand $|\psi\rangle=\sum_i c_i|e_i\rangle$
 where $c_i=\langle e_i|\psi\rangle$ (the completeness relation, Bra-Ket
-Formalism lesson). Total probability had better sum to $1$; check it does.
+Formalism lesson). Total probability had better come to $1$, and it does.
+
+With two outcomes and real overlaps this is Pythagoras: the two overlaps are
+the legs of a right triangle whose hypotenuse, the state, has length $1$, so
+their squares add to $1$.
+
+<InteractiveSection title="Overlaps and their squares" description="Turn the state by dragging its tip or with the slider. The legs are the overlaps with the two eigenvectors and can be negative; the two parts of the bar are their squares and cannot. Drawn for real amplitudes only.">
+  <BornRuleArrow />
+</InteractiveSection>
 
 <DerivationSteps>
-  <DerivationStep annotation="Write out the sum of Born-rule probabilities and unfold |cᵢ|² as ⟨ψ|eᵢ⟩⟨eᵢ|ψ⟩.">
+  <DerivationStep annotation="Write out the sum of Born-rule probabilities and unfold $|c_i|^2$ as $\langle\psi|e_i\rangle\langle e_i|\psi\rangle$.">
 $$
-\sum_i P(\lambda_i) = \sum_i |c_i|^2 = \sum_i \langle\psi|e_i\rangle\langle e_i|\psi\rangle
-$$
-  </DerivationStep>
-  <DerivationStep annotation="Factor ⟨ψ| and |ψ⟩ out of the sum, leaving the completeness relation standing alone in the middle.">
-$$
-\sum_i \langle\psi|e_i\rangle\langle e_i|\psi\rangle = \langle\psi|\Big(\sum_i|e_i\rangle\langle e_i|\Big)|\psi\rangle
+\begin{aligned}
+\sum_i P(\lambda_i) &= \sum_i |c_i|^2 \\
+&= \sum_i \langle\psi|e_i\rangle\langle e_i|\psi\rangle
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="The completeness relation (Bra-Ket Formalism lesson) says this sum equals the identity operator I.">
+  <DerivationStep annotation="Factor $\langle\psi|$ and $|\psi\rangle$ out of the sum, leaving the completeness relation standing alone in the middle.">
 $$
-\langle\psi|\Big(\sum_i|e_i\rangle\langle e_i|\Big)|\psi\rangle = \langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle
+\begin{aligned}
+& \sum_i \langle\psi|e_i\rangle\langle e_i|\psi\rangle \\
+&\quad = \langle\psi|\Big(\sum_i|e_i\rangle\langle e_i|\Big)|\psi\rangle
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Postulate 1 requires ‖ψ‖=1, i.e. ⟨ψ|ψ⟩=1, so the probabilities sum to 1 with nothing left over.">
+  <DerivationStep annotation="The completeness relation (Bra-Ket Formalism lesson) says this sum equals the identity operator $I$.">
+$$
+\begin{aligned}
+& \langle\psi|\Big(\sum_i|e_i\rangle\langle e_i|\Big)|\psi\rangle \\
+&\quad = \langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle
+\end{aligned}
+$$
+  </DerivationStep>
+  <DerivationStep annotation="Postulate 1 requires $\|\psi\|=1$, i.e. $\langle\psi|\psi\rangle=1$, so the probabilities sum to 1 with nothing left over.">
 $$
 \langle\psi|\psi\rangle = 1
 $$
   </DerivationStep>
 </DerivationSteps>
 
-Notice how much had to be in place for that to work: normalization from
-Postulate 1, an orthonormal eigenbasis from the Hermitian Operators
-lesson, and the completeness relation from Bra-Ket Formalism. Had any one
-of them failed, the Born rule would assign probabilities that do not sum
-to $1$, and the postulate would be dead on arrival.
+That used three things: normalization from Postulate 1, an orthonormal
+eigenbasis from the Hermitian Operators lesson, and the completeness relation
+from Bra-Ket Formalism. Without any one of them the Born rule's probabilities
+would not sum to $1$, and the postulate would fail.
 
 ### Expectation value, and why it matches $\langle\psi|A|\psi\rangle$
 
@@ -152,12 +160,16 @@ definition of "average." Substitute the <Term id="born-rule">Born rule</Term> an
 spectral decomposition:
 
 $$
-\langle A\rangle = \sum_i \lambda_i|\langle e_i|\psi\rangle|^2 = \sum_i\lambda_i\langle\psi|e_i\rangle\langle e_i|\psi\rangle = \langle\psi|\Big(\sum_i\lambda_i|e_i\rangle\langle e_i|\Big)|\psi\rangle = \langle\psi|A|\psi\rangle
+\begin{aligned}
+\langle A\rangle &= \sum_i \lambda_i|\langle e_i|\psi\rangle|^2 \\
+&= \sum_i\lambda_i\langle\psi|e_i\rangle\langle e_i|\psi\rangle \\
+&= \langle\psi|\Big(\sum_i\lambda_i|e_i\rangle\langle e_i|\Big)|\psi\rangle \\
+&= \langle\psi|A|\psi\rangle
+\end{aligned}
 $$
 
-That last expression is the "sandwich" formula stated without proof back
-in the Hermitian Operators lesson, now standing as a consequence of the
-Born rule rather than as a definition of its own.
+That last expression is the "sandwich" formula, which the Hermitian Operators
+lesson took as the definition. Here it follows from the Born rule.
 
 ### Why global phase is unobservable
 
@@ -167,50 +179,50 @@ e^{i\alpha}\langle e_i|\psi\rangle$, so
 $P(\lambda_i) = |e^{i\alpha}\langle e_i|\psi\rangle|^2 =
 |e^{i\alpha}|^2\,|\langle e_i|\psi\rangle|^2 = |\langle
 e_i|\psi\rangle|^2$, completely unchanged, because $|e^{i\alpha}|=1$
-(Complex Numbers lesson). Every prediction this framework makes depends
-only on $|\psi\rangle$ up to an overall phase, which is Postulate 1's
-claim, now justified rather than stated.
+(Complex Numbers lesson). Every prediction therefore depends on
+$|\psi\rangle$ only up to an overall phase, as Postulate 1 said.
 
 ### Measurement and collapse
 
-After a measurement yields outcome $\lambda_i$, the state becomes
-$|e_i\rangle$, the corresponding eigenvector. A repeated, immediate
-re-measurement of the same observable then gives $\lambda_i$ again with
-certainty ($P(\lambda_i)=|\langle e_i|e_i\rangle|^2=1$), matching the
-operational meaning of "the system now definitely has that value."
+In the standard textbook rule, after an ideal measurement yields outcome
+$\lambda_i$ the state becomes $|e_i\rangle$, the corresponding eigenvector.
+(Whether this "collapse" is a physical process is a matter of
+interpretation; the rule itself is what the calculations here use.) A
+repeated, immediate re-measurement of the same observable then gives
+$\lambda_i$ again with certainty
+($P(\lambda_i)=|\langle e_i|e_i\rangle|^2=1$), matching the operational
+meaning of "the system now definitely has that value."
 
-One assumption is buried in that sentence, and it is worth naming now so
-it does not have to be unlearned later: it presumes each eigenvalue
-$\lambda_i$ has exactly one eigenvector, so that naming the outcome names
-the post-measurement state uniquely. When two or more independent
+That rule assumes each eigenvalue $\lambda_i$ has exactly one eigenvector, so
+that naming the outcome names the post-measurement state uniquely. When two or more independent
 eigenvectors share an eigenvalue (a **degenerate** eigenvalue), the
 outcome no longer picks out a single vector, and the collapse rule has to
-be restated in terms of projectors onto whole eigenspaces. Everything in
-this lesson is the non-degenerate case; the Operators, Observables &
-Measurement course does the general one.
+be restated in terms of projectors onto whole eigenspaces. Here we stay with
+non-degenerate eigenvalues, and the Operators, Observables & Measurement
+course handles the general case.
 
 ### Composite systems
 
-For two systems combined via the <Term id="tensor-product">tensor product</Term> (last lesson), a joint
+For two systems combined via the <Term id="tensor-product">tensor product</Term> ([Tensor Products and Composite Systems](/lessons/quantum-mechanics/mathematical-foundations/tensor-products-and-composite-systems)), a joint
 state lives in $H_1\otimes H_2$; product states describe independent
 systems, and non-factorizable (entangled) states describe systems whose
 measurement outcomes are correlated in a way no product state can
-reproduce.
+reproduce. A fourth postulate, for dynamics, says that between measurements an
+isolated system evolves by a unitary operator. It comes in the From Classical
+to Quantum course.
 
-## Each postulate traced back to its lesson
+<PredictBeforeReveal
+  question="An observable with eigenvalues $+1$ and $-1$ is measured on a state with $\langle e_{+}|\psi\rangle = 1/2$ and $\langle e_{-}|\psi\rangle = \sqrt{3}/2$. How many times more likely is the outcome $-1$ than $+1$?"
+  options={[
+    { label: "$\\sqrt{3}$ times", value: "overlaps" },
+    { label: "$3$ times", value: "squares" },
+    { label: "$2$ times", value: "double" },
+  ]}
+  correctValue="squares"
+  explanation="$P(-1) = 3/4$ and $P(+1) = 1/4$, a ratio of 3. The overlaps differ only by a factor of $\sqrt{3}$, but a probability is a squared modulus, so the ratio gets squared too."
+/>
 
-Collect the four postulates together, each now tied to a specific earlier
-lesson: **state** equals unit vector (Vector Spaces, Inner Products);
-**observable** equals Hermitian operator (Hermitian Operators);
-**outcome** equals eigenvalue (Eigenvalues and Eigenvectors);
-**probability** equals Born rule via the spectral decomposition (this
-lesson, built on the Bra-Ket Formalism's completeness relation). Unitary
-operators (not directly a postulate here, but essential) describe how a
-state evolves *between* measurements. This short list is the mathematical
-skeleton of every calculation the rest of quantum mechanics will ask you
-to do.
-
-## Probabilities and an expectation from two overlaps
+## Example: probabilities and expectation value
 
 **A Hermitian observable has eigenvalues $+1,-1$ with eigenvectors
 $|e_+\rangle,|e_-\rangle$. A system is in state $|\psi\rangle$ with
@@ -218,43 +230,15 @@ $\langle e_+|\psi\rangle=0.6$ and $\langle e_-|\psi\rangle=0.8$ (both
 real). Find $P(+1)$, $P(-1)$, and $\langle A\rangle$, and check the two
 ways of computing $\langle A\rangle$ agree.**
 
-<PredictBeforeReveal
-  question="With ⟨e₊|ψ⟩ = 0.6 and ⟨e₋|ψ⟩ = 0.8, which outcome is more likely?"
-  options={[
-    { label: "-1 is more likely", value: "minus" },
-    { label: "Equally likely", value: "equal" },
-    { label: "+1 is more likely", value: "plus" },
-  ]}
-  correctValue="minus"
-  explanation="P(-1) = 0.8² = 0.64 beats P(+1) = 0.6² = 0.36. Squaring the amplitudes widens the gap: the overlaps differ by a factor of 1.33, the probabilities by 1.78. Eyeballing the raw overlaps gets the ranking right here, but never the probabilities themselves."
-/>
-
 $$
-P(+1) = |0.6|^2 = 0.36, \qquad P(-1)=|0.8|^2=0.64
+\begin{aligned}
+P(+1) &= |0.6|^2 = 0.36 \\
+P(-1) &= |0.8|^2 = 0.64
+\end{aligned}
 $$
 
-(Check: $0.36+0.64=1$ ✓, consistent with normalization as required.) Put
-the two outcomes side by side and the gap between them is easy to see:
-
-<BarChart
-  bars={[
-    { label: "P(+1)", value: workedExamplePPlus, caption: `${(workedExamplePPlus * 100).toFixed(0)}%` },
-    { label: "P(-1)", value: workedExamplePMinus, caption: `${(workedExamplePMinus * 100).toFixed(0)}%` },
-  ]}
-  maxValue={1}
-  ariaLabel="Two bars on a scale running to 1: P(+1) at 0.36, just over a third of full height, and P(-1) at 0.64, just under two thirds. The second is close to twice the first, and together they fill the scale exactly."
-/>
-
-The two bars sum to exactly 1, as normalization demands.
-
-<InteractiveSection title="Slide c₊, and add the two bars" description="Drag c₊ from 0 to 1. c₋ is set automatically to keep the state normalized (c₊² + c₋² = 1). Add the two bars at three or four places along the slider, including both ends, and decide from that whether the 0.6/0.8 example above was a special case or a typical one.">
-  <BarChartExplorer
-    frames={Array.from({ length: 21 }, (_, i) => bornRuleFrame(i * 5))}
-    sliderLabel="c₊ (as a percentage of its max value)"
-    ariaLabel="P(+1) and P(-1) recomputed live as c-plus varies, with c-minus set to keep the state normalized, showing the two bars always sum to 1"
-    maxValue={1}
-  />
-</InteractiveSection>
+(Check: $0.36+0.64=1$ ✓, as normalization requires. The figure under
+Postulate 3 opens on this state, at about $53^\circ$.)
 
 $$
 \langle A\rangle = (+1)(0.36) + (-1)(0.64) = -0.28
@@ -266,19 +250,20 @@ Via the sandwich formula, with $A=\lambda_+|e_+\rangle\langle e_+| +
 overlaps themselves: $c_+=\langle e_+|\psi\rangle=0.6$, $c_-=0.8$):
 
 $$
-\langle\psi|A|\psi\rangle = (0.6)^2(+1) + (0.8)^2(-1) = 0.36-0.64=-0.28
+\begin{aligned}
+\langle\psi|A|\psi\rangle &= (0.6)^2(+1) + (0.8)^2(-1) \\
+&= 0.36-0.64=-0.28
+\end{aligned}
 $$
 
-Both routes agree, as the general derivation above guarantees they must.
+Both routes agree, as the general derivation above says they must.
 
-## Amplitude against squared modulus, one last time
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Using the amplitude directly instead of its squared modulus.**
 $P(\lambda_i)=|\langle e_i|\psi\rangle|^2$, not $\langle
-e_i|\psi\rangle$ itself. This has been the single most common error
-throughout the course, and this is the lesson where it starts producing
-wrong numbers rather than just wrong notation.
+e_i|\psi\rangle$ itself. This is the most common Born-rule error.
 </Callout>
 
 <Callout type="mistake">
@@ -288,35 +273,29 @@ derived above; only the *relative* phase between terms in a
 superposition, not an overall phase on the whole state, is observable.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Using the worked example's setup, verify $P(+1)+P(-1)=1$ directly
-   (already shown above, restate the calculation in your own words).
+1. For the worked example's state, find $\langle A^2\rangle$. Would a
+   different normalized state give a different value?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The worked example has overlaps $\langle e_+|\psi\rangle = 0.6$ and
-   $\langle e_-|\psi\rangle = 0.8$, so the Born rule gives
+   $\langle A^2\rangle = 1$, for every normalized state.
+
+   The outcomes of $A^2$ are the squares of the outcomes of $A$, both equal to
+   1, so
 
    $$
-   P(+1) = |0.6|^2 = 0.36, \qquad P(-1) = |0.8|^2 = 0.64, \qquad 0.36+0.64 = 1 \checkmark
+   \begin{aligned}
+   \langle A^2\rangle &= (+1)^2(0.36) + (-1)^2(0.64) \\
+   &= P(+1)+P(-1) = 1.
+   \end{aligned}
    $$
 
-   Why it had to come out that way, rather than by arithmetic luck: the
-   eigenvectors form an orthonormal basis, so expanding
-   $|\psi\rangle = \sum_i c_i|e_i\rangle$ and computing
-   $\langle\psi|\psi\rangle$ kills every cross term and leaves
-   $\sum_i |c_i|^2$. Since $|\psi\rangle$ is normalized, that sum is 1, and
-   the $|c_i|^2$ are exactly the Born probabilities. Normalization of the state
-   *is* normalization of the probability distribution; they are one equation
-   read two ways.
-
-   Two structural points that the arithmetic hides. The check works basis by
-   basis, so a *different* observable on the same state gives a different set of
-   probabilities that also sums to 1, using the same normalization once again.
-   And $0.6+0.8 = 1.4$, not 1, which is the reminder that it is the squares and
-   never the amplitudes that are required to sum to one.
+   Another state changes how the total is split between $P(+1)$ and $P(-1)$,
+   but the total stays 1. In operator language, $A^2 = I$ here, and
+   $\langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle = 1$.
 
    </details>
 
@@ -331,50 +310,35 @@ superposition, not an overall phase on the whole state, is observable.
    |\langle e_2|\psi\rangle|^2 = \frac13.
    $$
 
-   Two routes reach it, and they agree, which is the check.
+   Three equal probabilities that sum to 1 are each $\tfrac13$, and the given
+   overlap agrees, since
+   $|\langle e_1|\psi\rangle|^2 = \left|\tfrac{1}{\sqrt3}\right|^2 = \tfrac13$.
+   The number $\tfrac{1}{\sqrt3}$ is the amplitude, and the question asks for
+   its squared modulus.
 
-   From the given overlap: $|\langle e_1|\psi\rangle|^2 = \left|\tfrac{1}{\sqrt3}\right|^2 = \tfrac13$.
-   Since all three probabilities are equal, every one of them is $\tfrac13$.
-
-   From the sum rule: three equal probabilities summing to 1 must each be
-   $\tfrac13$, without needing the first overlap at all.
-
-   The question is deliberately over-determined, and noticing that is part of
-   the answer. Being told the first overlap *and* that all three are equal *and*
-   that they sum to 1 is one fact more than the problem needs, and the redundancy
-   is what lets you verify rather than merely compute. If the stated overlap had
-   been, say, $\tfrac{1}{\sqrt2}$, the three conditions would have been mutually
-   inconsistent and the state described would not exist.
-
-   The error to avoid is answering $\tfrac{1}{\sqrt3}$, which is the
-   *amplitude*, not the probability. The question asks for
-   $|\langle e_2|\psi\rangle|^2$, and the square is already written into the
-   symbol.
+   The question gives one fact more than it needs (the first overlap, *and*
+   that all three are equal, *and* that they sum to 1). Noticing that is part of
+   the answer, because the extra fact lets you verify your result. With a stated
+   overlap of, say, $\tfrac{1}{\sqrt2}$, the three conditions would contradict
+   each other and no such state would exist.
 
    </details>
 
-3. Explain, using the derivation above, why multiplying $|\psi\rangle$ by
-   $-1$ (a special case of a global phase, $\alpha=\pi$) changes no
-   prediction at all, for probabilities and for expectation values alike.
+3. Take $|\psi\rangle = \alpha|e_1\rangle + \beta|e_2\rangle$ with $\alpha$
+   and $\beta$ real and nonzero. Does flipping the sign of the whole state
+   change any prediction? Does flipping the sign of $\beta$ alone?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because every prediction is quadratic in the state, so the phase appears once
-   with a conjugate and once without, and the two cancel.
+   Flipping the whole state changes nothing. Flipping $\beta$ alone does.
 
-   For probabilities, with $|\psi'\rangle = -|\psi\rangle$:
-
-   $$
-   P'(\lambda_i) = |\langle e_i|\psi'\rangle|^2 = |-1|^2\,|\langle e_i|\psi\rangle|^2 = |\langle e_i|\psi\rangle|^2 = P(\lambda_i).
-   $$
-
-   Every outcome probability, in every basis, is untouched. Since the
-   probabilities are all the observable content of the state, nothing further
-   could survive.
+   For the whole state, $\langle f|{-\psi}\rangle = -\langle f|\psi\rangle$
+   for any outcome vector $|f\rangle$, and the squared modulus drops the sign.
+   This is the global phase $e^{i\pi}$.
 
    For expectation values the cancellation is even more explicit, because the
-   state appears on both sides of the operator:
+   state $|\psi'\rangle = -|\psi\rangle$ appears on both sides of the operator:
 
    $$
    \langle\psi'|A|\psi'\rangle = (-1)^*(-1)\langle\psi|A|\psi\rangle = \langle\psi|A|\psi\rangle.
@@ -385,13 +349,12 @@ superposition, not an overall phase on the whole state, is observable.
    $(e^{i\alpha})^*(e^{i\alpha}) = 1$ for the expectation values. The specific
    value $\alpha = \pi$ has no special status.
 
-   The essential qualifier, and the one that stops this from being a licence to
-   discard every phase: the factor must multiply the *entire* state. A phase on
-   one term of a superposition, $\alpha|e_1\rangle - \beta|e_2\rangle$ against
-   $\alpha|e_1\rangle + \beta|e_2\rangle$, does not factor out and does not
-   cancel. It changes the probabilities in any basis that is not $\{|e_i\rangle\}$,
-   and interference is exactly that difference. Global phase is unphysical;
-   relative phase is the physics.
+   For $\beta$ alone, the probabilities in the $\{|e_1\rangle,|e_2\rangle\}$
+   basis stay $\alpha^2$ and $\beta^2$. Measure instead in the basis
+   $(|e_1\rangle \pm |e_2\rangle)/\sqrt2$. Before the flip the two
+   probabilities are $(\alpha\pm\beta)^2/2$, and after it they are
+   $(\alpha\mp\beta)^2/2$, so they have traded places. They differ because
+   $\alpha\beta \ne 0$. A relative phase is physical.
 
    </details>
 
@@ -414,16 +377,18 @@ superposition, not an overall phase on the whole state, is observable.
    so
 
    $$
-   P(+1) = P(-1) = \left|\tfrac{1}{\sqrt2}\right|^2 = \tfrac12, \qquad \langle Z\rangle = (+1)\tfrac12 + (-1)\tfrac12 = 0.
+   \begin{aligned}
+   P(+1) &= P(-1) = \left|\tfrac{1}{\sqrt2}\right|^2 = \tfrac12, \\
+   \langle Z\rangle &= (+1)\tfrac12 + (-1)\tfrac12 = 0.
+   \end{aligned}
    $$
 
-   Confirming by the sandwich:
+   The sandwich formula confirms it:
    $Z|+\rangle = \tfrac{1}{\sqrt2}(|0\rangle - |1\rangle) = |-\rangle$, and
-   $\langle+|-\rangle = 0$, so $\langle+|Z|+\rangle = 0$ $\checkmark$. Two
-   different calculations, one answer, which is the spectral decomposition and
-   the matrix sandwich agreeing as they must.
+   $\langle+|-\rangle = 0$, so $\langle+|Z|+\rangle = 0$ $\checkmark$, as the
+   spectral decomposition requires.
 
-   The parenthetical in the question is the trap being set. $|+\rangle$ *is* an
+   Watch the parenthetical in the question. $|+\rangle$ *is* an
    eigenvector, of $X$, with eigenvalue $+1$, and it is tempting to carry that
    over and answer $\langle Z\rangle = 1$ with certainty. Being an eigenstate is
    a relationship between a state and one particular observable, not a property
@@ -441,31 +406,22 @@ superposition, not an overall phase on the whole state, is observable.
 
 ## Summary
 
-- State equals unit vector; observable equals Hermitian operator; outcome
-  equals eigenvalue; probability equals Born rule, $P(\lambda_i)=|\langle
-  e_i|\psi\rangle|^2$, a postulate, verified consistent with
-  normalization via the completeness relation.
-- $\langle A\rangle=\langle\psi|A|\psi\rangle$ is derived from the Born
-  rule and the spectral decomposition, not assumed independently.
+- A state is a unit vector, an observable is a Hermitian operator, an
+  outcome is an eigenvalue, and probabilities follow the Born rule
+  $P(\lambda_i)=|\langle e_i|\psi\rangle|^2$. The rule is a postulate, and the
+  completeness relation shows it is consistent with normalization.
+- $\langle A\rangle=\langle\psi|A|\psi\rangle$ follows from the Born rule
+  and the spectral decomposition, so it is not a separate assumption.
 - Global phase is provably unobservable: every probability depends only
   on $|\langle e_i|\psi\rangle|^2$, which an overall phase factor never
   changes.
 - Composite systems combine via the tensor product; entangled states
   describe correlations no product state can reproduce.
 
-## The same state, a different observable
+## Challenge: a second observable
 
-<ChallengePrompt prompt="The worked example's observable A had eigenvalues ±1 and gave ⟨A⟩=-0.28. A different observable B has the same eigenvectors but eigenvalues ±2. What is ⟨B⟩ for the same state?">
+<ChallengePrompt prompt="The worked example's observable A had eigenvalues ±1 and gave ⟨A⟩ = −0.28. A different observable B has the same eigenvectors but eigenvalues ±2. What is ⟨B⟩ for the same state?">
   Recompute directly from $\langle B\rangle=\sum_i\lambda_iP(\lambda_i)$
   using $B$'s eigenvalues. The probabilities $P(+1),P(-1)$ have not
   changed, since $B$ shares $A$'s eigenvectors.
 </ChallengePrompt>
-
-<NextDiscovery>
-  This closes the course's core development. [Mathematical
-  Foundations Challenge](/lessons/quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge) is a synthesis lesson connecting every tool built
-  here across multiple lessons at once, before the Quantum Mechanics track
-  continues into **From Classical to Quantum**, which turns this
-  mathematics into the actual postulates, dynamics, and physical
-  predictions of quantum mechanics.
-</NextDiscovery>

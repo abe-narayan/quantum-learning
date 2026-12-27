@@ -5,6 +5,8 @@ export type ProblemAttempt = {
   timestamp: number;
   submitted: string;
   status: ValidationStatus;
+  /** The reader overruled the grader: `status` is their verdict, not its. */
+  selfMarked?: boolean;
 };
 
 export type ProblemProgress = {
@@ -34,4 +36,8 @@ export interface ProgressStore {
   revealHint(slug: string, hintsRevealed: number): ProblemProgress;
   revealSolution(slug: string): ProblemProgress;
   resetProblem(slug: string): ProblemProgress;
+  /** "I had this right": the latest attempt counts as correct. */
+  overruleVerdict(slug: string): ProblemProgress;
+  /** Hide hints and solution again; attempts and `solved` are kept. */
+  clearReveals(slug: string): ProblemProgress;
 }

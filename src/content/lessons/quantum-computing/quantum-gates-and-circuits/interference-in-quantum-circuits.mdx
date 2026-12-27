@@ -5,6 +5,8 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyTwoQubitExplorer } from "@/components/simulators/two-qubit-explorer/LazyTwoQubitExplorer";
+import { HadamardPathSum } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/interference-in-quantum-circuits"
@@ -13,7 +15,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Interference in Quantum Circuits",
   description:
-    "Extending single-qubit interference to multiple qubits: what a single phase gate, sandwiched between two layers of Hadamards, does to a uniform four-way superposition, worked end to end on the engine.",
+    "What one phase gate between two layers of Hadamards does to a superposition of four states.",
   course: "quantum-gates-and-circuits",
   module: "interference-in-quantum-circuits",
   order: 1,
@@ -30,57 +32,39 @@ export const lessonMeta = {
 export const start = StateVector.zero(2);
 export const afterFirstH = applySingleQubitGate(applySingleQubitGate(start, HADAMARD, 0), HADAMARD, 1);
 export const afterPhase = applySingleQubitGate(afterFirstH, PAULI_Z, 1);
-export const afterSecondH = applySingleQubitGate(applySingleQubitGate(afterPhase, HADAMARD, 0), HADAMARD, 1);
 
-<LessonHook eyebrow="The engine under every algorithm ahead">
-In the first course, H|+⟩=|0⟩ turned two amplitudes that each gave 50/50 probabilities into one definite outcome. This lesson asks whether the trick scales past a single qubit, and the answer is what every algorithm in the courses ahead runs on.
+<LessonHook eyebrow="The three-part shape of the algorithms ahead">
+Measure $|+\rangle$ and you get 0 or 1 with equal odds. Send it through a Hadamard first, as in the first course, and you get 0 every time, because $H|+\rangle=|0\rangle$.
 </LessonHook>
 
-## The same trick, at four times the size
+## Interference with two qubits
 
-$H|+\rangle=|0\rangle$ was <Term id="phase-interference">interference</Term> on a single qubit. This lesson runs a
-fully worked circuit that tries the same trick on *four* outcomes at
-once, using nothing but Hadamards and one phase gate, and reads the
-result off the engine rather than asserting it.
+That was <Term id="phase-interference">interference</Term> on a single qubit. Can the same thing work on
+*four* outcomes at once, using only Hadamards and one phase gate?
 
-That pattern is worth recognizing now, because every algorithm in the two
-courses ahead has the same three-part shape. Spread amplitude over many
-possibilities, arrange phases so the wrong ones cancel, then collapse the
-superposition and read off what survived.
+The algorithms in the two courses ahead share a three-part shape. They
+spread amplitude over many possibilities, arrange phases so the wrong ones
+cancel, then collapse the superposition and read off what survived.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/6/69/Interference_electrons_double-slit_at_10cm.png"
-  alt="Simulated double-slit interference pattern for electrons, showing individual particle detections building up characteristic interference fringes"
-  caption="A physically accurate simulation of single electrons building up a double-slit interference pattern one detection at a time: the same underlying phenomenon, amplitudes reinforcing in some places and cancelling in others, that this lesson's Hadamard-phase-Hadamard circuit exploits on qubits instead of electrons."
-  credit="Alexandre Gondran"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Interference_electrons_double-slit_at_10cm.png"
-  license="CC BY-SA 4.0"
-/>
-
-## Multiple paths, and the freedom to set their phases
+## What interference requires
 
 Interference needs two things: multiple paths (<Term id="amplitude">amplitudes</Term>) contributing
 to the same final outcome, and the freedom to arrange their phases so
 they add constructively where you want a result and cancel where you
 don't. A single qubit only has two paths to play with. Multiple qubits
-give you exponentially more, and every quantum algorithm you'll
-encounter in later courses is, at its core, an elaborate arrangement of
-phases designed to make wrong answers cancel and the right answer
-reinforce.
+give you exponentially more.
 
-## Spread, phase, then collapse back down
+## The H, Z, H circuit
 
-The circuit for the whole derivation below is: $H$ on both qubits, then
-$Z$ on qubit 1 only, then $H$ on both qubits again.
+The circuit is $H$ on both qubits, then $Z$ on qubit 1 only, then $H$ on
+both qubits again.
 
 <StaticCircuitDiagram
   numQubits={2}
   instructions={[
-    { gate: "H", targets: [0] },
-    { gate: "H", targets: [1] },
+    [{ gate: "H", targets: [0] }, { gate: "H", targets: [1] }],
     { gate: "Z", targets: [1] },
-    { gate: "H", targets: [0] },
-    { gate: "H", targets: [1] },
+    [{ gate: "H", targets: [0] }, { gate: "H", targets: [1] }],
   ]}
   ariaLabel="A two-qubit circuit: H on both qubits, then Z on qubit 1 only, then H on both qubits again"
 />
@@ -89,15 +73,11 @@ $Z$ on qubit 1 only, then $H$ on both qubits again.
 
 Apply $H$ to both qubits of $|00\rangle$:
 
-<QuantumStateDisplay state={afterFirstH} label="H ⊗ H applied to |00⟩" />
+<QuantumStateDisplay state={afterFirstH} name="$(H\otimes H)|00\rangle = |{+}\rangle\otimes|{+}\rangle$" />
 
-$$
-(H\otimes H)|00\rangle = |+\rangle\otimes|+\rangle = \frac12(|00\rangle+|01\rangle+|10\rangle+|11\rangle)
-$$
-
-All four outcomes equally likely, and notably, this state is a plain
-product state, $|+\rangle\otimes|+\rangle$, not <Term id="entanglement">entangled</Term> at all. Every
-qubit here is doing its own independent single-qubit thing.
+All four outcomes are equally likely, and the state is a plain product
+state, $|+\rangle\otimes|+\rangle$, with no <Term id="entanglement">entanglement</Term>. Each qubit is
+doing its own single-qubit thing.
 
 ### Introduce a relative phase
 
@@ -105,21 +85,17 @@ Apply $Z$ to qubit 1 only. $Z$ leaves $|0\rangle$ alone and flips the
 sign on $|1\rangle$; applied to qubit 1's $|+\rangle$ factor, this turns
 it into $|-\rangle$:
 
-<QuantumStateDisplay state={afterPhase} label="Z on qubit 1: |+⟩ ⊗ |−⟩" />
+<QuantumStateDisplay state={afterPhase} name="$|{+}\rangle\otimes|{-}\rangle$" label="After $Z$ on qubit 1" />
 
-$$
-|+\rangle\otimes|-\rangle = \frac12(|00\rangle-|01\rangle+|10\rangle-|11\rangle)
-$$
-
-Still a product state, still uniform *probabilities*, but the phases are
+It's still a product state with uniform *probabilities*, but the phases are
 no longer all the same.
 
-Everything so far is bookkeeping: a product state, uniform probabilities,
-one misaligned phase. The next step is where that phase turns into
-something a detector could report. Commit to an answer before reading it.
+So far, measuring in the computational basis couldn't tell you that anything
+had changed. The next layer turns that phase into something a detector can
+report, so commit to an answer before reading on.
 
 <PredictBeforeReveal
-  question="Starting from |00⟩: apply H to both qubits (uniform 4-way superposition), then Z to qubit 1 only, then H to both qubits again. How many of the four outcomes end up with nonzero probability?"
+  question="Starting from $|00\rangle$: apply $H$ to both qubits (uniform 4-way superposition), then $Z$ to qubit 1 only, then $H$ to both qubits again. How many of the four outcomes end up with nonzero probability?"
   options={[
     { label: "All four, still uniform", value: "four" },
     { label: "Two outcomes, 50/50", value: "two" },
@@ -127,50 +103,72 @@ something a detector could report. Commit to an answer before reading it.
     { label: "Zero: the state cancels entirely", value: "zero" },
   ]}
   correctValue="one"
-  explanation="The Z gate turns |+⟩⊗|+⟩ into |+⟩⊗|−⟩: still uniform probabilities, but with a relative phase now in place. The second H⊗H collides those phases, and since H|+⟩=|0⟩ and H|−⟩=|1⟩, the result is |01⟩ with certainty. All the probability that was spread over four outcomes concentrates onto one, from interference alone. No measurement, no entanglement."
+  explanation="The $Z$ gate turns $|{+}\rangle\otimes|{+}\rangle$ into $|{+}\rangle\otimes|{-}\rangle$: still uniform probabilities, but with a relative phase now in place. The second $H\otimes H$ brings those amplitudes back together, and since $H|{+}\rangle=|0\rangle$ and $H|{-}\rangle=|1\rangle$, the result is $|01\rangle$ with certainty. All the probability that was spread over four outcomes concentrates onto one by interference alone, with no measurement and no entanglement."
 />
 
-### Undo the superposition, and watch the phases collide
+### The second layer of Hadamards
 
 Apply $H\otimes H$ again:
 
-<QuantumStateDisplay state={afterSecondH} label="H ⊗ H again: exactly |01⟩" />
-
 $$
-(H\otimes H)(|+\rangle\otimes|-\rangle) = (H|+\rangle)\otimes(H|-\rangle) = |0\rangle\otimes|1\rangle = |01\rangle
+\begin{aligned}
+&(H\otimes H)(|{+}\rangle\otimes|{-}\rangle) \\
+&\quad= (H|{+}\rangle)\otimes(H|{-}\rangle) \\
+&\quad= |0\rangle\otimes|1\rangle = |01\rangle
+\end{aligned}
 $$
 
 using the single-qubit facts $H|+\rangle=|0\rangle$ and $H|-\rangle=|1\rangle$
-from the last course, applied independently to each factor since this is
+from the Qubits & Quantum States course, applied independently to each factor since this is
 still a plain product state throughout. **All the probability that was
 spread uniformly across four outcomes has concentrated onto one**, with
-certainty. No measurement narrowed anything down. The phases introduced by
-a single $Z$ gate produced constructive interference on $|01\rangle$ and
-exact cancellation everywhere else.
+certainty. No measurement narrowed anything down; the phase from a single
+$Z$ gate produced constructive interference on $|01\rangle$ and exact
+cancellation everywhere else.
 
-<InteractiveSection title="Four outcomes collapse to one" description="Apply H to both qubits, then Z to qubit 1 only, then H to both again, the exact sequence just derived above. Then read all four probabilities. Nothing in that sequence measures anything or entangles anything, so whatever the four bars have done, interference did it alone.">
+You can see the cancellation by computing one output amplitude at a time.
+Between the two layers of Hadamards the state has four terms, one for each
+basis state $|x_0x_1\rangle$, and the second layer sends a piece of every one
+of them to every output $|y_0y_1\rangle$. The amplitude of an output is the
+sum of those four pieces, where $x\cdot y$ is short for $x_0y_0+x_1y_1$:
+
+<LabeledEquation labels={[
+  { term: "t-int-z", symbol: "the first sign", text: "sign from the Z", side: "above" },
+  { term: "t-int-h", symbol: "the second sign", text: "sign from the second H layer", narrow: "from the second H’s", side: "below" },
+]}>
+
+$$
+c_{y} = \frac14\sum_{x}\term{t-int-z}{(-1)^{x_1}}\,\term{t-int-h}{(-1)^{x\cdot y}}
+$$
+
+</LabeledEquation>
+
+For $|01\rangle$ the two signs are equal in all four terms, so the terms add
+to $1$. For every other output two terms are positive and two are negative,
+and they add to $0$.
+
+<HadamardPathSum />
+
+<InteractiveSection title="Four outcomes become one" description="The explorer opens on a partly entangled pair, so press Reset to start from $|00\rangle$. Then apply H to both qubits, Z to qubit 1 only, and H to both again, the sequence derived above, and read all four probabilities. Nothing in that sequence measures anything or entangles anything, so whatever the four probabilities have done, interference did it alone.">
   <LazyTwoQubitExplorer />
 </InteractiveSection>
 
-### This didn't require entanglement, but interference can also act on entangled states
+### Interference on entangled states
 
-Every state in this derivation was a product state, so the interference
-here is two independent copies of the single-qubit story running side by
-side. Interference on *entangled* states also happens, and you have already
-seen a case: the Bell-states lesson's $(H\otimes H)|\Phi^+\rangle=|\Phi^+\rangle$
-is phases rearranging inside an entangled state, reproducing the same
-correlated pattern rather than concentrating onto one outcome. Both are
-interference. They differ in what structure the state had going in.
+Every state in this derivation was a product state, so the interference here
+is two independent copies of the single-qubit story running side by side.
+Interference on *entangled* states also happens, and you have already seen a
+case. In [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement), $(H\otimes H)|\Phi^+\rangle=|\Phi^+\rangle$
+rearranges phases inside an entangled state and reproduces the same
+correlated pattern, with no concentration onto one outcome. Both are
+interference, and they differ in the structure the state had going in.
 
-## Shaping which outcomes reinforce
+## How algorithms use interference
 
-A circuit that ends in a <Term id="superposition">superposition</Term> carries no information until it's
-measured. The *only* way a circuit's design can influence what you're
+A circuit that ends in a <Term id="superposition">superposition</Term> tells you nothing until you
+measure it. The *only* way a circuit's design can influence what you're
 likely to observe is by shaping which amplitudes reinforce and which
-cancel before that final measurement. This is the single mechanism behind
-every quantum algorithm's speedup: not "trying all answers at once and
-picking the right one" (a common but misleading way to describe
-superposition), but arranging the entire computation so that wrong
+cancel before that final measurement. Interference is the mechanism the algorithms in this track use to turn superposition into a useful answer. "Trying all answers at once and picking the right one" is a common but misleading description of superposition; the circuit instead arranges the entire computation so that wrong
 answers' amplitudes cancel and the right answer's amplitude survives.
 
 ## The same circuit with the Z moved
@@ -184,25 +182,25 @@ and the second $H\otimes H$ gives $H|-\rangle\otimes H|+\rangle=|1\rangle\otimes
 Concentration still happens, on a different outcome, because the phase
 was introduced on a different qubit.
 
-## Interference and entanglement are independent
+## Does interference need entanglement?
 
-<Callout type="note">
-**Assuming interference requires entanglement.** The main derivation in
-this lesson is a product state from start to finish, full interference,
-zero entanglement. They're independent concepts that can occur together
-or separately.
+<Callout type="mistake">
+**Assuming interference requires entanglement.** The main derivation above
+is a product state from start to finish, with full interference and no
+entanglement. The two are independent and can occur together or separately.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Measuring partway through and expecting the same result.** If you
-measured either qubit right after the $Z$ gate in the derivation above,
-you'd destroy the superposition needed for the second $H\otimes H$ to
-produce interference. You'd get a random definite outcome instead of the
-guaranteed $|01\rangle$. Interference requires the amplitudes to stay
-*unmeasured* until they've had a chance to combine.
+measured a qubit right after the $Z$ gate in the derivation above, you'd
+destroy the superposition that qubit needs: after the second $H\otimes H$
+it would read 0 or 1 with equal probability, while the unmeasured qubit
+still interferes and still gives its certain value. The guaranteed
+$|01\rangle$ would turn up only half the time. Interference requires the
+amplitudes to stay *unmeasured* until they've had a chance to combine.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Starting from $|00\rangle$, predict the result of: $H\otimes H$, then
    $Z$ on *both* qubits, then $H\otimes H$ again.
@@ -222,11 +220,10 @@ guaranteed $|01\rangle$. Interference requires the amplitudes to stay
    $$
 
    Written out in the four-term form, the middle state is
-   $\tfrac12(|00\rangle - |01\rangle - |10\rangle + |11\rangle)$, which the
-   engine confirms, along with the final probabilities $[0,0,0,1]$.
+   $\tfrac12(|00\rangle - |01\rangle - |10\rangle + |11\rangle)$, and the
+   final probabilities are $[0,0,0,1]$.
 
-   The pattern across the three variants is worth collecting, because it is
-   the whole lesson in one line. A $Z$ on qubit 1 concentrates onto
+   Now put the variants side by side. A $Z$ on qubit 1 concentrates onto
    $|01\rangle$; a $Z$ on qubit 0 concentrates onto $|10\rangle$; a $Z$ on
    both concentrates onto $|11\rangle$; and no $Z$ at all returns
    $|00\rangle$, since $H^2 = I$ on each wire. The output label is a
@@ -236,9 +233,9 @@ guaranteed $|01\rangle$. Interference requires the amplitudes to stay
    write a phase pattern into a uniform superposition, then apply
    $H^{\otimes n}$ to read the pattern back out as a bit string.
 
-   The wrong turn is expecting cancellation to *shrink* the state, and
-   answering that with a phase on both qubits everything cancels and
-   nothing is left. Amplitude is conserved, always: the second $H\otimes H$
+   The mistake is to expect cancellation to *shrink* the state, and so to
+   answer that with a phase on both qubits everything cancels and nothing is
+   left. Total probability is always conserved: the second $H\otimes H$
    is unitary, so the four probabilities still sum to 1. Interference moves
    probability between outcomes; it never destroys it.
 
@@ -251,9 +248,8 @@ guaranteed $|01\rangle$. Interference requires the amplitudes to stay
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because $H$ is its own inverse, so with no $Z$ the two $H\otimes H$
-   layers cancel exactly and the state returns to $|00\rangle$, engine
-   confirmed. The $Z$ is the only thing standing between them, and its job
+   $H$ is its own inverse, so with no $Z$ the two $H\otimes H$ layers cancel
+   exactly and the state returns to $|00\rangle$. The $Z$ is the only thing standing between them, and its job
    is to change *which* superposition the second layer is undoing.
 
    Follow qubit 1 alone, since that is the only wire the $Z$ touches. After
@@ -269,19 +265,19 @@ guaranteed $|01\rangle$. Interference requires the amplitudes to stay
    go, and qubit 1 lands on $|1\rangle$ instead of $|0\rangle$. Qubit 0,
    untouched, still lands on $|0\rangle$, giving $|01\rangle$.
 
-   The general moral: a phase is invisible where it is introduced and
-   decisive where paths recombine. Immediately after the $Z$, all four
-   probabilities are still $\tfrac14$, so no measurement at that instant
-   distinguishes the with-$Z$ circuit from the without-$Z$ one. The
-   difference only becomes real when the second $H\otimes H$ brings the
-   amplitudes back together and forces them to add or subtract.
+   A phase changes no probability where it is introduced, and it decides the
+   outcome where paths recombine. Immediately after the $Z$, all four
+   probabilities are still $\tfrac14$, so no computational-basis measurement
+   at that instant distinguishes the with-$Z$ circuit from the without-$Z$
+   one. The difference shows up in the counts only after the second
+   $H\otimes H$ brings the amplitudes back together and forces them to add or
+   subtract.
 
    The tempting wrong answer is that $Z$ "made $|01\rangle$ more likely" by
-   somehow favouring it directly. It did not: $Z$ is diagonal, so it never
+   somehow favoring it directly. It did not: $Z$ is diagonal, so it never
    moves probability between basis states at all, and its output has the
-   same distribution as its input. All the redistribution is done by the
-   final $H\otimes H$. $Z$ only writes down the instruction that the final
-   layer then carries out.
+   same distribution as its input. All the redistribution happens in the
+   final $H\otimes H$, acting on the signs $Z$ left behind.
 
    </details>
 
@@ -291,15 +287,12 @@ guaranteed $|01\rangle$. Interference requires the amplitudes to stay
    <details className="answer-reveal">
    <summary>A defensible answer</summary>
 
-   There is no single correct verdict here, so the question is marked on
-   what the answer commits to and why. One position worked in full, then
-   the defensible alternatives, then the answers that are simply wrong.
-
-   The position worth defending: no, not on its own. $|{+}{+}\rangle$ is a
+   You can defend more than one verdict here, as long as you say why. One
+   good answer is no, not on its own. $|{+}{+}\rangle$ is a
    state, and interference is something that happens to amplitudes when a
    later operation brings distinct paths back to the same final basis
    label. Nothing in the four amplitudes $\tfrac12,\tfrac12,\tfrac12,\tfrac12$
-   is adding to or cancelling anything; each basis state carries exactly one
+   is adding to or canceling anything; each basis state carries exactly one
    amplitude and there is nothing for it to combine with. What has to happen
    is a subsequent operation that maps two or more basis states onto a shared
    outcome, at which point their amplitudes add as complex numbers and their
@@ -309,30 +302,27 @@ guaranteed $|01\rangle$. Interference requires the amplitudes to stay
    $|00\rangle$ or, after a $Z$, at $|01\rangle$. If the state alone were
    already interfering, its future could not depend on what comes next.
 
-   Equally defensible. You can say yes, on the grounds that
+   You can also say yes, on the grounds that
    $|+\rangle$ *is* what came out of an earlier interference, $H$ acting on
    $|0\rangle$, and that "a state in superposition" is exactly the standing
    condition for interference in the double-slit sense: the electron is
    already going both ways, and the screen only reveals it. That is a
    coherent use of the word, and physicists do speak this way. You can also
    take the operational line: interference is defined by observable
-   consequences, so the honest answer is that the question is not settled
-   until a measurement basis is chosen, since $|{+}{+}\rangle$ shows no
-   interference in the X basis and full interference in the Z basis after
-   an $H$. Any of these earns credit provided it names what would have to be
-   true for the verdict to change.
+   consequences, so the verdict depends on which operation and measurement
+   basis follow. Whichever you choose, say what would have to be true for the
+   verdict to change.
 
-   What a bad answer looks like. "Yes, because it is entangled" is wrong
-   twice: $|{+}{+}\rangle$ is a plain product state, and entanglement is not
-   what interference requires, which is this lesson's headline. "No, because
+   "Yes, because it is entangled" is wrong twice: $|{+}{+}\rangle$ is a plain
+   product state, and interference doesn't require entanglement. "No, because
    there is no measurement yet" inverts the physics: measurement is what
    *ends* the opportunity for interference, not what creates it, which is why
-   the lesson's warning callout says measuring after the $Z$ destroys the
-   effect. And any answer that leans on "the qubit is secretly 0 and 1 at the
-   same time and the circuit tries both" is the parallel-universe story the
-   lesson explicitly rejects: a circuit that merely tried all four
-   possibilities would leave them all at $\tfrac14$ forever, which is exactly
-   the state you start from and exactly not the state you end on.
+   measuring right after the $Z$ spoils the effect. And any answer that leans
+   on "the qubit is secretly 0 and 1 at the same time and the circuit tries
+   both" is the parallel-universe story rejected above. A circuit that merely
+   tried all four possibilities would leave them all at $\tfrac14$ forever, as
+   they are in $|{+}{+}\rangle$, and this lesson's circuit ends somewhere
+   else.
 
    </details>
 
@@ -348,11 +338,3 @@ guaranteed $|01\rangle$. Interference requires the amplitudes to stay
 - Interference is the general mechanism: circuits are designed so unwanted
   outcomes' amplitudes cancel and the desired outcome's amplitude survives
   until measurement.
-
-## Everything in this course, combined
-
-<NextDiscovery>
-[Building Quantum Circuits](/lessons/quantum-computing/quantum-gates-and-circuits/building-quantum-circuits) is the capstone for this course: every
-tool from tensor products through interference, combined to construct and
-analyze a genuine multi-qubit entangled state from scratch.
-</NextDiscovery>

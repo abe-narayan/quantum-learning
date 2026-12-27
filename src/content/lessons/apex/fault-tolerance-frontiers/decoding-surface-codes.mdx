@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
+import { MatchingGraph, ToyDecode } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/fault-tolerance-frontiers/decoding-surface-codes"
@@ -9,7 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Decoding Surface Codes",
   description:
-    "Turns 'which stabilizers flagged' into an actual algorithm: minimum-weight perfect matching on a graph of defects, worked by hand until it succeeds and until it deliberately fails, plus the real exponential-suppression-below-threshold law that makes bigger patches worth building.",
+    "Matching flagged stabilizers in pairs to guess the error, worked by hand until it succeeds and until it fails.",
   course: "fault-tolerance-frontiers",
   module: "decoding-surface-codes",
   order: 2,
@@ -19,12 +19,12 @@ export const lessonMeta = {
   objectives: [
     "Explain the decoding problem: given a syndrome (which stabilizers flagged), infer the most likely physical error and correct it, and why this is fundamentally a graph-matching problem for the surface code",
     "Describe minimum-weight perfect matching (MWPM) decoding explicitly: syndrome defects as graph vertices, edge weights from error probabilities, and a matching that pairs defects via plausible error chains",
-    "State and interpret the empirical/numerical relationship between code distance d and logical error rate: exponential suppression below threshold, p_L ~ (p/p_th)^((d+1)/2), and explain precisely what 'threshold' means operationally",
+    "State and interpret the empirical/numerical relationship between code distance $d$ and logical error rate: exponential suppression below threshold, $p_L \\sim (p/p_{\\text{th}})^{(d+1)/2}$, and explain precisely what 'threshold' means operationally",
   ],
   related: [
     {
       slug: "apex/fault-tolerance-frontiers/surface-codes-in-depth",
-      note: "That lesson built the lattice, the two stabilizer types, and the defect-pair mechanic this lesson's entire decoding graph is made of; nothing here introduces a new physical mechanism, only an algorithm for reading the syndrome it produces.",
+      note: "That lesson built the lattice and the two stabilizer types. Their defect pairs are what the decoding graph is made of, and matching adds an algorithm for reading the syndrome with no new physics.",
     },
     {
       slug: "quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map",
@@ -42,14 +42,11 @@ export const scalingRatios = [0.1, 0.5, 0.9, 1.1];
 export const logicalRateFromScalingLaw = (ratio, d) =>
   scalingPrefactor * Math.pow(ratio, (d + 1) / 2);
 
-export const scalingSeriesColors = ["brand", "accent", "muted", "warning"];
-
 export const scalingFrames = [
   {
-    paramLabel: "p_L = A (p/p_th)^((d+1)/2), with A = 0.1",
-    series: scalingRatios.map((ratio, i) => ({
-      label: `p/p_th = ${ratio}`,
-      color: scalingSeriesColors[i],
+    paramLabel: "pL = A (p/pₜₕ)ᵐ, with A = 0.1 and m = (d+1)/2",
+    series: scalingRatios.map((ratio) => ({
+      label: `p/pₜₕ = ${ratio}`,
       points: scalingDistances.map((d) => ({
         x: d,
         y: Math.log10(logicalRateFromScalingLaw(ratio, d)),
@@ -63,12 +60,6 @@ export const scalingGainPerTwoDistance = scalingRatios.map((ratio) => ({
   factor: logicalRateFromScalingLaw(ratio, 9) / logicalRateFromScalingLaw(ratio, 7),
 }));
 
-export const vertexPos = {
-  N00: { x: 60, y: 60 }, N01: { x: 150, y: 60 }, N02: { x: 240, y: 60 },
-  N10: { x: 60, y: 140 }, N11: { x: 150, y: 140 }, N12: { x: 240, y: 140 },
-  N20: { x: 60, y: 220 }, N21: { x: 150, y: 220 }, N22: { x: 240, y: 220 },
-};
-
 export const edgeEndpoints = {
   H00: ["N00", "N01"], H01: ["N01", "N02"],
   H10: ["N10", "N11"], H11: ["N11", "N12"],
@@ -78,15 +69,6 @@ export const edgeEndpoints = {
 };
 
 export const allQubits = Object.keys(edgeEndpoints);
-
-export const qubitLine = Object.fromEntries(
-  allQubits.map((q) => {
-    const endpoints = edgeEndpoints[q];
-    const a = vertexPos[endpoints[0]];
-    const b = vertexPos[endpoints[1]];
-    return [q, { x1: a.x, y1: a.y, x2: b.x, y2: b.y }];
-  })
-);
 
 export const vertexIncidence = {
   N00: ["H00", "V00"],
@@ -111,9 +93,6 @@ export const vertexList = Object.keys(vertexIncidence);
 export const faceList = Object.keys(faceIncidence);
 export const vertexWeights = Object.fromEntries(vertexList.map((v) => [v, vertexIncidence[v].length]));
 
-export const toVector = (list) => allQubits.map((q) => (list.includes(q) ? 1 : 0));
-export const xorVec = (a, b) => a.map((x, i) => (x + b[i]) % 2);
-
 export const syndromeFor = (errorQubits) => {
   const errSet = new Set(errorQubits);
   return vertexList.filter((v) => {
@@ -129,20 +108,6 @@ export const symmetricDifference = (a, b) => {
   return Array.from(all).filter((q) => setA.has(q) !== setB.has(q));
 };
 
-export const isFaceStabilizerCombo = (targetQubits) => {
-  const targetVec = toVector(targetQubits);
-  const faceVectors = faceList.map((f) => toVector(faceIncidence[f]));
-  const results = [];
-  for (let mask = 0; mask < 16; mask++) {
-    let acc = allQubits.map(() => 0);
-    for (let i = 0; i < 4; i++) {
-      if ((mask >> i) & 1) acc = xorVec(acc, faceVectors[i]);
-    }
-    results.push(acc.every((v, i) => v === targetVec[i]));
-  }
-  return results.some((r) => r === true);
-};
-
 export const singleErrorQubit = ["V01"];
 export const singleErrorSyndrome = syndromeFor(singleErrorQubit);
 
@@ -152,43 +117,36 @@ export const chainErrorAltPath = ["H01", "V02"];
 export const chainAltSyndrome = syndromeFor(chainErrorAltPath);
 export const chainMatchVertices = ["N01", "N11", "N12"];
 export const chainDegeneracyDifference = symmetricDifference(chainErrorQubits, chainErrorAltPath);
-export const chainDegeneracyIsTrivial = isFaceStabilizerCombo(chainDegeneracyDifference);
 
 export const boundaryErrorQubits = ["H10", "H11"];
 export const boundaryErrorSyndrome = syndromeFor(boundaryErrorQubits);
-export const boundaryTrueChainVertices = ["N10", "N11", "N12"];
-export const boundaryResidualIsLogical = !isFaceStabilizerCombo(boundaryErrorQubits);
 
-<LessonHook eyebrow="The syndrome arrives without labels">
-  A real syndrome is the union of every recent error's defect pair, with
-  no label attached saying which defect came from which error. Decoding
-  works backward from that raw list to the most probable error, and the
-  problem it solves turns out to be graph matching.
+<LessonHook>
+  After a round of measurement on a surface-code patch, some stabilizers
+  report $-1$, and nothing says which error caused which of them. The
+  decoder has to work backward from that bare list to the most probable
+  error.
 </LessonHook>
 
-## From Syndrome to Correction
+## From syndrome to correction
 
-Surface Codes in Depth built an explicit distance-3 patch (13 data
-qubits, 12 stabilizers, 6 of each type, all weight 3 or 4): physical
-qubits on the edges of a grid, a Z-type stabilizer at every vertex, an
-X-type stabilizer on every face, and the single most important fact for
-what comes next: away from a boundary, a lone Pauli error on one qubit
-flips exactly **two** stabilizers of the opposite type, the two it
-touches. That pair of flipped stabilizers is a **defect pair**. The
-worked cases at the end of this lesson run on a smaller, deliberately
-simplified lattice with its own counts, flagged explicitly where it is
-introduced; what carries over from the prerequisite is the defect-pair
-mechanism, not the qubit inventory.
+The patch of Surface Codes in Depth has 13 data qubits on the edges of a
+grid and 12 stabilizers, 6 of each type, all weight 3 or 4: a Z-type
+stabilizer at every vertex and an X-type stabilizer on every face. Away
+from a boundary, a lone Pauli error on one qubit flips exactly **two**
+stabilizers of the opposite type, the two it touches. That pair of flipped
+stabilizers is a **defect pair**, and it is all we need from that patch;
+the worked examples below use a smaller toy lattice with its own counts.
 
-That lesson stopped at "here's what one error does to the syndrome."
-Real devices don't get one error at a time between rounds of correction:
-many qubits fail simultaneously, every measurement round, for as long as
-the computation runs. This lesson shows by direct construction that
-decoding becomes **minimum-weight perfect matching** on a graph.
+Devices don't get one error at a time between rounds of correction. Many
+qubits fail at once, every measurement round, for as long as the
+computation runs, and the syndrome is the pile of all their defect pairs.
+Sorting them out turns out to be **minimum-weight perfect matching** on a
+graph.
 
-## Decoding as Graph Matching
+## Decoding as graph matching
 
-### The decoding problem, stated precisely
+### What the decoder has to find
 
 Given: the full set of stabilizers that reported $-1$ (flipped) this
 round, the **syndrome**. Wanted: a Pauli operator $E$ (a "correction")
@@ -201,7 +159,7 @@ to be a **stabilizer** (acts trivially on the code space) rather than a
 **logical operator** (flips the encoded information). Two different
 guesses that differ only by a stabilizer are equally good corrections.
 Two that differ by a logical operator are not: one of them causes a
-**logical error**, silently, with no further syndrome signal to catch it.
+**logical error** with no further syndrome signal to catch it.
 
 ### Why this is a graph-matching problem
 
@@ -227,12 +185,23 @@ a defect always means flipping at least one real qubit.
 Given that weighted graph, "find the most probable error consistent
 with this syndrome" becomes: **pair up every defect with a partner (a
 real defect, or the virtual boundary) such that the total edge weight
-is minimized**: a minimum-weight perfect matching. This reduction is
-not a metaphor or a loose analogy. It's an exact restatement of the
-same maximum-likelihood question, and it's why "decode a surface code"
-and "solve a matching problem" are the same sentence in the literature.
+is minimized**: a minimum-weight perfect matching. For independent errors of one type,
+with weights set from those probabilities, the matching is exactly the
+single most probable error with this syndrome, and that is why matching
+is the standard surface-code decoder. It is not quite the question an
+ideal decoder asks. Corrections that differ by a stabilizer are equally
+good, so the best choice adds up the probabilities of all the errors in
+each class and picks the likelier class (maximum-likelihood decoding).
+One highly probable error can be outweighed by many slightly less
+probable ones in the other class, so matching approximates that optimum
+rather than reaching it.
 
-### Minimum-weight perfect matching (MWPM) decoding, explicitly
+In a small instance with four defects, you can try the matchings yourself
+and compare their totals.
+
+<MatchingGraph />
+
+### The matching algorithm (MWPM)
 
 1. Measure every stabilizer; collect the set of flipped ones (the defects).
 2. Build the decoding graph: one vertex per defect, one virtual boundary
@@ -246,8 +215,8 @@ and "solve a matching problem" are the same sentence in the literature.
    shortest chain connecting them (any chain with the right two
    endpoints is an equally valid correction, since two such chains
    differ by a closed loop, and a closed loop that bounds a region of
-   faces is itself a stabilizer; see Case 2 under Three Syndromes,
-   Matched by Hand below).
+   faces is itself a stabilizer; see Case 2 under Three worked
+   decoding examples below).
 
 X errors (caught by vertex/Z-type stabilizers) and Z errors (caught by
 face/X-type stabilizers) are decoded on **two separate, independent**
@@ -264,11 +233,11 @@ falls off *exponentially* with code distance $d$,
 
 <EquationReveal
   terms={[
-    { id: "pL", symbol: "p_L", gloss: "Logical error rate: how often the decoder ends up applying the wrong correction." },
-    { id: "A", symbol: "A", gloss: "A roughly constant prefactor, not the interesting part of the scaling." },
-    { id: "p", symbol: "p", gloss: "The physical error rate per gate/qubit: the hardware's actual noise level." },
-    { id: "pth", symbol: "p_th", gloss: "The threshold: decoder- and noise-model-dependent, roughly percent-level in real work, not a universal constant." },
-    { id: "d", symbol: "d", gloss: "Code distance: roughly, the size of the surface-code patch." },
+    { id: "pL", symbol: "$p_L$", gloss: "logical error rate: how often the decoder ends up applying the wrong correction," },
+    { id: "A", symbol: "$A$", gloss: "a roughly constant prefactor," },
+    { id: "p", symbol: "$p$", gloss: "the physical error rate per gate/qubit: the hardware's noise level," },
+    { id: "pth", symbol: "$p_{th}$", gloss: "the threshold: decoder- and noise-model-dependent, roughly percent-level in real work, not a universal constant," },
+    { id: "d", symbol: "$d$", gloss: "code distance: roughly, the size of the surface-code patch." },
   ]}
 >
   $$
@@ -276,92 +245,90 @@ falls off *exponentially* with code distance $d$,
   $$
 </EquationReveal>
 
-for some roughly constant prefactor $A$. $p_{th}$ itself is
-decoder- and noise-model-dependent, cited in real work as roughly
-percent-level (commonly in the ballpark of $\sim 1\%$ for circuit-level
-noise with a strong decoder), not a single universal constant that
-applies to every code variant or every decoder equally. Deriving this
-exponent rigorously is a nontrivial statistical-mechanics calculation.
+The threshold $p_{th}$ depends on the decoder and the noise model. In
+practice it is roughly percent level (commonly in the ballpark of
+$\sim 1\%$ for circuit-level noise with a strong decoder), and no single
+value applies to every code variant or every decoder. The exponent is
+the easy part, because it counts the fewest errors that can defeat the
+decoder, as Case 3 below shows. The value of $p_{th}$ takes statistical
+mechanics or large simulations.
 
-Plotting the law itself makes the threshold's meaning geometric rather
-than verbal. Four physical error rates, three of them below threshold and
-one just above it, evaluated at code distances 3 through 15:
+Here is the law at four physical error rates, three below threshold and
+one just above it, for code distances 3 through 15.
 
-<InteractiveSection
-  title="Below threshold the curves fan down; above it, one turns"
-  description="log10 of the logical error rate against code distance, from the scaling law above with the prefactor A fixed at 0.1. The three below-threshold curves fall, and fall faster the further below threshold they start. The p/p_th = 1.1 curve rises: the same law, the same decoder, one side of the threshold different."
-  mode="observe"
->
-  <ParametricCurve
-    frames={scalingFrames}
-    xAxisLabel="code distance d"
-    yAxisLabel="log₁₀(logical error rate)"
-    ariaLabel="Log base 10 of the logical error rate plotted against code distance from 3 to 15, for four values of the ratio of physical error rate to threshold. At ratio 0.1 the curve falls steeply from about -3 to about -9; at ratio 0.5 it falls gently to about -3.4; at ratio 0.9 it falls barely at all, ending near -1.4; at ratio 1.1, above threshold, the curve rises instead, from about -0.9 to about -0.7."
-  />
-</InteractiveSection>
+<ParametricCurve
+  frames={scalingFrames}
+  xAxisLabel="code distance d"
+  yAxisLabel="log₁₀(logical error rate)"
+  ariaLabel="Log base 10 of the logical error rate plotted against code distance from 3 to 15, for four values of the ratio of physical error rate to threshold. At ratio 0.1 the curve falls steeply from about -3 to about -9; at ratio 0.5 it falls gently to about -3.4; at ratio 0.9 it falls barely at all, ending near -1.4; at ratio 1.1, above threshold, the curve rises instead, from about -0.9 to about -0.7."
+  caption="The scaling law with the prefactor A fixed at 0.1. The three curves below threshold fall, faster the further below it they start, and the 1.1 curve rises. The law is a fit for error rates well below threshold, so the 0.9 and 1.1 curves show direction and not size."
+/>
 
-The slopes carry the point here; the values do not. Every step of $2$ in distance
+Every step of $2$ in distance
 multiplies $p_L$ by exactly one more factor of $p/p_{th}$, so going from
 $d=7$ to $d=9$ multiplies the logical error rate by
 {scalingGainPerTwoDistance[0].factor.toFixed(2)} at $p/p_{th}=0.1$, by
 {scalingGainPerTwoDistance[2].factor.toFixed(2)} at $p/p_{th}=0.9$, and
 by {scalingGainPerTwoDistance[3].factor.toFixed(2)} at $p/p_{th}=1.1$,
-where a multiplier above $1$ means the error rate goes up rather than
-down. Those two extra rows and columns of physical qubits buy
+where a multiplier above $1$ means the error rate goes up. In the
+formula, those two extra rows and columns of physical qubits give
 a tenfold improvement in the first case, a $10\%$ improvement in the
-second, and a $10\%$ regression in the third. Operating just barely
-below threshold is technically below threshold and practically almost
-useless: the reason hardware groups chase error rates far below
-$p_{th}$, rather than merely under it, is that the exponent's base is
-what converts extra qubits into reliability, and a base of $0.9$ converts
-them very slowly.
+second, and a $10\%$ regression in the third. A device just barely below
+threshold gets very little out of extra qubits, because the base of the
+exponent is what turns them into reliability and a base of $0.9$ does it
+very slowly. That is why hardware groups chase error rates far below
+$p_{th}$.
 
-The prefactor $A$ is set to $0.1$ here for a legible plot. It is not a
-universal constant, and none of the slopes above depend on it: changing
-$A$ slides every curve vertically and leaves the fan shape, which is the
-whole content of the law, untouched.
+The law is a fit for error rates well below threshold, so the $0.9$
+and $1.1$ numbers show which way the effect runs and shouldn't be trusted
+for its size. Close to $p_{th}$ the true curves depart from it, and above
+$p_{th}$ the logical error rate climbs toward a coin flip ($1/2$ for one
+logical bit) and levels off there instead of growing without limit. The
+prefactor $A$ (taken as $0.1$ in the plot) is not a universal constant.
+Changing it slides every curve vertically and leaves the slopes and the
+fan shape alone.
 
 <ResearchConnection title="Mapping decoding onto a statistical-mechanics phase transition" source="Dennis, Kitaev, Landahl & Preskill (2002)" url="https://arxiv.org/abs/quant-ph/0110143">
-  The standard derivation maps the decoding problem onto a
-  **random-bond Ising model**, with $p_{th}$ corresponding to a phase
-  transition (the Nishimori point) in that model. The exponent quoted
-  above is quoted from that analysis.
+  With perfect syndrome measurements, the standard analysis maps the
+  decoding problem onto a **random-bond Ising model**, with the threshold
+  of optimal decoding corresponding to a phase transition in that model.
+  The exponent above does not come from this mapping: it is an error
+  count, and [Fowler et al.](https://arxiv.org/abs/1208.0928) fit their
+  matching-decoder simulations with exactly that form.
 </ResearchConnection>
 
-## What a Threshold Buys the Engineer
+## What the threshold means in practice
 
 <InsightBlock>
   A decoder doesn't need to guess the true error, only a correction
-  that differs from it by a stabilizer, not a logical operator. That's
-  what turns "infer the error" into "find the cheapest matching," an
-  exact reduction, not an analogy.
+  that differs from it by a stabilizer, not a logical operator. Matching
+  aims at that by finding the single cheapest error, which it does
+  exactly. The approximation is letting that one error stand for its whole
+  class.
 </InsightBlock>
 
-### What threshold buys you, operationally
+### Do bigger patches help above threshold?
 
 "Threshold" does not mean errors stop happening below $p_{th}$:
 physical qubits keep failing at rate $p$ regardless. What changes is
 what a **bigger patch** does for you: below threshold, each two extra
 steps of distance multiply $p_L$ by another full factor of $(p/p_{th})$,
 so a logical qubit can be made **arbitrarily reliable** just by building
-a larger patch out of the same, unchanged physical qubits. The entire
-promise of fault-tolerant quantum computing rests on this one
-inequality holding. Above threshold, the sign of the exponent's effect
-flips against you: $(p/p_{th})>1$ raised to a *larger* power is a
-*larger* number, so a bigger patch gets **less** reliable, not more.
-This is why "just add more qubits" is not automatically a fix for a
+a larger patch out of the same, unchanged physical qubits. Above
+threshold the exponent works against you, because $(p/p_{th})>1$ raised to
+a *larger* power is a *larger* number, and a bigger patch gets **less**
+reliable. This is why "just add more qubits" is not automatically a fix for a
 noisy device. Every additional physical qubit and every additional
 syndrome-extraction gate is one more chance to introduce an error, and
 above threshold the corrections start introducing errors faster than
 they remove them.
 
 <HistoricalMoment date="December 2024" place="Google Quantum AI">
-  The Willow chip runs this experiment on real hardware:
-  distance-3, distance-5, and distance-7 patches of the same repeated
-  stabilizer pattern, with the logical error rate dropping roughly in
-  half at each larger distance. That is a direct demonstration that a
-  physical device was operating below its own threshold, not merely a
-  simulation of the scaling law above.
+  The Willow chip ran this experiment: distance-3, distance-5, and
+  distance-7 patches of the same repeated stabilizer pattern, with the
+  logical error rate dropping by a factor of about 2.1 for each step of 2
+  in distance. It was a direct demonstration, on a physical device, of
+  operating below its own threshold.
 </HistoricalMoment>
 
 <ResearchConnection
@@ -369,33 +336,32 @@ they remove them.
   source="Google Quantum AI and collaborators, Nature 638, 920 (2025) (arXiv:2408.13687)"
   url="https://arxiv.org/abs/2408.13687"
 >
-  Distance-3, -5, and -7 patches on the Willow processor, with the
-  logical error rate suppressed by a factor of about $2.1$ per two steps
-  of distance. Placed on the plot above, that factor corresponds to
-  operating at roughly $p/p_{th}\approx0.5$: below threshold, and not by
-  a wide margin. The paper also reports the real-time decoder latency,
-  which is the constraint the rest of this section is about.
+  Placed on the plot above, the factor of about $2.1$ per two steps of
+  distance corresponds to operating at roughly $p/p_{th}\approx0.5$: below
+  threshold, and not by a wide margin. The paper also reports the latency
+  of its real-time decoder.
 </ResearchConnection>
 
-### Why this matters: decoding is a live engineering problem
+### Can the decoder keep up with the hardware?
 
 Minimum-weight perfect matching can be solved efficiently
 (polynomial-time, via variants of Edmonds' blossom algorithm), but
 "efficient" in the complexity-theory sense is not the same as "fast
-enough." A real superconducting device runs syndrome-extraction rounds
-on the order of a microsecond; the decoder has to keep up with that rate
+enough." A superconducting device runs a syndrome-extraction round about
+every microsecond, and the decoder has to keep up with that rate
 indefinitely, or the backlog of unprocessed syndromes grows without
-bound and the whole point of real-time correction is lost. An
+bound and real-time correction fails. An
 asymptotically optimal decoder that's too slow for the hardware it's
-attached to is, operationally, not a working decoder at all. This is
-why decoder speed and parallelism are an **active
-current research area**, not a solved footnote: real implementations
-use **Union-Find decoders** (near-linear time, trading a little accuracy
-for a lot of speed) and increasingly **neural-network decoders** (trained
-rather than derived, aiming to match MWPM's accuracy while running
-faster or more easily in parallel on custom hardware), alongside
-continued work on parallelizing MWPM itself. Which decoder wins on which
-hardware, and at which code distance, is not settled, and real
+attached to doesn't work. Decoder speed and parallelism are therefore an
+**active current research area**. Implementations use **Union-Find
+decoders** (near-linear time, trading a little accuracy for a lot of
+speed) and increasingly **neural-network decoders**, which are trained
+instead of derived.
+[AlphaQubit](https://arxiv.org/abs/2310.05900) already beat matching
+decoders on accuracy on Sycamore data at distances 3 and 5, and its
+authors left real-time speed for superconducting hardware as an open
+challenge. Work on parallelizing MWPM itself continues too. Which decoder
+wins on which hardware, and at which code distance, is not settled, and
 fault-tolerance roadmaps are still being written around that gap.
 
 <ResearchConnection
@@ -406,39 +372,34 @@ fault-tolerance roadmaps are still being written around that gap.
   The union-find decoder: an almost-linear-time algorithm that grows
   clusters around defects and merges them until each cluster contains a
   correctable error, rather than solving the matching problem exactly.
-  Its threshold is measurably below MWPM's on the same noise model, and
-  that is the point. The trade this lesson describes in words is made
-  quantitative here, and the paper is explicit that a slightly worse
-  threshold is worth having if it is the difference between keeping up
-  with the syndrome stream and not.
+  Its threshold is measurably below MWPM's on the same noise model. On
+  the toric code the paper reports 9.9% against matching's 10.3% with
+  perfect syndrome measurements, and 2.6% against 2.9% with faulty ones,
+  in exchange for a running time that grows almost linearly in the number
+  of qubits.
 </ResearchConnection>
 
-## Three Syndromes, Matched by Hand
+## Three worked decoding examples
 
 All three cases below use the same small patch: {vertexList.length}
 vertices (Z-type stabilizers, weight {vertexWeights.N00} at each corner,
 weight {vertexWeights.N01} along each edge, weight {vertexWeights.N11}
 at the center) and {allQubits.length} data qubits sitting on the edges
-between them. Every number below is computed directly from that
-lattice's incidence structure.
+between them.
 
 <Callout type="note">
 **This is a deliberately simplified lattice, not the distance-3 patch
 from Surface Codes in Depth.** That lesson's $5\times5$ coordinate patch
 carries 13 data qubits and 12 stabilizers, 6 of each type, every one of
-them weight 3 or 4, with an explicit callout that its boundary
+them weight 3 or 4, and it says that its boundary
 generators are the weight-3 ones. The toy used here is a plain
 $3\times3$ grid of vertices: {allQubits.length} data qubits,
 {vertexList.length} vertex ($Z$) stabilizers of weight
 {vertexWeights.N00}, {vertexWeights.N01} and {vertexWeights.N11}, and
-{faceList.length} face ($X$) stabilizers. Lattice Surgery makes the same
-kind of departure and flags it in its own callout, trimming the patch
-until its boundary generators drop to weight 2; the reason here is the
-same one: the matching arithmetic below is then small enough to check by
-hand at every step.
+{faceList.length} face ($X$) stabilizers. It is small enough that you can
+check the matching arithmetic below by hand at every step.
 
-One consequence is worth stating rather than gliding past.
-{allQubits.length} qubits carry {vertexList.length - 1} *independent*
+Count the generators. {allQubits.length} qubits carry {vertexList.length - 1} *independent*
 vertex generators (the product of all {vertexList.length} of them is the
 identity, since every qubit is touched exactly twice) plus
 {faceList.length} independent face generators, leaving
@@ -446,65 +407,69 @@ identity, since every qubit is touched exactly twice) plus
 qubits. This closed toy lattice encodes nothing at all until Case 3
 opens a boundary by adding half-edges. So Cases 1 and 2 below are about
 returning to the **code space**, and only Case 3, once a boundary
-exists, is about a logical operator corrupting encoded information. Each
-case demonstrates the real mechanism; the counts are this toy's, not a
-distance-3 patch's.
+exists, is about a logical operator corrupting encoded information. The
+decoding works the same way as on a distance-3 patch; the counts are this
+toy's.
 </Callout>
 
-### Case 1: a single-qubit error (success)
+### Case 1: a single-qubit error
 
 An X error strikes only qubit {singleErrorQubit[0]}, the edge connecting
-N01 and N11. Computed directly from the incidence table, the syndrome is
-the two vertices that qubit touches and nothing else:
-**{singleErrorSyndrome.join(" and ")}**, the defect pair away-from-boundary
-example from Surface Codes in Depth, reproduced explicitly. The decoding
+N01 and N11. The syndrome is the two vertices that qubit touches and
+nothing else, **{singleErrorSyndrome.join(" and ")}**, a defect pair away
+from any boundary. The decoding
 graph has a single edge between these two defects (weight 1, the
 qubit itself), so the minimum-weight matching is unambiguous: pair
 {singleErrorSyndrome[0]} with {singleErrorSyndrome[1]}, correction =
-$X$ on {singleErrorQubit[0]} again. $X^2=I$, so this is an exact
-recovery, checked directly.
+$X$ on {singleErrorQubit[0]} again. $X^2=I$, so the recovery is exact.
 
-### Case 2: a 2-qubit chain (still a success, with a degeneracy)
+### Case 2: a 2-qubit chain and two equal paths
+
+<ToyDecode scenario="chain" />
 
 X errors strike **both** {chainErrorQubits[0]} and {chainErrorQubits[1]},
 a connected path N01 → N11 → N12. The middle vertex N11 is touched by
 *both* errors, so its parity flips twice and returns to even; only the
-two chain endpoints show up. Computed syndrome:
+two chain endpoints show up. The syndrome is
 **{chainErrorSyndrome.join(" and ")}**. The shortest path between N01
 and N12 on the lattice has length 2, realized by the chain
-{chainMatchVertices.join(" → ")}: the two qubits that actually
-failed, so MWPM reconstructs the true error qubit for qubit.
+{chainMatchVertices.join(" → ")}, the two qubits that failed. One
+minimum-weight answer is therefore the true error, qubit for qubit.
 
 That shortest path is **not unique**. The alternate 2-edge route through N02,
-{chainErrorAltPath.join(" and ")}, produces the identical computed
-syndrome, **{chainAltSyndrome.join(" and ")}**, so a decoder could
-equally well have matched along that path instead. Does guessing the
-"wrong" (but equally short) chain matter? Computed directly: the
-symmetric difference between the two candidate chains is
-{chainDegeneracyDifference.join(", ")}. Checking every combination of
-the patch's four face stabilizers shows this set equals the TR
-face stabilizer{chainDegeneracyIsTrivial ? " (confirmed: it is a stabilizer product)" : ""}.
-A correction differing from the true error by a stabilizer returns the
-state to the code space and acts trivially there, so both candidate
-chains are equally valid corrections. This is ordinary, harmless decoding **degeneracy**,
-not an error.
+{chainErrorAltPath.join(" and ")}, produces the same
+syndrome, **{chainAltSyndrome.join(" and ")}**, and a decoder could
+equally well have matched along it. Does picking the
+"wrong" (but equally short) chain matter? The
+symmetric difference between the two chains is
+{chainDegeneracyDifference.join(", ")}, which is the top right face
+stabilizer. A correction differing from the true error by a stabilizer
+returns the state to the code space and acts trivially there, and both
+chains are equally good corrections. This is ordinary decoding
+**degeneracy**, and it does no harm.
 
 ### Case 3: a chain that reaches the boundary
 
 Now X errors strike {boundaryErrorQubits[0]} and {boundaryErrorQubits[1]},
 the path N10 → N11 → N12 straight across the patch's middle row, from
 the **left boundary column to the right boundary column**. By the same
-cancellation as Case 2, the computed syndrome is only the two endpoints:
+cancellation as Case 2, the syndrome is only the two endpoints,
 **{boundaryErrorSyndrome.join(" and ")}**.
+
+<ToyDecode scenario="boundary" />
 
 To decode this, the graph needs boundary edges, and the patch as drawn
 cannot supply them on its own: all 12 of its qubits touch two vertices
 each, so every chain announces both endpoints and nothing slips off the
-edge invisibly. A full surface-code patch has open boundaries on two
+edge unnoticed. A full surface-code patch has open boundaries on two
 sides. Each boundary vertex there carries one extra data qubit, a
 half-edge dangling off the patch that touches that vertex alone. Add
-those half-edges to the left and right columns of the toy patch. An X
-error on a half-edge flips a single stabilizer, so the decoder can
+those six half-edges to the left and right columns of the toy patch. The
+new edges need face checks of their own: two neighboring half-edges and
+the vertical edge between their vertices bound a weight-3 face
+stabilizer, four in all. The patch now has 18 data qubits, 9 vertex and
+8 face generators, all independent, and so $18-17=1$ logical qubit. An X
+error on a half-edge flips a single vertex stabilizer, so the decoder can
 clear one defect by itself: match it to the virtual boundary vertex and
 apply the one-qubit correction on the half-edge. A boundary edge in the
 decoding graph therefore costs 1 for N10 and N12, and in general costs
@@ -514,9 +479,9 @@ boundary, never 0.
 <PredictBeforeReveal
   question="N10 and N12 each sit one half-edge from their nearest boundary. Matching them to each other costs 2 (the true chain's length). Matching each to its own boundary costs 1 + 1 = 2. What does minimum-weight perfect matching do with this tie?"
   options={[
-    { label: "It breaks the tie arbitrarily, and one of the two choices silently causes a logical error", value: "tie" },
-    { label: "It always prefers defect-to-defect pairings when costs are equal, so it recovers correctly", value: "prefer-pair" },
-    { label: "It detects the ambiguity and requests another syndrome round", value: "rerun" },
+    { label: "It picks one of the two arbitrarily", value: "tie" },
+    { label: "It always pairs the two defects with each other", value: "prefer-pair" },
+    { label: "It asks for another syndrome round", value: "rerun" },
   ]}
   correctValue="tie"
   explanation="Both matchings have total weight 2, and nothing in the syndrome distinguishes them: two errors in the middle row and two errors on opposite half-edges are equally likely explanations. The algorithm just picks one. If it picks the pairing, recovery succeeds. If it picks the boundary matching, its two half-edge corrections extend the true chain into a complete left-to-right crossing of the patch: a logical operator."
@@ -532,136 +497,45 @@ The state is not restored. The net operator on the data is the true
 error plus the corrections: {boundaryErrorQubits.join(" and ")} inside
 the patch, plus one half-edge at each end. That is an unbroken chain of
 $X$ errors running from the left boundary to the right boundary.
-Checked directly against every combination of the patch's four face
-stabilizers, the in-patch part is
-{boundaryResidualIsLogical ? "**not** expressible as any product of them" : "expressible as a product of them"},
-so no stabilizer relabeling can undo it. A boundary-to-boundary chain
+Check it against the $Z$ string on H00, H10 and H20, which runs from top
+to bottom: it shares an even number of qubits with every one of the eight
+face stabilizers but exactly one, H10, with this chain. A product of
+faces would have to share an even number, so the chain is **not** a
+product of them and no stabilizer relabeling can undo it. A boundary-to-boundary chain
 is a logical operator: the decoder has completed the error into a
-logical $X$ on the encoded qubit, silently, with a clean syndrome. This
-is not a harmless degenerate relabeling like Case 2's.
+logical $X$ on the encoded qubit with a clean syndrome. Unlike Case 2's
+degeneracy, this one does harm.
 
-Count what that failure required: two physical errors. On a genuine
-distance-3 patch that is exactly where the guarantee runs out, since
-such a code corrects any $\lfloor (d-1)/2 \rfloor = 1$ error and makes
-no promise about two, and the guarantee is tight. Once a
+Count what that failure required: two physical errors. On this toy an
+$X$ chain needs four qubits to cross from boundary to boundary
+(half-edge, two interior edges, half-edge), so its distance against $X$
+errors is $d=4$, even though a $Z$ string needs only three. Distance 4
+guarantees correction of any $\lfloor (d-1)/2 \rfloor = 1$ error and
+makes no promise about two, and the guarantee is tight. Once a
 real chain's length reaches about $d/2$, the boundary stubs that
 complete it into a logical operator become jointly as cheap as, or
 cheaper than, the chain itself, and the decoder can no longer separate
 the true explanation from the fatal one. A logical failure therefore
 needs at least $\lceil d/2 \rceil$ simultaneous errors, which is where
-the exponent in $p_L \sim A(p/p_{th})^{(d+1)/2}$ comes from: it counts
-the minimum number of errors a fatal chain requires.
+the exponent in $p_L \sim A(p/p_{th})^{(d+1)/2}$ comes from: for odd $d$
+it counts the minimum number of errors a fatal chain requires.
 
-## Visualizing the Decode
+## Common mistakes
 
-<ScrollableFigure label="Two surface code decoding cases, each drawn before and after minimum weight matching">
-  <div className="mb-3 text-center text-[11px] font-mono text-muted-foreground">
-    Case 2 (left pair): the 2-qubit chain N01→N11→N12, correctly matched
-  </div>
-  <div className="flex flex-wrap justify-center gap-6">
-    <svg width={280} height={260} viewBox="0 0 300 260" role="img" aria-label="Before: physical X errors on qubits V01 and H11, drawn as thick highlighted edges on the 3 by 3 lattice">
-      {allQubits.map((q) => (
-        <line
-          key={q}
-          x1={qubitLine[q].x1} y1={qubitLine[q].y1 - 20}
-          x2={qubitLine[q].x2} y2={qubitLine[q].y2 - 20}
-          className={chainErrorQubits.includes(q) ? "stroke-accent" : "stroke-border"}
-          strokeWidth={chainErrorQubits.includes(q) ? 5 : 2}
-        />
-      ))}
-      {Object.keys(vertexPos).map((v) => (
-        <circle key={v} cx={vertexPos[v].x} cy={vertexPos[v].y - 20} r={4} className="fill-foreground" />
-      ))}
-      <text x={150} y={20} textAnchor="middle" className="fill-accent text-[11px] font-medium">before: error on V01, H11</text>
-    </svg>
-    <svg width={280} height={260} viewBox="0 0 300 260" role="img" aria-label="After: defects at N01 and N12 shown as large filled circles, connected by a dashed matched correction path through N11">
-      {allQubits.map((q) => (
-        <line key={q} x1={qubitLine[q].x1} y1={qubitLine[q].y1 - 20} x2={qubitLine[q].x2} y2={qubitLine[q].y2 - 20} className="stroke-border" strokeWidth={2} />
-      ))}
-      <polyline
-        points={chainMatchVertices.map((v) => `${vertexPos[v].x},${vertexPos[v].y - 20}`).join(" ")}
-        className="fill-none stroke-brand"
-        strokeWidth={3}
-        strokeDasharray="6 5"
-      />
-      {Object.keys(vertexPos).map((v) => (
-        <circle
-          key={v}
-          cx={vertexPos[v].x} cy={vertexPos[v].y - 20}
-          r={chainErrorSyndrome.includes(v) ? 8 : 4}
-          className={chainErrorSyndrome.includes(v) ? "fill-brand" : "fill-foreground"}
-        />
-      ))}
-      <text x={150} y={20} textAnchor="middle" className="fill-brand text-[11px] font-medium">after: matched N01↔N12 via N11</text>
-    </svg>
-  </div>
-
-  <div className="mb-3 mt-8 text-center text-[11px] font-mono text-muted-foreground">
-    Case 3: the boundary-to-boundary chain N10→N11→N12, tie broken the wrong way
-  </div>
-  <div className="flex flex-wrap justify-center gap-6">
-    <svg width={280} height={260} viewBox="0 0 300 260" role="img" aria-label="Before: physical X errors on qubits H10 and H11, spanning the left boundary vertex N10 to the right boundary vertex N12">
-      {allQubits.map((q) => (
-        <line
-          key={q}
-          x1={qubitLine[q].x1} y1={qubitLine[q].y1 - 20}
-          x2={qubitLine[q].x2} y2={qubitLine[q].y2 - 20}
-          className={boundaryErrorQubits.includes(q) ? "stroke-danger" : "stroke-border"}
-          strokeWidth={boundaryErrorQubits.includes(q) ? 5 : 2}
-        />
-      ))}
-      {Object.keys(vertexPos).map((v) => (
-        <circle key={v} cx={vertexPos[v].x} cy={vertexPos[v].y - 20} r={4} className="fill-foreground" />
-      ))}
-      <text x={150} y={20} textAnchor="middle" className="fill-danger text-[11px] font-medium">before: error on H10, H11</text>
-    </svg>
-    <svg width={280} height={260} viewBox="0 0 300 260" role="img" aria-label="After: defects at N10 and N12 each matched to the boundary, with dashed correction stubs on the half-edges running off the patch at each side; the true connecting chain through N11 (dashed red) is left uncorrected, and stubs plus chain together span the patch">
-      {allQubits.map((q) => (
-        <line key={q} x1={qubitLine[q].x1} y1={qubitLine[q].y1 - 20} x2={qubitLine[q].x2} y2={qubitLine[q].y2 - 20} className="stroke-border" strokeWidth={2} />
-      ))}
-      <polyline
-        points={boundaryTrueChainVertices.map((v) => `${vertexPos[v].x},${vertexPos[v].y - 20}`).join(" ")}
-        className="fill-none stroke-danger"
-        strokeWidth={2.5}
-        strokeDasharray="3 4"
-      />
-      <line x1={vertexPos.N10.x} y1={vertexPos.N10.y - 20} x2={vertexPos.N10.x - 40} y2={vertexPos.N10.y - 20} className="stroke-brand" strokeWidth={3} strokeDasharray="6 5" />
-      <line x1={vertexPos.N12.x} y1={vertexPos.N12.y - 20} x2={vertexPos.N12.x + 40} y2={vertexPos.N12.y - 20} className="stroke-brand" strokeWidth={3} strokeDasharray="6 5" />
-      {Object.keys(vertexPos).map((v) => (
-        <circle
-          key={v}
-          cx={vertexPos[v].x} cy={vertexPos[v].y - 20}
-          r={boundaryErrorSyndrome.includes(v) ? 8 : 4}
-          className={boundaryErrorSyndrome.includes(v) ? "fill-brand" : "fill-foreground"}
-        />
-      ))}
-      <text x={150} y={20} textAnchor="middle" className="fill-brand text-[11px] font-medium">after: both matched to boundary (cost 1+1, wrong)</text>
-    </svg>
-  </div>
-  <div className="mt-4 text-center text-xs text-muted-foreground">
-    Brand-colored dashed lines are the decoder's chosen corrections. In the
-    last panel the true error chain (dashed red) is never touched; joined to
-    the two half-edge correction stubs, it forms one unbroken crossing of the
-    patch: a logical error with a clean syndrome.
-  </div>
-</ScrollableFigure>
-
-## Misreading What the Syndrome Says
-
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking "threshold" means errors stop happening below $p_{th}$.**
 They don't: physical qubits keep failing at the same rate $p$ regardless
 of which side of threshold you're on. What changes is the *direction*
 a bigger patch pushes you: below threshold, more qubits make the logical
 error rate exponentially **better**; above threshold, more qubits make
-it exponentially **worse**, since the correction machinery itself is now
-failing often enough to out-error the errors it's meant to fix.
+it **worse**, since the correction machinery itself is now failing often
+enough to out-error the errors it's meant to fix.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming a decoder failure means the decoder made a mistake.** Case 3
 above is minimum-weight matching working as designed: the boundary
-matching it chose really was a minimum-weight explanation of the
+matching it chose was a minimum-weight explanation of the
 observed syndrome. The failure is that two explanations tied and the
 true one lost the tie-break. Whenever a real chain reaches about half
 the code distance, a rival explanation becomes at least as cheap under
@@ -669,7 +543,7 @@ the decoder's own model, and no decoder can tell the two apart from the
 syndrome alone.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. In Case 2's worked example, why does the middle vertex N11 show no
    defect at all, even though both error qubits touch it?
@@ -686,23 +560,22 @@ syndrome alone.
    commutes with the error and measures $+1$: no defect, indistinguishable
    from a vertex nothing happened to.
 
-   The general form of this is worth extracting, because everything else
-   in the lesson depends on it. A stabilizer measurement returns one bit.
+   In general, a stabilizer measurement returns one bit.
    For a chain of $X$ errors, each vertex reports the parity of how many
    chain qubits touch it, which for a connected path is $2$ at every
    interior vertex (one edge arriving, one leaving) and $1$ at each of the
    two ends. So a chain of any length announces exactly two defects, at
    its endpoints, and reveals nothing at all about the route between them.
-   In the language the lesson uses later, the syndrome is the *boundary*
+   In other words, the syndrome is the *boundary*
    of the error chain over $\mathbb{F}_2$.
 
-   Three consequences follow immediately, and they are the whole lesson.
+   Three things follow.
    Decoding is a matching problem because endpoints come in pairs.
    Case 2's degeneracy exists because two routes with the same endpoints
    produce byte-identical syndromes. And Case 3 fails because a route
    that leaves the patch has no second endpoint to announce.
 
-   **The wrong turn** is to expect the syndrome to report how many errors
+   You might expect the syndrome to report how many errors
    touched each stabilizer. If it did, decoding would be close to
    trivial: read the multiplicities and the chain reconstructs itself. It
    cannot, because measuring a stabilizer projects onto its $\pm1$
@@ -720,27 +593,26 @@ syndrome alone.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   No, and the edge weights say why in one line: deep in the interior the
-   boundary edges are expensive, so the competing explanation is not
-   competitive.
+   No. Deep in the interior the boundary edges are expensive, and the
+   competing explanation can't win.
 
    Put the same weight-2 chain in the middle of a distance-5 patch. The
    defect-to-defect edge still costs 2, the length of the shortest chain
-   joining them. But each defect now sits roughly $(d-1)/2\approx2$ steps
-   from the nearest boundary, so the rival matching costs about
-   $2+2=4$. Minimum-weight matching picks the direct pairing by a margin
-   of 2, not by a coin flip, and the correction reproduces the true error.
-   Case 3's tie existed only because both boundary edges cost 1, which is
-   the cheapest a boundary edge can ever be.
+   joining them. A crossing of this patch takes 5 qubits and the chain
+   supplies 2 of them, so the two boundary edges cost 3 between them
+   ($1+2$, say). Minimum-weight matching picks the direct pairing by a
+   margin of 1, not by a coin flip, and the correction reproduces the true
+   error. Case 3's tie existed because its two boundary edges together
+   cost no more than the chain itself.
 
-   The sharper statement is that boundary proximity is not really the
-   variable. What competes with the true explanation is *the cheapest
+   Closeness to the boundary isn't quite the variable.
+   What competes with the true explanation is *the cheapest
    completion of the true chain into a logical operator*, and a decoder
    fails exactly when that completion costs no more than the chain
    itself. Near a boundary the completion is two short stubs. In the
    interior it is a whole crossing of the patch.
 
-   That turns into a clean guarantee. Let $E$ be the true error and $C$
+   That gives a guarantee. Let $E$ be the true error and $C$
    the decoder's chosen correction. Since $C$ is minimum weight among
    chains with the observed endpoints, and $E$ is one such chain,
    $|C|\le|E|$. The residual $E+C$ is a closed chain, so it is either a
@@ -748,7 +620,10 @@ syndrome alone.
    weight at least $d$. Therefore
 
    $$
-   |E+C| \le |E| + |C| \le 2|E| < d \quad\text{whenever}\quad |E| < d/2,
+   \begin{aligned}
+   |E+C| &\le |E| + |C| \le 2|E| < d \\
+   &\quad\text{whenever}\quad |E| < d/2,
+   \end{aligned}
    $$
 
    which forces the residual to be a stabilizer. Any error of weight
@@ -756,22 +631,22 @@ syndrome alone.
    the position, the boundary distances, and the tie-breaking rule are
    all irrelevant to that conclusion.
 
-   Run the numbers back through Case 3 as a check. There $|E|=2$ and
-   $d=3$, so $|E|=2\ge d/2=1.5$ and the guarantee does not apply: the
-   failure is permitted, and it happens. Move the identical weight-2 chain
+   Check this against Case 3. There $|E|=2$ and, for
+   $X$ errors on the toy, $d=4$, so $|E|=2$ is not below $d/2=2$ and the
+   guarantee does not apply: the failure is permitted, and it happens. Move the identical weight-2 chain
    onto a distance-5 patch and $2 < 2.5$, so no weight-2 error fails
-   anywhere on that patch, interior or boundary. The failure was never
-   about geometry. It was about a patch too small for the error it was
-   asked to absorb.
+   anywhere on that patch, interior or boundary. Case 3 failed because its
+   patch was too small for the error it was asked to absorb, and the
+   geometry was never the issue.
 
-   **The wrong turn** is concluding that interior errors are therefore
-   safe and boundaries are the weak spot to engineer around. There is
+   It can look as though interior errors are safe and boundaries are a
+   weak spot to engineer around. There is
    nothing to engineer around. Every logical operator must run
    boundary-to-boundary, so every logical failure ends at a boundary by
    definition, and shrinking or reshaping the boundary does not remove
    it. The only lever is the length of the cheapest crossing, which is
-   the code distance, which is why the response to a failure rate is
-   always a bigger patch and never a cleverer perimeter.
+   the code distance. A failure rate that is too high is answered with a
+   bigger patch, never with a cleverer perimeter.
 
    </details>
 
@@ -800,30 +675,27 @@ syndrome alone.
    it also descends more steeply, so the gap widens with every
    improvement to the hardware.
 
-   The exponent is not a fitted parameter, which is what makes this more
-   than a plotting observation. It counts errors. Question 2 established
+   The exponent isn't fitted. It counts errors: Question 2 showed
    that a logical failure requires an error chain of weight at least
    $d/2$, so at odd $d$ it takes at least $\lceil d/2\rceil = (d+1)/2$
    simultaneous physical faults: 4 of them at $d=7$, 6 at $d=11$. Under
    an independent-error model a specified coincidence of $k$ faults has
    probability of order $p^k$, so the leading term in $p_L$ is $p^{(d+1)/2}$
-   and the exponent in the scaling law is a headcount. Rarer coincidences
-   thin out faster when the individual event gets rarer, which is the
-   whole of the answer.
+   and the exponent in the scaling law is a headcount. A coincidence of
+   more faults thins out faster when each fault gets rarer.
 
-   The comparison worth making, since it is the one an engineer faces.
-   At $p/p_{th}=0.5$, going from $d=11$ to $d=13$ buys one more factor of
-   $0.5$: a $2\times$ improvement, at a cost of $13^2-11^2=4d+4=48$ extra
+   An engineer can spend on distance or on better qubits.
+   At $p/p_{th}=0.5$, going from $d=11$ to $d=13$ gives one more factor of
+   $0.5$, a $2\times$ improvement, at a cost of $13^2-11^2=4d+4=48$ extra
    data qubits per logical qubit in the rotated layout (about $96$ once
    each patch's measurement ancillas are counted). Halving the
-   physical error rate instead buys $2^6=64\times$ at $d=11$, for no extra
-   qubits at all. Below threshold both levers work, but they do not work
-   equally, and the lesson's fan chart is that inequality drawn: better
-   hardware moves you to a steeper curve, while more qubits only move you
-   further along the one you are on.
+   physical error rate instead gives $2^6=64\times$ at $d=11$, with no extra
+   qubits at all. Both levers work below threshold, unequally, and the plot
+   above shows it: better hardware moves you to a steeper curve, while
+   more qubits only move you further along the one you are on.
 
-   **The wrong turn** is reading "exponential suppression with distance"
-   as a claim about how $p_L$ responds to $p$. Those are two different
+   "Exponential suppression with distance" is not a claim about how $p_L$
+   responds to $p$. Those are two different
    derivatives of the same law. At fixed $p$ below threshold, $p_L$ falls
    exponentially in $d$, which is the statement the whole field rests on.
    At fixed $d$, $p_L$ falls only polynomially in $p$, with degree
@@ -838,37 +710,26 @@ syndrome alone.
 
 ## Summary
 
-- Decoding is the problem of inferring the most probable physical error
-  from an observed syndrome, and for the surface code this reduces
-  to minimum-weight perfect matching on a graph of defects.
+- Decoding is the problem of choosing a correction from an observed
+  syndrome. For the surface code, finding the most probable physical error
+  reduces to minimum-weight perfect matching on a graph of defects.
 - A single-qubit error is one graph edge; a connected chain of errors
   only shows defects at its two *endpoints*, since interior vertices get
   touched (and re-flipped to even) twice.
-- Worked directly on a deliberately simplified toy lattice, whose own
-  counts are named where it is introduced rather than borrowed from the
-  prerequisite: a 1-qubit and a 2-qubit chain both
-  decode correctly (the second with a harmless, checked degeneracy). A
+- On a simplified toy lattice, whose counts differ from the distance-3
+  patch's, a 1-qubit and a 2-qubit chain both
+  decode correctly (the second with a harmless degeneracy). A
   2-qubit chain spanning the toy's middle row creates a
   decoding **tie**: pairing the defects costs 2, and matching each to
   its nearby boundary costs 1 + 1 = 2. Broken the wrong way, the tie
   completes the chain into a boundary-to-boundary logical operator, so
   a logical failure needs at least $\lceil d/2 \rceil$ errors.
-- Below threshold $p_{th}$ (real, decoder- and noise-model-dependent,
+- Below threshold $p_{th}$ (decoder- and noise-model-dependent,
   roughly percent-level), $p_L \sim A(p/p_{th})^{(d+1)/2}$: logical error
-  rate falls exponentially with distance, the entire basis for scaling
+  rate falls exponentially with distance, the whole basis for scaling
   fault-tolerant quantum computing by building bigger patches. Above
-  threshold, bigger patches get worse, not better.
-- Decoder speed is a live, unsolved engineering problem, not a footnote:
-  MWPM must run fast enough for real hardware's correction-cycle rate,
-  which is why Union-Find and neural-network decoders are active
-  current research, not settled alternatives.
-
-## Decoders on a Real-Time Clock
-
-<NextDiscovery>
-  [Lattice Surgery](/lessons/apex/fault-tolerance-frontiers/lattice-surgery)
-  asks the question this lesson's single isolated patch
-  sidesteps entirely: how do two separate logical qubits, each sitting
-  in their own patch like the one decoded here, actually interact for a
-  logical two-qubit gate?
-</NextDiscovery>
+  threshold, bigger patches get worse.
+- Decoder speed is an unsolved engineering problem. MWPM has to keep up
+  with the hardware's correction cycle, which is why Union-Find and
+  neural-network decoders are active current research and none of them is
+  settled.

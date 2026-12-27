@@ -1,54 +1,17 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
-import { optimalGroverIterations } from "@/lib/quantum/grover";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
+import { QueryGrowthPlot, SearchPolynomialPlot } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/quantum-complexity-theory/query-complexity-and-lower-bounds"
 );
 
-export const illustrationQubits = 4;
-export const illustrationN = 2 ** illustrationQubits;
-export const illustrationSqrtN = Math.sqrt(illustrationN);
-export const illustrationGroverQueries = optimalGroverIterations(illustrationQubits);
-
-export const adversaryGammaNorm = Math.sqrt(illustrationN);
-export const adversaryPerBitNorm = 1;
-export const adversaryBoundValue = adversaryGammaNorm / adversaryPerBitNorm;
-
-export const hypotheticalQueryCounts = [1, 2];
-
-export const queryFloorBars = [
-  {
-    label: `hypothetical: ${hypotheticalQueryCounts[0]} query, fixed for every N`,
-    value: hypotheticalQueryCounts[0],
-    highlight: false,
-  },
-  {
-    label: `hypothetical: ${hypotheticalQueryCounts[1]} queries, fixed for every N`,
-    value: hypotheticalQueryCounts[1],
-    highlight: false,
-  },
-  {
-    label: `adversary bound ADV(OR_${illustrationN}) = √${illustrationN}`,
-    value: adversaryBoundValue,
-    highlight: false,
-  },
-  {
-    label: `actual optimal circuit (Grover, N=${illustrationN})`,
-    value: illustrationGroverQueries,
-    highlight: true,
-  },
-];
-
-export const scalingNValues = [16, 64, 256, 1024, 4096];
-export const scalingAdvValues = scalingNValues.map((n) => Math.sqrt(n));
-
 export const lessonMeta = {
   title: "Query Complexity and Lower Bounds",
   description:
-    "BQP and Oracle Complexity stated Grover's Ω(√N) lower bound via BBBV's hybrid method; this lesson goes deeper, developing the quantum adversary method and the polynomial method as two independent proof techniques for the same bound, and computing an adversary-method lower bound by hand.",
+    "Two ways to prove that no quantum algorithm searches faster than Grover's: adversaries and polynomials.",
   course: "quantum-complexity-theory",
   module: "query-complexity-and-lower-bounds",
   order: 4,
@@ -56,71 +19,61 @@ export const lessonMeta = {
   estimatedMinutes: 75,
   prerequisites: ["apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp"],
   objectives: [
-    "Explain the query (black-box) complexity model precisely: an algorithm's cost is measured only in oracle queries, all other computation is free, and state why this model is the right setting for PROVING (not just conjecturing) lower bounds",
-    "State and apply the quantum adversary method (Ambainis' method, at a conceptual/structural level) to derive a checkable lower bound for a small concrete search problem",
-    "Contrast the polynomial method as a second, independent proof technique for query lower bounds, and state why having TWO independently-verified techniques both giving the Grover-optimality result strengthens confidence in it",
+    "Explain the query (black-box) model, where only oracle calls are counted, and why lower bounds can be proved in it",
+    "Use Ambainis' adversary method to compute a lower bound for unstructured search",
+    "Reach the same bound with the polynomial method, and say what a second, independent proof adds",
   ],
   related: [
     {
       slug: "quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity",
-      note: "That lesson's BBBV proof sketch used the 'hybrid method' (comparing an algorithm's state against a no-marked-item baseline) to get Ω(√N). This lesson develops the more general adversary method (which compares pairs of hard instances against each other rather than against a baseline) and an entirely independent polynomial method, both confirming the identical bound.",
+      note: "That lesson's BBBV proof sketch used the 'hybrid method' (comparing an algorithm's state against a no-marked-item baseline) to get Ω(√N). This lesson develops the more general adversary method (which may weigh any pairs of inputs with different answers, not only pairs that include a no-marked-item baseline, although unstructured search uses exactly those) and an entirely independent polynomial method, both confirming the identical bound.",
     },
   ],
 };
 
-<LessonHook eyebrow="Best known, or provably best possible?">
-  Nobody has found an unstructured-search algorithm faster than Grover's.
-  That is not the same claim as: nobody ever could. Two independent
-  proofs, sharing almost no machinery, close that gap for good.
+<LessonHook>
+  Search a million items for the one that is marked, and Grover's algorithm
+  needs fewer than a thousand queries. Could a cleverer algorithm, one nobody
+  has thought of yet, do it with ten?
 </LessonHook>
 
-## Proving No Algorithm Can Do Better
+## Proving no algorithm can do better
 
-BQP and Oracle Complexity proved the BBBV theorem (Grover's algorithm is
-query-optimal for unstructured search) and sketched its proof via the
-"hybrid method": compare an algorithm's state when the oracle marks item
-$x$ against its state when the oracle marks nothing, and show a single
-query can't move that comparison by much. That sketch answered *whether*
-$\Theta(\sqrt N)$ is optimal. It did not answer a harder question this
-lesson takes on directly: **how do we know, in general, that no cleverer
-algorithm, one nobody has thought of yet, could beat $\sqrt N$?** "Best
-known" and "provably best possible" are different claims, and the entire
-content of a lower-bound proof is closing that gap for *every conceivable*
-algorithm at once, not just the ones anyone has tried.
+It can't, and [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity)
+proved as much with the BBBV theorem: Grover's algorithm is query-optimal for
+unstructured search. The sketch there used the "hybrid method", which compares
+an algorithm's state when the oracle marks item $x$ with its state when the
+oracle marks nothing, and shows that a single query can't move that comparison
+by much. The theorem covers *every conceivable* algorithm, including ones
+nobody has thought of yet. "Nobody has found a faster one" only speaks about
+the algorithms people have tried, and a lower-bound proof has to close that
+gap for all of them at once.
 
-Two structurally different proof techniques close it: the **quantum
-adversary method** (Ambainis, 2000–2002), which tracks how distinguishable
-an algorithm's evolving state is between two hard problem instances, and
-the **polynomial method** (Beals, Buhrman, Cleve, Mosca, and de Wolf,
-1998), which shows a quantum algorithm's acceptance probability is
-literally a low-degree polynomial and appeals to classical approximation
-theory. They share almost no machinery: one is a state-evolution
-argument, the other a function-approximation argument. Both land on
-$\Theta(\sqrt N)$ for unstructured search. That agreement, reached by two
-independent roads, is the intellectual payoff this lesson is built around.
+Two general techniques do this, and both reach well beyond unstructured
+search. The **quantum adversary method** (Ambainis, 2000–2002) tracks how
+distinguishable an algorithm's evolving state is between two hard problem
+instances. The **polynomial method** (Beals, Buhrman, Cleve, Mosca, and de
+Wolf, 1998) shows that a quantum algorithm's acceptance probability is a
+polynomial of low degree, and then calls on classical approximation theory.
+One argues about how states evolve and the other about how functions can be
+approximated, so they share almost no machinery. Both give $\Omega(\sqrt N)$
+for unstructured search, the order Grover's algorithm achieves.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/0/09/Andris_Ambainis_%282009%29_front.jpg"
-  alt="Portrait photograph of Andris Ambainis, the theoretical computer scientist who introduced the quantum adversary method"
-  caption="Andris Ambainis, whose 2000–2002 adversary method is one of the two independent techniques this lesson develops for proving quantum query lower bounds. The other is the polynomial method of Beals, Buhrman, Cleve, Mosca, and de Wolf."
-  credit="Marozols / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Andris_Ambainis_(2009)_front.jpg"
-  license="CC BY-SA 3.0"
-/>
+## The adversary method and the polynomial method
 
-## The Adversary Method and the Polynomial Method
-
-### Recap: the query model, and what a lower bound has to defeat
+### The query model
 
 <DefinitionBox title="Query (black-box) complexity">
 
 An algorithm is given oracle access to an unknown function $f$ (here,
 $f:\{0,1,\dots,N-1\}\to\{0,1\}$, marking one item among $N=2^n$) via a
-query gate, this platform's `applyPhaseOracle`, which flips the sign of
+query gate, which flips the sign of
 exactly the marked basis state(s) and leaves every other amplitude
 untouched. **Query complexity counts only calls to this gate.** Every
-other unitary the algorithm applies between queries is free, unlimited,
-and can depend arbitrarily on everything queried so far. A **query lower
+other unitary the algorithm applies between queries is free and
+unlimited. These unitaries are fixed in advance, independent of the
+unknown $f$; what has been learned about $f$ lives only in the quantum
+state they act on. A **query lower
 bound** of $T$ queries is a proof that *no* algorithm, however it uses
 that unlimited free computation, can succeed with the required
 probability using fewer than $T$ queries, against *every* possible oracle
@@ -128,80 +81,79 @@ consistent with the promise.
 
 </DefinitionBox>
 
-That universal quantifier (every possible algorithm, every possible
-oracle) is what makes a lower bound hard to prove, and what a proof by
-exhaustive search over algorithms could never establish:
-there are infinitely many quantum circuits to rule out, and "nobody has
-found a faster one" is evidence, not proof. Classical randomized
-unstructured search needs $\Theta(N)$ queries (checking a constant
-fraction of items is needed to have better than exponentially small
-failure probability), and Grover's algorithm needs $\Theta(\sqrt N)$. The
-question this lesson answers is how $\sqrt N$ is turned into a
-mathematical certainty rather than an empirical observation.
+The words "every possible algorithm, every possible oracle" are what make a
+lower bound hard to prove. No exhaustive check will do it, because there are
+infinitely many quantum circuits to rule out. For scale, classical randomized
+unstructured search needs $\Theta(N)$ queries (any constant success
+probability requires checking a constant fraction of the items), and
+Grover's algorithm needs $\Theta(\sqrt N)$.
 
 ### The quantum adversary method (Ambainis, 2000–2002)
 
-The adversary method's structural idea: pick a **hard distribution** over
-problem instances (pairs, or larger families, of inputs different enough
-to require distinguishing but similar enough that distinguishing them is
-provably hard) and track a numerical **progress measure** of how
-distinguishable the algorithm's state has become after
-$t$ queries. Because a single oracle query is a fixed, bounded, linear
-(in fact unitary, hence norm-preserving) operation, it can only move that
-progress measure by a bounded amount per step. If succeeding requires the
-progress measure to move by more than (bound per query) $\times$ (number
-of queries) can supply, the algorithm needs more queries. That is a lower
-bound, not an observation about the algorithms anyone has tried.
+In the adversary method you pick a **hard distribution** over problem
+instances (pairs, or larger families, of inputs different enough to require
+distinguishing but similar enough that distinguishing them is provably hard)
+and track a numerical **progress measure** of how distinguishable the
+algorithm's state has become after $t$ queries. Because a single oracle query
+is a fixed, bounded, linear (in fact unitary, hence norm-preserving)
+operation, it can only move that progress measure by a bounded amount per
+step. If succeeding requires the progress measure to move by more than (bound
+per query) $\times$ (number of queries) can supply, the algorithm needs more
+queries. The conclusion holds for every algorithm.
 
 <TheoremBox title="The adversary bound (Ambainis, general form)" provenance="cited">
+<TheoremNote>
 
 For a Boolean function $f$ with YES-instances $Y$ and NO-instances $X$,
 let $\Gamma$ be any nonnegative matrix indexed by $X\times Y$ with
 $\Gamma(x,y)=0$ whenever $f(x)=f(y)$, and let $D_i$ be the $0/1$ matrix
 with $D_i(x,y)=1$ exactly when instances $x$ and $y$ differ at input
-position $i$. Then the bounded-error quantum query complexity satisfies
+position $i$.
+
+</TheoremNote>
+
+Then the bounded-error quantum query complexity satisfies
 
 <EquationReveal
   terms={[
-    { id: "Q2", symbol: "Q₂(f)", gloss: "The bounded-error quantum query complexity of f: the minimum number of oracle queries any algorithm needs." },
-    { id: "ADV", symbol: "ADV(f)", gloss: "The adversary bound: the best lower bound this method can certify, computed from any valid Γ." },
-    { id: "Gamma", symbol: "Γ", gloss: "A nonnegative matrix relating NO-instances to YES-instances, zero wherever the two sides agree on f's value. This is the 'hard distribution' the method picks." },
-    { id: "Di", symbol: "D_i", gloss: "A 0/1 matrix marking which instance pairs differ at input position i, which bounds how much a single query at position i can reveal." },
+    { id: "Q2", symbol: "$Q_2(f)$", gloss: "the bounded-error quantum query complexity of $f$: the minimum number of oracle queries any algorithm needs," },
+    { id: "ADV", symbol: "$\\mathrm{ADV}(f)$", gloss: "the adversary bound: the best lower bound this method can certify, computed from any valid $\\Gamma$," },
+    { id: "Gamma", symbol: "$\\Gamma$", gloss: "a nonnegative matrix relating NO-instances to YES-instances, zero wherever the two sides agree on $f$'s value. This is the 'hard distribution' the method picks." },
+    { id: "Di", symbol: "$D_i$", gloss: "a 0/1 matrix marking which instance pairs differ at input position $i$, which bounds how much a single query at position $i$ can reveal," },
+    { id: "norm", symbol: "$\\lVert\\cdot\\rVert$", gloss: "the spectral norm," },
+    { id: "circ", symbol: "$\\circ$", gloss: "the entrywise (Hadamard) product." },
   ]}
 >
 $$
-Q_2(f) \;=\; \Omega\!\left(\mathrm{ADV}(f)\right), \qquad
-\mathrm{ADV}(f) = \max_\Gamma \frac{\lVert\Gamma\rVert}{\displaystyle\max_i \lVert \Gamma\circ D_i\rVert},
+\begin{aligned}
+Q_2(f) &= \Omega\!\left(\mathrm{ADV}(f)\right), \\
+\mathrm{ADV}(f) &= \max_\Gamma \frac{\lVert\Gamma\rVert}{\displaystyle\max_i \lVert \Gamma\circ D_i\rVert},
+\end{aligned}
 $$
 </EquationReveal>
-
-where $\lVert\cdot\rVert$ is the spectral norm and $\circ$ is the
-entrywise (Hadamard) product. This spectral/matrix form, the one used
-below because it is small enough to compute by hand, is an equivalent
-reformulation, due to Barnum, Saks, and Szegedy (2003), of Ambainis'
-original relational lower-bound method; both compute the same quantity.
-The $\Omega(\cdot)$ hides a universal constant, common to every $f$, that
-this lesson does not pin down (Ambainis' original paper and the
-Barnum–Saks–Szegedy semidefinite-programming proof both derive it in
-full; that derivation is the "more machinery" no single lesson-length
-treatment reproduces from scratch).
-
 </TheoremBox>
 
-**A checkable computation:** take $f=\mathrm{OR}_N$, restricted
-to the promise "exactly one bit is $1$", which is unstructured search
-for one marked item among $N$. There is exactly one NO-instance
-($x=0^N$, nothing marked) and $N$ YES-instances ($y_k$, marked at
-position $k$, for $k=1,\dots,N$).
+This spectral (matrix) form is due to Barnum, Saks, and Szegedy (2003), and
+it is small enough to compute with by hand. Špalek and Szegedy showed that it
+is equivalent to Ambainis' *weighted* adversary method (2003); it is stronger
+than his original, unweighted relational method of 2000. The $\Omega(\cdot)$
+hides a universal constant, the same for every $f$. Ambainis' original paper
+and the Barnum–Saks–Szegedy semidefinite-programming proof both derive it in
+full.
+
+Now compute it for search. Take $f=\mathrm{OR}_N$, restricted to the promise
+"exactly one bit is $1$", which is unstructured search for one marked item
+among $N$. There is exactly one NO-instance ($x=0^N$, nothing marked) and $N$
+YES-instances ($y_k$, marked at position $k$, for $k=1,\dots,N$).
 
 <DerivationSteps>
-<DerivationStep annotation="Γ relates the one NO-instance to every YES-instance, allowed since f(x) ≠ f(y_k) for every k. A single row vector of N ones has spectral norm equal to its Euclidean norm.">
+<DerivationStep annotation="$\Gamma$ relates the one NO-instance to every YES-instance, allowed since $f(x)\neq f(y_k)$ for every $k$. A single row vector of $N$ ones has spectral norm equal to its Euclidean norm.">
 Take $\Gamma$ to be the $1\times N$ all-ones matrix:
 $$
 \lVert\Gamma\rVert = \sqrt{N}.
 $$
 </DerivationStep>
-<DerivationStep annotation="D_i marks which YES-instances differ from the all-zero NO-instance at position i: exactly y_i, and no other. So Γ∘D_i has a single 1 entry, and a matrix with one nonzero entry equal to 1 has spectral norm exactly 1.">
+<DerivationStep annotation="$D_i$ marks which YES-instances differ from the all-zero NO-instance at position $i$: exactly $y_i$, and no other. So $\Gamma\circ D_i$ has a single 1 entry, and a matrix with one nonzero entry equal to 1 has spectral norm exactly 1.">
 For each input position $i\in\{1,\dots,N\}$:
 $$
 \max_i \lVert \Gamma\circ D_i\rVert = 1.
@@ -214,33 +166,32 @@ $$
 </DerivationStep>
 </DerivationSteps>
 
-and by the theorem above, $Q_2(\mathrm{OR}_N) = \Omega(\sqrt N)$, the
-adversary method's own independently derived confirmation of
-the bound BBBV's hybrid method already gave. This is real arithmetic, not
-an approximation: for the worked-example value $N=16$ below,
-`adversaryGammaNorm` $=\sqrt{16}=4$, `adversaryPerBitNorm` $=1$, and
-`adversaryBoundValue` $=4$ exactly.
+and by the theorem above, $Q_2(\mathrm{OR}_N) = \Omega(\sqrt N)$, the bound
+BBBV's hybrid method gave. At $N=16$ the norm of $\Gamma$ is $\sqrt{16}=4$,
+the per-bit norm is $1$, and the bound is $4$.
 
-**One number, correctly scoped.** $\mathrm{ADV}(\mathrm{OR}_N)=\sqrt N$
-is a single number for a single $N$; the theorem's content is that
-$Q_2(\mathrm{OR}_N)$ grows *at least as fast, up to a fixed constant, as*
-$\sqrt N$ grows. That is an assertion about the whole family of problems
-as $N$ increases, not a claim that the raw number $\sqrt N$ is itself the
-exact query count for any one $N$. The worked example below makes this
-distinction concrete and checks it against this platform's own Grover
-engine.
+At any one $N$, $\mathrm{ADV}(\mathrm{OR}_N)=\sqrt N$ is a single number. The
+theorem says that $Q_2(\mathrm{OR}_N)$ grows *at least as fast as* $\sqrt N$,
+up to a fixed constant, so it is a statement about the whole family of
+problems as $N$ increases. It does not say that the number $\sqrt N$ is the
+exact query count for any one $N$.
 
 ### The polynomial method (Beals, Buhrman, Cleve, Mosca, and de Wolf, 1998)
 
-The second technique abandons state evolution entirely and asks a
-different kind of question: viewed as a function of the oracle's raw
-bits, what *kind* of mathematical object is a quantum algorithm's output?
+The second technique drops state evolution altogether. Viewed as a function
+of the oracle's raw bits, what *kind* of mathematical object is a quantum
+algorithm's output?
 
 <TheoremBox title="Acceptance probability is a low-degree polynomial" provenance="cited">
+<TheoremNote>
 
 Let a quantum algorithm make $T$ queries to an oracle encoding bits
 $x_1,\dots,x_N\in\{0,1\}$, with all other unitaries fixed and
-$x$-independent. Then the algorithm's acceptance probability
+$x$-independent.
+
+</TheoremNote>
+
+Then the algorithm's acceptance probability
 $p(x_1,\dots,x_N)$, viewed as a real-valued function of the $x_i$, is
 exactly a multilinear polynomial of degree at most $2T$.
 
@@ -249,9 +200,9 @@ exactly a multilinear polynomial of degree at most $2T$.
 *Why this is true.* A phase query multiplies the amplitude of a
 computational-basis branch by a factor depending on one bit $x_i$ in a
 way that is degree-$1$ in $x_i$ (concretely $1-2x_i$, which equals $+1$
-when $x_i=0$ and $-1$ when $x_i=1$; this is `applyPhaseOracle`'s sign
-flip, written as a polynomial). Composing $T$ such degree-$\le 1$ steps
-with fixed, $x$-independent unitaries in between multiplies these
+when $x_i=0$ and $-1$ when $x_i=1$; this is the oracle's sign
+flip, written as a polynomial). Composing $T$ such steps, each of degree at
+most 1, with fixed, $x$-independent unitaries in between multiplies these
 factors together along each computational path, so every output
 *amplitude* is a polynomial of degree at most $T$ in the $x_i$.
 Acceptance *probability* is that amplitude's squared magnitude (summed
@@ -267,50 +218,71 @@ polynomial can even approximate a target Boolean function everywhere it
 needs to, then no low-query algorithm can compute that function either.
 
 <TheoremBox title="Approximate degree of OR" provenance="cited">
+<TheoremNote>
 
 Let $\widetilde{\deg}(f)$ (the $\varepsilon$-approximate degree, for a
 fixed constant $\varepsilon<1/2$) be the least degree of a real
 multilinear polynomial $p$ with $p(x)\in[0,1]$ for every $x\in\{0,1\}^N$
-and $|p(x)-f(x)|\le\varepsilon$ for every $x$. Then
+and $|p(x)-f(x)|\le\varepsilon$ for every $x$.
+
+</TheoremNote>
+
+Then
 $\widetilde{\deg}(\mathrm{OR}_N) = \Theta(\sqrt N)$.
 
 </TheoremBox>
 
-This is a classical fact about polynomial approximation theory, not
-about quantum computing at all. The *exact*-representation degree of
-$\mathrm{OR}_N$ is $N$, and that part is elementary: the unique
-multilinear polynomial representing $\mathrm{OR}_N$ exactly is
-$1-\prod_{i=1}^{N}(1-x_i)$, whose $x_1x_2\cdots x_N$ term has
-coefficient $\pm1$ and so cannot be dropped. The $\Theta(\sqrt N)$
-*approximate* degree is the real theorem, and it is Nisan and Szegedy's
-(1994); Paturi's 1992 characterization of the approximate degree of
-*symmetric* Boolean functions, proved
-with a Markov-brothers-inequality argument bounding how fast a
-degree-bounded, range-bounded polynomial can change, places
-$\mathrm{OR}_N$ inside a general family and recovers the same
-$\sqrt N$ there. Bounded error is what collapses the exact degree $N$ to
-$\Theta(\sqrt N)$, in exact analogy to how
-BQP and Oracle Complexity's Deutsch-Jozsa discussion showed bounded error
-collapses an exponential *exact* classical query gap. Combining both
-theorems: a $T$-query algorithm's acceptance probability is a degree-$\le
-2T$ polynomial that must $\varepsilon$-approximate $\mathrm{OR}_N$, so
+This is a fact about classical polynomial approximation; quantum computing
+does not enter it. The *exact*-representation degree of $\mathrm{OR}_N$ is
+$N$, and that part is elementary: the unique multilinear polynomial
+representing $\mathrm{OR}_N$ exactly is $1-\prod_{i=1}^{N}(1-x_i)$, whose
+$x_1x_2\cdots x_N$ term has coefficient $\pm1$ and so cannot be dropped. The
+$\Theta(\sqrt N)$ *approximate* degree is the hard theorem, and it is Nisan
+and Szegedy's (1994). Paturi's 1992 characterization of the approximate
+degree of *symmetric* Boolean functions, proved with a
+Markov-brothers-inequality argument bounding how fast a degree-bounded,
+range-bounded polynomial can change, places $\mathrm{OR}_N$ inside a general
+family and recovers the same $\sqrt N$ there.
+
+Allowing bounded error brings the degree from $N$ down to $\Theta(\sqrt N)$,
+just as bounded error collapsed an exponential *exact* classical query gap in
+the Deutsch-Jozsa discussion of BQP and Oracle Complexity. Now combine the two
+theorems. A $T$-query algorithm's acceptance probability is a polynomial of
+degree at most $2T$ that must $\varepsilon$-approximate $\mathrm{OR}_N$, so
 $2T \ge \widetilde{\deg}(\mathrm{OR}_N) = \Omega(\sqrt N)$, giving
-$T=\Omega(\sqrt N)$: the *same* bound, reached by a completely
-different mathematical route. Classical approximation theory does the
-work, with no state vectors, inner products, or adversary matrices
-anywhere in the argument.
+$T=\Omega(\sqrt N)$. It is the same bound, and no state vectors, inner
+products or adversary matrices appear anywhere in the argument.
+
+Grover's algorithm gives a polynomial you can watch. Run $T$ Grover
+iterations, then use one more query to check whether the measured item is
+marked. On an input with $k$ marked items this accepts with probability
+
+$$
+p(k)=\sin^2\!\Big((2T+1)\arcsin\sqrt{k/N}\Big),
+$$
+
+a polynomial in $k$ of degree $2T+1$, within the $2(T+1)$ that the theorem
+allows for $T+1$ queries. The check never accepts an unmarked item, so
+$p(0)=0$. To find a single marked item the algorithm also needs
+$p(1)\ge 2/3$, while $p$ stays between $0$ and $1$ at every other $k$. A
+bounded polynomial of low degree can't climb that steeply, which is the
+Markov-brothers idea in Paturi's proof. Raise $T$ until $p(1)$ clears $2/3$,
+then make $N$ larger.
+
+<SearchPolynomialPlot />
 
 <ResearchConnection
   title="The two techniques, in their own papers"
-  source="Ambainis, Journal of Computer and System Sciences 64, 750 (2002) (arXiv:quant-ph/0002066); Beals, Buhrman, Cleve, Mosca & de Wolf, Journal of the ACM 48, 778 (2001) (arXiv:quant-ph/9802049)"
+  source="Ambainis, J. Comput. Syst. Sci. 64, 750 (2002)"
   url="https://arxiv.org/abs/quant-ph/0002066"
+  more={[{ source: "Beals, Buhrman, Cleve, Mosca & de Wolf, J. ACM 48, 778 (2001)", url: "https://arxiv.org/abs/quant-ph/9802049" }]}
 >
   Ambainis' paper states the adversary method in its original relational
-  form and applies it to several functions beyond OR, which is the fastest
-  way to see that the $\Gamma$ above is a *choice* and that choosing it
-  well is where the work is. Beals et al. prove the degree-$2T$ fact in
-  half a page and then spend the paper on its consequences, including the
-  result worth knowing alongside Grover's optimality: for total Boolean
+  form and applies it to several functions beyond OR. Reading those shows
+  that the $\Gamma$ above is a *choice*, and that the work lies in choosing
+  it well. Beals et al. prove the degree-$2T$ fact in half a page and then
+  spend the paper on its consequences, including the result that belongs
+  alongside Grover's optimality: for total Boolean
   functions, quantum and deterministic classical query complexity are
   polynomially related, so no total function admits more than a polynomial
   quantum speedup in this model. Exponential query separations therefore
@@ -320,13 +292,13 @@ anywhere in the argument.
 
 ### Where each technique stops
 
-Both proofs above are complete and both are limited, in different ways
-worth naming rather than leaving as an impression that lower-bound
-technique is a solved subject.
+Both proofs above are complete, and both techniques have limits.
+Lower-bound methods are still being worked out.
 
 The adversary bound as stated is the **positive-weight** version:
 $\Gamma$ has nonnegative entries. That restriction carries a known
-ceiling, the certificate-complexity barrier, which says the method can
+ceiling, the certificate-complexity barrier, which says that for a total
+function $f$ (one defined on every input, with no promise) the method can
 never certify a bound larger than $\sqrt{C_0(f)\,C_1(f)}$, where $C_b$ is
 the certificate complexity of $f$'s $b$-instances. For a function with
 small certificates on both sides, the positive-weight method cannot prove
@@ -335,89 +307,79 @@ is in the method, not in the function. Allowing $\Gamma$ to carry negative
 entries removes the barrier (Høyer, Lee and Špalek, STOC 2007), and the
 resulting general adversary bound was later shown to characterize
 bounded-error quantum query complexity up to constant factors for every
-Boolean function (Reichardt, FOCS 2009): a method introduced as one
-lower-bound technique among several turned out to be, up to constants,
-the whole answer. That is why "the adversary method" in current papers
-usually means the negative-weight version, not the one computed above.
+Boolean function (Reichardt: up to a logarithmic factor at FOCS 2009,
+then up to a constant factor at SODA 2011). That is why "the adversary
+method" in current papers usually means the negative-weight version, not
+the one computed above.
 
 The polynomial method has an unrelated limitation: approximate degree can
 be strictly smaller than query complexity. Ambainis exhibited functions
-where the polynomial method provably cannot reach the true bound, so the
-two techniques are not merely different routes to the same place. Each is
-the only available route for some functions.
+where the polynomial method provably cannot reach the true bound. The
+reverse happens to the positive-weight bound computed above: on problems
+such as element distinctness, the polynomial method proves more than it
+can. So neither of the two dominates the other. Only the negative-weight
+version is tight for every Boolean function.
 
-None of this weakens the $\mathrm{OR}_N$ result. Both methods are tight
-there, which is why it is the example to learn them on.
+None of this weakens the $\mathrm{OR}_N$ result, where both methods are
+tight.
 
 | Technique | What it tracks | Key inequality | Attribution |
 |---|---|---|---|
 | Adversary method | Distinguishability between hard instances, as a state-evolution progress measure | $\mathrm{ADV}(f)=\max_\Gamma \lVert\Gamma\rVert/\max_i\lVert\Gamma\circ D_i\rVert$, and $Q_2(f)=\Omega(\mathrm{ADV}(f))$ | Ambainis (2000–2002); matrix form Barnum–Saks–Szegedy (2003) |
 | Polynomial method | The algorithm's acceptance probability as a real polynomial in the oracle bits | Degree $\le 2T$ after $T$ queries; $\widetilde{\deg}(\mathrm{OR}_N)=\Theta(\sqrt N)$ (Nisan–Szegedy 1994; symmetric-function characterization, Paturi 1992) | Beals, Buhrman, Cleve, Mosca, de Wolf (1998) |
 
-## Optimality as Theorem, Not Belief
+## Is Grover's optimality proven or only believed?
 
 <InsightBlock>
-  Grover's optimality is not a belief with strong evidence behind it. It
-  is a doubly-proven theorem: two arguments sharing almost no machinery
-  both land on √N, a far stronger guarantee than either proof alone
-  would give.
+  It is proven. Two independent arguments each give $\Omega(\sqrt N)$.
 </InsightBlock>
 
-Contrast this lesson's situation with the previous lesson's honest
-scoping of $\mathsf{NP}\subseteq\mathsf{BQP}$: that question is **open**,
-widely believed false, supported by real but limited evidence, with
-zero proof either way. Grover's optimality is not in that category. It is
-a **doubly-proven theorem**. Two structurally unrelated arguments, one
-tracking how a quantum state's overlap with itself under different
-oracles can evolve, the other tracking the algebraic degree of a
-polynomial, independently arrive at $\Theta(\sqrt N)$, matching Grover's
-constructive upper bound exactly.
+Compare $\mathsf{NP}\subseteq\mathsf{BQP}$ from
+[Complexity Classes: P, NP, and BQP](/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp). That question is **open**,
+widely believed false on real but limited evidence, with no proof either
+way. Grover's optimality is a **theorem proven twice**. One argument tracks
+how a quantum state's overlap with itself under different oracles can
+evolve, the other tracks the algebraic degree of a polynomial, and they
+arrive at $\Omega(\sqrt N)$ independently, matching the order of Grover's
+constructive upper bound.
 
-This is one of the few places in all of complexity theory where "quantum
-computers cannot do better than this" is not a conjecture awaiting proof,
-a belief resting on decades of failed attempts (like
-$\mathsf{P}\ne\mathsf{NP}$), or evidence conditional on an unproven
-assumption (like Shor's algorithm's significance, resting on the unproven
-hardness of factoring). It is unconditional, information-theoretic-style
-mathematics, checkable from the definitions up, and checkable *twice*,
-by two techniques sharing essentially no machinery. If one proof had a
-subtle gap, both would have to share it and still land on the same number.
-That redundancy is evidence of a different and stronger kind than a single
-proof provides. It is also why this platform's complexity-theory lessons
-draw such a sharp, recurring line between "proven" and "believed": this is
-what the "proven" side of that line looks like at its strongest.
+In the query model, "quantum computers cannot do better than this" can be
+proved outright. $\mathsf{P}\ne\mathsf{NP}$ rests on decades of failed
+attempts, and the significance of Shor's algorithm is conditional on the
+unproven hardness of factoring. The $\Omega(\sqrt N)$ bound needs neither
+kind of support. It is unconditional, and you can check it from the
+definitions up.
 
 <PredictBeforeReveal
-  question="For N=16, the adversary-method computation above gives ADV(OR₁₆) = √16 = 4 by hand. Before this platform's own real optimalGroverIterations(4) engine is called below, predict how the actual optimal number of Grover queries for N=16 will compare to that 4."
+  question="The adversary computation above gives ADV(OR₁₆) = $\sqrt{16} = 4$. To maximize its success probability on $N = 16$, how many queries does Grover's circuit use, compared with that 4?"
   options={[
-    { label: "Below 4, since the theorem only guarantees Ω(ADV(f)), up to a constant", value: "below" },
-    { label: "Exactly 4, matching the hand-computed bound", value: "exact" },
-    { label: "Above 4, since real circuits need strictly more queries than the bound suggests", value: "above" },
+    { label: "Fewer than 4", value: "below" },
+    { label: "Exactly 4", value: "exact" },
+    { label: "More than 4", value: "above" },
   ]}
   correctValue="below"
-  explanation="optimalGroverIterations(4) returns 3, strictly below the raw adversary number 4. This is not a contradiction: the theorem states Q₂(f)=Ω(ADV(f)), meaning some fixed constant c times ADV(f), not ADV(f) itself. 3 ≥ c·4 holds for any c ≤ 3/4. The adversary bound proves the right order of growth (√N), not the tightest exact constant for one specific N. The worked example below makes that distinction concrete."
+  explanation="The success-maximizing Grover circuit for $N = 16$ uses 3 queries, below the raw adversary number 4. This is not a contradiction: the theorem states $Q_2(f) = \Omega(\text{ADV}(f))$, meaning some fixed constant $c$ times ADV($f$), not ADV($f$) itself. $3 \ge c\cdot 4$ holds for any $c \le 3/4$. The adversary bound proves the right order of growth $(\sqrt{N})$, not the tightest exact constant for one specific $N$."
 />
 
-## A Lower Bound Computed by Hand
+## A lower bound computed by hand
 
 **For $N=16$ ($n=4$ qubits), compute the adversary bound
-$\mathrm{ADV}(\mathrm{OR}_{16})$ by hand, compare it against this
-platform's own real optimal Grover circuit for the same $N$, and explain
+$\mathrm{ADV}(\mathrm{OR}_{16})$ by hand, compare it against the
+success-maximizing Grover circuit for the same $N$, and explain
 whether the two numbers disagreeing is a problem.**
 
 Following the derivation above: $\Gamma$ is the $1\times 16$ all-ones
-matrix (`adversaryGammaNorm`$=\sqrt{16}=4$), and $\max_i\lVert\Gamma\circ
-D_i\rVert=1$ (`adversaryPerBitNorm`), so
-$\mathrm{ADV}(\mathrm{OR}_{16})=4/1=4$ (`adversaryBoundValue`), matching
-$\sqrt{16}=4$ (`illustrationSqrtN`) exactly, as the general formula
-guarantees for every $N$.
+matrix ($\sqrt{16}=4$), and $\max_i\lVert\Gamma\circ
+D_i\rVert=1$, so
+$\mathrm{ADV}(\mathrm{OR}_{16})=4/1=4$, matching $\sqrt{16}=4$, as the
+general formula guarantees for every $N$.
 
-Now call this platform's own real engine: `optimalGroverIterations(4)`
-(the same function BQP and Oracle Complexity's chart used) returns
-**`illustrationGroverQueries`$=3$**, the actual number of phase-oracle
-queries Grover's algorithm needs for $N=16$, computed from
-$\lfloor(\pi/4)\sqrt{16}-\tfrac12\rceil$ rather than from the adversary
-formula.
+Now take the success-maximizing Grover circuit for $N=16$, the one
+[BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity)
+charted. It uses **$3$ iterations** (two iterations already reach
+$0.908$). That count is
+$\lfloor(\pi/4)\sqrt{16}-\tfrac12\rceil$, which owes nothing to the
+adversary formula.
 
 $3<4$ does **not** contradict the adversary bound. The theorem states
 $Q_2(f)=\Omega(\mathrm{ADV}(f))$: there is *some* universal constant
@@ -426,73 +388,39 @@ c\cdot\mathrm{ADV}(f)$, and $3\ge c\cdot 4$ is consistent for
 any $c\le 3/4$. The raw number $\mathrm{ADV}(\mathrm{OR}_{16})=4$ is a
 single data point in a family that is guaranteed to *grow like* $\sqrt N$
 up to that fixed constant. It says nothing about whether $4$ itself is
-$N=16$'s exact minimal query count. That distinction, proven **order of growth**
-versus an exact constant, is the "exact vs. asymptotic" theme
-this platform's other master-level lessons return to repeatedly (compare
-`optimalGroverIterations`'s own $\pi/4$ correction to the bare
-$\sqrt N$ estimate).
+$N=16$'s exact minimal query count. The bound proves an **order of growth**
+and leaves the constant open, just as the bare estimate $\sqrt N$ leaves out
+the $\pi/4$ in the success-maximizing iteration count.
 
-What the bound *does* rule out unconditionally is any **fixed**,
-$N$-independent query count $k$ working for every $N$: since
-$\mathrm{ADV}(\mathrm{OR}_N)=\sqrt N\to\infty$, for `scalingNValues`
-$=[16,64,256,1024,4096]$ the bound itself grows as `scalingAdvValues`
-$=[4,8,16,32,64]$, without ceiling. Whatever the universal constant $c$
-turns out to be, once $N$ is large enough that $c\sqrt N$ exceeds $k$, no
-$k$-query algorithm can succeed, for *any* fixed $k$. That is the precise
-sense in which "1 query, always" or "2 queries, always" are ruled out
-below. It is not that they fail for $N=16$ specifically (the bound's raw
-number doesn't pin that down without knowing $c$), but that no constant
-query count can work for every $N$, which is exactly the claim
-$\Theta(\sqrt N)$ (growing, unbounded) makes and $\Theta(1)$ (flat) would
-have to contradict.
+## How the query count grows with N
 
-## The Query Floor, Plotted
+What the bound *does* rule out, unconditionally, is a **fixed** query count
+$k$ that works for every $N$. Since
+$\mathrm{ADV}(\mathrm{OR}_N)=\sqrt N\to\infty$, for $N=16,64,256,1024,4096$
+the bound itself grows as $4,8,16,32,64$, without ceiling. So draw any fixed
+count as a horizontal line, and $\sqrt N$ eventually crosses it.
 
-<BarChart
-  bars={queryFloorBars}
-  maxValue={adversaryBoundValue}
-  ariaLabel={`Query counts for N=${illustrationN} unstructured search, all drawn against a fixed scale whose full height is the adversary bound ${adversaryBoundValue}: two fixed hypothetical counts (${hypotheticalQueryCounts.join(", ")}) that cannot work for every N, the adversary-method bound sqrt(${illustrationN})=${adversaryBoundValue}, and the actual optimal Grover circuit's real query count ${illustrationGroverQueries} from this platform's own optimalGroverIterations engine`}
-/>
+<QueryGrowthPlot />
 
-All four bars are real numbers, not illustrations: the two hypothetical
-bars are the fixed constants `hypotheticalQueryCounts`; the adversary bar
-is `adversaryBoundValue`, computed above from the $\Gamma$/$D_i$
-spectral-norm recipe; the highlighted bar is
-`illustrationGroverQueries`, this platform's own Grover engine's real
-output for $N=16$. The fixed hypothetical bars are what the adversary
-method's *unbounded growth in $N$* rules out. It is not because $1$ or $2$
-happens to be numerically less than $4$ for this one $N$, but because
-$\mathrm{ADV}(\mathrm{OR}_N)=\sqrt N$ has no ceiling as $N$ grows, so any
-algorithm claiming to work in a fixed number of queries for every $N$
-must eventually be overtaken by the bound, regardless of the proof's
-suppressed constant.
+Whatever the universal constant $c$ turns out to be, once $N$ is large enough
+that $c\sqrt N$ exceeds $k$, no $k$-query algorithm can succeed. That rules
+out "1 query, always" and "2 queries, always". It says nothing about $N=16$
+in particular, since the raw number can't decide that without knowing $c$.
 
-## Queries Are Not Running Time
+## What a query bound says about running time
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating a query lower bound as a general circuit-complexity or
 time-complexity lower bound.** Both the adversary method and the
 polynomial method bound the number of calls to a black-box oracle. They
 say nothing about algorithms that get to inspect $f$'s internal structure
-directly, which is exactly the room a concrete, explicitly given problem
-(a real circuit or formula, not an oracle) leaves open. This is the same
-scope restriction BQP and Oracle Complexity attached to BBBV; it applies
-identically to both of this lesson's independent techniques.
+directly, which is the room that a concrete, explicitly given problem
+(a real circuit or formula, not an oracle) leaves open. The BBBV theorem
+carries the same restriction, and it applies to the adversary and polynomial
+methods alike.
 </Callout>
 
-<Callout type="warning">
-**Reading a computed bound like $\mathrm{ADV}(\mathrm{OR}_{16})=4$ as an
-exact minimal query count instead of an asymptotic order-of-growth
-statement.** The general theorem only guarantees $Q_2(f)\ge
-c\cdot\mathrm{ADV}(f)$ for some fixed, unspecified constant $c>0$, not
-$Q_2(f)\ge\mathrm{ADV}(f)$ exactly. This is why the real Grover
-optimum for $N=16$ ($3$ queries) can be numerically *below* the raw
-adversary number ($4$) with no contradiction: the theorem promises the
-right growth rate, $\Theta(\sqrt N)$, not the tightest possible constant
-for one specific $N$.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. Using the same $\Gamma$/$D_i$ recipe worked through above, compute
    $\mathrm{ADV}(\mathrm{OR}_{64})$ by hand and state which general
@@ -529,8 +457,8 @@ for one specific $N$.
    **The theorem that converts it** is the adversary bound itself,
    $Q_2(f) = \Omega(\mathrm{ADV}(f))$: for *any* legal $\Gamma$, the
    bounded-error quantum query complexity is at least a constant times
-   that ratio. Note the direction of the quantifier, since it is what
-   makes the method usable. The theorem holds for every valid $\Gamma$,
+   that ratio. The direction of the quantifier is what makes the method
+   usable. The theorem holds for every valid $\Gamma$,
    and $\mathrm{ADV}$ is defined as the maximum over them, so exhibiting
    one $\Gamma$ is a complete proof of the bound it certifies. Finding a
    better $\Gamma$ can only improve the bound, never invalidate this one.
@@ -538,10 +466,9 @@ for one specific $N$.
    **What the number does and does not say.** It certifies
    $Q_2(\mathrm{OR}_{64}) = \Omega(\sqrt{64})$, and by the same
    calculation at general $N$, $Q_2(\mathrm{OR}_N)=\Omega(\sqrt N)$,
-   which is Grover-optimality proved a second time by a route with no
-   relation to the hybrid argument. It does not say that $8$ queries are
-   required. The $\Omega$ carries an unspecified constant, and question 3
-   is about what happens when that is forgotten.
+   which is Grover-optimality recovered by the adversary method, a
+   generalization of the hybrid argument. It does not say that $8$ queries are
+   required, because the $\Omega$ carries an unspecified constant.
 
    </details>
 
@@ -569,7 +496,10 @@ for one specific $N$.
    probability is
 
    $$
-   p_{\text{acc}}(x) = \sum_{z \in \text{accept}} \big|\alpha_z(x)\big|^2 = \sum_z \alpha_z(x)\,\overline{\alpha_z(x)},
+   \begin{aligned}
+   p_{\text{acc}}(x) &= \sum_{z \in \text{accept}} \big|\alpha_z(x)\big|^2 \\
+   &= \sum_z \alpha_z(x)\,\overline{\alpha_z(x)},
+   \end{aligned}
    $$
 
    and each summand is a product of two polynomials, each of degree at
@@ -586,29 +516,31 @@ for one specific $N$.
    polynomials on the Boolean cube.
 
    Putting the two halves together: a $T$-query algorithm gives a
-   degree-$\le2T$ polynomial that approximates $\mathrm{OR}_N$ to within
+   polynomial of degree at most $2T$ that approximates $\mathrm{OR}_N$ to within
    a constant, approximation theory says no such polynomial has degree
    below $\Omega(\sqrt N)$, so $2T = \Omega(\sqrt N)$ and
    $T=\Omega(\sqrt N)$. The factor of $2$ disappears into the constant,
    which is why it costs nothing here.
 
-   **Two wrong turns.** The first is attributing the $2$ to circuit
+   **Two wrong answers.** One is attributing the $2$ to circuit
    structure: two oracle calls per step, or a query plus its
    uncomputation. There is no such doubling. The algorithm makes exactly
    $T$ queries and the amplitude's degree is exactly bounded by $T$; the
-   second factor of $T$ never touches the circuit. The second is
+   factor of $2$ never touches the circuit. The other is
    supposing that an algorithm with real amplitudes would escape it.
    It would not: $\overline{\alpha}=\alpha$ then, and $\alpha^2$ still
-   has degree $2T$. Squaring is not about complex numbers, it is about
-   probabilities.
+   has degree $2T$. The squaring comes from taking a probability, whether
+   or not the amplitude is complex.
 
-   **The cost of the step, worth knowing.** Passing from amplitudes to
-   probabilities throws information away, and the polynomial method
-   never gets it back. There are functions whose approximate degree is
-   strictly smaller than their quantum query complexity, so the method
-   cannot always be tight, and that limitation traces directly to this
-   squaring. It is one of the reasons the adversary method is worth
-   having as an independent tool rather than a redundant one.
+   **What the method gives up.** The squaring itself is not the loss.
+   The method keeps only two facts about $p_{\text{acc}}$, that its
+   degree is at most $2T$ and that it lies between $0$ and $1$, and
+   forgets that it has to come from a quantum algorithm. Not every
+   bounded polynomial of degree $2T$ is the acceptance probability of
+   some $T$-query algorithm. There are functions whose approximate degree
+   is strictly smaller than their quantum query complexity, so the method
+   cannot always be tight. That is one reason the adversary method is worth
+   having as a second tool.
 
    </details>
 
@@ -631,7 +563,7 @@ for one specific $N$.
    every $c \le 3/4$, and it is a single small value of $N$, which an
    asymptotic statement is entitled to ignore entirely.
 
-   **The colleague's numbers are also generous to the wrong side.** At
+   **Two queries are already enough at $N=16$.** At
    $N=16$ the marked amplitude is $\sin\theta=1/4$, so
    $\theta=0.2527$ and the success probability after $m$ Grover
    iterations is $\sin^2((2m+1)\theta)$. That gives $0.473$ at $m=1$,
@@ -640,15 +572,15 @@ for one specific $N$.
    not three. The gap the colleague thinks is a contradiction is twice
    as large as they stated.
 
-   **And the misreading fails at every $N$, not only small ones,** which
-   is the version of the answer worth remembering. Grover's optimal
-   iteration count is about $\tfrac{\pi}{4}\sqrt N \approx 0.785\sqrt N$,
-   and that constant is known to be tight. So a bounded-error algorithm
+   **The misreading fails at every $N$, not only small ones.** Grover's
+   success-maximizing iteration count is about $\tfrac{\pi}{4}\sqrt N \approx 0.785\sqrt N$,
+   a constant that is tight for finding the item with near certainty.
+   Bounded error needs even less: about $0.48\sqrt N$ iterations already
+   reach success $2/3$. So a bounded-error algorithm
    for $\mathrm{OR}_N$ uses fewer than $\sqrt N$ queries at *every* $N$,
    asymptotically included, and $Q_2 \ge \mathrm{ADV}$ read literally is
-   false for all $N$ rather than merely for $N=16$. The adversary bound
-   certifies an order of growth. It was never in the business of
-   certifying a count.
+   false for all large $N$ rather than merely for $N=16$. The adversary bound
+   certifies an order of growth and does not certify a count.
 
    **What would actually falsify the theorem.** An algorithm solving
    $\mathrm{OR}_N$ with bounded error in $O(N^{0.4})$ queries, or any
@@ -658,7 +590,7 @@ for one specific $N$.
    anything, and reading it as such is the standard way an asymptotic
    result gets misused.
 
-   Two smaller confusions are worth separating out, since they often
+   Two smaller confusions often
    travel with this one. $\mathrm{ADV}(f)$ is a number computed from a
    matrix, not a query count; it is an *input* to the theorem, and the
    theorem's *output* is asymptotic. And $\mathrm{ADV}$ is defined as a
@@ -683,26 +615,17 @@ for one specific $N$.
   D_i\rVert=\sqrt N$, it gives $Q_2(\mathrm{OR}_N)=\Omega(\sqrt N)$.
 - The **polynomial method** (Beals, Buhrman, Cleve, Mosca, and de Wolf,
   1998) shows a $T$-query algorithm's acceptance probability is a
-  degree-$\le 2T$ multilinear polynomial; since
+  multilinear polynomial of degree at most $2T$; since
   $\widetilde{\deg}(\mathrm{OR}_N)=\Theta(\sqrt N)$ (Nisan–Szegedy 1994,
   with Paturi's 1992 characterization of symmetric functions giving the
   same bound as a special case), this independently gives
   $T=\Omega(\sqrt N)$.
 - Both techniques share essentially no machinery (state evolution versus
-  polynomial approximation theory) yet agree exactly. Unlike
+  polynomial approximation theory) yet agree on the order of growth,
+  $\Omega(\sqrt N)$. Unlike
   $\mathsf{P}\ne\mathsf{NP}$ or $\mathsf{P}\ne\mathsf{BQP}$, Grover's
-  optimality is a doubly-proven theorem, not a belief.
+  optimality is a theorem proven twice, not a belief.
 - A computed bound's raw number (e.g. $\mathrm{ADV}(\mathrm{OR}_{16})=4$)
   proves the right *order of growth*, not necessarily the tightest exact
-  constant for one specific $N$. This platform's real
-  `optimalGroverIterations(4)=3` is consistent with the theorem; it does
-  not contradict it.
-
-## What These Techniques Cannot Reach
-
-<NextDiscovery>
-  The [capstone](/lessons/apex/quantum-complexity-theory/capstone-what-we-know-and-dont)
-  pulls together every proven containment, open question, and
-  doubly-proven lower bound from this course into one honest map of
-  quantum complexity theory's actual state of knowledge.
-</NextDiscovery>
+  constant for one specific $N$. The $3$ iterations of the success-maximizing
+  circuit at $N=16$ are consistent with the theorem.

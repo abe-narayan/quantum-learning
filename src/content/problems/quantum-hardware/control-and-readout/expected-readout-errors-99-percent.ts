@@ -28,7 +28,7 @@ export const expectedReadoutErrors99Percent: NumericProblem = {
     incorrectFeedback: "Error rate is 1 minus the fidelity, not the fidelity itself. If you got 990, you counted the correct shots; the errors are the small remainder.",
     nearMisses: [
       { value: 990, feedback: "990 is the number of shots read out correctly. The errors are the remaining share, 1 − F." },
-      { value: 30, feedback: "30 is the lesson's own answer at 97% fidelity. This device is three times better, so it makes three times fewer errors." },
+      { value: 30, feedback: "30 is the answer at 97% fidelity. This device has a third of that error rate, so it makes three times fewer errors." },
     ],
   },
   hints: [
@@ -37,12 +37,12 @@ export const expectedReadoutErrors99Percent: NumericProblem = {
     { text: "Multiply out. Sanity check: at this fidelity, about one shot in a hundred goes wrong." },
   ],
   solution: {
-    steps: [{ description: "1000 × (1-0.99) = 1000 × 0.01 = 10." }],
+    steps: [{ description: "$1000\\times (1-0.99) = 1000\\times  0.01 = 10$." }],
     finalAnswer: "10",
   },
   explanation: {
-    correctIdea: "This is roughly 3x fewer errors than the lesson's own 97%-fidelity worked example (30 errors), directly showing how sensitive the error count is to the fidelity percentage.",
-    whyCorrect: "Direct application of the lesson's worked-example methodology to a different fidelity value.",
+    correctIdea: "This is 3x fewer errors than the 30 expected at 97% fidelity, which shows how sensitive the error count is to the fidelity percentage.",
+    whyCorrect: "Expected errors are shots times infidelity, 1000 × (1 − F), and infidelity went from 0.03 to 0.01.",
     whyWrong: ["Confusing fidelity with error rate directly (answering 990, using 0.99 instead of 0.01) inverts the calculation."],
   },
 };

@@ -15,7 +15,7 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "The capstone's four-stage pipeline (classical-simulability check, T-count synthesis, routing overhead, fault-tolerant resource estimate) was deliberately not presented as equally certain end to end. Explain which stages are well-established, routine engineering practice today, and what is still open to research uncertainty in the remaining stage. Is it the four-step resource-estimation method itself, or something else?",
+      "The capstone's four-stage pipeline (classical-simulability check against named criteria, T-count synthesis, routing overhead, fault-tolerant resource estimate) was deliberately not presented as equally certain end to end. Explain which stages are well-established, routine engineering practice today, and what is still open to research uncertainty in the remaining stage. Is it the four-step resource-estimation method itself, or something else?",
     placeholder:
       "Distinguish 'we know how to compute this' from 'the specific numbers this produces are still moving targets', and say what exactly is still uncertain.",
   },
@@ -30,7 +30,7 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
       {
         phrases: ["decoder", "physical error rate", "code choice", "architecture", "qldpc", "still evolving", "moving target", "assumption", "not settled yet"],
         missingFeedback:
-          "You have named what is settled. Now say what remains uncertain in the last stage, in terms of the specific quantities that are still moving.",
+          "Naming the settled stages is half the answer. The other half is what remains uncertain in the last stage, in terms of the specific quantities that are still moving.",
       },
       {
         phrases: [
@@ -48,31 +48,31 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
           "numbers fed into",
         ],
         missingFeedback:
-          "You have put the soft spot in Stage 4. Say where inside Stage 4 it sits. The recipe there is as settled as the three stages before it; what moves is the values it is handed, and there are three of those worth naming.",
+          "The soft spot is inside Stage 4, and the question is where in it. The recipe there is as settled as the three stages before it; what moves is the values it is handed, and there are three of those worth naming.",
       },
     ],
     incorrectFeedback:
       "The question asks you to locate the soft spot, and there are two ways to get it wrong. One is to call the whole pipeline settled because every stage has a published recipe. The other is to call the last stage soft as a whole, when what actually moves there is not its recipe but the values that recipe is handed. Walk the four stages and say, for each, whether anyone is still arguing about how to compute the quantity, or only about what value to feed in.",
     partialFeedback:
-      "Part of the distinction is there. Two things still need saying: which of the four stages are already done automatically by tools people run today, and, for the last one, that what moves is the values it is handed rather than the recipe it follows.",
+      "A complete answer has two parts: which of the four stages are already done automatically by tools people run today, and, for the last one, that what moves is the values it is handed rather than the recipe it follows.",
     modelAnswers: [
-      "The first three stages are routine. Classical simulability checks, T-count synthesis and routing overhead are all in the standard toolchain now. What is still moving is stage four's numbers: the physical error rate you actually achieve, decoder performance, and which code or architecture you assume. The four-step method itself is sound; it is the inputs that are open.",
-      "Simulability, synthesis and compilation are solved engineering with transpiler support. The resource estimate's structure is solid too, but its inputs are still an assumption: decoder quality, achieved physical error rate, code choice. So the uncertainty is in the numbers fed into the method, not the method itself.",
+      "The first three stages are routine. Checking the named classical-simulability criteria, T-count synthesis and routing overhead are all routine now, though escaping both simulability criteria does not prove hardness. What is still moving is stage four's numbers: the physical error rate you actually achieve, decoder performance, and which code or architecture you assume. The four-step method itself is sound; it is the inputs that are open.",
+      "Checking the named simulability criteria, synthesis and compilation are solved engineering with transpiler support. The resource estimate's structure is solid too, but its inputs are still an assumption: decoder quality, achieved physical error rate, code choice. So the uncertainty is in the numbers fed into the method, not the method itself.",
     ],
   },
   hints: [
     { text: "For each stage ask: is there an open research question about how to compute this quantity at all, or is the computation already worked out and simply needs running?" },
-    { text: "Stages 1 to 3 are things real compiler tools already do automatically today, for near-term circuits on real device connectivity graphs." },
+    { text: "Stage 1 is a mechanical check against two named criteria, and Stages 2 and 3 are things real compiler tools already do automatically today, for near-term circuits on real device connectivity graphs." },
     { text: "Stage 4's recipe (union bound, then distance, then distillation, then a qubit sum) is the same structure published estimates use. Ask what part of it a reader could argue with today." },
   ],
   solution: {
     steps: [
-      { description: "Stage 1 (classical-simulability check) and Stage 2 (T-count via Clifford+T synthesis) are solved, deterministic computations: given a circuit, there is no open question about how to check simulability or count T-gates after synthesis." },
+      { description: "Stage 1 (checking the two named classical-simulability criteria, Gottesman-Knill and bounded bond dimension) and Stage 2 (T-count via Clifford+T synthesis) are deterministic computations: given a circuit, there is no open question about how to evaluate those criteria or count T gates after synthesis. Escaping both criteria is necessary for classical hardness, not sufficient." },
       { description: "Stage 3 (routing/SWAP overhead from a device's real connectivity graph) is likewise routine: real compiler toolchains (Qiskit's transpiler, tket, and others) perform exactly this optimization automatically today." },
       { description: "Stage 4's four-step resource-estimation methodology (error budget via union bound, code distance from the threshold scaling law, magic-state factory sizing, total qubit sum) is equally solid as a structure. But the numbers it outputs are only as good as its inputs, and those inputs (the physical error rate a real device achieves, real-time decoder throughput and accuracy, and the choice of code/architecture family) are still active research questions whose answers are evolving as hardware and decoding algorithms mature." },
     ],
     finalAnswer:
-      "Stages 1-3 (simulability check, T-count synthesis, routing overhead) are routine, already-automated engineering practice. Stage 4's four-step method is equally solid as a structure, but its numeric inputs (achieved physical error rate, decoder performance, code/architecture choice) are still active research uncertainty. The uncertainty is in the inputs, not the method.",
+      "Stages 2 and 3 (T-count synthesis, routing overhead) are routine, already-automated engineering practice, and Stage 1 is a routine check against named simulability criteria, which cannot certify hardness. Stage 4's four-step method is equally solid as a structure, but its numeric inputs (achieved physical error rate, decoder performance, code/architecture choice) are still active research uncertainty. The uncertainty is in the inputs, not the method.",
   },
   explanation: {
     correctIdea:

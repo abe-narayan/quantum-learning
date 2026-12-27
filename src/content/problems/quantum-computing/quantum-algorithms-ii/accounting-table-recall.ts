@@ -14,7 +14,7 @@ export const accountingTableRecall: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "According to this course's accounting table, name the two specific pieces of Shor's algorithm that were scoped out of this platform's implementation, and what each of them normally does.",
+    prompt: "According to this course's accounting table, name the two specific pieces of Shor's algorithm that were scoped out of the course's implementation, and what each of them normally does.",
     placeholder: "Recall the two named gaps from the capstone's table...",
   },
   answer: {
@@ -34,8 +34,8 @@ export const accountingTableRecall: ConceptualProblem = {
     incorrectFeedback: "The capstone's table names two distinct missing pieces for Shor's algorithm. Both are needed here.",
     partialFeedback: "One piece is named. There is a second one in the same table.",
     modelAnswers: [
-      "The two scoped-out pieces are the controlled modular exponentiation circuit, which is what would actually build the state, and the continued fractions step, which is what turns the measured value into the period r.",
-      "Modular exponentiation as a gate-level circuit is not built, and neither is continued fractions, the classical post-processing that would recover r from the measurement peak.",
+      "The two scoped-out pieces are the controlled modular exponentiation circuit, which is what would actually build the state, and the step that combines continued fractions results from several runs, which is what settles the period r.",
+      "Modular exponentiation as a gate-level circuit is not built, and neither is the multi-run continued fractions step, the classical post-processing that recovers r from several measurements.",
     ],
   },
   hints: [
@@ -46,12 +46,12 @@ export const accountingTableRecall: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Gap 1: the controlled-modular-exponentiation circuit itself, meaning the gate sequence that would build the period-finding state from scratch rather than constructing it directly from its amplitudes." },
-      { description: "Gap 2: the continued fractions algorithm, the classical post-processing step that recovers r from a measured peak location." },
+      { description: "Gap 2: combining continued fractions results from several runs, the classical post-processing that recovers r when one measured peak gives only a divisor of it." },
     ],
-    finalAnswer: "The controlled-modular-exponentiation circuit (state-building gates) and the continued fractions algorithm (period recovery from a measurement). The capstone names both rather than passing over them.",
+    finalAnswer: "The controlled-modular-exponentiation circuit (state-building gates) and the combining of continued fractions results from several runs (period recovery from measurements). The capstone names both rather than passing over them.",
   },
   explanation: {
-    correctIdea: "A complete, honest accounting names every scoped-out piece specifically, rather than leaving gaps implicit.",
+    correctIdea: "A complete accounting names every scoped-out piece specifically, rather than leaving gaps implicit.",
     whyCorrect: "This matches the capstone's own explicit table exactly.",
     whyWrong: ["Vague answers like 'some of the hard parts' don't demonstrate having located the two specific, named gaps."],
   },

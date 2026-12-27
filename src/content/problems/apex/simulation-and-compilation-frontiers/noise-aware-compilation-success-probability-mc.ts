@@ -15,9 +15,9 @@ export const noiseAwareCompilationSuccessProbabilityMc: MultipleChoiceProblem = 
   question: {
     type: "multiple-choice",
     prompt:
-      "The lesson's naive (identity) and noise-aware (mirrored) mappings both compile the same circuit into exactly 17 CNOT-equivalent two-qubit operations on the same 4-qubit linear-chain device, yet the naive mapping's estimated success probability (about 73.8%) is meaningfully lower than the noise-aware mapping's (about 83.8%). What best explains this gap?",
+      "A 4-qubit linear-chain device has couplers with error rates 3% $(P_0-P_1)$, 1% $(P_1-P_2)$ and 0.5% $(P_2-P_3)$. A naive (identity) mapping and a noise-aware (mirrored) mapping both compile the same circuit into exactly 17 CNOT-equivalent two-qubit operations, yet the naive mapping's estimated success probability (about 73.8%) is meaningfully lower than the noise-aware mapping's (about 83.8%). What best explains this gap?",
     options: [
-      { id: "fewer-gates", text: "The noise-aware compiler cancelled redundant SWAPs, so its 17 operations are individually cheaper." },
+      { id: "fewer-gates", text: "The noise-aware compiler canceled redundant SWAPs, so its 17 operations are individually cheaper." },
       { id: "recalibrated", text: "The noise-aware compiler recalibrated the device's worst coupler before running the circuit on it." },
       { id: "remapped-load", text: "The noise-aware compiler routed fewer of the 17 operations through the device's worst coupler." },
       { id: "better-gate-set", text: "The noise-aware compiler targeted a native two-qubit gate whose error rate is lower than CNOT's." },
@@ -27,8 +27,8 @@ export const noiseAwareCompilationSuccessProbabilityMc: MultipleChoiceProblem = 
     type: "multiple-choice",
     correctOptionId: "remapped-load",
     optionFeedback: {
-      "fewer-gates": "Both mappings compile to 17 CNOT-equivalent operations, and the lesson holds that count fixed on purpose so that mapping choice is the only variable left. Cancelling SWAPs would have changed the count.",
-      "recalibrated": "Recalibration is a genuinely different fix, for coherent errors (Noise, Decoherence & Scaling's coherent/incoherent classification). Noise-aware compilation doesn't change the hardware's error rates at all; both mappings run on the identical, unmodified device.",
+      "fewer-gates": "Both mappings compile to 17 CNOT-equivalent operations, and the lesson holds that count fixed on purpose so that mapping choice is the only variable left. Canceling SWAPs would have changed the count.",
+      "recalibrated": "Recalibration is a different fix, for coherent errors (Noise, Decoherence & Scaling's coherent/incoherent classification). Noise-aware compilation doesn't change the hardware's error rates at all; both mappings run on the identical, unmodified device.",
       "better-gate-set": "Nothing in the lesson's example changes which native gates are available. Both mappings use the same CNOTs and SWAPs; what differs is which physical coupler each one runs on.",
     },
     defaultIncorrectFeedback:

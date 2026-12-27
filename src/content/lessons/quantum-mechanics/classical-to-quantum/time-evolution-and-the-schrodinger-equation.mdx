@@ -30,13 +30,11 @@ export const precessionFrames = [
     paramLabel: "H = (ħω/2)Z acting on |ψ(0)⟩ = |+⟩, over two full revivals",
     series: [
       {
-        label: "P(+) = |⟨+|ψ(t)⟩|²",
-        color: "brand",
+        label: "P(+)",
         points: precessionSamples.map((s) => ({ x: s.omegaT, y: s.pPlus })),
       },
       {
-        label: "P(−) = |⟨−|ψ(t)⟩|²",
-        color: "accent",
+        label: "P(−)",
         points: precessionSamples.map((s) => ({ x: s.omegaT, y: s.pMinus })),
       },
     ],
@@ -46,7 +44,7 @@ export const precessionFrames = [
 export const lessonMeta = {
   title: "Time Evolution and the Schrödinger Equation",
   description:
-    "Deriving what unitary evolution must look like: the Hamiltonian, the Schrödinger equation, and a worked two-level example computed with the same rotation machinery already built for the Bloch sphere.",
+    "Where the Schrödinger equation comes from, and a two-level example that rotates on the Bloch sphere.",
   course: "classical-to-quantum",
   module: "time-evolution-and-the-schrodinger-equation",
   order: 1,
@@ -55,59 +53,57 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty"],
   objectives: [
     "Derive that the generator of unitary time evolution must be Hermitian",
-    "State the time-dependent Schrödinger equation and derive it from the evolution operator U(t) = e^(-iHt/ℏ)",
-    "Compute a concrete two-level time evolution using the existing quantum engine",
+    "State the time-dependent Schrödinger equation and derive it from the evolution operator $U(t) = e^{-iHt/\\hbar}$",
+    "Compute a concrete two-level time evolution as a Bloch-sphere rotation",
   ],
 };
 
-<LessonHook eyebrow="Nobody has to postulate it">
-  Demand only that evolution keep states normalized, then ask what the
-  smallest possible time step is allowed to look like. The Schrödinger
-  equation is what falls out; nobody has to postulate it.
+<LessonHook eyebrow="Normalization forces the form">
+  What can happen to a quantum state during a very short time step? Ask only
+  that the step be linear and keep states normalized, and the form of the
+  Schrödinger equation falls out. One physical input is left over, which is
+  that the generator is the energy.
 </LessonHook>
 
-## The gap Postulate 4 appears to leave
+## Which unitary describes time evolution?
 
 Postulate 4 said evolution is unitary, without saying which unitary
 operator, or how it depends on time. That looks like a gap in the theory,
-and it is a smaller one than it appears. Unitarity is a strong enough
-constraint on its own: applied to an infinitesimal time step, it forces
-the <Term id="hermitian-operator">Hermitian</Term> structure on the generator, and everything else in this
-lesson follows from calculus applied to that one fact.
+but it's a small one. Applied to an infinitesimal time step, unitarity alone
+forces the generator to be <Term id="hermitian-operator">Hermitian</Term>, and the rest follows from
+calculus.
 
 <Callout type="note">
-**Calculus starts here, and is assumed rather than taught.** Every lesson
-up to this one was built from algebra, trigonometry and linear algebra.
-This one is the first that needs single-variable calculus, and this
-curriculum has no calculus lesson to send you to, so it is worth naming
-exactly what is used: a first-order Taylor expansion with a big-$O$
-remainder, $f(\varepsilon) = f(0) + f'(0)\varepsilon + O(\varepsilon^2)$,
+**Calculus starts here, and is assumed rather than taught.** You need three
+things from single-variable calculus: a first-order Taylor expansion with a
+big-$O$ remainder, $f(\varepsilon) = f(0) + f'(0)\varepsilon + O(\varepsilon^2)$,
 applied to an operator-valued function of the time step; the limit
 $\lim_{N\to\infty}(1+x/N)^N = e^x$; and the derivative
-$\frac{d}{dt}e^{\lambda t} = \lambda e^{\lambda t}$. Nothing beyond
-those three, and all three sit in the first half of any introductory
-calculus text. If they are new, the *results* of this lesson still stand
-on their own and every later lesson uses only those results, but the
-derivations below will read as assertions instead of arguments, which
-is worth knowing before you decide they are.
+$\frac{d}{dt}e^{\lambda t} = \lambda e^{\lambda t}$. All three sit in the
+first half of any introductory calculus text. If they are new to you, you
+can still use the *results* below, which are all that later lessons rely on,
+but the derivations will read as assertions instead of arguments.
 </Callout>
 
-## A tiny nudge, and what unitarity allows
+## Evolution over a short time step
 
-Think of evolving a state for a very short time $dt$ as a tiny nudge,
+Evolving a state for a very short time $dt$ only nudges it,
 $U(dt) \approx I + (\text{something}) \cdot dt$. Unitarity constrains what
-that "something" is allowed to be, and the constraint pushes it into the
-same Hermitian-operator mold every <Term id="observable">observable</Term> already lives in. That
-coincidence is what eventually lets the generator be identified with
-energy, with no unrelated bookkeeping object standing in for it.
+that "something" is allowed to be, and ties it to a Hermitian operator, the
+same kind of operator every <Term id="observable">observable</Term> is. Because of that, the generator
+can later be identified with energy.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/2/2e/Erwin_Schr%C3%B6dinger_%281933%29.jpg"
+  src="/images/photos/erwin-schrodinger-1933.webp"
+  width={250}
+  height={354}
   alt="Portrait photograph of Erwin Schrödinger from 1933"
-  caption="Erwin Schrödinger in 1933. He wrote his 1926 wave equation down by analogy with classical wave optics; the route taken in this lesson, from unitarity to the same equation, was worked out afterwards and needs no wave analogy at all."
+  caption="Erwin Schrödinger in 1933. He wrote his 1926 wave equation down by analogy with classical wave optics. The route from unitarity to the same equation was worked out afterwards and needs no wave analogy at all."
+  title="Erwin Schrödinger (1933)"
   credit="Nobel Foundation / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Erwin_Schr%C3%B6dinger_(1933).jpg"
   license="Public domain"
+  changes="resized"
 />
 
 ## From a Hermitian generator to the equation
@@ -122,16 +118,18 @@ unitarity, $U^\dagger(dt)U(dt)=I$, and keep only first-order terms in
 $dt$:
 
 $$
-U^\dagger U = \left(I+\tfrac{i}{\hbar}H^\dagger dt\right)\left(I-\tfrac{i}{\hbar}H\,dt\right) = I + \tfrac{i}{\hbar}(H^\dagger - H)\,dt + O(dt^2)
+\begin{aligned}
+U^\dagger U &= \left(I+\tfrac{i}{\hbar}H^\dagger dt\right)\left(I-\tfrac{i}{\hbar}H\,dt\right) \\
+&= I + \tfrac{i}{\hbar}(H^\dagger - H)\,dt + O(dt^2)
+\end{aligned}
 $$
 
 For this to equal $I$ at first order, the $dt$ term must vanish:
 $H^\dagger = H$, so **the generator of unitary evolution must be
 Hermitian.** Nothing was assumed about $H$ beforehand; unitarity of the
 time step alone put it in the one class of operators Postulate 2 reserves
-for observables. That is what makes it possible, a few lines below, to
-identify $H$ with a measurable quantity rather than treating it as an
-abstract generator.
+for observables. That's why, a few lines below, $H$ can be identified with a
+measurable quantity instead of being left as an abstract generator.
 
 ### From the generator to the Schrödinger equation
 
@@ -143,13 +141,13 @@ U(t) = \lim_{N\to\infty}\left(I - \frac{i H t}{N\hbar}\right)^{N} = e^{-iHt/\hba
 $$
 
 That limit is the operator version of $\lim_{N\to\infty}(1+x/N)^N = e^x$,
-and it is legitimate here for two reasons, both worth naming. Every
+and it is legitimate here for two reasons. Every
 factor in the product is the same operator, so ordering never becomes an
 issue. And the $O(dt^2)$ term dropped from each individual step does not
-quietly accumulate: each of the $N$ steps discards something of size
+accumulate: each of the $N$ steps discards something of size
 $O(1/N^2)$, so the whole product discards $N\cdot O(1/N^2)=O(1/N)$, which
-goes to zero along with everything else. Chopping time finer really does
-converge, rather than trading one error for $N$ of them. (If $H$ itself
+goes to zero along with everything else. So chopping time finer does
+converge. (If $H$ itself
 depended on time, the factors would differ and would generally fail to
 commute; the exponential would then have to be replaced by a time-ordered
 product. This course keeps $H$ constant, and works throughout in
@@ -170,9 +168,9 @@ Rearranged, this is the **time-dependent Schrödinger equation**:
 
 <EquationReveal
   terms={[
-    { id: "ihbar", symbol: "iħ d/dt", gloss: "The rate of change of the state, scaled by ħ and rotated a quarter-turn by i. This side is pure calculus; no physics has entered it." },
-    { id: "psi", symbol: "|ψ(t)⟩", gloss: "The state vector at time t: everything knowable about the system at that instant." },
-    { id: "H", symbol: "H", gloss: "The Hamiltonian: the Hermitian generator of evolution, identified physically with the system's total energy." },
+    { id: "ihbar", symbol: "$i\\hbar\\,d/dt$", gloss: "the rate of change of the state, scaled by $\\hbar$ and rotated a quarter-turn by $i$. This side is pure calculus; no physics has entered it." },
+    { id: "psi", symbol: "$|\\psi(t)\\rangle$", gloss: "the state vector at time $t$: everything knowable about the system at that instant." },
+    { id: "H", symbol: "$H$", gloss: "the Hamiltonian: the Hermitian generator of evolution, identified physically with the system's total energy." },
   ]}
 >
 $$
@@ -189,7 +187,7 @@ identification is itself a further physical input, not something the
 unitarity argument alone proves; it's confirmed by every subsequent
 prediction matching experiment.
 
-### A concrete two-level example: reusing existing machinery
+### A concrete two-level example
 
 For a two-level system, any traceless Hermitian $2\times2$ matrix can be
 written $H = \tfrac{\hbar\omega}{2}(\hat n\cdot\vec\sigma)$ for a real
@@ -200,29 +198,32 @@ as the Global Phase vs. Relative Phase lesson in the Quantum Computing
 track shows directly). Then:
 
 $$
-U(t) = e^{-iHt/\hbar} = e^{-i(\omega t/2)(\hat n\cdot\vec\sigma)} = \cos\!\left(\frac{\omega t}{2}\right)I - i\sin\!\left(\frac{\omega t}{2}\right)(\hat n\cdot\vec\sigma)
+\begin{aligned}
+U(t) &= e^{-iHt/\hbar} = e^{-i(\omega t/2)(\hat n\cdot\vec\sigma)} \\
+&= \cos\!\left(\frac{\omega t}{2}\right)I - i\sin\!\left(\frac{\omega t}{2}\right)(\hat n\cdot\vec\sigma)
+\end{aligned}
 $$
 
-Read the right-hand side again and compare it to the definition of
-`rotationAboutAxis` in this platform's quantum engine: they are the same
+Read the right-hand side again and compare it to a rotation of the
+Bloch sphere by angle $\theta$ about the axis $\hat n$: they are the same
 formula, with $\theta = \omega t$. Time evolution under a two-level
 Hamiltonian *is* rotation of the Bloch sphere at constant angular
-velocity $\omega$ about the axis $\hat n$. Anyone who has clicked the
-Bloch Sphere Explorer's rotation gates has been computing this evolution
-operator already, one discrete step at a time.
+velocity $\omega$ about the axis $\hat n$. The rotation gates in the Bloch
+Sphere Explorer apply this evolution operator, one discrete step at a time.
 
-## Eigenstates hold still; superpositions precess
+## How eigenstates and superpositions evolve
 
 A state that starts as an <Term id="eigenvalue-eigenvector">eigenstate</Term> of $H$ stays an eigenstate of $H$
-for all time (the next lesson, Stationary States, proves this directly
+for all time (the [Stationary States](/lessons/quantum-mechanics/classical-to-quantum/stationary-states) lesson proves this directly
 from the formula for $U(t)$ above). A state that starts as a
 superposition of two different-energy eigenstates instead **precesses**:
-its measurement probabilities for other observables oscillate at a
-frequency set by the energy *difference* between those eigenstates. The
-difference is what matters here, with the individual energies dropping out, which is the
-same observation that made the overall phase unobservable in Postulate 1.
+its measurement probabilities for observables that do not commute
+with $H$ can oscillate, at a
+frequency set by the energy *difference* between those eigenstates. Only the
+difference shows up, and the individual energies drop out, for the same
+reason that an overall phase is unobservable under Postulate 1.
 
-## Starting from the plus state and watching it return
+## Worked example: |+⟩ under H = (ħω/2)Z
 
 **$H = \frac{\hbar\omega}{2}Z$ (so $\hat n = \hat z$). The system starts
 in $|\psi(0)\rangle=|+\rangle$. Find $|\psi(t)\rangle$ and its
@@ -238,7 +239,11 @@ Applied to $|+\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$, and using
 $Z|0\rangle=|0\rangle$, $Z|1\rangle=-|1\rangle$:
 
 $$
-|\psi(t)\rangle = \frac{1}{\sqrt2}\left[\left(\cos\tfrac{\omega t}{2}-i\sin\tfrac{\omega t}{2}\right)|0\rangle + \left(\cos\tfrac{\omega t}{2}+i\sin\tfrac{\omega t}{2}\right)|1\rangle\right] = \frac{1}{\sqrt2}\left(e^{-i\omega t/2}|0\rangle+e^{i\omega t/2}|1\rangle\right)
+\begin{aligned}
+|\psi(t)\rangle &= \frac{1}{\sqrt2}\Big[\left(\cos\tfrac{\omega t}{2}-i\sin\tfrac{\omega t}{2}\right)|0\rangle \\
+&\qquad{}+ \left(\cos\tfrac{\omega t}{2}+i\sin\tfrac{\omega t}{2}\right)|1\rangle\Big] \\
+&= \frac{1}{\sqrt2}\left(e^{-i\omega t/2}|0\rangle+e^{i\omega t/2}|1\rangle\right)
+\end{aligned}
 $$
 
 The probability of measuring $|+\rangle$ again is
@@ -251,63 +256,60 @@ Bloch sphere's equator at angular frequency $\omega$, returning to
 $|+\rangle$ exactly (probability $1$) at $t=0, \tfrac{2\pi}{\omega},
 \tfrac{4\pi}{\omega},\ldots$
 
-Plotting that result makes the periodicity concrete. The two curves below
-are $|\langle+|\psi(t)\rangle|^2$ and $|\langle-|\psi(t)\rangle|^2$,
-computed by evolving $|+\rangle$ with the platform's own `rotationZ` and
-taking inner products, not by evaluating $\cos^2$ by hand:
+A plot makes the periodicity easy to see. The two curves below are
+$|\langle+|\psi(t)\rangle|^2$ and $|\langle-|\psi(t)\rangle|^2$:
 
 <ParametricCurve
   frames={precessionFrames}
+  xAxisLabel="ωt (radians)"
+  yAxisLabel="probability"
   ariaLabel="Two probability curves plotted against omega times t from 0 to 4 pi. The probability of measuring the plus state starts at 1, falls to 0 at omega t equals pi, returns to 1 at 2 pi, and repeats. The probability of measuring the minus state is its mirror image, starting at 0 and peaking at 1 at omega t equals pi. The two always sum to 1."
+  caption="The two outcome probabilities for a state that starts as |+⟩ under H = (ħω/2)Z, over two periods, computed from the evolved state. The model is an ideal closed system, so the oscillation never decays."
 />
 
 The state is never partly lost along the way: the two curves sum to $1$
-at every instant, which is unitarity showing up as a visible property of
-the plot. At $\omega t = \pi$ the system is certain to be found in
+at every instant, which is unitarity you can see on the plot. At $\omega t = \pi$ the system is certain to be found in
 $|-\rangle$, having started certain to be found in $|+\rangle$, with no
 measurement performed anywhere in between.
 
-The same rotation formula is what the Bloch Sphere Explorer's gate
-buttons compute, one discrete step at a time:
-
 <PredictBeforeReveal
-  question="U(t) depends on t only through the product ωt. If you click the same small Z-rotation gate five times in a row below, each click applying the same fixed time step, how should the vector's steps around the equator compare to each other?"
+  question="For $H = (\hbar\omega/2)Z$, $U(t)$ rotates the Bloch vector about the $z$ axis by the angle $\omega t$. Starting from $|+\rangle$ (the $+x$ point), where is the vector after a quarter turn, $\omega t = \pi/2$?"
   options={[
-    { label: "Five equal-sized steps", value: "equal" },
-    { label: "Big first step, then progressively smaller ones", value: "shrinking" },
-    { label: "Steps that grow larger each click", value: "growing" },
-    { label: "Unpredictable, different-sized steps", value: "random" },
+    { label: "Still at $+x$", value: "same" },
+    { label: "At $+y$, the state $(|0\\rangle + i|1\\rangle)/\\sqrt2$", value: "plus-y" },
+    { label: "At $-y$, the state $(|0\\rangle - i|1\\rangle)/\\sqrt2$", value: "minus-y" },
   ]}
-  correctValue="equal"
-  explanation="Equal time steps mean equal increments of ωt, and U(t) turns the Bloch vector by an angle proportional to ωt. Every click therefore sweeps out the same angle as the last, which is the concrete meaning of 'constant angular velocity' in the derivation above. Five clicks trace five identical steps around the equator, rather than a path that speeds up, slows down, or wanders."
+  correctValue="plus-y"
+  explanation="A quarter turn about $z$ carries $+x$ to $+y$. Check it against the formula: at $\omega t = \pi/2$ the state is $(e^{-i\pi/4}|0\rangle + e^{i\pi/4}|1\rangle)/\sqrt2$, which is $e^{-i\pi/4}(|0\rangle + i|1\rangle)/\sqrt2$ and so is the $+y$ state up to a global phase. The vector reaches $-x$ only after a half turn, $\omega t = \pi$, and $-y$ after three quarters."
 />
 
 <InteractiveSection
   title="Rotate step by step, trace out precession"
-  description="Prepare |+⟩ and apply a Z-axis rotation gate repeatedly. Watch the vector sweep around the equator at a constant rate. This is U(t) for this Hamiltonian, discretized into steps you control, not a separate animation.">
+  description="Choose the start state $|+\rangle$, set the turn axis to $z$, and apply the rotation again and again. The vector moves round the equator by the same angle each time. This is $U(t)$ for this Hamiltonian, cut into steps you control.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-## The equation and unitarity are one statement
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating the Schrödinger equation as something separate from
 unitarity, to be additionally postulated.** As derived above, it follows
 directly from requiring the generator of unitary evolution to be
-Hermitian: the two are the same statement in different forms.
+Hermitian: the two are the same statement in different forms. Only the
+identification of $H$ with the energy is a separate physical input.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing $H$ (an operator) with $E$ (a number).** $H$'s *eigenvalues*
 are energies; $H$ itself acts on the whole Hilbert space, well beyond
 one eigenstate.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $H=\tfrac{\hbar\omega}{2}Z$ and initial state $|\psi(0)\rangle=|0\rangle$
    (an eigenstate of $H$), use the rotation formula to find
-   $|\psi(t)\rangle$. (Compare your answer to the next lesson's claim
+   $|\psi(t)\rangle$. (Compare your answer to the Stationary States lesson's claim
    about eigenstates of $H$.)
 
    <details className="answer-reveal">
@@ -331,15 +333,15 @@ one eigenstate.
 
    the last step by Euler's formula read backwards.
 
-   Sanity-check it against the general eigenstate result the next lesson
-   proves, $|\psi(t)\rangle = e^{-iE_nt/\hbar}|n\rangle$. Here
+   Sanity-check it against the general eigenstate result the Stationary States
+   lesson proves, $|\psi(t)\rangle = e^{-iE_nt/\hbar}|n\rangle$. Here
    $H|0\rangle = \tfrac{\hbar\omega}{2}|0\rangle$, so
    $E_0 = \tfrac{\hbar\omega}{2}$ and the predicted phase is
    $e^{-i(\hbar\omega/2)t/\hbar} = e^{-i\omega t/2}$. The two routes agree,
    which they must, since the rotation formula is just $e^{-iHt/\hbar}$
    written out for a two-level system.
 
-   What matters is what did *not* happen. The vector never acquired a
+   Notice what did *not* happen. The vector never acquired a
    $|1\rangle$ component, so no amount of waiting turns $|0\rangle$ into
    anything else under this Hamiltonian. And the factor it did acquire has
    magnitude $|e^{-i\omega t/2}|=1$, a global phase, which Postulate 1
@@ -358,8 +360,8 @@ one eigenstate.
    </details>
 
 2. Using the worked example's result, at what time $t$ (in terms of
-   $\omega$) is the system guaranteed to be found in $|-\rangle$ instead
-   of $|+\rangle$ with certainty?
+   $\omega$) is the system certain to be found in $|-\rangle$ rather
+   than $|+\rangle$?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -372,14 +374,18 @@ one eigenstate.
    \sin^2(\omega t/2)$. Certainty in $|-\rangle$ means $P(-)=1$, so
 
    $$
-   \sin^2\!\left(\frac{\omega t}{2}\right) = 1 \quad\Longrightarrow\quad \frac{\omega t}{2} = \frac{\pi}{2} + k\pi \quad\Longrightarrow\quad \omega t = \pi + 2k\pi
+   \begin{aligned}
+   &\sin^2\!\left(\frac{\omega t}{2}\right) = 1 \\
+   &\quad\Longrightarrow\quad \frac{\omega t}{2} = \frac{\pi}{2} + k\pi \\
+   &\quad\Longrightarrow\quad \omega t = \pi + 2k\pi
+   \end{aligned}
    $$
 
    The first such moment is $\omega t = \pi$, that is $t = \pi/\omega$.
-   Read it off the plot above: the brand curve touches zero and the accent
+   Read it off the plot above: the $P(+)$ curve touches zero and the $P(-)$
    curve touches one at exactly $\omega t = \pi$ and again at $3\pi$.
 
-   Two features of this answer are the physics.
+   Notice two things about this answer.
 
    The state started certain to be found in $|+\rangle$ and became certain
    to be found in $|-\rangle$, two orthogonal states, with no measurement
@@ -389,9 +395,9 @@ one eigenstate.
 
    And the answer scales as $1/\omega$, not as $\omega$. A larger energy
    splitting drives the state around faster, so certainty arrives sooner.
-   The commonest error is to solve $\cos^2(\omega t/2)=0$ and stop at
-   $\omega t/2 = \pi/2$ without dividing, reporting $t=\pi/(2\omega)$;
-   that is the halfway point, a quarter turn around the equator from
+   The commonest error is to solve $\cos^2(\omega t/2)=0$, get
+   $\omega t/2 = \pi/2$, and forget the factor of $2$ from the half-angle,
+   reporting $t=\pi/(2\omega)$; that is the halfway point, a quarter turn around the equator from
    $|+\rangle$, where $P(+)=P(-)=\tfrac12$ and the outcome is as
    undetermined as it ever gets.
 
@@ -412,17 +418,21 @@ one eigenstate.
    multiplied out:
 
    $$
-   U^\dagger U = \left(I+\tfrac{i}{\hbar}H^\dagger dt\right)\left(I-\tfrac{i}{\hbar}H\,dt\right) = I + \tfrac{i}{\hbar}\left(H^\dagger - H\right)dt + O(dt^2)
+   \begin{aligned}
+   U^\dagger U &= \left(I+\tfrac{i}{\hbar}H^\dagger dt\right)\left(I-\tfrac{i}{\hbar}H\,dt\right) \\
+   &= I + \tfrac{i}{\hbar}\left(H^\dagger - H\right)dt + O(dt^2)
+   \end{aligned}
    $$
 
    Requiring $U^\dagger U = I$ leaves $H^\dagger = H$ with nothing else to
    trade against, because the $O(dt^2)$ remainder cannot cancel a term of
-   order $dt$ as $dt\to0$. So Hermiticity is not one way to preserve the
-   norm; it is the only way.
+   order $dt$ as $dt\to0$. So Hermiticity is the only way to preserve the
+   norm here.
 
    Make it concrete. Take $H = \tfrac{\hbar\omega}{2}Z -
-   \tfrac{i\hbar\Gamma}{2}I$ with real $\Gamma>0$, a Hamiltonian widely
-   used in optics precisely because it is not Hermitian. Then $H^\dagger -
+   \tfrac{i\hbar\Gamma}{2}I$ with real $\Gamma>0$, an effective
+   Hamiltonian of the kind used for decaying (open) systems precisely
+   because it is not Hermitian. Then $H^\dagger -
    H = i\hbar\Gamma I$, and
 
    $$
@@ -433,19 +443,18 @@ one eigenstate.
    and chaining the steps gives $\| |\psi(t)\rangle \|^2 = e^{-\Gamma
    t}$. Total probability leaks away exponentially.
 
-   That example is also the reason non-Hermitian generators are not
-   nonsense, and knowing why sharpens the point. They are a deliberately
-   incomplete bookkeeping device: the missing probability has gone
-   somewhere real, usually into a decay channel that the model has
-   declined to represent. The full system including that channel evolves
+   Non-Hermitian generators like this one aren't nonsense. They are a
+   deliberately incomplete bookkeeping device: the missing probability has
+   gone somewhere physical, usually into a decay channel that the model
+   leaves out. The full system including that channel evolves
    unitarily under a Hermitian Hamiltonian. So a non-Hermitian $H$
    signals "this is a subsystem, and I am not tracking where the
    amplitude went," rather than "Postulate 4 is optional."
 
-   The wrong turn is to suppose the problem could be patched by dividing
-   by the norm after each step. That restores the number and destroys the
-   linearity, since the divisor depends on the state; superposition then
-   fails, and with it every interference result in this course.
+   Dividing by the norm after each step does not patch the problem. It
+   restores the norm but destroys linearity, since the divisor depends on
+   the state; superposition then fails, and with it every interference
+   result in this course.
 
    </details>
 
@@ -457,20 +466,15 @@ one eigenstate.
   $H^\dagger=H$: the generator of time evolution must be Hermitian.
 - This gives $U(t)=e^{-iHt/\hbar}$, and differentiating it gives the
   Schrödinger equation $i\hbar\,d|\psi\rangle/dt = H|\psi\rangle$.
-- For a two-level system, $U(t)$ *is* `rotationAboutAxis` with
+- For a two-level system, $U(t)$ *is* a Bloch-sphere rotation with
   $\theta=\omega t$: evolution under a qubit Hamiltonian is Bloch-sphere
   precession, so no new mathematics is needed to compute it.
 
-## The same rotation formula, with X instead of Z
+## Challenge: rotation about the X axis
 
-<ChallengePrompt prompt="For H = (ħω/2)X instead of Z (so n̂ = x̂), with the system starting in |0⟩, use the rotation formula to find |ψ(t)⟩.">
-  Same rotation formula as the worked example, now with $X$ in place of
-  $Z$: $U(t)=\cos(\omega t/2)I-i\sin(\omega t/2)X$. Apply it to
+<ChallengePrompt prompt="Now let the Hamiltonian point along the x axis instead of the z axis, and start the system in the 0 state. Use the rotation formula to find the state at any later time.">
+  Take $H=\tfrac{\hbar\omega}{2}X$ (so $\hat n=\hat x$) and
+  $|\psi(0)\rangle=|0\rangle$, and find $|\psi(t)\rangle$. It's the same
+  rotation formula as the worked example, now with $X$ in place of $Z$: $U(t)=\cos(\omega t/2)I-i\sin(\omega t/2)X$. Apply it to
   $|0\rangle$ using $X|0\rangle=|1\rangle$.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Stationary States](/lessons/quantum-mechanics/classical-to-quantum/stationary-states) proves directly from $U(t)=e^{-iHt/\hbar}$
-  that energy eigenstates never change their measurement statistics over
-  time, only accumulate an overall phase.
-</NextDiscovery>

@@ -14,17 +14,17 @@ export const energyAboveWellFloor: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For the lesson's worked well (half-width a = 1, depth V0 = 5, ground state E ≈ -4.2964), find the energy above the well's floor, E + V0.",
+    prompt: "For a finite well of half-width $a = 1$ and depth $V_{0} = 5$ (natural units, $V = 0$ outside), the ground state has $E \\approx -4.2964$, measured from the $V = 0$ level outside. How far above the well's floor does the state sit?",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value: 0.703607,
     tolerance: 0.001,
-    incorrectFeedback: "Just add V0 to E directly: (-4.2964) + 5.",
+    incorrectFeedback: "Just add $V_{0}$ to E directly: (-4.2964) + 5.",
     nearMisses: [
-      { value: -4.2964, tolerance: 0.001, feedback: "That is E measured from the top of the well, where V = 0 outside. Adding V₀ re-references it to the well's floor." },
-      { value: 9.2964, tolerance: 0.001, feedback: "The sign slipped: E is negative, so E + V₀ is smaller than V₀, not larger." },
+      { value: -4.2964, tolerance: 0.001, feedback: "That is E measured from the top of the well, where $V = 0$ outside. Adding $V_{0}$ re-references it to the well's floor." },
+      { value: 9.2964, tolerance: 0.001, feedback: "The sign slipped: $E$ is negative, so $E + V_{0}$ is smaller than $V_{0}$, not larger." },
     ],
   },
   hints: [
@@ -37,8 +37,8 @@ export const energyAboveWellFloor: NumericProblem = {
     finalAnswer: "$\\approx 0.7036$",
   },
   explanation: {
-    correctIdea: "This is the energy measured from the bottom of the well, the natural comparison point against the infinite well's E_1.",
-    whyCorrect: "Direct arithmetic using the lesson's own bisection result.",
-    whyWrong: ["Comparing E directly to the infinite well's E_1 (both positive numbers) without first shifting to a common reference point (the well's floor) compares two different zero-points."],
+    correctIdea: "This is the energy measured from the bottom of the well, the natural comparison point against the infinite well's $E_1$.",
+    whyCorrect: "Direct arithmetic on the bisection result.",
+    whyWrong: ["Comparing $E\\approx-4.2964$ directly to the infinite well's $E_1\\approx1.2337$ sets side by side numbers measured from two different zero points. Shift to a common reference, the well's floor, first."],
   },
 };

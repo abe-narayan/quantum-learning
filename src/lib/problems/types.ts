@@ -1,8 +1,7 @@
 /**
  * Problem data model.
  *
- * Deliberately separated into five concerns (per docs/ARCHITECTURE.md §6b's
- * layering convention, extended here): metadata, question, answer, hints,
+ * Deliberately separated into five concerns: metadata, question, answer, hints,
  * and solution/explanation. A `Problem` composes these; nothing else (UI
  * state, progress, submission history) lives on this type — that's what
  * `progress/types.ts` and each component's own React state are for.
@@ -15,15 +14,14 @@ import type { Difficulty } from "@/lib/content/types";
  * multi-hour courses, and "beginner" reads more naturally at that grain than
  * "foundational". Structurally it is the same four rungs as `Difficulty`
  * though (see `PROBLEM_TO_DIFFICULTY` below), so the two are never rendered
- * as differently-shaped ladders — see docs/UX_REVIEW.md P0-3. */
+ * as differently-shaped ladders. */
 export type ProblemDifficulty = "beginner" | "intermediate" | "advanced" | "master";
 
 /**
  * The one place `ProblemDifficulty` is translated onto the curriculum's
- * `Difficulty` — every renderer of problem difficulty (the tick ladder in
- * `ProblemMetaMarks`, `structuredData.ts`'s JSON-LD) goes through this so a
- * reader is never shown a three-tick ladder next to a four-tick one for the
- * same idea. A straight 1:1 structural mapping, not a re-leveling: "beginner"
+ * `Difficulty` — every renderer of problem difficulty (the problem page's meta
+ * line, `structuredData.ts`'s JSON-LD) goes through this so one level never
+ * has two names. A straight 1:1 structural mapping, not a re-leveling: "beginner"
  * stays the authored word (it's more natural at single-problem grain) but
  * occupies the same rung, and reads as "Foundational" on screen like every
  * other rung-one item on the site once passed through
@@ -60,10 +58,8 @@ export function compareProblemDifficulty(a: ProblemDifficulty, b: ProblemDifficu
 /**
  * The set of problem types implemented so far. This is intentionally a
  * flat string union (not yet implemented types are simply absent) rather
- * than a union that includes stubbed-out future members — see
- * docs/ARCHITECTURE.md §10 for the full list of types this is designed to
- * grow into (multiple-select, symbolic, quantum-state, circuit, ...) and
- * why each was deferred.
+ * than a union that includes stubbed-out future members. It is designed to
+ * grow (multiple-select, symbolic, quantum-state, circuit, ...).
  */
 export type ProblemType = "multiple-choice" | "numeric" | "conceptual";
 
@@ -205,6 +201,13 @@ export type ConceptualAnswer = {
    * deliberately simple, safe approach (see validators/conceptual.ts).
    */
   requiredConceptGroups: ConceptGroup[];
+  /**
+   * Proofs written in symbols. A submission holding every part of one entry,
+   * as written (after `canonicalizeNotation`), is correct whatever the groups
+   * say. For chains such as `|e^{i\alpha}c|^2=|c|^2`, which no word list can
+   * reach.
+   */
+  symbolicProofs?: string[][];
   incorrectFeedback: string;
   /** Shown when some but not all concept groups are matched. */
   partialFeedback?: string;
@@ -303,15 +306,3 @@ export type NumericProblem = ProblemVariant<"numeric">;
 export type ConceptualProblem = ProblemVariant<"conceptual">;
 
 export type Problem = MultipleChoiceProblem | NumericProblem | ConceptualProblem;
-
-// --- Quiz (data model + architecture only — no UI yet, see docs/ARCHITECTURE.md §10) ---
-
-export type Quiz = {
-  slug: string;
-  title: string;
-  description: string;
-  course: string;
-  /** Ordered problem slugs; a quiz is a curated sequence, not a filter query. */
-  problemSlugs: string[];
-  timeLimitMinutes?: number;
-};

@@ -18,7 +18,7 @@ export const capstoneLandscapeTimelinePredictionEvaluation: ConceptualProblem = 
   question: {
     type: "conceptual",
     prompt:
-      "An op-ed states: 'Experts broadly agree that quantum computers capable of breaking RSA-2048 encryption will exist within the next five years.' Explain why this capstone's calibrated-uncertainty stance treats a confident timeline claim like this one with essentially the same skepticism it applies to an unverified quantum-advantage claim, and state specifically what you would need to know about the basis for this prediction before treating it as anything more than one disputed projection among many.",
+      "An op-ed states: 'Experts broadly agree that quantum computers capable of breaking RSA-2048 encryption will exist within the next five years.' Explain why the Quantum Computing Landscape Today capstone's calibrated-uncertainty stance treats a confident timeline claim like this one with essentially the same skepticism it applies to an unverified quantum-advantage claim, and state specifically what you would need to know about the basis for this prediction before treating it as anything more than one disputed projection among many.",
     placeholder:
       "Is 'five years' a proven theorem, a conjecture with named evidence, or something else entirely? What kind of claim is a timeline prediction? What would it have to be resting on (a resource estimate? an extrapolated trend? a company roadmap?) to carry real weight?",
   },
@@ -38,9 +38,12 @@ export const capstoneLandscapeTimelinePredictionEvaluation: ConceptualProblem = 
           "poor track record",
           "overconfident predictions",
           "consistently wrong",
+          "slipped",
+          "can slip",
+          "missed before",
         ],
         missingFeedback:
-          "You have said what kind of claim a timeline is and what you would check. One piece is still missing: this field's own record of confident timeline predictions, in both the optimistic and the pessimistic direction, is poor, which is the empirical reason to discount the confident phrasing rather than only the logical one.",
+          "You have said what kind of claim a timeline is and what you would check. One piece is still missing: confident dates in this field have slipped before, even at short range, which is an empirical reason to discount the confident phrasing on top of the logical one.",
       },
       {
         phrases: ["roadmap", "engineering target", "not a theorem", "not proven", "aspirational goal", "internal target", "not evidence"],
@@ -54,37 +57,37 @@ export const capstoneLandscapeTimelinePredictionEvaluation: ConceptualProblem = 
       },
     ],
     incorrectFeedback:
-      "A date is a different kind of statement from a theorem or from an evidenced conjecture, and the three-tier framework has no slot for it: it is a forecast about future engineering execution. The error is to grade such a claim by the confidence of its phrasing instead of by what sits underneath it. Two questions get skipped. What calculation, if any, did the number come out of, and does that calculation account for the overheads this course spent two lessons on? And who is making the claim, since an internal delivery goal and an independent forecast are different objects even when they carry the same date. A third thing to weigh is how confidently-dated claims in this field have fared before, in both directions.",
+      "A date is a different kind of statement from a theorem or from an evidenced conjecture, and the three-tier framework has no slot for it: it is a forecast about future engineering execution. The error is to grade such a claim by the confidence of its phrasing instead of by what sits underneath it. Two questions get skipped. What calculation, if any, did the number come out of, and does that calculation account for the overheads the resource-estimation capstone computes? And who is making the claim, since an internal delivery goal and an independent forecast are different objects even when they carry the same date. A third thing to weigh is that confident dates in this field have slipped before, even at short range.",
     partialFeedback:
-      "Part of it is there. Three separate moves are needed: say what kind of claim a date actually is, name one concrete thing you would ask to see before treating it as more than one person's projection, and say what this field's own record of confident dates should do to your prior.",
+      "Part of it is there. Three separate moves are needed: say what kind of claim a date actually is, name one concrete thing you would ask to see before treating it as more than one person's projection, and say what it does to your prior that confident dates in this field have slipped before.",
     modelAnswers: [
-      "A five-year date is not a theorem and not even an evidenced conjecture; it is a forecast about engineering execution, and this field's track record on such forecasts is bad in both directions. Before I credited it I would want the resource estimate it rests on, including magic state distillation and code distance assumptions, and I would want to know whether it is really a company roadmap target being reported as a prediction.",
-      "Historically these predictions have been wrong repeatedly. The claim is not proven, and an internal roadmap is an engineering target, not evidence. I would ask what basis it has: which resource estimate, what error rate assumptions, and what qubit count needed for RSA-2048.",
+      "A five-year date is not a theorem and not even an evidenced conjecture; it is a forecast about engineering execution, and confident dates in this field have slipped before, even at short range. Before I credited it I would want the resource estimate it rests on, including magic state distillation and code distance assumptions, and I would want to know whether it is really a company roadmap target being reported as a prediction.",
+      "Forecasts like this have slipped before, even at short range. The claim is not proven, and an internal roadmap is an engineering target, not evidence. I would ask what basis it has: which resource estimate, what error rate assumptions, and what qubit count needed for RSA-2048.",
     ],
   },
   hints: [
-    { text: "Is 'five years' a mathematical theorem, an empirically-evidenced conjecture, or a genuinely different kind of claim altogether?" },
+    { text: "Is 'five years' a mathematical theorem, an empirically-evidenced conjecture, or a different kind of claim altogether?" },
     { text: "Recall Fault Tolerance Frontiers' own resource-estimation capstone: what specific, checkable assumptions did a physical-qubit estimate depend on?" },
     { text: "A company's roadmap target and an independent, evidence-based forecast are not the same kind of statement. Which one is this claim, and how would you tell?" },
   ],
   solution: {
     steps: [
       { description: "A timeline prediction is not the same kind of statement as a proven theorem or even a strongly-evidenced conjecture; it is a forecast about future engineering execution, which depends on many uncertain, compounding factors (achievable physical error rates at scale, qubit-count scaling, decoder throughput, funding, and unforeseen technical obstacles)." },
-      { description: "This field's history of confident timeline predictions, in both directions, has a poor track record. That is why this capstone declines to offer a specific one and instead treats the honest uncertainty itself as the thing to understand." },
-      { description: "A rigorous resource estimate (like Fault Tolerance Frontiers' own capstone) can tell you how many physical qubits, at what code distance and error rate, a given algorithm needs. Translating that into a calendar date additionally requires assuming a rate of hardware improvement that has not itself been proven, or even given the same kind of evidence as, say, Shor's algorithm's classical intractability assumption." },
-      { description: "Before accepting a timeline claim, check: what resource estimate (if any) underlies it, and does that estimate honestly account for magic-state distillation, routing/connectivity overhead, and code distance; whether the claim is actually a company's internal roadmap target (an engineering goal) being reported as if it were an independent, evidence-based forecast; and what has actually been demonstrated versus merely assumed to continue scaling on schedule." },
+      { description: "Confident dates in this field have slipped before, even at short range. The capstone declines to offer one and treats the uncertainty itself as the thing to understand." },
+      { description: "A rigorous resource estimate (like Fault Tolerance Frontiers' own capstone) can tell you how many physical qubits, at what code distance and error rate, a given algorithm needs. Translating that into a calendar date additionally requires assuming a rate of hardware improvement that has not itself been proven and has nothing like the decades of failed attacks that support factoring's classical hardness." },
+      { description: "Before accepting a timeline claim, check: what resource estimate (if any) underlies it, and does that estimate account for magic-state distillation, routing/connectivity overhead, and code distance; whether the claim is actually a company's internal roadmap target (an engineering goal) being reported as if it were an independent, evidence-based forecast; and what has actually been demonstrated versus merely assumed to continue scaling on schedule." },
     ],
     finalAnswer:
-      "A timeline prediction is a forecast about future engineering execution, not a theorem or an evidenced conjecture, and this field's track record of such predictions is genuinely poor in both directions. Before treating one as more than a disputed projection, check what resource estimate it rests on (and whether that estimate honestly accounts for magic-state distillation, routing overhead, and code distance), whether it's really a roadmap target being presented as a forecast, and what has actually been demonstrated versus merely assumed to scale on schedule.",
+      "A timeline prediction is a forecast about future engineering execution, not a theorem or an evidenced conjecture, and confident dates in this field have slipped before, even at short range. Before treating one as more than a disputed projection, check what resource estimate it rests on (and whether that estimate accounts for magic-state distillation, routing overhead, and code distance), whether it's really a roadmap target being presented as a forecast, and what has actually been demonstrated versus merely assumed to scale on schedule.",
   },
   explanation: {
     correctIdea:
-      "A confident timeline claim deserves the same 'what is this resting on' scrutiny as any other quantum-computing claim, because it is not a proven or even strongly-evidenced statement in the sense those terms carry here. It is a forecast, and forecasts in this field have a documented history of being wrong.",
+      "A confident timeline claim deserves the same 'what is this resting on' scrutiny as any other quantum-computing claim, because it is not a proven or even strongly-evidenced statement in the sense those terms carry here. It is a forecast, and even short-range forecasts in this field have slipped.",
     whyCorrect:
-      "This extends to a timeline claim the same skepticism this capstone applies to hardware and advantage claims: identify what kind of statement it is, name what it would need to rest on to carry weight, and decline to treat confident phrasing as a substitute for that evidence.",
+      "This extends to a timeline claim the same skepticism the capstone applies to hardware and advantage claims: identify what kind of statement it is, name what it would need to rest on to carry weight, and decline to treat confident phrasing as a substitute for that evidence.",
     whyWrong: [
       "Accepting 'experts broadly agree' at face value treats consensus framing as if it were proof or strong evidence, without checking what the consensus (if real) is based on.",
-      "Dismissing all timeline discussion as worthless overcorrects. A resource estimate with honestly stated assumptions is useful information; what is unwarranted is converting it into a confident calendar date without stating the extrapolation that step requires.",
+      "Dismissing all timeline discussion as worthless overcorrects. A resource estimate with clearly stated assumptions is useful information; what is unwarranted is converting it into a confident calendar date without stating the extrapolation that step requires.",
     ],
   },
 };

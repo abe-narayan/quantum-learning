@@ -1,6 +1,8 @@
 import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
 import { LazyWaveInterference } from "@/components/visualizations/wave-interference/LazyWaveInterference";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { PhaseBasisCurves } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 
@@ -11,7 +13,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Superposition, Interference, and Phase",
   description:
-    "A full derivation showing interference is basis-dependent: a relative phase invisible to a measurement in one basis becomes a continuously-varying probability in another, unifying the double-slit picture with the precession result from Time Evolution.",
+    "How a relative phase that one measurement can't see changes the odds in another.",
   course: "classical-to-quantum",
   module: "superposition-interference-and-phase",
   order: 1,
@@ -21,47 +23,34 @@ export const lessonMeta = {
   objectives: [
     "State the superposition principle as a direct consequence of Postulate 1",
     "Derive that relative phase is invisible when measuring in a superposition's own basis, but visible when measuring in a different one",
-    "Recognize the same cos²(φ/2)-type formula appearing in both interference and time-evolution contexts",
+    "Recognize the same $\\cos^2(\\varphi/2)$-type formula appearing in both interference and time-evolution contexts",
   ],
 };
 
 <LessonHook eyebrow="About bases, not about paths">
-Interference is a statement about measurement bases, not about paths. The formula that produced the double-slit fringe pattern is character-for-character the one that produced the Time Evolution lesson's precession result.
+A single qubit sitting still in a laboratory can show interference, with no slits or paths anywhere. You only have to measure it in a basis that mixes the two terms of its state, and the formula you get is, up to a half-angle identity, the one behind both the double-slit fringes and the precession result from Time Evolution.
 </LessonHook>
 
 ## Interference in a system with no paths at all
 
-Early in this course, interference appeared as a fact about two physical
-paths to a screen, and the slits did most of the explanatory work. That
-framing has a problem: interference also shows up in systems with no
-paths at all, including a single qubit sitting still in a laboratory.
+Early in this course, interference was a fact about two physical paths to
+a screen, and the slits did most of the explaining. That picture leaves out
+systems with no paths, like the qubit. Now that you have bases and the Born
+rule, you can say what interference is without mentioning geometry.
 
-The tools now exist to say what interference is without mentioning
-geometry. The short version is that it is a mismatch between how a state
-is written and which question you ask of it, and everything else in this
-lesson is the consequence of taking that seriously.
-
-## The phase stays invisible until you change basis
+## Relative phase and the measurement basis
 
 A superposition $|\psi\rangle = c_a|a\rangle+c_b|b\rangle$ has a relative
 phase between $c_a$ and $c_b$. Measure in the $\{|a\rangle,|b\rangle\}$
 basis itself, and that phase is invisible: $P(a)=|c_a|^2$ does not care
-what phase $c_a$ carries. Measure in a *different* basis, and the same
-phase reshapes the outcome probabilities continuously, from certainty to
+what phase $c_a$ carries. Measure in a basis that *mixes* the two, and the same
+phase reshapes the outcome probabilities continuously; for equal
+magnitudes and an even mix such as the $X$ basis, from certainty to
 impossibility and back. Interference is what happens when you ask a
 question (a choice of measurement basis) that does not line up with the
 way the state happens to be written.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d3/Thin_Film_Interference_Soap_Bubble.jpg"
-  alt="Close-up photograph of a soap bubble showing swirling, colorful thin-film interference patterns"
-  caption="Thin-film interference in a soap bubble. The film thins as it drains, so the phase between the wave reflected off the front surface and the one reflected off the back varies from place to place; each color cancels where its own phase reaches π. The bands are the same relative-phase dependence this lesson derives algebraically, sorted by wavelength."
-  credit="Pksois23 / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Thin_Film_Interference_Soap_Bubble.jpg"
-  license="CC BY-SA 4.0"
-/>
-
-## Two measurements, two different answers
+## Measuring a superposition in two bases
 
 ### The superposition principle
 
@@ -81,82 +70,120 @@ phase between $c_a$ and $c_b$ at all.
 
 ### Measuring in a different basis: interference appears
 
-Take the concrete case $|\psi\rangle =
-\tfrac{1}{\sqrt2}\left(|0\rangle+e^{i\varphi}|1\rangle\right)$, and
-measure in the $\{|+\rangle,|-\rangle\}$ basis instead of
+Take the concrete case
+
+<LabeledEquation labels={[
+  { term: "t-sip-phase", symbol: "exp(iφ)", text: "relative phase between the two terms", narrow: "relative phase", side: "above" },
+]}>
+
+$$
+|\psi\rangle = \frac{1}{\sqrt2}\left(|0\rangle+\term{t-sip-phase}{e^{i\varphi}}|1\rangle\right)
+$$
+
+</LabeledEquation>
+
+and measure in the $\{|+\rangle,|-\rangle\}$ basis instead of
 $\{|0\rangle,|1\rangle\}$. Using
 $|+\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$:
 
 $$
-\langle+|\psi\rangle = \frac12\left(\langle0|+\langle1|\right)\left(|0\rangle+e^{i\varphi}|1\rangle\right) = \frac12\left(1+e^{i\varphi}\right)
+\begin{aligned}
+\langle+|\psi\rangle &= \frac12\left(\langle0|+\langle1|\right)\left(|0\rangle+e^{i\varphi}|1\rangle\right) \\
+&= \frac12\left(1+e^{i\varphi}\right)
+\end{aligned}
 $$
 
 $$
-P(+) = |\langle+|\psi\rangle|^2 = \frac14\left|1+e^{i\varphi}\right|^2 = \frac14\left(1+e^{i\varphi}\right)\left(1+e^{-i\varphi}\right) = \frac14\left(2+e^{i\varphi}+e^{-i\varphi}\right) = \frac{1+\cos\varphi}{2}
+\begin{aligned}
+P(+) &= |\langle+|\psi\rangle|^2 = \frac14\left|1+e^{i\varphi}\right|^2 \\
+&= \frac14\left(1+e^{i\varphi}\right)\left(1+e^{-i\varphi}\right) \\
+&= \frac14\left(2+e^{i\varphi}+e^{-i\varphi}\right) \\
+&= \frac{1+\cos\varphi}{2}
+\end{aligned}
 $$
 
 (using $e^{i\varphi}+e^{-i\varphi}=2\cos\varphi$, from Euler's formula).
 That is an interference pattern in $\varphi$: $P(+)$ runs from $1$ at
 $\varphi=0$ (fully constructive) down to $0$ at $\varphi=\pi$ (fully
-destructive), which is the double-slit fringe shape, obtained here from a
-projective measurement in a rotated basis with no paths, no slits, and no
-screen anywhere in the derivation. **The <Term id="global-relative-phase">relative phase</Term> that was invisible
+destructive). That is the double-slit fringe shape, obtained here from a
+projective measurement in a rotated basis, with no paths, slits or screen
+in the derivation. **The <Term id="global-relative-phase">relative phase</Term> that was invisible
 in the $\{|0\rangle,|1\rangle\}$ basis is fully visible in this one.**
 
-One caution before moving on: $\cos\varphi$ is an even function, so
+Be careful, though: $\cos\varphi$ is an even function, so
 $P(+)$ alone cannot tell $\varphi$ from $-\varphi$. Recovering the phase
 completely takes a second measurement in a third basis, the eigenbasis of
 $Y$, whose probability comes out proportional to $1+\sin\varphi$ instead.
-One basis reveals that a phase exists; two are needed to read it off.
+One cross-basis measurement fixes $\cos\varphi$, and it takes two to fix
+$\varphi$.
 That is the first step of state tomography, which the Quantum Computing
 track builds out in full.
 
-<InteractiveSection title="Where the fringe shape comes from" description={`The phrase "double-slit fringe shape" is not a metaphor here. Below, S₁ and S₂ emit identical waves and S₂'s carries an extra relative phase φ, playing the role of the factor e^(iφ) sitting between the two terms of |ψ⟩ above. The central fringe's intensity is computed as the squared magnitude of the two waves' complex sum, and it traces 4A²cos²(φ/2): the (1+cosφ)/2 shape of the P(+) formula, rescaled by the wave amplitude.`}>
-  <LazyWaveInterference />
+The figure plots all three measurements. Here $P(+i)$ is the probability of
+the outcome $|{+i}\rangle=\tfrac{1}{\sqrt2}(|0\rangle+i|1\rangle)$ of the
+$Y$ basis.
+
+<PhaseBasisCurves />
+
+<InteractiveSection title="Where the fringe shape comes from" description="Here $S_1$ and $S_2$ emit identical waves, and $S_2$'s carries the extra phase $\varphi$, playing the part of the $e^{i\varphi}$ in $|\psi\rangle$. The intensity at the center, $4A^2\cos^2(\varphi/2)$, has the same $(1+\cos\varphi)/2$ shape as $P(+)$.">
+  <LazyWaveInterference tryThisHint="At φ = 2.09, close to 2π/3, I/4A² is 0.252. At 2π/3 itself it is 0.25, the P(+) of the worked example further down." />
 </InteractiveSection>
 
-### The same formula, twice
+<ExternalFigure
+  src="/images/photos/thin-film-interference-soap-bubble.webp"
+  width={1280}
+  height={960}
+  alt="A soap bubble lit by a lamp, its surface crossed by swirling bands of orange, blue, purple and gold"
+  caption="Lamp light reflected from a soap bubble. The wave reflected off the front of the film and the wave reflected off the back add with a relative phase set by the film’s thickness, so each patch strengthens some colors and cancels others. The swirls trace how unevenly thick the film is."
+  title="Thin Film Interference Soap Bubble"
+  credit="Pksois23 / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Thin_Film_Interference_Soap_Bubble.jpg"
+  license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
+/>
+
+### Comparison with time evolution
 
 Compare $P(+)=\tfrac{1+\cos\varphi}{2}$ to the Time Evolution lesson's
 result, $P(\text{still }|+\rangle\text{ at time }t) = \cos^2(\omega
 t/2)$. The half-angle identity $\cos^2(\theta/2) =
 \tfrac{1+\cos\theta}{2}$ shows these are the *same* formula, with
 $\varphi \leftrightarrow \omega t$. Precession in time and interference
-across a change of measurement basis are not two phenomena that resemble
-each other; they are one statement, $\tfrac{1+\cos(\text{phase})}{2}$,
-reached once by letting a phase accumulate and once by choosing where to
-look. The only difference is what supplied the phase.
-
-## What which-path information actually destroys
-
-This reframes what "which-path information destroys interference" (from
-the earlier lesson) really means: detecting which path a particle took
-is, mathematically, a measurement in the $\{|0\rangle,|1\rangle\}$-type
-"path basis," and that is the one basis in which the relative phase
-contributes nothing. Declining to measure the path, and instead measuring
-in a basis like $\{|+\rangle,|-\rangle\}$ that mixes the two together, is
-what lets the phase reach the probabilities. Nothing mysterious is added
-by the act of observation: it is the ordinary Born rule, evaluated in two
-different bases, and the difference between the answers was already
-sitting in the algebra.
+across a change of measurement basis are one statement,
+$\tfrac{1+\cos(\text{phase})}{2}$, with a phase that grows with time in one
+case and was fixed when the state was prepared in the other.
 
 <PredictBeforeReveal
-  question="In the explorer below, switch to two-amplitude mode and drag the relative-phase slider φ through a full turn (0 to 2π). What happens to P(0) and P(1), measured in the state's own {|0⟩,|1⟩} basis, as you drag?"
+  question="Use $P(+) = (1+\cos\varphi)/2$ for the state $(|0\rangle + e^{i\varphi}|1\rangle)/\sqrt2$. At $\varphi = 4\pi/3$, what is $P(+)$?"
   options={[
-    { label: "They cycle up and down with φ", value: "cycle" },
-    { label: "They stay exactly fixed", value: "fixed" },
-    { label: "They both drop to zero at φ=π", value: "zero" },
-    { label: "Only P(1) changes, P(0) stays fixed", value: "asymmetric" },
+    { label: "1/4", value: "quarter" },
+    { label: "1/2", value: "half" },
+    { label: "3/4", value: "three-quarters" },
   ]}
-  correctValue="fixed"
-  explanation="P(0)=|c₀|² and P(1)=|c₁|² depend only on the amplitudes' magnitudes, and multiplying by a phase factor e^(iφ) changes neither magnitude. The bars therefore hold still wherever you drag φ, which is the 'no interference in the natural basis' result derived above. Only the P(+)/P(−) pair beneath, measured in the {|+⟩,|−⟩} basis, traces the (1+cos φ)/2 curve as φ sweeps."
+  correctValue="quarter"
+  explanation="$\cos(4\pi/3) = -1/2$, so $P(+) = (1 - 1/2)/2 = 1/4$. At $4\pi/3$, a little past $\pi$, the cosine is still negative, so $P(+)$ sits below the $1/2$ of a quarter turn and above the $0$ of $\varphi = \pi$. In the explorer below, the $P(0)$ and $P(1)$ bars stay put at $1/2$ while this $P(+)$ bar moves, because the phase only shows up in the mixed basis."
 />
 
-<InteractiveSection title="Same state, two bases" description={`Switch the explorer below to two-amplitude mode. The bars for P(0)=|α|² and P(1)=|β|² measure in the state's own basis and hold still as you drag the relative-phase slider, which is the "no interference in the natural basis" result above. The P(+) and P(−) bars beneath perform the {|+⟩,|-⟩} cross-basis measurement this lesson derived: P(+) traces the (1+cos φ)/2 shape as you sweep a full turn, with P(−) taking up the remainder so the two always sum to 1. One state, two questions, two entirely different answers.`}>
+## How does which-path detection remove interference?
+
+[From Classical to Quantum Probability](/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability) showed that which-path information
+destroys interference. As far as the fringes are concerned, detecting which
+path a particle took is a measurement in the
+$\{|0\rangle,|1\rangle\}$-type "path basis," and that is the one basis in
+which the relative phase contributes nothing. It does more than choose a readout: as long as the
+which-path record exists, the phase is gone from everything measured on the particle afterwards,
+including where it lands on the screen. Leaving the path unrecorded, and measuring
+in a basis like $\{|+\rangle,|-\rangle\}$ that mixes the two together, is
+what lets the phase reach the probabilities. All of this follows from the
+ordinary Born rule, evaluated in two different bases. Why a measurement
+yields one outcome at all is a separate question.
+
+<InteractiveSection title="Same state, two bases" description="The explorer opens on two amplitudes, and its slider calls the relative phase $\delta$; it is the $\varphi$ above. The bars for $P(0)=|\alpha|^2$ and $P(1)=|\beta|^2$ measure in the state's own basis and hold still as you drag it, which is the “no interference in the natural basis” result. The $P(+)$ and $P(-)$ bars beneath perform the $\{|+\rangle,|-\rangle\}$ cross-basis measurement derived above: $P(+)$ traces the $(1+\cos\varphi)/2$ shape as you sweep a full turn, with $P(-)$ taking up the remainder so the two always sum to 1.">
   <LazyComplexAmplitudeExplorer twoAmplitudeVariant="basis-change" />
 </InteractiveSection>
 
-## One probability at a phase of two-thirds pi
+## Worked example: P(+) at φ = 2π/3
 
 **For $\varphi=2\pi/3$, find $P(+)$ using the derived formula.**
 
@@ -164,30 +191,32 @@ $$
 P(+) = \frac{1+\cos(2\pi/3)}{2} = \frac{1+(-\tfrac12)}{2} = \frac{1/2}{2}=\frac14
 $$
 
+That is a 25% chance of the outcome $+$.
+
 Check against the direct calculation:
 $\langle+|\psi\rangle=\tfrac12(1+e^{i2\pi/3})$, and
 $e^{i2\pi/3}=-\tfrac12+\tfrac{\sqrt3}{2}i$, so
 $1+e^{i2\pi/3}=\tfrac12+\tfrac{\sqrt3}{2}i$, with squared magnitude
 $\tfrac14+\tfrac34=1$; then $P(+)=\tfrac14\cdot1=\tfrac14$ ✓, matching.
 
-## Phase does not show up in every basis
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming relative phase always shows up in probabilities, in every
 basis.** It's invisible in the superposition's own basis by construction,
 and only appears once you measure in a basis that mixes the original
 terms together.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating interference and time evolution as unrelated topics that
 happen to share notation.** The half-angle identity turns one formula
-into the other with nothing left over. What differs is only where the
-phase came from: a choice of basis in one case, elapsed time in the
-other.
+into the other. What differs is where the phase came from, the preparation
+of the state in one case and elapsed time in the other. In both, a basis
+that mixes the two terms turns it into a probability.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For $\varphi=\pi/2$, compute $P(+)$ using the derived formula, and
    compare to $P(-)=1-P(+)$.
@@ -210,22 +239,20 @@ other.
    \tfrac12(1+i)$, whose squared magnitude is
    $\tfrac14(1+1)=\tfrac12$.
 
-   The interesting part is what this coin flip does *not* mean. At
+   This coin flip does *not* mean the phase is missing. At
    $\varphi=\pi/2$ the $X$-basis measurement is maximally uninformative,
    and so is the $Z$-basis measurement, which sits at
-   $P(0)=P(1)=\tfrac12$ for every $\varphi$. Two fair coins in a row, and
-   a reader could conclude the phase is simply not there.
+   $P(0)=P(1)=\tfrac12$ for every $\varphi$. After two fair coins in a row,
+   you could conclude the phase is simply not there.
 
-   It is there, and a third measurement finds it. As the lesson notes, the
+   It is there, and a third measurement finds it. The
    $Y$-eigenbasis probability goes as $\tfrac{1+\sin\varphi}{2}$, which at
    $\varphi=\pi/2$ equals $1$: the outcome is *certain* in that basis. So
    $\varphi=\pi/2$ is not a state of maximal ignorance at all. It is a
-   state whose information has been rotated entirely out of the two bases
-   being looked at and entirely into a third.
+   state whose information has been rotated entirely out of the $Z$ and $X$
+   bases and into the $Y$ basis.
 
-   This is the concrete reason the lesson says one basis shows a phase
-   exists and two are needed to read it. A single cross-basis measurement
-   returning $\tfrac12$ is consistent with $\varphi=\pi/2$ and with
+   The $X$ result $\tfrac12$ is the same for $\varphi=\pi/2$ and
    $\varphi=-\pi/2$, since $\cos$ cannot tell them apart. The $Y$
    measurement separates them, returning $1$ for the first and $0$ for
    the second.
@@ -240,46 +267,48 @@ other.
    <summary>Answer</summary>
 
    $P(-) = \tfrac{1}{2}(1-\cos\varphi)$, and the two add to $1$ with the
-   cosines cancelling.
+   cosines canceling.
 
    Derive $P(-)$ the same way the lesson derived $P(+)$, with
    $|-\rangle=\tfrac{1}{\sqrt2}(|0\rangle-|1\rangle)$, so the bra
    contributes a minus sign on the $|1\rangle$ term:
 
    $$
-   \langle-|\psi\rangle = \frac12\left(\langle0|-\langle1|\right)\left(|0\rangle+e^{i\varphi}|1\rangle\right) = \frac12\left(1-e^{i\varphi}\right)
+   \begin{aligned}
+   \langle-|\psi\rangle &= \frac12\left(\langle0|-\langle1|\right)\left(|0\rangle+e^{i\varphi}|1\rangle\right) \\
+   &= \frac12\left(1-e^{i\varphi}\right)
+   \end{aligned}
    $$
 
    $$
-   P(-) = \frac14\left(1-e^{i\varphi}\right)\left(1-e^{-i\varphi}\right) = \frac14\left(2-e^{i\varphi}-e^{-i\varphi}\right) = \frac{1-\cos\varphi}{2}
+   \begin{aligned}
+   P(-) &= \frac14\left(1-e^{i\varphi}\right)\left(1-e^{-i\varphi}\right) \\
+   &= \frac14\left(2-e^{i\varphi}-e^{-i\varphi}\right) \\
+   &= \frac{1-\cos\varphi}{2}
+   \end{aligned}
    $$
 
    Adding:
 
    $$
-   P(+)+P(-) = \frac{1+\cos\varphi}{2}+\frac{1-\cos\varphi}{2} = \frac{2}{2} = 1
+   \begin{aligned}
+   P(+)+P(-) &= \frac{1+\cos\varphi}{2}+\frac{1-\cos\varphi}{2} \\
+   &= \frac{2}{2} = 1
+   \end{aligned}
    $$
 
    The $\cos\varphi$ terms are equal and opposite, so they cancel for
    every $\varphi$ at once, with no special angles involved.
 
-   That cancellation is the whole story of where interference goes.
-   Probability is never created or destroyed by the relative phase; it is
-   *moved* between the two outcomes. When $\varphi$ takes a quarter of the
+   That cancellation is where the interference goes. The relative phase
+   never creates or destroys probability. It *moves* it between the two
+   outcomes. When $\varphi$ takes a quarter of the
    probability away from $|+\rangle$, that quarter arrives at $|-\rangle$
    in the same instant. The cross term appears with one sign in $P(+)$ and
    the opposite sign in $P(-)$ because the two basis vectors
-   differ by a sign on the $|1\rangle$ component, and that is the
-   algebraic reason the sum is protected.
-
-   The wrong turn is to treat $P(-)=1-P(+)$ as the *proof* rather than as
-   the thing being proved. Writing $P(-)$ that way assumes completeness
-   already and makes the exercise circular. The content here is that the
-   two independently computed Born-rule numbers happen to sum to one,
-   which they do because $\{|+\rangle,|-\rangle\}$ is an orthonormal basis
-   and the completeness relation $|+\rangle\langle+| +
-   |-\rangle\langle-| = I$ holds. Compute each from its own overlap, then
-   check.
+   differ by a sign on the $|1\rangle$ component. The sum is 1 because
+   $\{|+\rangle,|-\rangle\}$ is an orthonormal basis, so that
+   $|+\rangle\langle+| + |-\rangle\langle-| = I$.
 
    </details>
 
@@ -303,9 +332,9 @@ other.
    P(+) = \frac{1+(-1)}{2} = 0
    $$
 
-   Uniqueness matters and is easy to miss: unlike the *agreement* angles
-   in the earlier lesson, which came in pairs because $\cos\varphi=0$ has
-   two solutions per turn, $\cos\varphi=-1$ has only one. Fully
+   There is only one such angle. The *agreement* angles
+   in Why Complex Amplitudes? came in pairs because $\cos\varphi=0$ has
+   two solutions per turn, but $\cos\varphi=-1$ has only one, so fully
    destructive interference happens at a single point of the turn.
 
    Confirm it from the amplitude: at $\varphi=\pi$ the state is
@@ -316,20 +345,17 @@ other.
    slits: two contributions that are each individually possible combine to
    an outcome that never occurs.
 
-   Now the second half, which is the point of the lesson. That same state,
-   measured in $\{|0\rangle,|1\rangle\}$, gives
+   Now measure that same state in $\{|0\rangle,|1\rangle\}$. You get
    $P(0)=|\tfrac{1}{\sqrt2}|^2=\tfrac12$ and $P(1)=\tfrac12$: an even
    split, identical to what $\varphi=0$ would have given, where $P(+)$ was
    at its *maximum* of $1$. The computational-basis measurement cannot
    distinguish the most constructive case from the most destructive one.
 
    So "interference is at its strongest here" and "this measurement sees
-   nothing" are simultaneously true of the same state, and which one you
-   observe is settled entirely by the basis you choose. A student who
-   concludes from the flat $Z$-basis bars that the phase gate did nothing
-   has made the error the lesson names, and it is the same error as
-   believing which-path detection is passive bookkeeping: the path basis
-   is precisely the basis in which the phase contributes nothing.
+   nothing" are both true of the same state, and which one you observe is
+   settled by the basis you choose. If you conclude from the flat $Z$-basis
+   bars that the phase does nothing, you're assuming a phase shows up in every
+   basis.
 
    </details>
 
@@ -346,13 +372,5 @@ other.
   lesson's precession probability: interference across bases and
   precession in time are one piece of mathematics with two sources of
   phase.
-- A single cross-basis measurement shows that a phase is present but
-  cannot resolve its sign; a second basis is needed to determine it.
-
-## Where this course meets the computing track
-
-<NextDiscovery>
-[From Postulates to Quantum Computing](/lessons/quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing) is the capstone connecting
-every idea in this course directly to the Quantum Computing track's
-treatment of qubits, gates, and circuits.
-</NextDiscovery>
+- A single cross-basis measurement fixes $\cos\varphi$ but leaves the sign of
+  $\varphi$ open; a second basis is needed to fix it.

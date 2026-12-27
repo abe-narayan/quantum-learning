@@ -24,24 +24,24 @@ export const amplitudesFor20Qubits: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 1000,
-    incorrectFeedback: "Compute 2^20.",
+    incorrectFeedback: "Compute $2^{20}$.",
     nearMisses: [
-      { value: 40, tolerance: 0.5, feedback: "40 is 2n. The state vector's length is 2^n, which grows exponentially rather than linearly in the qubit count." },
-      { value: 400, tolerance: 0.5, feedback: "400 is n². State-vector length is 2^n." },
+      { value: 40, tolerance: 0.5, feedback: "40 is 2n. The state vector's length is $2^n$, which grows exponentially rather than linearly in the qubit count." },
+      { value: 400, tolerance: 0.5, feedback: "400 is $n^{2}$. State-vector length is $2^n$." },
     ],
   },
   hints: [
-    { text: "State-vector simulation needs 2^n amplitudes for n qubits." },
-    { text: "2^20 = 2^10 × 2^10, and 2^10 = 1024." },
+    { text: "State-vector simulation needs $2^n$ amplitudes for $n$ qubits." },
+    { text: "$2^{20} = 2^{10} \\times 2^{10}$, and $2^{10} = 1024$." },
     { text: "Multiply 1024 by itself. Sanity check the scale: it should come out near a million, which is why 20 qubits is still comfortable for a laptop." },
   ],
   solution: {
-    steps: [{ description: "2^20 = 1,048,576 amplitudes, about a million, still very manageable classically." }],
-    finalAnswer: "1,048,576 (≈10⁶)",
+    steps: [{ description: "$2^{20}$ = 1,048,576 amplitudes, about a million, still very manageable classically." }],
+    finalAnswer: "1,048,576 $( \\approx 10^{6})$",
   },
   explanation: {
     correctIdea: "This is still small, since a modern computer handles a million complex numbers trivially. The exponential wall becomes serious only much later, around 30 to 50 qubits, which is the lesson's point about where the limit actually bites.",
-    whyCorrect: "Direct computation of 2^20.",
-    whyWrong: ["Confusing 2^n growth with linear growth would badly underestimate how fast this quantity grows for larger n, even though 20 qubits alone is still tractable."],
+    whyCorrect: "Direct computation of $2^{20}$.",
+    whyWrong: ["Confusing $2^n$ growth with linear growth would badly underestimate how fast this quantity grows for larger $n$, even though 20 qubits alone is still tractable."],
   },
 };

@@ -9,7 +9,7 @@ const ThreeComponentMixtureExplorer = dynamic(
   () => import("./ThreeComponentMixtureExplorer").then((mod) => mod.ThreeComponentMixtureExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="three-component-mixture" variant="standard" />,
   }
 );
 
@@ -22,7 +22,7 @@ export function LazyThreeComponentMixtureExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <ThreeComponentMixtureExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <ThreeComponentMixtureExplorer /> : <SimulatorSkeleton name="three-component-mixture" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

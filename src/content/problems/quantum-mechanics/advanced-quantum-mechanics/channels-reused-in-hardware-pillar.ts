@@ -15,7 +15,7 @@ export const channelsReusedInHardwarePillar: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "Both amplitude damping and dephasing destroy a qubit's coherences, which is why a hardware course reaches for the same two channels under the names $T_1$ and $T_2$. Applied over and over to an arbitrary one-qubit $\\rho$, what does each of them leave behind in the long-time limit?",
+      "Both amplitude damping and dephasing destroy a qubit's coherences, which is why a hardware course reaches for the same two channels, with timescales $T_1$ and $T_\\varphi$ (a measured $T_2$ combines both). Applied over and over to an arbitrary one-qubit $\\rho$, what does each of them leave behind in the long-time limit?",
     options: [
       {
         id: "a",
@@ -81,7 +81,7 @@ export const channelsReusedInHardwarePillar: MultipleChoiceProblem = {
     correctIdea:
       "The two channels look alike through the coherences and differ entirely through the populations. That difference is what makes $T_1$ and $T_2$ two separate numbers on a hardware datasheet rather than one.",
     whyCorrect:
-      "A channel's long-time behaviour is decided by its fixed points, and the Kraus operators say what those can be. Damping's off-diagonal Kraus operator makes the flow one-way, which admits only one fixed point; dephasing's diagonal operators leave the populations invariant by construction, so every diagonal $\\rho$ is a fixed point of it. This is also why $T_2 \\le 2T_1$: whatever relaxes the populations dephases the coherences as a side effect, but dephasing can and does happen on its own.",
+      "A channel's long-time behavior is decided by its fixed points, and the Kraus operators say what those can be. Damping's off-diagonal Kraus operator makes the flow one-way, which admits only one fixed point; dephasing's diagonal operators leave the populations invariant by construction, so every diagonal $\\rho$ is a fixed point of it. This is also why $T_2 \\le 2T_1$: whatever relaxes the populations dephases the coherences as a side effect, but dephasing can and does happen on its own.",
     whyWrong: [
       {
         optionId: "b",

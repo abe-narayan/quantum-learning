@@ -30,14 +30,14 @@ export const hOnQ1ThenCnot10Outcome: NumericProblem = {
     tolerance: 0.01,
     nearMisses: [
       { value: 0.25, tolerance: 0.01, feedback: "0.25 multiplies two independent halves. The CNOT correlates the two qubits, so the weight collects on two of the four outcomes rather than spreading evenly over all four." },
-      { value: 1, tolerance: 0.005, feedback: "1 would make |11⟩ certain. The H leaves qubit 1 in an even superposition and the CNOT does not disturb that split; it only decides which partner each branch gets." },
+      { value: 1, tolerance: 0.005, feedback: "1 would make $|11\\rangle$ certain. The H leaves qubit 1 in an even superposition and the CNOT does not disturb that split; it only decides which partner each branch gets." },
     ],
     incorrectFeedback: "Work through the circuit column by column: first apply H to qubit 1 only, then apply CNOT with the roles this problem specifies.",
   },
   hints: [
-    { text: "Column 1 touches qubit 1 only, so qubit 0 stays at |0⟩ through that step." },
-    { text: "After H on qubit 1, the state is (|00⟩+|01⟩)/√2." },
-    { text: "In column 2, the |00⟩ term (qubit 1 = 0) is left alone; the |01⟩ term (qubit 1 = 1) has qubit 0, the target, flipped." },
+    { text: "Column 1 touches qubit 1 only, so qubit 0 stays at $|0\\rangle$ through that step." },
+    { text: "After H on qubit 1, the state is $(|00\\rangle +|01\\rangle)/\\sqrt{2}$." },
+    { text: "In column 2, the $|00\\rangle$ term (qubit 1 = 0) is left alone; the $|01\\rangle$ term (qubit 1 = 1) has qubit 0, the target, flipped." },
   ],
   solution: {
     steps: [
@@ -49,13 +49,13 @@ export const hOnQ1ThenCnot10Outcome: NumericProblem = {
         description: "Apply CNOT with qubit 1 as control, qubit 0 as target: the $|00\\rangle$ term is unaffected; the $|01\\rangle$ term has its target (qubit 0) flipped.",
         latex: "\\frac{|00\\rangle+|01\\rangle}{\\sqrt2} \\xrightarrow{\\text{CNOT}(1,0)} \\frac{|00\\rangle+|11\\rangle}{\\sqrt2}",
       },
-      { description: "Apply the Born rule to the |11⟩ term.", latex: "P(11) = \\left(\\frac{1}{\\sqrt2}\\right)^2 = \\frac12" },
+      { description: "Apply the Born rule to the $|11\\rangle$ term.", latex: "P(11) = \\left(\\frac{1}{\\sqrt2}\\right)^2 = \\frac12" },
     ],
     finalAnswer: "$P(11) = 0.5$",
   },
   explanation: {
     correctIdea: "Reading the circuit column by column with the stated control/target roles reproduces a Bell-like correlated state.",
-    whyCorrect: "Tracing each basis term through both columns individually gives (|00⟩+|11⟩)/√2, whose |11⟩ probability is 1/2.",
+    whyCorrect: "Tracing each basis term through both columns individually gives $(|00\\rangle +|11\\rangle)/\\sqrt{2}$, whose $|11\\rangle$ probability is 1/2.",
     whyWrong: [
       "Assuming qubit 0 (the target here, not the control) is the one that gets superposed by H mixes up which qubit column 1 actually touches.",
       "Treating this as an ordinary CNOT(0,1) instead of CNOT(1,0) swaps which qubit's value the target-flip depends on.",

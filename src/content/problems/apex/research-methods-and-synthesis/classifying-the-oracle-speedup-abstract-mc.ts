@@ -15,7 +15,7 @@ export const classifyingTheOracleSpeedupAbstractMc: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "Recall this lesson's illustrative worked example: the abstract claims an 'exponential speedup' for verifying a local Hamiltonian's ground-state energy, with no further qualification, while the paper's Theorem 4.2 proves an exponential separation only for algorithms restricted to black-box sparse-access queries to the Hamiltonian, and states no comparable result for the setting where the Hamiltonian is given explicitly. Which is the most precise assessment of the relationship between the abstract and the theorem?",
+      "Recall the illustrative worked example in How to Read a Quantum Computing Paper: the abstract claims an 'exponential speedup' for verifying a sparse Hamiltonian's ground-state energy, with no further qualification, while the paper's Theorem 4.2 proves an exponential separation only for algorithms restricted to black-box sparse-access queries to the Hamiltonian, and states no comparable result for the setting where the Hamiltonian is given explicitly. Which is the most precise assessment of the relationship between the abstract and the theorem?",
     options: [
       {
         id: "a",
@@ -31,7 +31,7 @@ export const classifyingTheOracleSpeedupAbstractMc: MultipleChoiceProblem = {
       },
       {
         id: "d",
-        text: "Local Hamiltonian verification is QMA-complete, so no exponential speedup can exist for it and Theorem 4.2 must be misstated as written",
+        text: "Ground-energy verification is QMA-complete, so no exponential speedup can exist for it and Theorem 4.2 must be misstated as written",
       },
     ],
   },
@@ -40,11 +40,11 @@ export const classifyingTheOracleSpeedupAbstractMc: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "Reads a difference in scope as an inconsistency. The theorem is narrower than the abstract's wording suggests, and a narrow theorem under a broad abstract is the ordinary shape of a paper, not a defect review should have blocked.",
-      c: "This is the numerical-versus-proven misreading the lesson warns about. Numerics at n<=20 are evidence for the oracle-model theorem already proven, not independent evidence that the result extends to a different setting (explicitly-given Hamiltonians) the theorem does not address.",
+      c: "This is the numerical-versus-proven misreading the lesson warns about. Numerics at $n \\leq 20$ are evidence for the oracle-model theorem already proven, not independent evidence that the result extends to a different setting (explicitly-given Hamiltonians) the theorem does not address.",
       d: "Applies a statement about one setting to another. QMA-completeness concerns the explicitly-given Hamiltonian; Theorem 4.2 concerns a classical algorithm restricted to oracle access, which is a handicap QMA-completeness says nothing about. The two claims sit side by side without conflict.",
     },
     defaultIncorrectFeedback:
-      "Reread the model/assumptions language in Theorem 4.2 ('black-box query access,' 'no explicit description of H's local terms') and ask specifically what setting the abstract's unqualified 'exponential speedup' would lead a reader to assume, versus what setting the theorem actually covers.",
+      "Reread the model/assumptions language in Theorem 4.2 ('black-box query access,' 'no explicit description of H') and ask specifically what setting the abstract's unqualified 'exponential speedup' would lead a reader to assume, versus what setting the theorem actually covers.",
   },
   hints: [
     { text: "What specific phrase in Theorem 4.2 restricts which algorithms the classical lower bound applies to?" },
@@ -53,9 +53,9 @@ export const classifyingTheOracleSpeedupAbstractMc: MultipleChoiceProblem = {
   ],
   solution: {
     steps: [
-      { description: "Theorem 4.2's classical lower bound holds only for algorithms restricted to black-box query access to O_H. That is an oracle/query-model separation, not a statement about algorithms with an explicit description of H." },
+      { description: "Theorem 4.2's classical lower bound holds only for algorithms restricted to black-box query access to $O_H$. That is an oracle/query-model separation, not a statement about algorithms with an explicit description of $H$." },
       { description: "The abstract's 'exponential speedup', stated without this qualification, would naturally be read as applying more broadly, including to the explicit-Hamiltonian setting, where the problem is QMA-complete and no such unconditional result is proven or claimed." },
-      { description: "The numerical experiments (n<=20) test instances within the same oracle-access construction the theorem already covers; they are corroborating evidence for that proven claim, not independent evidence for a broader, unproven one." },
+      { description: "The numerical experiments ($n \\leq 20$) test instances within the same oracle-access construction the theorem already covers; they are corroborating evidence for that proven claim, not independent evidence for a broader, unproven one." },
     ],
     finalAnswer: "The abstract is accurate but incomplete: Theorem 4.2 is a real separation in the black-box query model, and the unqualified wording invites a broader reading the theorem never claims.",
   },

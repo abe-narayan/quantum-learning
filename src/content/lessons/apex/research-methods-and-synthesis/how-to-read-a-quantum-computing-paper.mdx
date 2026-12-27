@@ -1,3 +1,5 @@
+import { CostCrossover } from "@/components/visualizations/lazy";
+import { TheoremNote } from "@/components/mdx/TheoremBox";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 
@@ -8,7 +10,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "How to Read a Quantum Computing Paper",
   description:
-    "The final course of StudyQuantum opens with a practical skill rather than new physics: a reading strategy for turning everything this platform built into the ability to evaluate a real research claim independently.",
+    "An order for reading a paper, and how to check what it claims for yourself.",
   course: "research-methods-and-synthesis",
   module: "how-to-read-a-quantum-computing-paper",
   order: 1,
@@ -16,58 +18,49 @@ export const lessonMeta = {
   estimatedMinutes: 75,
   prerequisites: ["apex/algorithmic-frontiers/capstone-the-toolbox-that-ate-quantum-algorithms"],
   objectives: [
-    "Identify the standard structural anatomy of a quantum-computing research paper (abstract's actual claim, the precise theorem/result statement, the assumptions/model section, numerical results vs. proven bounds, and the honest limitations/discussion section) and what to look for in each",
-    "Distinguish a paper's PRECISE technical claim from its abstract's more casually-worded framing, using a worked practice example",
+    "Identify the standard structural anatomy of a quantum-computing research paper (abstract's actual claim, the precise theorem/result statement, the assumptions/model section, numerical results vs. proven bounds, and the limitations/discussion section) and what to look for in each",
+    "Distinguish a paper's precise technical claim from its abstract's more casually-worded framing, using a worked practice example",
     "Spot the common places where a paper's own abstract or introduction can (even unintentionally) oversell a result relative to its actual, precisely-stated theorem or numerical finding",
   ],
   related: [
     {
       slug: "apex/algorithmic-frontiers/capstone-the-toolbox-that-ate-quantum-algorithms",
-      note: "That capstone named this exact reading skill as APEX's own explicit later subject, promising that recognizing a block encoding or a QSVT construction in a real paper is a durable research-reading skill; this lesson is where that promise gets redeemed into a full, general reading strategy, applied here to a claim about oracle separations rather than to QSVT itself.",
+      note: "That capstone calls recognizing a block encoding or a QSVT construction in a paper a durable research-reading skill. The reading strategy here is general, and its worked claim is about an oracle separation.",
     },
   ],
 };
 
-<LessonHook eyebrow="No more graded answer keys">
-  Every lesson on this platform ended with a right answer to check
-  against. Your career won't. What comes next is a continuous stream of
-  papers, preprints, and press releases, each making a claim, with only
-  you to check it.
+<LessonHook>
+  Suppose a new preprint says its quantum algorithm gives an exponential
+  speedup for checking a Hamiltonian's ground-state energy. Before you
+  repeat that sentence to anyone, you need to know which numbered
+  statement in the paper stands behind it, and what that statement assumes.
 </LessonHook>
 
-## Reading Without an Answer Key
+## How is reading a paper different from solving a problem?
 
-The answer key was the point. Checking a derived bound against a proved
-one is how you built the machinery: the algebra of Hilbert spaces, the
-circuit-level mechanics of real algorithms, the physics of noise and
-error correction, and, most recently, the complexity-theoretic vocabulary
-for saying precisely what a "quantum speedup" does and does not mean.
-That machinery has a destination, and this course is it.
+When you solved a problem, you could check your bound against one somebody
+had already proved. A new paper comes with nothing like that, and its
+author is not in the room to tell you what they meant.
 
-So this lesson offers a reading strategy rather than a result. Its claim,
-meant literally, is that you already have everything needed to evaluate a
-real quantum-computing paper except the habit of reading it in the right
-order and asking the right question at each section. You have already met
-the distinction between an oracle-model separation and an unconditional
-one (Quantum Complexity Theory), and lessons that were explicit, in their
-own discussion sections, about which of their claims were proven theorems
-and which were illustrative numerics or open questions. You know what it
-feels like when a precise statement turns out to be more restrictive than
-its one-sentence summary. What is left is doing that deliberately, on a
-document you did not write, whose author is not in the room to clarify
-what they meant.
+You do have the tools for it. Quantum Complexity Theory taught you the
+difference between an oracle-model separation and an unconditional one,
+and you have seen results labeled as proven theorems, as illustrative
+numerics or as open questions. You also know that a precise statement can
+turn out much narrower than its one-sentence summary. What a paper asks
+for on top of this is a reading order, and a question to put to each
+section.
 
-## The Anatomy of a Paper: A Reading Strategy, Not a Rulebook
+## The parts of a paper and what each one tells you
 
-Real papers vary. A purely theoretical complexity-theory paper looks
-different from an experimental hardware-demonstration paper, and both
-look different from an algorithms paper with numerics attached. What
-follows is not a rigid template every paper obeys section-by-section;
-it is a strategy for **where to look for what kind of content**,
-regardless of how the author happened to organize their headings.
+A complexity-theory paper looks different from an experimental hardware
+demonstration, and both look different from an algorithms paper with
+numerics attached. No template fits them all section by section, but each
+kind of content has a usual place, whatever the author called the
+headings. In reading order, there are six parts.
 
 <PipelineDiagram
-  ariaLabel="A left-to-right pipeline diagram of a paper's typical structure in reading order: Abstract, the compressed elevator pitch; Introduction, motivation and positioning against prior work; Model or assumptions, which sets the real scope of everything that follows, highlighted as especially consequential; Precise claim, a numbered theorem, stated complexity bound, or specific numerical result, highlighted as the only part of the paper you can actually check; Numerical results, small-scale supporting evidence; and Discussion, where careful authors state limitations and caveats explicitly."
+  ariaLabel="A paper's typical structure in reading order: Abstract, the compressed elevator pitch; Introduction, motivation and positioning against prior work; Model or assumptions, which sets the real scope of everything that follows, in bold as especially consequential; Precise claim, a numbered theorem, stated complexity bound, or specific numerical result, in bold as the only part of the paper you can actually check; Numerical results, small-scale supporting evidence; and Discussion, where careful authors state limitations and caveats explicitly."
   steps={[
     { label: "Abstract", detail: "elevator pitch" },
     { label: "Introduction", detail: "motivation, prior work" },
@@ -77,10 +70,6 @@ regardless of how the author happened to organize their headings.
     { label: "Discussion", detail: "limitations, caveats" },
   ]}
 />
-
-That is the reading order as a single pipeline; each of the six stops
-below unpacks what to actually look for at that stop, regardless of what
-the author happened to title their section headings.
 
 - **Abstract: the elevator pitch.** This is the most-read, least-precise
   part of the paper, almost by design: it exists to be quoted in a
@@ -95,9 +84,8 @@ the author happened to title their section headings.
   content.
 
 - **Introduction: motivation and positioning against prior
-  work.** This section earns its keep by telling you what problem is
-  being solved and, critically, what is actually *new* here relative to
-  what was already known. A well-written introduction differentiates
+  work.** This section tells you what problem is being solved and,
+  critically, what is *new* here relative to what was already known. A well-written introduction differentiates
   itself from related work explicitly; a weaker one leaves you to guess
   which parts of the surrounding paragraph are this paper's contribution
   and which are background it's merely restating.
@@ -106,12 +94,11 @@ the author happened to title their section headings.
   content.** This is usually a formal theorem statement, an algorithm
   presented with a specifically stated complexity bound (e.g. "$O(\sqrt
   N)$ queries" rather than "a quadratic speedup"), or a specific
-  numerical/experimental result reported with explicit error bars. This
-  is not the abstract's job, and it is usually not the introduction's
-  job either. It typically lives in a dedicated results section, often
-  numbered ("Theorem 3.1," "Algorithm 1"), and it is the only part of
-  the paper you can actually *check* the way you've been checking
-  derivations on this platform for months.
+  numerical/experimental result reported with explicit error bars. It
+  typically lives in a dedicated results section, often numbered
+  ("Theorem 3.1," "Algorithm 1"), seldom in the abstract or introduction,
+  and it is the only part of the paper you can *check* the way you've been
+  checking derivations in the earlier courses.
 
 - **The model/assumptions section: the part most readers skim, and the
   part that most changes what the result means.** What oracle model is
@@ -120,7 +107,7 @@ the author happened to title their section headings.
   itself be expensive to build? This section is where a result's actual
   *scope* is defined, and Quantum Complexity Theory's whole running
   distinction between a black-box/oracle-model separation and an
-  unconditional one lives exactly here: the same theorem-shaped sentence
+  unconditional one lives here: the same theorem-shaped sentence
   can describe a sweeping unconditional fact or a fact that holds only
   relative to a specific, possibly unrealistic, query model, and the
   only way to know which is to read the assumptions.
@@ -135,20 +122,20 @@ the author happened to title their section headings.
   $n=20$ qubits demonstrates exactly that: behavior at $n=20$ qubits. It
   is suggestive of the proven asymptotic trend, or it can be the *only*
   evidence offered when no proof exists yet, but by itself it proves
-  nothing about what happens as $n$ grows large, the same caveat this
-  platform's own numerically-illustrated capstones have flagged about
-  their own bar charts and plots.
+  nothing about what happens as $n$ grows large.
 
 - **Discussion/limitations, which is not optional reading.** A
   carefully written paper states its own caveats here explicitly: what
   the result does *not* show, what would have to be true for it to
   extend further, what remains open. Skipping this section because it
-  looks like boilerplate throat-clearing is exactly how an oversold
-  abstract's gap from the real theorem goes unnoticed. The authors may
-  have already told you about it, in the one section most readers never
-  reach.
+  looks like boilerplate throat-clearing is how the gap between an
+  oversold abstract and the theorem goes unnoticed. The authors may have
+  told you about it already, in the section most readers never reach.
 
-## Worked Example: An Abstract That Oversells Its Own Theorem
+When you open a new paper, find these six parts, whatever the headings
+call them, before you form an opinion about what the paper shows.
+
+## Worked example: comparing an abstract with its theorem
 
 <Callout type="warning">
 The abstract and theorem below are **illustrative, not a quotation of
@@ -157,37 +144,34 @@ kind of result is often written and, occasionally, oversold. They do not
 represent, paraphrase, or misattribute any specific published work.
 </Callout>
 
-Here is a plausible abstract, in a typical register, for a paper
-extending ideas from this platform's own Algorithmic Frontiers and
-Quantum Complexity Theory courses:
+Here is an abstract of the kind you might meet for a paper that extends
+ideas from the Algorithmic Frontiers and Quantum Complexity Theory
+courses:
 
-<div className="not-prose my-6 rounded-panel border border-border bg-surface-muted/40 p-5 text-sm italic text-muted-foreground">
-"We present a quantum algorithm for verifying whether a given local
-Hamiltonian instance has ground-state energy below a specified
-threshold, achieving an <strong className="not-italic text-foreground">exponential speedup</strong> over
-the best known classical approach. Our construction builds on
-structured-query techniques developed for amplitude estimation and the
-quantum singular value transformation. Numerical experiments on systems
-of up to 20 qubits confirm the predicted scaling advantage."
-</div>
+> "We present a quantum algorithm for verifying whether a given sparse
+> Hamiltonian instance has ground-state energy below a specified
+> threshold, achieving an **exponential speedup** over the best known
+> classical approach. Our construction builds on structured-query
+> techniques developed for amplitude estimation and the quantum singular
+> value transformation. Numerical experiments on systems of up to 20
+> qubits confirm the predicted scaling advantage."
 
-Read only this paragraph, and it sounds like a landmark result: local
-Hamiltonian problems are QMA-complete (Quantum Complexity Theory's own
-Local Hamiltonian lesson proved this), so an "exponential speedup" for
+Read only this paragraph, and it sounds like a landmark result: verifying
+ground-state energies is QMA-complete already for local Hamiltonians, a
+special case of sparse ones (Quantum Complexity Theory's own Local
+Hamiltonian lesson proved this), so an "exponential speedup" for
 verifying one, stated with no further qualification, would be an
 enormous claim, the kind that would immediately imply things about
 $\mathsf{QMA}$ versus classical verification that nobody currently knows
-how to prove. That should already be your first
-alarm bell: an extraordinary-sounding one-sentence claim is a cue to
-go find the precise statement, not to accept or reject the sentence
-itself.
+how to prove. A one-sentence claim that sounds this extraordinary is a
+cue to find the precise statement before you accept or reject it.
 
-Before reading on, commit to a guess. The gap between an abstract and a
-theorem is almost never a fabrication; it is almost always a *scope*
-clause the abstract had no room for. Which clause?
+The gap between an abstract and a theorem is almost never a fabrication.
+It is almost always a *scope* clause the abstract had no room for. Guess
+which clause before you read on.
 
 <PredictBeforeReveal
-  question="The abstract above claims an 'exponential speedup' for verifying a local Hamiltonian's ground-state energy. If the paper is correct and honestly written, which qualification is most likely sitting in the numbered theorem that the abstract left out?"
+  question="The abstract above claims an 'exponential speedup' for verifying a sparse Hamiltonian's ground-state energy. If the paper is correct and carefully written, which qualification is most likely sitting in the numbered theorem that the abstract left out?"
   options={[
     { label: "It holds only for a restricted family of Hamiltonians, say 1D or commuting", value: "family" },
     { label: "It is proven only relative to a query model, not against all classical algorithms", value: "oracle" },
@@ -195,36 +179,51 @@ clause the abstract had no room for. Which clause?
     { label: "It holds only on average over random instances, not on the worst case", value: "average" },
   ]}
   correctValue="oracle"
-  explanation="All four are common scope clauses worth knowing. But 'exponential speedup' stated with no model named is, in quantum algorithms specifically, most often an oracle separation: proven, rigorous, and true only against classical algorithms restricted to the same black-box access. The theorem below is exactly that case. The habit worth building is not guessing right; it is knowing that the sentence is incomplete until you have found which of these four (or which other) clause the theorem attaches, and refusing to repeat the claim before you do."
+  explanation="All four are common scope clauses worth knowing. But 'exponential speedup' stated with no model named is, in quantum algorithms specifically, most often an oracle separation: proven, rigorous, and true only against classical algorithms restricted to the same black-box access. The theorem below is exactly that case. Guessing right matters less than knowing that the sentence is incomplete until you have found which of these four clauses (or which other) the theorem attaches, so don't repeat the claim before you do."
 />
 
-Now here is a plausible version of what the paper's actual numbered
-result, buried in a results section, says:
+Further down, in its results section, the paper's numbered result might
+say:
 
-<div className="not-prose my-6 rounded-panel border-2 border-brand/40 bg-brand/5 p-5 text-sm">
-<p className="font-semibold text-brand">Theorem 4.2 (illustrative)</p>
-<div className="mt-2 text-muted-foreground">
+<TheoremBox title="4.2 (illustrative)">
+<TheoremNote>
+
 Let $O_H$ be a sparse-access oracle providing black-box query access to
-the entries of a $k$-local Hamiltonian $H$ on $n$ qubits, and suppose
-only this oracle access is available (no explicit description of $H$'s
-local terms is given). Then Algorithm 1 solves the threshold-verification
-problem using $O(\mathrm{poly}(n))$ queries to $O_H$, whereas any
-classical algorithm with only black-box query access to $O_H$ requires
-$\Omega(2^n)$ queries. Numerical experiments on explicit small
-instances ($n \le 20$) are consistent with this predicted separation.
-</div>
-</div>
+the entries of a sparse Hamiltonian $H$ on $n$ qubits (at most
+$\mathrm{poly}(n)$ nonzero entries per row, each of size at most
+$\mathrm{poly}(n)$), and suppose only this oracle access is available (no
+explicit description of $H$ is given). Suppose also that a known basis
+state has at least $1/\mathrm{poly}(n)$ overlap with the ground state.
 
-Now do exactly what this lesson's anatomy asks of the model/assumptions
-section: read the phrase "black-box query access to $O_H$" and "no
-explicit description of $H$'s local terms is given" as load-bearing,
-not as boilerplate. This is the distinction Quantum
-Complexity Theory's own capstone spent an entire section on: an
+</TheoremNote>
+
+Then Algorithm 1 solves the threshold-verification problem, with a
+$1/\mathrm{poly}(n)$ promise gap, using $\mathrm{poly}(n)$ queries to
+$O_H$, whereas there are such Hamiltonians on which any classical
+algorithm with only black-box query access to $O_H$ requires
+$2^{\Omega(n)}$ queries.
+
+<TheoremNote>
+
+Numerical experiments on explicit small
+instances ($n \le 20$) are consistent with this predicted separation.
+
+</TheoremNote>
+</TheoremBox>
+
+The phrases "black-box query access to $O_H$" and "no explicit
+description of $H$ is given" are part of the claim, and this is the
+distinction Quantum Complexity Theory's own capstone spent an entire
+section on: an
 oracle-model separation is real and rigorously proven *within that
 model*, but it says nothing, by itself, about the setting where $H$ is
-given *explicitly* as a sum of named local terms, which is the realistic
-setting for an actual physical Hamiltonian and the setting in which the
-problem's QMA-completeness lives. The abstract's
+given *explicitly*, for instance as a sum of named local terms, which is
+the realistic setting for an actual physical Hamiltonian and the setting
+in which the problem's QMA-completeness lives. The theorem is also about
+sparse Hamiltonians and could not be about local ones: a local
+Hamiltonian has only polynomially many terms, so polynomially many
+entry queries would reveal all of them, and no exponential query lower
+bound could exist. The abstract's
 "exponential speedup," with no mention of the oracle model, reads as if
 it applies to Hamiltonians in general; Theorem 4.2's actual content is
 an exponential separation **between quantum and classical algorithms
@@ -238,110 +237,35 @@ supporting evidence, but it is evidence *for the oracle-model theorem
 already proven above it*, not independent evidence that the result
 extends to explicitly-given Hamiltonians. Conflating "the numerics
 looked good" with "therefore the exponential speedup is broader than
-the theorem states" is exactly the numerical-vs-proven misreading
-flagged above, stacked on top of the abstract-vs-theorem misreading.
+the theorem states" is the numerical-versus-proven misreading from above,
+stacked on top of the abstract-versus-theorem misreading.
 
-<InsightBlock>
-  An abstract's job is compression, not precision. Its strong words are
-  pointers to go verify against the numbered theorem, not the verified
-  content itself.
-</InsightBlock>
+A short range of sizes can mislead the other way too, and hide a
+separation that is there. Take a quantum cost of $n^3$ and a classical
+cost of $2^{n/5}$. Only the classical cost grows exponentially, yet it is
+the smaller of the two at every size from $n=2$ to $n=99$.
+
+<CostCrossover />
 
 None of this makes the paper bad, wrong, or dishonest. Theorem 4.2, as
-stated, is a legitimate, well-scoped, provable result, and framing a
-black-box separation in accessible language for an abstract is normal
-scientific writing. The habit to build is not distrust of abstracts. It
-is finding the numbered theorem before deciding what was shown.
+stated, is a legitimate, well-scoped, provable result, and putting a
+black-box separation in accessible language in an abstract is normal
+scientific writing. You don't need to distrust abstracts. You need to find
+the numbered theorem before deciding what was shown.
 
-## Paper Anatomy at a Glance
+## Common misreadings
 
-<div className="not-prose my-8 rounded-panel border border-border bg-surface-muted/40 p-4">
-  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-[minmax(180px,240px)_1fr]">
+"They proved an exponential speedup" is safe to repeat only once you have
+found the numbered statement and checked what model it is proven in. An
+abstract's job is compression, so its strong claims are pointers to go
+verify. The discussion section, which is easy to skip because it "just"
+restates caveats, often holds the clearest sentence in the paper about
+what was *not* shown, and that sentence can settle in thirty seconds what
+the abstract left open.
 
-    <div className="rounded-(--radius-tight) border-l-4 border-foreground/30 bg-surface p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Abstract</p>
-      <div className="mt-2 space-y-1">
-        <div className="h-2 w-full rounded bg-foreground/10" />
-        <div className="h-2 w-5/6 rounded bg-foreground/10" />
-        <div className="h-2 w-2/3 rounded bg-foreground/10" />
-      </div>
-    </div>
-    <p className="self-center text-sm text-muted-foreground">The elevator pitch. Necessarily compressed. Note every strong word ("exponential," "novel," "advantage") as a claim still needing chapter and verse, not as the paper's content.</p>
-
-    <div className="rounded-(--radius-tight) border-l-4 border-foreground/30 bg-surface p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Introduction</p>
-      <div className="mt-2 space-y-1">
-        <div className="h-2 w-full rounded bg-foreground/10" />
-        <div className="h-2 w-full rounded bg-foreground/10" />
-        <div className="h-2 w-3/4 rounded bg-foreground/10" />
-      </div>
-    </div>
-    <p className="self-center text-sm text-muted-foreground">Motivates the problem and cites related work. Check: does it say precisely what's new here versus what's restated background?</p>
-
-    <div className="rounded-(--radius-tight) border-l-4 border-warning/60 bg-warning/5 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-warning">Model / assumptions</p>
-      <div className="mt-2 space-y-1">
-        <div className="h-2 w-5/6 rounded bg-warning/20" />
-        <div className="h-2 w-full rounded bg-warning/20" />
-        <div className="h-2 w-1/2 rounded bg-warning/20" />
-      </div>
-    </div>
-    <p className="self-center text-sm text-muted-foreground">Most-skimmed, most-important. What oracle model, noise model, or idealization is assumed? This section sets the actual scope of everything that follows.</p>
-
-    <div className="rounded-(--radius-tight) border-2 border-brand/50 bg-brand/5 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand">Precise claim (theorem / bound)</p>
-      <div className="mt-2 space-y-1">
-        <div className="h-2 w-full rounded bg-brand/25" />
-        <div className="h-2 w-4/5 rounded bg-brand/25" />
-        <div className="h-2 w-full rounded bg-brand/25" />
-      </div>
-    </div>
-    <p className="self-center text-sm text-muted-foreground">The paper's actual, checkable content: a numbered theorem, an algorithm with a stated complexity bound, or a numerical result with stated error bars.</p>
-
-    <div className="rounded-(--radius-tight) border-l-4 border-accent/60 bg-accent/5 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-accent">Numerical results</p>
-      <div className="mt-2 space-y-1">
-        <div className="h-2 w-2/3 rounded bg-accent/20" />
-        <div className="h-2 w-full rounded bg-accent/20" />
-      </div>
-    </div>
-    <p className="self-center text-sm text-muted-foreground">Small-scale simulation or hardware demonstration. A different kind of evidence than a proven bound: supportive, but not a proof the asymptotic trend continues.</p>
-
-    <div className="rounded-(--radius-tight) border-2 border-danger/50 bg-danger/5 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-danger">Discussion / limitations</p>
-      <div className="mt-2 space-y-1">
-        <div className="h-2 w-full rounded bg-danger/20" />
-        <div className="h-2 w-3/4 rounded bg-danger/20" />
-      </div>
-    </div>
-    <p className="self-center text-sm text-muted-foreground">Where careful authors state caveats explicitly: what's not shown, what would need to be true to extend it. Reading it is not optional.</p>
-
-  </div>
-</div>
-
-The color coding carries information. Neutral gray marks the sections
-that orient you but are not yet checkable content; amber marks the
-section that is easy to skim past and changes the meaning of everything
-below it; the brand color marks the one box holding a stated, provable
-claim, which is this platform's whole standard of evidence; a second warm
-color marks numerics as real but categorically weaker support; red marks
-the section most readers skip and most need to read. A useful habit: when you open a new paper, locate these six
-things by name (even if the author's actual section headings differ)
-before forming an opinion about what the paper shows.
-
-## What You Can Safely Say You Read
-
-<Callout type="warning">
-**Quoting an abstract's phrasing as if it were the paper's theorem.**
-"They proved an exponential speedup" is only a safe thing to say once
-you've found the numbered statement and checked what model it's proven
-in. An abstract's job is compression, not precision, so treat its strong
-claims as pointers to go verify rather than as verified content.
-</Callout>
-
-<Callout type="warning">
+<Callout type="mistake">
 **Treating an oracle/black-box separation as an unconditional one.**
-This is the single most common gap between an abstract and a theorem in
+This is a common gap between an abstract and a theorem in
 quantum algorithms writing, because "exponential speedup"
 sounds the same whether it's proven against all classical algorithms
 unconditionally or only against classical algorithms restricted to the
@@ -351,7 +275,7 @@ this distinction for Grover's optimality and for $\mathsf{NP}
 paper making a similarly-phrased claim.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Letting small-scale numerics "prove" an asymptotic claim.** A
 simulation at $n\le 20$ qubits consistent with a predicted scaling law
 is useful evidence, and it is not a proof that the scaling
@@ -362,45 +286,37 @@ the claim, which is worth knowing explicitly before repeating the claim
 yourself.
 </Callout>
 
-<Callout type="note">
-**Skipping the discussion/limitations section because it "just" restates
-caveats.** It often contains the single clearest sentence in the whole
-paper about what was *not* shown: exactly the sentence that would have
-resolved an abstract-vs-theorem ambiguity in thirty seconds.
-</Callout>
+## Worked example: Preskill's NISQ paper
 
-## Your First Real Read: Preskill's NISQ Paper
-
-The worked example above was built for teaching. Here is an actual
-paper, open-access and among the most cited in the field's history:
+The abstract and theorem above were invented for teaching. Here is a paper
+that exists, open access and among the most cited in the field's history:
 
 <ResearchConnection
   title="Quantum Computing in the NISQ era and beyond"
   source="Preskill, Quantum 2, 79 (2018) (arXiv:1801.00862)"
   url="https://quantum-journal.org/papers/q-2018-08-06-79/"
 >
-  The paper that named the current era. Preskill coined "NISQ" (Noisy
+  The paper that gave the NISQ era its name. Preskill coined "NISQ" (Noisy
   Intermediate-Scale Quantum) for the generation of devices with roughly
   50 to 100 qubits, argued what they might and might not be good for,
   and set expectations the field still measures itself against. It is
   free to read, about 20 pages, and written to be understood.
 </ResearchConnection>
 
-Read it this week, with this lesson's anatomy questions in hand. Here is
-what each question turns up, so you can check your read against one
-worked pass. Everything below is paraphrase; the exact wording is in the
-paper, and part of the exercise is finding it.
+Read it with the six parts in front of you. What follows is one reading,
+paraphrased, for you to check yours against. The exact wording is in the
+paper, and finding it is part of the exercise.
 
-**What do the abstract's strong words commit the author to?** Run the
-abstract-first pass and something unusual happens: the strong words are
-mostly hedges. The abstract says NISQ devices *may* be able to perform
+**What do the abstract's strong words commit the author to?** Read the
+abstract first and something unusual turns up: the strong words are mostly
+hedges. The abstract says NISQ devices *may* be able to perform
 tasks beyond today's classical computers, *will* be useful tools for
 exploring many-body physics, and states a negative claim outright: a
 100-qubit quantum computer will not change the world right away.
-Compression usually oversells. Here it undersells, on purpose, and that
-asymmetry is itself information about the author.
+Compression usually oversells. Here it undersells, on purpose, which tells
+you something about the author.
 
-**What is actually new here?** Not a theorem, not an algorithm, not an
+**What is new here?** Not a theorem, not an algorithm, not an
 experiment. The contribution is a framing and a name. This is a
 perspective paper (it began as a keynote address), so the anatomy bends:
 there is no numbered Theorem 4.2 to find. The checkable content is
@@ -412,20 +328,21 @@ prose, and it is quantitative. The capability estimates assume uncorrected
 two-qubit gates at the era's achieved error rates, which caps the total
 gate count of a reliably executable circuit at roughly the reciprocal of
 that error rate. Change that assumption and every downstream forecast
-moves. It is the same load-bearing role the worked example's
-oracle-access clause played, wearing plainer clothes.
+moves. It plays the role that the oracle-access clause played in the
+theorem above.
 
 **Which claims are proven, and which are heuristic?** The paper sorts
 its own claims with unusual care. The classical-hardness argument for
-sampling experiments is credited to complexity theory: real, citable,
-conditional. The hybrid algorithms (QAOA, VQE) get the opposite
-treatment: Preskill says plainly that nobody knows whether they will
-beat well-tuned classical methods on the same problems, and that the
-field will find out by trying. That is a heuristic honestly labeled as
-one, exactly the distinction the next lesson builds into a full method.
+sampling experiments is credited to complexity theory, which makes it
+citable and conditional. The hybrid algorithms (QAOA, VQE) get the
+opposite treatment: Preskill says plainly that nobody knows whether they
+will beat well-tuned classical methods on the same problems, and that the
+field will find out by trying. That is a heuristic labeled as one, and
+[Distinguishing Theorem from Heuristic](/lessons/apex/research-methods-and-synthesis/distinguishing-theorem-from-heuristic)
+takes up the distinction.
 
-**What do the limitations say?** They are everywhere rather than
-quarantined in one section. Quantum machine learning proposals get a
+**What do the limitations say?** They are spread through the paper instead
+of being collected in one section. Quantum machine learning proposals get a
 specific structural caveat (input and output bottlenecks: loading
 classical data in, and reading only a few classical bits out, can
 erase the claimed advantage). Fault tolerance gets a sobering resource
@@ -438,16 +355,10 @@ present has one advantage the worked example could not offer: you know
 some of what happened next. Sampling-based supremacy experiments
 arrived the following year, and their classical-hardness margins were
 then narrowed by better classical algorithms, both outcomes the paper's
-hedged framing had room for. No NISQ application has yet cleanly beaten
+hedged framing had room for. At the time of writing, no NISQ application has cleanly beaten
 classical methods on a commercially useful problem, which is the
 outcome Preskill declined to promise. A paper whose caution ages this
-well is a calibration standard worth keeping.
-
-<InsightBlock>
-  The anatomy is not a checklist for catching authors out. Applied to a
-  careful paper, it does something better: it shows you what calibrated
-  scientific writing looks like, so you recognize its absence.
-</InsightBlock>
+well is a good standard to hold other papers to.
 
 <ChallengePrompt prompt="Open today's arXiv quant-ph listing, pick one abstract containing a superlative ('exponential', 'first', 'outperforms', 'advantage') and find the numbered statement that cashes it out.">
   Write two sentences: the abstract's claim, and the theorem's or the
@@ -458,36 +369,34 @@ well is a calibration standard worth keeping.
   an overclaim.
 </ChallengePrompt>
 
-## Practice Questions
+## Practice questions
 
-1. This lesson's worked example's abstract reports "numerical experiments
-   on systems of up to 20 qubits" alongside Theorem 4.2. Suppose a second,
-   real paper made the same "exponential speedup" claim in its abstract
-   but its body contained numerics on up to 50 qubits and **no** numbered
-   theorem at all. Using the numerical-vs-proven distinction from this
-   lesson's anatomy, what does that paper's numerics alone establish, and
+1. The invented abstract above reports "numerical experiments on systems
+   of up to 20 qubits" alongside Theorem 4.2. Suppose a second paper made
+   the same "exponential speedup" claim in its abstract but its body
+   contained numerics on up to 50 qubits and **no** numbered theorem at
+   all. Using the numerical-versus-proven distinction from the anatomy,
+   what does that paper's numerics alone establish, and
    what, if anything, would you need to find elsewhere in the paper
    before repeating its "exponential speedup" language yourself?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The numerics establish the algorithm's behaviour at the sizes tested,
+   The numerics establish the algorithm's behavior at the sizes tested,
    on the instances tested, against the baseline the authors actually
    ran. Nothing beyond that, and in particular nothing about any $n$
    larger than 50.
 
-   The first thing to notice is that 50 is not an improvement on 20 in
-   the way it looks. It is more data of the identical *kind*. "Exponential
-   speedup" is a statement about a limit, and no finite table of sizes
-   can reach a limit. Doubling the largest tested $n$ makes the evidence
-   more persuasive and does not move it into a different category, which
-   is exactly the distinction the anatomy draws.
+   Going from 20 qubits to 50 adds more data of the same *kind*.
+   "Exponential speedup" is a statement about a limit, and no finite table
+   of sizes can reach a limit. Doubling the largest tested $n$ makes the
+   evidence more persuasive and does not move it into a different category.
 
-   That is not fussiness, and a single comparison shows why. Suppose the
+   One comparison shows why. Suppose the
    truth is that the quantum cost is $n^3$ and the classical cost is
    $2^{n/5}$: the classical algorithm is the asymptotically worse one, so
-   an exponential separation is genuinely there. At $n=50$ the numbers are
+   an exponential separation is there. At $n=50$ the numbers are
    $125{,}000$ against $1{,}024$, so over the entire tested range the
    "exponential" cost is *smaller* and a plot would show the quantum
    method losing. The curves do not cross until around $n=100$. A range
@@ -505,7 +414,7 @@ well is a calibration standard worth keeping.
 
    The identity of the classical baseline. An exponential speedup over
    the authors' own naive implementation is not an exponential speedup,
-   and this is the single most common way the comparison is inflated.
+   and this is a common way the comparison is inflated.
    Question 2 of the Evaluating Quantum Advantage lesson's checklist is
    this question.
 
@@ -519,18 +428,17 @@ well is a calibration standard worth keeping.
    "achieving" in the abstract, and the two sentences are describing the
    same result.
 
-   **What you can honestly say if none of that is there.** "Numerical
+   **What you can say if none of that is there.** "Numerical
    evidence consistent with an exponential separation up to 50 qubits,
    against a named classical baseline." That is a real and reportable
    result, and it is worth stating in its own right rather than
    downgrading with a shrug. Numerics without a theorem is how a great
    deal of algorithms research legitimately proceeds. The defect, if
-   there is one, is in the abstract's verb, and separating the verb from
-   the evidence is the whole skill this lesson is teaching.
+   there is one, is in the abstract's verb.
 
    </details>
 2. Theorem 4.2 assumes "black-box query access" to $O_H$ with "no
-   explicit description of $H$'s local terms given." Suppose you found a
+   explicit description of $H$ given." Suppose you found a
    different paper whose theorem instead assumed *explicit* access to
    $H$ given as a sum of named local Pauli terms, and that paper also
    proved an exponential separation. Applying this lesson's
@@ -548,8 +456,8 @@ well is a calibration standard worth keeping.
    Theorem 4.2's separation lives entirely inside a query model. It is
    rigorous and it is complete on its own terms, and the classical side
    of it is a lower bound against classical algorithms *restricted to the
-   same black-box access*. Hand a classical algorithm the explicit local
-   terms and the theorem says nothing at all, because the theorem's
+   same black-box access*. Hand a classical algorithm an explicit
+   description of $H$ and the theorem says nothing at all, because the theorem's
    hypothesis has been violated. It also relativizes, which by the
    Baker-Gill-Solovay barrier means it cannot settle the unrelativized
    question even in principle.
@@ -560,8 +468,8 @@ well is a calibration standard worth keeping.
    lives. So an exponential separation there would be an unconditional
    statement about classical computation with the full input in hand.
 
-   **Now trace what that would imply, because the implications are how
-   you calibrate whether to believe it.** A proven $2^{\Omega(n)}$
+   **What would that imply?** Tracing the consequences is how you calibrate
+   whether to believe it. A proven $2^{\Omega(n)}$
    classical lower bound for an explicitly given problem that a
    polynomial-time quantum algorithm solves would prove
    $\mathsf{P}\neq\mathsf{BQP}$ outright. And since local Hamiltonian
@@ -572,8 +480,7 @@ well is a calibration standard worth keeping.
    unconditional superpolynomial lower bound against general classical
    computation for any problem at this level, and it is not close.
 
-   So the correct reading of such a paper is not "this is bigger than the
-   first one." It is: **find what the lower bound is actually against.**
+   So when you read such a paper, **find what the lower bound is against.**
    In practice it will be one of four things. A restricted class of
    classical algorithms, say a named family of tensor-network or Monte
    Carlo methods, which is a real and useful result and not a complexity
@@ -586,18 +493,17 @@ well is a calibration standard worth keeping.
    answers the one the shared abstract implies.** The first is a proven,
    narrow, model-relative fact. The second, read literally, would be a
    sweeping unconditional fact, and is therefore almost certainly narrow
-   in some way its abstract has not said out loud. This is the reading
-   habit worth building: a claim's *size* is evidence about where its
-   hidden qualification is. Extraordinary scope means the qualification
-   is large and you have not found it yet.
+   in some way its abstract has not said out loud. A claim's *size* is
+   evidence about where its hidden qualification is, and extraordinary
+   scope means the qualification is large and you have not found it yet.
 
    </details>
 
 3. A paper's introduction states only "we improve significantly over
    prior work," and its discussion section (the one section you were
    tempted to skip) contains a single sentence: "our method's advantage
-   assumes gate fidelities above 99.9%, not yet achieved on any public
-   device." Using this lesson's six-part anatomy, explain specifically
+   assumes gate fidelities above 99.9%, not reached on any device we could
+   access." Using this lesson's six-part anatomy, explain specifically
    what that discussion sentence changes about how you would summarize
    the introduction's claim, and why skipping it would have left you with
    a false impression of the result.
@@ -606,51 +512,51 @@ well is a calibration standard worth keeping.
    <summary>Answer</summary>
 
    It turns an unconditional performance claim into a conditional one
-   about hardware that does not exist yet, and it reverses the claim's
-   sign on every device available today.
+   about hardware the authors did not have, and it withdraws the claim's
+   support on every device below that fidelity.
 
    **Before:** "This method improves significantly over prior work."
    That reads as a comparison anyone could run this afternoon.
 
    **After:** "On hardware with two-qubit fidelities above $99.9\%$,
-   better than any public device currently achieves, this method
-   outperforms prior work. On present hardware it does not." The second
-   sentence is not in the paper, but it is the direct logical
-   consequence: if the advantage *requires* a fidelity nobody has, then
-   at achievable fidelities the prior work is the better choice.
+   this method outperforms prior work. Below that, the paper shows no
+   advantage." The second sentence is not in the paper, but it is the
+   fair reading: the authors say their advantage assumes that
+   fidelity, so nothing they report supports preferring the method on a
+   device that falls short of it.
 
-   Run it against the anatomy and the structural problem is visible.
+   Against the anatomy, the structural problem is visible.
    The **introduction** made a claim with no scope. The **precise
    technical claim** is presumably a bound or a simulation computed under
    an assumed noise level. The **model and assumptions** section is where
    a fidelity threshold belongs, and the fact that it surfaced only in
-   discussion is itself the defect: a load-bearing hypothesis was filed
-   as a caveat. And the **numerical results**, whatever they show, were
-   produced at a noise level no experiment can currently supply, which
+   discussion is itself the defect: a hypothesis the result depends on was
+   filed as a caveat. And the **numerical results**, whatever they show, were
+   produced at a noise level the authors could not test on hardware, which
    makes them a prediction rather than a demonstration.
 
    **Why skipping the discussion is not a small loss.** It is the
-   difference between "better" and "would be better," and those differ in
-   tense, not in degree. A reader who stopped at the introduction would
-   summarize the paper for a colleague in a way that is false about every
-   machine either of them can access, while believing they had read the
+   difference between "better" and "would be better," which differ in
+   tense and not in degree. A reader who stopped at the introduction would
+   summarize the paper for a colleague in a way that is unsupported for
+   every machine below the threshold, while believing they had read the
    paper carefully. The introduction gave them no signal that anything
    was missing; that is what makes it a trap rather than an ambiguity.
 
-   **Two things worth saying in the paper's defence, since fairness is
-   part of reading well.** The authors disclosed it. One sentence in
+   **In fairness to the paper, two things can be said for it.** The authors disclosed it. One sentence in
    discussion is thin, and it is disclosure, and a great deal of
    published work is less forthcoming than that. And the caveat is a
-   near-term one rather than a fatal one: $99.9\%$ two-qubit fidelity is
-   at the edge of what leading platforms report, not a fantasy, so the
-   honest summary is "a method that becomes advantageous at the next
-   fidelity milestone." That is a genuinely useful result and deserves to
-   be described as neither a breakthrough nor a dud.
+   near-term one rather than a fatal one: leading hardware has already
+   reported two-qubit fidelity above $99.9\%$ (Quantinuum announced
+   $99.914\%$ on a commercial machine in 2024), so check what the best
+   current device reaches before you summarize. The fair summary is "a
+   method whose advantage is claimed only above $99.9\%$ fidelity." That
+   is a useful result and deserves to be described as neither a
+   breakthrough nor a dud.
 
-   **The habit this argues for.** Read the discussion first. It is where
-   the scope lives, scope determines what the rest of the paper means,
-   and it costs a minute. A result whose limitations you already know is
-   a result you can read the introduction of safely.
+   **So read the discussion first.** It is where the scope lives, scope
+   determines what the rest of the paper means, and it costs a minute. Once
+   you know a result's limitations, you can read its introduction safely.
 
    </details>
 
@@ -674,22 +580,6 @@ well is a calibration standard worth keeping.
   optional appendix.
 - This worked example's abstract-vs-theorem gap (an unqualified
   "exponential speedup" that turns out to be an oracle-model
-  separation) is the same distinction Quantum Complexity Theory proved
-  matters for Grover's optimality and for $\mathsf{NP}\not\subseteq
-  \mathsf{BQP}$ evidence. This course applies that same precision to
-  papers you did not write yourself.
-- This is the practical payoff the entire APEX track has been building
-  toward: the technical vocabulary from every prior course, turned into
-  the ability to read a new, real claim critically and independently,
-  rather than relying on someone else's summary of it.
-
-## Where the Reading Habit Goes Next
-
-<NextDiscovery>
-  The next lesson in this course, [Distinguishing Theorem from
-  Heuristic](/lessons/apex/research-methods-and-synthesis/distinguishing-theorem-from-heuristic),
-  takes the proven-vs-numerical distinction from this lesson's anatomy and
-  develops it into its own full subject: how to tell, from a paper's own
-  language and evidence, whether a claimed result is a proof, a
-  heuristic argument, or something in between.
-</NextDiscovery>
+  separation) is the same distinction Quantum Complexity Theory drew for
+  Grover's optimality and for $\mathsf{NP}\not\subseteq \mathsf{BQP}$
+  evidence.

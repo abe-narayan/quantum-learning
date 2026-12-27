@@ -1,20 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { stateVectorAmplitudeCount, stateVectorMemoryBytes } from "@/lib/quantum/simulationCost";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { ToggleView } from "@/components/mdx/ToggleView";
-
-export const formatMemoryBytes = (bytes) => (
-  bytes < 1e6 ? `${(bytes / 1e3).toFixed(1)} KB`
-  : bytes < 1e9 ? `${(bytes / 1e6).toFixed(1)} MB`
-  : bytes < 1e12 ? `${(bytes / 1e9).toFixed(1)} GB`
-  : bytes < 1e15 ? `${(bytes / 1e12).toFixed(1)} TB`
-  : `${(bytes / 1e15).toFixed(1)} PB`
-);
-
-export const stateVectorFrameQubitCounts = [10, 15, 20, 25, 30, 35, 40, 45, 50];
-
-export const linearScaleMaxValue = stateVectorMemoryBytes(30);
+import { GhzReadoutError, StateVectorMemoryPlot } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-software/programming-quantum-computers/simulators-vs-real-hardware"
@@ -23,7 +10,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Simulators vs. Real Hardware",
   description:
-    "Real hardware adds physical error on top of pure shot noise, plus queue time and a hard qubit-count ceiling a simulator doesn't have, while an ideal noiseless simulator hits an entirely different wall: exponential memory cost in qubit count.",
+    "Hardware runs into noise and queues, and a simulator runs into memory.",
   course: "programming-quantum-computers",
   module: "simulators-vs-real-hardware",
   order: 1,
@@ -38,37 +25,32 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Two different walls">
-A noiseless simulator strips away real hardware's physical error and access constraints. It hits a different wall of its own: exponential memory cost in qubit count.
+On a noiseless simulator, a 3-qubit GHZ circuit only ever returns `000` or `111`. Run it on a real chip and some shots come back as `010` or `110`, strings the ideal circuit gives probability zero. The simulator has a different problem: it runs out of memory somewhere in the forties of qubits.
 </LessonHook>
 
-## Shot Noise Was the Easy Part
+## What a noiseless simulator leaves out
 
-Writing Your First Circuit showed shot noise alone, on a perfect,
-noiseless simulator. This closing lesson puts back what that simulator
-left out (physical error, and the practical constraints of getting time
-on a real device), and is equally honest about the wall simulators run
-into themselves.
+Writing Your First Circuit had shot noise alone, on a perfect, noiseless
+simulator. A real machine adds physical error to it, and getting time on one
+brings its own constraints.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c7/QuEra_System_Delivery_UKRI.jpg"
-  alt="QuEra's neutral-atom testbed system being delivered to the UK's National Quantum Computing Centre"
-  caption="A quantum computer arriving at the UK's National Quantum Computing Centre. This is what 'real hardware' means in this lesson: one physical machine, in one building, that has to be built, shipped, installed and then shared, which is where queue time comes from. A simulator is a process you start."
-  credit="QuEra Computing, Inc., via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:QuEra_System_Delivery_UKRI.jpg"
-  license="CC BY 4.0"
-/>
-
-## What Hardware Adds, and Where Simulators Stop
+## Hardware errors and simulator memory limits
 
 ### What real hardware adds on top of shot noise
 
 Every physical error source Noise, Decoherence & Scaling covered
 (<Term id="t1-t2-coherence-times">T1/T2 decay</Term>, <Term id="crosstalk">crosstalk</Term>, readout error, compounding multi-gate error)
-sits on TOP of the pure statistical shot noise Writing Your First
+comes on top of the pure statistical shot noise Writing Your First
 Circuit already demonstrated. A real device's reported counts deviate
-from the ideal probabilities by more than shot noise alone predicts; the
-excess deviation is a measurable signature of physical error, not
-something a noiseless simulator will ever show you.
+from the ideal probabilities by more than shot noise alone predicts. The
+excess deviation is a measurable signature of physical error, which a
+noiseless simulator never shows.
+
+Readout error alone is enough to see it. The GHZ circuit should give only
+`000` and `111`, but if each bit is sometimes read wrongly, the other six
+strings start to appear:
+
+<GhzReadoutError />
 
 ### Practical constraints unique to real hardware
 
@@ -83,20 +65,14 @@ something a noiseless simulator will ever show you.
   discussion), requiring extra <Term id="qubit-routing-swap-overhead">SWAP gates</Term> (Compilation & Hybrid
   Algorithms) a simulator doesn't need.
 
-### Where simulators hit their own wall
+### How much memory state-vector simulation needs
 
 An ideal, noiseless simulator represents a state as a list of $2^n$
-complex <Term id="amplitude">amplitudes</Term> (this platform's own `StateVector`), doubling with
-every additional qubit. At $n=30$ qubits, that's over a billion
-amplitudes; well before $n=50$, the memory requirement exceeds any
-existing classical computer's capacity. That is why exact state-vector
-simulation cannot stand in for real hardware at large qubit counts, a
-different kind of limitation from anything on the "real hardware" side of
-this comparison, developed in full in Simulating Quantum Systems'
-Computational Cost & Scaling lesson.
+complex <Term id="amplitude">amplitudes</Term> (the `StateVector` class), doubling with
+every additional qubit.
 
 <PredictBeforeReveal
-  question="At n=30 qubits, roughly how much memory does exact state-vector simulation need to store every amplitude?"
+  question="At 16 bytes per amplitude, roughly how much memory does it take to store every amplitude of $n = 30$ qubits?"
   options={[
     { label: "Around 17 MB", value: "mb" },
     { label: "Around 17 GB", value: "gb" },
@@ -104,94 +80,52 @@ Computational Cost & Scaling lesson.
     { label: "Around 17 PB", value: "pb" },
   ]}
   correctValue="gb"
-  explanation="17.2 GB at 30 qubits, already beyond a typical laptop's RAM. The curve climbs from 16.8 MB at n=20 to 18.0 PB at n=50, purely from the amplitude count doubling with every added qubit (2ⁿ). Slide the Explorer below up to n=30 and check its caption against this number."
+  explanation="17.2 GB at 30 qubits, already beyond a typical laptop's RAM. The curve climbs from 16.8 MB at $n = 20$ to 18.0 PB at $n = 50$, purely from the amplitude count doubling with every added qubit $(2^n)$."
 />
 
-<Callout type="note">
-**A preview of the exact numbers.** That later lesson computes this
-precisely via `stateVectorMemoryBytes`: about 16.8 MB at 20 qubits (a
-laptop handles this easily), already 17.2 GB at 30 qubits, and 18.0 PB
-at 50 qubits, beyond any existing classical system's storage. The wall
-is an exact, computed curve, not a rough estimate.
-</Callout>
+At 16 bytes per amplitude, 20 qubits take about 16.8 MB, which a laptop
+handles easily, and by $n=50$ the memory requirement is 18 PB, more than the
+total memory of almost any supercomputer of the mid-2020s. So exact
+state-vector simulation can't stand in for real hardware at large qubit
+counts. Simulating Quantum Systems works this out in full in its
+Computational Cost & Scaling lesson.
 
-<InteractiveSection title="Feel the exponential wall yourself" description="Slide n from 10 up to 50 qubits, then toggle between a log10 scale (readable at every n, but smooths the climb into a gentle slope) and a linear scale (unreadable at large n, but the one that actually looks like a wall). Captions always show the real numbers, computed live by this platform's own stateVectorAmplitudeCount and stateVectorMemoryBytes, the same functions behind the 16.8 MB, 17.2 GB, and 18.0 PB figures quoted above.">
-  <ToggleView
-    options={["Log scale", "Linear scale"]}
-    ariaLabel="Choose the vertical scale for the state-vector cost chart"
-  >
-    <BarChartExplorer
-      sliderLabel="Qubit count (n)"
-      ariaLabel="State-vector amplitude count and memory required, both on a log10 scale, as qubit count n grows from 10 to 50"
-      maxValue={Math.log10(stateVectorMemoryBytes(50))}
-      frames={stateVectorFrameQubitCounts.map((n) => ({
-        paramLabel: `n = ${n}`,
-        bars: [
-          { label: "Amplitudes (2ⁿ)", value: Math.log10(stateVectorAmplitudeCount(n)), caption: stateVectorAmplitudeCount(n).toExponential(2) },
-          { label: "Memory", value: Math.log10(stateVectorMemoryBytes(n)), caption: formatMemoryBytes(stateVectorMemoryBytes(n)), highlight: true },
-        ],
-      }))}
-    />
-    <div>
-      <div className="not-prose overflow-hidden rounded-panel">
-        <BarChartExplorer
-          sliderLabel="Qubit count (n)"
-          ariaLabel="State-vector amplitude count and memory required, on a linear scale fixed to n=30's memory requirement, as qubit count n grows from 10 to 50; bars for n=35 and above run off the top of the chart"
-          maxValue={linearScaleMaxValue}
-          frames={stateVectorFrameQubitCounts.map((n) => ({
-            paramLabel: `n = ${n}`,
-            bars: [
-              { label: "Amplitudes (2ⁿ)", value: stateVectorAmplitudeCount(n), caption: stateVectorAmplitudeCount(n).toExponential(2) },
-              { label: "Memory", value: stateVectorMemoryBytes(n), caption: formatMemoryBytes(stateVectorMemoryBytes(n)), highlight: true },
-            ],
-          }))}
-        />
-      </div>
-      <div className="mt-2 text-xs text-muted-foreground">
-        Bars for n = 35 and above run off the top of this chart, clipped at
-        the border. That is the wall, not a rendering bug: the axis is fixed
-        to n = 30&apos;s memory requirement (about 17.2 GB), so nothing past
-        it fits on screen. Fine, fine, fine, then gone.
-      </div>
-    </div>
-  </ToggleView>
-</InteractiveSection>
+Plotted against $n$, the memory is a straight line on a log scale, and it
+crosses the memory of a laptop and then of a supercomputer:
 
-## Two Tools That Fail in Opposite Directions
+<StateVectorMemoryPlot />
+
+## Simulators compared with hardware
 
 Simulators and real hardware fail in *opposite* ways: a simulator is
 perfectly accurate (no physical error) but limited by classical memory,
 scaling exponentially badly with qubit count; real hardware has no such
 memory limit (a physical qubit doesn't cost exponentially more per
 additional qubit, at least not for this reason) but suffers unavoidable
-physical error and limited access. Neither is simply "better." The
-right choice depends on the specific development stage and question
-being asked.
+physical error and limited access. Neither is better in general. Which one
+you want depends on the stage of development and the question you're asking.
 
-## Choosing the Target for a Given Job
+## Should you debug on a simulator or on hardware?
 
-**A researcher is debugging a new 4-qubit circuit's logic. Should they
-use a simulator or real hardware?**
-
-Simulator. At 4 qubits the state is 16 amplitudes ($2^4$), so exact
-simulation costs nothing worth measuring. It returns the ideal
-probabilities rather than sampled counts, it runs immediately with no
-queue, and, the decisive point at this stage, it contributes no physical
-error of its own, so any deviation from what the circuit should do is a
-bug in the circuit. Hardware becomes the right target later,
-once the logic is settled and the question changes to how the circuit
+Say you're debugging the logic of a new 4-qubit circuit. Use the simulator.
+At 4 qubits the state is 16 amplitudes ($2^4$), so exact simulation costs
+next to nothing. It returns the ideal probabilities rather than sampled
+counts, it runs immediately with no queue, and, most important at this stage,
+it contributes no physical error of its own, so any deviation from what the
+circuit should do is a bug in the circuit. Hardware becomes the right target
+later, once the logic is settled and the question changes to how the circuit
 holds up under real physical conditions.
 
-## Debugging Logic Against Noise
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming real hardware is always the "more real" or "better" choice.**
 For debugging circuit logic specifically, a noiseless simulator is
 strictly more useful: it isolates logic bugs from hardware noise
 entirely, something real hardware cannot do.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming simulators can scale to arbitrarily many qubits just by using
 a bigger classical computer.** The $2^n$ memory cost means even a
 substantial hardware upgrade buys only a few more qubits of simulation
@@ -199,7 +133,7 @@ capacity. Exponential growth overwhelms any realistic linear resource
 increase.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. List three practical constraints real hardware has that a local
    simulator does not.
@@ -209,7 +143,7 @@ increase.
 
    **Queue time.** A quantum computer is one physical machine in one
    building, shared among everyone with access, so a job waits before it
-   runs. A simulator is a process you start, and it starts now.
+   runs. A simulator is a program you start, and it runs right away.
 
    **A fixed qubit-count ceiling.** A device has the number of physical
    qubits it was built with, and no amount of patience adds one. A
@@ -224,18 +158,17 @@ increase.
    two indices at the same cost.
 
    Several more belong on the list if you want them. Physical error on
-   top of shot noise, which the rest of this lesson is about. Cost, since
+   top of shot noise. Cost, since
    hardware access is often metered per shot. Calibration drift, so a
    circuit submitted today and run after a queue may meet a differently
    calibrated device. And the loss of introspection: on a simulator you
    can print the state after every gate, and on hardware you cannot look
    at an intermediate state without destroying it.
 
-   The wrong turn is putting "it is noisy" as all three entries in
-   different words. Noise is one constraint, and the three above are
-   logistical and architectural rather than physical. A perfectly
-   noiseless quantum computer would still have a queue, a fixed qubit
-   count, and a connectivity graph.
+   Don't list "it is noisy" three times in different words. Noise is one
+   constraint, and the three above are about logistics and architecture. A
+   perfectly noiseless quantum computer would still have a queue, a fixed
+   qubit count and a connectivity graph.
 
    </details>
 
@@ -248,37 +181,33 @@ increase.
    <summary>Answer</summary>
 
    $$
-   2^{20} = 1{,}048{,}576 \approx 1.05\times10^{6} \text{ complex amplitudes.}
+   \begin{aligned}
+   2^{20} &= 1{,}048{,}576 \\
+   &\approx 1.05\times10^{6} \text{ complex amplitudes.}
+   \end{aligned}
    $$
-
-   `stateVectorAmplitudeCount(20)` returns exactly 1,048,576.
 
    In memory that is about 16.8 MB, at 16 bytes for a complex number
    stored as two 64-bit floats, which any laptop holds without noticing.
 
-   The reason for $2^n$ rather than anything smaller is worth restating,
-   because it is the fact the whole Simulating Quantum Systems course
-   turns on. A general $n$-qubit state assigns an independent complex
+   It has to be $2^n$, and the whole Simulating Quantum Systems course turns on why. A general $n$-qubit state assigns an independent complex
    amplitude to every one of the $2^n$ computational basis strings, and
    there are $2^n$ of those because each qubit contributes a binary
-   choice. The count is a property of quantum mechanics, not of this
-   engine.
+   choice. The count is a property of quantum mechanics, not of any particular simulator.
 
-   And a million amplitudes for twenty qubits is the *comfortable* end of
-   the curve. Ten more qubits multiplies it by $2^{10}$: at $n=30$ it is
+   A million amplitudes for twenty qubits is still the *comfortable* end
+   of the curve. Ten more qubits multiplies it by $2^{10}$: at $n=30$ it is
    $1.07\times10^{9}$ amplitudes and about 17.2 GB, past a typical
    laptop. Twenty more beyond that gives about 18.0 PB at $n=50$.
 
-   The wrong turn is reading "20 qubits" as a small problem because the
-   number 20 is small. In an exponential the input is the exponent, and
-   intuitions calibrated on the base do not transfer. The useful habit is
-   to convert every qubit count into its amplitude count before reasoning
-   about whether something is feasible.
+   "20 qubits" sounds small, but the 20 sits in an exponent. Convert every
+   qubit count into its amplitude count before deciding whether something is
+   feasible.
 
    </details>
 
-3. For the worked example's 4-qubit debugging scenario, explain
-   specifically why hardware noise would make it HARDER, not easier, to
+3. For the 4-qubit debugging case above, explain
+   specifically why hardware noise would make it *harder*, not easier, to
    isolate a circuit-logic bug. Then say what simulating 4 qubits
    actually costs, and what that settles about the tradeoff.
 
@@ -289,17 +218,14 @@ increase.
 
    On a noiseless simulator, the reasoning is a clean implication: the
    only thing that could make the output differ from what the circuit
-   should produce is the circuit. Deviation means bug. That single
-   implication is the entire value of a simulator at this stage, and it
-   is not a convenience, it is what makes the observation informative at
-   all.
+   should produce is the circuit. Deviation means bug. That implication is what makes the observation informative at all.
 
    On hardware the implication becomes a disjunction: deviation means bug
    *or* noise, and the returned counts do not say which. Separating them
    requires characterizing the device's error independently, or comparing
    against a simulator, which is the tool you declined to use.
 
-   Three specific ways the ambiguity bites.
+   The ambiguity hurts in three ways.
 
    **Noise masks a bug.** A small logic error, a rotation slightly off or
    a gate on the wrong qubit, shifts the distribution by an amount that
@@ -329,9 +255,7 @@ increase.
    the state is 16 amplitudes, 256 bytes. There is no cost, no queue, and
    no scale argument on the other side.
 
-   The wrong turn is the appeal to realism: hardware is the real thing,
-   so surely testing on it is more honest. It is more honest about a
-   different question. "Does my circuit compute what I meant?" and "does
+   It's tempting to think testing on hardware must be more truthful because hardware is the real thing. It is truthful about a different question. "Does my circuit compute what I meant?" and "does
    my circuit survive this device?" are two questions, and answering the
    second before the first means debugging two unknowns at once.
 
@@ -344,11 +268,10 @@ increase.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because each one's limitation is the direct cost of the other one's
-   strength, and the two limits sit on different axes.
+   Because each is strong exactly where the other is weak, and the two
+   limits sit on different axes.
 
-   **A simulator is exact and pays in memory.** It does honest linear
-   algebra, so its answer is right to floating-point precision and no
+   **A simulator is exact and pays in memory.** It does exact linear algebra, so its answer is right to floating-point precision and no
    physical error enters anywhere. Being exact is precisely what makes it
    expensive: representing a general $n$-qubit state requires holding all
    $2^n$ amplitudes, so the binding limit is *width*. Somewhere in the
@@ -362,15 +285,17 @@ increase.
    physical system means being coupled to a physical environment, so
    every gate is a real operation with a real error rate, and the binding
    limit is *depth against error rate*, the $p^N$ compounding of the
-   hardware course.
+   hardware course, where $p$ is the chance that one gate succeeds and
+   $N$ is the number of gates.
 
-   So the two strengths and the two weaknesses are the same two facts
-   read twice. The simulator is exact because it holds the numbers, and
-   expensive for the same reason. The device is cheap in memory because
-   it holds nothing, and noisy for the same reason.
+   So both contrasts start from one difference in what each system is.
+   The simulator holds the state as numbers, which makes it exact and
+   also expensive. The device stores no numbers, because the physical
+   system is the state, so it is cheap in memory; and a physical system
+   is exposed to imperfect control and to its environment, so it is
+   noisy.
 
-   Three ways this question is commonly answered wrongly, each of which
-   collapses that structure.
+   There are three common wrong answers.
 
    Reversing which one is exact: "simulators approximate to stay fast,
    hardware is exact because it is the physics." An exact state-vector
@@ -382,19 +307,17 @@ increase.
    circuit it can run before error accumulates, and a device with plenty
    of qubits can be useless at depth.
 
-   Or attributing the wrong failure to each: floating-point rounding is
+   Or giving each the other's failure: floating-point rounding is
    deterministic and vastly smaller than shot noise, and hardware never
    pays a $2^n$ storage cost.
 
-   One qualification, so the contrast is not overdrawn. "No memory limit"
-   is scoped to memory. Adding physical qubits still costs control lines,
+   "No memory limit" applies to memory only. Adding physical qubits still costs control lines,
    cooling power and fridge space, which the Scaling Challenges lesson
    works out in detail. That cost is linear rather than exponential, and
    linear is not free.
 
-   The practical upshot is that neither substitutes for the other, and
-   the honest workflow uses both: the simulator to establish that the
-   circuit is right, the device to find out whether it survives.
+   So neither replaces the other. Use the simulator to check that the
+   circuit is right and the device to find out whether it survives.
 
    </details>
 
@@ -410,12 +333,3 @@ increase.
 - Simulators and hardware fail in opposite ways; the right choice
   depends on development stage: simulators for isolating logic bugs at
   small qubit count, hardware for evaluating real physical performance.
-
-## Simulating the Noise on Purpose
-
-<NextDiscovery>
-This closes **Programming Quantum Computers**. The next course,
-**Simulating Quantum Systems**, develops the exponential-cost problem
-this lesson just introduced in full quantitative detail, and covers the
-techniques (tensor networks, noise simulation) that push past it.
-</NextDiscovery>

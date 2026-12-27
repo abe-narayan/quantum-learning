@@ -29,22 +29,22 @@ export const minusIPlusTensorProbability: NumericProblem = {
     type: "numeric",
     value: probabilityOf11,
     tolerance: 0.01,
-    incorrectFeedback: "Multiply the amplitudes on the |1⟩ term of each factor first, then take the squared magnitude of the product.",
+    incorrectFeedback: "Multiply the amplitudes on the $|1\\rangle$ term of each factor first, then take the squared magnitude of the product.",
     nearMisses: [
-      { value: 0.5, feedback: "0.5 is |c₁₁| rather than |c₁₁|². The Born rule squares the magnitude, and here that magnitude is 1/2." },
-      { value: 0, feedback: "The −i does not cancel the amplitude: it is a phase of unit magnitude, so the |11⟩ term survives with magnitude 1/2." },
+      { value: 0.5, feedback: "0.5 is $|c_{11}|$ rather than $|c_{11}|^2$. The Born rule squares the magnitude, and here that magnitude is 1/2." },
+      { value: 0, feedback: "The −i does not cancel the amplitude: it is a phase of unit magnitude, so the $|11\\rangle$ term survives with magnitude 1/2." },
     ],
   },
   hints: [
-    { text: "The amplitude on |11⟩ in a tensor product is the product of each factor's amplitude on |1⟩." },
-    { text: "|−i⟩'s amplitude on |1⟩ is $-i/\\sqrt2$; |+⟩'s amplitude on |1⟩ is $1/\\sqrt2$." },
+    { text: "The amplitude on $|11\\rangle$ in a tensor product is the product of each factor's amplitude on $|1\\rangle$." },
+    { text: "$|{-i}\\rangle$'s amplitude on $|1\\rangle$ is $-i/\\sqrt2$; $|+\\rangle$'s amplitude on $|1\\rangle$ is $1/\\sqrt2$." },
     { text: "Multiply those two amplitudes, then square the magnitude of the result. The phase from $-i$ drops out in the squaring." },
   ],
   solution: {
     steps: [
       {
         description: "Identify each factor's amplitude on $|1\\rangle$.",
-        latex: "(-i)|1\\rangle \\text{ amplitude } = -\\frac{i}{\\sqrt2}, \\qquad |+\\rangle \\text{ amplitude on } |1\\rangle = \\frac{1}{\\sqrt2}",
+        latex: "\\begin{gathered} |{-i}\\rangle \\text{ amplitude on } |1\\rangle = -\\frac{i}{\\sqrt2}, \\\\ |+\\rangle \\text{ amplitude on } |1\\rangle = \\frac{1}{\\sqrt2} \\end{gathered}",
       },
       {
         description: "Multiply them to get the amplitude on $|11\\rangle$ in the tensor product.",
@@ -58,7 +58,7 @@ export const minusIPlusTensorProbability: NumericProblem = {
     correctIdea: "A tensor product's amplitude on a basis state is the product of each factor's amplitude on its own bit.",
     whyCorrect: "The complex phase $-i$ contributes to the amplitude but vanishes once the Born rule squares the magnitude.",
     whyWrong: [
-      "Multiplying probabilities (1/2 × 1/2 = 1/4) happens to give the same number here, but only by coincidence. Multiplying amplitudes first is the rule that generalizes, and the two stop agreeing once relative phases between terms matter, as they do after interference.",
+      "Multiplying probabilities (1/2 × 1/2 = 1/4) gives the same number here, and does for any product state, because each factor's magnitude squares independently. The shortcut fails once the state is not a product, where relative phases between terms matter, as they do after interference, so amplitudes have to be combined first.",
       "Forgetting to square the magnitude and reporting 1/2 (the magnitude of the amplitude, not the probability) skips the Born rule entirely.",
     ],
   },

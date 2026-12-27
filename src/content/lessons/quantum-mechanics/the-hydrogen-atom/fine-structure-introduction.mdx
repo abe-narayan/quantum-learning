@@ -1,35 +1,30 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { hydrogenEnergyLevel, RYDBERG_EV } from "@/lib/quantum/hydrogenAtom";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { LevelSplittingDiagram } from "@/components/visualizations/LevelSplittingDiagram";
+import { FineStructureLevels } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/the-hydrogen-atom/fine-structure-introduction"
 );
 
 export const fineStructureAlpha = 1 / 137;
-export const fineStructureScaleEV = fineStructureAlpha * fineStructureAlpha * RYDBERG_EV;
-export const fineStructureFrames = [1, 2, 3, 4].map((n) => {
-  const fineStructureEV = fineStructureScaleEV / (n * n * n);
-  const levelEV = Math.abs(hydrogenEnergyLevel(n));
-  return {
-    paramLabel: `n = ${n}: |E${n}| = ${levelEV.toFixed(3)} eV, fine structure ≈ ${fineStructureEV.toFixed(6)} eV`,
-    bars: [
+export const fineStructureRatio = [
+  {
+    paramLabel: "",
+    series: [
       {
-        label: `n = ${n}`,
-        value: fineStructureEV / levelEV,
-        highlight: true,
-        caption: `${(fineStructureEV / levelEV).toExponential(2)}`,
+        label: "scale ÷ |Eₙ|",
+        mode: "points",
+        points: [1, 2, 3, 4].map((n) => ({ x: n, y: (fineStructureAlpha * fineStructureAlpha) / n })),
       },
     ],
-  };
-});
+  },
+];
 
 export const lessonMeta = {
   title: "Fine Structure (Introduction)",
   description:
-    "A conceptual capstone: this course's Eₙ=−13.6 eV/n² is the non-relativistic, spin-free answer. Fine structure (spin-orbit coupling and relativistic corrections) splits the l-degeneracy this course relied on, at the ~10⁻⁴ eV scale. Honest about what was and wasn't derived.",
+    "The small corrections, about 10⁻⁴ eV, that the formula −13.6 eV/n² leaves out.",
   course: "the-hydrogen-atom",
   module: "fine-structure-introduction",
   order: 1,
@@ -38,132 +33,133 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers"],
   objectives: [
     "State what fine structure is (spin-orbit coupling + relativistic kinetic correction) at a qualitative level",
-    "Explain which of this course's specific results (e.g. exact l-independence of Eₙ) fine structure breaks, and why",
+    "Explain which of this course's specific results (e.g. exact $l$-independence of $E_n$) fine structure breaks, and why",
   ],
 };
 
 <LessonHook eyebrow="Real hydrogen has neither property">
-Every energy value this course computed, Eₙ=−13.6 eV/n², independent of l and m, came from solving the non-relativistic Schrödinger equation with a spin-free electron. Real hydrogen has neither property exactly.
+Look closely enough at hydrogen's red line and it is two lines. Michelson and Morley saw that in 1887, and the formula $E_n=-13.6\text{ eV}/n^2$, independent of $l$ and $m$, can't produce it, because it came from a non-relativistic Schrödinger equation with a spin-free electron.
 </LessonHook>
 
-## Small, real, and worth naming
+## What the Schrödinger treatment leaves out
 
-The gap between the model and the real atom is small but real. The
-electron carries spin, which the Schrödinger treatment ignored, and it
-moves fast enough ($v/c\sim\alpha\approx1/137$) that relativistic
-corrections enter at the $\alpha^2$ level. This closing lesson is honest
-about that gap instead of pretending it doesn't exist, and previews
-(without deriving) what the next level of approximation adds.
+The gap between the model and the atom is small. The electron carries spin,
+which the Schrödinger treatment ignored, and it moves fast enough
+($v/c\sim\alpha\approx1/137$) that relativistic corrections enter at the
+$\alpha^2$ level. Neither correction is derived here.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Portrait_of_Arnold_Sommerfeld.jpg"
-  alt="A 1923 portrait photograph of theoretical physicist Arnold Sommerfeld"
-  caption="Arnold Sommerfeld, photographed in 1923, extended the Bohr model with relativistic elliptical orbits to explain hydrogen's fine structure, introducing the fine-structure constant α≈1/137 that sets the correction scale used below."
-  credit="American Institute of Physics, Emilio Segrè Visual Archives, W. F. Meggers Collection"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Portrait_of_Arnold_Sommerfeld.jpg"
-  license="Free use with attribution"
-/>
-
-## Two corrections of about the same size
-
-### Two corrections, roughly the same size
+## Spin-orbit coupling and the relativistic correction
 
 **Spin-orbit coupling.** The orbiting electron sees the proton
 circulating around *it* (in the electron's own rest frame), a moving
 charge, which is a current, which generates a magnetic field. The
 electron's own spin magnetic moment then couples to this field, adding
-an energy term $\propto\vec L\cdot\vec S$. This term explicitly breaks
-the clean separation this course used between $\vec L$ (orbital) and
-$\vec S$ (spin, from Angular Momentum & Spin); the good quantum numbers
-become total angular momentum $\vec J=\vec L+\vec S$ <Term id="eigenvalue-eigenvector">eigenstates</Term> (a
-direct application of Addition of Angular Momentum), not separate $L_z$
-and $S_z$ eigenstates.
+an energy term $\propto\vec L\cdot\vec S$. This term breaks
+the separation used so far between $\vec L$ (orbital) and
+$\vec S$ (spin, from Angular Momentum & Spin). The states to use are now
+<Term id="eigenvalue-eigenvector">eigenstates</Term> of the total angular
+momentum $\vec J=\vec L+\vec S$ (a direct application of Addition of Angular
+Momentum), in place of separate $L_z$ and $S_z$ eigenstates.
 
-**Relativistic kinetic correction.** This course used the
-non-relativistic $p^2/2m$ throughout. The next-order relativistic
+**Relativistic kinetic correction.** Everything so far used the
+non-relativistic $p^2/2m$. The next-order relativistic
 correction (from expanding $\sqrt{p^2c^2+m^2c^4}-mc^2$ instead) shifts
 energies by an amount that depends on both $n$ and $l$.
 
-### What breaks, specifically
+### How large the corrections are
 
 Both corrections scale as roughly $\alpha^2\times13.6\text{ eV}/n^3$
 (times an order-one factor that depends on $j$), where
 $\alpha\approx1/137$ is the fine-structure constant, so
-$\alpha^2\approx5.3\times10^{-5}$. That suppression is small enough
-that this course's $E_n=-13.6/n^2$ is an excellent approximation for most
-purposes, but large enough to measure. Fine structure was discovered
-spectroscopically, as a splitting of lines the Bohr model predicted to be
-single.
+$\alpha^2\approx5.3\times10^{-5}$. The correction is small enough
+that $E_n=-13.6\text{ eV}/n^2$ is an excellent approximation for most
+purposes, and still large enough to measure. Fine structure was discovered
+spectroscopically, before there was any theory for it, and the Bohr model of
+1913, which predicts a single red line, could not account for the doublet.
 
 <PredictBeforeReveal
-  question="|Eₙ| shrinks like 1/n² as n grows, while the fine-structure correction scales like α²×13.6 eV/n³. As n increases from 1 to 4, does the correction become a bigger or smaller fraction of |Eₙ|?"
+  question="$|E_n|$ shrinks like $1/n^2$ as $n$ grows, while the fine-structure correction scales like $\alpha^2\times13.6$ eV/$n^3$. As $n$ increases from 1 to 4, does the correction become a bigger or smaller fraction of $|E_n|$?"
   options={[
-    { label: "Bigger fraction of |Eₙ| at higher n", value: "bigger" },
-    { label: "Always the same fraction, regardless of n", value: "same" },
-    { label: "Smaller fraction of |Eₙ| at higher n", value: "smaller" },
+    { label: "Bigger fraction of $|E_n|$ at higher $n$", value: "bigger" },
+    { label: "Always the same fraction, regardless of $n$", value: "same" },
+    { label: "Smaller fraction of $|E_n|$ at higher $n$", value: "smaller" },
   ]}
   correctValue="smaller"
-  explanation="The correction falls off as 1/n³, one power of n faster than |Eₙ| itself, so their ratio goes as α²/n. Fine structure matters most for the ground state and fades at higher n, both in absolute size and as a share of the level. The chart below plots exactly that ratio: it starts at α²≈5.3×10⁻⁵ for n=1 and falls by a factor of 4 by n=4."
+  explanation="The fine-structure scale falls off as $1/n^3$, one power of $n$ faster than $|E_n|$ itself, so their ratio goes as $\alpha^2/n$. Fine structure is a low-$n$ effect that fades at higher $n$, both in absolute size and as a share of the level, although the order-one factor left out here moves individual levels around within that trend. The chart further down plots exactly that ratio: it starts at $\alpha^2\approx5.3\times10^{-5}$ for $n=1$ and falls by a factor of 4 by $n=4$."
 />
 
-<InteractiveSection
-  title="Slide n, size up the fine-structure gap"
-  description="Each bar is the α²×13.6 eV/n³ fine-structure scale divided by |Eₙ| itself. Plotting the ratio rather than the two energies side by side is the only way both survive on one axis: at n=1 the correction is roughly one part in twenty thousand of the level it sits on, far too small to see against a 13.6 eV bar. Slide n and read the ratio at both ends of the range before deciding which way it moves; the frame label above the chart carries both raw eV numbers."
-  mode="observe"
->
-  <BarChartExplorer
-    frames={fineStructureFrames}
-    sliderLabel="Principal quantum number n"
-    ariaLabel="Bar chart of the fine-structure correction expressed as a fraction of the hydrogen level energy |E_n|, falling from about 5.3 times ten to the minus five at n equals 1 to about 1.3 times ten to the minus five at n equals 4"
-    maxValue={fineStructureAlpha * fineStructureAlpha}
-  />
-</InteractiveSection>
-
-The specific result these corrections break is the exact
+The result these corrections break is the exact
 $l$-independence of $E_n$ from Hydrogen Energy Levels: with fine
 structure, states of the same $n$ but different total angular momentum
 $j$ get slightly different energies.
 
-<LevelSplittingDiagram
-  leftLabel="n = 2"
-  rightLevels={[
-    { label: "j = 3/2" },
-    { label: "j = 1/2", highlight: true },
-  ]}
-  ariaLabel="Schematic diagram showing the single non-relativistic n=2 hydrogen energy level fanning out into two closely spaced levels labeled j=3/2 and j=1/2 once fine structure is included"
-  caption="Schematic, not to scale: the fine-structure splitting is real but tiny (parts in 10⁵ of |Eₙ|), and its actual size is computed later in Quantum Mastery."
+These two corrections, plus a third of the same order that acts only on
+$l=0$ states (the Darwin term), shift a level by
+
+$$
+\Delta E_{nj} = -\frac{\alpha^2\,(13.6\text{ eV})}{n^3}\left(\frac{1}{j+\frac12}-\frac{3}{4n}\right)
+$$
+
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$n$</dt>
+<dd>is the principal quantum number,</dd>
+<dt>$j$</dt>
+<dd>is the total angular momentum quantum number,</dd>
+<dt>$\alpha$</dt>
+<dd>is the fine-structure constant, about $1/137$.</dd>
+</dl>
+</div>
+
+<ParametricCurve
+  frames={fineStructureRatio}
+  xAxisLabel="principal quantum number n"
+  yAxisLabel="fine-structure scale ÷ |Eₙ|"
+  referenceLines={[{ label: "", y: 0 }]}
+  ariaLabel="Four points, the fine-structure scale divided by the size of the level energy, against n from 1 to 4: 5.3, 2.7, 1.8 and 1.3, each times ten to the minus five. They fall as 1 over n."
+  caption="The fine-structure scale α²×13.6 eV/n³ as a fraction of |Eₙ| = 13.6 eV/n², which is α²/n. The order-one factor that depends on j is left out."
 />
 
-## What this course got right, and where it stops
+At $n=2$ the single level becomes two, both lower than before:
 
-This course derived the leading-order, non-relativistic, spin-free
-hydrogen atom completely and correctly. The energies, orbitals, and
-degeneracies are checkable results, not simplifications hiding wrong
-answers. Fine structure is a separate next-order correction that this
-course does not derive; doing so requires either full relativistic
+<FineStructureLevels />
+
+## Where the non-relativistic model holds
+
+The energies, orbitals and degeneracies found earlier are correct for the
+leading-order, non-relativistic, spin-free hydrogen atom. Fine structure is
+the next-order correction, and deriving it takes either full relativistic
 quantum mechanics (the Dirac equation) or
-<Term id="degenerate-perturbation-theory">degenerate perturbation theory</Term> applied to $\vec L\cdot\vec S$, both
-beyond this course's scope. What is offered here is a map of what is
-missing, which is a different thing from the calculation itself.
+<Term id="degenerate-perturbation-theory">degenerate perturbation theory</Term> applied to the spin-orbit, relativistic
+kinetic and Darwin terms together.
 
-## The l-independence is a model artifact
+The next course, Approximation Methods, builds those general tools
+(perturbation theory, the variational principle) on more tractable example
+systems. The spin-orbit part of the calculation, degenerate perturbation theory
+applied to $\vec L\cdot\vec S$, is worked in full, with a computed 2p spin-orbit
+splitting in eV, in Quantum Mastery's
+[Degenerate Perturbation Theory and Fine Structure](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure).
+It builds on Approximation Methods' non-degenerate perturbation theory.
 
-<Callout type="warning">
+## Is the $l$-independence exact?
+
+<Callout type="mistake">
 **Thinking the $l$-independence of $E_n$ (Hydrogen Energy Levels) is
 exact in real hydrogen.** It's exact only in the non-relativistic,
-spin-free model this course builds; real hydrogen's spectral lines show
+spin-free model; real hydrogen's spectral lines show
 fine splitting that depends on $j$ as well as $n$.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming fine structure is a large effect.** At a relative size of
 roughly $\alpha^2/n\lesssim5\times10^{-5}$, it's a precision correction,
-not a qualitative change: this course's $E_n=-13.6/n^2$ remains an
+not a qualitative change: $E_n=-13.6/n^2$ remains an
 excellent approximation for essentially every purpose outside
 high-resolution spectroscopy.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. What two physical effects combine to produce fine structure, at a
    qualitative level?
@@ -184,7 +180,7 @@ high-resolution spectroscopy.
    with spin and only when it is orbiting.
 
    The relativistic kinetic correction has nothing to do with spin or
-   magnetism. This course used $T=p^2/2m$, the first term of
+   magnetism. The earlier lessons used $T=p^2/2m$, the first term of
 
    $$
    \sqrt{p^2c^2+m^2c^4}-mc^2 = \frac{p^2}{2m} - \frac{p^4}{8m^3c^2} + \cdots
@@ -195,21 +191,20 @@ high-resolution spectroscopy.
    penetrating closest to the nucleus, so it depends on $l$ as well as
    $n$.
 
-   The reason they are grouped together rather than treated separately is
-   that they come out the same size. Both are suppressed by $\alpha^2$
+   They are grouped together because they come out the same size. Both are suppressed by $\alpha^2$
    relative to $E_n$, which is not a coincidence: $\alpha=v/c$ for the
    ground-state electron in the Bohr picture, and both are the
    leading $(v/c)^2$ correction to a non-relativistic treatment, reached
    by different routes. Keeping one and dropping the other would be
    inconsistent.
 
-   One honesty note about the count. A complete accounting has a third
+   A note on the count. A complete accounting has a third
    piece of the same order, the Darwin term, which affects $l=0$ states
    only. It is needed because $\vec L\cdot\vec S$ vanishes when
    $\vec L=0$, so without it the $s$ states would receive only the kinetic
    correction and the final answer would not come out depending on $j$
-   alone. "Two effects" is the right summary of the physics; "two terms"
-   is one short of the calculation.
+   alone. So there are two main effects and three terms in the
+   calculation.
 
    </details>
 
@@ -220,12 +215,11 @@ high-resolution spectroscopy.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   It breaks the exact $l$-independence of $E_n$. In this course's model
+   It breaks the exact $l$-independence of $E_n$. In the spin-free model
    all $n^2$ states of a shell share one energy; with fine structure the
    shell splits, and the surviving label is $j$ rather than $l$.
 
-   Spin's role deserves splitting in two, because only half of it depends
-   on spin.
+   Only part of this comes from spin.
 
    The kinetic correction $-p^4/8m^3c^2$ needs no spin whatsoever. It
    already depends on $l$, through how deeply each orbital penetrates
@@ -240,11 +234,11 @@ high-resolution spectroscopy.
    from $n^2$ orbital states to $2n^2$, so there are more levels available
    to split apart than the spin-free model had.
 
-   The upshot is that $2s_{1/2}$ and $2p_{1/2}$ end up degenerate while
-   $2p_{3/2}$ sits above them: same $n$, different $l$, and the energy
-   tracks $j$. Fine structure does not merely shift the levels. It changes
-   which quantum number the answer is a function of, and that is a
-   statement about which observables are still conserved.
+   So $2s_{1/2}$ and $2p_{1/2}$ end up degenerate while $2p_{3/2}$ sits
+   above them: same $n$, different $l$, and the energy tracks $j$. Fine
+   structure shifts the levels and also changes which quantum number the
+   energy depends on, which is a statement about which observables are still
+   conserved.
 
    </details>
 
@@ -257,9 +251,11 @@ high-resolution spectroscopy.
    About $\alpha^2\approx5\times10^{-5}$, so a few parts in $10^5$, and it
    shrinks further as $\alpha^2/n$ at higher $n$.
 
-   In absolute terms at $n=1$ that is roughly
+   In absolute terms at $n=1$ the scale is
    $5.3\times10^{-5}\times13.6\text{ eV}\approx7\times10^{-4}\text{ eV}$,
-   under a millielectronvolt, against a level depth of $13.6\text{ eV}$.
+   and the actual shift of the ground state, a quarter of that once the
+   order-one factor is worked out, is about $1.8\times10^{-4}\text{ eV}$,
+   against a level depth of $13.6\text{ eV}$.
 
    The reason the ratio falls rather than staying fixed is that the
    correction goes as $1/n^3$ while $|E_n|$ goes as $1/n^2$, so their
@@ -267,12 +263,12 @@ high-resolution spectroscopy.
    where the electron is deepest, fastest, and closest to the nucleus, and
    fades into irrelevance for Rydberg states.
 
-   The practical reading: this course's $E_n=-13.6\text{ eV}/n^2$ is
-   correct to four or five significant figures, which is better than most
-   purposes need. It is not, however, below the noise floor of a
-   spectrometer, and it was not below the noise floor of one in 1887,
-   which is how Michelson and Morley found the splitting decades before
-   anyone could explain it.
+   In practice, $E_n=-13.6\text{ eV}/n^2$ is correct to the three figures
+   it quotes, and with the electron-proton reduced mass in place of $m_e$
+   the full formula is good to four or five, which is better than most
+   purposes need. A spectrometer can still see the remaining gap, and one
+   could in 1887, which is how Michelson and Morley found the splitting
+   decades before anyone could explain it.
 
    </details>
 
@@ -290,7 +286,10 @@ high-resolution spectroscopy.
    The algebra makes this immediate. Square the total:
 
    $$
-   \vec J^{\,2} = (\vec L+\vec S)^2 = \vec L^{\,2} + \vec S^{\,2} + 2\,\vec L\cdot\vec S \implies \vec L\cdot\vec S = \frac12\left(\vec J^{\,2} - \vec L^{\,2} - \vec S^{\,2}\right)
+   \begin{aligned}
+   \vec J^{\,2} &= (\vec L+\vec S)^2 = \vec L^{\,2} + \vec S^{\,2} + 2\,\vec L\cdot\vec S \\
+   \vec L\cdot\vec S &= \frac12\left(\vec J^{\,2} - \vec L^{\,2} - \vec S^{\,2}\right)
+   \end{aligned}
    $$
 
    Every operator on the right is diagonal in the $|j,m_j,l,s\rangle$
@@ -300,15 +299,17 @@ high-resolution spectroscopy.
    \langle \vec L\cdot\vec S\rangle = \frac{\hbar^2}{2}\Big[j(j+1)-l(l+1)-s(s+1)\Big]
    $$
 
-   No matrix has to be diagonalized. The right basis turns the hard part
-   into an identity, which is the usual signature of having chosen it
-   correctly.
+   No matrix has to be diagonalized, because in this basis the hard part is
+   an identity, which is the usual sign that the basis was chosen well.
 
    Run it for the $2p$ states, $l=1$ and $s=\tfrac12$, where addition of
    angular momentum gives $j=\tfrac32$ and $j=\tfrac12$:
 
    $$
-   j=\tfrac32:\ \frac{\hbar^2}{2}\left[\tfrac{15}4 - 2 - \tfrac34\right] = +\frac{\hbar^2}{2}, \qquad j=\tfrac12:\ \frac{\hbar^2}{2}\left[\tfrac34 - 2 - \tfrac34\right] = -\hbar^2
+   \begin{gathered}
+   j=\tfrac32:\ \frac{\hbar^2}{2}\left[\tfrac{15}4 - 2 - \tfrac34\right] = +\frac{\hbar^2}{2} \\
+   j=\tfrac12:\ \frac{\hbar^2}{2}\left[\tfrac34 - 2 - \tfrac34\right] = -\hbar^2
+   \end{gathered}
    $$
 
    One level up, one down, in the ratio $1:-2$, which is the $2:1$
@@ -316,13 +317,13 @@ high-resolution spectroscopy.
    zero. The state count checks out too: $3\times2=6$ states before
    coupling, and $4+2=6$ after, split as $2p_{3/2}$ and $2p_{1/2}$.
 
-   The physical reading behind the algebra. $\vec L\cdot\vec S$ is a
-   torque each angular momentum exerts on the other, so neither is
+   Physically, $\vec L\cdot\vec S$ is a torque each angular momentum exerts
+   on the other, so neither is
    conserved on its own any more, and $m_l$ and $m_s$ stop being good
    quantum numbers. What is still conserved is the total, because the
    interaction is internal to the atom and the atom as a whole remains
-   rotationally symmetric. That is the general lesson, not a hydrogen
-   trick: when two subsystems couple, the conserved quantity is the sum,
+   rotationally symmetric. The same holds well beyond hydrogen: when two
+   subsystems couple, the conserved quantity is the sum,
    and the basis to work in is the one the sum diagonalizes.
 
    </details>
@@ -335,25 +336,9 @@ high-resolution spectroscopy.
   a relativistic kinetic correction, both scaling as
   $\sim\alpha^2\times13.6\text{ eV}/n^3$, so the correction shrinks with
   $n$ faster than $|E_n|$ itself does.
-- It breaks this course's exact $l$-independence of $E_n$: real
+- It breaks the exact $l$-independence of $E_n$: real
   hydrogen's energy levels split slightly by total angular momentum $j$.
-- This course's results are the correct non-relativistic, spin-free
-  hydrogen atom: a foundation to build on, and never a simplification
-  to unlearn, with one clearly stated next-order correction sitting
-  beyond its scope.
+- $E_n=-13.6\text{ eV}/n^2$ and its orbitals are correct for the
+  non-relativistic, spin-free hydrogen atom, with fine structure as the first
+  correction beyond it.
 
-## The tools a full calculation would need
-
-<NextDiscovery>
-This closes **The Hydrogen Atom**. The next course, **Approximation
-Methods**, builds the general tools (perturbation theory, the
-variational principle) that a full fine-structure calculation needs,
-applied there to more tractable example systems.
-
-The specific calculation this lesson names and withholds, degenerate
-perturbation theory applied to $\vec L\cdot\vec S$, is worked in full,
-with a real computed 2p spin-orbit splitting in eV, in Quantum Mastery's
-[Degenerate Perturbation Theory and Fine Structure](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure),
-once Approximation Methods' non-degenerate perturbation theory is in
-place.
-</NextDiscovery>

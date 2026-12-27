@@ -3,6 +3,7 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Matrix } from "@/lib/quantum/matrix";
 import { Complex } from "@/lib/quantum/complex";
 import { amplitudeDampingChannel, dephasingChannel, applyChannelRepeatedly } from "@/lib/quantum/openSystems";
+import { TwoRoutes } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/advanced-quantum-mechanics/capstone-operators-and-paths"
@@ -15,11 +16,10 @@ export const capstonePlusRho = new Matrix([
 
 export const capstonePurity = (rho) => rho.mul(rho).trace().re;
 
-export const capstoneNSteps = [0, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30];
+export const capstoneNSteps = Array.from({ length: 31 }, (_, i) => i);
 
 export const capstoneDampingSeriesForEta = (eta) => ({
-  label: "Amplitude damping, purity",
-  color: "brand",
+  label: "amplitude damping",
   points: capstoneNSteps.map((n) => ({
     x: n,
     y: capstonePurity(applyChannelRepeatedly(capstonePlusRho, amplitudeDampingChannel(eta), n))
@@ -27,8 +27,7 @@ export const capstoneDampingSeriesForEta = (eta) => ({
 });
 
 export const capstoneDephasingSeriesForEta = (eta) => ({
-  label: "Dephasing, purity",
-  color: "accent",
+  label: "dephasing",
   points: capstoneNSteps.map((n) => ({
     x: n,
     y: capstonePurity(applyChannelRepeatedly(capstonePlusRho, dephasingChannel(eta), n))
@@ -46,7 +45,7 @@ export const capstoneFrames = capstoneEtaValues.map(capstoneFrameForEta);
 export const lessonMeta = {
   title: "Capstone: Operators, Paths, and What's Still Open",
   description:
-    "Connecting this course's two new perspectives, open-system/Kraus-operator decoherence and the path-integral sum, back to the operator formalism running through every earlier course, and stating honestly what quantum foundations still leaves unresolved.",
+    "Decoherence and the path integral connected to the operator formalism, and what the foundations leave open.",
   course: "advanced-quantum-mechanics",
   module: "capstone-operators-and-paths",
   order: 1,
@@ -56,153 +55,129 @@ export const lessonMeta = {
   objectives: [
     "Summarize how Kraus operators, decoherence, and the path integral each extend or reframe the operator formalism from earlier courses",
     "State clearly what decoherence explains and what it leaves open about measurement",
-    "Identify where each of this course's tools will reappear in the Quantum Computing track (error correction, noise, hardware)",
+    "Identify where each of this course's tools will reappear in the Quantum Computing and Quantum Hardware tracks (error correction, noise, hardware)",
   ],
 };
 
-<LessonHook eyebrow="Where this leaves us">
-Decoherence explains why coherent superpositions do not survive contact with an environment, and this course computed that decay rather than asserting it. It does not explain why a measurement yields one definite outcome rather than a mixture of possibilities. That question is still open, and saying so is part of the subject.
+<LessonHook>
+Dephasing takes $|+\rangle$ toward a mixture with purity $0.5$, and decoherence explains why superpositions in contact with an environment end up that way. It does not explain why a measurement gives one definite outcome instead of a mixture of possibilities. That question is still open.
 </LessonHook>
 
-## What this course added, and what it deliberately skipped
+## What this course covered
 
-This course deliberately avoided re-deriving density matrices,
-entanglement, or Bell inequalities. Entanglement, Mixed States & Bell
-Tests already built that foundation thoroughly. What this course added
-were two new directions instead: open-system evolution (going beyond
-<Term id="unitary-operator">unitary</Term> dynamics) and an entirely different formulation of quantum
-mechanics itself (the path integral). This capstone connects both back
-to the bigger picture, and says plainly where the course's honesty about
-open questions leaves us.
+Density matrices, entanglement and Bell inequalities came from Entanglement,
+Mixed States & Bell Tests. On top of them this course added two things:
+open-system evolution, which goes beyond <Term id="unitary-operator">unitary</Term> dynamics, and the path
+integral, a different formulation of quantum mechanics itself.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f4/Solvay_conference_1927_restored.jpg"
-  alt="The 1927 Solvay Conference group photograph, showing 29 leading physicists including Einstein, Bohr, Curie, Heisenberg, Schrödinger, and Dirac gathered in Brussels"
-  caption="The fifth Solvay Conference, Brussels, 1927. The formalism was essentially finished by this point and the argument in the room was about what it meant, with Einstein and Bohr on opposite sides of it. A century of decoherence theory has sharpened the question considerably and has not closed it, which is why this capstone ends where it does."
-  credit="Benjamin Couprie (original photograph); restoration by Wilfredor / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Solvay_conference_1927_restored.jpg"
-  license="Public domain"
-/>
-
-## Closed to open, operators to paths
+## Open systems and path integrals
 
 ### From closed to open systems
 
-Every prior course's dynamics, Wave Mechanics' time evolution,
-Entanglement's `evolveDensityMatrix`, assumed a closed, isolated
-system. This course's <Term id="kraus-operators-cptp-maps">Kraus operators</Term>, $\rho\to\sum_kK_k\rho K_k^\dagger$,
+The dynamics of earlier courses, time evolution in Wave Mechanics and
+density-matrix evolution in Entanglement, assumed a closed, isolated
+system. <Term id="kraus-operators-cptp-maps">Kraus operators</Term>, $\rho\to\sum_kK_k\rho K_k^\dagger$,
 generalize that to open systems, with unitary evolution as the special
-one-operator case. Nothing here contradicts what came before; it's a
-strict extension, verified directly (trace-preservation condition)
-rather than assumed.
+one-operator case. Nothing here contradicts what came before: it is a strict
+extension, and the trace-preservation condition can be checked directly.
 
-Both decoherence channels this course built start from the same
-$|+\rangle$ and drive it to different long-run fates. Dephasing settles
-at purity $0.5$; amplitude damping dips and then returns to $1$, because
-it drains the qubit toward $|0\rangle$, which is itself a pure state.
-
-That return is worth interrogating, because it is easy to read the wrong
-conclusion off it.
+Started from $|+\rangle$, the two decoherence channels end up in different
+places. Dephasing settles at purity $0.5$. Amplitude damping dips and then
+returns to $1$, because it drains the qubit toward $|0\rangle$, which is
+itself a pure state.
 
 <PredictBeforeReveal
-  question="Amplitude damping eventually returns the qubit to a pure state, |0⟩. Does that mean the channel is reversible, so that some operation could recover the original |+⟩?"
+  question="Amplitude damping eventually returns the qubit to a pure state, $|0\rangle$. Does that mean the channel is reversible, so that some operation could recover the original $|+\rangle$?"
   options={[
     { label: "Yes: it ends on a pure state, so no information can have been lost", value: "reversible" },
-    { label: "No: every input state ends at |0⟩, so the map is many-to-one", value: "irreversible" },
-    { label: "Only for small γ, where the state has not moved far", value: "small-gamma" }
+    { label: "No: every input state ends at $|0\\rangle$, so the map is many-to-one", value: "irreversible" },
+    { label: "Only for small $\\gamma$, where the state has not moved far", value: "small-gamma" }
   ]}
   correctValue="irreversible"
-  explanation="Irreversible, and the reason is worth holding onto: purity is not information. Amplitude damping sends |+⟩, |−⟩, |1⟩ and everything else to the same |0⟩, so the map is many-to-one and no operation can invert it. A unitary is one-to-one by construction and could never do this. Purity recovering says the environment stopped being correlated with the qubit; it says nothing about the qubit's original state surviving anywhere reachable."
+  explanation="Irreversible, because purity is not information. Amplitude damping sends $|+\rangle$, $|-\rangle$, $|1\rangle$ and everything else to the same $|0\rangle$, so the map is many-to-one and no operation can invert it. A unitary is one-to-one by construction and could never do this. Purity recovering says the environment stopped being correlated with the qubit; it says nothing about the qubit's original state surviving anywhere reachable."
 />
 
 Watch both channels at once as the coupling strength $\eta$ varies:
 
 <InteractiveSection
-  title="Slide η, watch the two fates diverge"
-  description="Slide the coupling strength η and compare the two channels this course built, both applied repeatedly to the same starting state |+⟩. Dephasing's purity settles at 0.5, a fully mixed 50/50 state with no phase information left. Amplitude damping's purity climbs back to 1, because it decays toward a PURE state, |0⟩, not a mixed one. Same Kraus-operator machinery, two structurally different long-run outcomes."
+  title="Purity under the two channels"
+  description="Both channels start from $|+\rangle$ and are applied again and again. Slide the coupling strength $\eta$ and watch where each purity curve ends up."
 >
   <ParametricCurve
     frames={capstoneFrames}
     sliderLabel="Coupling strength η"
+    xAxisLabel="channel applications n"
+    yAxisLabel="purity Tr(ρ²)"
     ariaLabel="Two purity curves against the number of channel applications, 0 to 30, both starting from |+> at purity 1, with a slider for the coupling strength eta. The dephasing curve falls without ever turning back and flattens onto 0.5: at eta 0.1 it is still 0.56 after ten applications, at eta 0.7 it has arrived by the third. The amplitude damping curve instead sags to about 0.875 and climbs back to 1. Raising eta slides that dip earlier, from step 7 at eta 0.1 to step 1 at eta 0.5, without making it appreciably deeper."
   />
 </InteractiveSection>
 
-Dephasing destroys phase alone, so it settles into a genuine statistical
-mixture at <Term id="von-neumann-entropy-purity">purity</Term> $0.5$, the maximally mixed qubit. Amplitude damping
-destroys phase *and* drains population toward one specific pure state, so
-its purity recovers to $1$.
-
-The two are structurally different processes that happen to share a name,
-and the pair makes a useful point about vocabulary. "Decoherence" is
-sometimes used as a synonym for purity loss, and these two channels show
-why that identification fails: both destroy the superposition
-irreversibly, and only one of them leaves a mixed state behind.
+People sometimes use "decoherence" to mean <Term id="von-neumann-entropy-purity">purity</Term> loss, and these two
+channels show why that fails. Both destroy the superposition irreversibly,
+and only dephasing leaves a mixed state behind.
 
 ### From operators to paths
 
 Where Kraus operators extend the formalism, the path integral replaces
 it. It computes the same physical predictions (transition amplitudes)
 through a completely different mathematical object: a sum over histories,
-where the operator picture has an operator acting on a state. This course verified their consistency in
-one specific, tractable case (the free particle, Euclidean time) via
-the Chapman-Kolmogorov composition law, rather than asserting the
-equivalence in general.
+where the operator picture has an operator acting on a state. We checked
+their consistency in one tractable case, the free particle in Euclidean
+time, through the Chapman-Kolmogorov composition law. That is one case, and
+it is no proof of the general equivalence. Here are the two routes to the
+amplitude from $x=-1$ to $x=3$:
 
-### What decoherence resolves, and what it doesn't
+<TwoRoutes />
 
-The two claims get blurred often enough to be worth separating one final
-time.
+### Decoherence and the measurement problem
 
 Decoherence explains why coherent superpositions do not survive contact
-with an environment. That is a computed, checkable result, and this
-course produced the numbers.
+with an environment. That is a computed result you can check.
 
 It does not explain why a measurement yields one definite outcome. After
-full decoherence the state is a probabilistic mixture, and a mixture only
-ever describes not knowing which outcome occurred. Where in it does one
-outcome actually occur? Getting from "one of these, unknown" to "this one" requires
-something the formalism above does not supply.
+full decoherence, tracing out the environment leaves the system looking
+like a probabilistic mixture, and reading that mixture as ignorance about
+which outcome occurred already assumes an outcome the formalism has not
+supplied. No step of the calculation makes one outcome occur. Getting from
+"one of these, unknown" to "this one" takes something the formalism does not
+contain.
 
 What fills the gap is a choice of interpretation, and the candidates
-disagree with each other rather than refining each other. Copenhagen
+disagree with one another; none is a refinement of another. Copenhagen
 treats collapse as primitive; many-worlds denies that a unique outcome
 needs explaining, since every branch is realized; objective-collapse
 models modify the dynamics and are, unlike the others, experimentally
-testable in principle. This course takes no position, and the honest
-summary is that a century of work has made the question sharper without
-settling it.
+testable in principle.
+
+Einstein and Bohr were already on opposite sides of the argument about what
+the formalism means at the fifth Solvay Conference in Brussels in 1927, when
+the formalism itself was essentially finished. Decades of decoherence theory
+have sharpened the question considerably and have not closed it.
 
 ## Where this goes next
 
 - **Kraus operators and decoherence** reappear in Quantum Computing's
-  **Error Correction & Fault Tolerance**, which is the answer to why
-  errors need correcting at all, and in Quantum Hardware's **Noise,
-  Decoherence & Scaling**, where $T_1$ and $T_2$ are the timescales of the
-  amplitude-damping and dephasing channels built here. The engine
-  functions `amplitudeDampingChannel` and `dephasingChannel` are reused
-  there directly rather than rebuilt.
+  **Error Correction & Fault Tolerance**, where they are the reason errors
+  need correcting at all, and in Quantum Hardware's **Noise, Decoherence &
+  Scaling**, where $T_1$ is the timescale of the amplitude-damping channel
+  built here and $T_\varphi$ that of the dephasing channel; the measured
+  $T_2$ combines the two.
 - **The path integral** underlies modern approaches to quantum
-  simulation and certain quantum algorithm analyses, previewed but not
-  developed further in this platform's current scope.
+  simulation and certain quantum algorithm analyses.
 
-## Decoherence does not reach that far
+This is the last course in the Quantum Mechanics track, and Simulating
+Quantum Systems builds directly on it.
+
+## Is the path integral a different theory?
 
 <Callout type="mistake">
-**Treating decoherence as "solving" the measurement problem.** Decoherence
-explains coherence loss, not outcome selection. It is a strong result and
-it does not reach that far.
-</Callout>
-
-<Callout type="note">
 **Thinking the path integral and operator formalism are competing
-theories.** They're the same physics in different mathematical clothing.
-This course's numerical check (Chapman-Kolmogorov) is evidence of
-consistency in one case, not a claim that one approach is "more
-fundamental" than the other.
+theories.** They describe the same physics with different mathematics. The
+Chapman-Kolmogorov check is evidence of consistency in one case and says
+nothing about which approach is "more fundamental."
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. In one sentence each, state what a Kraus channel generalizes, and
    what the path integral reframes, using this course's specific
@@ -220,37 +195,27 @@ fundamental" than the other.
    transition amplitudes as a sum over every history weighted by
    $e^{iS/\hbar}$, in place of an operator acting on an evolving state.
 
-   The pairing is worth keeping distinct, because the two additions are
-   different in kind. The Kraus form is a strict *extension*: it produces
-   maps no unitary can, so it makes predictions the earlier framework
-   could not make, and the purity curves are the evidence. The path
-   integral is a *reformulation*: it predicts nothing new, agrees on
-   everything, and earns its place by making different facts obvious.
-   Confusing the two leads to asking which formulation is correct, which
-   is not a question either one answers.
+   The Kraus form is an *extension*, since it includes maps no single unitary
+   can produce. The path integral is a *reformulation*: it predicts nothing new, and
+   is useful because it makes different facts obvious.
 
    </details>
 
-2. Why is "decoherence solves the measurement problem" an overclaim, per
-   this course's explicit discussion?
+2. Why is "decoherence solves the measurement problem" an overclaim?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because decoherence delivers a mixture, and a mixture is a statement
-   about not knowing which outcome obtains rather than an account of one
-   obtaining.
+   Because decoherence delivers a reduced state that looks like a mixture,
+   and reading a mixture as not knowing which outcome obtains is already an
+   interpretive step. It is not an account of one outcome obtaining.
 
-   The two claims separate cleanly, and it is worth having both in front
-   of you.
-
-   What decoherence does establish, with numbers this course computed: a
-   superposition in contact with an environment loses its off-diagonal
-   density-matrix elements geometrically fast, the resulting state is
-   experimentally indistinguishable from a classical probability
-   distribution, and the basis that survives is fixed by the coupling
-   rather than by anyone's choice. That is a real result and it disposes
-   of the cat.
+   Decoherence does establish that a superposition in contact with an
+   environment loses its off-diagonal density-matrix elements geometrically
+   fast, that no experiment on the system alone can then distinguish the
+   result from a classical probability distribution, and that the basis that
+   survives is fixed by the coupling rather than by anyone's choice. That
+   result disposes of the cat.
 
    What it does not establish: that one outcome occurs. The dynamics
    producing the mixture were linear and unitary on system plus
@@ -264,41 +229,36 @@ fundamental" than the other.
    needing explanation, and objective-collapse models change the dynamics
    and are testable in principle for exactly that reason.
 
-   The overclaim is common enough to be worth naming as a habit rather
-   than a slip. A tidy final density matrix is persuasive, and it is easy
-   to let the arrival of a familiar-looking classical object stand in for
-   a derivation of classical definiteness.
+   A tidy final density matrix is persuasive, and it is easy to let the
+   arrival of a familiar-looking classical object stand in for a
+   derivation of classical definiteness.
 
    </details>
 
-3. Name the two specific engine functions from this course that will be
-   reused directly (not re-derived) in the future Noise, Decoherence &
-   Scaling course.
+3. A device is quoted with a $T_1$ and a $T_2$. Which of the two channels
+   lie behind each time, and why can $T_2$ never exceed $2T_1$?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   `amplitudeDampingChannel` and `dephasingChannel`.
+   Amplitude damping is energy relaxation toward $|0\rangle$, with time
+   constant $T_1$. Dephasing is phase randomization at fixed populations,
+   with the pure-dephasing time $T_\varphi$. The channels' $\gamma$ and
+   $\lambda$ are per-step probabilities, so for a step of duration
+   $\Delta t$, $\gamma=1-e^{-\Delta t/T_1}$ and
+   $\lambda=1-e^{-\Delta t/T_\varphi}$.
 
-   They are reused rather than rebuilt because they are already the
-   quantities that course measures. Amplitude damping is energy relaxation
-   toward $|0\rangle$, whose time constant is $T_1$; dephasing is phase
-   randomization at fixed populations, whose time constant is $T_2$. The
-   $\gamma$ and $\lambda$ parameters this course slid around are those
-   decay rates in dimensionless form, so the abstract channel and the
-   number quoted on a device datasheet are the same object.
-
-   That is also why the ordering $T_2\le 2T_1$ holds on real hardware:
-   losing energy destroys phase as a side effect, so the dephasing
-   timescale can never much exceed twice the relaxation one, while pure
-   dephasing can and does make it shorter.
+   $T_2$ is the total coherence time, which includes both,
+   $1/T_2=1/(2T_1)+1/T_\varphi$. That is why $T_2\le 2T_1$ for these
+   exponential decays: losing energy destroys phase as a side effect, so
+   $T_2$ cannot exceed twice $T_1$, while pure dephasing can and does make
+   it shorter.
 
    </details>
 
-4. Looking back across this entire course, which single numerical result
-   most convincingly demonstrates that "sum over paths" and "solve the
-   Schrödinger equation" give the same physics, in the one case actually
-   tested here?
+4. Which numerical result in this course best shows that "sum over paths"
+   and "solve the Schrödinger equation" give the same physics, in the one
+   case tested?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -307,32 +267,29 @@ fundamental" than the other.
    $x_f=3$, $x_i=-1$, $\tau=2$ matched the closed-form Euclidean
    propagator to a relative difference of about $1.3\times10^{-15}$.
 
-   What makes it evidence rather than a tautology is where the two sides
-   come from. The right-hand side was built by the path-integral recipe:
-   integrate over every intermediate position, summing amplitudes for
-   two-segment histories. The left-hand side is the free-particle
-   propagator in closed form, which is a solution of the imaginary-time
-   Schrödinger equation. Two constructions with no step in common,
-   agreeing to machine precision.
+   What makes it evidence, though limited, is that the two sides are
+   computed differently. The right-hand side follows the path-integral
+   recipe: integrate numerically over every intermediate position, summing
+   weights for two-segment histories. The left-hand side is the closed-form
+   free-particle propagator, a solution of the imaginary-time Schrödinger
+   equation, evaluated once. The two share an ingredient, since each slice
+   on the right uses that same closed form, so what the agreement shows is
+   that the Schrödinger kernel composes exactly as a sum over paths
+   requires.
 
-   Being honest about the strength of the test matters more here than
-   claiming the win, and the lesson is careful about this. It is one case,
-   and a friendly one. The particle is free, so there is no potential; the
+   The test is weaker than it looks. It is one case, and a friendly one. The particle is free, so there is no potential; the
    time is Euclidean, so there are no oscillatory phases to cancel; and
    the identity being checked is at bottom a Gaussian convolution, which
    is exact for any number of slices rather than converging as slices are
-   added. So it confirms that the construction is correctly implemented
-   and reproduces the known answer. It does not test the equivalence where
+   added. So it confirms that the construction
+   reproduces the known answer. It does not test the equivalence where
    the equivalence is hard, which is with an interacting potential in real
-   time, and this course states the general equivalence rather than
-   proving it.
+   time, and the general equivalence has been stated here without proof.
 
-   That is worth appreciating as a pattern rather than a limitation. A
-   check you can actually run on a system you already know the answer to
-   is how you calibrate a method before pointing it at something unknown,
-   the same move the time-dependent perturbation theory lesson made when
-   it put Runge-Kutta beside a first-order formula on a two-level system
-   nobody needed either for.
+   Any numerical method gets calibrated this way: run it first on a system
+   whose answer you already know. The time-dependent perturbation theory
+   lesson did that when it put Runge-Kutta beside a first-order formula on a
+   two-level system whose exact solution is known.
 
    </details>
 
@@ -340,25 +297,13 @@ fundamental" than the other.
 
 ## Summary
 
-- This course extended (not repeated) Entanglement, Mixed States & Bell
-  Tests: open quantum systems via Kraus operators, a numerical
-  demonstration of decoherence, and Feynman's path integral as a
-  fundamentally different formulation, verified consistent with the
-  operator picture in one tractable case.
+- On top of Entanglement, Mixed States & Bell Tests come open quantum systems
+  via Kraus operators, decoherence computed numerically, and Feynman's path
+  integral, a fundamentally different formulation that is consistent with the
+  operator picture in the one case checked.
 - Decoherence explains coherence loss into an environment; it does not
-  resolve which single outcome is observed upon measurement, an honest,
-  explicitly-stated open question.
-- This course's Kraus-channel machinery is built to be reused directly in
-  the Quantum Computing track's hardware-noise and error-correction
-  courses, where it does real work well beyond this one demonstration.
-
-## The end of the track, and the tracks beside it
-
-<NextDiscovery>
-This closes **Advanced Topics in Quantum Mechanics**, and the entire
-Quantum Mechanics track. The Quantum Hardware and Quantum Software
-tracks (Physical Qubit Platforms, Control & Readout, Noise, Decoherence
-& Scaling, Programming Quantum Computers, Simulating Quantum Systems,
-Compilation & Hybrid Algorithms) pick up directly from here, applying
-this course's decoherence machinery to real hardware constraints.
-</NextDiscovery>
+  resolve which single outcome is observed upon measurement, which is an
+  open question.
+- The Kraus channels are reused directly in the error-correction course of
+  the Quantum Computing track and the noise course of the Quantum Hardware
+  track.

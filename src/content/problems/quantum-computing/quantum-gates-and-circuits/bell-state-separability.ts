@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const bellStateSeparability: ConceptualProblem = {
   meta: {
     slug: "bell-state-separability",
-    title: "Why the Bell State Isn't Separable",
+    title: "Factoring the Bell State",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
     difficulty: "intermediate",
@@ -25,18 +25,18 @@ export const bellStateSeparability: ConceptualProblem = {
       // groups holding the verdict and the words "product state" graded the
       // question itself as a full answer. Both groups now ask for the argument.
       {
-        phrases: ["four equations", "system of equations", "all four", "coefficients must satisfy", "match coefficients", "matching coefficients", "comparing coefficients", "expand the product", "expanding the tensor product", "write out the four products"],
+        phrases: ["four equations", "system of equations", "all four", "coefficients must satisfy", "match coefficients", "matching coefficients", "comparing coefficients", "expand the product", "expanding the tensor product", "write out the four products", "determinant", "schmidt", "coefficient matrix", "matrix of coefficients"],
         missingFeedback:
           "Do the algebra rather than describing it. Multiply out a general two-qubit product and set its coefficients against the Bell state's, then say what you are left holding.",
       },
       {
-        phrases: ["cross terms", "cross-term", "must vanish", "one of them must be zero", "one of the four must be zero", "forces one factor to vanish", "forces a zero", "contradiction", "no solution", "cannot all hold", "can not all hold", "cannot be satisfied", "no assignment", "kills one of the", "kills the"],
+        phrases: ["cross terms", "cross-term", "must vanish", "one of them must be zero", "one of the four must be zero", "forces one factor to vanish", "forces a zero", "contradiction", "no solution", "cannot all hold", "can not all hold", "cannot be satisfied", "no assignment", "kills one of the", "kills the", "does not vanish", "does not equal zero", "is not zero", "rank 2", "rank two", "two terms in the decomposition"],
         missingFeedback:
           "You have the equations. Now finish the argument: say which two of them force one of the numbers to be zero, and what that does to the other two.",
       },
     ],
     incorrectFeedback:
-      "You asserted that the state is entangled, which is the same claim in different words. Assume the opposite instead: suppose it does split into two independent single-qubit pieces, work out what each of the four basis amplitudes would then have to be, and follow the two that are required to be zero to where they lead.",
+      "Saying that the state is entangled is the same claim in different words. Assume the opposite instead: suppose it does split into two independent single-qubit pieces, work out what each of the four basis amplitudes would then have to be, and follow the two that are required to be zero to where they lead.",
     partialFeedback: "Now say why: run the four equations to their conclusion and show what each of the two zero-valued ones forces, then what that does to the other two.",
     modelAnswers: [
       "Expand |a>|b> and match coefficients with the Bell state. You get four equations: a0b0 = 1/sqrt2, a1b1 = 1/sqrt2, and the two cross terms a0b1 = 0 and a1b0 = 0. Those force one of the four numbers to be zero, which kills one of the two terms you need, so there is no solution.",
@@ -44,7 +44,7 @@ export const bellStateSeparability: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Suppose the state did split. Write |a⟩ and |b⟩ with general coefficients and expand their combination into the four basis terms." },
+    { text: "Suppose the state did split. Write $|a\\rangle$ and $|b\\rangle$ with general coefficients and expand their combination into the four basis terms." },
     { text: "Match those four terms against the Bell state's amplitudes. Two of the four right-hand sides are 0." },
     { text: "Each of those two equations forces one of the four unknowns to vanish. Feed that back into the other two equations and see what they now demand." },
   ],
@@ -56,7 +56,7 @@ export const bellStateSeparability: ConceptualProblem = {
       },
       {
         description: "Matching coefficients against the Bell state's amplitudes gives four simultaneous equations.",
-        latex: "a_0b_0=\\tfrac{1}{\\sqrt2}, \\quad a_0b_1=0, \\quad a_1b_0=0, \\quad a_1b_1=\\tfrac{1}{\\sqrt2}",
+        latex: "\\begin{gathered} a_0b_0=\\tfrac{1}{\\sqrt2}, \\quad a_0b_1=0, \\\\ a_1b_0=0, \\quad a_1b_1=\\tfrac{1}{\\sqrt2} \\end{gathered}",
       },
       {
         description:
@@ -67,7 +67,7 @@ export const bellStateSeparability: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "The Bell state's amplitudes can't be matched by any choice of two single-qubit states' coefficients.",
-    whyCorrect: "The equations force a contradiction no matter which of the two cases (a₀=0 or b₁=0) is chosen.",
+    whyCorrect: "The equations force a contradiction no matter which of the two cases ($a_0 = 0$ or $b_1 = 0$) is chosen.",
     whyWrong: [
       "Saying 'it is entangled because it is called a Bell state' restates the label rather than proving anything.",
       "Assuming any two normalized single-qubit states can be combined to match these amplitudes ignores that the resulting system of equations is overdetermined and inconsistent.",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PROBLEMS } from "@/lib/problems/registry.generated";
 import type { MultipleChoiceProblem } from "@/lib/problems/types";
-import { displayLetters, seededShuffle } from "../optionOrder";
+import { seededShuffle } from "../optionOrder";
 
 const options = [
   { id: "a", text: "first" },
@@ -288,41 +288,6 @@ describe("displayed answer position, over the real problem corpus", () => {
     }).map((problem) => problem.meta.slug);
     expect(broken).toEqual([]);
   });
-
-  it("gives every problem's correct answer a letter inside its own option range", () => {
-    // `displayLetters` is the sole owner of position-to-letter, so this is
-    // what a reader literally sees. A three-option problem must never label
-    // its answer "D".
-    const wrong = MC_PROBLEMS.flatMap((problem) => {
-      const letters = displayLetters(problem.question.options, problem.meta.slug);
-      const letter = letters.get(problem.answer.correctOptionId);
-      const permitted = problem.question.options.map((_, index) =>
-        String.fromCharCode(65 + index),
-      );
-      return letter && permitted.includes(letter)
-        ? []
-        : [`${problem.meta.slug}: correct answer labelled ${String(letter)} of ${permitted.join("")}`];
-    });
-    expect(wrong).toEqual([]);
-  });
-
-  it("agrees with what AnswerInput renders, for every problem", () => {
-    // AnswerInput maps over `seededShuffle(options, slug)` and labels each row
-    // from `displayLetters(options, slug)`. Two calls, two chances to drift.
-    // Checked over the whole corpus rather than a sample so a drift that only
-    // shows up for certain option counts cannot hide.
-    const mismatched = MC_PROBLEMS.flatMap((problem) => {
-      const letters = displayLetters(problem.question.options, problem.meta.slug);
-      const rendered = seededShuffle(problem.question.options, problem.meta.slug).map((option) =>
-        letters.get(option.id),
-      );
-      const expected = problem.question.options.map((_, index) =>
-        String.fromCharCode(65 + index),
-      );
-      return JSON.stringify(rendered) === JSON.stringify(expected) ? [] : [problem.meta.slug];
-    });
-    expect(mismatched).toEqual([]);
-  });
 });
 
 /**
@@ -452,78 +417,5 @@ describe("guard sensitivity", () => {
     // Stated here as well as above so this block reads as a complete
     // sensitivity/specificity pair rather than half of one.
     expect(auditShuffle(seededShuffle)).toEqual([]);
-  });
-});
-
-/**
- * `displayLetters` is the one function allowed to turn a displayed position
- * into a letter. It exists to stop `AnswerInput` and `SolutionPanel` from
- * deriving that letter separately: the bug it closes is a solution saying
- * "Option B confuses..." while B sits beside a different answer on screen, a
- * mismatch nothing in the type system or the renderer can catch. These tests
- * pin the unit-level properties; the corpus-level ones are above.
- */
-describe("displayLetters", () => {
-  it("agrees with the order AnswerInput renders, letter N is the Nth shuffled option", () => {
-    for (const slug of slugs.slice(0, 40)) {
-      const letters = displayLetters(options, slug);
-      const shuffled = seededShuffle(options, slug);
-      expect(shuffled.map((option) => letters.get(option.id))).toEqual(["A", "B", "C", "D"]);
-    }
-  });
-
-  it("covers every option exactly once, with no letter used twice", () => {
-    const letters = displayLetters(options, "coverage-check");
-    expect(letters.size).toBe(options.length);
-    expect(new Set(letters.keys())).toEqual(new Set(options.map((option) => option.id)));
-    expect(new Set(letters.values()).size).toBe(options.length);
-  });
-
-  it("returns the same map for the same slug, on server, client, and every visit", () => {
-    // The hydration guarantee, stated at the grain the UI actually consumes.
-    // A per-visit or per-render letter would make the solution panel's
-    // cross-references wrong on exactly the renders where they matter.
-    for (const slug of slugs.slice(0, 25)) {
-      const first = displayLetters(options, slug);
-      const second = displayLetters(options, slug);
-      expect([...second]).toEqual([...first]);
-    }
-  });
-
-  it("is not the authored order, the ids are not their own letters", () => {
-    // The premise of the whole change: option ids in this corpus are literally
-    // "a".."d", and the shuffle means id "b" is usually not letter B.
-    const identityOrders = slugs.filter((slug) => {
-      const letters = displayLetters(options, slug);
-      return options.every((option) => letters.get(option.id) === option.id.toUpperCase());
-    });
-    expect(identityOrders.length).toBeLessThan(slugs.length / 2);
-  });
-
-  it("returns no letter for an id that is not in the option list", () => {
-    // SolutionPanel's fallback path depends on this being a miss rather than a
-    // throw or an empty string: an unknown `optionId` must degrade to plain
-    // prose, never to a blank chip.
-    const letters = displayLetters(options, "unknown-id-check");
-    expect(letters.get("z")).toBeUndefined();
-    expect(letters.get("")).toBeUndefined();
-  });
-
-  it("keeps numbering past Z instead of emitting punctuation", () => {
-    // `String.fromCharCode(65 + index)` yields "[" at index 26. No authored
-    // problem is close to 27 options, but this is the function that decides
-    // what a reader sees, so it should not have a cliff.
-    const many = Array.from({ length: 28 }, (_, i) => ({ id: `opt-${i}` }));
-    const values = [...displayLetters(many, "wide-list").values()];
-    expect(new Set(values).size).toBe(many.length);
-    expect(values.every((letter) => /^[A-Z]+$/.test(letter))).toBe(true);
-    const inOrder = seededShuffle(many, "wide-list").map((option) =>
-      displayLetters(many, "wide-list").get(option.id),
-    );
-    expect(inOrder.slice(24, 28)).toEqual(["Y", "Z", "AA", "AB"]);
-  });
-
-  it("handles an empty option list without throwing", () => {
-    expect(displayLetters([], "slug").size).toBe(0);
   });
 });

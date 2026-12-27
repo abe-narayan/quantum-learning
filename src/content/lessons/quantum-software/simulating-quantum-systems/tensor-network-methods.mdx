@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { stateVectorMemoryBytes } from "@/lib/quantum/simulationCost";
-import { TensorNetworkDiagram } from "@/components/visualizations/TensorNetworkDiagram";
+import { BondProfile, TensorNetworkDiagram } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-software/simulating-quantum-systems/tensor-network-methods"
@@ -13,16 +13,16 @@ export const mpsMemoryBytes = (n) => 16 * n * 2 * mpsBondDimension * mpsBondDime
 export const lessonMeta = {
   title: "Tensor Network Methods",
   description:
-    "Computational Cost & Scaling's 2ⁿ wall assumes GENERIC states. Tensor networks exploit a specific structural fact (limited entanglement) to represent certain circuits far more cheaply, at the direct cost of being unable to represent a fully generic, highly-entangled state efficiently at all.",
+    "How states with little entanglement can be stored without all 2ⁿ amplitudes.",
   course: "simulating-quantum-systems",
   module: "tensor-network-methods",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-software/simulating-quantum-systems/computational-cost-and-scaling"],
   objectives: [
     "Explain what a tensor network representation exploits (limited entanglement) that a generic state-vector cannot",
-    "State why this technique is NOT a general solution to the 2ⁿ wall, only a workaround for a specific class of states",
+    "State why this technique is not a general solution to the $2^n$ wall, only a workaround for a specific class of states",
     "Connect entanglement entropy (already built in Entanglement, Mixed States & Bell Tests) to when tensor networks are and aren't effective",
   ],
   related: [
@@ -30,36 +30,29 @@ export const lessonMeta = {
       slug: "quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states",
       note: "The entanglement entropy measure this lesson relies on directly: bond dimension is only small when this quantity stays small (an area law), not for near-maximal entanglement.",
     },
+    {
+      slug: "apex/simulation-and-compilation-frontiers/when-classical-simulation-works",
+      note: "The picture here made precise: which circuit families classical simulation handles efficiently, and the two routes around the $2^n$ wall.",
+    },
   ],
 };
 
 <LessonHook eyebrow="Not every state is generic">
-The 2^n wall assumes every amplitude is independent information that must be stored. Many physically important states aren't nearly this generic: their entanglement structure is limited, and tensor networks exploit that.
+Fifty qubits take about 18 PB as a state vector. A matrix product state with bond dimension 16 holds a 50-qubit state in about 400 KB, provided the state is entangled little enough for that bond dimension to capture it.
 </LessonHook>
 
-## Which States Are Worth Compressing
+## Which states can be compressed?
 
 Computational Cost & Scaling's exponential wall assumed nothing special
 about the state being simulated: every one of the $2^n$ amplitudes was
 treated as independent information that must be stored. Many physically
-important states are far less generic than that. So which states carry
-enough structure to be worth compressing, and how much structure is
-enough? Tensor networks are the classical machinery that exploits it,
-and limited entanglement is the sharp condition separating the states
-they handle from the states they cannot.
+important states are far less generic than that. What separates the states
+a tensor network can handle from the states it cannot is how much they are
+entangled.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Frontier_supercomputer_%2852291130197%29.jpg"
-  alt="Rows of Frontier supercomputer cabinets at Oak Ridge National Laboratory"
-  caption="Oak Ridge National Laboratory's Frontier, the world's first exascale system. Read it against the numbers below rather than as scenery: a generic 50-qubit state vector wants roughly 18 petabytes of memory, the scale at which a machine of this class stops being overkill and becomes the binding constraint, while the same state held as a bond-dimension-16 matrix product state is 400 kilobytes and would fit on a phone."
-  credit="Oak Ridge National Laboratory / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Frontier_supercomputer_(52291130197).jpg"
-  license="CC BY 2.0"
-/>
+## Matrix product states and bond dimension
 
-## Bond Dimension as the Tradeoff Knob
-
-### The key structural fact: limited entanglement
+### Entanglement entropy across a cut
 
 Entanglement, Mixed States & Bell Tests built **entanglement entropy**
 as a precise measure of how "spread out" correlations are between parts
@@ -69,10 +62,8 @@ requiring the full $2^n$-dimensional
 description); many physically realistic states, particularly the
 ground states of many real physical Hamiltonians, have entanglement
 entropy that grows much more slowly, often just with the *boundary*
-between regions rather than their full volume (an "area law," a
-physics result well beyond this course's scope to derive, but directly
-motivating why tensor networks work as well as they do for these
-specific systems).
+between regions rather than their full volume (an "area law"). That is
+why tensor networks work as well as they do for these systems.
 
 ### What a tensor network representation does
 
@@ -85,44 +76,72 @@ can represent the state *exactly* (or to excellent approximation) using
 far fewer total numbers than $2^n$, sometimes only *linearly* many in
 $n$, not exponentially many.
 
-<InteractiveSection title="Structure, not just cost: what the network itself looks like" description="Left: a generic state vector, drawn as one fully-connected blob, because every one of its 2ⁿ amplitudes is independent information and nothing can be dropped. Right: a matrix-product-state tensor network, one small tensor per qubit, chained by bond indices of dimension D. Flip D and watch the chain's edges thicken and the 32·n·D² readout grow, tracing the same MPS memory formula the curve further down plots as a function of qubit count instead.">
-  <TensorNetworkDiagram
-    ariaLabel="Structural comparison of a generic state vector versus a matrix-product-state tensor network, with an adjustable bond dimension D"
-    n={20}
-  />
-</InteractiveSection>
+The figure draws one state of 20 qubits twice. A generic state vector is a
+single tensor with a leg for each qubit, because all of its $2^n$
+amplitudes are independent. A matrix product state is one small tensor per
+qubit, chained by bonds of dimension at most $D$. Change $D$ and compare
+the memory underneath: the formula $32nD^2$ (derived below), and the
+smaller count that results when the bonds near the ends are trimmed to
+what their cuts can carry.
 
-### The direct tradeoff: this is not a free lunch
+<TensorNetworkDiagram
+  ariaLabel="Structural comparison of a generic state vector versus a matrix-product-state tensor network, with an adjustable bond dimension D"
+  n={20}
+/>
+
+### When tensor networks do not help
 
 Tensor networks are not a general replacement for state-vector
 simulation. A state with high (near-maximal) entanglement entropy
 requires bond dimensions that grow back toward the same $2^n$ cost this
-technique was trying to avoid. This is a principled
-tradeoff, not a limitation of current tensor-network techniques waiting
-to be engineered away: highly-entangled states do not compress this way, by the same information-counting argument that
-established the $2^n$ wall in the first place.
+technique was trying to avoid. No better tensor-network technique will
+engineer this away, because highly-entangled states do not compress this
+way, by the same information-counting argument that established the $2^n$
+wall in the first place.
 
-Computational Cost & Scaling's own `stateVectorMemoryBytes` curve makes a
-good baseline for how large this gap gets. A <Term id="matrix-product-state">matrix-product-state</Term>
+The bond after qubit $k$ has to carry whatever entanglement crosses that
+cut. The figure compares, along a 20-qubit chain, what a generic state
+needs at each cut with what a single-target Grover search needs:
+
+<BondProfile />
+
+When the entanglement is low, the saving is large. A <Term id="matrix-product-state">matrix-product-state</Term>
 representation with bond dimension $D$ stores roughly $n$ tensors of
-shape $D\times2\times D$, so its total memory is about $32nD^2$ bytes,
-linear in $n$ instead of exponential. Fixing $D=16$ (a modest bond
+shape $D\times2\times D$, so its total memory is about
+
+$$
+M \approx 32\,nD^{2}\ \text{bytes}
+$$
+
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$n$</dt>
+<dd>is the number of qubits, one tensor each,</dd>
+<dt>$D$</dt>
+<dd>is the bond dimension, the size of each index joining neighboring tensors,</dd>
+<dt>$32$</dt>
+<dd>is 16 bytes per complex number times the 2 values of a qubit index.</dd>
+</dl>
+</div>
+
+That is linear in $n$ instead of exponential. Fix $D=16$ (a modest bond
 dimension, enough for mild entanglement but far from generic):
 
 <PredictBeforeReveal
-  question="At n=50 qubits, a bond-dimension-16 MPS storing 32nD² bytes versus the full 16·2ⁿ-byte state vector: how big is the gap?"
+  question="For a handful of qubits, $32nD^2$ bytes is more than the full state vector's $16\cdot 2^n$. With $D = 16$, from how many qubits on is the MPS formula the smaller of the two?"
   options={[
-    { label: "MPS is somewhat smaller, maybe half the size", value: "half" },
-    { label: "About the same order of magnitude", value: "same" },
-    { label: "MPS is many orders of magnitude smaller", value: "huge-gap" },
+    { label: "From 5 qubits", value: "five" },
+    { label: "From 13 qubits", value: "thirteen" },
+    { label: "From 30 qubits", value: "thirty" },
   ]}
-  correctValue="huge-gap"
-  explanation="32·50·16² is 409,600 bytes, about 400 KB. 16·2⁵⁰ is about 18 PB, roughly 44 billion times larger. That gap is the entire payoff of exploiting limited entanglement, and it only holds for states a bond dimension of 16 can represent; a highly entangled 50-qubit state would force D back up toward 2²⁵, erasing the gap almost completely."
+  correctValue="thirteen"
+  explanation="The two are equal where $32n \cdot 16^2 = 16 \cdot 2^n$, that is where $2^n = 512\,n$. At $n = 12$, $2^n$ is still smaller than the right, 4096 against 6144, and at $n = 13$ it has passed it, 8192 against 6656. By $n = 50$ the MPS takes about 400 KB and the state vector about 18 PB, roughly 44 billion times more. That gap only holds for states a bond dimension of 16 can represent; a highly entangled 50-qubit state would force $D$ back up toward $2^{25}$, erasing it."
 />
 
-Plotting both curves on the same log scale over 10-50 qubits:
+On the same log scale from 10 to 50 qubits:
 
-<InteractiveSection title="Watch the MPS curve stay flat where state-vector explodes" description="Trace the MPS curve: it barely rises across the whole range, because it only grows linearly in qubit count. The state-vector curve is the same exponential line from Computational Cost & Scaling. The gap between them, not either curve alone, is what 'exploiting limited entanglement' buys you, and only for states an MPS with this bond dimension can represent.">
+<InteractiveSection title="State vector and matrix product state memory" description="The state vector takes $16\cdot 2^n$ bytes, the line from Computational Cost & Scaling. The matrix product state curve is $32nD^2$ bytes with $D = 16$, and it barely rises because it is linear in $n$. It is an upper bound that holds only for states that bond dimension 16 can represent. For small registers it lies above the state vector, because it gives the bonds near the ends more room than they need.">
   <ParametricCurve
     ariaLabel="Log10 memory in bytes versus qubit count for generic state-vector simulation and a bond-dimension-16 matrix product state, 10 to 50 qubits"
     xAxisLabel="qubit count n"
@@ -132,13 +151,11 @@ Plotting both curves on the same log scale over 10-50 qubits:
         paramLabel: "10-50 qubits, MPS bond dimension D=16",
         series: [
           {
-            label: "state-vector: log₁₀(16·2ⁿ)",
-            color: "brand",
+            label: "state vector, 16·2ⁿ",
             points: Array.from({ length: 21 }, (_, i) => 10 + i * 2).map((n) => ({ x: n, y: Math.log10(stateVectorMemoryBytes(n)) }))
           },
           {
-            label: "MPS (D=16): log₁₀(32nD²)",
-            color: "accent",
+            label: "MPS with D = 16, 32nD²",
             points: Array.from({ length: 21 }, (_, i) => 10 + i * 2).map((n) => ({ x: n, y: Math.log10(mpsMemoryBytes(n)) }))
           }
         ]
@@ -151,56 +168,46 @@ Plotting both curves on the same log scale over 10-50 qubits:
   />
 </InteractiveSection>
 
-This is the tradeoff the rest of this lesson describes in words:
-the MPS curve is only honest for states this bond dimension can
-capture. Raise the true entanglement past what $D=16$ can represent and
-the required $D$ climbs back toward $2^{n/2}$, and the accent curve
-above would swing back up to meet the brand one.
+Raise the true entanglement past what $D=16$ can represent and the
+required $D$ climbs back toward $2^{n/2}$, so the matrix product state
+curve would swing back up to meet the state-vector curve or pass it.
 
-## Exploiting Structure, Where It Exists
+## Which systems tensor networks handle well
 
-Tensor networks are a clear example of a broader theme: exploiting
-known structure in a specific problem to beat a generic worst-case cost
-bound. They work well for many real physical systems
-(especially in condensed matter physics, where "area law" entanglement
-is common) and are among the most successful classical simulation
-techniques in existence for THOSE systems, while being no help
-whatsoever for a circuit specifically designed (like many quantum
-algorithm circuits, including Quantum Algorithms I's Grover's algorithm)
-to generate near-maximal entanglement.
+Tensor networks exploit known structure in a specific problem to beat a
+generic worst-case cost bound. They work well for many real physical
+systems (especially in condensed matter physics, where "area law"
+entanglement is common) and are among the most successful classical
+simulation techniques in existence for those systems. For a circuit that
+drives the state to near-maximal entanglement, as deep random circuits are
+designed to do, they are no help.
 
-## Where the Method Fails
+## How does Grover search fare as a tensor network?
 
-**Why would a tensor network method be a poor choice for simulating
-Quantum Algorithms I's Grover's algorithm at scale, even though it might
-work well for a condensed-matter ground-state calculation?**
+A tensor network handles a condensed-matter ground state well, and on Quantum Algorithms I's Grover's algorithm it can do very well or very badly, depending on how many items are marked.
 
-Grover's algorithm's amplitude amplification process generically
-produces states with substantial entanglement across the full register
-as the search progresses. There's no reason to expect an "area law"
-structure limiting this growth, unlike a physical ground state's often
-more local correlations. A tensor network representation would need bond
-dimensions that grow back toward exponential to capture this, defeating
-the entire purpose of using the technique.
+Between iterations, the Grover state stays in the span of two states: the uniform superposition $|s\rangle$, which is a product state, and the uniform superposition over the marked items. With one marked item, that second state is a computational-basis state, also a product state. A superposition of two product states has Schmidt rank at most 2 across any cut, so a bond dimension of 2 holds the whole search exactly (the flat line in the figure above), and single-target Grover is an easy case for tensor networks. It is easy in memory, not in time: the simulation still has to step through all of the roughly $\tfrac{\pi}{4}\sqrt{2^n}$ iterations.
 
-## Treating Tensor Networks as a General Win
+With $M$ marked items scattered over the register, the second state is a sum of $M$ unrelated product states, and its Schmidt rank across a middle cut typically grows with $M$ up to $2^{n/2}$. There is no "area law" structure limiting that growth, unlike a physical ground state's often more local correlations, so at scale the bond dimension grows back toward exponential, defeating the purpose of the technique. (This counts the states between iterations; a gate-level decomposition of the oracle can pass through more entangled intermediate states.)
 
-<Callout type="note">
+## Are tensor networks always better?
+
+<Callout type="mistake">
 **Treating tensor networks as a general solution that makes the 2ⁿ wall
-obsolete.** They exploit a SPECIFIC structural property (limited
+obsolete.** They exploit a specific structural property (limited
 entanglement) present in many, but far from all, physically interesting
 states. Algorithm circuits specifically designed to generate
 entanglement are the cases this technique doesn't help with.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming "more advanced technique" always means "strictly better."**
-Tensor networks trade GENERALITY for efficiency on a specific class of
+Tensor networks trade generality for efficiency on a specific class of
 problems. State-vector simulation remains the right, simpler choice
 whenever the state's entanglement structure isn't known to be limited.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. What specific physical property does a tensor network representation
    exploit that a generic state-vector representation ignores? Then name
@@ -219,10 +226,11 @@ whenever the state's entanglement structure isn't known to be limited.
    $n/2$. For many physically realistic states, particularly ground
    states of real local Hamiltonians, it is far smaller and grows with
    the *boundary* between the regions rather than with their volume, the
-   area-law behaviour the lesson names. A tensor network's bond index
-   across each cut is sized to carry exactly that entanglement, so when
-   the entropy is small the bonds are small and the whole state fits in
-   a number of parameters linear in $n$.
+   area-law behavior. A tensor network's bond index
+   across each cut has to carry that entanglement. Small entropy is what
+   makes small bonds possible, and when the Schmidt values across every
+   cut also fall off quickly, small bonds are enough and the whole state
+   fits in a number of parameters linear in $n$.
 
    **Why a state vector cannot exploit it.** A flat array of $2^n$
    amplitudes stores every amplitude as independent information. It has
@@ -230,16 +238,15 @@ whenever the state's entanglement structure isn't known to be limited.
    cannot spend less on a nearly product state than on a maximally
    entangled one. A product state of 50 qubits and a maximally entangled
    state of 50 qubits cost the same 18 petabytes. The representation is
-   blind to the structure, which is exactly what it means to ignore it.
+   blind to the structure.
 
-   The size of the gap when the structure is there: at $n=50$ with bond
+   When the structure is there the gap is large. At $n=50$ with bond
    dimension $D=16$, an MPS storing $32nD^2$ bytes is
    $32\times50\times256=409{,}600$ bytes, about 400 KB, against
    $1.80\times10^{16}$ bytes for the state vector. A factor of about
    $4.4\times10^{10}$.
 
-   Three properties that are commonly named instead, each wrong in an
-   instructive way.
+   Three other properties often get named instead.
 
    **Sparsity.** A different structure entirely. Physically interesting
    states are typically dense in the computational basis, with almost
@@ -252,13 +259,14 @@ whenever the state's entanglement structure isn't known to be limited.
    an amplitude, and how expensive that is depends on the entanglement
    the circuit generated.
 
-   **Locality of the Hamiltonian.** This is the most seductive, because
+   **Locality of the Hamiltonian.** This is the most tempting one, because
    it is usually *true of the same systems*. Local interactions are a
    common cause of bounded entanglement, but they are not the property
    being exploited, and the two come apart: a critical one-dimensional
    system has a perfectly local Hamiltonian and long-range correlations,
    with entanglement entropy growing logarithmically with subsystem size.
-   The bond dimension tracks the entropy, not the interaction range.
+   What sets the bond dimension is the Schmidt spectrum across each
+   cut, not the interaction range.
 
    </details>
 
@@ -285,35 +293,37 @@ whenever the state's entanglement structure isn't known to be limited.
    $$
 
    The bond dimension has to grow exponentially in the entanglement
-   entropy. That is the whole mechanism.
+   entropy.
 
-   **Now put a generic state through it.** Cut a 50-qubit register down
-   the middle and a generic state has $S\approx25$, forcing
-   $D\gtrsim2^{25}=33{,}554{,}432$. The MPS then stores
-   $32nD^2=32\times50\times2^{50}\approx1.80\times10^{18}$ bytes.
+   **Now take a generic state.** Cut a 50-qubit register down the middle
+   and a generic state has $S\approx25$, forcing
+   $D\gtrsim2^{25}=33{,}554{,}432$ at that bond. Bonds nearer the ends
+   can be smaller, because the Schmidt rank across a cut never exceeds
+   the dimension of the smaller side, so bond $k$ needs at most
+   $\min(2^k,2^{n-k})$. Adding up the tensors at those sizes gives about
+   $\tfrac83\times2^{50}$ complex numbers, or $4.8\times10^{16}$ bytes.
 
    Compare the plain state vector at the same size:
    $16\times2^{50}\approx1.80\times10^{16}$ bytes.
 
-   **The tensor network is a hundred times worse.** Not merely as bad,
-   worse, and by an exactly calculable factor: $32n$ against 16, which is
-   $2n$, or 100 at $n=50$. This is the sharpest possible answer to the
-   question. In the regime it was supposed to rescue, the technique
-   stores the same information and pays a linear penalty for the
-   structure it added.
+   **The tensor network is worse**, by a factor of about $8/3$. (Putting
+   $D=2^{25}$ into $32nD^2$ for every tensor would give
+   $1.8\times10^{18}$ bytes, a hundred times the state vector, but almost
+   all of that is room no end bond can use.) In the regime it was supposed
+   to rescue, the technique stores the same information and pays an
+   overhead for the structure it added.
 
-   The reason has to be information-theoretic rather than technical. A
+   The reason is about information, and no engineering changes it. A
    generic $n$-qubit state carries $2^n$ independent complex numbers'
    worth of information, and no representation can carry that in fewer
    numbers. An MPS at $D=2^{n/2}$ is not compressing anything; it has
    simply spread the same content across $n$ tensors, with overhead.
 
-   The wrong turn is treating this as an efficiency gap that better
-   tensor-network algorithms might close. It is the same counting
-   argument that established the $2^n$ wall in the first place, and it
-   applies to any exact representation of a generic state. What tensor
-   networks buy is not a better encoding of arbitrary states; it is the
-   ability to spend less on states that carry less.
+   Better tensor-network algorithms will not close this gap. It is the same
+   counting argument that established the $2^n$ wall in the first place,
+   and it applies to any exact representation of a generic state. Tensor
+   networks do not encode arbitrary states any better. What they offer is
+   spending less on states that carry less.
 
    </details>
 
@@ -326,7 +336,7 @@ whenever the state's entanglement structure isn't known to be limited.
    **Ground states of gapped, local, one-dimensional Hamiltonians**, the
    condensed-matter systems the lesson points at.
 
-   The reason is an area law. For a one-dimensional system with local
+   The starting point is an area law. For a one-dimensional system with local
    interactions and a spectral gap above the ground state, the ground
    state's entanglement entropy across a cut is bounded by a *constant*,
    independent of how large the system is. Cut a chain of 20 spins or
@@ -334,28 +344,32 @@ whenever the state's entanglement structure isn't known to be limited.
    "boundary" between two halves of a line is a single point and does not
    grow.
 
-   Feed that through question 2's relation. Constant $S$ means a constant
-   bound on the Schmidt rank, so a constant bond dimension suffices no
-   matter how long the chain is, and the total cost $32nD^2$ is *linear*
-   in system size. That is why matrix product states, and the DMRG
+   Question 2's relation runs only one way: $\chi\ge2^S$ is a floor, and
+   a state can have small entropy and still a large Schmidt rank made of
+   many tiny terms. What makes these ground states cheap is that their
+   Schmidt values also fall off quickly, so discarding the small ones
+   costs very little accuracy. The bond dimension needed for a given
+   accuracy then grows at most polynomially with chain length, and in
+   practice very little, so the cost $32nD^2$ stays close to linear in
+   system size. That is why matrix product states, and the DMRG
    algorithm that variationally optimizes over them, have been the
    workhorse of one-dimensional condensed-matter physics for decades.
-   They are not a promising approach for those systems; they are the best
-   available one.
+   For those systems they are the best approach available.
 
-   **Every hypothesis in that sentence is load-bearing, and dropping any
-   of them changes the answer.**
+   **Each condition in that sentence counts**, and dropping any of them changes the answer.
 
    *Gapped.* At a critical point the gap closes, and the entropy grows
    logarithmically with subsystem size instead of saturating. The
    required bond dimension then grows polynomially in system size:
-   much better than exponential, still not constant, and genuinely harder.
+   much better than exponential, still not constant, and harder.
 
    *One-dimensional.* In two dimensions the boundary between two regions
    is a line rather than a point, so an area law bounds the entropy by
-   something that grows with the linear size of the region, and the bond
-   dimension grows exponentially in that. Two-dimensional tensor networks
-   exist and are far more expensive.
+   something that grows with the linear size of the region, and a matrix
+   product state laid across the lattice needs a bond dimension
+   exponential in that size. Tensor networks shaped like the lattice
+   itself (PEPS) keep each bond small, but contracting them is far more
+   expensive.
 
    *Local.* An area law is a theorem about locally interacting systems.
    All-to-all coupled models offer no such guarantee.
@@ -366,44 +380,41 @@ whenever the state's entanglement structure isn't known to be limited.
    at these systems' equilibrium properties and run out of room on their
    long-time dynamics.
 
-   The wrong turn is remembering the conclusion as "tensor networks are
-   good for physics problems and bad for algorithm circuits." The
-   condition is limited entanglement, and it is checkable. Some physics
+   It is tempting to remember this as "tensor networks are good for physics problems and bad for algorithm circuits". The condition is limited entanglement, and it can be checked. Some physics
    problems fail it, and some circuits, the low-depth ones on
    bounded-degree graphs, pass.
 
    </details>
 
-4. Using the worked example's reasoning, would you expect tensor
+4. Using the reasoning from the Grover section, would you expect tensor
    networks to help simulate Quantum Algorithms II's QAOA on a densely
    connected graph? Explain your reasoning by analogy.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **No, and for the same reason Grover fails**, with a second reason
+   **No, and for the same reason many-marked-item Grover fails**, with a second reason
    stacked on top that is specific to the word "densely."
 
-   **The Grover analogy.** The worked example's argument was that
-   amplitude amplification generically produces substantial entanglement
-   across the whole register, with no area-law structure limiting its
-   growth, so the required bond dimension climbs back toward exponential
-   and the technique buys nothing. QAOA's cost layer applies a two-qubit
-   entangling rotation for every edge of the problem graph, and it is
-   *designed* to build correlations spanning the register, because that
-   is what encodes the combinatorial problem. The circuit's purpose is
-   the thing that defeats the representation.
+   **The Grover analogy.** The Grover argument was that with many scattered marked items the amplified state carries substantial entanglement across the whole register, with no area-law structure limiting it, so the required bond dimension climbs back toward exponential and the technique buys nothing. QAOA's cost layer applies a two-qubit
+   entangling rotation for every edge of the problem graph, building
+   correlations that span the register and follow the structure of the
+   combinatorial problem. On an irregular graph there is little pattern
+   for the representation to exploit.
 
    **What "densely connected" adds.** Take any bipartition of the qubits
-   and count how many graph edges cross it. On a dense graph with $n=100$
-   vertices there are 4,950 edges, and a balanced cut is crossed by about
-   2,500 of them. Every one of those is an entangling gate acting across
-   the cut, in every cost layer. Entanglement across every cut therefore
-   grows quickly in both the graph density and the QAOA depth $p$, and
-   bond dimension follows it exponentially.
+   and count how many graph edges cross it. On a dense random graph with
+   $n=100$ vertices, each pair joined with probability one half, there are
+   about 2,475 edges, and a balanced cut is crossed by about 1,250 of
+   them. Every one of those is an entangling gate acting across the cut,
+   in every cost layer. With connections this irregular, entanglement
+   across a cut grows quickly, and bond dimension follows it
+   exponentially. The edge count alone does not prove that: on the
+   complete graph, with all 4,950 edges, the QAOA state is unchanged by
+   swapping any two qubits, and no cut has a Schmidt rank above 51.
 
-   There is a second, more structural version of the same problem. A
-   matrix product state is a *chain*: its bonds sit between neighbouring
+   The ordering of the chain makes this worse. A matrix product state is a
+   *chain*: its bonds sit between neighboring
    sites in some chosen ordering. An edge between two distant sites in
    that ordering has to be carried along the whole path between them,
    inflating every bond it passes through. On a dense graph no ordering
@@ -413,21 +424,18 @@ whenever the state's entanglement structure isn't known to be limited.
    connectivity, showing up here as a simulation cost instead of a SWAP
    count.
 
-   **The honest qualification**, because "tensor networks and QAOA" is
-   not a settled no. At small depth, one or two layers, on a *sparse*
+   **A qualification**: "tensor networks and QAOA" is not a settled no. At small depth, one or two layers, on a *sparse*
    bounded-degree graph, tensor-network simulation of QAOA is a real and
    actively used technique, and it has been used to challenge quantum
    advantage claims. The conditions are low depth and bounded degree, and
-   both appear in the question's premise with the wrong values. "Densely
-   connected" is precisely the hypothesis that removes them.
+   "densely connected" removes the second outright.
 
-   The general test to carry away, which is what the analogy is teaching
-   rather than the particular verdict: for any circuit, ask how much
-   entanglement crosses a cut and how fast it grows with depth. If the
-   circuit was designed to generate entanglement, or if its interaction
-   graph is dense enough that every cut is crossed many times, then bond
-   dimension tracks that growth exponentially and the technique will not
-   help.
+   For any circuit, then, ask how much entanglement crosses a cut and how
+   fast it grows with depth. If the
+   circuit generates a lot of it, the bond dimension grows exponentially
+   in that amount and the technique will not help. A dense interaction
+   graph, with every cut crossed many times, is a strong warning sign of
+   that rather than a proof, as the complete-graph case shows.
 
    </details>
 
@@ -439,18 +447,9 @@ whenever the state's entanglement structure isn't known to be limited.
   connected tensors rather than one flat $2^n$-amplitude list,
   exploiting limited entanglement to use far fewer numbers when
   possible.
-- This is a principled tradeoff and not a general win. States with
+- The tradeoff is built in. States with
   near-maximal entanglement require bond dimensions that grow back
   toward the same exponential cost.
 - Works especially well for many real physical systems (condensed
   matter ground states with "area law" entanglement); offers no help for
   circuits specifically designed to generate high entanglement.
-
-## Back to Brute Force, With Noise
-
-<NextDiscovery>
-[Noise Simulation](/lessons/quantum-software/simulating-quantum-systems/noise-simulation) returns to state-vector-style
-simulation (density matrices, not tensor networks) to model what a
-noisy circuit's output looks like, reusing Advanced Topics in
-Quantum Mechanics' Kraus-channel machinery directly.
-</NextDiscovery>

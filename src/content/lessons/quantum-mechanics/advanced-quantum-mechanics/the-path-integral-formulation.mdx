@@ -1,7 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { euclideanFreePropagator } from "@/lib/quantum/pathIntegral";
-import { PathPhasorSum } from "@/components/visualizations/PathPhasorSum";
+import { PathFan, PathPhasorSum } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/advanced-quantum-mechanics/the-path-integral-formulation"
@@ -17,8 +17,7 @@ export const pathIntegrandFrames = [
     paramLabel: "",
     series: [
       {
-        label: "K_E(x_f,x_1;τ/2)·K_E(x_1,x_i;τ/2)",
-        color: "brand",
+        label: "K(3, x₁; τ/2)·K(x₁, −1; τ/2)",
         points: x1Values.map((x1) => ({
           x: x1,
           y: euclideanFreePropagator(xF, x1, halfTau) * euclideanFreePropagator(x1, xI, halfTau),
@@ -31,7 +30,7 @@ export const pathIntegrandFrames = [
 export const lessonMeta = {
   title: "The Path Integral Formulation (Introduction)",
   description:
-    "Feynman's alternative to the Schrödinger equation: sum a weight exp(-S/ħ) over every possible path, not just the classical one. Verified in Euclidean time: splitting one interval into two and summing over every intermediate position reproduces the exact free-particle propagator to 1 part in 10¹⁵.",
+    "Quantum mechanics as a sum over every path a particle could take.",
   course: "advanced-quantum-mechanics",
   module: "the-path-integral-formulation",
   order: 1,
@@ -39,48 +38,39 @@ export const lessonMeta = {
   estimatedMinutes: 35,
   prerequisites: ["quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition"],
   objectives: [
-    "State the path integral's central idea: sum over ALL paths, each weighted by exp(-S/ħ) or exp(iS/ħ)",
-    "Explain why this course uses Euclidean (imaginary) time rather than real time for its numerical example",
+    "State the path integral's central idea: sum over all paths, each weighted by $\\exp(iS/\\hbar)$ in real time or $\\exp(-S_E/\\hbar)$ in imaginary time",
+    "Explain why the numerical example uses Euclidean (imaginary) time rather than real time",
     "Verify the Chapman-Kolmogorov composition law numerically: splitting one time step into two and integrating over the intermediate position reproduces the exact propagator",
   ],
 };
 
-<LessonHook eyebrow="Every route at once, including the absurd ones">
-  Ask a quantum particle how it got from A to B and Feynman's answer is
-  every way imaginable, all at once: paths that zigzag, double back, and
-  wander off to the far side of the galaxy before returning in time.
+<LessonHook>
+  Ask how a quantum particle got from A to B and Feynman's answer is every
+  way imaginable, all at once: paths that zigzag, double back, or wander off
+  to the far side of the galaxy and still arrive on time.
 </LessonHook>
 
-## One language, used by every lesson before this
+## The amplitude to get from one point to another
 
-Every lesson before this one used the same language. There is a state,
-there is a Hamiltonian, and the <Term id="schrodinger-equation">Schrödinger equation</Term> says how the state
-changes from one instant to the next. Operators and <Term id="eigenvalue-eigenvector">eigenstates</Term> all hang
-off that framing.
+In the operator picture there is a state and a Hamiltonian, and the
+<Term id="schrodinger-equation">Schrödinger equation</Term> says how the state changes from
+one instant to the next. Operators and <Term id="eigenvalue-eigenvector">eigenstates</Term> all hang off that
+framing. Feynman's formulation never mentions a state evolving. It asks
+instead for the <Term id="amplitude">amplitude</Term> to end at $x_f$, given that the particle
+was at $x_i$, and answers with a sum over every conceivable path connecting
+the two points. The straight classical line has no special status in that
+sum. It contributes one term among infinitely many.
 
-Feynman's formulation asks a different question and never mentions a
-state evolving. Given that the particle was at $x_i$ and ended at $x_f$,
-what is the <Term id="amplitude">amplitude</Term> for the transition? The answer is a sum over every
-conceivable path connecting them, with the straight classical line
-carrying no special status: it contributes one term among infinitely
-many.
-
-The two formulations agree on every prediction. What differs is what each
-one makes obvious, and the classical limit is the clearest case: in the
+The two formulations agree on every prediction, but each makes different
+things easy to see. The clearest case is the classical limit: in the
 operator picture it takes work to see why macroscopic objects follow
-Newton's laws, and in the path integral it falls out of an interference
-argument you can sketch on a napkin.
+Newton's laws, while the path integral gets there from an interference
+argument you can sketch on a napkin. Feynman laid the groundwork in his
+1942 Princeton thesis and published the full method in 1948, building on a
+remark of Dirac's about the role of the classical action in quantum
+mechanics that had sat largely unused for a decade.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/b/bf/Richard_P._Feynman_Los_Alamos_ID_badge_photo.jpg"
-  alt="Richard Feynman's wartime identification badge photograph from Los Alamos National Laboratory, circa 1943-1947"
-  caption="Richard Feynman's Los Alamos identification badge, taken in the 1940s. He developed the sum-over-histories formulation shortly afterwards, building on a remark of Dirac's about the role of the classical action in quantum mechanics that had sat largely unused for a decade."
-  credit="Los Alamos National Laboratory"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Richard_P._Feynman_Los_Alamos_ID_badge_photo.jpg"
-  license="Attribution (LANL)"
-/>
-
-## A spinning clock hand for every path
+## Why paths near the classical one dominate
 
 Picture every route between two points laid out at once, and give each
 one a spinning clock hand: the hand's angle is set by that specific
@@ -93,157 +83,156 @@ Paths clustered near the one true classical trajectory, though, have
 nearly identical actions, so their hands point almost the same way and
 reinforce rather than cancel.
 
-That is the whole idea before any integral is written down. Probability
-comes from constructive interference among paths near the classical one
-and destructive interference washing out everything else. Notice what
-this explains: the classical trajectory is not selected by a law that
-forbids the others, it is what survives when the others cancel. Shrink
-$\hbar$ and the cancellation becomes more brutal, which is why large
-objects appear to follow one path exactly.
+So the amplitude comes mostly from constructive interference among paths near
+the classical one, while destructive interference washes out everything
+else. No law forbids the other paths. The classical trajectory is what
+survives when they cancel, and as $\hbar$ shrinks the cancellation gets
+more severe, which is why large objects appear to follow one path exactly.
 
-The panels below make that clock-hand picture concrete, though only
-illustratively: the left panel draws a batch of sample paths between two
-fixed endpoints, each one's "wiggliness" standing in for how different it
-is from the straight classical path, and colors every path by its
-resulting phase. The right panel takes those same phases as unit-length
-clock hands and adds them tip to tail, with the resultant arrow's length
-read off as the total amplitude. Drag the effective-$\hbar$ slider down
-and each path's phase gets amplified, sending the wilder paths' hands
-spinning off in nearly random directions that cancel almost completely;
-drag it up and those phases compress back toward the classical path's,
-so the hands line up and the resultant arrow grows, the same
-classical-limit argument stated in words above. (This is a simplified
-stand-in for the metaphor, not the lesson's real Euclidean path-integral
-computation, which the Worked Example below plots directly.)
+You can watch this happen with one family of paths, $x(t)=t+a\sin\pi t$,
+running from $x=0$ to $x=1$ in one unit of time: the classical straight
+line, $a=0$, with a single bulge of size $a$ added to it. With $m=1$ the
+action of each exceeds the classical action by $\pi^2a^2/4$, and that
+excess divided by $\hbar$ is the angle of the path's hand. Added tip to tail
+in order of $a$, the hands trace a curve with a nearly straight middle and a
+curl at each end, and the arrow from one end to the other is their sum, the
+amplitude up to a constant factor. Near $\hbar=1$ every path in the family
+counts. Drag $\hbar$ down: each end winds into a tighter curl that adds
+almost nothing, and the stretch that builds the arrow is left to the paths
+closest to the classical one.
 
 <PathPhasorSum />
 
-## Wick rotation, then a sum you can compute
+## Wick rotation and the discretized path sum
 
 ### The central idea
 
-The propagator $K(x_f,t_f;x_i,t_i)$, the amplitude for a particle to go
-from $x_i$ at time $t_i$ to $x_f$ at time $t_f$, is, in Feynman's
-formulation, a sum over *every conceivable path* connecting the two
-points, each weighted by $e^{iS[\text{path}]/\hbar}$, where $S$ is the
-classical action of that specific path, $S[x(t)]=\int_{t_i}^{t_f}L\,dt=\int_{t_i}^{t_f}\left(\tfrac12m\dot x^2-V(x)\right)dt$
-(the time integral of the Lagrangian, kinetic minus potential energy,
-evaluated along that one path from $x_i$ to $x_f$; not just the
-classical, least-action path: every path, however wild, contributes):
+The propagator $K(x_f,t_f;x_i,t_i)$ is the amplitude for a particle to go
+from $x_i$ at time $t_i$ to $x_f$ at time $t_f$. In Feynman's formulation it
+is a sum over *every conceivable path* connecting the two points:
 
 $$
 K(x_f,t_f;x_i,t_i) = \int\mathcal D[x(t)]\;e^{iS[x(t)]/\hbar}
 $$
 
-Nothing in the operator formalism resembles this, and yet the two are
-provably equivalent. This course states that equivalence rather than
-proving it in general; the numerical check further down verifies a
-specific consequence of it instead.
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$\mathcal D[x(t)]$</dt>
+<dd>says to sum over every path from $x_i$ to $x_f$, however wild, and not only the classical least-action one,</dd>
+<dt>$S[x(t)]$</dt>
+<dd>is the classical action of one path, $\int_{t_i}^{t_f}\left(\tfrac12m\dot x^2-V(x)\right)dt$, the time integral of its Lagrangian $L$ (kinetic minus potential energy),</dd>
+<dt>$e^{iS/\hbar}$</dt>
+<dd>is the weight that path carries, a number of size 1 whose angle is $S/\hbar$.</dd>
+</dl>
+</div>
 
-### Why this lesson uses Euclidean (imaginary) time
+The operator formalism has nothing that looks like this, yet the two are
+provably equivalent. We take that equivalence as given here and check one
+consequence of it numerically below.
+
+### Why use Euclidean (imaginary) time?
 
 The real-time weight $e^{iS/\hbar}$ is a pure phase: its magnitude
 never decays, making the "sum over paths" a delicate, oscillatory
-(Fresnel-type) integral that resists naive numerical grid integration
-without additional care (a regularization or stationary-phase technique
-beyond this course's scope). Substituting *imaginary* time,
-$\tau=it$ (a standard technique called **Wick rotation**, used
-throughout statistical mechanics and quantum field theory, not a
-simplification invented for this platform), turns the weight into
-$e^{-S_E/\hbar}$, a positive, exponentially decaying real Gaussian.
+(Fresnel-type) integral that resists naive numerical integration on a grid
+without a regularization or stationary-phase technique. Substituting
+*imaginary* time, $\tau=it$, a standard move called **Wick rotation** that is
+used throughout statistical mechanics and quantum field theory, turns the
+weight into $e^{-S_E/\hbar}$, where $S_E=\int\left(\tfrac12m\left(dx/d\tau\right)^2+V\right)d\tau$
+is the Euclidean action. The weight is then real, positive and
+exponentially decaying (a Gaussian for the free particle used here).
 That integrates numerically to high precision with no special handling,
-while leaving the sum-over-paths structure intact. The price is that
-phases become weights: in Euclidean time paths are suppressed rather than
-cancelled, so the interference story from the Intuition section survives
-as an analogy rather than as arithmetic. The classical path still
-dominates, for the related reason that it minimizes $S_E$ and so carries
-the largest weight.
+while leaving the sum-over-paths structure intact. In exchange, phases
+become weights: in Euclidean time paths are suppressed instead of
+canceled, so the clock-hand interference story above holds only as an
+analogy. A single path still dominates, for the related reason that it
+minimizes $S_E$ and so carries the largest weight. For the free particle
+here that is the classical straight line; with a potential it is the
+classical motion in the inverted potential $-V$, not the real-time
+trajectory.
 
 ### The free-particle Euclidean propagator
 
-For a free particle, the exact Euclidean propagator is:
+For a free particle the exact Euclidean propagator is a closed-form
+Gaussian:
 
 $$
 K_E(x_f,x_i;\tau) = \sqrt{\frac{m}{2\pi\hbar\tau}}\;\exp\!\left(-\frac{m(x_f-x_i)^2}{2\hbar\tau}\right)
 $$
 
-This is a closed-form Gaussian, computed directly by this platform's
-`euclideanFreePropagator`.
-
-### The discretized path sum, verified against the exact answer
+### Checking the path sum against the exact answer
 
 Splitting the interval $\tau$ into two halves and integrating over every
 possible intermediate position $x_1$:
 
 $$
-K_E(x_f,x_i;\tau) \overset{?}{=} \int_{-\infty}^\infty K_E(x_f,x_1;\tau/2)\,K_E(x_1,x_i;\tau/2)\;dx_1
+\begin{aligned}
+&K_E(x_f,x_i;\tau) \overset{?}{=} \\
+&\int_{-\infty}^\infty K_E(x_f,x_1;\tau/2)\,K_E(x_1,x_i;\tau/2)\;dx_1
+\end{aligned}
 $$
 
 is the **Chapman-Kolmogorov composition law**, a mathematical identity
 (equivalent to the Gaussian convolution theorem) that any correct
-path-sum formulation must satisfy. This platform's
-`discretizedTwoSlicePropagator` computes the right-hand side as a Riemann
-sum over a fine $x_1$ grid, which is a sum over every discretized
+path-sum formulation must satisfy. Computing the right-hand side as a
+Riemann sum over a fine $x_1$ grid is a sum over every discretized
 two-segment path, and it matches the exact left-hand side to a relative
 error around $10^{-15}$, machine precision, for every tested
 $(x_f,x_i,\tau)$.
 
-Two segments is the smallest nontrivial case of the real construction. A
-genuine path integral repeats the split $N$ times and takes $N\to\infty$,
-integrating over $N-1$ intermediate positions; the worked example below
-does the $N=2$ version and plots the integrand, so "sum over every
-intermediate position" becomes a curve rather than a phrase.
+Each of those two-segment paths carries the product of its two propagators as
+its weight. For $x_i=-1$, $x_f=3$ and $\tau=2$, with $m=\hbar=1$, they look
+like this:
 
-## Why the classical path wins for large objects
+<PathFan />
 
-The sum-over-paths picture makes one thing easy that the operator picture
-makes hard: why the classical path, the one satisfying $\delta S=0$,
-dominates for macroscopic objects. Paths near it have nearly equal
-actions, so their phases align and add. Paths far from it have actions
-that differ wildly between neighbours, so their phases scatter and
-cancel. Stationary action is not a separate principle here; it is the
-condition for a path to have neighbours that agree with it.
+Two segments is the smallest nontrivial case of the construction. The
+full path integral cuts $\tau$ into $N$ slices and takes $N\to\infty$,
+integrating over $N-1$ intermediate positions. The $N=2$ case is worked
+below, where the sum over every intermediate position becomes the area under
+a curve.
 
-The formulation also travels further than this course does. Path
-integrals are the standard language of quantum field theory, where
-Feynman diagrams are a bookkeeping scheme for terms in such a sum, and of
-statistical mechanics, where the Euclidean version below is not a
-computational trick but the partition function itself.
+## Path integrals in field theory and statistical mechanics
+
+Path integrals are the standard language of quantum field theory, where
+Feynman diagrams are a bookkeeping scheme for the terms in such a sum. In
+statistical mechanics, sum the Euclidean version over paths that end where
+they began and the result is the partition function itself.
 
 ## Splitting one time step into two
 
 **Verify the composition law numerically for $x_f=3,x_i=-1,\tau=2$
 ($m=\hbar=1$).**
 
-Exact: $K_E(3,-1;2)=\sqrt{1/4\pi}\exp(-16/4)\approx0.0051667$.
+Exact: $K_E(3,-1;2)=\sqrt{1/(4\pi)}\exp(-16/4)\approx0.0051667$.
 Discretized (splitting $\tau=2$ into two halves of $\tau/2=1$ each,
 integrating $x_1$ over $[-30,30]$ with 8000 steps): $\approx0.0051667$,
-matching to a relative difference of $\sim1.3\times10^{-15}$, the grid
-and step count this platform's test suite uses.
+matching to a relative difference of $\sim1.3\times10^{-15}$.
 
-One number in that sum is worth committing to before the plot appears.
-The integration runs over every real $x_1$, and that includes $x_1=-8$: a
-path that sprints eight units backwards past the start before doubling
-back to $x_f=3$. How much is such a path worth?
+Before looking at the plot, commit to an answer. Take $x_1=-8$, a path that
+runs seven units backwards past the start before doubling back to $x_f=3$.
+How much is such a path worth?
 
 <PredictBeforeReveal
-  question="Compared with the integrand's largest value, how much does the intermediate position x₁ = -8 contribute?"
+  question="Compared with the integrand's largest value, how much does the intermediate position $x_1=-8$ contribute?"
   options={[
-    { label: "About 7×10⁻³⁶ of it: tiny, but not zero", value: "tiny" },
-    { label: "A few percent of it, small but plottable", value: "percent" },
+    { label: "Not zero, but far too little to see on a plot", value: "tiny" },
+    { label: "A few percent of it, small but visible on a plot", value: "percent" },
     { label: "Exactly zero, since that path is not allowed", value: "zero" },
   ]}
   correctValue="tiny"
-  explanation="Both Gaussian legs get stretched at once: the exponent is -(x₁-1)² - 4, so relative to its peak the integrand at x₁ = -8 carries a factor exp(-81) ≈ 7×10⁻³⁶. Nothing in the path sum forbids that path. It is outweighed, which is a different statement, and the whole formulation turns on the difference."
+  explanation="Both Gaussian legs get stretched at once: the exponent is $-(x_1-1)^2-4$, so relative to its peak the integrand at $x_1=-8$ carries a factor $e^{-81}\approx7\times10^{-36}$. Nothing in the path sum forbids that path; it is only outweighed."
 />
 
-Here is the integrand plotted against $x_1$, the product of the two
-Gaussian propagators as the engine computes it:
+Here is the integrand, the product of the two Gaussian propagators, plotted
+against $x_1$:
 
 <ParametricCurve
   frames={pathIntegrandFrames}
-  sliderLabel="Intermediate position x₁ in the path-integral integrand"
-  ariaLabel="The path-integral integrand K_E(x_f,x_1;τ/2)·K_E(x_1,x_i;τ/2) plotted against the intermediate position x_1 from -8 to 8. It is a single symmetric bell centred on x_1 = 1, peaking at about 0.0029. By the endpoints themselves, x_1 = -1 and x_1 = 3, it has already dropped to about 0.000053, under two percent of the peak, and beyond about x_1 = ±4 it is flat against the axis at plot resolution without ever reaching zero."
+  xAxisLabel="intermediate position x₁"
+  yAxisLabel="integrand K(3, x₁; τ/2)·K(x₁, −1; τ/2)"
+  ariaLabel="The path-integral integrand K(3, x₁; τ/2)·K(x₁, −1; τ/2) plotted against the intermediate position x₁ from -8 to 8. It is a single symmetric bell centered on x₁ = 1, peaking at about 0.0029. By the endpoints themselves, x₁ = -1 and x₁ = 3, it has already dropped to about 0.000053, under two percent of the peak, and below about x₁ = -2 and above x₁ = 4 it is flat against the axis at plot resolution without ever reaching zero."
 />
 
 The peak sits at $x_1=1$, the straight-line midpoint between $x_i=-1$ and
@@ -252,33 +241,34 @@ curve falls away quickly on both sides: by $x_1=-1$ and $x_1=3$, the two
 endpoints themselves, it is down to $5.3\times10^{-5}$, under two percent
 of its peak.
 
-That is the computed version of the claim made in words above, that the
-classical path wins by weighting rather than by decree.
 Every $x_1$ is in the sum, including the $x_1=-8$ of the prediction above,
-worth $2\times10^{-38}$ against a peak of $2.9\times10^{-3}$. Its
-contribution is not zero; it is small. The classical answer emerges from
-weighting, not from exclusion, and that distinction is the entire content
-of the formulation.
+which is worth $2\times10^{-38}$ against a peak of $2.9\times10^{-3}$. The
+classical path dominates because it carries the most weight.
 
-## Euclidean time is standard, not a simplification
+<ChallengePrompt prompt="The composition law was checked here by splitting τ at the midpoint. Does the identity still hold for an uneven split, say τ/3 and 2τ/3, or was the equal split doing something special? If it holds, where does the integrand's peak move to?">
+  Chapman-Kolmogorov is stated for *any* intermediate time. Check whether
+  the two-Gaussian convolution used above depends on splitting
+  evenly, and then ask where a classical particle would be at time τ/3.
+</ChallengePrompt>
 
-<Callout type="note">
-**Thinking this lesson's Euclidean-time example is "the real path integral,
-simplified."** It's a standard technique (Wick rotation) used throughout
-physics, not a dumbed-down substitute. It IS, however, a deliberately
-chosen special case (free particle, imaginary time) rather than the
-fully general real-time, interacting-particle path integral, which is
+## What the free-particle Euclidean example leaves out
+
+<Callout type="mistake">
+**Thinking the Euclidean-time example is "the real path integral,
+simplified."** Wick rotation is a standard technique used throughout
+physics. The example is still a chosen special case, a free particle in
+imaginary time, and the general real-time path integral with interactions is
 far more mathematically involved.
 </Callout>
 
 <Callout type="mistake">
 **Assuming only the classical path contributes.** Every path contributes
-to the sum, including wild, non-classical ones. The discretized
-verification here literally integrates over every intermediate position
-$x_1$, not just the one lying on the classical straight-line trajectory.
+to the sum, including wild, non-classical ones. The two-slice check above
+integrates over every intermediate position $x_1$, far from the classical
+straight line as well as on it.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does Euclidean time turn the oscillatory weight $e^{iS/\hbar}$
    into a real, decaying $e^{-S_E/\hbar}$?
@@ -293,7 +283,11 @@ $x_1$, not just the one lying on the classical straight-line trajectory.
    and $\dot x=dx/dt=i\,dx/d\tau$:
 
    $$
-   S = \int\left(\tfrac12m\dot x^2 - V\right)dt = \int\left(-\tfrac12m\left(\frac{dx}{d\tau}\right)^2 - V\right)(-i\,d\tau) = i\int\left(\tfrac12m\left(\frac{dx}{d\tau}\right)^2 + V\right)d\tau
+   \begin{aligned}
+   S &= \int\left(\tfrac12m\dot x^2 - V\right)dt \\
+   &= \int\left(-\tfrac12m\left(\frac{dx}{d\tau}\right)^2 - V\right)(-i\,d\tau) \\
+   &= i\int\left(\tfrac12m\left(\frac{dx}{d\tau}\right)^2 + V\right)d\tau
+   \end{aligned}
    $$
 
    Calling that last integral the Euclidean action $S_E$, we have
@@ -303,29 +297,33 @@ $x_1$, not just the one lying on the classical straight-line trajectory.
    e^{iS/\hbar} = e^{i(iS_E)/\hbar} = e^{-S_E/\hbar}
    $$
 
-   The detail most worth noticing is inside $S_E$: the sign between
-   kinetic and potential has *flipped*. The Lagrangian $T-V$ has become
-   $T+V$, which is bounded below and non-negative for a confining
-   potential. That is why the exponential decays rather than growing, and
-   why the whole integral becomes well behaved. It is not that an
-   oscillation was damped; the integrand was replaced by a different, real
-   one.
+   Inside $S_E$ the sign between kinetic and potential has *flipped*. The
+   Lagrangian $T-V$ has become $T+V$, which is bounded below whenever $V$
+   is, and non-negative when $V\ge0$. That is why the exponential decays
+   rather than growing, and why the whole integral becomes well behaved. It
+   is not that an oscillation was damped; the integrand was replaced by a
+   different, real one.
 
-   Two consequences follow, and they are the reason Wick rotation is
-   standard practice rather than a trick.
+   Two consequences follow, and both are reasons Wick rotation is standard
+   practice.
 
-   The classical path changes role. In real time it is a point of
-   stationary phase, where neighbouring paths interfere constructively. In
-   Euclidean time it *minimizes* $S_E$ and so carries the largest weight
-   outright. The classical path still dominates, for a related but not
-   identical reason, which is why the lesson is careful to call the
-   interference story an analogy after this point.
+   First, the dominant path changes role. In real time the classical path is a
+   point of stationary phase, where neighboring paths interfere
+   constructively. In Euclidean time the path that matters most is the one
+   that *minimizes* $S_E$ and so carries the largest weight outright. For
+   the free particle that is the same straight line; with a potential it
+   obeys the classical equation of motion in the inverted potential $-V$,
+   so it is generally not the real-time trajectory. A single path still
+   dominates, for a related but not identical reason, which is why the
+   interference story is only an analogy in Euclidean time.
 
-   And $e^{-S_E/\hbar}$ is a Boltzmann factor with $\hbar$ where $k_BT$
-   would sit. That is not a resemblance: the Euclidean path integral over
-   a periodic imaginary-time interval *is* the partition function, which
-   is why quantum field theory and statistical mechanics share a
-   formalism.
+   Second, $e^{-S_E/\hbar}$ has the form of a Boltzmann factor, with $S_E$ in
+   the place of an energy. The link to statistical mechanics can be made
+   exact: the Euclidean path integral over paths that return to their
+   starting point after an imaginary time $\hbar/(k_BT)$, summed over that
+   point, *is* the partition function at temperature $T$. There the
+   temperature is set by the length of the interval, and this is why
+   quantum field theory and statistical mechanics share a formalism.
 
    </details>
 
@@ -341,32 +339,33 @@ $x_1$, not just the one lying on the classical straight-line trajectory.
    intermediate position $x_1$, propagate on from there, and sum over
    every $x_1$ the particle could have been at.
 
-   The necessity is that the propagator would otherwise not be
-   well-defined. "The amplitude to go from here to there in time $\tau$"
+   Without it the propagator would not be well-defined. "The amplitude to go
+   from here to there in time $\tau$"
    cannot depend on whether you chose to describe the journey in one step
    or two, any more than a distance depends on where you put the
    milestones. A formalism failing this would give different answers to
    the same physical question depending on an arbitrary bookkeeping
    choice.
 
-   For the path integral specifically the stake is higher than
-   consistency, because the identity is the *construction*, not a test
-   applied afterwards. A path integral is defined by splitting $\tau$ into
+   For the path integral there is more at stake, because the identity is how
+   the thing is *built*. A path integral is defined by splitting $\tau$ into
    $N$ slices, integrating over the $N-1$ intermediate positions, and
-   taking $N\to\infty$. If composition failed, each $N$ would give a
-   different number and there would be no limit to take. The $N=2$ check
-   in this lesson is the smallest nontrivial instance of the thing the
-   whole definition rests on.
+   taking $N\to\infty$. With exact propagators on each slice, composition
+   is what makes every $N$ return the same answer. Practical calculations
+   use an approximate short-time propagator, so different $N$ give
+   different numbers, and these must converge as $N\to\infty$ to a limit
+   that does compose. The $N=2$ check above is the smallest nontrivial
+   instance of that property.
 
-   One hypothesis is quiet and load-bearing: the integral runs over *all*
+   One hypothesis is easy to miss: the integral runs over *all*
    $x_1$, with no restriction and no weighting. In operator language that
    is the completeness relation $\int|x_1\rangle\langle x_1|\,dx_1=I$,
    inserted between the two halves of the evolution. Restrict the
    intermediate positions to anything less than the full line, for
    instance to a plausible-looking neighbourhood of the classical path,
-   and the identity fails: you would have inserted a projector instead of
-   the identity, which is a different physical situation, and one with a
-   name. It is what a which-path measurement does.
+   and the identity fails. You would have inserted a projector instead of
+   the identity, which describes a different experiment, one with a slit at
+   the halfway time.
 
    </details>
 
@@ -382,37 +381,36 @@ $x_1$, not just the one lying on the classical straight-line trajectory.
    velocity, so after half the elapsed time it has covered half the
    distance from $x_i=-1$ to $x_f=3$.
 
-   The sum does not select it, it *peaks* at it, and the peak's shape is
-   computable. Multiplying the two half-time propagators, the exponent is
+   The sum does not pick it out. It *peaks* there, and the shape of the peak
+   can be computed. Multiplying the two half-time propagators, the exponent
+   is
 
    $$
    -\frac{(3-x_1)^2 + (x_1+1)^2}{2} = -\left[(x_1-1)^2 + 4\right]
    $$
 
-   a Gaussian in $x_1$ centred at $1$, as expected, with standard
-   deviation $1/\sqrt2\approx0.71$. So the classical answer is the centre
+   a Gaussian in $x_1$ centered at $1$, as expected, with standard
+   deviation $1/\sqrt2\approx0.71$. So the classical answer is the center
    of the distribution, and the quantum content is entirely in its width.
 
-   That width is the whole difference between the two treatments, and it
-   is not decoration. Classical mechanics says the particle was at $x_1=1$
+   That width is the difference between the two treatments. Classical mechanics says the particle was at $x_1=1$
    and assigns zero to everywhere else. The path sum says every $x_1$
    contributes, with weight falling off over a scale set by $\hbar$ (in
    these units, order one). Shrink $\hbar$ and the Gaussian narrows toward
-   a spike at $x_1=1$, which is the classical limit arriving as a limit of
-   a distribution rather than as a separate law.
+   a spike at $x_1=1$, so the classical limit appears as the limit of a
+   distribution, with no separate law.
 
    Far-out paths are not excluded either, merely negligible. At
-   $x_1=-8$, nine units from the peak and roughly twelve standard
+   $x_1=-8$, nine units from the peak and about thirteen standard
    deviations out, the relative weight is $e^{-81}$, about $10^{-35}$. The
-   path that sprints eight units backwards before doubling back is in the
-   sum. It contributes nothing anyone could measure, and it contributes
-   for the same reason every other path does, rather than being ruled out
-   in advance.
+   path that runs seven units backwards before doubling back is in the sum
+   for the same reason every other path is. Nothing ruled it out in advance,
+   and nobody could measure what it adds.
 
    </details>
 
-4. This lesson's `discretizedTwoSlicePropagator` splits $\tau$ into only
-   TWO segments (one intermediate point). How would you expect the
+4. The worked example splits $\tau$ into only
+   two segments (one intermediate point). How would you expect the
    agreement with the exact answer to change if it split $\tau$ into many
    more segments instead: better, worse, or the same? Why?
 
@@ -420,7 +418,7 @@ $x_1$, not just the one lying on the classical straight-line trajectory.
    <summary>Answer</summary>
 
    For the free particle, the same in principle and slightly worse in
-   practice, and the reason matters more than the answer.
+   practice.
 
    The composition law is an exact identity here, not an approximation
    being refined. A convolution of two Gaussians is exactly a Gaussian, so
@@ -429,23 +427,24 @@ $x_1$, not just the one lying on the classical straight-line trajectory.
    already reported is floating-point noise, and there is no residual
    physics error underneath it to be improved on.
 
-   What more slices actually buy you is more numerical error. Each extra
+   More slices bring more numerical error. Each extra
    slice adds another integration, each performed as a Riemann sum over a
    finite range with a finite step, so truncation and discretization error
-   accumulate. The cost is worse than the accuracy: an $N$-slice
-   calculation is an $(N-1)$-dimensional integral, so a grid-based
-   evaluation becomes infeasible almost immediately, which is why real
-   path-integral calculations use Monte Carlo sampling rather than grids.
+   accumulate. The cost stays modest here, although an $N$-slice
+   calculation is formally an $(N-1)$-dimensional integral: the integrals
+   form a chain, so on a one-dimensional grid they are done one at a time
+   and the work grows linearly with $N$ (the grid must be fine enough to
+   resolve the narrower slice Gaussians). Monte Carlo sampling takes over
+   for many particles or dimensions, where the grid itself grows
+   exponentially.
 
-   The situation reverses the moment $V\neq0$, and this is the part worth
-   taking away. For an interacting system the short-time propagator used
+   The situation reverses the moment $V\neq0$. For an interacting system the short-time propagator used
    on each slice is itself only correct to leading order in the slice
    width, because the kinetic and potential terms do not commute. There
-   the $N\to\infty$ limit is doing real work, the error falls as $N$ rises,
-   and the number of slices is a convergence parameter to be pushed. The
-   free particle is the special case where every $N$ is already exact, so
-   this lesson's check verifies the arithmetic and the code rather than
-   the convergence of the limit.
+   the limit $N\to\infty$ is needed: the error falls as $N$ rises, and the
+   number of slices is a convergence parameter to be pushed. The free
+   particle is the special case where every $N$ is already exact, so the
+   check above tests the arithmetic and says nothing about convergence.
 
    </details>
 
@@ -456,25 +455,9 @@ $x_1$, not just the one lying on the classical straight-line trajectory.
 - The path integral computes the propagator as a sum over every possible
   path, each weighted by $e^{iS/\hbar}$, a fundamentally different
   starting point from the Schrödinger-equation/operator formalism.
-- This course uses Euclidean (imaginary) time specifically because it
-  turns the real-time formulation's oscillatory weight into a
-  numerically well-behaved decaying real Gaussian, a standard technique,
-  not a simplification unique to this platform.
+- Euclidean (imaginary) time turns the oscillatory weight of the real-time
+  formulation into a decaying real Gaussian that is well behaved
+  numerically.
 - The discretized two-segment path sum reproduces the exact free-particle
   propagator to $\sim10^{-15}$ relative error, a direct numerical
   confirmation of the Chapman-Kolmogorov composition law.
-
-## Does the split have to be even?
-
-<ChallengePrompt prompt="The composition law was checked here by splitting τ at the midpoint. Does the identity still hold for an uneven split, say τ/3 and 2τ/3, or was the equal split doing something special? If it holds, where does the integrand's peak move to?">
-  Chapman-Kolmogorov is stated for *any* intermediate time. Check whether
-  the two-Gaussian convolution this lesson used depends on splitting
-  evenly, and then ask where a classical particle would be at time τ/3.
-</ChallengePrompt>
-
-<NextDiscovery>
-  [Capstone: Operators, Paths, and What's Still Open](/lessons/quantum-mechanics/advanced-quantum-mechanics/capstone-operators-and-paths)
-  closes this course by connecting the operator and path-integral
-  perspectives and stating honestly what remains open in the foundations of
-  quantum mechanics.
-</NextDiscovery>

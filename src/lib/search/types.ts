@@ -1,6 +1,14 @@
 import type { Pillar } from "@/lib/content/types";
 
-export type SearchEntryType = "term" | "lesson" | "problem" | "simulator" | "course" | "track";
+export type SearchEntryType =
+  | "term"
+  | "lesson"
+  | "problem"
+  | "simulator"
+  | "course"
+  | "track"
+  | "page"
+  | "current";
 
 /** A single flat entry in the site-wide search index.
  *
@@ -30,6 +38,12 @@ export type SearchEntry = {
    */
   course?: string;
   /**
+   * The start of `description` with its math typeset (MathML), for the result
+   * row. Only where plain Unicode would have to show `^` or `_`. Written by
+   * `scripts/generate-search-index.mjs`, never matched against.
+   */
+  descriptionHtml?: string;
+  /**
    * A bounded, space-separated set of the terms this entry's *body* teaches —
    * section headings, bolded terms, `<Term>` links, learning objectives, the
    * hyphenated compounds physics writes, and a word apiece for notation a
@@ -37,8 +51,8 @@ export type SearchEntry = {
    * for how it is extracted, why it is a term set rather than the body, and
    * why problems deliberately have none.
    *
-   * Matched in a band strictly below description (`SCORE_KEYWORD_ONLY` in
-   * ./match.ts), so it can only ever add answers underneath the ones the
+   * Weighs less than title and description (`FIELD_STRENGTH` in
+   * ./lexicon.ts), so it can only ever add answers underneath the ones the
    * index already had. Optional, like `course`, so an index generated before
    * the field existed still parses and simply matches nothing extra.
    */
@@ -54,7 +68,7 @@ export type SearchEntry = {
    * is a whole word at the front of both titles, so before this field the
    * last tie-break decided them and that tie-break is alphabetical: `Delta`
    * beat `Notation`, and `Diffusion` beat the apostrophe in `Grover's`. The
-   * alphabet is not relevance, and the ten glossary entries added this sprint
+   * alphabet is not relevance, and a batch of ten new glossary entries
    * exposed it by landing on the wrong side of it twice.
    *
    * Two other signals were tried first and are recorded here so nobody
@@ -71,4 +85,9 @@ export type SearchEntry = {
    * Optional, so an index generated before the field existed still parses.
    */
   linkCount?: number;
+  /** Other names for this page, from ./alsoKnownAs.ts. Matched, never shown. */
+  alsoKnownAs?: string[];
+  /** Lessons and problems: how far above the lowest difficulty, up to 3, and
+   *  nothing on the lowest. Among equals the easier page comes first. */
+  level?: number;
 };

@@ -16,9 +16,9 @@
  *     algorithm has results a source read does not predict. An `aria-label`
  *     on a role-less `<div>` is discarded in full. A `<Link>` wrapping a
  *     figure, a heading and a paragraph is named by the concatenation of all
- *     three. A KaTeX formula is named by whatever text nodes the renderer
- *     left visible, which for `\alpha` is the single letter alpha and for a
- *     matrix is a run of digits with no structure. All three failures are
+ *     three. A formula is named by the text of its MathML elements, which
+ *     for `\alpha` is the single letter alpha and for a matrix is a run of
+ *     digits with no structure. All three failures are
  *     invisible in the markup and obvious in the AX tree.
  *  2. **Real key events** (`Input.dispatchKeyEvent`). Enumerating
  *     `a[href], button, [tabindex]` in DOM order is a guess at the tab order.
@@ -42,59 +42,31 @@
  *  - Tab walk: order, traps (focus that will not advance), and whether the
  *    focused element paints a visible indicator at all.
  *  - Reduced motion, emulated rather than read: no element may still be
- *    animating, and the canvas field must not be in the DOM.
+ *    animating, and no canvas may still be repainting.
  *  - Text-only resize to 200% (WCAG 1.4.4): no *content* may clip. A box that
  *    overflows is the cheap signal; whether a text run or a replaced element
  *    is actually outside the clip is the criterion, and the two disagree
  *    often enough that both are reported (see CLIP_PROBE).
  *
  * Usage:
- *   node scripts/audit/a11y.mjs [--routes "/a,/b"] [--width 1280]
+ *   node scripts/audit/a11y.mjs [--width 1280] (and the options of sweep.mjs)
  *                               [--theme dark|light] [--tabs 60]
  *                               [--checks keyboard,semantics,motion,resize]
  */
 import { pathToFileURL } from "node:url";
 
-import { launchChrome, Page } from "./cdp.mjs";
+import { absentByDesign, AUDIT_ROUTES, BASE, getArg, httpStatus, report, ROUTES, sweep } from "./sweep.mjs";
 
 const args = process.argv.slice(2);
-const getArg = (name, fallback) => {
-  const index = args.indexOf(`--${name}`);
-  return index === -1 ? fallback : args[index + 1];
-};
 const has = (name) => args.includes(`--${name}`);
 
-const BASE = (getArg("base", "http://localhost:3000") ?? "").replace(/\/+$/, "");
 const WIDTH = Number(getArg("width", "1280"));
 const THEME = getArg("theme", "dark");
 const TABS = Number(getArg("tabs", "70"));
 const CHECKS = new Set((getArg("checks", "semantics,keyboard,motion,resize") ?? "").split(","));
 const VERBOSE = has("verbose");
 
-/**
- * One route per *interaction* shape rather than per layout: the semantic and
- * keyboard checks below cost several seconds each, and the six pillar landing
- * pages differ compositionally without differing in a single control. Every
- * entry is drawn from `DEFAULT_ROUTES`, so `routeInventory.test.ts` proves
- * each one resolves to a real page — the 404 page passes an accessibility
- * audit even more convincingly than it passes a layout one.
- */
-export const A11Y_ROUTES = [
-  "/",
-  "/learn",
-  "/lessons",
-  "/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement",
-  "/problems",
-  "/problems/bell-state-outcome-probability",
-  "/simulators",
-  "/glossary",
-  "/map",
-  "/courses/quantum-gates-and-circuits",
-  "/apex",
-  "/about",
-];
-
-const ROUTES = (getArg("routes", A11Y_ROUTES.join(",")) ?? "").split(",");
+export const A11Y_ROUTES = AUDIT_ROUTES;
 
 // ---------------------------------------------------------------------------
 // In-page probes
@@ -260,6 +232,23 @@ const FOCUS_PROBE = String.raw`(() => {
       break;
     }
   }
+  // Or a child draws it: an SVG handle strokes its own circle, a map node styles
+  // a span. Whatever a child paints differently with focus gone is a ring.
+  if (!indicator && el.firstElementChild) {
+    const paint = () => [...el.querySelectorAll('*')].map((c) => {
+      const s = getComputedStyle(c);
+      return [s.stroke, s.strokeOpacity, s.strokeWidth, s.fill, s.outlineStyle, s.outlineColor, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine, s.opacity, s.visibility].join();
+    }).join(';');
+    // Mid-transition a style still reads as it was, so switch transitions off.
+    const still = document.head.appendChild(document.createElement('style'));
+    still.textContent = '*{transition:none !important}';
+    const focused = paint();
+    el.blur();
+    const blurred = paint();
+    el.focus();
+    still.remove();
+    if (focused !== blurred) indicator = 'descendant';
+  }
   const outlined = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
   const ringed = Boolean(indicator);
   return {
@@ -325,17 +314,14 @@ const MOTION_PROBE = String.raw`(() => {
  * Whether any canvas on the page is still repainting.
  *
  * A CSS media query cannot stop a `requestAnimationFrame` loop, so the
- * blanket `prefers-reduced-motion` block in globals.css §11 says nothing at
- * all about the field, the simulators, or any other canvas. And the presence
- * of a `<canvas>` element is not the question: `QuantumField` deliberately
- * paints exactly one static frame under reduced motion, on the grounds that a
- * still image of the physics is informative and a reader who asked for less
- * motion asked for less motion, not for less content. So the honest test is
- * whether the pixels change: hash each canvas now, wait, hash again.
+ * blanket `prefers-reduced-motion` block in globals.css says nothing at all
+ * about the simulators or any other canvas. And the presence of a `<canvas>`
+ * element is not the question: a still picture of the physics is informative.
+ * So the honest test is whether the pixels change: hash each canvas now,
+ * wait, hash again.
  *
- * ~1.6s of waiting, because the field's phone tier runs at a 33ms frame
- * interval and several regimes evolve slowly enough that two samples 200ms
- * apart could plausibly match by accident.
+ * ~1.6s of waiting, because a slow animation could give two samples 200ms
+ * apart that match by accident.
  */
 const CANVAS_STILLNESS_PROBE = String.raw`(async () => {
   ${HELPERS}
@@ -356,14 +342,9 @@ const CANVAS_STILLNESS_PROBE = String.raw`(async () => {
     }
   };
   // Wait for the page to stop settling before deciding whether it is moving.
-  // A static canvas legitimately repaints once after load: 'FieldRegimeSetter'
-  // publishes the page's pillar from an effect, so 'QuantumField' re-reads its
-  // colour ramp and repaints in the right hue a beat after hydration. That
-  // repaint lands somewhere between one and three seconds in depending on how
-  // busy the machine is, so a fixed delay cannot straddle it — a first version
-  // used 900ms and reported all twelve routes as animating, every one of them
-  // wrong. Poll until two consecutive samples agree instead, which is the
-  // definition of settled, and which a running loop can never satisfy.
+  // A still canvas may repaint once a few seconds in, after hydration or a
+  // theme change, so no fixed delay can straddle it. Poll until two consecutive
+  // samples agree, which a running loop can never satisfy.
   let before = canvases.map(hash);
   let settled = false;
   for (let i = 0; i < 12 && !settled; i++) {
@@ -375,9 +356,8 @@ const CANVAS_STILLNESS_PROBE = String.raw`(async () => {
   if (!settled) {
     return canvases.map((c) => ({ sel: describe(c), changed: true, before: 'never settled', after: 'still repainting after 4.8s' }));
   }
-  // Scroll between the two: scroll-linked motion is still motion, and the
-  // field reads scroll through a subscription rather than a media query, so a
-  // canvas that ignores time can still be driven by the wheel.
+  // Scroll between the two: a canvas that ignores time can still be driven by
+  // the wheel, and scroll-linked motion is still motion.
   window.scrollBy(0, 400);
   await new Promise((r) => setTimeout(r, 700));
   window.scrollBy(0, -400);
@@ -400,10 +380,8 @@ const CLIP_PROBE = String.raw`(() => {
   const clipped = [];
   // Three things clip on purpose and are not 1.4.4 failures:
   //
-  //  - the visually-hidden idiom (.sr-only, and KaTeX's own .katex-mathml,
-  //    which uses the same 1px-clip trick to keep MathML out of the visual
-  //    render while leaving it in the accessibility tree). Their whole job is
-  //    to have a 1px box around content that does not fit.
+  //  - the visually-hidden idiom (.sr-only). Its whole job is to have a 1px
+  //    box around content that does not fit.
   //  - line-clamp, which is a deliberate n-line preview with an ellipsis;
   //    it truncates at every text size, so it is a content decision rather
   //    than something 200% text broke.
@@ -446,7 +424,7 @@ const CLIP_PROBE = String.raw`(() => {
   //     trims it is the reason the glow reads as a lit panel rather than a
   //     halo hanging off one. Reported as 595px of box for 635px of content
   //     on both axes; the 40px was the glow, on purpose, at every text size.
-  //   - a transparent hit area. PillarLessonStrip grows its footnote link to
+  //   - a transparent hit area. a footnote link grows to
   //     44px with the '-my-3.5 py-3.5' padding-cancelled-by-margin trick, so
   //     the link's border box is 14px taller than its line box while its
   //     text is not, and the strip's own 'py-2.5' is 10px. 4px of empty
@@ -536,7 +514,7 @@ const CLIP_PROBE = String.raw`(() => {
         //
         // Without this, text inside a legitimately scrollable region had its
         // true unclamped page position measured against the *outer* element's
-        // edge. A wide equation inside .katex-display, which carries its own
+        // edge. A wide equation inside .eqx, which carries its own
         // overflow-x: auto and a keyboard tab stop, reported hundreds of
         // pixels of a "⟩" outside an ancestor panel. That number was not real,
         // and being the largest it also became worst, hiding the genuinely
@@ -601,30 +579,17 @@ const CLIP_PROBE = String.raw`(() => {
 // Paint contrast — the ground a reader actually gets
 // ---------------------------------------------------------------------------
 //
-// responsive.mjs composites the DOM background stack on a canvas, which is
-// correct as far as it goes and cannot go far enough on this site. Two of the
-// layers behind body text are not ancestors of it and never appear in that
-// walk:
-//
-//   .atmosphere   (globals.css §10, z-index -20) — two pillar-tinted radial
-//                   pools and a vertical density ramp, painted by PillarScope
-//   .field-canvas (z-index -10) — the animated environment, whose pixels are
-//                   whatever regimes.ts drew this frame
-//
-// Both are position: fixed siblings behind the whole page, so text sitting
-// on the page ground is read over --depth-0 *plus both of them*, and the
-// DOM-walking checker reports the ratio against --depth-0 alone.
-// compositedContrast.test.ts models the atmosphere analytically and models
-// the canvas not at all, because a rAF-driven canvas has no closed form.
+// responsive.mjs composites the DOM background stack on a canvas, which sees
+// only the ancestors of a text run. A picture, a canvas or a positioned layer
+// behind the words never appears in that walk.
 //
 // So: hide every glyph, photograph the page, and read the real pixels. What
 // comes back is the exact ground the reader's eye lands on, with no model in
 // the way — every layer, in paint order, at the frame that was on screen.
 //
-// The measurement is deliberately worst-case rather than average. A field
-// regime draws bright particles on a dark ground; averaging the box behind a
-// line of text would hide exactly the pixel where a glyph crosses a particle,
-// which is the pixel that decides whether the line is readable.
+// The measurement is deliberately worst-case rather than average: the pixel
+// where a glyph crosses a line or a bright mark decides whether it is readable,
+// and an average over the box would hide it.
 
 /** Makes every glyph transparent without moving a single box. */
 const HIDE_INK = String.raw`(() => {
@@ -1071,8 +1036,7 @@ async function walkTabOrder(page, limit) {
 /**
  * Every overlay the chrome can open, driven from the keyboard end to end.
  *
- * The contract `docs/DESIGN_SYSTEM.md` §9 states, and that `Navbar`'s
- * `TracksDropdown` is held up as the reference implementation of: a
+ * The contract, with `Dropdown` in `Navbar.tsx` as the reference: a
  * disclosure closes on Escape, and focus goes back to the control that opened
  * it rather than to `<body>`, which restarts the tab order at the top of the
  * document and is a keyboard dead end.
@@ -1165,8 +1129,10 @@ async function auditOverlays(page, route) {
   return findings;
 }
 
-async function auditRoute(page, route, report) {
-  const add = (level, kind, detail) => report.push({ route, level, kind, detail });
+async function auditRoute(page, { route }) {
+  const findings = [];
+  const add = (level, kind, detail) => findings.push({ route, level, kind, detail });
+  await setTheme(page, THEME);
 
   const { timedOut, skeleton } = await page.goto(`${BASE}${route}`);
   if (timedOut) {
@@ -1186,6 +1152,10 @@ async function auditRoute(page, route, report) {
       `the loading skeleton was still on screen after the settle (${skeleton}); every finding for this route is about the skeleton, not the page`
     );
   }
+
+  const status = await httpStatus(page);
+  if (absentByDesign(route, status)) return [{ route, level: "INFO", kind: "not-built", detail: "no sign-in is set up" }];
+  if (status >= 400) add("BLOCKER", "http-status", `HTTP ${status}: what was measured is the error page`);
 
   if (CHECKS.has("semantics")) {
     const dom = await page.eval(SEMANTICS_PROBE);
@@ -1262,11 +1232,8 @@ async function auditRoute(page, route, report) {
 
   if (CHECKS.has("paint")) {
     await page.goto(`${BASE}${route}`);
-    // Four scroll positions rather than one: the atmosphere and the canvas are
-    // both `position: fixed`, so the ground under a given paragraph changes
-    // completely as the page moves under them. The top of the page is also the
-    // least representative sample there is — it is where the pillar glow pool
-    // is densest and where the least content sits.
+    // Four scroll positions rather than one: the top of a page is where the
+    // least content sits.
     const height = await page.eval(`document.documentElement.scrollHeight - window.innerHeight`);
     for (const fraction of [0, 0.3, 0.6, 0.9]) {
       const y = Math.round(Math.max(0, height) * fraction);
@@ -1314,43 +1281,19 @@ async function auditRoute(page, route, report) {
       add("BLOCKER", "sideways-scroll-at-200pct-text", `scrollWidth ${c.scrollW} > ${c.vw}`);
     }
   }
+  return findings;
 }
 
 async function main() {
-  const chrome = await launchChrome({ port: 9334 });
-  const report = [];
-  try {
-    const page = await Page.open(chrome.port, { width: WIDTH, height: 900, mobile: WIDTH < 768 });
-    await setTheme(page, THEME);
-    for (const route of ROUTES) {
-      try {
-        await auditRoute(page, route, report);
-      } catch (err) {
-        report.push({ route, level: "BLOCKER", kind: "harness", detail: String(err.message ?? err) });
-      }
-      process.stderr.write(`  ${route} done\n`);
-    }
-    await page.close();
-  } finally {
-    await chrome.close();
-  }
-
-  const byKind = new Map();
-  for (const f of report) {
-    const key = `${f.level}/${f.kind}`;
-    if (!byKind.has(key)) byKind.set(key, []);
-    byKind.get(key).push(f);
-  }
-  console.log(`\n=== a11y audit: ${ROUTES.length} routes @ ${WIDTH}px, ${THEME} theme, checks=${[...CHECKS].join("+")} ===\n`);
-  for (const [key, list] of [...byKind.entries()].sort()) {
-    console.log(`${key}  (${list.length})`);
-    for (const f of list) console.log(`   ${f.route}\n         ${f.detail}`);
-    console.log("");
-  }
-  const blockers = report.filter((f) => f.level === "BLOCKER").length;
-  if (!report.length) console.log("no findings");
-  console.log(`blockers: ${blockers}`);
-  process.exit(blockers > 0 ? 1 : 0);
+  const jobs = ROUTES.map((route) => ({ route, size: { width: WIDTH, height: 900, mobile: WIDTH < 768 } }));
+  const results = await sweep(jobs, auditRoute);
+  const findings = results.flatMap((result, i) =>
+    result.error ? [{ route: jobs[i].route, level: "BLOCKER", kind: "harness", detail: result.error }] : result
+  );
+  process.exitCode = report(
+    `a11y audit: ${ROUTES.length} routes @ ${WIDTH}px, ${THEME} theme, checks=${[...CHECKS].join("+")}`,
+    findings
+  );
 }
 
 // Guarded for the same reason as `responsive.mjs`: `A11Y_ROUTES` is imported

@@ -35,25 +35,25 @@ export const whyOpticalTweezersWorkForNeutralAtoms: ConceptualProblem = {
     partialFeedback: "Good. Now name the mechanism rather than gesturing at it: what does the beam induce in the atom, and which feature of the beam does the atom then seek out?",
     modelAnswers: [
       "An ion trap pulls on a charge, and a neutral atom has no net charge for the field to grip, so the trap has nothing to act on. Optical tweezers instead use an induced dipole: tightly focused light polarizes the atom and pulls it toward the brightest point.",
-      "The atom is neutral, so an electric field exerts no net force on it. Tweezers work through the dipole force, using the intensity gradient of focused light to hold the atom where the light is most intense.",
+      "The atom is neutral, so a uniform electric field exerts no net force on it. Tweezers work through the dipole force, using the intensity gradient of focused light to hold the atom where the light is most intense.",
     ],
   },
   hints: [
     { text: "An ion trap's electric fields exert force on a net charge. Ask what this atom has in that department." },
-    { text: "A beam of light polarises the atom slightly. Ask what force that gives you, and which way it points." },
-    { text: "The atom is pulled toward the brightest point of the beam, at its focus." },
+    { text: "A beam of light polarizes the atom slightly. Ask what force that gives you, and which way it points." },
+    { text: "For light tuned below the atom's resonance, the atom is pulled toward the brightest point of the beam, at its focus." },
   ],
   solution: {
     steps: [
       { description: "An ion trap's electric fields exert force directly on a net electric charge, which is the whole basis of the confinement mechanism." },
-      { description: "A neutral atom carries no net charge, so an electric field exerts no net force on it the same way." },
-      { description: "Optical tweezers instead use a focused laser beam. The atom's induced electric dipole, caused by the light itself, interacts with the light's intensity gradient and is drawn toward the point of highest intensity. That is a different physical mechanism, suited to an uncharged particle." },
+      { description: "A neutral atom carries no net charge, so a uniform electric field exerts no net force on it." },
+      { description: "Optical tweezers instead use a focused laser beam. With the laser tuned below the atomic resonance (red detuned), the atom's induced electric dipole, caused by the light itself, interacts with the light's intensity gradient and is drawn toward the point of highest intensity. That is a different physical mechanism, suited to an uncharged particle." },
     ],
     finalAnswer: "A neutral atom has no net charge for an electric field to grip; optical tweezers instead use an induced-dipole interaction with focused light intensity to trap it.",
   },
   explanation: {
-    correctIdea: "This makes explicit why the trapped-ion lesson's mechanism does not transfer to neutral atoms, and what replaces it.",
-    whyCorrect: "An ion trap acts on charge, and a neutral atom presents none. A focused beam instead induces a dipole in the atom and draws it up the intensity gradient, so the handle is the atom's polarisability rather than its charge.",
+    correctIdea: "An ion trap's mechanism does not transfer to neutral atoms, and the induced-dipole force of focused red-detuned light replaces it.",
+    whyCorrect: "An ion trap acts on charge, and a neutral atom presents none. A focused beam instead induces a dipole in the atom and draws it up the intensity gradient, so the handle is the atom's polarizability rather than its charge.",
     whyWrong: ["Saying 'lasers are used instead of electric fields' without explaining why, namely charge versus no charge, misses the physical reasoning."],
   },
 };

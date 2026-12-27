@@ -40,7 +40,7 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
       {
         phrases: ["molecular", "ground state", "ground-state energy", "molecule", "chemistry"],
         missingFeedback:
-          "You have one example. Give the contrasting one: a computation people genuinely want the answer to.",
+          "You have one example. Give the contrasting one: a computation people want the answer to.",
       },
       {
         phrases: [
@@ -81,7 +81,7 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
     steps: [
       {
         description:
-          "Random circuit sampling is deliberately constructed to avoid both known efficient-classical-simulation loopholes (Gottesman-Knill/stabilizer structure and bounded bond-dimension growth), which places it high on the 'hard to classically simulate' axis.",
+          "Random circuit sampling is deliberately constructed to avoid both of the efficient-classical-simulation loopholes this curriculum derives (Gottesman-Knill/stabilizer structure and bounded bond-dimension growth), which places it high on the 'hard to classically simulate' axis.",
       },
       {
         description:

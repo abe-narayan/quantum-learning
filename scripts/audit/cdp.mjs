@@ -56,7 +56,47 @@ async function portIsBusy(port) {
   }
 }
 
+/**
+ * Several audits at once each used to start their own Chrome, half a gigabyte
+ * apiece. When shot.mjs's shared browser is up, a script gets a private context
+ * in it instead: its own storage, gone when the script ends. SQ_OWN_CHROME=1
+ * asks for a separate browser.
+ */
+export const SHARED_PORT = 9555;
+let shared = null;
+
+async function joinSharedBrowser() {
+  let version;
+  try {
+    const res = await fetch(`http://127.0.0.1:${SHARED_PORT}/json/version`, { signal: AbortSignal.timeout(1500) });
+    version = await res.json();
+  } catch {
+    return null;
+  }
+  const ws = new WebSocket(version.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.addEventListener("open", resolve, { once: true });
+    ws.addEventListener("error", reject, { once: true });
+  });
+  const browser = new Page(ws);
+  const { browserContextId } = await browser.send("Target.createBrowserContext", { disposeOnDetach: true });
+  return { browser, browserContextId };
+}
+
 export async function launchChrome({ port = 9333 } = {}) {
+  if (!process.env.SQ_OWN_CHROME) shared = await joinSharedBrowser().catch(() => null);
+  if (shared) {
+    const { browser, browserContextId } = shared;
+    return {
+      port: SHARED_PORT,
+      async close() {
+        await browser.send("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+        browser.ws.close();
+        shared = null;
+      },
+    };
+  }
+
   // Find a port nobody is on before spawning.
   //
   // The readiness poll below decides Chrome is up when `/json/version`
@@ -65,7 +105,7 @@ export async function launchChrome({ port = 9333 } = {}) {
   // command after that drove the other run's tabs: two audits interleaved and
   // reported plausible nonsense rather than failing. Each harness picks a
   // different default port, which is enough until two copies of the *same*
-  // harness run at once, which is routine when several agents work in
+  // harness run at once, which is routine when several processes work in
   // parallel.
   let chosen = port;
   for (let attempt = 0; attempt < 20 && (await portIsBusy(chosen)); attempt += 1) {
@@ -177,8 +217,17 @@ export class Page {
   }
 
   static async open(port, { width, height = 900, mobile = false, deviceScaleFactor = 1 } = {}) {
-    const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
-    const target = await res.json();
+    let target;
+    if (shared && port === SHARED_PORT) {
+      const { targetId } = await shared.browser.send("Target.createTarget", {
+        url: "about:blank",
+        browserContextId: shared.browserContextId,
+      });
+      target = { id: targetId, webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/page/${targetId}` };
+    } else {
+      const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
+      target = await res.json();
+    }
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
       ws.addEventListener("open", resolve, { once: true });
@@ -231,7 +280,7 @@ export class Page {
     // on every CDP frame for the rest of the run. That is self-amplifying: a
     // run that gets slow gets slower, and a 19-route sweep surfaced it as
     // `MaxListenersExceededWarning: 11 message listeners added to WebSocket`
-    // after stalling with several agents competing for the machine.
+    // after stalling with several processes competing for the machine.
     const loaded = new Promise((resolve) => {
       let timer;
       const done = (timedOut) => {
@@ -284,7 +333,7 @@ export class Page {
     // literal, and `\b` inside one is the BACKSPACE character (U+0008), not a
     // regex word boundary: the regex silently became `/^loading` followed by a
     // literal U+0008, which matched nothing, so the gate reported every route
-    // as ready. Same hazard CLAUDE.md records for shell heredocs, reached a
+    // as ready. Same hazard as editing through a shell heredoc, reached a
     // different way, and it fails exactly as quietly. A prefix match is
     // sufficient here and cannot be broken the same way.
     const probe = `(() => [...document.querySelectorAll('[role="status"]')]
@@ -369,8 +418,8 @@ export class Page {
    * thing a screen reader actually says, and the accname algorithm has
    * several results a source read does not predict: an `aria-label` on a
    * generic element is discarded entirely, a link wrapping a figure and three
-   * paragraphs is named by all of them concatenated, and KaTeX markup names
-   * itself from whatever text nodes it happened to leave visible.
+   * paragraphs is named by all of them concatenated, and MathML is named by
+   * the text of its elements.
    */
   async axTree() {
     await this.send("Accessibility.enable");

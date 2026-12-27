@@ -1,0 +1,379 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { accountsEnabled, emailEnabled, enabledProviders } from "@/lib/accounts/config";
+import {
+  COOKIES,
+  LOCAL_KEYS,
+  OWNER_CONFIRMS,
+  RETENTION,
+  SESSION_KEYS,
+  contactEmail,
+  type Kept,
+} from "@/lib/legal/facts";
+import { Contact, KeptTable, LegalPage, type LegalSection } from "@/lib/legal/LegalPage";
+import { buildPageMetadata } from "@/lib/pageMetadata";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy",
+  description: "What StudyQuantum keeps about you, who else handles it and how to delete it. No ads and no tracking.",
+  path: "/privacy",
+});
+
+const VERCEL = "https://vercel.com/legal/privacy-notice";
+const SUPABASE = "https://supabase.com/privacy";
+const RESEND = "https://resend.com/legal/privacy-policy";
+const GOOGLE = "https://policies.google.com/privacy";
+const GITHUB = "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
+
+const SIGN_IN_WITH = { google: { name: "Google", policy: GOOGLE }, github: { name: "GitHub", policy: GITHUB } };
+
+/** The daily cleanup removes what is older than the limit, so the longest stay is a day more. */
+const UNFINISHED = `within about ${RETENTION.unfinishedSignupDays + 1} days`;
+
+export default function PrivacyPage() {
+  const accounts = accountsEnabled();
+  const providers = enabledProviders();
+  const others = providers.filter((provider) => provider !== "email").map((provider) => SIGN_IN_WITH[provider]);
+  const otherNames = others.map((other) => other.name).join(" or ");
+  const signIn = [providers.includes("email") && "with a code sent to your email", otherNames && `with ${otherNames}`]
+    .filter(Boolean)
+    .join(", or ");
+  // Without it no email leaves the site, so nobody can be warned and no unused account is deleted.
+  const email = emailEnabled();
+  const written = (rows: Kept[]) => rows.filter((row) => accounts || !row.accountsOnly);
+
+  const sections: (LegalSection | false)[] = [
+    {
+      id: "short-version",
+      heading: "The short version",
+      body: accounts ? (
+        <ul>
+          <li>Everything on the site works without an account. Without one, your progress stays in your own browser.</li>
+          <li>
+            If you make an account, we keep your email address and your progress, so that they are the same on every
+            device{email ? " and we can send the emails you choose" : ""}.
+          </li>
+          <li>We never sell or share your data, and there is no advertising or tracking.</li>
+        </ul>
+      ) : (
+        <ul>
+          <li>This site has no accounts right now. What you do here is saved in your own browser.</li>
+          <li>We never sell or share your data, and there is no advertising or tracking.</li>
+          <li>The site sets no cookies.</li>
+        </ul>
+      ),
+    },
+    {
+      id: "who",
+      heading: "Who runs this site",
+      body: (
+        <>
+          <p>
+            StudyQuantum is made by Abe, a high school student. When this page says “we”, it means Abe. To ask about your
+            data, to report a problem or to complain:
+          </p>
+          <Contact />
+        </>
+      ),
+    },
+    {
+      id: "browser",
+      heading: "What your browser saves",
+      body: (
+        <>
+          <p>
+            Your progress and settings are saved in your browser’s own storage, on your device. Some browsers clear them
+            on their own if you haven’t visited for a while. On the <Link href="/progress">progress page</Link> you can
+            download a copy, restore it or delete it.
+          </p>
+          <p>These stay until you clear them:</p>
+          <KeptTable rows={written(LOCAL_KEYS)} label="Saved in your browser until you clear it" />
+          <p>These are forgotten when you close the tab:</p>
+          <KeptTable rows={written(SESSION_KEYS)} label="Saved until you close the tab" />
+          <p>
+            You may also see names starting with <code>quantumlearn:</code>. The site used that name before it was
+            renamed, and it copies those entries to the new names.
+          </p>
+          {accounts ? (
+            <p>
+              If you are signed in, your progress, notes, saved lessons and study settings are also copied to your account.
+              The list of recent lessons is not.
+            </p>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      id: "visiting",
+      heading: "When you visit",
+      body: (
+        <>
+          <p>
+            The site is hosted by Vercel. To send you a page, its servers get your IP address, your browser’s name and the
+            page you asked for, and they use them to block attacks. Vercel keeps these logs for as long as{" "}
+            <a href={VERCEL}>its privacy policy</a> says.
+          </p>
+          <p>
+            We add no analytics, tracking pixels or ads. The pictures, fonts and code all come from this site, so no other
+            company is told that you visited.
+          </p>
+        </>
+      ),
+    },
+    accounts && {
+      id: "accounts",
+      heading: "If you make an account",
+      body: (
+        <>
+          <p>
+            An account is 100% free, now and always. There is nothing to buy and no card is ever asked for. It keeps your
+            progress on every device{email ? ", shows your streak and progress, and sends the emails you choose" : " and shows your streak and progress"}.
+            You don’t need one to use the site, and making one needs an email address.
+          </p>
+          <h3>Your age</h3>
+          <p>
+            Before you can make one, we ask the month and year you were born. Your browser works out your age from them,
+            and the month and year are never sent or saved. If you are under 13, you can’t make an account. We don’t save
+            your answer; your browser keeps a cookie until you close it, so that the question isn’t asked again. If you
+            are 13 to 15, we keep a note that you are under 16 and don’t offer the email about new lessons.
+          </p>
+          <h3>What we keep</h3>
+          <ul>
+            <li>your email address, how you sign in, and when you last did</li>
+            <li>your time zone, so that your study days are counted correctly</li>
+            <li>
+              your progress and settings from the list above: lessons, problem answers, hints, notes, your one-sentence reasons,
+              saved lessons, study days, your weekly goal and finished courses and tracks
+            </li>
+            <li>a short summary of that progress, which the emails are written from</li>
+            <li>which emails you ticked, when you did and the words you agreed to, and every change since</li>
+            <li>whether you are under 16</li>
+            <li>a record of the emails we sent you</li>
+          </ul>
+          <p>
+            We never ask for your full birth date, real name, school, address, phone number, location, contacts or a
+            password. You sign in {signIn}.
+          </p>
+          {providers.includes("email") ? (
+            // The cleanup removes only sign-ups with no profile, never an existing account.
+            <p>If you ask for a code to make an account and never use it, your address is deleted {UNFINISHED}.</p>
+          ) : null}
+          {otherNames ? (
+            <p>
+              If you sign in with {otherNames}, we are told your email address and your account number there, and may also
+              be sent your name, your username and a link to your profile picture. Those are kept with your sign-in record,
+              and are in the file when you download your data. We don’t show or use them.
+            </p>
+          ) : null}
+          <h3>Cookies</h3>
+          <p>
+            Cookies are only used for accounts: to ask the age question, to sign you in and to keep you signed in. If you
+            don’t tick “Keep me signed in”, the sign-in cookies go when you close the browser. On the live site the sign-in
+            and age cookies the server sets start with <code>__Host-</code>. <code>sq_in</code> does not.
+          </p>
+          {/* The sign-in cookie of Google and GitHub is never set where neither is offered. */}
+          <KeptTable
+            rows={others.length ? COOKIES : COOKIES.filter((cookie) => cookie.name !== "sq_pkce")}
+            label="Cookies used for accounts"
+          />
+          <h3>Emails</h3>
+          {email ? (
+            <p>
+              We send a sign-in code when you ask for one, and a warning before an unused account is deleted. Every other
+              email, including one welcome message, waits until you tick a box, and has a link that turns it off without
+              signing in. If an email bounces or is marked as spam, we turn those emails off. There are no tracking pixels
+              or tracked links, and no email ever sells anything.
+            </p>
+          ) : (
+            <p>The site sends no email.</p>
+          )}
+        </>
+      ),
+    },
+    accounts && {
+      id: "why",
+      heading: "Why we use it",
+      body: (
+        <ul>
+          <li>To run your account and keep your progress in step across devices, because you asked for that.</li>
+          {email ? (
+            <>
+              <li>To send the emails you ticked, because you agreed to them. You can change your mind at any time.</li>
+              <li>To warn you before an unused account is deleted, so that nothing goes without notice.</li>
+            </>
+          ) : null}
+          <li>
+            To stop abuse. We count how often codes and reports are asked for, using a scrambled fingerprint of your IP
+            address or email address that changes every day. Our counter never stores the address itself. When you sign in
+            or stay signed in, your IP address is also passed to Supabase, which limits attempts by it and may keep it in
+            its logs.
+          </li>
+          <li>To do what the law requires.</li>
+        </ul>
+      ),
+    },
+    {
+      id: "reports",
+      heading: "Reporting a problem",
+      body: accounts ? (
+        <p>
+          The <Link href="/report">report form</Link> sends what you write, the page and section you were on, and the name
+          of your browser. It doesn’t ask for your name or email address, so please leave out personal details. The
+          report we store is deleted after {RETENTION.reportMonths} months. A copy may also be emailed to Abe.
+        </p>
+      ) : (
+        <p>
+          The <Link href="/report">report page</Link> turns what you write into a GitHub issue that you post yourself. It
+          will be public, and GitHub’s <a href={GITHUB}>privacy policy</a> applies to it.
+          {contactEmail() ? " You can email it to us instead, and we delete that email within 12 months." : null}
+        </p>
+      ),
+    },
+    {
+      id: "companies",
+      heading: "Companies that handle it",
+      body: (
+        <>
+        <ul>
+          <li>
+            <a href={VERCEL}>Vercel</a> hosts the site.
+          </li>
+          {accounts ? (
+            <>
+              <li>
+                <a href={SUPABASE}>Supabase</a> runs sign-in and the database where accounts are stored
+                {OWNER_CONFIRMS.databaseRegion ? `, in ${OWNER_CONFIRMS.databaseRegion}` : ""}.
+              </li>
+              {email ? (
+                <li>
+                  <a href={RESEND}>Resend</a> sends our emails, so it gets your email address and the message.
+                </li>
+              ) : null}
+              {others.map((other) => (
+                <li key={other.name}>
+                  <a href={other.policy}>{other.name}</a>, only if you choose to sign in with it.
+                </li>
+              ))}
+            </>
+          ) : (
+            <li>
+              <a href={GITHUB}>GitHub</a>, only if you post an issue there.
+            </li>
+          )}
+          {contactEmail() ? <li>The companies that carry and store our mail, if you email us.</li> : null}
+          </ul>
+          {accounts ? (
+            <p>
+              If you live in the European Union or the United Kingdom, your data may be sent to the United States and
+              other countries where these companies work.
+              {OWNER_CONFIRMS.transferClauses
+                ? ` The data processing terms of ${email ? "Supabase and Resend" : "Supabase"} include the standard contract clauses for this, and you can ask us for a copy.`
+                : ""}{" "}
+              Vercel says in <a href={VERCEL}>its privacy notice</a> that it is certified under the EU-U.S. Data Privacy
+              Framework.
+            </p>
+          ) : null}
+        </>
+      ),
+    },
+    accounts && {
+      id: "how-long",
+      heading: "How long we keep it",
+      body: (
+        <ul>
+          <li>
+            Your account and everything in it: until you delete it
+            {email ? `, or until it has gone unused for ${RETENTION.inactiveAccountMonths} months` : ""}.
+          </li>
+          <li>The email address from a sign-up that was never finished: deleted {UNFINISHED}.</li>
+          {email ? (
+            <>
+              <li>
+                An account nobody has used for {RETENTION.inactiveAccountMonths} months is deleted, and we email you at
+                least {RETENTION.inactiveWarningDays} days before that happens.
+              </li>
+              <li>The record of emails sent: {RETENTION.emailLogDays} days.</li>
+            </>
+          ) : null}
+          <li>Bug reports in our database: {RETENTION.reportMonths} months.</li>
+          <li>
+            The daily fingerprints used to stop abuse: deleted within about{" "}
+            {Math.ceil(RETENTION.rateLimitHours / 24) + 1} days.
+          </li>
+          <li>After you delete something, our providers may keep copies in their logs and backups for a while.</li>
+        </ul>
+      ),
+    },
+    {
+      id: "choices",
+      heading: "Your choices",
+      body: accounts ? (
+        <>
+          <p>
+            In your <Link href="/account">account settings</Link> you can change your time zone
+            {email ? " and email choices" : ""}, download everything stored in your account, and delete your account.
+            Deleting it removes it right away.
+          </p>
+          <p>
+            You can also ask us to show, correct or delete your data, to stop using it, or to give you a copy to take
+            elsewhere. We answer within one month.
+          </p>
+        </>
+      ) : (
+        <p>
+          What the site saves is on your own device. The <Link href="/progress">progress page</Link> downloads, restores
+          or deletes it, and clearing this site’s data in your browser removes it too.
+        </p>
+      ),
+    },
+    {
+      id: "signals",
+      heading: "Do Not Track and Global Privacy Control",
+      body: (
+        <p>
+          We don’t follow you across other sites, and no other company tracks you through this one, so these browser
+          signals don’t change anything here.
+        </p>
+      ),
+    },
+    accounts && {
+      id: "children",
+      heading: "Children and parents",
+      body: (
+        <p>
+          Anyone under 13 can use the whole site without an account. If we learn that an account belongs to someone under
+          13, we delete it. A parent can ask what we hold about their child and have it deleted.
+        </p>
+      ),
+    },
+    {
+      id: "complaints",
+      heading: "Complaints",
+      body: (
+        <p>
+          Tell us first, using the contact above. We reply within 30 days and tell you what we did. You can also complain
+          to the data protection authority where you live (in the United Kingdom, the Information Commissioner’s Office).
+        </p>
+      ),
+    },
+    {
+      id: "changes",
+      heading: "Changes to this page",
+      body: (
+        <p>
+          The date at the top changes when this page does.
+          {accounts ? " If something important changes for accounts, this page says what changed and from what date." : ""} The{" "}
+          <Link href="/terms">terms</Link> are a separate page.
+        </p>
+      ),
+    },
+  ];
+
+  return (
+    <LegalPage
+      title="Privacy"
+      lede="What the site keeps about you, who else handles it and how to delete it."
+      sections={sections.filter((section) => section !== false)}
+    />
+  );
+}

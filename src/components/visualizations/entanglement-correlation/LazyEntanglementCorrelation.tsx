@@ -9,7 +9,7 @@ const EntanglementCorrelation = dynamic(
   () => import("./EntanglementCorrelation").then((mod) => mod.EntanglementCorrelation),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="entanglement-correlation" variant="standard" />,
   }
 );
 
@@ -22,7 +22,7 @@ export function LazyEntanglementCorrelation() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <EntanglementCorrelation /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <EntanglementCorrelation /> : <SimulatorSkeleton name="entanglement-correlation" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

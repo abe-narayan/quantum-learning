@@ -24,8 +24,6 @@ export function eigenvaluesOfRealSymmetric2x2(M) {
 
 export const matrixAEigenvalues = eigenvaluesOfRealSymmetric2x2(matrixA);
 
-export const matrixASquared = matrixA.mul(matrixA);
-
 export const circuitInstructions = [
   { gate: "H", targets: [0] },
   { gate: "X", targets: [0] },
@@ -73,12 +71,11 @@ export function maxEntryDifference(M1, M2) {
 
 export const blockVsAMaxDiff = maxEntryDifference(topLeftBlock, matrixA);
 
-export const halfIdentity = new Matrix([
-  [new Complex(0.5, 0), Complex.ZERO],
-  [Complex.ZERO, new Complex(0.5, 0)],
-]);
-
-export const matrixASquaredMaxDiff = maxEntryDifference(matrixASquared, halfIdentity);
+export function scientific(value) {
+  const [mantissa, exponent] = value.toExponential(2).split("e");
+  const raised = [...exponent].map((c) => (c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c] ?? "")).join("");
+  return `${mantissa} × 10${raised}`;
+}
 
 export const psiSystem = [new Complex(Math.SQRT1_2, 0), new Complex(0, Math.SQRT1_2)];
 
@@ -88,19 +85,12 @@ export const outputState = blockEncodingCircuit(inputState);
 
 export const postSelectedAmplitudes = [outputState.amplitudes[0], outputState.amplitudes[1]];
 
-export const successProbability =
-  postSelectedAmplitudes[0].magnitudeSquared() + postSelectedAmplitudes[1].magnitudeSquared();
-
 export const aPsiDirect = matrixA.apply(psiSystem);
 
 export const postSelectionMaxDiff = Math.max(
   aPsiDirect[0].sub(postSelectedAmplitudes[0]).magnitude(),
   aPsiDirect[1].sub(postSelectedAmplitudes[1]).magnitude()
 );
-
-export const aPsiNormSquared = aPsiDirect[0].magnitudeSquared() + aPsiDirect[1].magnitudeSquared();
-
-export const successProbabilityRouteDiff = Math.abs(successProbability - aPsiNormSquared);
 
 export const extraTestStates = [
   { label: "|0⟩", amplitudes: [Complex.ONE, Complex.ZERO] },
@@ -118,7 +108,7 @@ export const extraSuccessProbabilities = extraTestStates.map((entry) => {
 export const lessonMeta = {
   title: "Block Encodings and Linear Combinations of Unitaries",
   description:
-    "Introduces block encodings, the modern universal input model for quantum linear algebra, and derives the linear-combination-of-unitaries (LCU) construction, verifying on a real two-qubit circuit that post-selecting an ancilla exactly reproduces an arbitrary bounded operator applied to the system register.",
+    "How to put a matrix that isn't unitary inside a larger circuit that is.",
   course: "algorithmic-frontiers",
   module: "block-encodings-and-linear-combinations-of-unitaries",
   order: 1,
@@ -126,43 +116,33 @@ export const lessonMeta = {
   estimatedMinutes: 65,
   prerequisites: ["quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization"],
   objectives: [
-    "Define a block encoding of a matrix A: a unitary U such that A = (bra 0 on ancilla) U (ket 0 on ancilla), up to a normalization factor",
-    "Construct the linear-combination-of-unitaries (LCU) technique explicitly: writing a target operator as A = sum_i alpha_i U_i for unitaries U_i, and implementing it via a PREPARE + SELECT + PREPARE-dagger circuit",
+    "Define a block encoding of a matrix $A$: a unitary $U$ such that $A = \\langle 0|\\,U\\,|0\\rangle$, with the bra and ket on the ancilla, up to a normalization factor",
+    "Construct the linear-combination-of-unitaries (LCU) technique explicitly: writing a target operator as $A = \\sum_i \\alpha_i U_i$ for unitaries $U_i$, and implementing it via a PREPARE + SELECT + $\\text{PREPARE}^\\dagger$ circuit",
     "Explain why block encodings are the modern 'universal input model' that Hamiltonian simulation, amplitude estimation, and linear-systems solving all now build on, replacing older, more specialized constructions",
   ],
   related: [
     {
       slug: "quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization",
-      note: "Trotterization simulates e^(-iHt) for one specific, already-unitary operator by chopping time into small commuting-ish steps; block encodings instead take an arbitrary, not-necessarily-unitary A and embed the whole thing, unapproximated, as a sub-block of a single bigger unitary, which is what lets Hamiltonian simulation itself later be re-derived as a special case (via quantum signal processing) rather than needing its own bespoke product-formula argument.",
+      note: "Trotterization simulates $e^{-iHt}$ for one specific, already-unitary operator by chopping time into small commuting-ish steps; block encodings instead take an arbitrary, not-necessarily-unitary A and embed the whole thing, unapproximated, as a sub-block of a single bigger unitary, which is what lets Hamiltonian simulation itself later be re-derived as a special case (via quantum signal processing) rather than needing its own bespoke product-formula argument.",
     },
   ],
 };
 
-<LessonHook eyebrow="Welcome to Apex">
-  A quantum computer can only ever run unitary operations natively. The
-  algorithms that matter most want to apply projectors, inverses, and
-  Green's functions, none of which are unitary. One idea, from roughly
-  2016–2019, dissolves that obstruction at once.
+<LessonHook>
+  A linear-systems solver has to apply $H^{-1}$ to a state, and $H^{-1}$ is
+  generally not unitary, while a quantum computer can only run unitary
+  operations natively. Block encoding, developed from about 2016 to 2019, gets
+  around this by putting a matrix like that into one corner of a unitary the
+  computer can run.
 </LessonHook>
 
-## The Idea That Reorganized the Field
+## Why non-unitary matrices need a block encoding
 
-APEX starts from the one idea that has reorganized quantum-algorithms research since roughly 2016–2019. Everything in the tracks below was building toward it: the postulates, the gate model and its headline algorithms, the hardware and compilation realities those algorithms run into, and the spectral and information theory of Quantum Mastery.
+[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization) simulated $e^{-iHt}$ by chopping time into $n$ small steps and applying each local piece of $H$ in sequence, paying a quantified $O(1/n)$ price in accuracy for every noncommuting pair of terms. That construction only ever produces a *unitary*, a time-evolution operator, because $e^{-iHt}$ is always unitary for Hermitian $H$. A great many quantum algorithms want to apply something that *isn't* unitary: a projector, a non-Hermitian matrix, a Green's function, a covariance matrix, the inverse $H^{-1}$. None of these can be applied directly.
 
-The immediately preceding lesson simulated $e^{-iHt}$ by chopping time into $n$ small steps and applying each local piece of $H$ in sequence, paying a quantified $O(1/n)$ price in accuracy for every noncommuting pair of terms. That construction is narrow in one specific way: it only ever produces a *unitary*, a time-evolution operator, because $e^{-iHt}$ is always unitary for Hermitian $H$. Enormous swaths of quantum algorithms, though, want to apply something that *isn't* unitary at all: a projector, a non-Hermitian matrix, a Green's function, a covariance matrix, the inverse $H^{-1}$ that a linear-systems solver needs. A quantum computer's native operations are all unitary, so none of these can be applied directly.
+The general answer is to embed an *arbitrary* matrix $A$ (not necessarily unitary, not necessarily Hermitian, not necessarily square in the fully general version) as a small corner of some bigger unitary $U$ that a quantum computer can run. Everything downstream (Hamiltonian simulation via quantum signal processing, quantum linear-systems solvers, amplitude-based algorithms, Gibbs-state preparation) is then algebra performed *on the block encoding itself*, and $A$ never has to be unitary.
 
-Block encoding is the general answer: embed an *arbitrary* matrix $A$ (not necessarily unitary, not necessarily Hermitian, not necessarily square in the fully general version) as a small corner of some bigger unitary $U$ that a quantum computer can run. Everything downstream (Hamiltonian simulation via quantum signal processing, quantum linear-systems solvers, amplitude-based algorithms, Gibbs-state preparation) is then just algebra performed *on the block encoding itself*, without ever needing $A$ to be unitary in the first place. This lesson builds the construction from scratch and verifies, numerically and exactly, that it does what it claims.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/b/b3/Professor_Andrew_Childs.jpg"
-  alt="Portrait photograph of quantum algorithms researcher Andrew Childs"
-  caption="Andrew Childs, whose work on linear combinations of unitaries (with Wiebe and others) turned 'embed a non-unitary matrix inside a bigger unitary' from a niche trick into the general block-encoding framework this lesson builds from scratch."
-  credit="SebastosOctavian / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Professor_Andrew_Childs.jpg"
-  license="CC BY-SA 4.0"
-/>
-
-## Burying a Matrix Inside a Unitary
+## Block encodings and the LCU construction
 
 ### What a block encoding is
 
@@ -170,10 +150,10 @@ Let $A$ be an $s\times s$ matrix with operator norm $\|A\|\leq1$ (a normalizatio
 
 <EquationReveal
   terms={[
-    { id: "U", symbol: "U", gloss: "The unitary a quantum computer can run, acting on both the system register and an ancilla register." },
-    { id: "A", symbol: "A", gloss: "The target matrix, not necessarily unitary, being embedded inside U." },
-    { id: "anc", symbol: "|0⟩_anc", gloss: "The ancilla register, post-selected on the all-zero state; that is the condition under which U's action reduces to A." },
-    { id: "I", symbol: "I_sys", gloss: "The identity on the system register. A acts there, untouched by the ancilla projection." },
+    { id: "U", symbol: "$U$", gloss: "the unitary a quantum computer can run, acting on both the system register and an ancilla register," },
+    { id: "A", symbol: "$A$", gloss: "the target matrix, not necessarily unitary, being embedded inside $U$," },
+    { id: "anc", symbol: "$|0\\rangle_{\\text{anc}}$", gloss: "the ancilla register, post-selected on the all-zero state; that is the condition under which $U$'s action reduces to $A$," },
+    { id: "I", symbol: "$I_{\\text{sys}}$", gloss: "the identity on the system register. $A$ acts there, untouched by the ancilla projection." },
   ]}
 >
 $$
@@ -194,24 +174,30 @@ where the three $*$ blocks are whatever they need to be to make $U$ unitary over
 Concretely, feed $U$ the state $|0\rangle_{\text{anc}}|\psi\rangle_{\text{sys}}$ for some system state $|\psi\rangle$, and expand $U$ in the ancilla's computational basis:
 
 $$
-U\big(|0\rangle_{\text{anc}}|\psi\rangle_{\text{sys}}\big) = |0\rangle_{\text{anc}}\big(A|\psi\rangle\big) + \sum_{k\neq0}|k\rangle_{\text{anc}}\big(B_k|\psi\rangle\big)
+\begin{aligned}
+U\big(|0\rangle_{\text{anc}}|\psi\rangle_{\text{sys}}\big) = {}&|0\rangle_{\text{anc}}\big(A|\psi\rangle\big) \\
+&+ \sum_{k\neq0}|k\rangle_{\text{anc}}\big(B_k|\psi\rangle\big)
+\end{aligned}
 $$
 
 for whatever operators $B_k$ the other blocks of $U$ happen to implement. Measuring the ancilla register: with probability $\|A|\psi\rangle\|^2$, the outcome is $0\cdots0$, and the system register is left, post-measurement, in the *normalized* state $A|\psi\rangle/\|A|\psi\rangle\|$. This is the entire operational meaning of a block encoding: **it applies $A$ to $|\psi\rangle$ probabilistically**, succeeding with probability $\|A|\psi\rangle\|^2$ and failing (leaving the system in some other, generally useless state) otherwise.
 
 <Callout type="note">
-That success probability can be small: for a generic $A$ and $\psi$, nothing guarantees $\|A|\psi\rangle\|^2$ is anywhere near $1$. This is the regime the *[Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification)* lesson's technique was built for: boosting a small "good outcome" probability toward $1$ using $O(1/\sqrt{p})$ repetitions instead of $O(1/p)$, by amplifying the same reflection structure. Applied to a block encoding specifically, this quadratic speedup in overcoming a small success probability is one of the main reasons block encodings, rather than some other input model, became the field's standard.
+That success probability can be small: for a generic $A$ and $\psi$, nothing guarantees $\|A|\psi\rangle\|^2$ is anywhere near $1$. Amplitude amplification, from *[Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification)*, was built for this regime. It boosts a small "good outcome" probability toward $1$ using $O(1/\sqrt{p})$ repetitions instead of $O(1/p)$, by amplifying the same reflection structure. Applied to a block encoding, where the ancilla flags success, it is the standard companion, provided the input state can be prepared again on demand.
 </Callout>
 
 ### Linear combinations of unitaries (LCU)
 
-Block encodings would be a curiosity without a systematic way to *build* one for a matrix you actually care about. The linear-combination-of-unitaries (LCU) technique does that, for any $A$ that can be written as a weighted sum of unitaries:
+You still need a way to *build* a block encoding for a matrix you care about. The linear-combination-of-unitaries (LCU) technique does this for any $A$ that can be written as a weighted sum of unitaries:
 
 $$
-A = \sum_{i=0}^{m-1}\alpha_iU_i, \qquad \alpha_i>0,\ U_i\text{ unitary}, \qquad \|\alpha\|_1=\sum_i\alpha_i.
+\begin{aligned}
+A &= \sum_{i=0}^{m-1}\alpha_iU_i, \quad \alpha_i>0,\ U_i\text{ unitary}, \\
+\|\alpha\|_1 &= \sum_i\alpha_i.
+\end{aligned}
 $$
 
-(Every Hermitian matrix admits such a decomposition, e.g. as a sum of Pauli strings with real coefficients, a fact used throughout quantum chemistry and condensed-matter Hamiltonian encodings. This covers an enormous class of operators in practice, not just a special case.)
+(Every Hermitian matrix admits such a decomposition, e.g. as a sum of Pauli strings with real coefficients, a fact used throughout quantum chemistry and condensed-matter Hamiltonian encodings. A minus sign in a coefficient is absorbed into the unitary.)
 
 LCU implements a block encoding of $A/\|\alpha\|_1$ with a three-part circuit on a system register plus a $\lceil\log_2m\rceil$-qubit ancilla register:
 
@@ -220,15 +206,35 @@ LCU implements a block encoding of $A/\|\alpha\|_1$ with a three-part circuit on
    \text{PREPARE}|0\rangle_{\text{anc}} = \sum_{i=0}^{m-1}\sqrt{\frac{\alpha_i}{\|\alpha\|_1}}\,|i\rangle_{\text{anc}} ,
    $$
    a state whose amplitudes are the square roots of the *normalized* coefficients $\alpha_i/\|\alpha\|_1$ (normalized so the state itself has norm $1$, as any physical state must).
-2. **SELECT.** Apply $U_i$ to the system register conditioned on the ancilla reading $|i\rangle$: $\text{SELECT} = \sum_i|i\rangle\langle i|_{\text{anc}}\otimes U_i$, a valid unitary operator on the combined register since each $U_i$ is unitary and the $|i\rangle\langle i|$ projectors are orthogonal.
+2. **SELECT.** Apply $U_i$ to the system register conditioned on the ancilla reading $|i\rangle$: $\text{SELECT} = \sum_i|i\rangle\langle i|_{\text{anc}}\otimes U_i$, with $U_i=I$ on any leftover ancilla basis states when $m$ is not a power of two: a valid unitary operator on the combined register since each $U_i$ is unitary and the $|i\rangle\langle i|$ projectors are orthogonal and sum to the identity.
 3. **PREPARE$^\dagger$.** Undo the ancilla preparation (any unitary's inverse is its conjugate transpose, always implementable in principle).
+
+Then measure the ancilla register. In the circuit, PREP is short for PREPARE, and each slashed wire stands for a whole register:
+
+<StaticCircuitDiagram
+  wires={[
+    { in: "|0⟩", register: "", name: "ancilla register", tag: "anc" },
+    { in: "|ψ⟩", register: "", name: "system register", tag: "sys" },
+  ]}
+  instructions={[
+    { gate: "BOX", targets: [0], label: "PREP" },
+    { gate: "BOX", targets: [0, 1], label: "SELECT" },
+    { gate: "BOX", targets: [0], label: "PREP†" },
+    { gate: "MEASURE", targets: [0] },
+  ]}
+  ariaLabel="The general LCU circuit: PREPARE on the ancilla register, SELECT on both registers, PREPARE-dagger on the ancilla register, then a measurement of the ancilla register"
+  caption="A reading of all zeros is success: the system register then holds A|ψ⟩ divided by its norm, with probability ‖A|ψ⟩‖² / ‖α‖₁². Any other reading is a failed attempt."
+/>
 
 <TheoremBox title="LCU implements a block encoding of A/‖α‖₁" provenance="derived">
 
 For $U=(\text{PREPARE}^\dagger\otimes I)\cdot\text{SELECT}\cdot(\text{PREPARE}\otimes I)$,
 
 $$
-\big(\langle0|_{\text{anc}}\otimes I\big)U\big(|0\rangle_{\text{anc}}\otimes I\big) = \frac{1}{\|\alpha\|_1}\sum_i\alpha_iU_i = \frac{A}{\|\alpha\|_1}.
+\begin{aligned}
+&\big(\langle0|_{\text{anc}}\otimes I\big)U\big(|0\rangle_{\text{anc}}\otimes I\big) \\
+&\qquad= \frac{1}{\|\alpha\|_1}\sum_i\alpha_iU_i = \frac{A}{\|\alpha\|_1}.
+\end{aligned}
 $$
 
 </TheoremBox>
@@ -236,163 +242,179 @@ $$
 **Proof.** Track $|0\rangle_{\text{anc}}|\psi\rangle_{\text{sys}}$ through the three stages.
 
 <DerivationSteps>
-<DerivationStep annotation="Apply PREPARE⊗I, then SELECT, to the input state.">
+<DerivationStep annotation="Apply $\text{PREPARE}\otimes I$, then SELECT, to the input state.">
 $$
-|0\rangle_{\text{anc}}|\psi\rangle \xrightarrow{\ \text{PREPARE}\otimes I\ } \sum_i\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}|i\rangle|\psi\rangle \xrightarrow{\ \text{SELECT}\ } \sum_i\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}|i\rangle\big(U_i|\psi\rangle\big)
+\begin{aligned}
+&|0\rangle_{\text{anc}}|\psi\rangle \\
+&\quad\xrightarrow{\ \text{PREPARE}\otimes I\ } \sum_i\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}|i\rangle|\psi\rangle \\
+&\quad\xrightarrow{\ \text{SELECT}\ } \sum_i\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}|i\rangle\big(U_i|\psi\rangle\big)
+\end{aligned}
 $$
 </DerivationStep>
-<DerivationStep annotation="Apply PREPARE†⊗I and project onto ⟨0|_anc. Since PREPARE|0⟩ = Σⱼ√(αⱼ/‖α‖₁)|j⟩, the adjoint gives ⟨0|PREPARE† = Σⱼ√(αⱼ/‖α‖₁)⟨j|, so orthonormality of the computational basis picks out ⟨0|PREPARE†|i⟩ = √(αᵢ/‖α‖₁): exactly one term per i, with nothing mixed in from the others.">
+<DerivationStep annotation="Apply $\text{PREPARE}^\dagger\otimes I$ and project onto $\langle0|$ on the ancilla. Since $\text{PREPARE}|0\rangle=\sum_j\sqrt{\alpha_j/\|\alpha\|_1}\,|j\rangle$, the adjoint gives $\langle0|\text{PREPARE}^\dagger=\sum_j\sqrt{\alpha_j/\|\alpha\|_1}\,\langle j|$, so orthonormality of the computational basis picks out $\langle0|\text{PREPARE}^\dagger|i\rangle=\sqrt{\alpha_i/\|\alpha\|_1}$: exactly one term per $i$, with nothing mixed in from the others.">
 $$
 \langle0|\text{PREPARE}^\dagger|i\rangle=\sqrt{\alpha_i/\|\alpha\|_1}
 $$
 </DerivationStep>
-<DerivationStep annotation="Multiply the two square-root factors (one from PREPARE, one from PREPARE†) and sum over i. The result is exactly A/‖α‖₁ applied to |ψ⟩.">
+<DerivationStep annotation="Multiply the two square-root factors (one from PREPARE, one from $\text{PREPARE}^\dagger$) and sum over $i$. The result is exactly $A/\|\alpha\|_1$ applied to $|\psi\rangle$.">
 $$
-\sum_i\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}\cdot\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}\,U_i|\psi\rangle = \sum_i\frac{\alpha_i}{\|\alpha\|_1}U_i|\psi\rangle = \frac{A}{\|\alpha\|_1}|\psi\rangle
+\begin{aligned}
+&\sum_i\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}\cdot\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}\,U_i|\psi\rangle \\
+&\quad= \sum_i\frac{\alpha_i}{\|\alpha\|_1}U_i|\psi\rangle = \frac{A}{\|\alpha\|_1}|\psi\rangle
+\end{aligned}
 $$
 </DerivationStep>
 </DerivationSteps>
 
-That is a block encoding of $A/\|\alpha\|_1$, exactly, by the definition above. When $\|\alpha\|_1=1$ (as in the worked example below), $U$ block-encodes $A$ itself with no extra rescaling.
+That is a block encoding of $A/\|\alpha\|_1$ by the definition above. When $\|\alpha\|_1=1$ (as in the worked example below), $U$ block-encodes $A$ itself with no extra rescaling.
 
 <ResearchConnection
   title="Where PREPARE–SELECT–PREPARE† comes from"
-  source="Childs & Wiebe, Quantum Information and Computation 12, 901 (2012) (arXiv:1202.5822)"
+  source="Childs & Wiebe, Quantum Inf. Comput. 12, 901 (2012)"
   url="https://arxiv.org/abs/1202.5822"
 >
-  The paper that introduced the linear-combination-of-unitaries
-  construction, in its original setting: simulating $e^{-iHt}$ with a
-  multi-product formula, a weighted sum of several Trotter-Suzuki
-  product formulas whose leading error terms cancel, rather than a
-  single product. Summing a truncated Taylor series or a Chebyshev
-  series with the same primitive came a few years later. Read it for the $\|\alpha\|_1$
-  normalization specifically. That factor is the whole cost of the
-  technique, and the paper is direct about it: the success probability
-  degrades as $1/\|\alpha\|_1^2$, so an $A$ whose decomposition has many
-  comparably-sized terms is expensive to block-encode even though the
-  construction always works.
+  This paper brought linear combinations of unitaries into Hamiltonian
+  simulation. It approximates $e^{-iHt}$ with a multi-product formula, a
+  weighted sum of several Trotter-Suzuki product formulas whose leading
+  error terms cancel. Its main circuit adds the unitaries in pairs, one
+  ancilla qubit at a time, so that some failures can be repaired. An appendix
+  shows that a single preparation with amplitudes proportional to
+  $\sqrt{|\alpha_i|}$, the circuit above, gives the largest success
+  probability within a broad class of protocols, and that probability
+  carries the factor $1/\|\alpha\|_1^2$. Summing a truncated Taylor or
+  Chebyshev series with the same primitive came a few years later, and so
+  did the general block-encoding framework, with Low and Chuang's "standard
+  form" and the work built on it.
 </ResearchConnection>
 
 <Callout type="warning">
-**The $\ell_1$ norm is where LCU's cost hides.** The construction above
+**The $\ell_1$ norm sets LCU's cost.** The construction above
 block-encodes $A/\|\alpha\|_1$, not $A$, and every downstream algorithm
 pays for that rescaling: a matrix written as a sum of $m$ Pauli terms
 with comparable coefficients has $\|\alpha\|_1$ growing with $m$, which
 shrinks the encoded block by that factor and the success probability by
 its *square*: post-selection succeeds with probability
 $\|A|\psi\rangle\|^2/\|\alpha\|_1^2$, because $\|\alpha\|_1$ divides an
-amplitude and the probability is that amplitude squared. Doubling the
-number of comparable terms therefore costs a factor of four, not two,
-and it is why the paper above states the degradation as
-$1/\|\alpha\|_1^2$. For a molecular Hamiltonian with $O(n^4)$ terms this is not
-a rounding error, and reducing $\|\alpha\|_1$ by finding a better
+amplitude and the probability is that amplitude squared. Doubling
+$\|\alpha\|_1$ while $\|A|\psi\rangle\|$ stays the same therefore costs a
+factor of four, not two, which is why the paper above has
+$1/\|\alpha\|_1^2$ in its success probability. (Adding terms usually changes
+$A|\psi\rangle$ too, so the net loss depends on both.) For a molecular Hamiltonian with $O(n^4)$ terms this is a
+large factor, and reducing $\|\alpha\|_1$ by finding a better
 decomposition (factorized, tensor-hypercontracted, or otherwise) is an
-active research problem in its own right, not a preprocessing detail.
+active research problem in its own right.
 </Callout>
 
-## SELECT and PREPARE Know Nothing About Physics
+## Why the circuit works for any A
 
-Nothing about SELECT or PREPARE "knows" what $A$ means physically: the whole construction is pure linear algebra, indexing a menu of unitaries by an ancilla and taking a coherent, not classical, weighted combination of running them. The coherence is the entire point: SELECT is applied to a *superposition* of ancilla values, so the system register ends up in a superposition of $U_0|\psi\rangle,U_1|\psi\rangle,\dots$ with relative phases and amplitudes intact, which is what lets PREPARE$^\dagger$ interfere those branches back together into $A|\psi\rangle$ on the $|0\rangle_{\text{anc}}$ branch. Measuring the ancilla in the computational basis at the end is what forces a choice between "the interference worked" ($|0\rangle$, system left with $A|\psi\rangle$) and "it didn't" (any other outcome, system left with some other combination the derivation above doesn't determine and doesn't need to).
+SELECT and PREPARE carry no information about what $A$ means physically. The construction is linear algebra: the ancilla indexes a list of unitaries, and the circuit takes a coherent weighted combination of running them. Coherence is what makes it work. SELECT is applied to a *superposition* of ancilla values, so the system register ends up in a superposition of $U_0|\psi\rangle,U_1|\psi\rangle,\dots$ with relative phases and amplitudes intact, and PREPARE$^\dagger$ can then interfere those branches back together into $A|\psi\rangle$ on the $|0\rangle_{\text{anc}}$ branch. Measuring the ancilla in the computational basis at the end separates the outcome where the interference worked ($|0\rangle$, system left with $A|\psi\rangle$) from every other outcome, where the system is left with some other combination that the derivation above doesn't determine and doesn't need to.
 
-## From "I Have a Matrix" to "I Have a Circuit"
+## Block encodings as the input model for quantum linear algebra
 
-<InsightBlock>
-  Block encodings turn "I have a matrix" into "I have a circuit": the
-  translation step that every later Apex construction (QSP, QSVT,
-  amplitude estimation, linear-systems solving) is built on top of.
-</InsightBlock>
+Block encodings are now the standard *input model* underlying essentially the entire modern quantum-algorithms literature for linear-algebra-flavored problems. Rather than each paper inventing its own bespoke circuit for its own specific matrix, the field has converged on a two-step separation of concerns: (1) show that a block encoding of whatever operator you care about can be built (LCU is one way; there are others, like sparse-access oracles), then (2) invoke a *generic* algorithm (most importantly Quantum Signal Processing and its generalization, the Quantum Singular Value Transformation, QSVT) that takes any block encoding as a black box and applies an essentially arbitrary polynomial transformation to the singular values of the encoded matrix. Hamiltonian simulation, quantum linear-systems solvers (the QSVT-based successors to HHL, which itself was built on phase estimation), several quantum-machine-learning proposals, and Gibbs-state preparation are all, as of the mid-2020s, phrased as "assume a block encoding of $X$, then apply QSVT with polynomial $p$" rather than as separately engineered circuits. Step (1) most often reduces to the PREPARE–SELECT–PREPARE$^\dagger$ construction above, and step (2) is the subject of [Quantum Signal Processing](/lessons/apex/algorithmic-frontiers/quantum-signal-processing).
 
-Block encodings are now the standard *input model* underlying essentially the entire modern quantum-algorithms literature for linear-algebra-flavored problems. Rather than each paper inventing its own bespoke circuit for its own specific matrix, the field has converged on a two-step separation of concerns: (1) show that a block encoding of whatever operator you care about can be built (LCU is one way; there are others, like sparse-access oracles), then (2) invoke a *generic* algorithm (most importantly Quantum Signal Processing and its generalization, the Quantum Singular Value Transformation, QSVT) that takes any block encoding as a black box and applies an essentially arbitrary polynomial transformation to the singular values of the encoded matrix. Hamiltonian simulation, quantum linear-systems solvers (HHL and its more modern QSVT-based successors), several quantum-machine-learning proposals, and Gibbs-state preparation are all, as of the mid-2020s, phrased as "assume a block encoding of $X$, then apply QSVT with polynomial $p$" rather than as separately engineered circuits. This lesson's PREPARE–SELECT–PREPARE$^\dagger$ construction is the concrete mechanism that step (1) most often reduces to, and is the direct prerequisite for this course's own upcoming *Quantum Signal Processing* lesson, which is step (2).
+## Block-encoding (X+Z)/2 by hand
 
-## Block-Encoding (X+Z)/2 by Hand
+Take $A=\dfrac{X+Z}{2}$, a real, Hermitian, non-unitary $2\times2$ matrix. LCU block-encodes it with $U_0=X,\ U_1=Z,\ \alpha_0=\alpha_1=\tfrac12$ (so $\|\alpha\|_1=1$).
 
-**A fully worked case: $A=\dfrac{X+Z}{2}$, a real, Hermitian, non-unitary $2\times2$ matrix, block-encoded via LCU with $U_0=X,\ U_1=Z,\ \alpha_0=\alpha_1=\tfrac12$ (so $\|\alpha\|_1=1$), built and checked with this platform's own `Matrix`, `Complex`, `StateVector`, and gate-application functions.**
+<MatrixGrid matrix={matrixA} basis={["0", "1"]} label="$A = (X + Z)/2$" ariaLabel="The 2x2 matrix A = (X+Z)/2, with entries 0.5, 0.5, 0.5, -0.5" />
 
-<MatrixGrid matrix={matrixA} label="A = (X + Z) / 2" ariaLabel="The 2x2 matrix A = (X+Z)/2, with entries 0.5, 0.5, 0.5, -0.5" />
-
-**Checking $\|A\|\leq1$.** $A$ is real and symmetric, so its eigenvalues are computed directly from the standard $2\times2$ formula (no numerical eigensolver needed):
+**Checking $\|A\|\leq1$.** $A$ is real and symmetric, so its eigenvalues follow from the standard $2\times2$ formula:
 
 $$
-\lambda_\pm = \frac{a+d}{2}\pm\sqrt{\Big(\frac{a-d}{2}\Big)^2+b^2} = 0\pm\sqrt{0.5^2+0.5^2} = \pm\frac{1}{\sqrt2}\approx\pm0.707107,
+\begin{aligned}
+\lambda_\pm &= \frac{a+d}{2}\pm\sqrt{\Big(\frac{a-d}{2}\Big)^2+b^2} \\
+&= 0\pm\sqrt{0.5^2+0.5^2} \\
+&= \pm\frac{1}{\sqrt2}\approx\pm0.707107,
+\end{aligned}
 $$
 
-computed directly from $A$'s actual entries ($a=0.5,\,d=-0.5,\,b=0.5$, read off the matrix above). The `eigenvaluesOfRealSymmetric2x2` helper returns $\lambda_+=$ {matrixAEigenvalues[0].toFixed(6)} and $\lambda_-=$ {matrixAEigenvalues[1].toFixed(6)} (`matrixAEigenvalues`), both inside $[-1,1]$, so $\|A\|=\max|\lambda_\pm|\leq1$ as required.
+with $a=0.5,\,d=-0.5,\,b=0.5$ read off the matrix above. Both eigenvalues, $\lambda_+=$ {matrixAEigenvalues[0].toFixed(6)} and $\lambda_-=$ {matrixAEigenvalues[1].toFixed(6).replace("-", "−")}, lie inside $[-1,1]$, so $\|A\|=\max|\lambda_\pm|\leq1$ as required.
 
 **PREPARE.** With $\alpha_0=\alpha_1=\tfrac12$, $\sqrt{\alpha_i/\|\alpha\|_1}=\sqrt{1/2}$ for both $i$, so PREPARE is a single Hadamard on the one ancilla qubit ($\lceil\log_22\rceil=1$ qubit suffices): $H|0\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$, matching the required amplitudes exactly.
 
-**SELECT.** SELECT must apply $X$ to the system qubit when the ancilla reads $|0\rangle$, and $Z$ when it reads $|1\rangle$. This platform's `applyControlledGate`/`applyCZ`/`applyCNOT` fire when the *control* qubit is $|1\rangle$, which directly gives the $i=1$ branch as a plain controlled-$Z$ (`CZ`). The $i=0$ branch needs the opposite polarity, built with the standard "anti-control" trick: conjugating the ancilla with $X$ before and after a normal controlled-$X$ (`CNOT`) relabels which physical ancilla value the controlled gate reacts to, so `X`–`CNOT`–`X` fires exactly when the *original*, unflipped ancilla was $|0\rangle$. **PREPARE$^\dagger$** is another Hadamard, since $H^\dagger=H$.
+**SELECT.** SELECT must apply $X$ to the system qubit when the ancilla reads $|0\rangle$, and $Z$ when it reads $|1\rangle$. A controlled gate fires when the *control* qubit is $|1\rangle$, which directly gives the $i=1$ branch as a plain controlled-$Z$ (CZ). The $i=0$ branch needs the opposite polarity, built with the standard "anti-control" trick: conjugating the ancilla with $X$ before and after a normal controlled-$X$ (CNOT) relabels which physical ancilla value the controlled gate reacts to, so X–CNOT–X fires exactly when the *original*, unflipped ancilla was $|0\rangle$. **PREPARE$^\dagger$** is another Hadamard, since $H^\dagger=H$.
 
-The full circuit is six gates on two qubits (qubit $0$ = ancilla, qubit $1$ = system):
+The full circuit is six gates on two qubits. The top wire is the ancilla (qubit $0$) and the bottom wire is the system (qubit $1$):
 
 <StaticCircuitDiagram
-  numQubits={2}
+  wires={[
+    { in: "|0⟩", name: "ancilla" },
+    { in: "|ψ⟩", name: "system" },
+  ]}
   instructions={circuitInstructions}
-  ariaLabel="Two-qubit circuit for the LCU block encoding of A=(X+Z)/2: Hadamard on the ancilla (PREPARE), then X-CNOT-X implementing an anti-control X on the system (the SELECT branch for U_0=X when the ancilla is 0), then a CZ (the SELECT branch for U_1=Z when the ancilla is 1), then a final Hadamard on the ancilla (PREPARE-dagger)"
+  stages={[
+    { name: "PREPARE", from: 0, to: 1 },
+    { name: "SELECT", from: 1, to: 5 },
+    { name: "PREPARE†", from: 5, to: 6 },
+  ]}
+  ariaLabel="Two-qubit circuit for the LCU block encoding of A=(X+Z)/2: Hadamard on the ancilla (PREPARE), then X-CNOT-X implementing an anti-control X on the system (the SELECT branch for U₀=X when the ancilla is 0), then a CZ (the SELECT branch for U₁=Z when the ancilla is 1), then a final Hadamard on the ancilla (PREPARE-dagger)"
 />
 
-**Verifying the block encoding exactly.** Running this exact instruction sequence (via `applySingleQubitGate`, `applyCNOT`, `applyCZ`) on all four computational basis states of the 2-qubit register reconstructs the full $4\times4$ unitary $U$ the circuit implements, column by column. Its top-left $2\times2$ block (the ancilla-$|0\rangle$ subspace) is:
+**The top-left block.** Feed the circuit each of the four computational basis states in turn and you get its $4\times4$ unitary $U$ one column at a time. The top-left $2\times2$ block (the ancilla-$|0\rangle$ subspace) is:
 
-<MatrixGrid matrix={topLeftBlock} label="Top-left block of U (computed from the circuit)" compareTo={matrixA} compareLabel="A (target)" ariaLabel="The top-left 2x2 block of the circuit's full 4x4 unitary, shown next to the target matrix A, to compare entry by entry" />
+<MatrixGrid matrix={topLeftBlock} basis={["0", "1"]} label="Top-left block of $U$" compareTo={matrixA} compareLabel="$A$ (target)" ariaLabel="The top-left 2x2 block of the circuit's full 4x4 unitary, shown next to the target matrix A, to compare entry by entry" />
 
-The largest entrywise difference between that block and $A$ is {blockVsAMaxDiff.toExponential(2)}, which is one unit in the last place of a double at this magnitude, so the two agree as closely as double-precision arithmetic permits. This circuit is a block encoding of $A$.
+The block differs from $A$ by at most {scientific(blockVsAMaxDiff)} in any entry, which is rounding error, so this circuit is a block encoding of $A$.
 
-**Verifying the post-selection claim on a specific state.** Feeding the circuit $|0\rangle_{\text{anc}}|\psi\rangle_{\text{sys}}$ for $|\psi\rangle=\tfrac{1}{\sqrt2}(|0\rangle+i|1\rangle)$ and running the actual instruction sequence gives a full 2-qubit output state; reading off just the ancilla-$|0\rangle$ amplitudes (rows $00,01$) against $A|\psi\rangle$ computed directly by matrix application:
+**Post-selecting a specific state.** Send in $|0\rangle_{\text{anc}}|\psi\rangle_{\text{sys}}$ with $|\psi\rangle=\tfrac{1}{\sqrt2}(|0\rangle+i|1\rangle)$. The table puts the ancilla-$|0\rangle$ amplitudes of the output (rows $00,01$) next to $A|\psi\rangle$ from matrix multiplication:
 
-| | ancilla-$|0\rangle$ branch of circuit output | $A|\psi\rangle$ (direct) |
+| | ancilla-$\lvert 0\rangle$ branch of circuit output | $A\lvert\psi\rangle$ (direct) |
 |---|---|---|
-| amplitude of $|0\rangle_{\text{sys}}$ | {formatAmplitudeLatex(postSelectedAmplitudes[0], 6)} | {formatAmplitudeLatex(aPsiDirect[0], 6)} |
-| amplitude of $|1\rangle_{\text{sys}}$ | {formatAmplitudeLatex(postSelectedAmplitudes[1], 6)} | {formatAmplitudeLatex(aPsiDirect[1], 6)} |
+| amplitude of $\lvert 0\rangle_{\text{sys}}$ | {formatAmplitudeLatex(postSelectedAmplitudes[0], 6).replace("-", "−")} | {formatAmplitudeLatex(aPsiDirect[0], 6).replace("-", "−")} |
+| amplitude of $\lvert 1\rangle_{\text{sys}}$ | {formatAmplitudeLatex(postSelectedAmplitudes[1], 6).replace("-", "−")} | {formatAmplitudeLatex(aPsiDirect[1], 6).replace("-", "−")} |
 
-The two columns agree to {postSelectionMaxDiff.toExponential(2)} entrywise. The ancilla-$|0\rangle$ branch of the six-gate circuit **is** $A|\psi\rangle$, as the LCU derivation promised, with success probability $\|A|\psi\rangle\|^2=1/2$. That probability was computed twice, once by summing amplitude-squared over the post-selected branch and once directly from $A|\psi\rangle$; the two routes differ by {successProbabilityRouteDiff.toExponential(1)} and both round to {successProbability.toFixed(4)}.
+The two columns agree to within {scientific(postSelectionMaxDiff)}, rounding error again. The ancilla-$|0\rangle$ branch of the six-gate circuit is $A|\psi\rangle$, as the LCU derivation says, with success probability $\|A|\psi\rangle\|^2=1/2$.
 
-**Is $0.5$ a coincidence of this one input state?** Three more system inputs through the same circuit (`extraSuccessProbabilities`):
+**Is $0.5$ a coincidence of this one input state?** Three more system inputs through the same circuit:
 
-| input $|\psi\rangle$ | success probability |
+| input $\lvert\psi\rangle$ | success probability |
 |---|---|
-| $|0\rangle$ | {extraSuccessProbabilities[0].probability.toFixed(6)} |
-| $|1\rangle$ | {extraSuccessProbabilities[1].probability.toFixed(6)} |
-| $|+\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$ | {extraSuccessProbabilities[2].probability.toFixed(6)} |
+| $\lvert 0\rangle$ | {extraSuccessProbabilities[0].probability.toFixed(6)} |
+| $\lvert 1\rangle$ | {extraSuccessProbabilities[1].probability.toFixed(6)} |
+| $\lvert +\rangle=\tfrac{1}{\sqrt2}(\lvert 0\rangle+\lvert 1\rangle)$ | {extraSuccessProbabilities[2].probability.toFixed(6)} |
 
-Every input returns $1/2$ to within double-precision rounding, and the reason is algebraic. Since $X$ and $Z$ anticommute, $XZ+ZX=0$, so
+All three give $1/2$, and the reason is algebraic. Since $X$ and $Z$ anticommute, $XZ+ZX=0$, so
 
 $$
-A^2=\tfrac14(X+Z)^2=\tfrac14\big(X^2+XZ+ZX+Z^2\big)=\tfrac14(I+0+I)=\tfrac{I}{2}.
+\begin{aligned}
+A^2&=\tfrac14(X+Z)^2=\tfrac14\big(X^2+XZ+ZX+Z^2\big) \\
+&=\tfrac14(I+0+I)=\tfrac{I}{2}.
+\end{aligned}
 $$
 
-`matrixA.mul(matrixA)` returns that matrix with largest entrywise deviation from $\tfrac12I$ equal to {matrixASquaredMaxDiff}. Now $\|A|\psi\rangle\|^2=\langle\psi|A^\dagger A|\psi\rangle$, and $A$ is Hermitian, so $A^\dagger A=A^2=\tfrac12I$ and the norm is $\tfrac12$ for *every* normalized $|\psi\rangle$. That constancy belongs to this particular $A$, not to block encodings in general; see the warning callout below.
-
-Before the callouts spell out the caveat, price a different matrix.
+Now $\|A|\psi\rangle\|^2=\langle\psi|A^\dagger A|\psi\rangle$, and $A$ is Hermitian, so $A^\dagger A=A^2=\tfrac12I$ and the squared norm is $\tfrac12$ for *every* normalized $|\psi\rangle$.
 
 <PredictBeforeReveal
-  question="Suppose you have an exact block encoding (no rescaling) of a different Hermitian 2x2 matrix A', whose two eigenvalues are +0.9 and +0.3. Is its post-selection success probability also the same for every input state?"
+  question="Suppose you have an exact block encoding (no rescaling) of a different Hermitian 2×2 matrix B, whose two eigenvalues are +0.9 and +0.3. Is its post-selection success probability also the same for every input state?"
   options={[
-    { label: "Yes, unchanged: A' is Hermitian too, so A'†A' = A'² and the argument above carries over", value: "hermitian" },
+    { label: "Yes, unchanged: $B$ is Hermitian too, so $B^{\\dagger} B = B^2$ and the argument above carries over", value: "hermitian" },
     { label: "Yes, pinned at 0.81, the square of the larger eigenvalue", value: "max" },
     { label: "Yes, pinned at 0.09, since post-selection is limited by the weakest direction", value: "min" },
     { label: "No: it runs over the whole range 0.09 to 0.81 depending on the input", value: "varies" },
   ]}
   correctValue="varies"
-  explanation="It varies, and the hypothesis that failed is worth naming precisely. The load-bearing fact above was never Hermiticity, and never the anticommutation of X and Z by itself: it was that A² came out proportional to the identity, which happens exactly when all of A's singular values are equal. Here the success probability is ⟨ψ|A'²|ψ⟩, and A'² has eigenvalues 0.81 and 0.09, so that expectation is a convex combination of those two numbers and sweeps the full interval as |ψ⟩ rotates from one eigenvector to the other. The worked example's flat 0.5 is the degenerate-spectrum special case: (X+Z)/2 has both singular values equal to 1/√2. Hermiticity genuinely was used in the derivation, which is what makes it such an easy hypothesis to promote into the cause."
+  explanation="It varies. The hypothesis that failed is not Hermiticity, which $B$ satisfies. What mattered above was that the anticommutation of $X$ and $Z$ made $A^2$ come out proportional to the identity, which happens exactly when all of A's singular values are equal. Here the success probability is $\langle\psi|B^2|\psi\rangle$, and $B^2$ has eigenvalues 0.81 and 0.09, so that expectation is a convex combination of those two numbers and sweeps the full interval as $|\psi\rangle$ rotates from one eigenvector to the other. The worked example's flat 0.5 is the degenerate-spectrum special case: $(X+Z)/2$ has both singular values equal to $1/\sqrt{2}$. Hermiticity was used in the derivation, so it is easy to mistake for the cause."
 />
 
-## Normalization and Post-Selection Slips
+## Two common mistakes
 
-<Callout type="warning">
-**Thinking the success probability of a block encoding is generically $1/2$, because that's what this lesson's worked example gave.** It isn't. This example's constant $0.5$ success probability, for *every* input state, is a direct consequence of the specific algebraic fact $A^2=\tfrac12I$ (since $X$ and $Z$ anticommute), verified above, not assumed. A generic block-encoded $A$ has a success probability $\|A|\psi\rangle\|^2$ that depends on $|\psi\rangle$ and can be arbitrarily close to $0$, which is why amplitude amplification is a standard companion technique to block encodings in practice, not an optional add-on.
+<Callout type="mistake">
+**Thinking the success probability of a block encoding is generically $1/2$, because that's what this lesson's worked example gave.** It isn't. This example's constant $0.5$ success probability, for *every* input state, is a direct consequence of the specific algebraic fact $A^2=\tfrac12I$ (since $X$ and $Z$ anticommute). A generic block-encoded $A$ has a success probability $\|A|\psi\rangle\|^2$ that depends on $|\psi\rangle$ and can be arbitrarily close to $0$, which is why amplitude amplification is a standard companion technique to block encodings in practice, not an optional add-on.
 </Callout>
 
-<Callout type="warning">
-**Confusing the normalization $\|A\|\leq1$ requirement with $A$ needing to be a probability, a density matrix, or otherwise "already normalized" in some physical sense.** It's purely a linear-algebra requirement: a matrix can only sit as a sub-block of a unitary if its operator norm doesn't exceed $1$, since every entry (and more strongly every singular value) of a unitary matrix is bounded by $1$. If a matrix of interest has $\|A\|=c>1$, block-encode $A/c$ instead and remember to multiply results by $c$ afterward. That is bookkeeping, not evidence the technique doesn't apply.
+<Callout type="mistake">
+**Confusing the normalization $\|A\|\leq1$ requirement with $A$ needing to be a probability, a density matrix, or otherwise "already normalized" in some physical sense.** It's purely a linear-algebra requirement: a matrix can only sit as a sub-block of a unitary if its operator norm doesn't exceed $1$, since every entry (and more strongly every singular value) of a unitary matrix is bounded by $1$. If a matrix of interest has $\|A\|=c>1$, block-encode $A/c$ instead and remember to multiply results by $c$ afterward. That's bookkeeping, and the technique still applies.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. In the LCU derivation's proof, the step $\langle0|\text{PREPARE}^\dagger|i\rangle=\sqrt{\alpha_i/\|\alpha\|_1}$ relies on orthonormality of the ancilla's computational basis. Explain, in your own words, why that specific inner product picks out only the $i$-th term of the sum rather than mixing in the others.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Start by locating where the sums actually are. After SELECT the joint register holds
+   First find the sums. After SELECT the joint register holds
 
    $$
    \sum_{i}\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}\,|i\rangle_{\text{anc}}\big(U_i|\psi\rangle\big),
@@ -406,13 +428,11 @@ Before the callouts spell out the caveat, price a different matrix.
 
    Now evaluate the bracket. Taking the adjoint of $\text{PREPARE}|0\rangle=\sum_j\sqrt{\alpha_j/\|\alpha\|_1}\,|j\rangle$ turns that ket into a bra, $\langle0|\text{PREPARE}^\dagger=\sum_j\sqrt{\alpha_j/\|\alpha\|_1}\,\langle j|$, and applying it to $|i\rangle$ leaves $\sum_j\sqrt{\alpha_j/\|\alpha\|_1}\,\langle j|i\rangle$. Orthonormality says $\langle j|i\rangle=\delta_{ji}$: every $j\neq i$ contributes exactly zero, and what is left is the single weight $\sqrt{\alpha_i/\|\alpha\|_1}$ belonging to the branch you are standing on.
 
-   **Name which sum collapses.** The wrong turn here is to read the argument as "orthonormality kills all but one term, so only $U_0$ survives." Nothing of the kind happens. The sum over $i$ survives completely intact, all $m$ terms of it, and that survival is what makes the output a linear *combination* rather than one unitary. There are two nested sums, and the one that collapses is the inner sum over $j$ hidden inside each coefficient $\langle0|\text{PREPARE}^\dagger|i\rangle$. One sum is killed, the other is kept, and confusing them turns a correct derivation into a claim the circuit does not make.
+   Only the inner sum over $j$, inside each coefficient, collapses. The outer sum over $i$ keeps all $m$ terms, which is why the output is a linear combination. PREPARE puts $\sqrt{\alpha_i/\|\alpha\|_1}$ on branch $i$ and PREPARE$^\dagger$ supplies the same factor again, so their product $\alpha_i/\|\alpha\|_1$ is linear in $\alpha_i$.
 
-   That distinction is also what makes the two square roots multiply into something linear. PREPARE deposits $\sqrt{\alpha_i/\|\alpha\|_1}$ on the way in and PREPARE$^\dagger$ deposits a second copy of the *same* factor on the way out, and they are the same factor only because orthonormality forced the outgoing bra to select index $i$ rather than a blend. Their product is $\alpha_i/\|\alpha\|_1$, linear in $\alpha_i$, which is why the block comes out as $A/\|\alpha\|_1$ and not as something built from $\sqrt{\alpha_i}$ or $\alpha_i^2$.
+   This uses $\alpha_i>0$. The two factors are complex conjugates of each other, so a phase given to PREPARE's amplitudes would cancel between the stages. That is why any phase of a coefficient is absorbed into $U_i$.
 
-   To see what orthonormality is buying, suppose the ancilla "basis" were overcomplete, so $\langle j|i\rangle=G_{ji}$ for some Gram matrix with off-diagonal entries. Then the coefficient multiplying $U_i$ would be $\sum_j\sqrt{\alpha_j/\|\alpha\|_1}\,G_{ji}$: each term contaminated by a weighted average of every other coefficient. The surviving block would be some other operator entirely, and no single scalar rescaling would repair it.
-
-   One hypothesis worth not losing on the way past: $\alpha_i>0$. In general $\langle0|\text{PREPARE}^\dagger|i\rangle$ is the complex *conjugate* of $\langle i|\text{PREPARE}|0\rangle$, so the two stages multiply to $|\text{amplitude}|^2=|\alpha_i|/\|\alpha\|_1$ and the phase of $\alpha_i$ is destroyed. The construction does not get to keep phases by luck; it keeps them by convention, absorbing any phase into $U_i$ (legitimate, since $e^{i\theta}U_i$ is still unitary) so that what remains in $\alpha_i$ is positive and real.
+   To see why orthonormality matters, suppose the ancilla states $|j\rangle$ were not orthogonal, with $\langle j|i\rangle=G_{ji}$. The bracket multiplying $\sqrt{\alpha_i/\|\alpha\|_1}\,U_i$ would then be $\sum_j\sqrt{\alpha_j/\|\alpha\|_1}\,G_{ji}$: each branch's own weight mixed with a weighted sum of the others. In general the surviving block would be a different operator, which no single scalar rescaling repairs.
 
    </details>
 
@@ -426,16 +446,15 @@ Before the callouts spell out the caveat, price a different matrix.
    The register has to give each of the $m=6$ terms its own basis state, so the requirement is $2^k\geq6$. Two qubits offer only $4$, two short. Three offer $8$, so $k=\lceil\log_26\rceil=3$, and PREPARE produces
 
    $$
-   \text{PREPARE}|000\rangle=\sum_{i=0}^{5}\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}\,|i\rangle + 0\cdot|6\rangle + 0\cdot|7\rangle .
+   \begin{aligned}
+   \text{PREPARE}|000\rangle&=\sum_{i=0}^{5}\sqrt{\tfrac{\alpha_i}{\|\alpha\|_1}}\,|i\rangle \\
+   &\quad+ 0\cdot|6\rangle + 0\cdot|7\rangle .
+   \end{aligned}
    $$
 
-   The part that is easy to wave past is what happens on those two padded branches. SELECT still has to be a unitary on the *entire* register, all eight ancilla values included, so $U_6$ and $U_7$ need some definition; the conventional choice is the identity. They contribute nothing to the encoded block, because they are entered with amplitude exactly zero, but "contributes nothing" and "may be left undefined" are different statements and only the first one is true. Padding is a real design step in the circuit, not an accounting fiction.
+   SELECT must still be unitary on all eight ancilla values, so the two unused ones get $U_6=U_7=I$. They carry zero amplitude, so neither the encoded block nor $\|\alpha\|_1$ changes.
 
-   Nothing about the padding disturbs the normalization either. A term carrying $\alpha=0$ adds nothing to $\|\alpha\|_1=\sum_{i=0}^{5}\alpha_i$, so the subnormalization factor and the post-selection success probability are what they would be for a hypothetical register sized exactly to six.
-
-   The wrong turn is answering $6$, one qubit per term. A $k$-qubit register indexes $2^k$ branches rather than $k$ of them, so the ancilla width is *logarithmic* in $m$. That is not a technicality; it is why LCU stays affordable at all for a molecular Hamiltonian with $O(n^4)$ Pauli terms, where the ancilla register is only about $4\log_2n$ qubits wide. A second wrong turn is answering $8$, which is the number of basis states the register provides, not the number of qubits providing them.
-
-   What the ancilla count conceals is where the cost genuinely lives. SELECT contains $m$ controlled unitaries, linear in $m$. And with *distinct* coefficients PREPARE is no longer the single Hadamard of the worked example but a general state preparation over six prescribed amplitudes, generically $O(m)$ gates as well. The $m=2$ equal-coefficient example hides both of those, which is why it is a safe example and a misleading one to generalize from.
+   The qubit count grows only logarithmically: a molecular Hamiltonian with $O(n^4)$ Pauli terms needs about $4\log_2n$ ancillas. The gate count does not. SELECT holds $m$ controlled unitaries, and with distinct coefficients PREPARE is a general state preparation over $m$ amplitudes, $O(m)$ gates, where the worked example needed one Hadamard.
 
    </details>
 
@@ -444,7 +463,7 @@ Before the callouts spell out the caveat, price a different matrix.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Write the gate as an operator. On this platform a controlled gate fires when the control reads $|1\rangle$, so
+   Write the gate as an operator. A controlled gate fires when the control reads $|1\rangle$, so
 
    $$
    \text{CNOT}_{0\to1}=|0\rangle\langle0|_{\text{anc}}\otimes I+|1\rangle\langle1|_{\text{anc}}\otimes X .
@@ -453,24 +472,26 @@ Before the callouts spell out the caveat, price a different matrix.
    Conjugating the *control* qubit with $X$ leaves the target factors alone and acts only on the two projectors:
 
    $$
-   (X\otimes I)\,\text{CNOT}\,(X\otimes I)=X|0\rangle\langle0|X\otimes I+X|1\rangle\langle1|X\otimes X=|1\rangle\langle1|\otimes I+|0\rangle\langle0|\otimes X ,
+   \begin{aligned}
+   &(X\otimes I)\,\text{CNOT}\,(X\otimes I)\\
+   &\quad=X|0\rangle\langle0|X\otimes I+X|1\rangle\langle1|X\otimes X\\
+   &\quad=|1\rangle\langle1|\otimes I+|0\rangle\langle0|\otimes X ,
+   \end{aligned}
    $$
 
-   using $X|0\rangle=|1\rangle$ and $X|1\rangle=|0\rangle$, so $X|0\rangle\langle0|X=|1\rangle\langle1|$ and vice versa. The projector labels have swapped while the target operators stayed put. The gate now applies $X$ to the system exactly when the ancilla is $|0\rangle$, which is the $i=0$ SELECT branch. Building that operator from this platform's own `applySingleQubitGate` and `applyCNOT` and reading off the resulting $4\times4$ matrix confirms it: rows $00$ and $01$ are exchanged (an $X$ on the system inside the ancilla-$|0\rangle$ block) while rows $10$ and $11$ are left as the identity.
+   using $X|0\rangle=|1\rangle$ and $X|1\rangle=|0\rangle$, so $X|0\rangle\langle0|X=|1\rangle\langle1|$ and vice versa. The projector labels have swapped while the target operators stayed put, so the gate now applies $X$ to the system exactly when the ancilla is $|0\rangle$, which is the $i=0$ SELECT branch. In circuit order, the first $X$ relabels the ancilla so that the value you want to trigger on reaches the gate as the value it does trigger on, and the second $X$ puts the label back.
 
-   Read dynamically rather than algebraically: the first $X$ relabels the ancilla so that the value you *want* to trigger on is presented to the gate as the value it *does* trigger on, and the second $X$ puts the label back.
-
-   **The second $X$ is not decoration, and dropping it fails silently.** Without it the ancilla leaves SELECT still flipped, so the subsequent CZ fires on the wrong branch and PREPARE$^\dagger$ acts on the wrong ancilla state. Running the five-gate sequence $H$, $X$, CNOT, CZ, $H$ through the same engine gives a top-left block of
+   **Dropping the second $X$ raises no error.** Without it the ancilla leaves SELECT still flipped, so the subsequent CZ fires on the wrong branch and PREPARE$^\dagger$ acts on the wrong ancilla state. Running the five-gate sequence $H$, $X$, CNOT, CZ, $H$ gives a top-left block of
 
    $$
    \frac{I+ZX}{2}=\begin{pmatrix}0.5&0.5\\-0.5&0.5\end{pmatrix},
    $$
 
-   which is not $A=(X+Z)/2$ and is not even Hermitian. What makes this worth dwelling on is that the usual sanity check does not catch it: that block satisfies $B^\dagger B=\tfrac12I$ just as $A$ does, so the success probability is still a flat $0.5$ for every input state. A circuit with the second $X$ deleted looks completely healthy on the probability diagnostic and encodes the wrong operator.
+   which is not $A=(X+Z)/2$ and is not even Hermitian. Yet $B^\dagger B=\tfrac12I$ for this block too, so the success probability is still $0.5$ for every input and a check of the probability alone would not notice.
 
-   A different wrong turn is conjugating the *target* instead of the control. That does nothing at all: $(I\otimes X)\,\text{CNOT}\,(I\otimes X)=|0\rangle\langle0|\otimes XIX+|1\rangle\langle1|\otimes XXX=\text{CNOT}$, since $X^2=I$ and $XXX=X$. Reconstructing both matrices numerically returns literally the same $4\times4$ array. The asymmetry is the point: conjugation on the control relabels *when* the gate fires, conjugation on the target relabels *what* it does, and only the first is what an anti-control needs.
+   Conjugating the *target* instead of the control does nothing at all: $(I\otimes X)\,\text{CNOT}\,(I\otimes X)=|0\rangle\langle0|\otimes XIX+|1\rangle\langle1|\otimes XXX=\text{CNOT}$, since $X^2=I$ and $XXX=X$. Conjugating the control changes *when* the gate fires, conjugating the target can only change *what* it does (for $X$ it changes nothing), and an anti-control needs the first.
 
-   Finally, why conjugate at all rather than ask for a control-on-zero gate? Because control-on-one is the primitive this platform (and most hardware gate sets) actually provides. Conjugation is the standard, and cheapest, way to synthesize the other polarity from it: two single-qubit gates, no extra ancilla, no approximation.
+   Why conjugate at all instead of asking for a control-on-zero gate? Control-on-one is the primitive most hardware gate sets provide. Conjugation is the standard, and cheapest, way to synthesize the other polarity from it: two single-qubit gates, no extra ancilla, no approximation.
 
    </details>
 
@@ -479,17 +500,6 @@ Before the callouts spell out the caveat, price a different matrix.
 ## Summary
 
 - A **block encoding** of a matrix $A$ (with $\|A\|\leq1$) is a unitary $U$ whose ancilla-$|0\rangle$ sub-block equals $A$ exactly; operationally, running $U$ on $|0\rangle_{\text{anc}}|\psi\rangle$ and post-selecting the ancilla on $|0\rangle$ leaves the system in $A|\psi\rangle$ (normalized), with success probability $\|A|\psi\rangle\|^2$.
-- **LCU** (linear combination of unitaries) builds a block encoding of $A/\|\alpha\|_1$ for any $A=\sum_i\alpha_iU_i$ via PREPARE (an ancilla superposition weighted by $\sqrt{\alpha_i/\|\alpha\|_1}$), SELECT (apply $U_i$ conditioned on ancilla $=|i\rangle$), and PREPARE$^\dagger$, derived exactly above, not merely asserted.
-- Verified numerically and exactly on $A=(X+Z)/2$: a real six-gate, two-qubit circuit built from this platform's actual gate-application functions reproduces $A$ as its top-left block to machine precision, and reproduces $A|\psi\rangle$ on the post-selected branch for a genuine complex-amplitude input state, with success probability confirmed to be a constant $0.5$ for this specific $A$ (traced to $A^2=\tfrac12I$), not a general property of block encodings.
+- **LCU** (linear combination of unitaries) builds a block encoding of $A/\|\alpha\|_1$ for any $A=\sum_i\alpha_iU_i$ via PREPARE (an ancilla superposition weighted by $\sqrt{\alpha_i/\|\alpha\|_1}$), SELECT (apply $U_i$ conditioned on ancilla $=|i\rangle$), and PREPARE$^\dagger$.
+- For $A=(X+Z)/2$, a six-gate, two-qubit circuit has $A$ as its top-left block and puts $A|\psi\rangle$ on the post-selected branch for a complex-amplitude input state. The success probability is a constant $0.5$ for this $A$ because $A^2=\tfrac12I$, which is not a general property of block encodings.
 - Block encodings are now the field's standard input model for linear-algebra-flavored quantum algorithms. Hamiltonian simulation, linear-systems solving, and more are phrased as "given a block encoding, apply QSVT," which is where this course goes next.
-
-## What a Block Encoding Still Owes You
-
-<NextDiscovery>
-  [Quantum Signal Processing](/lessons/apex/algorithmic-frontiers/quantum-signal-processing)
-  takes the block encoding built here as a black box and shows how a
-  sequence of single-qubit rotations interleaved with calls to it can apply an
-  essentially arbitrary polynomial transformation to $A$'s eigenvalues (or
-  singular values, in the non-Hermitian case), the generic engine that this
-  lesson's "why this matters" section named as the field's second half.
-</NextDiscovery>

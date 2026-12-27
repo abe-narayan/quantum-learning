@@ -1,14 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { Badge } from "@/components/ui/Badge";
-import { useCompletedLessonSlugs } from "@/lib/content/progress";
-
-export type OrderedLesson = {
-  slug: string;
-  title: string;
-  courseTitle: string;
-};
+/** A course as the chooser sees it. One object per course, shared by its lessons. */
+export type CourseGate = { slug: string; needs: string[] };
 
 /**
  * Picks a "next lesson" by finding the learner's furthest point in the
@@ -19,59 +10,44 @@ export type OrderedLesson = {
  * nothing uncompleted follows their furthest point (the tail is done but
  * something earlier was skipped), it falls back to the first uncompleted
  * lesson anywhere in the list.
+ *
+ * Reading order is not prerequisite order, so a course the reader has not
+ * started is passed over until the courses it requires are finished. If one of
+ * those is a course they are partway through, they are sent back to it first.
+ * A required course that is not in `lessons` cannot be judged and counts as
+ * met.
  */
-function findNextLesson(
-  lessons: OrderedLesson[],
+export function findNextLesson<T extends { slug: string; course?: CourseGate }>(
+  lessons: T[],
   completed: ReadonlySet<string>
-): OrderedLesson | undefined {
+): T | undefined {
   let furthestIndex = -1;
-  for (let i = 0; i < lessons.length; i++) {
-    if (completed.has(lessons[i].slug)) furthestIndex = i;
+  const started = new Set<string>();
+  const unfinished = new Set<string>();
+  lessons.forEach(({ slug, course }, i) => {
+    if (completed.has(slug)) {
+      furthestIndex = i;
+      if (course) started.add(course.slug);
+    } else if (course) {
+      unfinished.add(course.slug);
+    }
+  });
+
+  const open = ({ slug, course }: T) =>
+    !completed.has(slug) &&
+    (!course || started.has(course.slug) || !course.needs.some((need) => unfinished.has(need)));
+
+  for (const lesson of lessons.slice(furthestIndex + 1)) {
+    if (open(lesson)) return lesson;
+    const owed = lessons.find(
+      (other) =>
+        other.course &&
+        started.has(other.course.slug) &&
+        lesson.course?.needs.includes(other.course.slug) &&
+        open(other)
+    );
+    if (owed) return owed;
   }
 
-  for (let i = furthestIndex + 1; i < lessons.length; i++) {
-    if (!completed.has(lessons[i].slug)) return lessons[i];
-  }
-
-  return lessons.find((lesson) => !completed.has(lesson.slug));
-}
-
-/**
- * Renders nothing for a brand-new visitor (zero completed lessons) so the
- * default hero CTA is all they see. Only a returning visitor with at least
- * one completed lesson gets a "continue learning" link in its place.
- */
-export function ContinueLearningClient({ lessons }: { lessons: OrderedLesson[] }) {
-  const completed = useCompletedLessonSlugs();
-
-  if (completed.size === 0) return null;
-
-  const next = findNextLesson(lessons, completed);
-  if (!next) return null;
-
-  return (
-    // The whole box is one link, so without a label its accessible name is
-    // every string inside it run together: "Continue learning <title>
-    // <course> Resume →". The label states the one thing a link name has to
-    // say — what happens and where it goes — and the rest stays readable in
-    // browse mode. The arrow is decoration; announcing "right arrow" after
-    // the lesson title adds nothing.
-    <Link
-      href={`/lessons/${next.slug}`}
-      aria-label={`Continue learning: ${next.title}, in ${next.courseTitle}`}
-      className="mt-6 flex items-center justify-between gap-3 rounded-panel border border-brand/30 bg-brand/5 px-4 py-3 transition-colors hover:border-brand/50"
-    >
-      <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wide text-brand">Continue learning</p>
-        <p className="mt-0.5 text-sm font-medium text-foreground">{next.title}</p>
-        <p className="text-xs text-muted-foreground">{next.courseTitle}</p>
-      </div>
-      <Badge tone="brand" className="shrink-0">
-        Resume{" "}
-        <span aria-hidden="true" data-decorative="">
-          →
-        </span>
-      </Badge>
-    </Link>
-  );
+  return lessons.find(open);
 }

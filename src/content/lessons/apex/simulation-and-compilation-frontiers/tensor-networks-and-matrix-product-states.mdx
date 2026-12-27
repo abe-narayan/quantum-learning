@@ -1,14 +1,14 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { ExternalFigure } from "@/components/mdx/ExternalFigure";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { StateVector } from "@/lib/quantum/state";
 import { pureStateDensityMatrix, eigenvaluesHermitian2x2, vonNeumannEntropy } from "@/lib/quantum/densityMatrix";
 import { partialTrace } from "@/lib/quantum/partialTrace";
-import { TensorNetworkDiagram } from "@/components/visualizations/TensorNetworkDiagram";
+import { MpsChain } from "@/components/visualizations/lazy";
+import { SchmidtSpectra } from "@/components/visualizations/SchmidtSpectra";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/simulation-and-compilation-frontiers/tensor-networks-and-matrix-product-states"
@@ -17,7 +17,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Tensor Networks and Matrix Product States",
   description:
-    "Tensor Network Methods introduced the picture in words; this lesson builds the actual matrix product state decomposition via repeated SVD, defines bond dimension exactly as the Schmidt rank it is, and works the GHZ state's decomposition by hand and in code.",
+    "Splitting a state into a chain of small matrices, whose size is set by its entanglement.",
   course: "simulation-and-compilation-frontiers",
   module: "tensor-networks-and-matrix-product-states",
   order: 1,
@@ -27,16 +27,16 @@ export const lessonMeta = {
   objectives: [
     "Construct the matrix product state (MPS) decomposition of an n-qubit state explicitly via repeated singular value decomposition (SVD), and define bond dimension precisely as the number of singular values kept at each cut",
     "Prove, on a worked example, that a state's bond dimension across a given cut equals exactly the Schmidt rank of that bipartition, connecting directly to entanglement entropy across that cut",
-    "Explain the area law for ground states of gapped, local 1D Hamiltonians (entanglement entropy across any cut is bounded, NOT growing with system size), and why entropy bounds bond dimension only from below, so that what makes an efficient MPS possible is the fast singular-value decay behind the law, giving a truncated bond dimension polynomial in n and 1/epsilon rather than a cap on the exact Schmidt rank",
+    "Explain the area law for ground states of gapped, local 1D Hamiltonians (entanglement entropy across any cut is bounded, not growing with system size), and why entropy bounds bond dimension only from below, so that what makes an efficient MPS possible is the fast singular-value decay behind the law, giving a truncated bond dimension polynomial in $n$ and $1/\\varepsilon$ rather than a cap on the exact Schmidt rank",
   ],
   related: [
     {
       slug: "quantum-software/simulating-quantum-systems/tensor-network-methods",
-      note: "That lesson asserted bond dimension controls how much entanglement a tensor network can capture without ever performing the SVD that defines it; this lesson supplies that construction, and checks bond dimension 2 for GHZ by hand and against this platform's own partialTrace/eigenvaluesHermitian2x2 code, not merely a plausible-sounding number.",
+      note: "It says bond dimension controls how much entanglement a tensor network can capture, without the SVD that defines it. Here the SVD construction is carried out, and GHZ comes to bond dimension 2.",
     },
     {
       slug: "quantum-mastery/quantum-shannon-theory/entanglement-distillation-and-typical-subspaces",
-      note: "That lesson's typical-subspace argument runs the same bipartite Schmidt-decomposition machinery built here, applied to n identical copies of a state instead of n distinct sites, and its distillation rate is exactly the entanglement entropy per copy this lesson computes for GHZ across a single cut.",
+      note: "Its typical-subspace argument uses the same bipartite Schmidt decomposition, applied to n identical copies of a state instead of n distinct sites, and its distillation rate is the entanglement entropy per copy, the quantity found here for one cut of GHZ.",
     },
   ],
 };
@@ -51,20 +51,6 @@ export const psiGHZ = new StateVector([
 export const rhoGHZ = pureStateDensityMatrix(psiGHZ);
 
 export const rhoQubit1 = partialTrace(rhoGHZ, 3, [1, 2]);
-export const rhoQubit3 = partialTrace(rhoGHZ, 3, [0, 1]);
-
-export const [lambda1Cut1, lambda2Cut1] = eigenvaluesHermitian2x2(rhoQubit1);
-export const [lambda1Cut2, lambda2Cut2] = eigenvaluesHermitian2x2(rhoQubit3);
-
-export const entropyCut1 = vonNeumannEntropy(rhoQubit1);
-export const entropyCut2 = vonNeumannEntropy(rhoQubit3);
-
-export const sigma1Cut1 = Math.sqrt(lambda1Cut1);
-export const sigma2Cut1 = Math.sqrt(lambda2Cut1);
-export const singularValuesEqualCut1 = Math.abs(sigma1Cut1 - sigma2Cut1) < 1e-9;
-
-export const bondDimensionCut1 = [lambda1Cut1, lambda2Cut1].filter((lambda) => lambda > 1e-9).length;
-export const bondDimensionCut2 = [lambda1Cut2, lambda2Cut2].filter((lambda) => lambda > 1e-9).length;
 
 export const amplitudeMatrixCut1 = new Matrix([
   [new Complex(invSqrt2), new Complex(0), new Complex(0), new Complex(0)],
@@ -78,33 +64,6 @@ export const amplitudeMatrixCut2 = new Matrix([
   [new Complex(0), new Complex(invSqrt2)],
 ]);
 
-export const rhoQubit1MatchesMM = amplitudeMatrixCut1.mul(amplitudeMatrixCut1.dagger()).equals(rhoQubit1);
-
-export const mpsSite1 = {
-  0: new Matrix([[new Complex(1), new Complex(0)]]),
-  1: new Matrix([[new Complex(0), new Complex(1)]]),
-};
-
-export const mpsSite2 = {
-  0: new Matrix([[new Complex(1), new Complex(0)], [new Complex(0), new Complex(0)]]),
-  1: new Matrix([[new Complex(0), new Complex(0)], [new Complex(0), new Complex(1)]]),
-};
-
-export const mpsSite3 = {
-  0: new Matrix([[new Complex(invSqrt2)], [new Complex(0)]]),
-  1: new Matrix([[new Complex(0)], [new Complex(invSqrt2)]]),
-};
-
-export const mpsAmplitude = (i1, i2, i3) =>
-  mpsSite1[i1].mul(mpsSite2[i2]).mul(mpsSite3[i3]).get(0, 0);
-
-export const mpsAmplitudesMatch = [0, 1, 2, 3, 4, 5, 6, 7].every((index) => {
-  const i1 = (index >> 2) & 1;
-  const i2 = (index >> 1) & 1;
-  const i3 = index & 1;
-  return mpsAmplitude(i1, i2, i3).equals(psiGHZ.amplitudes[index]);
-});
-
 export const pSkewed = 0.99;
 
 export const psiSkewedGHZ = new StateVector([
@@ -117,37 +76,27 @@ export const [lambda1Skewed, lambda2Skewed] = eigenvaluesHermitian2x2(rhoSkewedQ
 export const entropySkewed = vonNeumannEntropy(rhoSkewedQubit1);
 export const bondDimensionSkewed = [lambda1Skewed, lambda2Skewed].filter((lambda) => lambda > 1e-9).length;
 
-<LessonHook eyebrow="Where the chain actually comes from">
-  The previous lesson treated bond dimension as an intuitive knob. Here
-  it becomes a hard number: repeated singular value decomposition, one
-  cut at a time, turning a $2^n$-amplitude tensor into an exact chain
-  of small tensors.
+<LessonHook>
+  A state of 30 qubits, written as a list of amplitudes, is $2^{30}$ complex
+  numbers, about a billion. If the state is only weakly entangled, a short
+  chain of small tensors can hold the same information.
 </LessonHook>
 
-## Making the Qualitative Case Quantitative
+## What bond dimension is and how to compute it
 
-Tensor Network Methods made the qualitative case: a state with limited
-entanglement can be written as a chain of small tensors instead of one
-flat list of $2^n$ amplitudes, and the size of the "bond" connecting
-adjacent tensors controls how much entanglement the chain can hold. That
-lesson never showed where the chain comes from, and it used "bond
-dimension" as an intuitive knob, never defining it precisely.
-Going deeper means building the decomposition itself, from an actual
-$2^n$-amplitude tensor, using singular value decomposition, the same
-tool Schmidt Decomposition and Purification used to prove the two-party
-Schmidt theorem. Here it gets applied repeatedly, once per cut, to a
-multi-party chain.
+Cut the state after qubit $k$, take the singular value decomposition (SVD),
+and the number of nonzero singular values is the **bond dimension** at that
+cut. Doing this at every cut builds the chain of small tensors that
+[Tensor Network Methods](/lessons/quantum-software/simulating-quantum-systems/tensor-network-methods)
+described in words. A state with limited entanglement can be written as small
+tensors instead of one flat list of $2^n$ amplitudes, and the size of the
+"bond" connecting adjacent tensors controls how much entanglement the chain
+can hold. The SVD is the same tool that
+[Schmidt Decomposition and Purification](/lessons/quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification)
+used to prove the two-party Schmidt theorem; here it is applied once per
+cut, to a chain of many parties.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Tensor_contraction_diagram.svg"
-  alt="Graphical tensor network notation showing two tensors joined by a summed index, with two open free indices"
-  caption="Graphical tensor notation: two tensors, drawn as shapes, joined by an edge for a summed (contracted) index, with open edges left as free indices. A matrix product state is exactly a chain of these, one tensor per site, joined by the bond indices this lesson computes via repeated SVD."
-  credit="Tensorworks / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Tensor_contraction_diagram.svg"
-  license="CC0 1.0 (public domain)"
-/>
-
-## Cut by Cut, With the SVD
+## Building a matrix product state by repeated SVD
 
 ### Reshaping: from amplitude tensor to matrix
 
@@ -157,13 +106,14 @@ $k$ splits the indices into two groups, $(i_1,\ldots,i_k)$ and
 $(i_{k+1},\ldots,i_n)$, and *reshaping* (not changing a single number,
 only regrouping which indices are rows and which are columns) turns
 $\psi$ into an ordinary $2^k\times 2^{n-k}$ matrix $\Psi^{(k)}$. This is
-exactly the amplitude-matrix move Schmidt Decomposition and Purification
-built for a single bipartition ($M_{ij}$ for a 2-qubit state); the only
-new idea is doing it at *every* cut, one after another.
+the amplitude matrix that Schmidt Decomposition and Purification built for
+a single bipartition ($M_{ij}$ for a 2-qubit state); the only new idea is
+doing it at *every* cut, one after another.
 
 ### The construction: SVD, cut by cut
 
 <TheoremBox title="Matrix product state decomposition" provenance="derived">
+<TheoremNote>
 
 Reshape $\psi$ into $\Psi^{(1)}$ (rows $i_1$, columns
 $(i_2,\ldots,i_n)$), an ordinary $2\times 2^{n-1}$ matrix, and take its
@@ -176,15 +126,26 @@ matrix grouping $(a_1,i_2)$ as rows, and take *its* SVD to peel off
 $A^{i_2}_{a_1,a_2}$ (now a full $\chi_1\times\chi_2$ matrix for each
 $i_2$). Repeating through site $n-1$ leaves a final
 $\chi_{n-1}\times 2$ piece that is itself $A^{i_n}_{a_{n-1}}$ (a
-$\chi_{n-1}\times 1$ column for each $i_n$). The result is
+$\chi_{n-1}\times 1$ column for each $i_n$).
+
+</TheoremNote>
+
+The result is
 
 $$
 \boxed{\psi_{i_1 i_2\cdots i_n} = \sum_{a_1,\ldots,a_{n-1}} A^{i_1}_{1,a_1}\,A^{i_2}_{a_1,a_2}\cdots A^{i_n}_{a_{n-1},1}}
 $$
 
 exact for any state, with no approximation yet made.
-
 </TheoremBox>
+
+The first and last tensors carry a dummy index of size 1, which is why they
+were a row and a column above. Drawn, each tensor is a node and each index is
+a line: the open lines are the qubit values $i_k$, and the lines shared by
+neighbors are the summed indices $a_k$.
+
+<MpsChain />
+
 
 <DefinitionBox title="Bond dimension">
 
@@ -198,44 +159,50 @@ notions are the same number, seen from two directions (a linear-algebra
 rank versus a tensor-network index size). $\chi_k=1$ means the state
 factors across that cut (no entanglement there); a general $n$-qubit
 state can need $\chi_k$ as large as $2^{\min(k,n-k)}$.
-`eigenvaluesHermitian2x2`, already used for exactly this purpose in
-Schmidt Decomposition and Purification, is enough to certify $\chi_k$
-whenever the smaller side of a cut is a single qubit, which is every
-cut in the worked example below.
+The eigenvalues of the single-qubit reduced density matrix certify
+$\chi_k$ whenever the smaller side of a cut is a single qubit, which is
+every cut in the worked example below.
 
 </DefinitionBox>
 
 An *approximate* MPS truncates each SVD to keep only the largest $\chi$
 singular values, dropping the smallest ones (and the entanglement they
-represent). Nothing below does this: the GHZ construction that follows
-keeps every nonzero singular value, so it is an exact rewriting of the
-state, not a lossy compression.
+represent). The GHZ construction further down keeps every nonzero singular
+value, so it is an exact rewriting of the state.
 
-## The Area Law and the Simulability Boundary
+## Which states have a small bond dimension?
 
 ### The area law
 
 <TheoremBox title="Area law for gapped, local 1D ground states" provenance="cited">
+<TheoremNote>
 
-For the ground state of a **gapped** (nonzero energy gap above the
-ground state), **local** 1D Hamiltonian, the entanglement entropy across
-any spatial cut is bounded by a constant that does **not** grow with
-system size $n$. This is a nontrivial theorem, not a heuristic:
-proved rigorously for 1D gapped systems building on Hastings' 2007 work
-(M. B. Hastings, "An area law for one-dimensional quantum systems,"
-*J. Stat. Mech.* (2007) P08024); the higher-dimensional generalization
-remains an important, harder, still-actively-researched question, well
-beyond this lesson's scope to derive.
+Take a **local** 1D Hamiltonian with bounded interactions, a unique
+ground state and a **gap** above it that stays open as the chain grows.
 
+</TheoremNote>
+
+The entanglement entropy of that ground state across any spatial cut is
+bounded by a constant, set by the gap and the site dimension, that does
+**not** grow with system size $n$.
+
+<TheoremNote>
+
+It was first proved rigorously by
+Hastings in 2007 (M. B. Hastings, "An area law for one-dimensional quantum
+systems," *J. Stat. Mech.* (2007) P08024). The higher-dimensional
+generalization is harder and still an active research question.
+
+</TheoremNote>
 </TheoremBox>
 
 Contrast this with a **generic** (e.g. Haar-random) $n$-qubit state,
 whose entanglement entropy across a cut through the middle grows
 *linearly* with the smaller side's size, a **volume law**. A bond
 dimension $\chi$ can carry at most $\log_2\chi$ bits, so
-$S\leq\log_2\chi$, and a volume-law entropy of order $n/2$ *forces*
-$\chi\geq2^{n/2}$ at the middle cut: exactly the exponential wall Tensor
-Network Methods started from.
+$S\leq\log_2\chi$, and a middle-cut entropy close to $n/2$ bits *forces*
+$\chi$ to be of order $2^{n/2}$, the exponential wall Tensor Network
+Methods started from.
 
 <Callout type="warning">
 Read that inequality in the right direction. $S\leq\log_2\chi$ makes
@@ -243,166 +210,144 @@ entropy a **lower** bound on bond dimension, never an upper one, so a
 *bounded* entropy does not cap $\chi$. The definition above is explicit
 that $\chi_k$ is the Schmidt rank, and rank is a count of nonzero
 singular values that weights say nothing about. Give a cut the spectrum
-$\{1-\delta\}$ together with $2^{n/2}$ equal tiny weights sharing
+$\{1-\delta\}$ together with $2^{n/2}-1$ equal tiny weights sharing
 $\delta$: at $\delta\approx2/n$ the entropy stays a couple of bits no
 matter how large $n$ gets, while the Schmidt rank, and therefore the
-*exact* bond dimension, is $1+2^{n/2}$. An area law by itself bounds no
+*exact* bond dimension, is $2^{n/2}$. An area law by itself bounds no
 exact bond dimension.
 </Callout>
 
-What an area law really buys is *fast decay* of the Schmidt spectrum,
-which is a statement about approximation rather than about rank. Keep
-the largest singular values and discard the tail, and the discarded
-weight controls the fidelity error; for a gapped, local 1D ground state the
-number that has to be kept to reach error $\varepsilon$ is
-$\chi=\mathrm{poly}(n,1/\varepsilon)$, against $2^{n/2}$ for a
-volume-law state and no bound at all in the exact, untruncated regime
-this lesson works in. That is the real mechanism behind the MPS memory
-cost from Tensor Network Methods, $\sim 32n\chi^2$ bytes, staying
-*polynomial* in $n$ for an area-law state instead of climbing back
-toward $2^n$: not that $\chi$ cannot grow, but that it grows
-polynomially rather than exponentially.
+What the area-law proofs for gapped chains deliver is *fast decay* of the
+Schmidt spectrum, and that is a statement about approximation, not about
+rank. (A bounded von Neumann entropy on its own does not guarantee it; see
+Schuch, Wolf, Verstraete and Cirac, arXiv:0705.0292.) Keep the largest
+singular values and discard the tail, and the discarded weight controls the
+fidelity error. For a gapped, local 1D ground state the number that has to
+be kept to reach error $\varepsilon$ is $\chi=\mathrm{poly}(n,1/\varepsilon)$,
+against $2^{n/2}$ for a volume-law state and no bound at all when nothing is
+truncated, as in the constructions here. So the MPS memory cost from Tensor
+Network Methods, $\sim 32n\chi^2$ bytes, stays *polynomial* in $n$ for an
+area-law state instead of climbing back toward $2^n$. $\chi$ may still grow
+with $n$, but polynomially rather than exponentially.
 
-### Why this matters: the boundary of classical simulability
+The two kinds of spectrum look like this across the middle cut of a short
+chain.
 
-This is not a curiosity about GHZ states: it is the reason tensor
-networks are the primary classical numerical tool condensed-matter
-physicists actually use to simulate large 1D quantum many-body systems
-(and, via more sophisticated generalizations such as PEPS and MERA,
-higher-dimensional ones too) on ordinary classical computers. A gapped
-1D ground state's rapidly decaying Schmidt spectrum, and the polynomial
-truncated bond dimension it permits, is what makes an exponentially
-large Hilbert space classically tractable in
-practice, and what a highly-entangled algorithm output (this
-course's own eventual quantum circuits, or Tensor Network Methods' own
-Grover's-algorithm counterexample) does not have. Making that boundary
-*precise*, not just "large versus small entanglement" but an exact,
-checkable criterion for when a classical computer can and cannot keep up
-with a quantum one, is the job of this course's next lesson,
-When Classical Simulation Works, and it reuses the bond-dimension and
-area-law machinery built here directly.
+<SchmidtSpectra />
+
+### Why tensor networks can simulate 1D ground states
+
+The area law is the reason tensor networks are the primary classical numerical
+tool condensed-matter physicists use to simulate large 1D quantum many-body
+systems (and, via more sophisticated generalizations such as PEPS and MERA,
+higher-dimensional ones too) on ordinary classical computers. A gapped 1D
+ground state's rapidly decaying Schmidt spectrum, and the polynomial truncated
+bond dimension it permits, is what makes an exponentially large Hilbert space
+classically tractable in practice. A highly entangled circuit output, such as
+that of the random circuits in a quantum-advantage experiment, does not have
+it.
 
 <ResearchConnection
   title="The theory, and the algorithm that uses it"
-  source="Vidal, Phys. Rev. Lett. 91, 147902 (2003) (arXiv:quant-ph/0301063); Schollwöck, Annals of Physics 326, 96 (2011) (arXiv:1008.3477)"
-  url="https://arxiv.org/abs/1008.3477"
+  source="Vidal, Phys. Rev. Lett. 91, 147902 (2003)"
+  url="https://arxiv.org/abs/quant-ph/0301063"
+  more={[{ source: "Schollwöck, Ann. Phys. 326, 96 (2011)", url: "https://arxiv.org/abs/1008.3477" }]}
 >
-  Vidal's paper is the direct statement of this lesson's claim as a
-  simulation result: a quantum circuit whose state stays at bounded
-  Schmidt rank across every cut can be simulated classically in
-  polynomial time, with the update cost per two-qubit gate scaling as
-  $\chi^3$. Schollwöck's review is the practitioner's reference, and the
-  reason to read it here is that it is candid about where the picture
-  breaks: bond dimension grows under time evolution even when the ground
-  state obeys an area law, so an MPS simulation of *dynamics* has a
-  time horizon rather than a size limit. Everything above describes
-  states; simulating evolution is a separate and harder question.
+  Vidal's paper states the idea as a simulation result: a quantum circuit
+  whose Schmidt rank stays at most polynomial in $n$ across every cut can be
+  simulated classically in polynomial time, with the update cost per
+  two-qubit gate scaling as $\chi^3$. Schollwöck's review is the practitioner's reference,
+  and it is candid about where the picture breaks. Bond dimension grows under
+  time evolution even when the ground state obeys an area law, so an MPS
+  simulation of *dynamics* has a time horizon rather than a size limit.
+  Simulating evolution is a separate and harder question than describing
+  ground states.
 </ResearchConnection>
 
-## GHZ, Reduced to Bond Dimension 2
+## Matrix product state of the GHZ state
 
 **Construct the exact MPS decomposition of the GHZ state
 $|\text{GHZ}\rangle=\frac{1}{\sqrt2}(|000\rangle+|111\rangle)$, and
-verify its bond dimension is exactly 2 at both cuts.**
+verify that its bond dimension is 2 at both cuts.**
 
 $|\text{GHZ}\rangle$ has only two nonzero amplitudes,
 $\psi_{000}=\psi_{111}=1/\sqrt2$. Reshaping across the first cut (qubit
 1 versus qubits 2,3, rows $i_1$, columns $(i_2,i_3)$ in order
 $00,01,10,11$) gives the $2\times4$ amplitude matrix below.
 
-<MatrixGrid matrix={amplitudeMatrixCut1} label="Ψ⁽¹⁾ (qubit 1 | qubits 2,3)" ariaLabel="The 2 by 4 reshaped amplitude matrix for GHZ across the first cut, with entries 1/sqrt2 at positions (0,0) and (1,3), zero elsewhere" digits={3} />
+<MatrixGrid matrix={amplitudeMatrixCut1} basis={{ rows: ["$|0\\rangle$", "$|1\\rangle$"], cols: ["$|00\\rangle$", "$|01\\rangle$", "$|10\\rangle$", "$|11\\rangle$"] }} label="$\Psi^{(1)}$ (qubit 1 | qubits 2, 3)" ariaLabel="The 2 by 4 reshaped amplitude matrix for GHZ across the first cut, with entries 1/sqrt2 at positions (0,0) and (1,3), zero elsewhere" digits={3} />
 
 Its two rows are already orthogonal, each with norm $1/\sqrt2$, so its
-SVD is immediate: $U^{(1)}=I_2$ and the two nonzero **singular values**
-are both exactly $\sigma=1/\sqrt2\approx$ {sigma1Cut1.toFixed(6)}
-(computed directly: `sigma1Cut1` = {sigma1Cut1.toFixed(6)},
-`sigma2Cut1` = {sigma2Cut1.toFixed(6)}, `singularValuesEqualCut1` =
-{String(singularValuesEqualCut1)}). Equivalently, via $\rho_A=MM^\dagger$
-(the identity Schmidt Decomposition and Purification proved in general):
+SVD is immediate: $U^{(1)}=I_2$ and the two nonzero **singular values** are
+both $\sigma=1/\sqrt2\approx0.707$. The same numbers come from
+$\rho_A=MM^\dagger$, the identity Schmidt Decomposition and Purification
+proved in general, which is the reduced state of qubit 1 after tracing out
+qubits 2 and 3:
 
-<MatrixGrid matrix={rhoQubit1} label="ρ (qubit 1) = Tr₂,₃(|GHZ⟩⟨GHZ|)" ariaLabel="The reduced density matrix of qubit 1 for GHZ, diag(0.5, 0.5)" highlightDiagonal digits={3} />
+<MatrixGrid matrix={rhoQubit1} basis={["0", "1"]} label="$\rho$ (qubit 1) $= \mathrm{Tr}_{2,3}(|\mathrm{GHZ}\rangle\langle\mathrm{GHZ}|)$" ariaLabel="The reduced density matrix of qubit 1 for GHZ, diag(0.5, 0.5)" highlightDiagonal digits={3} />
 
-computed here by this platform's own `partialTrace(rhoGHZ, 3, [1, 2])`,
-with `eigenvaluesHermitian2x2` returning $\lambda_1=$ {lambda1Cut1.toFixed(6)},
-$\lambda_2=$ {lambda2Cut1.toFixed(6)}, matching $\sigma^2$ exactly, and
-confirmed by direct computation: `rhoQubit1MatchesMM` =
-{String(rhoQubit1MatchesMM)}. Both singular values are nonzero, so the
-**bond dimension across this cut is exactly 2**
-(`bondDimensionCut1` = {bondDimensionCut1}), matching the Schmidt rank,
-and `vonNeumannEntropy(rhoQubit1)` = {entropyCut1.toFixed(6)} bit, exactly
-the 1-bit answer Entanglement Entropy for Pure Bipartite States gets for
-any Bell-pair-like maximally-entangled cut.
+Its eigenvalues are $\lambda_1=\lambda_2=1/2$, which are $\sigma^2$. Both
+singular values are nonzero, so the **bond dimension across this cut is 2**,
+matching the Schmidt rank, and the von Neumann entropy is 1 bit, the answer
+Entanglement Entropy for Pure Bipartite States gets for any Bell-pair-like,
+maximally entangled cut.
 
-Repeating the procedure at the second cut (qubits 1,2 versus qubit 3,
-rows $(i_1,i_2)$ in order $00,01,10,11$, column $i_3$):
+At the second cut (qubits 1,2 versus qubit 3, rows $(i_1,i_2)$ in order
+$00,01,10,11$, column $i_3$) the matrix is
 
-<MatrixGrid matrix={amplitudeMatrixCut2} label="Ψ⁽²⁾ (qubits 1,2 | qubit 3)" ariaLabel="The 4 by 2 reshaped amplitude matrix for GHZ across the second cut, with entries 1/sqrt2 at positions (0,0) and (3,1), zero elsewhere" digits={3} />
+<MatrixGrid matrix={amplitudeMatrixCut2} basis={{ rows: ["$|00\\rangle$", "$|01\\rangle$", "$|10\\rangle$", "$|11\\rangle$"], cols: ["$|0\\rangle$", "$|1\\rangle$"] }} label="$\Psi^{(2)}$ (qubits 1, 2 | qubit 3)" ariaLabel="The 4 by 2 reshaped amplitude matrix for GHZ across the second cut, with entries 1/sqrt2 at positions (0,0) and (3,1), zero elsewhere" digits={3} />
 
-is the same story transposed: two orthogonal columns of norm $1/\sqrt2$,
-so the singular values are again both exactly $1/\sqrt2$. The Schmidt
-theorem (proved for general $d_A\times d_B$ in Schmidt Decomposition and
-Purification, not just the $2\times2$ case) guarantees the *same* nonzero
-eigenvalue set appears on whichever side is checked, so it suffices to
-check the 2-dimensional side (qubit 3) directly:
+It is the first one transposed: two orthogonal columns of norm $1/\sqrt2$,
+so the singular values are again both $1/\sqrt2$. The Schmidt theorem
+(proved for general $d_A\times d_B$ in Schmidt Decomposition and
+Purification, not just the $2\times2$ case) guarantees that the *same*
+nonzero eigenvalues appear on whichever side you check, so the
+2-dimensional side is enough. Tracing out qubits 1 and 2 leaves qubit 3 in
+$\mathrm{diag}(1/2,1/2)$ again, with entropy 1 bit and **bond dimension 2**.
+Both cuts of $|\text{GHZ}\rangle$ need $\chi=2$. That is a fact about this
+highly symmetric state, not a law about every state's cuts (see "Is bond
+dimension the same as entanglement entropy?" below).
 
-<MatrixGrid matrix={rhoQubit3} label="ρ (qubit 3) = Tr₁,₂(|GHZ⟩⟨GHZ|)" ariaLabel="The reduced density matrix of qubit 3 for GHZ, diag(0.5, 0.5)" highlightDiagonal digits={3} />
-
-giving $\lambda_1=$ {lambda1Cut2.toFixed(6)}, $\lambda_2=$
-{lambda2Cut2.toFixed(6)}, entropy {entropyCut2.toFixed(6)} bit, and
-**bond dimension {bondDimensionCut2}** again (`bondDimensionCut2` =
-{bondDimensionCut2}). Both cuts of $|\text{GHZ}\rangle$ need $\chi=2$,
-never more, regardless of which cut is chosen: a checkable fact
-about this particular (highly symmetric) state, not a general law about
-every state's cuts (see Common Mistakes).
-
-### The explicit tensors, and a direct check
+### The three tensors
 
 Collecting the per-site matrices ($A^{i_1}$ a $1\times2$ row,
 $A^{i_2}$ a full $2\times2$ matrix, $A^{i_3}$ a $2\times1$ column):
 
 $$
-A^{0}_{(1)}=\begin{pmatrix}1&0\end{pmatrix},\ A^{1}_{(1)}=\begin{pmatrix}0&1\end{pmatrix},\qquad
-A^{0}_{(2)}=\begin{pmatrix}1&0\\0&0\end{pmatrix},\ A^{1}_{(2)}=\begin{pmatrix}0&0\\0&1\end{pmatrix},\qquad
-A^{0}_{(3)}=\begin{pmatrix}1/\sqrt2\\0\end{pmatrix},\ A^{1}_{(3)}=\begin{pmatrix}0\\1/\sqrt2\end{pmatrix}
+\begin{aligned}
+A^{0}_{(1)}&=\begin{pmatrix}1&0\end{pmatrix}, & A^{1}_{(1)}&=\begin{pmatrix}0&1\end{pmatrix},\\
+A^{0}_{(2)}&=\begin{pmatrix}1&0\\0&0\end{pmatrix}, & A^{1}_{(2)}&=\begin{pmatrix}0&0\\0&1\end{pmatrix},\\
+A^{0}_{(3)}&=\begin{pmatrix}1/\sqrt2\\0\end{pmatrix}, & A^{1}_{(3)}&=\begin{pmatrix}0\\1/\sqrt2\end{pmatrix}.
+\end{aligned}
 $$
 
-built here as real `Matrix` instances (`mpsSite1`, `mpsSite2`,
-`mpsSite3`) and contracted with nothing but `Matrix.mul` and `.get(0,0)`
-(`mpsAmplitude(i1, i2, i3) = mpsSite1[i1].mul(mpsSite2[i2]).mul(mpsSite3[i3]).get(0, 0)`).
-Checking all 8 basis states against `psiGHZ` directly gives
-`mpsAmplitudesMatch` = {String(mpsAmplitudesMatch)}: the chain of small
-tensors reproduces $|\text{GHZ}\rangle$ exactly, not approximately.
+Multiply one matrix per site, in order, for any of the 8 basis states and
+you get the GHZ amplitude: $1/\sqrt2$ for $000$ and $111$, and $0$ for the
+rest.
 
-Count what that costs. Each site stores one matrix per value of its
-physical index, so the three sites hold
-$2(1{\times}2) + 2(2{\times}2) + 2(2{\times}1) = 4+8+4 = 16$ numbers
-against GHZ's own $8$ amplitudes. At $n=3$ the MPS is a net loss, and
-saying so is more useful than implying otherwise. The point is the
-scaling: the same $\chi=2$ tensors tile out to any $n$, with $n-2$
-interior sites at $8$ numbers each, for $8+8(n-2)$ numbers total against
-$2^n$ amplitudes. The two costs cross at $n=5$ and diverge from there.
+<MpsChain variant="ghz" />
 
-<InteractiveSection title="The MPS chain this example builds" description="A generic n-qubit state (left) treats all 2ⁿ amplitudes as independent. The chain on the right has this lesson's GHZ construction's shape: three small tensors linked by bond dimension χ. The toggle defaults to χ=2, this worked example's computed answer at both cuts, and lets you see what a larger χ would cost. One caveat on those larger values: unlike the D=16 baseline in Tensor Network Methods, a 3-qubit chain's bond dimension can never physically exceed 2, so the diagram's larger toggle values illustrate the general n-qubit formula rather than achievable states at this size.">
-  <TensorNetworkDiagram
-    ariaLabel="The GHZ state's matrix product state chain: three tensors for qubits 1, 2, and 3, linked by bond dimension chi, defaulting to the worked example's exact value of 2"
-    n={3}
-  />
-</InteractiveSection>
+Each site stores one matrix per value of its physical index, so the three
+sites hold $2(1{\times}2) + 2(2{\times}2) + 2(2{\times}1) = 4+8+4 = 16$
+numbers, twice as many as GHZ's $8$ amplitudes. The gain is in the scaling.
+The same $\chi=2$ tensors tile out to any $n$, with $n-2$ interior sites at
+$8$ numbers each, for $8+8(n-2)$ numbers in all against $2^n$ amplitudes.
+The two costs cross at $n=5$ and diverge from there.
 
-## Confusing Weight With Rank
+## Is bond dimension the same as entanglement entropy?
 
 <PredictBeforeReveal
-  question="The lopsided state √0.99|000⟩ + √0.01|111⟩ has the same two nonzero Schmidt coefficients showing up (very unevenly weighted) as GHZ does. What is its bond dimension at the first cut, compared to GHZ's χ=2?"
+  question="The lopsided state $\sqrt{0.99}|000\rangle  +\sqrt{0.01}|111\rangle$ has two nonzero Schmidt coefficients, as GHZ does, but very unevenly weighted. What is its bond dimension at the first cut, compared to GHZ's $\chi = 2$?"
   options={[
-    { label: "Smaller: one term barely counts if its weight is tiny", value: "smaller" },
-    { label: "The same: χ=2, since rank only counts nonzero terms", value: "same" },
-    { label: "Larger, because the uneven weighting needs an extra parameter to encode", value: "larger" },
+    { label: "Smaller than 2", value: "smaller" },
+    { label: "Still 2", value: "same" },
+    { label: "Larger than 2", value: "larger" },
   ]}
   correctValue="same"
-  explanation="Bond dimension is the Schmidt rank, a count of nonzero terms with no reference to how they're weighted. Both amplitudes here are nonzero, so χ=2 exactly as for GHZ, even though the entanglement entropy (which does weigh them) drops far below GHZ's full 1 bit. The computation below confirms both numbers exactly."
+  explanation="Bond dimension is the Schmidt rank, a count of nonzero terms with no reference to how they're weighted. Both amplitudes here are nonzero, so $\chi = 2$ exactly as for GHZ, even though the entanglement entropy (which does weigh them) drops far below GHZ's full 1 bit."
 />
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming every cut of an MPS shares the same bond dimension.** GHZ's
 $\chi=2$ at both of its cuts is a special symmetry of that particular
 state; a generic state's Schmidt rank is a
@@ -411,19 +356,18 @@ smaller near the ends, since $\chi_k\leq 2^{\min(k,n-k)}$ caps it
 differently at every $k$).
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Conflating bond dimension (an integer, the Schmidt rank) with
 entanglement entropy (a real number, in bits).** They are related but
 not the same quantity: $|\phi\rangle=\sqrt{0.99}|000\rangle+\sqrt{0.01}|111\rangle$
-has the identical bond dimension 2 at the first cut as GHZ
-(`bondDimensionSkewed` = {bondDimensionSkewed}, both nonzero
-eigenvalues {lambda1Skewed.toFixed(4)} and {lambda2Skewed.toFixed(4)}),
-yet its entropy is only {entropySkewed.toFixed(4)} bit, nowhere near
-GHZ's full 1 bit. The *rank* only counts how many Schmidt terms are
+has bond dimension {bondDimensionSkewed} at the first cut, the same as GHZ
+(its eigenvalues {lambda1Skewed.toFixed(4)} and {lambda2Skewed.toFixed(4)}
+are both nonzero), yet its entropy is only {entropySkewed.toFixed(4)} bit,
+nowhere near GHZ's full 1 bit. The *rank* only counts how many Schmidt terms are
 present, not how evenly they're weighted.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does keeping *every* nonzero singular value at each SVD step (as
    this lesson's construction does) make the resulting MPS an *exact*
@@ -458,24 +402,17 @@ present, not how evenly they're weighted.
    $$
 
    which is zero precisely when every discarded $\sigma_a$ was already
-   zero. So "keep all nonzero singular values" and "incur no error" are
-   the same instruction, and the error formula is the reason why.
+   zero.
 
-   Worth adding what this buys beyond exactness. Since the number of
-   nonzero singular values at a cut *is* the Schmidt rank there, keeping
-   all of them sets $\chi_k$ to the smallest value at which an exact MPS
-   is possible at all. The construction is not merely exact, it is exact
-   at minimum bond dimension, so nothing is being spent on padding.
+   Storing exactly the $r$ nonzero terms does one more thing. Since the
+   number of nonzero singular values at a cut *is* the Schmidt rank there,
+   it sets $\chi_k$
+   to the smallest value at which an exact MPS is possible at all. The
+   construction is exact at minimum bond dimension, with no padding.
 
-   **The wrong turn** is assuming that because an MPS looks like a
-   compression, from $2^n$ amplitudes to roughly $2n\chi^2$ numbers,
-   something must have been thrown away to achieve it. Nothing was. The
-   compression is real when $\chi$ is small and it is genuinely lossless,
-   because $\chi$ is not a setting chosen in advance; it is whatever the
-   state's own Schmidt ranks turn out to be. For a highly entangled state
-   with $\chi=2^{n/2}$ at the middle cut, the exact MPS is as large as
-   the original amplitude list and saves nothing at all. Exactness is
-   never traded away; the *savings* are what vary from state to state.
+   The savings are what vary: a state with $\chi=2^{n/2}$ at the
+   middle cut has an exact MPS at least as large as its list of
+   amplitudes.
 
    </details>
 
@@ -500,18 +437,15 @@ present, not how evenly they're weighted.
    $\psi_{i_1i_2i_3}=A^{i_1}A^{i_2}A^{i_3}$, which is $1$ for
    $i_1i_2i_3=000$ and $0$ otherwise.
 
-   The observation worth keeping is that this is not a special case, it is
-   a restatement. Matrix multiplication of $1\times1$ matrices is
-   multiplication of numbers, so "$\chi=1$ everywhere" says the
-   amplitudes factorize across every cut, which is the definition of a
-   product state. The MPS format has not represented the product state,
-   it has *become* it.
+   This is the product-state definition again. Matrix multiplication of
+   $1\times1$ matrices is multiplication of numbers, so "$\chi=1$
+   everywhere" says the amplitudes factorize across every cut, which is
+   what a product state is.
 
-   **The wrong turn** is reading $\chi=1$ as "only one nonzero
-   amplitude." It says nothing of the kind. $|{+}{+}{+}\rangle$ also has
-   $\chi=1$ at both cuts, with all eight amplitudes nonzero and equal.
-   Bond dimension counts Schmidt rank, which is a statement about
-   correlation between the two sides of a cut, not about how many
+   Reading $\chi=1$ as "only one nonzero amplitude" is a mistake:
+   $|{+}{+}{+}\rangle$ also has $\chi=1$ at both cuts, with all eight
+   amplitudes nonzero and equal. Bond dimension counts Schmidt rank, which
+   is about correlation between the two sides of a cut, not about how many
    amplitudes happen to be zero.
 
    </details>
@@ -538,18 +472,17 @@ present, not how evenly they're weighted.
    \chi \;\ge\; 2^{S}.
    $$
 
-   Entropy is a **lower** bound on bond dimension. With $S\le3$ that says
-   $\chi\ge8$ is not forced, and it says nothing whatever about how large
-   $\chi$ could be. Bond dimension is the Schmidt rank, a count of
+   Entropy is a **lower** bound on bond dimension. With $S\le3$ the most
+   this can force is $\chi\ge8$, and it says nothing whatever about how
+   large $\chi$ could be. Bond dimension is the Schmidt rank, a count of
    nonzero singular values, and entropy is a weighted quantity that a
    long tail of tiny values barely moves. A cut whose spectrum is one
-   large value plus $2^{n/2}$ vanishingly small ones can have entropy
+   large value plus $2^{n/2}-1$ vanishingly small ones can have entropy
    under $3$ bits while its exact Schmidt rank grows exponentially in
    $n$. Bounded entropy and bounded rank are simply different conditions.
 
-   **So what does the efficiency come from?** Not from the entropy bound
-   itself, but from the singular-value decay that stands behind it. The
-   area-law results for gapped 1D local Hamiltonians establish that the
+   **So where does the efficiency come from?** From the singular-value
+   decay that stands behind the entropy bound. The area-law results for gapped 1D local Hamiltonians establish that the
    discarded weight $\sum_{a>\chi}\sigma_a^2$ falls off fast enough that
    truncating each bond to
 
@@ -558,27 +491,21 @@ present, not how evenly they're weighted.
    $$
 
    leaves a state within $\varepsilon$ of the true ground state. That is
-   the actual theorem an MPS algorithm relies on, and it is a statement
-   about the tail of the spectrum, not about the entropy.
+   the theorem an MPS algorithm relies on, and it is about the tail of the
+   spectrum.
 
-   Given that, the efficiency follows mechanically. Applying one
-   nearest-neighbour two-qubit gate to an MPS costs $O(\chi^3)$, so a
-   layer over all $n$ sites costs $O(n\chi^3)$ and a polynomial $\chi$
-   makes every step polynomial and the whole simulation polynomial. And because
-   the error is exactly the discarded weight, it is a *measured* quantity
-   rather than a hoped-for one: the algorithm can report how much it
-   threw away and therefore how far from exact its answer is. A certified
-   approximation with a computable error bar is a different kind of
-   object from a heuristic that happens to work.
+   Given that, storing and updating the state is cheap. Applying one
+   nearest-neighbor two-qubit gate to an MPS costs $O(\chi^3)$, so a
+   layer over all $n$ sites costs $O(n\chi^3)$, polynomial when $\chi$ is.
+   Finding the MPS in the first place is a separate theorem: Landau,
+   Vazirani and Vidick gave a randomized polynomial-time algorithm for the
+   ground state of a gapped 1D local Hamiltonian (arXiv:1307.5143, 2013).
+   Truncation also reports its own cost, the discarded weight at each bond,
+   though that does not certify how far a variational search still is from
+   the true ground state.
 
-   **The wrong turn** is the natural one: $S\le3$, so $\chi\le2^3=8$, so
-   MPS simulation is not merely efficient but constant-cost. Both steps
-   are wrong. The inequality points the other way, and the conclusion
-   would make exact MPS representation of these ground states far easier
-   than it is. The correct statement keeps three things distinct: entropy
-   is bounded (the area law), the exact Schmidt rank need not be, and the
-   truncated bond dimension at fixed accuracy is polynomial (the theorem
-   that actually does the work).
+   The tempting answer, $S\le3$ so $\chi\le2^3=8$, runs the inequality
+   backwards.
 
    </details>
 
@@ -593,9 +520,9 @@ present, not how evenly they're weighted.
 - **Bond dimension** $\chi_k$ at a cut is the number of
   singular values kept there, which is exactly the Schmidt rank of that
   bipartition, verified directly for GHZ, $\chi=2$ at both cuts of a
-  3-qubit chain, using this platform's own `partialTrace` and
-  `eigenvaluesHermitian2x2`, and cross-checked by contracting the
-  explicit `Matrix` tensors back into the original state.
+  3-qubit chain, from the reduced density matrices' eigenvalues and
+  cross-checked by contracting the explicit tensors back into the
+  original state.
 - Bond dimension and entanglement entropy are related but distinct:
   rank counts terms, entropy weighs them (GHZ vs. the skewed
   $\sqrt{0.99}/\sqrt{0.01}$ state above).
@@ -604,25 +531,15 @@ present, not how evenly they're weighted.
   constant. That bound runs one way only: $S\leq\log_2\chi$ makes
   entropy a *lower* bound on bond dimension, so a bounded entropy caps
   nothing, and the exact Schmidt rank of such a state can still be full.
-  What the area law delivers is fast singular-value decay, so an
+  What the proofs behind the law deliver is fast singular-value decay, so an
   $\varepsilon$-accurate truncated MPS needs only
   $\chi=\mathrm{poly}(n,1/\varepsilon)$, against $2^{n/2}$ for a
   volume-law state. That is the mechanism
-  behind tensor networks being classical physics' primary tool for large
-  1D (and, via PEPS/MERA, higher-dimensional) many-body simulation.
+  behind tensor networks being a primary classical tool for simulating
+  large 1D (and, via PEPS/MERA, higher-dimensional) quantum many-body
+  systems.
 
-## Bond Dimension as a Computed Number
-
-Bond dimension is now a computed number rather than a knob. What it is
-not yet is a criterion: knowing $\chi=2$ for GHZ says nothing on its own
-about where the line between classically easy and classically hard
-actually falls, or about the entirely separate route to easiness that
-does not involve entanglement at all.
-
-<NextDiscovery>
-  [When Classical Simulation Works](/lessons/apex/simulation-and-compilation-frontiers/when-classical-simulation-works)
-  takes the bond-dimension and area-law machinery built here and turns it
-  into a checkable boundary between what a classical computer can and
-  cannot efficiently simulate, alongside a second, independent boundary
-  that ignores entanglement entirely.
-</NextDiscovery>
+Next: [When Classical Simulation Works](/lessons/apex/simulation-and-compilation-frontiers/when-classical-simulation-works)
+turns bond dimension and the area law into a checkable boundary for what a
+classical computer can efficiently simulate, and adds a second, independent
+boundary that ignores entanglement.

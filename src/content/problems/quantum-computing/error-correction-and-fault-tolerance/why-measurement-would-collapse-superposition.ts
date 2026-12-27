@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const whyMeasurementWouldCollapseSuperposition: ConceptualProblem = {
   meta: {
     slug: "why-measurement-would-collapse-superposition",
-    title: "Why Direct Measurement Fails as an Error-Check Strategy",
+    title: "Checking a Qubit by Measuring It",
     course: "error-correction-and-fault-tolerance",
     lesson: "quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different",
     difficulty: "intermediate",
@@ -21,12 +21,12 @@ export const whyMeasurementWouldCollapseSuperposition: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["collapse", "forces a definite", "definite outcome", "definite state", "definite value", "projects", "picks one outcome", "snaps to"],
+        phrases: ["collapse", "forces a definite", "definite outcome", "definite state", "definite value", "projects", "picks one outcome", "snaps to", "random outcome", "randomly", "single outcome", "one basis state", "basis state"],
         missingFeedback:
           "You have named what gets lost, but not the mechanism. Say what the Born rule actually does to the qubit at the instant you look at it.",
       },
       {
-        phrases: ["destroys the superposition", "destroy the superposition", "destroying the superposition", "kills the superposition", "no longer in superposition", "no longer a superposition", "out of superposition", "destroys the amplitude", "destroying the amplitude", "loses the amplitude", "lose the amplitude", "lost the amplitude", "amplitudes are gone", "wipes out", "erases", "alpha and beta", "the exact values", "the relative weights", "the relative phase", "cannot be recovered", "can not be recovered", "irreversible", "gone for good", "lost for good"],
+        phrases: ["destroys the superposition", "destroy the superposition", "destroying the superposition", "kills the superposition", "no longer in superposition", "no longer a superposition", "out of superposition", "destroys the amplitude", "destroying the amplitude", "loses the amplitude", "lose the amplitude", "lost the amplitude", "amplitudes are gone", "wipes out", "erases", "alpha and beta", "the exact values", "the relative weights", "the relative phase", "cannot be recovered", "can not be recovered", "irreversible", "gone for good", "lost for good", "no longer in a superposition", "superposition is lost", "superposition is gone", "phase information", "relative sign", "information is lost", "information is destroyed", "information is gone"],
         missingFeedback:
           "You have said what measurement does. Now say what that costs: name the quantities that were carrying the protected information, and what is left of them afterwards.",
       },
@@ -47,9 +47,9 @@ export const whyMeasurementWouldCollapseSuperposition: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Measuring a superposition collapses it to one definite basis outcome, chosen randomly by the Born rule." },
-      { description: "The original amplitudes α, β are irretrievably lost in this process: not merely hidden, but gone." },
+      { description: "The original amplitudes $\\alpha$, $\\beta$ are irretrievably lost in this process: not merely hidden, but gone." },
     ],
-    finalAnswer: "Measurement forces the qubit into one definite outcome, destroying the exact α,β values that were the actual information being protected.",
+    finalAnswer: "Measurement forces the qubit into one definite outcome, destroying the exact $\\alpha$,$\\beta$ values that were the actual information being protected.",
   },
   explanation: {
     correctIdea: "Any error-checking strategy for quantum information must avoid direct measurement of the protected amplitudes. This is why syndrome measurement is designed around that constraint.",

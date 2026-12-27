@@ -8,7 +8,7 @@ import { Feedback } from "@/components/problems/Feedback";
 import { RenderedScrollableMathText } from "@/components/problems/RenderedMathText";
 import { prerenderProblemMath, renderMathRuns } from "@/components/problems/renderProblemMath";
 import { getAllProblems } from "@/lib/problems/registry";
-import { validateAnswer } from "@/lib/problems/validators";
+import { feedbackWording, validateAnswer } from "@/lib/problems/validators";
 import type { ValidationResult } from "@/lib/problems/validators/types";
 import type { Problem } from "@/lib/problems/types";
 
@@ -129,7 +129,7 @@ describe("problem feedback math", () => {
       const { feedback } = prerenderProblemMath(problem);
       for (const field of authoredFeedbackFields(problem)) {
         if (!MATH_RUN.test(field.text)) continue;
-        if (!(field.text in feedback)) missing.push(field.where);
+        if (!(feedbackWording(field.text, problem.answer.type) in feedback)) missing.push(field.where);
       }
     }
 
@@ -184,8 +184,8 @@ describe("problem feedback math", () => {
       for (const field of authoredFeedbackFields(problem)) {
         if (!MATH_RUN.test(field.text)) continue;
         checked += 1;
-        const html = render({ status: "incorrect", message: field.text }, feedback);
-        if (!html.includes('class="katex"')) leaks.push(`${field.where} (no katex markup)`);
+        const html = render({ status: "incorrect", message: feedbackWording(field.text, problem.answer.type) }, feedback);
+        if (!html.includes("<math")) leaks.push(`${field.where} (no typeset math)`);
         for (const source of mathRunSources(field.text)) {
           if (html.includes(source)) leaks.push(`${field.where} (raw ${source})`);
         }
@@ -231,7 +231,8 @@ describe("problem feedback math", () => {
       expect(result.status).not.toBe("correct");
       expect(result.message.length).toBeGreaterThan(0);
       const html = render(result, prerenderProblemMath(problem).feedback);
-      expect(html).toContain("Not quite");
+      // Nothing gradable was entered, so no verdict goes with it.
+      expect(html).not.toContain("Not quite");
       // Present, and present as prose: the fallback branch emits the string
       // itself, with no wrapper markup between the words.
       expect(html).toContain(result.message);
@@ -239,8 +240,8 @@ describe("problem feedback math", () => {
   });
 
   it("renders a real wrong answer's authored feedback as math end to end", () => {
-    // The two problems the audit named, pinned by slug so the fix cannot be
-    // undone silently on the exact pages it was reported against.
+    // Two problems where raw math once showed, pinned by slug so the fix cannot
+    // be undone silently on those pages.
     for (const slug of ["p-plus-for-known-amplitudes", "does-this-state-factor"]) {
       const problem = PROBLEMS.find((candidate) => candidate.meta.slug === slug);
       expect(problem, `${slug} is no longer in the corpus`).toBeDefined();
@@ -251,7 +252,7 @@ describe("problem feedback math", () => {
       const result = validateAnswer(problem!, wrongSubmission(problem!));
       const html = render(result, math.feedback);
       if (MATH_RUN.test(result.message)) {
-        expect(html, `${slug} still shows LaTeX source`).toContain('class="katex"');
+        expect(html, `${slug} still shows LaTeX source`).toContain("<math");
         for (const source of mathRunSources(result.message)) {
           expect(html).not.toContain(source);
         }

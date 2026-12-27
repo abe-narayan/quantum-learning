@@ -7,7 +7,7 @@ const ideal = applySingleQubitGate(initial, PAULI_X, 0);
 const epsilon = 0.1;
 let actual = applySingleQubitGate(initial, PAULI_X, 0);
 actual = applySingleQubitGate(actual, rotationAboutAxis({ x: 1, y: 0, z: 0 }, epsilon), 1);
-/** Per-gate spectator fidelity, cos^2(eps/2), measured against the platform's own state engine. */
+/** Per-gate spectator fidelity, cos^2(eps/2), computed from the simulated state vectors. */
 const perGate = ideal.innerProduct(actual).magnitudeSquared();
 /** Largest gate count whose compounded fidelity is still at or above one half. */
 const value = Math.floor(Math.log(0.5) / Math.log(perGate));
@@ -27,7 +27,7 @@ export const crosstalkFidelityAt01: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Every gate on the active qubit leaks a spectator rotation of ε=0.1 radians onto its neighbour, costing that neighbour a fidelity factor of cos²(ε/2). The gates are independent and the leak repeats identically each time. What is the largest number of gates that can run before the spectator's fidelity falls below 0.5?",
+      "Every gate on the active qubit leaks a spectator rotation of $\\epsilon = 0.1$ radians about the X axis onto its neighbor, which starts in $|0\\rangle$, so one leak costs that neighbor a fidelity factor of $\\cos^{2}(\\epsilon/2)$. Model each leak as an error that no later gate undoes, so these factors multiply. What is the largest number of gates that can run before the spectator's fidelity falls below 0.5?",
     inputHint: "a whole number of gates",
   },
   answer: {
@@ -45,7 +45,7 @@ export const crosstalkFidelityAt01: NumericProblem = {
       {
         value: Math.floor(Math.log(0.5) / Math.log(Math.cos(epsilon) ** 2)),
         feedback:
-          "The half-angle has been dropped. Using cos²(ε) instead of cos²(ε/2) makes each gate look roughly four times as damaging, and shortens the answer by about the same factor.",
+          "The half-angle has been dropped. Using $\\cos^{2}(\\epsilon)$ instead of $\\cos^{2}(\\epsilon/2)$ makes each gate look roughly four times as damaging, and shortens the answer by about the same factor.",
       },
       {
         value: Math.round(0.5 / (1 - perGate)),
@@ -62,7 +62,7 @@ export const crosstalkFidelityAt01: NumericProblem = {
   },
   hints: [
     {
-      text: "The leak is identical on every gate and the gates do not interfere with one another. Ask what a chain of independent fidelity factors does to the running total: do they add, or something else?",
+      text: "Every gate costs the same fraction, and no later gate gives any of it back. Ask what a chain of such fidelity factors does to the running total: do they add, or something else?",
     },
     {
       text: "Write the fidelity after N gates as the per-gate factor raised to the Nth power, and set that expression equal to one half. A logarithm turns the exponent into an ordinary multiplier and makes N solvable.",
@@ -74,12 +74,12 @@ export const crosstalkFidelityAt01: NumericProblem = {
   solution: {
     steps: [
       {
-        description: "A spectator rotated by ε keeps an overlap cos(ε/2) with its intended state, and fidelity squares that overlap.",
-        latex: "F_{\\text{gate}} = \\cos^2(\\varepsilon/2) = \\cos^2(0.05) \\approx 0.997502",
+        description: "A spectator rotated by $\\epsilon$ keeps an overlap $\\cos(\\epsilon/2)$ with its intended state, and fidelity squares that overlap.",
+        latex: "\\begin{aligned} F_{\\text{gate}} &= \\cos^2(\\epsilon/2) \\\\ &= \\cos^2(0.05) \\approx 0.997502 \\end{aligned}",
       },
       {
-        description: "Independent gates multiply their factors, so the requirement becomes an exponential inequality solved with logarithms.",
-        latex: "F_{\\text{gate}}^{\\,N} \\ge \\tfrac12 \\;\\Longleftrightarrow\\; N \\le \\frac{\\ln 0.5}{\\ln F_{\\text{gate}}} \\approx 277.1",
+        description: "Errors that are never undone multiply their factors, so the requirement becomes an exponential inequality solved with logarithms.",
+        latex: "\\begin{aligned} &F_{\\text{gate}}^{\\,N} \\ge \\tfrac12 \\\\ &\\Longleftrightarrow\\; N \\le \\frac{\\ln 0.5}{\\ln F_{\\text{gate}}} \\approx 277.1 \\end{aligned}",
       },
       {
         description:
@@ -90,11 +90,11 @@ export const crosstalkFidelityAt01: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Crosstalk is a per-gate cost that looks trivial in isolation and sets a hard depth limit once compounded. Turning the per-gate figure into a depth is the step that makes a fidelity number mean something operationally.",
+      "Crosstalk is a per-gate cost that looks trivial in isolation and sets a hard depth limit once compounded. Turning the per-gate figure into a depth shows what the fidelity number means in practice.",
     whyCorrect:
-      "The half-angle gives F ≈ 0.9975 per gate, and independent gates multiply, so the depth is ln(0.5)/ln(F) ≈ 277.1. Rounding down, because the requirement is a floor rather than a ceiling, gives 277: an idle neighbour is half-destroyed inside a circuit far shorter than any useful algorithm.",
+      "The half-angle gives $F \\approx 0.9975$ per gate, and the factors multiply, so the depth is $\\ln(0.5)/\\ln(F) \\approx 277.1$. Rounding down, because the requirement is a floor rather than a ceiling, gives 277: an idle neighbor is half-destroyed inside a circuit far shorter than any useful algorithm. The answer depends on the model. If every leak rotated the spectator the same way, the rotations would add coherently, the fidelity after $N$ gates would be $\\cos^{2}(N\\epsilon/2)$, and the answer would be 15. If each leak had a random sign, the average fidelity would be $(1 +\\cos^{N}\\epsilon)/2$, which never falls below one half.",
     whyWrong: [
-      "Using cos²(ε) rather than cos²(ε/2) quadruples the apparent per-gate damage and cuts the depth to about a quarter of the truth.",
+      "Using $\\cos^{2}(\\epsilon)$ rather than $\\cos^{2}(\\epsilon/2)$ quadruples the apparent per-gate damage and cuts the depth to about a quarter of the truth.",
       "Adding per-gate losses instead of multiplying fidelities understates the surviving depth, because a product of factors just under one decays more slowly than the same losses accumulated linearly.",
     ],
   },

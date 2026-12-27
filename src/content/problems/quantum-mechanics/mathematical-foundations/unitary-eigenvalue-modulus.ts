@@ -21,7 +21,7 @@ export const unitaryEigenvalueModulus: NumericProblem = {
     type: "numeric",
     value: 1,
     tolerance: 0.001,
-    incorrectFeedback: "Unitary operators preserve norms: ‖Uv‖=‖v‖. Apply that to an eigenvector and cancel the nonzero norm; the modulus that remains has no freedom left.",
+    incorrectFeedback: "Unitary operators preserve norms: $\\Vert Uv\\Vert = \\Vert v\\Vert$. Apply that to an eigenvector and cancel the nonzero norm; the modulus that remains has no freedom left.",
     nearMisses: [
       { value: 0, feedback: "A zero eigenvalue would collapse an eigenvector to nothing, destroying its norm. Unitaries preserve norms, so no eigenvalue can shrink a vector." },
     ],
@@ -41,6 +41,6 @@ export const unitaryEigenvalueModulus: NumericProblem = {
   explanation: {
     correctIdea: "Norm preservation is the defining property of unitary operators, and it forces eigenvalues onto the unit circle.",
     whyCorrect: "The derivation shows this is forced algebraically, not just true for particular examples.",
-    whyWrong: ["This directly generalizes the |e^{iθ}|=1 fact from the Complex Numbers lesson: unitary eigenvalues are always of the form e^{iθ}."],
+    whyWrong: ["Any answer other than 1 lets an eigenvector grow or shrink under U, which norm preservation forbids. Unitary eigenvalues are always of the form $e^{i\\theta}$, the $|e^{i\\theta}|=1$ fact from the Complex Numbers lesson."],
   },
 };

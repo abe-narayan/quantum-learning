@@ -22,7 +22,7 @@ if (Math.abs(value) > 1e-9) throw new Error("djBalancedParityFunction: expected 
 export const djBalancedParityFunction: MultipleChoiceProblem = {
   meta: {
     slug: "dj-balanced-parity-function",
-    title: "Deutsch-Jozsa on a Balanced Parity Function",
+    title: "Deutsch-Jozsa on a Two-Bit Parity Function",
     course: "quantum-algorithms-i",
     lesson: "quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm",
     difficulty: "intermediate",
@@ -33,7 +33,7 @@ export const djBalancedParityFunction: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "For f(x) = parity of both bits of a 2-bit input (a balanced function), what is P(measuring |00⟩) after running Deutsch-Jozsa?",
+    prompt: "For $f(x)$ = parity of both bits of a 2-bit input, what is P(measuring $|00\\rangle$) after running Deutsch-Jozsa?",
     options: [
       { id: "a", text: "0" },
       { id: "b", text: "0.25" },
@@ -47,25 +47,25 @@ export const djBalancedParityFunction: MultipleChoiceProblem = {
     optionFeedback: {
       b: "0.25 is the 'no interference at all' guess. Deutsch-Jozsa's interference forces the answer to 0 or to 1, never an intermediate value.",
       c: "0.5 is not a possible outcome here: the balanced-or-constant promise rules out any value strictly between 0 and 1.",
-      d: "P=1 is the constant-function outcome, and this f is balanced.",
+      d: "$P = 1$ is the constant-function outcome, and this $f$ is balanced.",
     },
     defaultIncorrectFeedback: "For a balanced function, the ± terms in the amplitude sum cancel.",
   },
   hints: [
     { text: "Parity is a standard balanced function: two inputs give 0, two give 1." },
-    { text: "The amplitude on |00⟩ is (1/4)Σₓ(−1)^f(x)." },
+    { text: "The amplitude on $|00\\rangle$ is $\\tfrac{1}{4}\\sum_x (-1)^{f(x)}$." },
     { text: "With two +1 terms and two −1 terms, the sum is exactly 0." },
   ],
   solution: {
-    steps: [{ description: "Balanced f gives exactly 0 amplitude on |00⟩, hence P=0." }],
-    finalAnswer: "P = 0",
+    steps: [{ description: "Balanced $f$ gives exactly 0 amplitude on $|00\\rangle$, hence $P = 0$." }],
+    finalAnswer: "$P = 0$",
   },
   explanation: {
-    correctIdea: "Deutsch-Jozsa's derivation guarantees exactly 0 probability on |0...0⟩ for any balanced function, this one included.",
-    whyCorrect: "Verified directly against the engine's actual circuit execution, not just the general formula.",
+    correctIdea: "Deutsch-Jozsa's derivation guarantees exactly 0 probability on $|0...0\\rangle$ for any balanced function, this one included.",
+    whyCorrect: "A direct simulation of the circuit agrees with the general formula.",
     whyWrong: [
       { optionId: "b", text: "The no-interference guess, as if the four outcomes were equally likely. Deutsch-Jozsa's interference drives the answer to one end or the other." },
-      { optionId: "c", text: "An intermediate value the promise rules out. Under constant-or-balanced, the amplitude on |00⟩ is all or nothing." },
+      { optionId: "c", text: "An intermediate value the promise rules out. Under constant-or-balanced, the amplitude on $|00\\rangle$ is all or nothing." },
       { optionId: "d", text: "The constant-function outcome. Parity is balanced, so the ± terms cancel rather than reinforce." },
     ],
   },

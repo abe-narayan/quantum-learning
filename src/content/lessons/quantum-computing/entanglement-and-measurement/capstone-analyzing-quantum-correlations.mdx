@@ -3,11 +3,11 @@ import { StateVector } from "@/lib/quantum/state";
 import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { InteractiveSection } from "@/components/mdx/InteractiveSection";
 import { pureStateDensityMatrix, purity } from "@/lib/quantum/densityMatrix";
 import { reducedDensityMatrixQubit0 } from "@/lib/quantum/partialTrace";
 import { concurrenceOfPureState, entanglementEntropy } from "@/lib/quantum/entanglement";
 import { spinObservableInXZPlane, chshValue } from "@/lib/quantum/chsh";
+import { MeasureScales } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/capstone-analyzing-quantum-correlations"
@@ -16,7 +16,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Capstone: Analyzing Quantum Correlations",
   description:
-    "Every tool this course built, applied end to end to one unfamiliar entangled state: purity, entropy, concurrence, partial trace, and a CHSH test run at angles that were tuned for a different state, plus a demonstration of where this engine's scope ends.",
+    "Purity, entropy, concurrence and a CHSH test, applied to one unfamiliar state and then to a noisy copy of it.",
   course: "entanglement-and-measurement",
   module: "capstone-analyzing-quantum-correlations",
   order: 1,
@@ -24,9 +24,9 @@ export const lessonMeta = {
   estimatedMinutes: 35,
   prerequisites: ["quantum-computing/entanglement-and-measurement/the-chsh-inequality"],
   objectives: [
-    "Apply every tool from this course (density matrix, partial trace, purity, entropy, concurrence, CHSH) to a single unfamiliar state",
+    "Apply the density matrix, partial trace, purity, entropy, concurrence and CHSH to a single unfamiliar state",
     "Distinguish which computations require a pure global state and which work on any valid density matrix",
-    "State precisely, with a working example, where this platform's density-matrix engine's scope ends",
+    "State, with a working example, where the pure-state formulas and the closed-form $2\\times2$ eigenvalue formula stop applying",
   ],
 };
 
@@ -43,7 +43,6 @@ export const capstoneReducedA = reducedDensityMatrixQubit0(capstoneRho);
 export const capstoneConcurrence = concurrenceOfPureState(capstoneState);
 export const capstoneEntropy = entanglementEntropy(capstoneState);
 export const capstoneReducedPurity = purity(capstoneReducedA);
-export const capstoneMixedness = 1 - capstoneReducedPurity;
 
 export const capstoneChshA = spinObservableInXZPlane(0);
 export const capstoneChshAPrime = spinObservableInXZPlane(Math.PI / 2);
@@ -56,26 +55,88 @@ export const capstoneChshS = chshValue(capstoneRho, {
   bPrime: capstoneChshBPrimeFixed,
 });
 
-export const capstoneChshFraction = capstoneChshS / (2 * Math.SQRT2);
+export const capstoneScales = [
+  {
+    name: "Concurrence C",
+    domain: [0, 1],
+    ends: ["0, product state", "1, Bell state"],
+    marks: [{ value: capstoneConcurrence, text: capstoneConcurrence.toFixed(3) }],
+  },
+  {
+    name: "Entanglement entropy, in bits",
+    domain: [0, 1],
+    ends: ["0, product state", "1, Bell state"],
+    marks: [{ value: capstoneEntropy, text: capstoneEntropy.toFixed(3) }],
+  },
+  {
+    name: "CHSH value S",
+    domain: [2, 2 * Math.SQRT2],
+    ends: ["2, classical bound", "2√2 ≈ 2.828, quantum limit"],
+    marks: [
+      { value: capstoneChshS, text: `${capstoneChshS.toFixed(2)} standard angles` },
+      { value: 2 * Math.sqrt(1 + (capstoneConcurrence * Math.cos(Math.PI / 3)) ** 2), text: "2.20 best in X–Z", below: true },
+      { value: 2 * Math.sqrt(1 + capstoneConcurrence ** 2), text: "2.71 best axes" },
+    ],
+  },
+];
+
+export const capstonePhases = Array.from({ length: 46 }, (_, i) => (i / 45) * (Math.PI / 2));
+
+export const capstonePhaseFrames = [
+  {
+    paramLabel: "",
+    series: [
+      {
+        label: "best axes in X–Z",
+        points: capstonePhases.map((phi) => ({ x: phi, y: 2 * Math.sqrt(1 + (capstoneConcurrence * Math.cos(phi)) ** 2) })),
+      },
+      {
+        label: "standard angles",
+        points: capstonePhases.map((phi) => ({ x: phi, y: Math.SQRT2 * (1 + capstoneConcurrence * Math.cos(phi)) })),
+      },
+      {
+        label: "best of all axes",
+        role: "reference",
+        points: capstonePhases.map((phi) => ({ x: phi, y: 2 * Math.sqrt(1 + capstoneConcurrence ** 2) })),
+      },
+    ],
+  },
+];
 
 export const capstoneChshCurveThetaBs = Array.from({ length: 41 }, (_, i) => -Math.PI / 4 + (i / 40) * ((11 * Math.PI) / 12));
 
+export const capstoneChshAtB = (thetaB) =>
+  chshValue(capstoneRho, {
+    a: capstoneChshA,
+    aPrime: capstoneChshAPrime,
+    b: spinObservableInXZPlane(thetaB),
+    bPrime: capstoneChshBPrimeFixed,
+  });
+
+export const capstonePeakThetaB = Math.atan(capstoneConcurrence * Math.cos(Math.PI / 3));
+
 export const capstoneChshCurveFrames = [
   {
-    paramLabel: "θ_a, θ_a', θ_b' fixed at the Lesson 11 configuration; θ_b sweeps continuously",
+    paramLabel: "",
     series: [
       {
-        label: "S(θ_b)",
-        color: "brand",
-        points: capstoneChshCurveThetaBs.map((thetaB) => ({
-          x: thetaB,
-          y: chshValue(capstoneRho, {
-            a: capstoneChshA,
-            aPrime: capstoneChshAPrime,
-            b: spinObservableInXZPlane(thetaB),
-            bPrime: capstoneChshBPrimeFixed,
-          }),
-        })),
+        label: "",
+        points: capstoneChshCurveThetaBs.map((thetaB) => ({ x: thetaB, y: capstoneChshAtB(thetaB) })),
+      },
+      {
+        label: "",
+        mode: "points",
+        points: [{ x: Math.PI / 4, y: capstoneChshS }],
+      },
+      {
+        label: "",
+        mode: "points",
+        points: [{ x: capstonePeakThetaB, y: capstoneChshAtB(capstonePeakThetaB) }],
+      },
+      {
+        label: `peak ${capstoneChshAtB(capstonePeakThetaB).toFixed(3)}`,
+        role: "marker",
+        points: [{ x: capstonePeakThetaB, y: 0 }],
       },
     ],
   },
@@ -83,20 +144,17 @@ export const capstoneChshCurveFrames = [
 
 
 <LessonHook eyebrow="One state, every tool">
-Eleven lessons built a toolkit, one idea at a time. This capstone runs the entire toolkit against a single unfamiliar state, to show it working together as one coherent analysis rather than eleven separate ideas.
+Take a two-qubit state that splits its weight unevenly, 0.7 to 0.3, between $|00\rangle$ and $|11\rangle$, with a relative phase of $\pi/3$ between them. How entangled is it, and how much of that will a CHSH test show?
 </LessonHook>
 
-## Eleven tools, each attached to its own example
+## What tools does this analysis use?
 
-The last eleven lessons built a toolkit for describing quantum states
-beyond what a state vector can express. Each tool arrived attached to the
-example that motivated it, which is good for learning and bad for
-confidence: it is easy to mistake "I followed that derivation" for "I could
-run that analysis myself."
-
-So the state below appears in none of the earlier lessons, and every tool
-gets pointed at it in turn. Two of them will disagree in an instructive
-way, and one will fail outright, which is the part worth reading closely.
+Answering takes the density matrix, the partial trace, purity, entropy,
+concurrence and a CHSH test. You met each of these on its own example, and
+here they all apply to one new state. Following a derivation is easier than
+running the analysis yourself, so try each step before you read it. Two of
+the measures will disagree about how much entanglement there is, and once
+noise is mixed in, some of the formulas stop applying.
 
 ## The state
 
@@ -104,22 +162,21 @@ $$
 |\psi\rangle = \sqrt{0.7}\,|00\rangle + \sqrt{0.3}\,e^{i\pi/3}|11\rangle
 $$
 
-<QuantumStateDisplay state={capstoneState} label="|ψ⟩ = √0.7|00⟩ + √0.3 e^(iπ/3)|11⟩" />
+<QuantumStateDisplay state={capstoneState} />
 
-Unlike every earlier worked example in this course, this state has both an
-unequal amplitude split ($0.7/0.3$, not $0.5/0.5$) *and* a nontrivial
-<Term id="global-relative-phase">relative phase</Term> ($e^{i\pi/3}$, not $\pm1$). Those two features are
-deliberate. They test whether the formulas handle complex amplitudes, and
-not only the real-valued special cases chosen earlier for clarity.
+The weights are unequal ($0.7$ and $0.3$) and the
+<Term id="global-relative-phase">relative phase</Term> is $e^{i\pi/3}$, which
+is neither $+1$ nor $-1$. So this state tests whether the formulas handle
+complex amplitudes as well as real ones.
 
-## Every measure, run on the same state
+## Computing each entanglement measure
 
-### Entanglement measures (pure-state tools)
+### Concurrence and entanglement entropy
 
 With $a=\sqrt{0.7},b=c=0,d=\sqrt{0.3}\,e^{i\pi/3}$:
 $ad-bc=\sqrt{0.7}\sqrt{0.3}\,e^{i\pi/3}=\sqrt{0.21}\,e^{i\pi/3}$, so
 $|ad-bc|=\sqrt{0.21}\approx0.4583$. The phase $e^{i\pi/3}$ affects only
-$ad-bc$'s phase, not its magnitude, and concurrence only ever uses the
+$ad-bc$'s phase, not its magnitude, and concurrence uses only the
 magnitude:
 
 $$
@@ -135,169 +192,163 @@ diagonal, making its <Term id="von-neumann-entropy-purity">von Neumann entropy</
 $(0.7,0.3)$:
 
 $$
-E(|\psi\rangle) = S(\rho_A) = -0.7\log_2(0.7)-0.3\log_2(0.3) \approx 0.8813 \text{ bits}
+\begin{aligned}
+S(\rho_A) &= -0.7\log_2(0.7)-0.3\log_2(0.3) \\
+&\approx 0.8813 \text{ bits}
+\end{aligned}
 $$
 
-Both numbers on this page come straight from `entanglementEntropy` and
-`concurrenceOfPureState` rather than from the hand algebra above, which
-is what makes the agreement worth anything. Cross-checked against
-Lesson 5's identity: $1-\text{Tr}(\rho_A^2)=2|ad-bc|^2=2(0.21)=0.42$, so
-$\text{Tr}(\rho_A^2)$ should be $0.58$, and `purity` applied to the
-engine's own reduced state returns {capstoneReducedPurity.toFixed(2)}.
+The identity from
+[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed)
+gives an independent check. It says
+$1-\text{Tr}(\rho_A^2)=2|ad-bc|^2=2(0.21)=0.42$, so
+$\text{Tr}(\rho_A^2)$ should be $0.58$, and the reduced state's purity comes
+out to {capstoneReducedPurity.toFixed(2)}.
 
-### Mixing in noise: which tools still apply
+### Which tools still work with noise?
 
-Build a global state that is genuinely mixed,
-$\rho_{\text{noisy}}=0.8\,\rho_\psi+0.2\,(I/4)$, and ask what can still
-be computed. `purity(reducedA)` and `vonNeumannEntropy` on the *reduced*
+Now mix the state with noise,
+$\rho_{\text{noisy}}=0.8\,\rho_\psi+0.2\,(I/4)$, so that the global state
+is mixed. The purity and von Neumann entropy of the *reduced*
 state still work: reduced states are always $2\times2$ for a 2-qubit
-system, regardless of whether the global state is pure. Numerically,
-the reduced state becomes $\rho_A=\text{diag}(0.66,0.34)$ (the mixing
+system, regardless of whether the global state is pure.
+The reduced state becomes $\rho_A=\text{diag}(0.66,0.34)$ (the mixing
 weight blends linearly into the diagonal, $0.8\times0.7+0.2\times0.5=0.66$,
 since partial trace is linear), giving entropy $\approx0.9248$ bits,
 slightly higher than the pure state's $0.8813$ (extra classical noise
 adds extra uncertainty, on top of the entanglement that was already
 there).
 
-But `entanglementEntropy` and `concurrenceOfPureState` **cannot** be
-called on $\rho_{\text{noisy}}$ at all: both require a `StateVector`
-argument, and $\rho_{\text{noisy}}$, being a true mixture, has no state
-vector to pass them. This is Lesson 7's warning again, not a new
-restriction: reduced entropy stops being a valid entanglement measure
-once the global state is mixed, so the type signature itself refuses to
-let you compute the wrong thing here.
+But the pure-state entanglement entropy and the pure-state concurrence
+$2|ad-bc|$ **cannot** be applied to $\rho_{\text{noisy}}$ at all: both are
+built from the amplitudes of a state vector, and $\rho_{\text{noisy}}$,
+being a mixture, has no state vector to read amplitudes from.
+[Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
+gave the same warning: reduced entropy stops being a valid
+entanglement measure once the global state is mixed.
 
-There is a second, sharper boundary. Attempting
-`vonNeumannEntropy(rhoNoisy)` **directly on the full $4\times4$ global
-density matrix** throws an error,
-`eigenvaluesHermitian2x2 requires a 2x2 matrix (got 4x4)`, because
-computing it would need the eigenvalues of a general $4\times4$
-Hermitian matrix, and this platform's closed-form eigensolver is
-explicitly scoped to $2\times2$ only (Lesson 6). `purity` and
-`validateDensityMatrix`'s Hermiticity/trace checks *do* still work on
-the full $4\times4$ matrix (purity only needs a trace, no
-diagonalization), but `validateDensityMatrix`'s positivity check
-reports `null` rather than true or false for a matrix this size:
-another honest, engine-enforced boundary, not a bug.
+A second limit is in the arithmetic. The von Neumann entropy of a
+$4\times4$ global density matrix is well defined, but for a general
+$4\times4$ Hermitian matrix it needs eigenvalues that the closed-form
+formula from
+[Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information)
+can't supply, because that formula covers $2\times2$ matrices only.
+Checking positivity in general needs the same eigenvalues or a
+minor-by-minor test. This particular $\rho_{\text{noisy}}$ is an easy
+exception: adding $0.2\,(I/4)$ shifts every eigenvalue of
+$0.8\,\rho_\psi$ by $0.05$, so they are $0.85, 0.05, 0.05, 0.05$, all
+positive, and the entropy is about $0.848$ bits. The purity, Hermiticity
+and unit-trace checks need no diagonalization for any $4\times4$ matrix.
 
-### CHSH, at angles chosen for a different state
+### The CHSH test at the Bell-state angles
 
 $C\approx0.92$ says this state is strongly entangled but not maximally
 so. Before running the numbers, predict what that means for a CHSH
 test.
 
 <PredictBeforeReveal
-  question="Using the Lesson 11 angle configuration derived for the maximally entangled |Φ+⟩ (C=1), what will S come out to for this state (C≈0.92)?"
+  question="Using the standard CHSH angle configuration derived for the maximally entangled $|\Phi^{+}\rangle$ $(C = 1)$, what will S come out to for this state $(C \approx 0.92)$?"
   options={[
     { label: "No violation at all: S stays at or below 2", value: "none" },
-    { label: "A violation about 92% of the way to 2√2, in proportion to the concurrence", value: "proportional" },
-    { label: "The full Tsirelson bound, S=2√2≈2.83, since the state is still entangled", value: "full" },
+    { label: "A violation about 92% of the way to $2\\sqrt{2}$, in proportion to the concurrence", value: "proportional" },
+    { label: "The full Tsirelson bound, $S = 2\\sqrt{2} \\approx 2.83$, since the state is still entangled", value: "full" },
     { label: "A real violation, but a small one, just above 2", value: "small" },
   ]}
   correctValue="small"
-  explanation="chshValue gives S≈2.0623 at the Lesson-11 angles: a real violation of the classical bound, but barely, and nowhere near 2√2. Three separate things cost you, and only the first is about entanglement. The state is not maximally entangled; the Lesson-11 angles were optimized for a Bell state rather than this one; and the relative phase e^(iπ/3) points part of the correlation out of the X-Z plane these observables live in. Concurrence does not translate proportionally into CHSH value, because CHSH depends on the measurement axes and concurrence does not."
+  explanation="At the standard CHSH angles $S \approx 2.0623$, which violates the classical bound only barely and is nowhere near $2\sqrt{2}$. Three things cost you, and only the first is about entanglement. The state is not maximally entangled; the standard angles were optimized for a Bell state rather than this one; and the relative phase $\exp(i\pi/3)$ points part of the correlation out of the X-Z plane these observables live in. Concurrence does not translate proportionally into CHSH value, because CHSH depends on the measurement axes and concurrence does not."
 />
 
-Using the standard angle configuration from Lesson 11
-($\theta_a=0,\theta_{a'}=\pi/2,\theta_b=\pi/4,\theta_{b'}=-\pi/4$),
-derived specifically for $|\Phi^+\rangle$ and not this state,
-`chshValue` gives $S\approx2.0623$ for $|\psi\rangle$: still above the
-classical bound of 2, but only barely, nowhere near $2\sqrt2$. A
-numerical search over $B,B'$ (holding $A,A'$ fixed) finds this state can
-reach at best $|S|\approx2.20$: a real violation, and still well short of
-$2\sqrt2$. It is worth being precise about where that shortfall comes
-from, because "the state is less entangled" is only part of it. For a
+The standard angles from
+[The CHSH Inequality and Quantum Violation](/lessons/quantum-computing/entanglement-and-measurement/the-chsh-inequality),
+$\theta_a=0,\theta_{a'}=\pi/2,\theta_b=\pi/4,\theta_{b'}=-\pi/4$, were
+derived for $|\Phi^+\rangle$. For $|\psi\rangle$ they give
+$S\approx2.0623$, above the classical bound of 2 but only barely. Holding
+$A,A'$ fixed, a numerical search over $B,B'$ in the $X$-$Z$ plane raises
+that to at best $|S|\approx2.20$, still well short of $2\sqrt2$.
+"The state is less entangled" explains only part of that shortfall. For a
 state $a|00\rangle+d|11\rangle$ measured with in-plane observables
 $M(\theta)=\cos\theta\,Z+\sin\theta\,X$, the correlation works out to
-$E(\theta_a,\theta_b)=\cos\theta_a\cos\theta_b+2\,\text{Re}(a^*d)\,\sin\theta_a\sin\theta_b$,
+$\langle M_{\theta_a}\otimes M_{\theta_b}\rangle=\cos\theta_a\cos\theta_b+2\,\text{Re}(a^*d)\,\sin\theta_a\sin\theta_b$,
 and the best achievable $|S|$ is $2\sqrt{1+4\,\text{Re}(a^*d)^2}$. Here
 $2\,\text{Re}(a^*d)=C\cos(\pi/3)=0.9165\times0.5=0.4583$, giving
 $2\sqrt{1.21}=2.2$ exactly. Strip the phase out ($e^{i0}$ instead of
 $e^{i\pi/3}$) and the same amplitudes reach $2\sqrt{1+C^2}\approx2.71$.
 The relative phase, which concurrence and entropy ignore entirely,
-costs this state most of its CHSH violation, because it tilts the
-correlation out of the $X$-$Z$ plane these four observables can see.
-(The full [CHSH simulator](/simulators#chsh-bell-test) lets you search
+costs most of the CHSH violation at these four axes, because it tilts the
+correlation out of the $X$-$Z$ plane these four observables can see. The
+loss belongs to the axes, not to the state: the phase is a rotation about
+$Z$ on one qubit, and measuring along axes tilted out of the plane to
+undo it recovers $\approx2.71$ again. (The full [CHSH simulator](/simulators/chsh-bell-test) lets you search
 over all four angles by hand, on a Bell state instead of this one, if
-you want to see the Lesson-11 configuration recovered as the optimum
+you want to see the standard configuration recovered as the optimum
 there.)
 
-Four independently-built tools, side by side. Each bar is shown as a
-fraction of its own theoretical maximum, so the bars are comparable
-despite their very different native scales (the exact numbers are in each
-caption). The first three land close together. The CHSH bar is the short
-one, and the paragraph above says why: $2\sqrt2$ is the ceiling across all
-states and all axes, not the ceiling this state can reach with these
-four.
+Below, each result sits on its own scale. The CHSH scale starts at 2
+rather than 0, since a value of 2 or less shows nothing that a local hidden
+variable could not also produce.
 
-<BarChart
-  bars={[
-    { label: "Concurrence C", value: capstoneConcurrence, caption: `${capstoneConcurrence.toFixed(3)} (max 1)` },
-    { label: "Entropy E", value: capstoneEntropy, caption: `${capstoneEntropy.toFixed(3)} bits (max 1)` },
-    { label: "Reduced mixedness", value: capstoneMixedness / 0.5, caption: `${capstoneMixedness.toFixed(2)} (max 0.5)`, highlight: true },
-    { label: "CHSH S / max", value: capstoneChshFraction, caption: `S≈${capstoneChshS.toFixed(3)} (classical 2, ceiling 2.83)` }
-  ]}
-  maxValue={1}
-  ariaLabel="Four entanglement-related metrics for this capstone state, each shown as a fraction of its own maximum, all four drawn against a common full-height scale of 1"
+<MeasureScales
+  scales={capstoneScales}
+  caption="Concurrence and entropy run from a product state to a Bell state. S runs from the classical bound to the largest value quantum mechanics allows. All three CHSH values are for this same state and differ only in the measurement axes."
+  ariaLabel="Three scales. Concurrence is 0.917 on a scale from 0 to 1, and entanglement entropy is 0.881 bits on a scale from 0 to 1. The CHSH value runs from 2 to 2.828: 2.06 at the standard angles, 2.20 for the best angles in the X-Z plane, and 2.71 for the best axes of all."
 />
 
-Holding $\theta_a=0,\theta_{a'}=\pi/2,\theta_{b'}=-\pi/4$ fixed and
-sweeping only $\theta_b$, `chshValue` recomputes $S$ at every step. The
-curve passes through $S\approx2.0623$ at $\theta_b=\pi/4$, confirming the
-Lesson 11 number, but $\pi/4$ is already past the peak rather than short
-of it. Setting $\tfrac{d}{d\theta_b}\big[\cos\theta_b+k\sin\theta_b\big]=0$
+Now hold $\theta_a=0,\theta_{a'}=\pi/2,\theta_{b'}=-\pi/4$ fixed and
+sweep only $\theta_b$. The curve passes through $S\approx2.0623$ at
+$\theta_b=\pi/4$, and $\pi/4$ turns out to be past the peak. Setting $\tfrac{d}{d\theta_b}\big[\cos\theta_b+k\sin\theta_b\big]=0$
 for $k=2\,\text{Re}(a^*d)$ puts the maximum at
 $\theta_b=\arctan k\approx0.43$ radians, about $25°$, where
-$S\approx2.131$. That is numerical evidence for the claim above, that a
-search over angles beats the Lesson-11 configuration for this state.
+$S\approx2.131$. That bears out the claim above, that a search over angles
+beats the standard configuration for this state.
 
-<InteractiveSection title="Sweep θ_b, watch S move past 2.0623" description="A, A', and B' held fixed at the Lesson 11 configuration; only θ_b sweeps continuously from -π/4 to 2π/3. The curve is S(θ_b), computed live at 41 points by the real chshValue engine. Read off where it crosses 2.0623 (the Lesson 11 configuration, marked by the dashed line) and where, nearby, it climbs a little higher.">
-  <ParametricCurve
-    frames={capstoneChshCurveFrames}
-    referenceLines={[{ y: capstoneChshS, label: "Lesson 11 config (θ_b=π/4)" }, { y: 2, label: "classical bound" }]}
-    ariaLabel="S as a continuous function of theta_b, with theta_a, theta_a prime, and theta_b prime held fixed at the Lesson 11 configuration, crossing 2.0623 at theta_b = pi/4 and peaking slightly higher nearby"
-  />
-</InteractiveSection>
+<ParametricCurve
+  frames={capstoneChshCurveFrames}
+  referenceLines={[{ y: capstoneChshS, label: "S at π/4" }, { y: 2, label: "bound of 2" }]}
+  xAxisLabel="angle of B (rad)"
+  yAxisLabel="CHSH value S"
+  ariaLabel="S against the angle of B, with A, A prime and B prime held at the standard angles. S is 2.062 at an angle of π/4 and peaks at 2.131 near 0.43 radians."
+  caption="S against the angle of B from −π/4 to 2π/3, with A, A′ and B′ at the standard angles. The dot is B at π/4, on the line marked S at π/4. The ring is the peak, a little higher, at 0.43 rad."
+/>
 
-## Where the measures agree, and how far
+## Comparing concurrence, entropy and CHSH
 
 Concurrence and entanglement entropy agree closely: high but not maximal,
 by both measures, and tied together by an exact identity. CHSH agrees on
 the qualitative verdict (entangled, provably beyond any local hidden
-variable) and disagrees on the amount, and the disagreement is the more
-useful result. Concurrence and entropy are properties of the state alone.
+variable) and disagrees on the amount, and the disagreement tells you more.
+Concurrence and entropy are properties of the state alone.
 A CHSH value is a property of the state *and* the four measurement axes
 you chose, so it can be depressed by a bad choice of axes or, as here, by
-a relative phase that the axes cannot reach. When two measures of "the
-same thing" disagree, the first question is whether they were measuring
-the same thing.
+a relative phase that the axes cannot reach. So when two measures of "the
+same thing" disagree, check first that they were measuring the same thing.
 
-The boundaries matter as much as the agreements. A pure-state tool handed
-a mixed input, or a $2\times2$-only tool handed a $4\times4$ matrix, does
-not quietly return a plausible-looking number. It refuses, which is the
-behaviour you want from anything you plan to trust.
+Each formula also has limits. A pure-state formula applied to a mixed input
+returns a plausible-looking number that means nothing, and a $2\times2$
+closed form can't be applied to a $4\times4$ matrix at all.
 
-## A phase that changes the state without changing these numbers
+## Does a relative phase change concurrence or entropy?
 
-<Callout type="warning">
-**Assuming a relative phase changes concurrence or entropy for this
-family of states.** For $a|00\rangle+d|11\rangle$-type states, both
-depend only on $|a|,|d|$. The phase of $d$ affects the *state* (and
-would matter for e.g. CHSH, which depends on the full complex
-amplitudes) but not these two particular derived quantities.
-</Callout>
+Not for states of the form $a|00\rangle+d|11\rangle$, because both depend
+only on $|a|$ and $|d|$. The phase of $d$ does change the *state*, and it
+shows up in a CHSH test at fixed in-plane axes, as above. Sweeping the phase
+$\varphi$ from 0 to $\pi/2$ with the weights held at 0.7 and 0.3, the best
+value available in the $X$-$Z$ plane,
+$2\sqrt{1+C^2\cos^2\varphi}$, falls to 2. The standard angles give
+$\sqrt2\,(1+C\cos\varphi)$, which drops below 2 well before the end. The
+best over all axes stays at $2\sqrt{1+C^2}$.
 
-<Callout type="warning">
-**Expecting the Lesson 11 angle configuration to be optimal for every
-state.** It was derived for $|\Phi^+\rangle$ specifically. As this
-lesson's numerical search shows, a different (and for this state, only
-mildly different) angle choice does slightly better for a different
-entangled state.
-</Callout>
+<ParametricCurve
+  frames={capstonePhaseFrames}
+  referenceLines={[{ y: 2, label: "classical bound" }]}
+  xAxisLabel="relative phase φ (rad)"
+  yAxisLabel="CHSH value S"
+  ariaLabel="S against the relative phase from 0 to pi over 2. The best value over all axes stays flat at 2.71. The best value with all axes in the X-Z plane falls from 2.71 to 2. The value at the standard angles falls from 2.71 to 1.41, crossing the classical bound of 2 near 1.1 radians."
+  caption="S for √0.7|00⟩ + √0.3 exp(iφ)|11⟩ under three choices of axes. The concurrence and the entanglement entropy are the same at every point of this plot."
+/>
 
-## Practice Questions
+## Practice questions
 
-1. Compute $E(|\psi\rangle)$ and $C(|\psi\rangle)$ for
+1. Compute $S(\rho_A)$ and $C(|\psi\rangle)$ for
    $|\psi'\rangle=\sqrt{0.5}|00\rangle+\sqrt{0.5}\,e^{i\pi/6}|11\rangle$,
    and confirm the phase $e^{i\pi/6}$ doesn't change either value
    compared to the ordinary $|\Phi^+\rangle$ (phase $0$).
@@ -305,7 +356,7 @@ entangled state.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $C = 1$ and $E = 1$ bit: maximally entangled by both measures, exactly
+   $C = 1$ and $S(\rho_A) = 1$ bit: maximally entangled by both measures, exactly
    as $|\Phi^+\rangle$ is.
 
    Concurrence first. With $a=\sqrt{0.5}$, $b=c=0$ and
@@ -318,81 +369,73 @@ entangled state.
    Entropy next. The reduced state is
    $\rho_A = \mathrm{diag}(|a|^2, |d|^2) = \mathrm{diag}(0.5, 0.5) = I/2$,
    since the diagonal entries are squared magnitudes and a phase does not
-   survive a squared magnitude. That gives $E = 1$ bit. The engine returns
-   $1.0000000000000002$ for $C$ and $1$ for $E$.
+   survive a squared magnitude. That gives $S(\rho_A) = 1$ bit.
 
-   The general statement for this family is that both measures depend only
-   on $|a|$ and $|d|$. That is not a limitation to apologize for. Adding a
+   For this whole family both measures depend only on $|a|$ and $|d|$, and
+   they should. Adding a
    relative phase is applying a local gate, $\mathrm{diag}(1,e^{i\pi/6})$
    on qubit 1 alone, and no local gate can change how entangled a pair is,
    so any correct entanglement measure *must* return the same value. A
    measure that responded to this phase would be measuring something other
    than entanglement.
 
-   The wrong turn is concluding that the phase is therefore physically
-   irrelevant. It is a relative phase, not a global one, so $|\psi'\rangle$
-   and $|\Phi^+\rangle$ are genuinely different states, distinguishable by
-   experiment. The capstone's own CHSH analysis is the demonstration: a
+   Concluding that the phase is therefore physically irrelevant is a
+   mistake. It is a relative phase, not a global one, so $|\psi'\rangle$
+   and $|\Phi^+\rangle$ are different states, distinguishable by
+   experiment. The CHSH analysis above shows it: a
    phase of $e^{i\pi/3}$ on an otherwise identical state costs most of its
    CHSH violation, because the four in-plane observables cannot see a
-   correlation that has been tilted out of the $X$-$Z$ plane. Same
-   entanglement, different state, different results from a fixed set of
-   measurement axes.
+   correlation that has been tilted out of the $X$-$Z$ plane. The two states
+   are equally entangled, and a fixed set of measurement axes still gets
+   different results from them.
 
    </details>
 
-2. Explain, citing the specific type signatures involved, why
-   `concurrenceOfPureState` takes a `StateVector` rather than a `Matrix`
-   as its argument, and why this is a feature, not an oversight. Then say
-   what would have to be true of a function that could legitimately accept
-   a `Matrix`.
+2. Explain why the concurrence formula $C=2|ad-bc|$ can be applied to a
+   pure state but not to $\rho_{\text{noisy}}$, and why a formula that
+   refuses a mixed input is better than one that accepts it. Then say what
+   would have to be true of a formula that could legitimately accept a
+   density matrix.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    The formula is $C = 2|ad-bc|$, built from the four complex amplitudes
-   $a,b,c,d$ of a pure state. A `StateVector` is exactly a list of
-   amplitudes, so the type carries the input the formula needs.
-   A `Matrix` does not: a general density matrix has no amplitudes to read
-   off, because a mixture is not any single ket. The function's
-   implementation makes this concrete by delegating to `testSeparability`,
-   which also takes a `StateVector` and computes `determinantMagnitude`
-   from the same four numbers.
+   $a,b,c,d$ of a pure state. A state vector is a list of
+   amplitudes, so a pure state supplies the input the formula needs. A
+   general density matrix does not: it has no amplitudes to read off,
+   because a mixture is not any single ket.
 
-   The feature is that the type signature enforces the mathematical
-   precondition at compile time. Lesson 7 proved that reduced entropy stops
-   being an entanglement measure once the global state is mixed, and the
-   same failure would apply to any pure-state formula wrongly extended.
-   Because `concurrenceOfPureState` cannot be handed
-   $\rho_{\text{noisy}} = 0.8\rho_\psi + 0.2(I/4)$, there is no way to
-   obtain a confident, meaningless number from it. The alternative, a
-   function accepting a `Matrix` and silently applying a pure-state
-   formula, would return a plausible value that means nothing, which is the
-   worst failure mode available.
+   Refusing is better because $2|ad-bc|$ applied to a mixed input would
+   still return a number, and that number would mean nothing.
+   [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
+   showed that reduced entropy stops being an entanglement measure once the
+   global state is mixed, and the same failure applies to any pure-state
+   formula wrongly extended. A formula that declines
+   $\rho_{\text{noisy}} = 0.8\rho_\psi + 0.2(I/4)$ can't hand you a
+   confident, meaningless number about it.
 
-   A function that could legitimately accept a `Matrix` would have to
-   compute a genuine mixed-state entanglement measure, and that is a real
-   and much harder object. Wootters' concurrence for mixed states is the
-   standard one, and it needs the eigenvalues of
+   A formula that could legitimately accept a density matrix would have to
+   be a mixed-state entanglement measure, and that is a much harder object.
+   Wootters' concurrence for mixed states is the standard one, and it needs
+   the eigenvalues of
    $\rho\,(\sigma_y\otimes\sigma_y)\,\rho^*\,(\sigma_y\otimes\sigma_y)$,
-   a $4\times4$ non-Hermitian eigenvalue problem, well outside the
-   closed-form $2\times2$ solver this platform scopes itself to. It
-   coincides with $2|ad-bc|$ on pure states, so the current function is its
-   restriction, not a rival to it. Building it would mean adding a general
-   eigensolver first, which the capstone's own error message about
-   $4\times4$ matrices already flags as out of scope.
+   a $4\times4$ non-Hermitian matrix, well outside the closed-form
+   $2\times2$ eigenvalue formula. It coincides with
+   $2|ad-bc|$ on pure states, so the pure-state formula is its
+   restriction, not a rival to it.
 
-   The wrong turn is treating the signature as an inconvenience to route
-   around, for instance by extracting a "closest pure state" from
-   $\rho_{\text{noisy}}$ and passing that. That produces a number about a
-   different state, and the difference is exactly the noise you were trying
-   to account for.
+   Extracting a "closest pure state" from $\rho_{\text{noisy}}$ and
+   applying the formula to that is the tempting workaround, and it fails.
+   It produces a number about a different state, and the difference is
+   exactly the noise you were trying to account for.
 
    </details>
 
-3. Using Lesson 5's identity, predict $\text{Tr}(\rho_A^2)$ for a state
-   with $|ad-bc|=0.48$, and check it against a value between this
-   lesson's $|\psi\rangle$ ($|ad-bc|\approx0.458$, purity $0.58$) and a
+3. Using the identity from
+   [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed), predict $\text{Tr}(\rho_A^2)$ for a state
+   with $|ad-bc|=0.48$, and check it against a value between the state
+   $|\psi\rangle$ above ($|ad-bc|\approx0.458$, purity $0.58$) and a
    Bell state ($|ad-bc|=0.5$, purity $0.5$). Then give the same state's
    concurrence and entanglement entropy, and check those against the same
    two reference points.
@@ -403,7 +446,10 @@ entangled state.
    The identity gives
 
    $$
-   \text{Tr}(\rho_A^2) = 1 - 2(0.48)^2 = 1 - 0.4608 = 0.5392 ,
+   \begin{aligned}
+   \text{Tr}(\rho_A^2) &= 1 - 2(0.48)^2 \\
+   &= 1 - 0.4608 = 0.5392 ,
+   \end{aligned}
    $$
 
    which sits between the Bell state's $0.5$ and the capstone state's
@@ -413,18 +459,21 @@ entangled state.
    Concurrence is immediate: $C = 2(0.48) = 0.96$, between the capstone
    state's $0.9165$ and the Bell state's $1$.
 
-   Entropy takes one more step. For a state $a|00\rangle+d|11\rangle$ with
+   The entropy takes one more step. For a state $a|00\rangle+d|11\rangle$ with
    $|a||d| = 0.48$ and $|a|^2+|d|^2=1$, the two squared magnitudes satisfy
    $x(1-x) = 0.2304$, so $x^2 - x + 0.2304 = 0$ and
    $x = \left(1 \pm \sqrt{1-0.9216}\right)/2 = (1\pm0.28)/2$, giving
    $\rho_A = \mathrm{diag}(0.64, 0.36)$. Then
 
    $$
-   E = -0.64\log_2 0.64 - 0.36\log_2 0.36 = 0.4121 + 0.5306 = 0.9427 \text{ bits,}
+   \begin{aligned}
+   S(\rho_A) &= -0.64\log_2 0.64 - 0.36\log_2 0.36 \\
+   &= 0.4121 + 0.5306 = 0.9427 \text{ bits,}
+   \end{aligned}
    $$
 
-   which the engine confirms as $0.9426831892554921$. Between the capstone
-   state's $0.8813$ and the Bell state's $1$, completing the pattern.
+   which again falls between the capstone state's $0.8813$ and the Bell
+   state's $1$.
 
    All three move in step, and here they move by nearly the same fraction
    of their remaining range: from the capstone state to this one, purity
@@ -432,25 +481,25 @@ entangled state.
    its gap to $1$, entropy $52\%$ of its gap to $1$ bit. That near-match is
    a feature of this narrow family rather than a general law, since the
    three are tied to one another by exact but nonlinear identities. Over a
-   wider range they separate, as the previous lesson's comparison of
-   $C(\theta)$ against $E(\theta)$ near $\theta=0$ shows. What is general is
+   wider range they separate, as the comparison of $C(\theta)$ against the
+   entanglement entropy near $\theta=0$ in
+   [Concurrence: A Two-Qubit Entanglement Measure](/lessons/quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure) shows. What is general is
    that they always agree on the ranking and never on the scale, so a claim
    like "this state is $96\%$ as entangled as a Bell pair" is only
    meaningful once you say which measure the percentage is on.
 
-   The wrong turn is inferring the CHSH value from any of these. A state
+   Inferring the CHSH value from any of these is a mistake. A state
    with $C=0.96$ can violate CHSH strongly or barely, depending on its
-   relative phase and on which axes you measure, exactly as this lesson's
-   own $S\approx2.06$ against a possible $2.20$ shows.
+   relative phase and on which axes you measure, as the $S\approx2.06$
+   above, against a possible $2.20$ for in-plane axes, shows.
 
    </details>
 
-4. This lesson found $\rho_{\text{noisy}}$'s reduced entropy
-   ($\approx0.9248$) is *higher* than $|\psi\rangle$'s own entanglement
+4. Above, $\rho_{\text{noisy}}$'s reduced entropy
+   ($\approx0.9248$) came out *higher* than $|\psi\rangle$'s own entanglement
    entropy ($\approx0.8813$), even though mixing in noise should reduce
-   entanglement. Explain why this isn't a contradiction, using this
-   lesson's discussion of what reduced entropy conflates once the global
-   state is mixed.
+   entanglement. Explain why this isn't a contradiction, by saying what
+   reduced entropy conflates once the global state is mixed.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -464,9 +513,9 @@ entangled state.
    Follow the arithmetic and the two sources become visible. Partial trace
    is linear, so $\rho_A$ for the noisy state is
    $0.8\,\mathrm{diag}(0.7,0.3) + 0.2\,\mathrm{diag}(0.5,0.5) = \mathrm{diag}(0.66,0.34)$,
-   which the engine confirms, with entropy $0.9248$ bits. The mixing pulled
+   with entropy $0.9248$ bits. The mixing pulled
    the reduced state closer to $I/2$, and closer to $I/2$ means higher
-   entropy, full stop. It got there by adding classical randomness, not by
+   entropy. It got there by adding classical randomness, not by
    adding correlation.
 
    So $S(\rho_A)$ for a mixed global state is a sum of two things it cannot
@@ -474,23 +523,20 @@ entangled state.
    uncertainty about qubit A because the preparation was already a
    classical mixture. Here the first component went down, as the noise
    diluted the entangled fraction, and the second went up by more, so the
-   total rose. Lesson 7's $I/4$ case is the extreme version of the same
-   effect, where the first component is zero and the reading is still a
+   total rose. The $I/4$ case from the entanglement entropy lesson is the
+   extreme version of the same effect, where the first component is zero and the reading is still a
    full bit.
 
-   The engine enforces the distinction rather than leaving it to the
-   reader, which is worth noticing as design. `entanglementEntropy` and
-   `concurrenceOfPureState` both require a `StateVector` and so cannot be
-   called on $\rho_{\text{noisy}}$ at all, while `vonNeumannEntropy` on the
-   reduced $2\times2$ state runs happily and returns $0.9248$. The number
-   is correct; only its interpretation as entanglement is unavailable, and
-   the type system is what stops you from claiming otherwise.
+   The pure-state entanglement entropy and concurrence formulas cannot be
+   applied to $\rho_{\text{noisy}}$ at all, while the von Neumann entropy of
+   the reduced $2\times2$ state can be computed and equals $0.9248$. The
+   number is correct; only its interpretation as entanglement is
+   unavailable.
 
-   The wrong turn is concluding that noise increased the entanglement, or
-   that the $0.8813$ figure was wrong. Both numbers are right about their
-   own questions. What is wrong is comparing them as though they answered
-   the same one, and the general lesson is that a formula's validity
-   conditions are part of the formula.
+   Concluding that noise increased the entanglement, or that the $0.8813$
+   figure was wrong, is a mistake. Both numbers are right about their own
+   questions. What is wrong is comparing them as though they answered
+   the same one.
 
    </details>
 
@@ -498,30 +544,19 @@ entangled state.
 
 ## Summary
 
-- Every tool in this course (density matrix, partial trace, purity,
-  entropy, concurrence, CHSH) applies cleanly to a single unfamiliar
-  entangled state with a nontrivial phase, agreeing on a consistent
-  physical picture.
-- Reduced-state tools (`purity`, `vonNeumannEntropy` on a $2\times2$
-  reduced matrix) work on any valid density matrix, pure or mixed;
-  entanglement-measure tools (`entanglementEntropy`,
-  `concurrenceOfPureState`) require a pure global `StateVector` by their
-  very type signature.
-- Attempting `vonNeumannEntropy` on a full $4\times4$ mixed global state
-  throws, an engine-enforced boundary at the dimension where this
-  platform's closed-form eigensolver stops.
-- A strongly (but not maximally) entangled state gives a real (but
-  weaker than $2\sqrt2$) CHSH violation. Concurrence and entanglement
-  entropy agree quantitatively with each other; CHSH agrees on the
-  verdict and not on the number, because it also depends on the
-  measurement axes and on a relative phase the other two ignore.
-
-## Interference, used for a different purpose
-
-<NextDiscovery>
-This completes **Entanglement, Mixed States & Bell Tests**. From here,
-**Quantum Algorithms I: Foundations** picks up multi-qubit interference
-for a different purpose, using entanglement and superposition together
-to solve problems no classical algorithm can match, starting with
-quantum parallelism.
-</NextDiscovery>
+- Density matrix, partial trace, purity, entropy, concurrence and CHSH
+  all apply to one unfamiliar entangled state with a nontrivial phase, and
+  together they give a consistent physical picture.
+- Reduced-state purity and entropy of a $2\times2$ reduced matrix work on
+  any valid density matrix, pure or mixed; the entanglement-measure
+  formulas ($S(\rho_A)$ as entanglement, and $2|ad-bc|$) need a pure
+  global state, because they are built from its amplitudes.
+- The entropy of a full $4\times4$ mixed global state is well defined, but
+  in general computing it needs a $4\times4$ eigenvalue calculation, past
+  the closed-form $2\times2$ formula.
+- A strongly (but not maximally) entangled state gives a CHSH violation,
+  but one weaker than $2\sqrt2$. For a pure two-qubit state,
+  concurrence and entanglement entropy fix each other one-to-one, though
+  the two numbers differ; CHSH agrees on the verdict and not on the number,
+  because it also depends on the measurement axes and on a relative phase
+  the other two ignore.

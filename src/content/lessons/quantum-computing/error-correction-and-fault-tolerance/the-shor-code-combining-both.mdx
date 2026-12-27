@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { NestedCodeDiagram } from "@/components/visualizations/NestedCodeDiagram";
+import { NestedCodeDiagram } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both"
@@ -9,93 +9,114 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Shor Code: Combining Both",
   description:
-    "Concatenating the bit-flip and phase-flip codes into a 9-qubit code that corrects an arbitrary single-qubit error, the construction derived from the last two lessons' building blocks, introduced conceptually since simulating its full circuit is beyond this course's engine.",
+    "Nine qubits that correct any error on one of them, traced by hand.",
   course: "error-correction-and-fault-tolerance",
   module: "the-shor-code-combining-both",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 20,
+  estimatedMinutes: 25,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code"],
   objectives: [
     "Describe the Shor code's concatenated construction: phase-flip encoding, then bit-flip encoding each resulting qubit",
     "Explain why concatenation corrects a Y error, which neither 3-qubit code alone corrects",
-    "State why the course's engine simulates the two 3-qubit codes but not the full 9-qubit Shor code",
+    "Argue why the 9-qubit construction can be trusted from its two 3-qubit parts",
   ],
 };
 
 <LessonHook eyebrow="Two failure modes, one qubit">
-What happens when a single qubit suffers both an X error and a Z error at once, the two failure modes the last two lessons treated as entirely separate problems? Neither 3-qubit code alone handles it.
+A qubit can pick up a bit flip and a phase flip at once, and neither three-qubit code survives that. The bit-flip code is blind to the phase error, and the phase-flip code is blind to the bit flip.
 </LessonHook>
 
-## The error each code alone cannot see
+## The nine-qubit Shor code
 
-A qubit hit by both an $X$ and a $Z$ error defeats each 3-qubit code
-separately. The bit-flip code is blind to phase errors; the phase-flip code
-is blind to bit errors. Between them they cover every error type, and
-neither can cover both at once.
-
-The natural response is to want a code that does both jobs. Shor's 1995
-answer is more economical than that: **concatenate** the two codes you
-already have. Nine <Term id="physical-qubit">physical qubits</Term>, protecting against an arbitrary
-single-qubit error, with no third mechanism invented.
-
-## Protect the protectors
-
-The fix is short once you see it. Encode against phase flips, then encode
-*each piece of that encoding* again against bit flips. Nest one code inside
-the other, and an error that slips past one layer meets the other.
-
-That is what "protecting the protectors" means, and the strategy outlives
-this particular code. The rest of the lesson is
-bookkeeping: how nine qubits split into three groups of three, and why that
-split catches every single-qubit error there is.
-
-## Nine qubits, and why nine
-
-### The construction
+Between them the two codes cover every error type, so you might want a single
+code that does both jobs. Shor's 1995 answer is to **concatenate** the two
+codes you already have: encode against phase flips, then encode each piece of
+that encoding again against bit flips. With one code nested inside the other,
+an error that slips past one layer meets the other. Nine <Term id="physical-qubit">physical qubits</Term>
+protect against an arbitrary single-qubit error, and there is no third
+mechanism to invent.
 
 First, phase-flip-encode the <Term id="logical-qubit">logical qubit</Term> into 3 qubits:
-$\alpha|+++\rangle+\beta|---\rangle$ (using
-`encodePhaseFlipCode`'s construction: $\alpha|000\rangle+\beta|111\rangle$
-with $H$ on every qubit turns $|000\rangle\to|+++\rangle$,
-$|111\rangle\to|---\rangle$). Then bit-flip-encode **each of those three
+$\alpha|{+}{+}{+}\rangle+\beta|{-}{-}{-}\rangle$ (the phase-flip encoding
+is $\alpha|000\rangle+\beta|111\rangle$
+with $H$ on every qubit, which turns $|000\rangle\to|{+}{+}{+}\rangle$,
+$|111\rangle\to|{-}{-}{-}\rangle$). Then bit-flip-encode **each of those three
 qubits individually** into its own group of 3 physical qubits: $9$
 physical qubits total, in $3$ groups of $3$.
 
-<PipelineDiagram
-  steps={[
-    { label: "Group 1", detail: "qubits 0-2, bit-flip protected" },
-    { label: "Group 2", detail: "qubits 3-5, bit-flip protected" },
-    { label: "Group 3", detail: "qubits 6-8, bit-flip protected" },
+As a circuit, the phase-flip stage acts on qubits 0, 3 and 6, the first qubit
+of each group, and then each of those is bit-flip-encoded inside its group:
+
+<StaticCircuitDiagram
+  wires={[
+    { in: "|ψ⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
+    { in: "|0⟩" },
   ]}
-  ariaLabel="The Shor code's three groups of three qubits, each inner-protected against bit-flip errors"
+  instructions={[
+    { gate: "CNOT", targets: [0, 3] },
+    { gate: "CNOT", targets: [0, 6] },
+    [
+      { gate: "H", targets: [0] },
+      { gate: "H", targets: [3] },
+      { gate: "H", targets: [6] },
+    ],
+    [
+      { gate: "CNOT", targets: [0, 1] },
+      { gate: "CNOT", targets: [3, 4] },
+      { gate: "CNOT", targets: [6, 7] },
+    ],
+    [
+      { gate: "CNOT", targets: [0, 2] },
+      { gate: "CNOT", targets: [3, 5] },
+      { gate: "CNOT", targets: [6, 8] },
+    ],
+  ]}
+  owners={[
+    { name: "group 1", from: 0, to: 2 },
+    { name: "group 2", from: 3, to: 5 },
+    { name: "group 3", from: 6, to: 8 },
+  ]}
+  stages={[
+    { name: "phase-flip code", from: 0, to: 3 },
+    { name: "bit-flip codes", from: 3, to: 5 },
+  ]}
+  ariaLabel="The encoding circuit of the nine-qubit Shor code."
+  caption="The nine-qubit encoder. Qubits are numbered 0 to 8 from the top. Gates drawn in one column act at the same time."
 />
 
-All three groups are, in turn, phase-flip protected as a single outer
-block (the $\alpha|+++\rangle+\beta|---\rangle$ structure spans all
-three groups together), the nesting the rest of this lesson explains.
+Together the three groups form one outer block protected against phase
+flips, since the $\alpha|{+}{+}{+}\rangle+\beta|{-}{-}{-}\rangle$ structure spans all
+three.
 
-There are now two independent protection mechanisms in the register, an
+There are now two protection mechanisms in the register, an
 inner bit-flip check inside each group of three and an outer phase-flip
-check across the three groups. Before reading how each error type is
-handled, work out what the awkward case does.
+check across the three groups. Before going through each error type, work
+out what the awkward case does.
 
 <PredictBeforeReveal
-  question="A Y error hits one physical qubit in group 1: a bit flip and a phase flip at once, since Y = iXZ. Which of the two mechanisms responds?"
+  question="A Y error hits one physical qubit in group 1. Which of the two mechanisms responds?"
   options={[
     { label: "Only group 1's inner bit-flip check", value: "inner" },
     { label: "Only the outer phase-flip check", value: "outer" },
     { label: "Neither, since Y is a third error type that neither code was designed for", value: "neither" },
-    { label: "Both, independently", value: "both" },
+    { label: "Both of them", value: "both" },
   ]}
   correctValue="both"
-  explanation="Y decomposes into an X part and a Z part acting on the same qubit. The inner bit-flip code only ever looks for X, so it catches the X part and fires group 1's inner check, oblivious to any phase problem. The outer phase-flip code only ever looks for Z, so it independently catches the Z part and fires the outer check. Neither mechanism needs to know the other exists, and neither needed a special case written for Y: the error just happens to trip both wires at once. That is the entire reason nesting two codes covers an error type neither one covers alone."
+  explanation="Y decomposes into an X part and a Z part acting on the same qubit. The inner bit-flip code only ever looks for X, so it catches the X part and fires group 1's inner check, oblivious to any phase problem. The outer phase-flip code only ever looks for Z, so it independently catches the Z part and fires the outer check. Neither mechanism needs to know the other exists, and neither needs a special case for Y. The error trips both, which is why the nested code covers an error type neither code covers alone."
 />
 
 ### Why this catches every single-qubit error
 
 An $X$ error on one physical qubit is caught by that qubit's own
-bit-flip group, just as in Lesson 2. The outer phase-flip structure
+bit-flip group, just as in [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code). The outer phase-flip structure
 is irrelevant to it.
 
 A $Z$ error on one physical qubit is invisible to that qubit's own
@@ -106,92 +127,80 @@ $|111\rangle$, since $Z|0\rangle=|0\rangle$ and $Z|1\rangle=-|1\rangle$
 on every qubit alike. So $Z_0$, $Z_1$ and $Z_2$ all do the identical
 thing to a codeword: they turn
 $(|000\rangle+|111\rangle)$ into $(|000\rangle-|111\rangle)$, which is a
-single logical $Z$ on that whole group. That is exactly what the outer
-phase-flip code (Lesson 3) is built to catch, now applied at the level
+single logical $Z$ on that whole group. That is what the outer
+phase-flip code ([The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code)) is built to catch, now applied at the level
 of the three groups rather than three individual qubits. Note what
 follows from the three being identical: the outer code cannot tell which
 qubit in the group was hit, and correcting any one of the three fixes the
-state. That kind of many-to-one error-to-correction map is called a
-*degenerate* code, and it has no classical counterpart.
+state. A code with this kind of many-to-one map from errors to corrections
+is called *degenerate*, and classical codes have no counterpart to it.
 
 A $Y$ error is the case predicted above, caught by both mechanisms at
 once and independently. The inner code doesn't
 care that an outer-level phase problem also exists, and vice versa.
 
+Written as operators, the code has eight checks: two $ZZ$ parities inside each
+group, and two products of six $X$'s that compare neighboring groups,
+$X_0X_1\cdots X_5$ and $X_3X_4\cdots X_8$.
+
 <InteractiveSection
-  title="Trip each wire yourself"
-  description="Pick an error type (X, Z, or Y) and a target qubit, then watch which dashed boundary fires. X lights only the target group's inner bit-flip boundary. Z lights only the outer phase-flip boundary, whichever qubit you choose. Y lights both at once. Try Z on two qubits in different groups and notice the outer boundary reacts identically: the outer code cannot tell which qubit in a group was hit, and does not need to."
-  mode="predict"
+  title="Which checks respond?"
+  description="Put a Z error on one qubit, then move it around its group and into another one, and compare which checks read 1."
 >
-  <NestedCodeDiagram ariaLabel="Nine qubits in three groups of three: each group boxed with a dashed inner bit-flip boundary, all three groups boxed with one larger dashed outer phase-flip boundary. A toggle for X, Z, or Y error and a target-qubit selector highlight which boundary fires: X lights the target's inner group boundary only, Z lights only the outer boundary, Y lights both at once." />
+  <NestedCodeDiagram />
 </InteractiveSection>
 
-### Scope: conceptual, not simulated
-
-The course's engine simulates the two 3-qubit codes in full, with real
-CNOT-based encoding and partial-measurement syndrome extraction.
-The full 9-qubit Shor code needs the same ideas nested: bit-flip
-syndrome extraction *within* each group of 3, plus phase-flip syndrome
-extraction *across* the three groups, substantially more circuitry and
-qubit bookkeeping than this course's engine builds. That's a documented
-scope limit, not a claim that the construction is unverifiable in
-principle; every piece of it is the same two mechanisms already built
-and verified separately, just nested.
+Moving a $Z$ inside one group changes nothing, and moving it to another group
+changes which of the two $X$ checks fire, which is how the decoder learns which
+group was hit.
 
 ## Concatenation as a general strategy
 
-Concatenation is a general strategy rather than a feature of Shor's code:
-protect the protectors. A code handling one error type, nested inside a
-code handling the other, handles both. Taken further, with codes protecting
-codes protecting codes, this is how fault-tolerant quantum computing
-scales, and the capstone puts numbers on what that costs.
+Concatenation isn't special to Shor's code. Codes protecting codes
+protecting codes are one way fault-tolerant quantum computing can scale, and
+the capstone puts numbers on what that costs.
 
-You have already run both nested mechanisms yourself, in their own
-lessons: the bit-flip syndrome explorer in Lesson 2, the phase-flip one
-in Lesson 3. Nothing about either engine changes inside the Shor code,
-so this lesson doesn't rerun them. They return three lessons from now, in
-[Surface Codes](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction),
-carrying a new meaning: the same two parity-check mechanisms, relabeled
+Both nested mechanisms are the ones you ran in
+[The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) and
+[The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code), unchanged. The same two kinds of parity check come back in
+[Surface Codes](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction)
 as the vertex and face stabilizers of a 2D grid.
 
 ## Following one Z error through both layers
 
-**Trace what happens to a lone $Z$ error on one physical qubit within the
-first group of three.**
+A lone $Z$ error on one physical qubit of the first group passes through both
+layers in turn. Take the logical $|0\rangle$ first, where group 1 starts in
+$(|000\rangle+|111\rangle)/\sqrt2$ (the bit-flip encoding of $|+\rangle$).
+After $Z$ on qubit 0 it is in $(|000\rangle-|111\rangle)/\sqrt2$, the
+encoding of $|-\rangle$. For a general $\alpha,\beta$ the $\beta$ branch
+starts in $|-\rangle$'s encoding and is swapped the opposite way, by the
+same operator. The inner parity checks read $(0,0)$ in both terms, so the
+inner code sees nothing.
+The outer phase-flip code treats each group as one of its three qubits and
+reads the change as $Z$ on its first qubit, $|+\rangle\to|-\rangle$, so it
+applies the correction at the group level.
 
-That qubit's own inner bit-flip code doesn't detect it at all ($Z$ errors
-are the ones Lesson 2's code is blind to, as established there). But
-$Z$ acting on any one of the three identical qubits in a
-$\alpha|000\rangle+\beta|111\rangle$-encoded group has the same effect on
-the group's overall relative phase regardless of *which* of the three
-qubits it hit, so the outer phase-flip code, watching the three groups
-as its own three "logical qubits," sees a logical $Z$ error on
-that one group, and corrects it using Lesson 3's mechanism at the
-group level.
+## Common mistakes
 
-## Three times three is structural, not numerology
-
-<Callout type="note">
-**Assuming 9 qubits are needed because $3\times3=9$ is somehow a
-coincidence of the numbers.** It's structural: 3 groups (for the outer
-phase-flip code's 3 logical positions) of 3 qubits each (for each group's
-own inner bit-flip protection). The concatenation, not arithmetic
-coincidence, produces exactly 9.
+<Callout type="mistake">
+**Assuming the 9 is a coincidence of the arithmetic $3\times3=9$.** It's
+structural: 3 groups (for the outer phase-flip code's 3 logical positions)
+of 3 qubits each (for each group's own inner bit-flip protection).
+Concatenation is what produces 9.
 </Callout>
 
-<Callout type="note">
-**Believing the engine could easily be extended to simulate
-the full Shor code with minor changes.** The syndrome extraction alone
-needs bookkeeping across two nested levels (within-group and
-across-group): a substantially larger circuit, not a small addition to
-what Lessons 2 and 3 already built.
+<Callout type="mistake">
+**Believing the full Shor code is a small step up from the two 3-qubit
+circuits.** The syndrome extraction alone needs bookkeeping across two
+nested levels (within-group and across-group), which makes a substantially
+larger circuit than the bit-flip or phase-flip cycle.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. How many physical qubits would a 3-level concatenation (bit-flip code,
    inside phase-flip code, inside another bit-flip code) use? Generalize
-   the counting argument from this lesson.
+   the counting argument used for two levels.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -214,19 +223,16 @@ what Lessons 2 and 3 already built.
    at which level, which is why the Shor code and the phase-inside-bit
    ordering both come to 9.
 
-   One tempting generalization does *not* survive the trip, and it is
-   worth stopping on. For genuine quantum codes, concatenation also
-   multiplies distances: $d=\prod_i d_i$. Applying that here would give
-   the Shor code distance $1\times1=1$, since a 3-qubit repetition code
-   has quantum distance $1$ (a single $Z$ defeats the bit-flip version,
-   as Lesson 2 showed). The Shor code's distance is $3$. The product
-   rule holds for codes that are distance-$d$ against arbitrary errors,
-   and these two are not; what makes the pair work is that their blind
-   spots are complementary, which the distance figures do not record.
-   Count qubits with the product. Do not count distance with it.
+   Distance does not follow the same product rule. For concatenated
+   quantum codes the guarantee is only $d\ge\prod_i d_i$. Here that gives
+   $1\times1=1$, since a 3-qubit repetition code has quantum distance $1$
+   (a single $Z$ defeats the bit-flip version, as the bit-flip lesson
+   showed), yet the Shor code's distance is $3$. The bound is a floor, and
+   these two codes beat it because their blind spots are complementary,
+   which the distance figures do not record.
+   So the product counts qubits, but don't use it to count distance.
 
-   And ask what the third level actually buys, because in this
-   particular arrangement the answer is uncomfortable. The two-level
+   The third level buys less than you might hope. The two-level
    code, the Shor code, already corrects any single physical error, and
    the third layer does not change that. What a bit-flip layer does at
    the top is suppress *logical bit* errors of the Shor blocks
@@ -234,12 +240,10 @@ what Lessons 2 and 3 already built.
    entirely untouched, since a bit-flip code's logical $Z$ is a $Z$ on
    one block. With three blocks each carrying phase-error rate $p_L$, the
    27-qubit code's phase-error rate is roughly $3p_L$: three times worse
-   than one Shor block alone. Eighteen extra qubits, bought to make half
-   the problem better and the other half worse. The layer that would pay
-   is another *full* code, which is why real concatenation schemes stack
-   Shor or Steane blocks rather than alternating repetition codes, and
-   why the capstone's threshold argument is stated for codes that handle
-   both error types at every level.
+   than one Shor block alone. Eighteen extra qubits make half the problem
+   better and the other half worse. The layer that helps is another *full*
+   code, one that handles both error types, which is why concatenation
+   schemes stack codes such as Steane's on themselves.
 
    </details>
 
@@ -251,7 +255,7 @@ what Lessons 2 and 3 already built.
    <summary>Answer</summary>
 
    Because $Y=iXZ$ is a *product*, and the two mechanisms are each
-   sensitive to exactly one of its factors and blind to the other. Neither
+   sensitive to one of its factors and blind to the other. Neither
    check has to know that a $Y$ has occurred; each sees only its own half
    and reports it.
 
@@ -273,20 +277,20 @@ what Lessons 2 and 3 already built.
    Z_jX_j\,Y_j = Z_jX_j(iX_jZ_j) = i\,Z_j Z_j = i\,I,
    $$
 
-   the identity up to a global phase, which no measurement can see. There
-   was never a partial fix or a leftover.
+   the identity up to a global phase, which no measurement can see. Nothing
+   is left over.
 
-   The wrong turn is to think of $Y$ as a third direction of error that
+   It is tempting to think of $Y$ as a third direction of error that
    deserves its own detector, by analogy with the three axes of the Bloch
    sphere. Operationally there are only two independent things a Pauli
    error can do, flip a bit and flip a sign, and $Y$ does both at once.
    The Pauli group is generated by $X$ and $Z$; $Y$ is not a new
-   generator, it is their product. A code that covers both generators has
-   already covered everything they generate, and Lesson 1's
-   discretization argument extends that from the three Paulis to the
+   generator, it is their product. A code that corrects a bit flip and a
+   sign flip on the same qubit at once, as this one does, has already
+   covered $Y$, and the discretization argument in [Why Quantum Errors Are Different](/lessons/quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different) extends that from the three Paulis to the
    whole continuum of single-qubit errors.
 
-   A second, subtler worry is worth answering too: does the inner
+   A second worry: does the inner
    correction spoil the outer syndrome? It does not, and for the same
    reason. The $X_j$ that the inner layer applies commutes with every
    outer $X$-type check, so the outer syndrome reads the same before and
@@ -302,10 +306,10 @@ what Lessons 2 and 3 already built.
    <summary>Answer</summary>
 
    Because the same job can be done with five qubits, and under
-   concatenation the difference between 5 and 9 compounds into the
-   difference between a machine you might build and one you will not.
+   concatenation the difference between 5 and 9 compounds until you might
+   build one machine and never the other.
 
-   The job in question is precise: correct an arbitrary error on any one
+   The job is specific: correct an arbitrary error on any one
    physical qubit, which means distance 3. Steane's code does it with
    $[[7,1,3]]$, and the $[[5,1,3]]$ code does it with five, which is the
    proven floor. The counting is the quantum Hamming bound: a
@@ -313,23 +317,25 @@ what Lessons 2 and 3 already built.
    each of the $3n$ single-qubit Paulis, so $2^{n-k}\ge 1+3n$. At $k=1$
    that reads $2^{n-1}\ge 3n+1$, which fails at $n=4$ ($8 \ge 13$ is
    false) and is met with nothing to spare at $n=5$ ($16\ge16$). The
-   $[[5,1,3]]$ code exists and saturates it exactly.
+   $[[5,1,3]]$ code exists and saturates it exactly. (That count covers
+   nondegenerate codes; the quantum Singleton bound $n-k\ge2(d-1)$ rules out
+   four qubits for every code.)
 
-   Overhead compounds, which is the practical point. Physical qubits are
+   The practical point is that overhead compounds. Physical qubits are
    the scarcest resource on every platform in Quantum Hardware, and
    concatenation multiplies: three levels of Shor is $9^3=729$ physical
    qubits per logical one against $5^3=125$. More qubits also means more
    syndrome circuitry, and syndrome circuitry is itself faulty, so a
-   larger code is not merely more expensive but can have a *worse*
-   threshold than a smaller one. Shor's outer checks are weight-6 $X$
+   larger code costs more and can also have a *worse* threshold than a
+   smaller one. Shor's outer checks are weight-6 $X$
    strings, and measuring a six-qubit parity reliably is a substantially
    harder engineering problem than measuring a two-qubit one.
 
-   Now the strongest argument on the other side, because taken alone the
-   answer above is misleading. Qubit ratio is not the figure of merit
-   anyone optimizes. The surface code, which the whole industry is
-   actually building, has a far *worse* ratio than any of these: hundreds
-   or thousands of physical qubits per logical qubit. It wins anyway,
+   Taken alone, though, that answer is misleading, because qubit ratio is
+   not the figure of merit anyone optimizes. The surface code, which much of
+   the industry is building, has a far *worse* ratio than any of these at the
+   distances long computations need: hundreds or thousands of physical qubits
+   per logical qubit. It is chosen anyway,
    because its checks are weight-4 in the bulk, smaller at the boundary
    of a patch and never larger, and involve only physically adjacent
    qubits, and because its threshold is around $1\%$ rather than the far
@@ -338,61 +344,31 @@ what Lessons 2 and 3 already built.
    are weight-4 operators mixing $X$ and $Z$ across qubits that no planar
    chip places next to each other.
 
-   So the honest statement is narrower than "smaller is better". Holding
+   So the statement is narrower than "smaller is better". Holding
    locality, check weight and threshold fixed, lower overhead is
    strictly better and Shor's 9 is not optimal. In practice those things
    are never held fixed, and the code that wins is the one whose checks
-   the hardware can actually perform.
+   the hardware can perform.
 
    </details>
 
-4. Explain, in your own words, why this lesson's honesty about
-   *not* simulating the 9-qubit circuit doesn't undermine confidence that
-   the construction works.
+4. Why can you trust the nine-qubit construction without simulating the
+   whole circuit?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the lesson is not asking you to accept a new mechanism. It is
-   asking you to accept that two mechanisms you have already watched run,
-   wired in series, still work, and that composition claim is the kind of
-   thing an argument settles better than a simulation does.
+   Because there is no new mechanism in it. The Shor code contains three
+   copies of the bit-flip cycle, one per group, and one phase-flip cycle
+   across them. Both cycles work for any $\alpha,\beta$ by the algebra, and
+   the simulators check them on every error position at $\alpha=0.6$,
+   $\beta=0.8$.
 
-   Three separate reasons hold it up.
-
-   The parts are checked. Lesson 2's bit-flip cycle and Lesson 3's
-   phase-flip cycle are real code with real tests, verified for arbitrary
-   $\alpha,\beta$ on every error position. The Shor code contains no
-   third mechanism. It contains three copies of the first, one per group,
-   and one of the second across them.
-
-   The composition is checkable by hand, and question 2 did it: the inner
-   $Z$-type checks are transparent to $Z$ errors, the outer $X$-type
-   checks are transparent to $X$ errors, and each layer's correction
-   commutes with the other layer's checks. That is a commutation
-   calculation on a page, not an empirical question. A simulation would
-   confirm it; it would not be the reason to believe it.
-
-   The result is not this platform's to establish. Shor's construction is
-   a 1995 result that has been rederived in every textbook since and
-   implemented on real hardware. The engine here is a teaching
-   instrument, and its silence about a 30-year-old theorem is not
-   evidence against the theorem.
-
-   There is a real cost, though, and it should be named rather than
-   waved away. Not simulating means a specific class of mistake would go
-   uncaught: not an error in the physics, but an error in *this lesson's
-   description* of it, such as getting a stabilizer's weight or an
-   ordering wrong. Lessons 2 and 3 have a machine checking their prose
-   against arithmetic. This one does not. What limits the exposure is
-   that the argument is short enough to audit, which is why the audit is
-   written out rather than asserted.
-
-   The reason to trust the lesson more, not less, for saying so is that
-   the alternative is worse. A page that showed a nine-qubit animation
-   and let you assume it had been computed would be making a stronger
-   claim on weaker evidence, and you would have no way to tell. A stated
-   boundary is a boundary you can reason about.
+   What's left is whether they still work when composed, and an argument
+   settles that better than a simulation does. As question 2 showed, the
+   inner $Z$-type checks are transparent to $Z$ errors, the outer $X$-type
+   checks are transparent to $X$ errors, and each layer's correction commutes
+   with the other layer's checks.
 
    </details>
 
@@ -405,14 +381,3 @@ what Lessons 2 and 3 already built.
 - $X$ errors are caught within a group (inner code); $Z$ errors are caught
   across groups (outer code, acting on relative phase); $Y$ errors are
   caught by both simultaneously.
-- The course's engine simulates the two 3-qubit building blocks but not
-  the full nested 9-qubit circuit, an explicit, documented scope
-  boundary.
-
-## A compact language for all of this
-
-<NextDiscovery>
-[Stabilizer Formalism Basics](/lessons/quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics) gives a compact, general
-language for describing codes like these, using the two 3-qubit codes
-already built as the concrete worked examples.
-</NextDiscovery>

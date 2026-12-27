@@ -61,12 +61,12 @@ export const simonMeasurementProbabilityS10: NumericProblem = {
     steps: [
       { description: "Strings orthogonal to $s=10$ (i.e. $z\\cdot s\\equiv0\\pmod2$): $z=00$ and $z=01$." },
       { description: "By the boxed result, only these two get nonzero probability, spread uniformly.", latex: "P(z) = \\frac{1}{2^{n-1}} = \\frac12 \\text{ for each orthogonal } z" },
-      { description: "Running the actual circuit confirms this exactly.", latex: `P(01) = ${probabilityOfZ01.toFixed(2)}` },
+      { description: "A numerical simulation of the circuit confirms this exactly.", latex: `P(01) = ${probabilityOfZ01.toFixed(2)}` },
     ],
     finalAnswer: `$P(01) = ${probabilityOfZ01.toFixed(2)}$, matching the general $1/2^{n-1}$ prediction exactly.`,
   },
   explanation: {
-    correctIdea: "z=01 is orthogonal to s=10, so it's one of the two strings sharing all the nonzero probability, each getting exactly 1/2.",
+    correctIdea: "$z = 01$ is orthogonal to $s = 10$, so it's one of the two strings sharing all the nonzero probability, each getting exactly 1/2.",
     whyCorrect: "Directly computed via the real circuit (H, applySimonOracle, H), not just the general orthogonality argument.",
     whyWrong: ["Guessing a uniform 1/4 across all four z's ignores that two of them (10 and 11) are provably non-orthogonal to s and get exactly zero probability."],
   },

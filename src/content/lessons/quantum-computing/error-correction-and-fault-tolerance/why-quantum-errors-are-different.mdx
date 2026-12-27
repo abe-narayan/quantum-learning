@@ -1,7 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazySyndromeExplorer } from "@/components/simulators/syndrome-explorer/LazySyndromeExplorer";
-import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
+import { ErrorDiscretization } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different"
@@ -10,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Why Quantum Errors Are Different",
   description:
-    "Three obstacles classical error correction never faces: no-cloning rules out simple redundancy, a continuum of possible errors replaces two discrete ones, and measurement destroys the very superposition being protected, each derived from principles proven in earlier courses.",
+    "No copies, a continuous range of errors and measurements that disturb the state, all of which a code has to work around.",
   course: "error-correction-and-fault-tolerance",
   module: "why-quantum-errors-are-different",
   order: 1,
@@ -25,54 +26,45 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="A recipe that fails at every step">
-Classical error correction protects a bit by copying it. Every step of that recipe fails for a qubit, and the reasons are ones this track has already proved: no-cloning, a continuous state space, and measurement collapse.
+To protect a classical bit, you can store $0$ as $000$. If noise flips one of the copies, a majority vote gets the original back.
 </LessonHook>
 
-## Copy, look, vote, and three illegal moves
+## Why classical error correction fails for qubits
 
-Store $0$ as $000$; if noise flips one copy, majority vote recovers the
-original. That is the classical strategy, and it is three steps long. Copy.
-Look. Vote.
+That recipe has three steps (copy the bit, look at the copies, take the
+vote), and a qubit breaks all of them. You can't copy an unknown state
+(no-cloning), and you can't look without destroying what you're protecting
+(measurement collapse). Even "flipped or not" is the wrong question, because
+a qubit can be rotated by any angle at all and need not flip outright.
 
-Every one of those steps is illegal for a qubit. You cannot copy an unknown
-state (no-cloning). You cannot look without destroying what you are
-protecting (measurement collapse). And "flipped or not" is not even the
-right question, because a qubit can be rotated by any angle at all rather
-than flipped outright.
-
-Three obstacles, three proofs you have already seen, all pointing the same
-way. That is why, before 1995, many physicists thought quantum error
-correction was impossible in principle rather than merely difficult. Peter
-Shor's nine-qubit code (1995) and Andrew Steane's seven-qubit code (1996)
-showed otherwise. This lesson states the obstacles precisely enough that
-the next few lessons' escape routes make sense.
+Before 1995, many physicists thought quantum error correction was
+impossible in principle, not just hard. Two constructions showed otherwise.
 
 <HistoricalMoment date="1995">
-Peter Shor's nine-qubit code is the first concrete construction to show that quantum error correction is actually possible, despite no-cloning and a continuum of possible errors.
+Peter Shor's nine-qubit code is the first concrete construction to show that quantum error correction is possible, despite no-cloning and a continuum of possible errors.
 </HistoricalMoment>
 
 <HistoricalMoment date="1996">
-Andrew Steane's seven-qubit code follows, a second, independent construction confirming quantum information really can be protected.
+Andrew Steane's seven-qubit code follows, a second, independent construction showing that quantum information can be protected.
 </HistoricalMoment>
 
-## Three obstacles, each already proven
+## The three obstacles
 
 ### Obstacle 1: no-cloning rules out simple copying
 
 Quantum Gates & Circuits proved the <Term id="no-cloning-theorem">no-cloning theorem</Term>: no unitary can map
 $|\psi\rangle|0\rangle\to|\psi\rangle|\psi\rangle$ for every unknown
-$|\psi\rangle$. So "just copy the qubit three times" is not merely
-impractical, it's provably impossible for an unknown state. <Term id="quantum-error-correction">Quantum
+$|\psi\rangle$. So you can't just copy the qubit three times: for an
+unknown state that is provably impossible. <Term id="quantum-error-correction">Quantum
 error correction</Term> instead **encodes** one logical qubit's information
 *across* several physical qubits in an entangled state (as the next
-lesson's $\alpha|000\rangle+\beta|111\rangle$ does). That's a different
-move from copying, not a workaround for it: no-cloning didn't make
-copying merely hard, it ruled the strategy out, so error correction had
-to be built from something else entirely.
+lesson's $\alpha|000\rangle+\beta|111\rangle$ does). Encoding spreads
+the state over several qubits without copying it, so no-cloning is not
+violated.
 
 ### Obstacle 2: a continuum of possible errors
 
-A classical bit has exactly one possible error: flip, or don't. A qubit's
+A classical bit has one possible error, a flip. A qubit's
 state is a point on the Bloch sphere, and *any* small unwanted rotation,
 not just a full $X$ flip, counts as an error. On the face of it that needs
 infinitely many distinct correction procedures, one per possible rotation
@@ -87,23 +79,40 @@ angle.
     { label: "One generic 'undo whatever happened' gate", value: "one" },
   ]}
   correctValue="two"
-  explanation="Any single-qubit error is a linear combination of I, X, Y, Z, because those four matrices span all 2×2 operators. That cuts infinity to four. It cuts further because Y = iXZ, multiplied out below: a code built to correct X and Z errors corrects Y for free. Two mechanisms, not four and not infinitely many. The section below spells out the step that turns a spanning argument into an actual correction procedure, which is the part that is easy to skip and does the real work."
+  explanation="Any single-qubit error is a linear combination of I, X, Y, Z, because those four matrices span all 2×2 operators. That takes you from infinitely many to four, and Y = iXZ (multiplied out below) takes you from four to two: a code that can correct an X and a Z on the same qubit at once corrects Y for free. So you only build two mechanisms. Turning this into a correction procedure takes one more step, easy to skip: measuring the syndrome, which collapses the error onto one of the four."
 />
 
-Two fixed operators, then, rather than a continuum. Any single-qubit
+So the continuum comes down to a finite set. Any single-qubit
 error can be expanded as a
-linear combination of exactly four fixed operators, $I,X,Y,Z$ (the
+linear combination of four fixed operators, $I,X,Y,Z$ (the
 identity and the three <Term id="pauli-matrices">Pauli matrices</Term> in use since Course
 1), because those four form a basis for all
-$2\times2$ matrices. **Correcting against $X$ and $Z$ errors specifically
-(and therefore $Y=iXZ$, their combination) is enough to correct against
-an arbitrary, continuously-varying single-qubit error.** That reduction
-is why this course builds a bit-flip ($X$) code and a phase-flip
-($Z$) code separately, then combines them.
+$2\times2$ matrices. **Correcting $X$ and $Z$ errors, including both at
+once on the same qubit (which is $Y=iXZ$), is enough to correct against
+an arbitrary, continuously-varying single-qubit error.** That's why you
+build a bit-flip ($X$) code and a phase-flip ($Z$) code separately and then
+combine them.
 
-Spanning on its own does not get you there, and the missing step is worth
-naming now even though the machinery to carry it out arrives in Lesson 6.
-An arbitrary error $E=c_0I+c_1X+c_2Y+c_3Z$ applied to an encoded state
+Spanning on its own doesn't get you there. The missing step is
+discretization (the projection is worked out in
+[Syndrome Measurement and the Recovery Map](/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map)).
+Write an arbitrary error on one qubit in that basis:
+
+<LabeledEquation labels={[
+  { term: "t-err-weight", symbol: "c₀", text: "any complex weight", narrow: "a weight", side: "above" },
+  { term: "t-err-x", symbol: "X", text: "bit flip", side: "below" },
+  { term: "t-err-y", symbol: "Y", text: "both at once", narrow: "both", side: "above" },
+  { term: "t-err-z", symbol: "Z", text: "phase flip", side: "below" },
+]}>
+
+$$
+E = \term{t-err-weight}{c_0}I + c_1\term{t-err-x}{X} + c_2\term{t-err-y}{Y} + c_3\term{t-err-z}{Z}
+$$
+
+</LabeledEquation>
+
+Take a code that can tell these four errors
+apart on the qubit they hit. Applied to one of its encoded states, $E$
 leaves the register in a *superposition* of four error branches, not in
 any one of them. What collapses that superposition onto a single branch
 is the syndrome measurement itself: its outcome is a random draw among
@@ -112,49 +121,33 @@ that outcome names, with the continuous coefficients $c_i$ gone. So a
 continuous error becomes a discrete one at the moment you look for it,
 and a discrete one is what the correction gate can undo. This is called
 **error discretization**, and it is the reason a finite code can defend
-against an infinite set of errors. Lesson 6 does the projection
-explicitly.
+against an infinite set of errors. The $Y$ branch needs no machinery of its
+own; *Y as a product of X and Z* below confirms it algebraically.
 
-<MeasurementTree
-  ariaLabel="An arbitrary single-qubit error decomposes into I, X, Y, Z components; correcting X and Z automatically corrects Y as well"
-  root={{
-    label: "Arbitrary error",
-    children: [
-      { label: "I (no error)" },
-      { label: "X (bit flip)" },
-      { label: "Z (phase flip)" },
-      { label: "Y = iXZ", highlight: true },
-    ],
-  }}
-/>
+The smallest case to watch is a rotation of one qubit about the $x$-axis,
+which has only two of the four branches:
 
-Correcting the $X$ and $Z$ branches directly also corrects the $Y$
-branch, since $Y$ is nothing but their combination (up to the
-unobservable global phase $i$), confirmed algebraically in
-*Y as a product of X and Z* below.
+$$
+E=e^{-i\theta X_j/2}=\cos\tfrac{\theta}{2}\,I-i\sin\tfrac{\theta}{2}\,X_j
+$$
+
+Below it acts on $\alpha|000\rangle+\beta|111\rangle$, the encoded state of
+the next lesson, whose two checks ask whether qubits 0 and 1 agree
+($Z_0Z_1$) and whether qubits 1 and 2 agree ($Z_1Z_2$). A check reads $1$
+when its two qubits disagree. Set the angle, then measure.
+
+<ErrorDiscretization />
 
 ### Obstacle 3: measurement collapses superposition
 
 Classically, checking a stored bit's value is harmless. Reading a $0$
 doesn't change it. Directly measuring a qubit to "check" it collapses any
-superposition, destroying the very information being protected. The
-fix, built concretely in the next two lessons: measure only a **syndrome**,
-a specific joint property (like whether two qubits agree) that reveals
-*which* error occurred without revealing *anything* about the encoded
-$\alpha,\beta$ themselves. This platform's `runBitFlipCorrectionCycle`
-implements it: two ancilla qubits are measured, the three data qubits'
-encoded superposition is never touched directly, and the recovered state
-matches the original encoded state whatever $\alpha,\beta$ were. That is
-checked in the tests rather than argued in prose.
+superposition, destroying the information you were protecting. The fix is
+to measure only a **syndrome**, a joint property (like whether two qubits
+agree) that reveals *which* error occurred without revealing *anything*
+about the encoded $\alpha,\beta$. The next two lessons build this.
 
-## All three have the same shape
-
-All three obstacles have the same shape. The classical strategy relies on
-something quantum mechanics forbids: perfect copying, discrete errors,
-harmless observation. What replaces it is built from entanglement and
-syndrome extraction rather than from repair of the classical recipe, and
-it solves the same underlying problem using only what quantum mechanics
-permits.
+## When does adding more qubits help?
 
 Solving the obstacles in principle leaves a practical question open. A code
 helps only once the physical error rate is below a <Term id="quantum-threshold-theorem">threshold</Term>; above that
@@ -162,55 +155,62 @@ line, adding more physical qubits per logical qubit makes the logical qubit
 *worse*, because you have added more places for errors to occur than the
 code can fix.
 
-In 2023 Google reported a surface-code experiment where a logical qubit's
-error rate fell as they increased the code's physical-qubit count. That is
-one code family in one regime, not a claim that fault tolerance at scale is
-solved, but it is a measured instance of crossing the threshold this
-lesson's obstacles make necessary.
+In 2023 Google reported a distance-5 surface-code logical qubit that
+slightly beat a distance-3 one (about 2.9% against 3.0% error per cycle).
+A 2024 follow-up with distances 3, 5 and 7 cut the logical error by roughly
+a factor of two at each step. Both experiments ran the surface code on
+Google's superconducting chips. They show more qubits helping once the
+physical error rate is low enough, and they leave fault tolerance at scale
+unsolved.
 
 ## Inject an error and watch the syndrome
 
-Obstacle 3's fix, measure only a syndrome, is not a hypothetical. It is
-the real `runBitFlipCorrectionCycle` engine running in your browser.
-Try it directly: inject an error, watch the syndrome come out, and check
-that the corrected state's amplitudes still match the original encoding
-exactly, for the same $\alpha,\beta$ the lesson's text already claims.
+Here is the full bit-flip correction cycle on an encoding with $\alpha=0.6$
+and $\beta=0.8$. Only the two ancillas are measured; the three data qubits'
+superposition is never touched directly, and nothing in the circuit depends
+on that choice of amplitudes.
 
-<InteractiveSection title="Watch a syndrome get measured without collapsing the data" description="Inject an X error on any of the three qubits. Read the syndrome (s1, s2), then check the corrected state's amplitude table against the original 0.6, 0.8 encoding it started from. The syndrome bits change with the injected error; for a single-qubit error, the recovered logical amplitudes never do: the no-collapse claim above, checked directly instead of only argued.">
+<InteractiveSection title="Watch a syndrome get measured without collapsing the data" description="Put an X error on one qubit at a time (press Reset between them). The syndrome $(s_1, s_2)$ changes with the qubit, and the kets after correction match the encoded ones each time.">
   <LazySyndromeExplorer mode="bit-flip" />
 </InteractiveSection>
 
 ## Y as a product of X and Z
 
-**Confirm $Y=iXZ$ directly, connecting the $Y$-error case to $X$ and $Z$
-corrections.**
+Multiplying the matrices shows that $Y=iXZ$:
 
-$XZ=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
-Multiplying by $i$: $iXZ=\begin{pmatrix}0&-i\\i&0\end{pmatrix}=Y$, exactly
-the standard Pauli-$Y$ matrix. A $Y$ error is therefore simultaneously a
-bit flip and a phase flip (up to the overall factor $i$, an unobservable
-global phase); a code correcting both $X$ and $Z$ errors automatically
-corrects $Y$ errors too, with no separate machinery needed.
+$$
+\begin{aligned}
+XZ &= \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+= \begin{pmatrix}0&-1\\1&0\end{pmatrix}\\[6pt]
+iXZ &= \begin{pmatrix}0&-i\\i&0\end{pmatrix} = Y
+\end{aligned}
+$$
 
-## Two corrections cover a continuum of errors
+That is the standard Pauli-$Y$ matrix, so a $Y$ error is a bit flip and a
+phase flip at once (up to the overall factor $i$, an unobservable global
+phase). A code that can correct both at once on the same qubit corrects $Y$
+errors too, with no separate machinery needed.
 
-<Callout type="note">
+## Common mistakes
+
+<Callout type="mistake">
 **Assuming quantum error correction needs infinitely many distinct
 correction procedures for infinitely many possible errors.** It doesn't.
-Correcting against $X$ and $Z$ specifically is provably enough for
-*any* single-qubit error, since every $2\times2$ operator is some linear
-combination of $I,X,Y,Z$.
+Correcting $X$ and $Z$, including both at once on one qubit, is provably
+enough for *any* single-qubit error, since every $2\times2$ operator is
+some linear combination of $I,X,Y,Z$.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking syndrome measurement is "cheating" past the no-collapse
-requirement.** It does not collapse the encoded logical information. It is
-designed to extract error-location information and nothing else, a claim
-this course verifies directly: the corrected state matches the original for
-arbitrary $\alpha,\beta$, not for one hand-picked pair.
+requirement.** It doesn't collapse the encoded logical information, because
+it is built to extract where the error happened and nothing else. The
+algebra shows this for arbitrary $\alpha,\beta$, because the checks never
+refer to them; the explorer above illustrates it for one pair, $0.6$ and
+$0.8$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Show that $X^2=Z^2=Y^2=I$ (each Pauli, applied twice, undoes itself).
    Why is this property essential for identifying which single correction
@@ -219,18 +219,17 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   All three square to the identity, and the payoff is that the
-   correction gate is then the *same gate* as the error. A syndrome that
-   names an error has, in the same breath, named its cure.
+   All three square to the identity, so the correction gate is the *same
+   gate* as the error: once the syndrome names the error, you know what to
+   apply.
 
    $$
-   X^2=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix},
-   \qquad
-   Z^2=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}
-   $$
-
-   $$
-   Y^2=\begin{pmatrix}0&-i\\i&0\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix}=\begin{pmatrix}(-i)(i)&0\\0&(i)(-i)\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}
+   \begin{aligned}
+   X^2 &= \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}\\[6pt]
+   Z^2 &= \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}\\[6pt]
+   Y^2 &= \begin{pmatrix}0&-i\\i&0\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix}\\[6pt]
+   &= \begin{pmatrix}(-i)(i)&0\\0&(i)(-i)\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}
+   \end{aligned}
    $$
 
    There is a one-line version that covers all three at once and
@@ -239,27 +238,26 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    the first into the second and $P^2=I$ falls out with no matrix
    arithmetic at all.
 
-   Now the part that matters for error correction. Undoing an error $E$
-   means applying $E^{-1}$, and for a general unitary that is a different
-   gate from $E$, one you would have to compute. For a Pauli,
+   Undoing an error $E$ means applying $E^{-1}$, and for a general unitary
+   that is a different gate from $E$, one you would have to compute. For a Pauli,
    $E^{-1}=E$. So the decode table can be a lookup from two syndrome bits
    to a gate you already have in the instruction set, applied to a qubit
-   whose index the syndrome also gave you. Nothing is estimated, nothing
-   is inverted, and nothing depends on the encoded $\alpha,\beta$, since
+   whose index the syndrome also gave you. Nothing has to be estimated or
+   inverted, and nothing depends on the encoded $\alpha,\beta$, since
    $P^2=I$ is an identity between operators and holds whatever state they
    act on.
 
-   The tempting wrong turn is to think the correction step needs to know
+   It is tempting to think the correction step needs to know
    *how much* error occurred, in the way a classical feedback loop
    measures a deviation and applies a proportional counter-signal. That
-   instinct is right about the raw physics and wrong about the procedure.
-   A real drift is something like $e^{-i\theta X/2}$ with $\theta$ small
+   instinct is right about the physics of the drift and wrong about the
+   procedure. A real drift is something like $e^{-i\theta X/2}$ with $\theta$ small
    and continuous, and applying $X$ to that does not repair it; it makes
    things worse. What rescues the situation is that the syndrome
    measurement runs *first*, and its projection collapses the register
    onto one branch of $c_0I+c_1X+c_2Y+c_3Z$. The correction gate never
-   meets $\theta$. It only ever meets a Pauli, and Paulis are exactly the
-   operators that are their own undo.
+   meets $\theta$. It only ever meets a Pauli, and every Pauli is its own
+   inverse.
 
    </details>
 
@@ -276,16 +274,14 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    to protect and returns a bit that could equally well have come from an
    uncorrupted qubit.
 
-   Both halves of that sentence are doing work, and it is worth
-   separating them, because the strategy fails twice over.
+   So the strategy fails twice over.
 
    It fails as *detection*. Measuring an intact $|+\rangle$ gives $0$
    half the time; measuring an $X$-corrupted $|+\rangle$, which is still
    $|+\rangle$, also gives $0$ half the time. One sample of a random
    variable cannot distinguish two states that produce the same
    distribution, and for a state in superposition the two distributions
-   generally overlap. A single classical bit is simply not enough
-   evidence.
+   generally overlap. A single classical bit is not enough evidence.
 
    It fails as *preservation*, which is the worse failure. Even in the
    case where the outcome does tell you something, the encoded state is
@@ -310,12 +306,11 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    <summary>Answer</summary>
 
    The step that fails is the extension from basis states to
-   superpositions by linearity. Everything before it is fine, and that is
-   what makes the failure interesting: the circuit gets built, it runs,
-   and it produces something other than a copy.
+   superpositions by linearity. Everything before it is fine, so the circuit
+   gets built and runs, and what comes out is not a copy.
 
-   Fixing the encoder's behaviour on the two basis states is exactly what
-   "copy the bit" asks for:
+   "Copy the bit" asks you to fix the encoder's behavior on the two basis
+   states:
 
    $$
    U|0\rangle|0\rangle=|0\rangle|0\rangle,
@@ -324,15 +319,15 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    $$
 
    $\text{CNOT}(0,1)$ does this. But $U$ is a fixed unitary, so its
-   action on every other input is now determined, and there is no freedom
-   left to negotiate. On $|+\rangle$:
+   action on every other input is now determined, with no freedom left. On
+   $|+\rangle$:
 
    $$
    U\big(\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)|0\rangle\big)
    = \tfrac{1}{\sqrt2}\big(|00\rangle+|11\rangle\big),
    $$
 
-   whereas a genuine copy would have to be
+   whereas a true copy would have to be
 
    $$
    |+\rangle|+\rangle=\tfrac12\big(|00\rangle+|01\rangle+|10\rangle+|11\rangle\big).
@@ -341,25 +336,23 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    The first is entangled, the second is a product state, and no amount
    of engineering reconciles them.
 
-   Read that as an error-correction statement rather than as a
-   prohibition and it turns into the encoder this course is about to
-   build. Run the same circuit on $\alpha|0\rangle+\beta|1\rangle$ and
+   Read as a statement about error correction, that failed copier is an
+   encoder. Run the same circuit on $\alpha|0\rangle+\beta|1\rangle$ and
    the output is $\alpha|00\rangle+\beta|11\rangle$, which is the
-   two-qubit version of the next lesson's
-   $\alpha|000\rangle+\beta|111\rangle$. The no-cloning proof is not
-   telling you the encoder is impossible. It is telling you what the
-   encoder actually does.
+   two-qubit version of the
+   $\alpha|000\rangle+\beta|111\rangle$ state of [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code). So the no-cloning proof
+   also tells you what the encoder does.
 
-   The wrong turn is concluding that because copying is out, redundancy
-   is out, so quantum error correction cannot get off the ground. The
+   It would be a mistake to conclude that because copying is out, redundancy
+   is out too and quantum error correction can't get off the ground. The
    difference is where the information sits. In three classical copies,
    each copy holds the whole bit. In $\alpha|000\rangle+\beta|111\rangle$
-   no single qubit holds anything: trace out two of the three and the
+   no single qubit holds the state: trace out two of the three and the
    survivor's reduced state is
    $|\alpha|^2|0\rangle\langle0|+|\beta|^2|1\rangle\langle1|$, which has
    lost the relative phase entirely. The information is stored in the
-   correlations rather than in the parts, and that is why
-   no-cloning has no objection to it.
+   correlations between the qubits, which is why no-cloning has no
+   objection to it.
 
    </details>
 
@@ -371,13 +364,13 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   No, and the three-qubit code makes the failure concrete rather than
-   abstract. Its two syndrome bits have four possible values, and the
+   No. The three-qubit code, which corrects one bit flip, shows how a second
+   one goes wrong. Its two syndrome bits have four possible values, and the
    four situations it already needs to distinguish, no error and an $X$
    on each of the three qubits, use all four. There is nothing left over
    to assign to a two-qubit error.
 
-   What happens instead is worse than a shrug. Take $X_0X_1$. The
+   What happens instead is worse than missing the error. Take $X_0X_1$. The
    syndrome bits are the parities $Z_0Z_1$ and $Z_1Z_2$, so flipping
    qubits 0 and 1 flips the first parity twice, back to $0$, and the
    second once, to $1$. The syndrome reads $(0,1)$, which the decode
@@ -385,19 +378,20 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
    and the register ends up with $X_0X_1X_2$ applied to it, which maps
    $\alpha|000\rangle+\beta|111\rangle$ to
    $\alpha|111\rangle+\beta|000\rangle$: a clean, undetectable logical
-   bit flip. The code did not fail to act. It acted confidently and
-   wrongly.
+   bit flip. The code did act, and it applied the wrong correction.
 
    The counting behind this generalizes. A code correcting every error of
-   weight at most $t$ needs a distinct syndrome for each such error, and
+   weight at most $t$ needs, in the simplest (non-degenerate) case, a distinct syndrome for each such error, and
    the number of weight-$\le t$ Pauli errors grows like $\binom{n}{t}3^t$
    while the syndrome space is fixed by the number of stabilizer
-   generators. The clean statement, which Lesson 6 derives, is that
+   generators. The general statement, derived in
+   [Syndrome Measurement and the Recovery Map](/lessons/quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map),
+   is that
    correcting all errors of weight $\le t$ requires code distance
-   $d\ge 2t+1$. Weight 1 needs $d\ge3$; weight 2 needs $d\ge5$. Nothing
-   about achieving $d=3$ hands you $d=5$.
+   $d\ge 2t+1$. Weight 1 needs $d\ge3$; weight 2 needs $d\ge5$. Reaching
+   $d=3$ doesn't give you $d=5$.
 
-   Two refinements are worth carrying forward. First, "cannot correct
+   Two refinements follow. First, "cannot correct
    every weight-2 error" is not "cannot correct any". The Shor code has
    distance 3, yet an $X$ on one qubit of its first block and an $X$ on
    one qubit of its second block are handled fine, because each block
@@ -417,17 +411,11 @@ arbitrary $\alpha,\beta$, not for one hand-picked pair.
 - No-cloning rules out naive copying as an encoding strategy; quantum
   codes use entanglement instead.
 - Any single-qubit error decomposes into $I,X,Y,Z$ components; correcting
-  $X$ and $Z$ specifically suffices for the continuum of possible errors.
+  $X$ and $Z$, including both at once, suffices for the continuum of
+  possible errors.
 - The step that makes that work is error discretization: the syndrome
   measurement collapses the superposition of error branches onto one
   Pauli, so the correction gate only ever faces a discrete error.
 - Syndrome measurement extracts only error-location information, provably
-  without collapsing the protected superposition, verified directly by
-  the engine, not just asserted.
-
-## The first concrete code
-
-<NextDiscovery>
-[The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) builds and verifies the first
-concrete code, protecting against $X$ errors specifically, end to end.
-</NextDiscovery>
+  without collapsing the protected superposition for any $\alpha,\beta$,
+  as the explorer above illustrates at $0.6$ and $0.8$.

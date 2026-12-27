@@ -14,8 +14,8 @@ export const whyMoreIterationsIsntAlwaysBetter: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Using the closed-form success probability sin²((2k+1)θ), explain why running significantly more iterations than the optimal count can make Grover's algorithm perform worse, not better.",
-    placeholder: "Think about what sin² does as its argument keeps increasing past π/2...",
+    prompt: "Using the closed-form success probability $\\sin^2((2k+1)\\theta)$, explain why running significantly more iterations than the optimal count can make Grover's algorithm perform worse, not better.",
+    placeholder: "Think about how the success probability behaves as k keeps growing...",
   },
   answer: {
     type: "conceptual",
@@ -24,14 +24,14 @@ export const whyMoreIterationsIsntAlwaysBetter: ConceptualProblem = {
       // "using", so "Using more iterations drops the probability" used to grade
       // as fully correct. "sin^2" keeps a second token and does not.
       {
-        phrases: ["periodic", "oscillat", "sine function", "sine curve", "a sine", "sinusoid", "sin^2", "sin squared", "past π/2", "past pi/2", "beyond π/2", "beyond pi/2", "past 90", "comes back around", "wraps around"],
+        phrases: ["periodic", "oscillat", "sine function", "sine curve", "a sine", "sinusoid", "sin^2", "sin squared", "past π/2", "past pi/2", "beyond π/2", "beyond pi/2", "past 90", "comes back around", "wraps around", "cycles", "repeats", "up and down", "sinusoidal", "trigonometric", "wave"],
         missingFeedback:
-          "You have said the probability falls off. Say what it is about the closed form that makes it fall off: what kind of function is being evaluated at an argument that keeps growing?",
+          "Say what it is about the closed form that makes the probability fall off: what kind of function is being evaluated at an argument that keeps growing?",
       },
       {
         phrases: ["decreas", "goes back down", "go back down", "comes back down", "back toward", "overshoot", "gets worse", "drops", "falls", "shrinks", "rotates past", "rotate past", "moves away", "away from the marked"],
         missingFeedback:
-          "You have named the shape of the function. Now say what that means for the state itself once you run well past the optimal count.",
+          "Now say what the shape of that function means for the state itself once you run well past the optimal count.",
       },
     ],
     incorrectFeedback: "The closed form is a familiar trig function of the iteration count. Ask what that function does when its argument keeps growing, instead of assuming it climbs forever.",
@@ -48,15 +48,15 @@ export const whyMoreIterationsIsntAlwaysBetter: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "sin²((2k+1)θ) is a periodic function of k, peaking at 1 when (2k+1)θ≈π/2." },
-      { description: "Continuing to increase k pushes the angle past π/2, where sin² decreases back toward 0." },
+      { description: "$\\sin^2((2k+1)\\theta)$ is a periodic function of $k$, peaking at 1 when $(2k+1)\\theta \\approx \\pi/2$." },
+      { description: "Continuing to increase $k$ pushes the angle past $\\pi/2$, where $\\sin^2$ decreases back toward 0." },
       { description: "So extra iterations past the optimum move the state past the 'closest to marked' point and back away from it." },
     ],
-    finalAnswer: "Because sin² is periodic, not monotonically increasing. Past the optimal angle, more iterations rotate the state away from the marked item, not toward it.",
+    finalAnswer: "Because $\\sin^2$ is periodic, not monotonically increasing. Past the optimal angle, more iterations rotate the state away from the marked item, not toward it.",
   },
   explanation: {
     correctIdea: "Each Grover iteration is a fixed-angle rotation, and rotations overshoot a target just like in ordinary geometry.",
-    whyCorrect: "This directly explains the lesson's 'more iterations isn't always better' warning with the actual mechanism, not just the observation.",
+    whyCorrect: "This explains the mechanism behind 'more iterations isn't always better', beyond the observation itself.",
     whyWrong: ["Assuming success probability plateaus at its peak misunderstands that it's a smooth periodic function, actively decreasing past the optimum, not flattening out."],
   },
 };

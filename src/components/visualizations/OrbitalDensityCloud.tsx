@@ -1,167 +1,87 @@
-"use client";
+import { Figure } from "@/components/figure/Figure";
+import { COLOR } from "@/components/figure/spec";
+import { mulberry32 } from "@/lib/random";
+import { orbitalById, radialR, realHarmonic } from "@/components/simulators/hydrogen-orbital-explorer/hydrogen";
 
-import { useMemo, useState } from "react";
-import { radial1s, radial2s, radial2p } from "@/lib/quantum/hydrogenAtom";
-import { sphericalHarmonic } from "@/lib/quantum/sphericalHarmonics";
-import { PresetToggle } from "./PresetToggle";
-
-type OrbitalPreset = {
-  key: string;
-  label: string;
-  formula: string;
-  l: 0 | 1 | 2;
-  m: number;
-  R: (r: number) => number;
-};
-
-const PRESETS: OrbitalPreset[] = [
-  { key: "1s", label: "1s", formula: "|R₁ₛ|²|Y₀⁰|²", l: 0, m: 0, R: radial1s },
-  { key: "2s", label: "2s", formula: "|R₂ₛ|²|Y₀⁰|²", l: 0, m: 0, R: radial2s },
-  { key: "2p0", label: "2p₀", formula: "|R₂ₚ|²|Y₁⁰|²", l: 1, m: 0, R: radial2p },
+/** Half the width of each square, in Bohr radii: the same for all three. */
+const HALF = 11;
+const VIEW = 220;
+const DOTS = 900;
+const BAR = 5;
+const PANELS = [
+  { id: "1s", name: <>1s</> },
+  { id: "2s", name: <>2s</> },
+  {
+    id: "2pz",
+    name: (
+      <>
+        2p<sub>0</sub>
+      </>
+    ),
+  },
 ];
 
-/**
- * Shared physical extent (in Bohr radii, a₀=1) for every preset's grid, so
- * switching between orbitals compares them on the same physical scale —
- * exactly what makes "2s/2p are more spread out than 1s" visible, rather
- * than each preset silently rescaling to fill the same pixel box.
- */
-const R_MAX = 12;
-/** Cells per axis of the density grid — fine enough to keep the 2p₀ lobe separation and the 2s node from looking blocky at native size, while staying cheap as plain SVG rects. */
-const GRID = 80;
-const VIEW = 240;
-const CENTER = VIEW / 2;
-const CELL = VIEW / GRID;
+/** A path of round dots: |psi|^2 sampled on the plane y = 0, z up and x right. */
+function slice(id: string): string {
+  const { n, l, kind } = orbitalById(id);
+  const reach = HALF * Math.SQRT2;
+  // Drawn in polar coordinates, so the weight carries the area factor r.
+  const weight = (r: number, angle: number) => r * (radialR(n, l, r) * realHarmonic(kind, Math.cos(angle), 0, Math.sin(angle))) ** 2;
+  let max = 0;
+  for (let i = 1; i <= 1000; i++) max = Math.max(max, weight((reach * i) / 1000, Math.PI / 2));
 
-/**
- * |psi_nlm(r,theta)|^2 = |R_nl(r)|^2 |Y_l^m(theta,0)|^2 for m=0 states, using
- * the platform's real, already-verified `radial1s`/`radial2s`/`radial2p` and
- * `sphericalHarmonic` — the exact product the "Assembling ψ" section writes
- * down but never actually plots. m=0 harmonics don't depend on phi, so phi=0
- * is the whole story.
- */
-function combinedDensity(preset: OrbitalPreset, r: number, theta: number): number {
-  const radial = preset.R(r);
-  const angular = sphericalHarmonic({ l: preset.l, m: preset.m }, theta, 0).magnitudeSquared();
-  return radial * radial * angular;
-}
-
-/**
- * Samples |psi|^2 on a uniform (x, z) grid over the half-plane's mirror image
- * — i.e. the full (x, z) cross-section through the z-axis, x = r sin(theta),
- * z = r cos(theta) — and returns each cell's density normalized against this
- * orbital's own peak (so 1s and 2p, whose absolute densities differ by
- * orders of magnitude, both render with a full 0-1 shading range). Density
- * is a pure function of (x, z): the same physical point always yields the
- * same value, satisfying "same density always renders the same shade"
- * without any randomness.
- */
-function sampleGrid(preset: OrbitalPreset): { cells: { x: number; y: number; t: number }[]; maxDensity: number } {
-  const raw: { x: number; y: number; density: number }[] = [];
-  let maxDensity = 1e-12;
-
-  for (let iz = 0; iz < GRID; iz++) {
-    for (let ix = 0; ix < GRID; ix++) {
-      const px = ix * CELL;
-      const py = iz * CELL;
-      const x = ((px + CELL / 2 - CENTER) / (VIEW / 2)) * R_MAX;
-      const z = ((CENTER - (py + CELL / 2)) / (VIEW / 2)) * R_MAX;
-      const r = Math.sqrt(x * x + z * z);
-      const theta = r < 1e-9 ? 0 : Math.acos(Math.max(-1, Math.min(1, z / r)));
-      const density = combinedDensity(preset, r, theta);
-      if (density > maxDensity) maxDensity = density;
-      raw.push({ x: px, y: py, density });
-    }
+  const random = mulberry32(n * 10 + l + 1);
+  let d = "";
+  for (let drawn = 0; drawn < DOTS; ) {
+    const r = random() * reach;
+    const angle = random() * 2 * Math.PI;
+    if (random() * max * 1.01 > weight(r, angle)) continue;
+    const x = r * Math.cos(angle);
+    const z = r * Math.sin(angle);
+    if (Math.abs(x) > HALF || Math.abs(z) > HALF) continue;
+    d += `M${((x / HALF + 1) * (VIEW / 2)).toFixed(1)} ${((1 - z / HALF) * (VIEW / 2)).toFixed(1)}h0`;
+    drawn++;
   }
-
-  // Gamma-compress (sqrt-ish) so the broad, faint outer cloud stays visible
-  // next to the bright peak — a fixed, deterministic transform of density,
-  // not a random shading choice.
-  const cells = raw.map(({ x, y, density }) => ({ x, y, t: Math.pow(density / maxDensity, 0.4) }));
-  return { cells, maxDensity };
+  return d;
 }
 
 /**
- * A 2D (r, theta) cross-section of the TRUE combined orbital density
- * |psi_nlm(r,theta)|^2 = |R_nl(r)|^2 |Y_l^m(theta)|^2 for the three m=0
- * states this lesson covers (1s, 2s, 2p0) — the actual product the lesson
- * text derives, plotted as a deterministic shaded grid (a textbook
- * electron-cloud picture) rather than as its two separate factors. Visual
- * style (SVG polar cross-section, preset button row, not-prose card)
- * deliberately mirrors `OrbitalShapePlot`, its angular-only counterpart
- * used earlier in the same lesson.
+ * Where the electron is found in 1s, 2s and 2p with m = 0, as dots on a flat
+ * slice through the nucleus. A density has no sign, so every dot is a disc.
  */
 export function OrbitalDensityCloud({ ariaLabel }: { ariaLabel: string }) {
-  const [index, setIndex] = useState(0);
-  const preset = PRESETS[index];
-
-  const { cells, maxDensity } = useMemo(() => sampleGrid(preset), [preset]);
-
   return (
-    <div className="not-prose space-y-3 panel-inset p-4">
-      <div className="overflow-x-auto">
-        {/* The label now names the preset on screen. It was static while the
-            picture was not: a screen-reader user switching from 1s to 2p₀
-            was told the same thing about three visibly different figures. */}
-        <svg
-          width={VIEW}
-          height={VIEW}
-          viewBox={`0 0 ${VIEW} ${VIEW}`}
-          role="img"
-          aria-label={`${ariaLabel} Currently showing the ${preset.label} orbital: a shaded cross-section of ${preset.formula} through the z-axis, out to ${R_MAX} Bohr radii.`}
-        >
-          {cells.map((cell, i) => (
-            <rect
-              key={i}
-              x={cell.x}
-              y={cell.y}
-              width={CELL + 0.5}
-              height={CELL + 0.5}
-              className="fill-brand"
-              style={{ opacity: cell.t }}
-            />
+    <Figure
+      className="not-prose"
+      caption={
+        <>
+          A dot is one possible position of the electron, drawn from |<i>ψ</i>|<sup>2</sup> on a flat slice through the
+          nucleus, with <i>z</i> up. All three are at the same scale. The gap in 2s is its node at{" "}
+          <span className="whitespace-nowrap">
+            <i>r</i> = 2 <i>a</i>
+            <sub>0</sub>
+          </span>
+          , and the empty band across 2p<sub>0</sub> is its nodal plane.
+        </>
+      }
+    >
+      <div role="img" aria-label={ariaLabel} className="@container">
+        <div className="grid max-w-[46rem] grid-cols-2 gap-x-4 gap-y-6 @min-[34rem]:grid-cols-3 @min-[34rem]:gap-x-8">
+          {PANELS.map(({ id, name }) => (
+            <div key={id} className="w-full max-w-55 font-serif text-t2">
+              <svg viewBox={`0 0 ${VIEW} ${VIEW}`} className="block w-full">
+                <path d={slice(id)} stroke={COLOR.ink} strokeWidth={2.9} strokeLinecap="round" />
+              </svg>
+              <div className="mt-1 text-center">{name}</div>
+              <div className="mt-1 flex items-center justify-center gap-2 font-sans text-t1">
+                {/* The bar is as long on screen as 5 Bohr radii in the drawing above it. */}
+                <span className="h-2.5 border-x border-b-2 border-ink" style={{ width: `${(100 * BAR) / (2 * HALF)}%` }} />
+                <span className="whitespace-nowrap">{BAR} a₀</span>
+              </div>
+            </div>
           ))}
-          {/* The z-axis. Load-bearing: the whole point of the 2p₀ preset is
-              that its two lobes sit *along z*, which is unreadable without a
-              visible z. Moved off `--border` (the panel-edge token, 1.41:1
-              on `--surface-muted`) onto `--axis`, which clears the 3:1 WCAG
-              1.4.11 floor on every panel depth — and it has to survive being
-              drawn on top of a full-bleed density field, not just a flat
-              panel. */}
-          <line x1={CENTER} y1={4} x2={CENTER} y2={VIEW - 4} className="stroke-axis" strokeWidth={1.25} strokeDasharray="2 3" />
-          {/* Intrinsic 240-unit width with no `w-full`: viewBox scale is 1.0,
-              so 9 authored units was a literal 9px — under the 10px floor.
-              12 clears it. */}
-          <text x={CENTER + 5} y={18} fontSize={12} className="fill-axis font-mono">
-            z
-          </text>
-        </svg>
+        </div>
       </div>
-      {/* Was a hand-rolled `role="radiogroup"` with `role="radio"` children,
-          no arrow-key handling, no roving tabindex, and ~24px-tall pills. It
-          announced as a radio group and then didn't behave as one.
-          `PresetToggle` already implements the ARIA Authoring Practices
-          pattern (single tab stop, arrows move and select with wrap) at a
-          44px target, so this defers to it rather than duplicating it. */}
-      <PresetToggle
-        options={PRESETS.map((p) => ({ label: p.label }))}
-        index={index}
-        onChange={setIndex}
-        ariaLabel="Combined orbital density"
-      />
-      <p className="text-xs text-muted-foreground">
-        Shading is {preset.formula}, this orbital&rsquo;s true combined density (radial × angular, both from the
-        platform&rsquo;s verified functions), normalized to its own peak value ({maxDensity.toExponential(2)}).{" "}
-        {/* The legend used to read "darker regions are where the electron is
-            more likely" — which is backwards on this platform's default dark
-            theme. Density is painted as per-cell *opacity* over `fill-brand`,
-            so high density is the most strongly coloured cell, which reads as
-            the brightest region on dark and the darkest on paper. Describing
-            the encoding (colour strength) instead of one theme's appearance
-            is correct in both. */}
-        The more strongly coloured a region, the more likely the electron is to be found there; the picture is mirrored
-        left-right because the density has no φ-dependence for m=0 states.
-      </p>
-    </div>
+    </Figure>
   );
 }

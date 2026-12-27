@@ -4,6 +4,7 @@ import { Matrix } from "@/lib/quantum/matrix";
 import { PAULI_X, PAULI_Z, IDENTITY } from "@/lib/quantum/gates";
 import { commutator } from "@/lib/quantum/observables";
 import { optimalGroverIterations } from "@/lib/quantum/grover";
+import { ChebyshevGrover, SimulationStepsPlot } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/algorithmic-frontiers/capstone-the-toolbox-that-ate-quantum-algorithms"
@@ -43,26 +44,12 @@ export const toolboxGroverN = 10;
 export const toolboxGroverClassical = 2 ** toolboxGroverN;
 export const toolboxGroverQuantum = optimalGroverIterations(toolboxGroverN);
 
-export const toolboxGroverBars = [
-  { label: `classical, N=${toolboxGroverClassical}`, value: toolboxGroverClassical, highlight: false, caption: `${toolboxGroverClassical} queries` },
-  { label: `Grover/QSVT, N=${toolboxGroverClassical}`, value: toolboxGroverQuantum, highlight: true, caption: `${toolboxGroverQuantum} iterations` },
-];
-
-export const toolboxHamiltonianBars = [
-  { label: `Trotter, t=${toolboxTValuesSmall}`, value: Math.log10(toolboxTrotterSmall), highlight: false, caption: `${toolboxTrotterSmall} steps` },
-  { label: `QSVT-proxy, t=${toolboxTValuesSmall}`, value: Math.log10(toolboxQsvtSmall), highlight: true, caption: `${toolboxQsvtSmall} steps` },
-  { label: `Trotter, t=${toolboxTValuesLarge}`, value: Math.log10(toolboxTrotterLarge), highlight: false, caption: `${toolboxTrotterLarge} steps` },
-  { label: `QSVT-proxy, t=${toolboxTValuesLarge}`, value: Math.log10(toolboxQsvtLarge), highlight: true, caption: `${toolboxQsvtLarge} steps` },
-];
-
-export const toolboxHamiltonianAxisMax = 7;
-
 export const toolboxGroverDegree = 2 * optimalGroverIterations(toolboxGroverN) + 1;
 
 export const lessonMeta = {
   title: "Capstone: The Toolbox That Ate Quantum Algorithms",
   description:
-    "Block encodings, quantum signal processing, and the quantum singular value transformation collapse into one framework whose only tunable ingredient is a polynomial. Grover's algorithm, amplitude estimation, Hamiltonian simulation, and linear-systems solving all turn out to be special cases of it. None of them is a coincidence.",
+    "Grover's algorithm, amplitude estimation, Hamiltonian simulation and linear systems, written with one construction.",
   course: "algorithmic-frontiers",
   module: "capstone-the-toolbox-that-ate-quantum-algorithms",
   order: 6,
@@ -74,133 +61,112 @@ export const lessonMeta = {
   ],
   objectives: [
     "Synthesize the whole course: block encodings, QSP, and QSVT as one unified construction, and Grover's algorithm, amplitude estimation, Hamiltonian simulation, and linear-systems solving as its special cases",
-    "Evaluate honestly which of these unifications are exact equivalences, which are asymptotic-scaling matches, and where real, still-open algorithmic questions remain",
-    "Explain what kind of NEW algorithmic problem a researcher would now approach by first asking 'what polynomial do I need, and can I find/apply it via QSVT', as this course's practical takeaway skill",
+    "Evaluate which of these unifications are exact equivalences, which are asymptotic-scaling matches, and where still-open algorithmic questions remain",
+    "Explain what kind of new algorithmic problem a researcher would now approach by first asking 'what polynomial do I need, and can I find and apply it via QSVT'",
   ],
   related: [
     {
       slug: "apex/algorithmic-frontiers/the-quantum-singular-value-transformation",
-      note: "That lesson derives the QSVT machinery itself, one polynomial applied to every singular value of a block-encoded matrix at once; this capstone's whole job is showing that machinery, unmodified, is what Grover's algorithm, Hamiltonian simulation, and linear-systems solving each turn out to already be doing.",
+      note: "That lesson derives the QSVT machinery, one polynomial applied to every singular value of a block-encoded matrix at once. Here the same machinery, unmodified, handles search, Hamiltonian simulation and linear systems.",
     },
   ],
 };
 
-<LessonHook eyebrow="Five lessons, one machine">
-  Grover's algorithm, amplitude estimation, Hamiltonian simulation, and
-  linear-systems solving were found decades apart, by different people,
-  for different problems. They turn out to be the same circuit with a
-  different polynomial in it.
+<LessonHook>
+  Grover published his search algorithm in 1996, and Harrow, Hassidim and
+  Lloyd their linear-systems solver in 2009. Amplitude estimation came in
+  between, and product formulas for simulating Hamiltonians are older than
+  all of them. Each of these four tasks now has a construction built from one
+  circuit template, with a different polynomial for each.
 </LessonHook>
 
-## Nothing New Here, Deliberately
+## What does "it is all QSVT" mean?
 
-Nothing below is new. The payoff of a capstone like this one is the
-recognition that no further derivation is needed, so the five earlier
-modules are worth restating in one breath. **Block encodings** (Module 1)
-gave a universal way to embed an arbitrary matrix
-$A$, not necessarily unitary, not necessarily square, into the corner of
-a larger unitary $U_A$ that any quantum circuit can run. **Quantum
-signal processing** (Module 2) showed that a single qubit, repeatedly
-rotated by a fixed signal angle and interleaved with tunable phases, can
-realize an arbitrary polynomial $P(x)$ of that signal, subject only to
-mild, checkable feasibility conditions on $P$. **QSVT** (Module 3) lifted
-that one-qubit trick to act on every singular value of a whole
-block-encoded matrix simultaneously, so that $U_A$ becomes a circuit for
-(an encoding of) $P(A)$. **Amplitude estimation** (Module 4) showed how
-to read a number back out of this machinery, a probability or an
-amplitude, without paying for a full coherent phase-estimation register.
-And **linear-systems solving** (Module 5) cashed all of it in on a
-conditionally scoped application: $P(x)\approx 1/x$, plugged into
-the same QSVT circuit, solves $A\vec x=\vec b$.
+Part of the slogan is literally true: one circuit template serves all four
+tasks, and the polynomial changes. Part of the difficulty has not gone
+anywhere, because someone still has to block-encode the matrix and find the
+polynomial.
 
-This lesson doesn't add a sixth idea. It puts the other five in one
-frame and asks the two questions a working researcher needs answered:
-which parts of "it's all QSVT" are literally true, and which parts are
-quietly carrying difficulty that has not gone anywhere.
+## The four algorithms as QSVT polynomials
 
-## One Framework, Different Polynomial
-
-### The recap, restated as one throughline
+### From block encodings to QSVT
 
 A block encoding turns "I have a matrix" into "I have a circuit with
-that matrix sitting in a submatrix of its unitary action": the
-translation step every later lesson in this course depends on, since
-none of QSP, QSVT, or amplitude estimation know what a "matrix" is; they
-only know what a circuit is. QSP then answers a narrower, purely
-single-qubit question completely: given a single tunable rotation angle
-$x$ (the "signal"), how much freedom do you have to sculpt an arbitrary
-target function of $x$ by sandwiching that rotation between $d$ tunable
-phases? The answer, any polynomial of degree $\le d$ satisfying parity
-and boundedness constraints, and no more, is a complete characterization,
-not a heuristic. QSVT's move is to notice that a block encoding's
-singular value decomposition puts exactly this same one-qubit signal
-structure inside *every* singular subspace of $A$ at once, so the same
-phase sequence that realizes $P(x)$ for one qubit realizes $P(A)$ (in
-the appropriate corner of the resulting unitary) for the whole matrix,
-with no per-singular-value bookkeeping required. Amplitude estimation
-then shows that if what you actually want out of this machinery is a
-single number, not a full quantum state, you can get it by iterating
-amplitude amplification (itself a QSVT special case, see below) at
+that matrix sitting in a submatrix of its unitary action". QSP, QSVT and
+amplitude estimation all depend on that step, because they only know what a
+circuit is. QSP then answers a narrower, purely single-qubit question
+completely: given a fixed single-qubit rotation
+carrying a number $x$ (the "signal", which the algorithm does not get to
+choose), how much freedom do you have to sculpt an arbitrary target
+function of $x$ by interleaving $d$ uses of that rotation with $d+1$
+tunable phases? The answer is a complete characterization: any polynomial of
+degree $\le d$ satisfying the parity, boundedness and completeness
+conditions, and no other. (For a real target read out as the real part of the
+circuit's corner entry, parity and boundedness are enough.) QSVT notices
+that a block encoding's singular value decomposition puts exactly this same one-qubit signal
+structure inside *every* singular subspace of $A$ at once, so the phase
+sequence that realizes $P(x)$ for one qubit, shifted by fixed offsets,
+realizes $P(A)$ (in the appropriate corner of the resulting unitary) for
+the whole matrix,
+with no per-singular-value bookkeeping required. If what you want out of
+this machinery is a single number and no full quantum state, amplitude
+estimation gets it by iterating amplitude amplification (itself a QSVT special case, see below) at
 geometrically increasing depths and combining the results, achieving the
 same Heisenberg-limited $O(1/\epsilon)$ scaling phase estimation gives,
 without ever building a phase-estimation register. Linear-systems
-solving is simply the instance where the function of interest is
-$P(x)\approx1/x$: run it through the same QSVT circuit as any other
-polynomial, no new hardware primitive required.
+solving is the instance where the function of interest is
+$P(x)\approx c/x$, a rescaled $1/x$, run through the same QSVT circuit as any
+other polynomial with no new hardware primitive.
 
-### The table: one framework, different polynomial
+### Which polynomial does each algorithm use?
 
-This is the single most useful object this course produces. Every row
-below is the *same* QSVT circuit, with the same block encoding and the
-same phase-sequence machinery, and with only $P(x)$ changed.
+Every row below uses the same QSVT template: a block encoding, a phase
+sequence, and a polynomial. Only the encoded matrix and $P(x)$ change from
+row to row.
 
-| Algorithm | Polynomial $P(x)$ applied to each singular value | What it achieves |
-|---|---|---|
-| Grover's algorithm / amplitude amplification | A near-step-function polynomial (a bounded-degree approximation to $\mathrm{sign}(x)$, steepening as degree grows) | Rotates a small marked-subspace amplitude $a$ toward $1$ in $\Theta(1/a)$ applications of the block encoding; Grover's $\Theta(\sqrt N)$ unstructured-search count is the case $a=1/\sqrt N$ |
-| Amplitude estimation | The same near-step polynomial, applied at several geometrically increasing degrees and combined statistically (no new polynomial family: it reuses the row above) | Extracts $a$ itself to additive error $\epsilon$ in $O(1/\epsilon)$ total applications, matching phase estimation's scaling without a phase register |
-| Hamiltonian simulation | A truncated Jacobi-Anger / Chebyshev expansion approximating $e^{-ixt}$ (as a real cosine part and an imaginary sine part, since QSP only ever produces real-coefficient polynomials directly) | Implements $e^{-iHt}$ to accuracy $\epsilon$ from a block encoding of $H$, with query count scaling like $O(t\lVert H\rVert+\log(1/\epsilon))$ |
-| Linear systems (QSVT-based HHL) | An odd polynomial approximating $1/x$, regularized away from $x=0$, degree scaling like $O(\kappa\log(1/\epsilon))$ | Applies (a normalized) $A^{-1}$ to a block-encoded $\vec b$, producing a state proportional to the solution $\vec x$, at a cost set by the condition number $\kappa$ |
+| Algorithm | Polynomial $P(x)$ applied to each singular value | What it achieves | Cost |
+|---|---|---|---|
+| Grover's algorithm / amplitude amplification | The Chebyshev polynomial $T_{2m+1}(x)$, up to sign, for $m$ iterations (fixed-point amplitude amplification swaps in a bounded approximation to $\mathrm{sign}(x)$) | Rotates a small marked-subspace amplitude $\alpha$ toward $1$ | $\Theta(1/\alpha)$ applications of the block encoding; Grover's $\Theta(\sqrt N)$ unstructured-search count is the case $\alpha=1/\sqrt N$ |
+| Amplitude estimation | The same Chebyshev family, applied at several geometrically increasing degrees and combined statistically (no new polynomial family: it reuses the row above) | Extracts $\alpha$ itself to additive error $\epsilon$, matching phase estimation's scaling without a phase register | $O(1/\epsilon)$ total applications |
+| Hamiltonian simulation | A truncated Jacobi-Anger / Chebyshev expansion approximating $e^{-ixt}$ (as a real cosine part and a real sine part, each realized as its own polynomial and then combined) | Implements $e^{-iHt}$ to accuracy $\epsilon$ from a block encoding of $H/\alpha$, where $\alpha\ge\lVert H\rVert$ is the encoding's normalization | $O(\alpha t+\log(1/\epsilon))$ queries |
+| Linear systems (QSVT-based HHL) | An odd polynomial approximating a rescaled $1/x$, regularized away from $x=0$ | Applies (a normalized) $A^{-1}$, built from a block encoding of $A$, to a prepared state $\lvert b\rangle$, producing a state proportional to the solution $\vec x$ | Degree $O(\kappa\log(\kappa/\epsilon))$, set by the condition number $\kappa$ |
 
 <InsightBlock>
-  One polynomial now produces four algorithms: pick the function you
-  actually need, find a polynomial that approximates it well enough, and
+  One template produces four algorithms: pick the function you need, find a polynomial that approximates it well enough, and
   QSVT turns that polynomial into a circuit.
 </InsightBlock>
 
-Read across any single row and the pattern is the whole course: pick the
-function you actually need, find a polynomial that approximates it well
-enough, and QSVT turns that polynomial into a circuit. Read down the
-"what it achieves" column and four superficially unrelated algorithms
-(Grover 1996, Brassard-Høyer-Mosca-Tapp 2000, one dating to Trotter and
-Lie, and one named for its three 2009 authors) turn out to differ only in
-which function of $x$ they asked for.
+The tasks in the table look unrelated: search, first solved by Grover in
+1996; amplitude estimation, by Brassard, Høyer, Mosca and Tapp in 2000;
+simulation, long done with product formulas going back to Trotter and Lie;
+and linear systems, by HHL in 2009. Their QSVT constructions differ in which
+matrix they encode and which function of $x$ they ask for.
 
 <PipelineDiagram
   steps={[
-    { label: "Block encoding U_A", detail: "A embedded in a corner of a unitary" },
-    { label: "QSP phase sequence", detail: "one qubit, tunable φ₀…φ_d" },
-    { label: "QSVT circuit", detail: "same phases act on every singular value of A at once" },
-    { label: "Pick P(x)", detail: "step fn → Grover · same fn, multi-depth → amplitude estimation · e^{-ixt} → Ham. sim · 1/x → HHL", highlight: true },
+    { label: <>Block encoding of <var>A</var></>, detail: <><var>A</var> embedded in a corner of a unitary</> },
+    { label: "QSP phase sequence", detail: <>one qubit, <var>d</var> + 1 tunable phases</> },
+    { label: "QSVT circuit", detail: <>the same phases act on every singular value of <var>A</var> at once</> },
+    { label: <>Pick <var>P</var>(<var>x</var>)</>, detail: <>Chebyshev <var>T</var> for Grover and amplitude estimation, <var>e</var><sup>−<var>ixt</var></sup> for simulation, 1/<var>x</var> for HHL</>, highlight: true },
   ]}
-  ariaLabel="One pipeline shared by every algorithm in this course: a block encoding of A, feeding a QSP phase sequence on one qubit, lifted by QSVT to act on every singular value of A at once, with only the final step, which polynomial P(x) to realize, differing between Grover's algorithm, amplitude estimation, Hamiltonian simulation, and the HHL linear-systems solver."
+  ariaLabel="One pipeline shared by every algorithm in this course: a block encoding of A, feeding a QSP phase sequence on one qubit, lifted by QSVT to act on every singular value of A at once, with only the encoded matrix and the final step, which polynomial P(x) to realize, differing between Grover's algorithm, amplitude estimation, Hamiltonian simulation, and the HHL linear-systems solver."
 />
 
-The first three boxes never change from row to row of the table above; the entire course's worth of distinct algorithms lives in the last box alone.
+The first three steps are the same template in every row of the table above; the algorithms differ in which matrix is block-encoded and in the last step, which polynomial is realized.
 
-### What kind of unification this actually is
+### In what sense are they unified?
 
-It would overclaim to say QSVT makes Grover's original diffusion-operator
-construction, the original Trotter-Suzuki product formulas, or the
-original HHL circuit *wrong*, or obsolete in the sense of "no one should
-ever look at them again." None of that is true. What QSVT actually does,
-precisely, is:
+QSVT does not make Grover's original diffusion-operator construction, the
+original Trotter-Suzuki product formulas or the original HHL circuit *wrong*,
+or obsolete in the sense of "no one should ever look at them again". It does
+three things.
 
-- **Explain** each of them as an instance of one construction, rather
-  than as unrelated tricks that happen to work.
+- **Explain** the task each one solves as an instance of one
+  construction, rather than as unrelated tricks that happen to work.
 - **Match or improve** several of their asymptotic query complexities:
-  QSVT-based Hamiltonian simulation's $O(t\lVert H\rVert+\log(1/\epsilon))$
+  QSVT-based Hamiltonian simulation's $O(\alpha t+\log(1/\epsilon))$
   beats first-order Trotter's derived $O(t^2\lVert[A,B]\rVert/\epsilon)$
-  scaling (see the worked visualization below), while Grover-via-QSVT
+  scaling (the step counts are plotted below), while Grover-via-QSVT
   reproduces, rather than beats, the original's already-optimal
   $\Theta(\sqrt N)$.
 - **Offer a more composable design methodology**: once a target function
@@ -209,30 +175,28 @@ precisely, is:
   product formula, and phase-estimation-based HHL circuit each needed a
   bespoke argument invented from scratch for that one problem.
 
-None of that is the same claim as "QSVT makes algorithm design trivial."
-It doesn't. It relocates the hard part.
+None of this makes algorithm design trivial. The hard part has moved
+elsewhere.
 
-## Where the Hard Part Moved To
+## What is still hard?
 
-### Where the hard part actually moved
+### Block encodings and polynomial design
 
-QSVT is best understood as an **organizing principle** and a
-**practical design tool**, not a solved-forever result. Two
-hard, problem-specific research questions remain exactly as hard as they
-were before this framework existed:
+QSVT is an **organizing principle** and a **practical design tool**, and it
+has not settled everything. Two problem-specific research questions are as
+hard as they were before the framework existed:
 
 1. **Finding a good block encoding.** Not every matrix of interest has
    an efficient one sitting around. For a sparse matrix, a Pauli-sum
    Hamiltonian, or a matrix with known structure, constructing an
-   efficient block encoding is itself a real piece of algorithm design:
+   efficient block encoding is itself a piece of algorithm design:
    the framework tells you what to do *once you have one*, not how to
    build one for an arbitrary matrix you care about.
 2. **Finding a good polynomial.** QSP guarantees that a feasible
    polynomial can be realized; it does not hand you the polynomial. For
    a new target function, finding a bounded-degree polynomial
    approximation with the accuracy and parity properties QSP needs can
-   be a real approximation-theory research question in its own right,
-   not a lookup-table exercise.
+   be an approximation-theory research question in its own right.
 
 ### What is still open
 
@@ -240,8 +204,8 @@ As of this writing, (a) efficient block
 encodings are not automatic for every matrix of interest, and finding
 one is sometimes *the* hard part of a new application; (b) QSVT's
 classical phase-finding subroutine (computing the phase sequence for a
-target polynomial) is polynomial-time and well-studied, but real
-numerical-stability considerations arise for very high-degree
+target polynomial) is polynomial-time and well-studied, but
+numerical-stability problems arise for very high-degree
 polynomials, where naive phase-finding can become ill-conditioned; and
 (c) whether QSVT-style methods will produce *new*, provable
 exponential speedups for problems outside the already-known algorithm
@@ -249,119 +213,95 @@ families (as opposed to re-deriving and tightening constant factors on
 results already known by other means) is an active, unresolved research
 question.
 
-### Why this matters: a durable reading skill
+### Reading papers that use QSVT
 
-Here is this course's real payoff, stated directly. If you now open a
+If you now open a
 quantum algorithms paper from roughly 2019 onward and see the phrase
 "block encoding," "quantum signal processing," or "quantum singular
 value transformation," you should be able to parse the *construction*
 being proposed: what matrix is being encoded, what function is being
 applied to it, and roughly what that buys in query complexity, even
-when the specific application is one you have never seen before. That
-skill is the explicit subject of the APEX track's own later course,
-**Research Methods and Synthesis**: reading, and honestly
-evaluating, real papers with no pre-digested lesson in between.
+when the specific application is one you have never seen before.
 
-## Three Algorithms, One Table
+## Grover's algorithm as a QSVT circuit
 
-**Connect Grover's algorithm, as this platform's own engine computes it,
-to the QSVT polynomial-degree picture directly.**
+Unstructured search over $N=2^n$ items takes
+$\lfloor\tfrac\pi4\sqrt N\rfloor$ Grover iterations. At $n=10$, with
+{toolboxGroverClassical} items, that is {toolboxGroverQuantum}.
 
-This course's `optimalGroverIterations` function, reused unmodified from
-the Quantum Mastery track, gives the optimal iteration count for
-unstructured search over $N=2^n$ items. At $n=10$, which is
-{toolboxGroverClassical} items, it returns {toolboxGroverQuantum}
-(`toolboxGroverQuantum`).
-
-In the qubitization/QSVT picture, each Grover iteration corresponds to one
-application of the block-encoded oracle-plus-diffusion "quantum walk" step,
-and the polynomial realized after $m$ iterations is, up to normalization,
-the Chebyshev polynomial of degree $2m+1$: one factor of $2$ per iteration,
-since each iteration uses the block encoding and its inverse once, plus one
+In the QSVT picture, the block encoding is the state preparation
+$H^{\otimes n}$ read between two projectors, onto $\lvert0\dots0\rangle$ on
+the way in and onto the marked states on the way out. For one marked item
+the encoded "matrix" is the single number $x=\sin\theta=1/\sqrt N$. The
+oracle and the reflection about $\lvert0\dots0\rangle$ supply the
+projector phases, and each Grover iteration uses $H^{\otimes n}$ twice.
+The polynomial realized after $m$ iterations is then, up to sign, the
+Chebyshev polynomial $T_{2m+1}(x)$: two degrees per iteration, plus one
 for the initial state preparation. So Grover's algorithm over those
-{toolboxGroverClassical} items, read through the QSVT lens, realizes a
-degree-{toolboxGroverDegree} polynomial approximation to a step function
-(`toolboxGroverDegree`, computed as $2m+1$ from the same iteration count).
+{toolboxGroverClassical} items, read through the QSVT lens, realizes the
+degree-{toolboxGroverDegree} Chebyshev polynomial, evaluated at
+$1/\sqrt N$. It oscillates rather than stepping; the optimal iteration
+count is where its first swing reaches nearly 1 at that point. Change the
+iteration count and watch the first swing move.
 
-That is a restatement of the very same {toolboxGroverQuantum}-iteration
-circuit this course's Grover engine runs, in the language the later lessons
-built, which is the sense in which the unification is literal rather than
-figurative.
+<ChebyshevGrover items={toolboxGroverClassical} optimal={toolboxGroverQuantum} />
 
-Before the query-count comparison, settle where the lower bound is paid.
+This is the same {toolboxGroverQuantum}-iteration circuit restated in the
+language of QSVT, so here the unification is literal.
 
 <PredictBeforeReveal
-  question="QSVT's query count to the block encoding is the degree of P, and Grover at N = 1024 realizes degree 51. BBBV independently proved Ω(√N) queries are necessary for unstructured search. Taken together, what does that force?"
+  question="QSVT's query count to the block encoding is the degree of P, and Grover at $N = 1024$ realizes degree 51. BBBV independently proved $\Omega(\sqrt{N})$ queries are necessary for unstructured search. Taken together, what does that force?"
   options={[
     { label: "Nothing: BBBV bounds oracle queries, degree bounds circuits, and the two are separate currencies", value: "unrelated" },
-    { label: "That QSVT is lossy, realizing a feasible polynomial only approximately, and the loss restores the √N", value: "lossy" },
+    { label: "That QSVT is lossy, realizing a feasible polynomial only approximately, and the loss restores the $\\sqrt{N}$", value: "lossy" },
     { label: "That the phase sequence, not the degree, sets the query count, so a degree-10 polynomial would still cost 51 queries", value: "phases" },
-    { label: "That approximation theory must itself forbid a sharper bounded step approximation below degree Θ(√N)", value: "approx-theory" },
+    { label: "That approximation theory must itself forbid a bounded odd polynomial of degree far below $\\sqrt{N}$ from climbing from 0 to near 1 by $x = 1/\\sqrt{N}$", value: "approx-theory" },
   ]}
   correctValue="approx-theory"
-  explanation="The lower bound has to be paid somewhere, and once the circuit is mechanical the only place left is approximation theory. If some degree-10 polynomial, bounded by 1 on [-1,1], separated the marked amplitude from the unmarked one as sharply as the degree-51 one does, QSVT would compile it into a 10-query search circuit and BBBV would be false. BBBV is a theorem, so no such polynomial exists: driving a bounded approximation to sign(x) to saturation already by |x| = δ provably costs degree Θ(1/δ), and here δ is the marked amplitude 1/√N, giving Θ(√N) with nothing left over. This is the polynomial method read backwards, and it is the sharpest available meaning of 'QSVT relocates the hard part.' The difficulty did not evaporate when Grover's bespoke diffusion argument was replaced by 'pick a polynomial'; it reappeared, undiminished and provably so, as a degree lower bound in a different field of mathematics."
+  explanation="The lower bound has to be paid somewhere, and once the circuit is mechanical the only place left is approximation theory. If some degree-10 polynomial, bounded by 1 on [-1,1], separated the marked amplitude from the unmarked one as sharply as the degree-51 one does, QSVT would compile it into a search circuit with only about 5 oracle calls and BBBV would be false. BBBV is a theorem, so no such polynomial exists: driving a bounded approximation to sign($x$) to saturation already by $|x| = \delta$ provably costs degree $\Theta(1/\delta)$, and here $\delta$ is the marked amplitude $1/\sqrt{N}$, giving $\Theta(\sqrt{N})$ with nothing left over. This is the polynomial method read backwards. Replacing Grover's diffusion argument by 'pick a polynomial' kept all of the difficulty, which reappears, provably, as a degree lower bound in approximation theory."
 />
 
-## Interactive: Query Complexity, Old Framing vs. QSVT Framing
+## Query counts for search and simulation
 
-The clearest way to see "one framework, different polynomial" pay off in
-actual numbers is to compare query counts for two of this course's
-applications: unstructured search, and Hamiltonian simulation. Both bar
-pairs below use real formulas established in this course (Grover's own
-`optimalGroverIterations`, and the exact Trotter error bound derived in
-the prerequisite Mastery course's Hamiltonian-simulation lesson, applied
-here to the same $2$-qubit Ising Hamiltonian $H=Z\otimes Z+X\otimes
-I+I\otimes X$); the QSVT-based Hamiltonian-simulation numbers use the
-well-known asymptotic form $O(t\lVert H\rVert+\log(1/\epsilon))$ as an
-**illustrative order-of-magnitude proxy** with implied constant $1$, not a
-circuit-level gate count from a compiled implementation.
-
-One caveat applies to both columns. Both formulas want a spectral norm,
-$\lVert H\rVert$ and $\lVert[A,B]\rVert$, and both are evaluated here with
-the Frobenius norm instead, since that is what this platform's matrix code
-computes directly. The Frobenius norm is never smaller than the spectral
-norm, so the Trotter step counts below are upper bounds on the tight
-ones. For this $H$ the gap is a factor of
-$\sqrt2$ in the commutator term, which shifts the counts but not the $t^2$
-versus $t$ contrast the figure exists to show.
-
-<BarChart
-  bars={toolboxGroverBars}
-  maxValue={toolboxGroverClassical}
-  ariaLabel={`Unstructured search at N=${toolboxGroverClassical}, on a linear axis running to ${toolboxGroverClassical}: the classical worst case fills the axis at ${toolboxGroverClassical} queries, while Grover's optimal iteration count (identical whether built the original way or via a QSVT near-step polynomial) is a short bar at ${toolboxGroverQuantum}`}
-/>
-
-Grover's bar doesn't change at all depending on which construction built
-it: the whole point of stating this honestly is that QSVT *reproduces*
-this number, it doesn't beat it, because BBBV's bound already proved
+At $N=1024$, unstructured search takes up to {toolboxGroverClassical} queries
+classically and {toolboxGroverQuantum} Grover iterations. QSVT *reproduces*
+that second number and does not beat it, because BBBV's bound already proved
 $\Theta(\sqrt N)$ optimal for unstructured search.
 
-<BarChart
-  bars={toolboxHamiltonianBars}
-  maxValue={toolboxHamiltonianAxisMax}
-  ariaLabel={`Hamiltonian simulation step counts at target error 0.001, plotted as base-10 logarithms on an axis running to 10^${toolboxHamiltonianAxisMax} because the four counts span five decades: first-order Trotter needs ${toolboxTrotterSmall} steps at t=5 and ${toolboxTrotterLarge} at t=50 (quadratic in t, from this course's own derived bound); the QSVT-scaling proxy needs ${toolboxQsvtSmall} at t=5 and ${toolboxQsvtLarge} at t=50 (illustrative, linear-plus-log in t). Each bar is captioned with its true step count.`}
-/>
+Hamiltonian simulation is different. Take the $2$-qubit Ising Hamiltonian
+$H=Z\otimes Z+X\otimes I+I\otimes X$ and a target error $\epsilon=0.001$. The
+first-order Trotter count comes from the error bound derived in
+[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization).
+The QSVT count uses the asymptotic form
+$O(t\lVert H\rVert+\log(1/\epsilon))$ (the best case, a block encoding
+normalized by $\alpha=\lVert H\rVert$) as an **illustrative
+order-of-magnitude proxy** with implied constant $1$, and is no circuit-level
+gate count from a compiled implementation.
 
-The bar heights are base-10 logarithms of the step counts, because a
-linear axis tall enough for {toolboxTrotterLarge} steps leaves the other
-three bars invisible. Each bar's caption carries the raw count.
+Both formulas want a spectral norm, $\lVert H\rVert$ and $\lVert[A,B]\rVert$,
+and both are evaluated here with the Frobenius norm, which is simple to
+compute for a matrix. The Frobenius norm is never smaller than the spectral
+norm, so the Trotter step counts are upper bounds on the tight ones. For this
+$H$ the gap is a factor of $\sqrt2$ in the commutator term, which shifts the
+counts but not the $t^2$ versus $t$ contrast.
 
-Here the two framings actually diverge, not just relabel the same
-number: increasing $t$ by $10\times$ (from $5$ to $50$) multiplies
-first-order Trotter's derived step count by almost exactly $100\times$
-($t^2$ scaling, real and derived), while the QSVT-scaling proxy grows by
-under $7\times$ (dominated by the linear-in-$t$ term at this scale):
-the concrete, numeric shape of "QSVT-based simulation provably scales
-better than first-order Trotter for large $t$ or tight $\epsilon$,"
-computed here from this course's own formulas.
+<SimulationStepsPlot commutatorNorm={toolboxCommNorm} hNorm={toolboxHNorm} epsilon={toolboxEpsilon} />
 
-## What Unification Does Not Claim
+Increasing $t$ from $5$ to $50$ multiplies the first-order Trotter bound by
+almost exactly $100$, from {toolboxTrotterSmall.toLocaleString("en-US")} steps to
+{toolboxTrotterLarge.toLocaleString("en-US")}, because it grows as $t^2$. The
+QSVT proxy grows by under $7\times$, from {toolboxQsvtSmall} to
+{toolboxQsvtLarge}, with the linear-in-$t$ term dominating at this scale. So
+QSVT-based simulation provably scales better than first-order Trotter for
+large $t$ or tight $\epsilon$.
+
+## What the unification does not claim
 
 <Callout type="note">
 **"QSVT proves Grover's original algorithm, Trotter's formula, or HHL's
-original circuit were wrong."** None of them were. QSVT *explains* each
-as one instance of a shared construction and, for some, matches or
-improves the asymptotic scaling with a more composable design
+original circuit were wrong."** None of them were. QSVT *explains* the
+task each one solves as one instance of a shared construction and, for
+some, matches or improves the asymptotic scaling with a more composable design
 methodology, but it doesn't retroactively invalidate a single correct,
 already-published result.
 </Callout>
@@ -375,7 +315,7 @@ can still be hard, problem-specific research questions. QSVT is the
 mechanical middle step, not a replacement for either one.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating "QSVT unifies these algorithms" as meaning they all now have
 identical query complexity.** They don't, and the table above says so
 directly: Grover-via-QSVT exactly reproduces $\Theta(\sqrt N)$ (no
@@ -386,12 +326,11 @@ instance's cost becomes the same.
 </Callout>
 
 <ChallengePrompt prompt="Pick a quantum algorithms paper you haven't read before that mentions 'block encoding,' 'quantum signal processing,' or 'quantum singular value transformation.' Identify the matrix being encoded and the polynomial being applied.">
-  You now have every piece needed to parse that construction: what
-  matrix, what block encoding, and what function of its singular values,
-  even for an application you have never seen before.
+  Say which matrix, which block encoding and which function of its singular
+  values the paper uses, even if the application is new to you.
 </ChallengePrompt>
 
-## Practice Questions
+## Practice questions
 
 1. Using the table above, explain in your own words why amplitude
    estimation's row doesn't need its own new polynomial family. What
@@ -405,10 +344,10 @@ instance's cost becomes the same.
    not as the *value* of any polynomial. It reuses the entire quantum
    construction unchanged and adds only a classical wrapper.
 
-   Amplitude amplification's polynomial is the near-step Chebyshev
+   Amplitude amplification's polynomial is the Chebyshev
    family: $m$ applications of the Grover iterate realize the
    degree-$(2m+1)$ polynomial whose effect on a state of marked amplitude
-   $a=\sin\theta$ is
+   $\alpha=\sin\theta$ is
 
    $$
    P(1\mid m)=\sin^2\big((2m+1)\theta\big).
@@ -422,35 +361,37 @@ instance's cost becomes the same.
    degrees, and no amount of redesigning the polynomial at a fixed degree
    would help.
 
-   So the additions are all classical: a schedule of depths $\{m_k\}$
-   fixed in advance and growing geometrically (the previous lesson uses
-   $m=0,1,2,4$ as its illustration), a modest number of shots at each,
-   and a maximum-likelihood fit that reconciles all the readings into one
-   $\theta$. Nothing in that list is a circuit.
+   So the additions are all classical: a set of depths $\{m_k\}$ growing
+   roughly geometrically ([Amplitude Estimation Without Phase Estimation](/lessons/apex/algorithmic-frontiers/amplitude-estimation-without-phase-estimation)
+   uses $m=0,1,2,4$ as its illustration), a modest number of shots at each,
+   and a classical rule that reconciles all the readings into one
+   $\theta$: a maximum-likelihood fit for a schedule fixed in advance, or
+   an adaptively narrowed confidence interval. Nothing in that list is a
+   new circuit.
 
    The cost accounting explains why the reuse is free rather than merely
    convenient. A geometric schedule ending at $m_K=O(1/\epsilon)$ costs
    $\sum_k m_k\approx 2m_K=O(1/\epsilon)$ applications in total, so the
    deepest round dominates and every shallower round is asymptotically
    thrown in for nothing. Which is fortunate, because the shallow rounds
-   are load-bearing: $\sin^2$ is not injective over the deepest round's
+   are needed: $\sin^2$ is not injective over the deepest round's
    range, so the largest $m$ alone leaves several candidate $\theta$
    values consistent with its reading, and only the low-$m$ rounds break
    the tie.
 
-   **The tempting wrong turn** is to go looking for a polynomial that
+   **The tempting mistake** is to go looking for a polynomial that
    approximates the identity, or $\arcsin$, so that one circuit at one
-   depth simply outputs $a$. Two independent things go wrong. First,
+   depth simply outputs $\alpha$. Two independent things go wrong. First,
    QSVT applied to a block encoding produces a *state*, and reading a
-   number off a state still means sampling: a fixed circuit measured
-   repeatedly gives a binomial proportion, and a binomial proportion
-   reaches additive error $\epsilon$ only after $\Theta(1/\epsilon^2)$
-   shots. That is exactly the classical Monte Carlo rate the whole
-   exercise exists to beat, so the "better polynomial" strategy cannot
-   win even in principle. Second, the Heisenberg-limited $O(1/\epsilon)$
-   comes from putting the precision in the *depth*: the sensitivity
-   $dP/d\theta=(2m+1)\sin(2(2m+1)\theta)$ carries a prefactor that grows
-   with $m$ and does not exist at $m=0$ at all.
+   number off a state still means sampling: a circuit whose depth stays
+   fixed as $\epsilon$ shrinks, measured repeatedly, gives a binomial
+   proportion, and that reaches additive error $\epsilon$ only after
+   $\Theta(1/\epsilon^2)$ shots. That is exactly the classical Monte Carlo
+   rate the whole exercise exists to beat, so no polynomial of fixed
+   degree can win. Second, the Heisenberg-limited $O(1/\epsilon)$ comes
+   from putting the precision in the *depth*, which has to grow like
+   $1/\epsilon$: the sensitivity $dP/d\theta=(2m+1)\sin(2(2m+1)\theta)$
+   carries a prefactor that grows with $m$, and at $m=0$ it is only $1$.
 
    A useful way to hold the distinction: rows 1 and 2 of the table
    differ in what happens *after* the measurement, not in what happens
@@ -461,7 +402,7 @@ instance's cost becomes the same.
 2. Name one thing that would have to be true for QSVT to give Grover's
    algorithm an asymptotic advantage over its original $\Theta(\sqrt N)$
    query count on unstructured search, and explain why BBBV's
-   bound (from the prerequisite Mastery course) rules it out.
+   bound (from [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity)) rules it out.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -470,20 +411,23 @@ instance's cost becomes the same.
    $d=o(\sqrt N)$, odd, bounded by $1$ in magnitude on $[-1,1]$, with
    $P(0)=0$ and $|P(\delta)|$ close to $1$ at $\delta=1/\sqrt N$. That is
    the only free parameter left. Everything else in the pipeline is
-   fixed: the search oracle block-encodes itself at one query per
-   application, and QSVT's query count to a block encoding *is* the
-   degree of the polynomial it realizes. So a degree-$d$ feasible
-   polynomial with that separation would compile, mechanically, into a
-   $d$-query bounded-error search circuit.
+   fixed: the block encoding is the uniform-superposition preparation read
+   between the all-zeros projector and the marked-state projector, whose
+   one singular value is $\delta$; the oracle supplies one of the
+   projector phases; and QSVT's query count to a block encoding *is* the
+   degree of the polynomial it realizes, which here means about $d/2$
+   oracle calls. So a degree-$d$ feasible polynomial with that separation
+   would compile, mechanically, into an $O(d)$-query bounded-error search
+   circuit.
 
    BBBV says no such circuit exists: any bounded-error quantum algorithm
    that finds a marked item among $N$ needs $\Omega(\sqrt N)$ oracle
    queries. Since the compilation from polynomial to circuit is a
-   theorem, and the query count is exactly $d$, the polynomial cannot
+   theorem, and the query count is $O(d)=o(\sqrt N)$, the polynomial cannot
    exist either. The lower bound is not softened anywhere along the way;
    it simply reappears in a different subject.
 
-   Worth doing the second half yourself, because approximation theory
+   The second half can be checked independently, because approximation theory
    proves the same thing without ever mentioning quantum mechanics.
    Bernstein's inequality says that a degree-$d$ polynomial bounded by
    $1$ on $[-1,1]$ obeys
@@ -509,10 +453,12 @@ instance's cost becomes the same.
    "pick a polynomial," and the difficulty moved intact into a statement
    about how steeply a bounded polynomial is permitted to rise.
 
-   **Two wrong turns.** The first is proposing a better block encoding of
-   the oracle. There is nothing to improve: a search oracle is already a
-   unitary, its block encoding is itself, and the subnormalization factor
-   is $1$. The second is reaching for Markov's inequality
+   **Two mistakes.** The first is proposing to transform the oracle
+   itself, or to find a cleverer encoding. The oracle is unitary, so all
+   its singular values are $1$ and a polynomial of them distinguishes
+   nothing. The quantity to transform is the overlap $1/\sqrt N$ between
+   the start state and the marked state, and any way of making that number
+   bigger is itself amplitude amplification, paid for in oracle queries. The second is reaching for Markov's inequality
    ($|P'|\le d^2$ on $[-1,1]$) instead of Bernstein's. Markov is the
    correct tool at the *endpoints*, and using it here yields only
    $d=\Omega(N^{1/4})$, which is true but far too weak to match BBBV. The
@@ -536,11 +482,14 @@ instance's cost becomes the same.
    computable entries, linear combinations of unitaries for a Pauli-sum
    Hamiltonian, density matrices via purification. An arbitrary matrix
    someone hands you falls into none of those categories, and there is no
-   procedure that turns a matrix description into a circuit.
+   general procedure that turns a matrix description into an *efficient*
+   circuit: any matrix can be block-encoded after rescaling, but the
+   generic construction costs a number of gates polynomial in the
+   dimension $N$, which is exponential in the number of qubits.
 
-   Inside this first item hides a cost that is easy to overlook, so it
-   is worth pulling out. A block encoding never encodes $A$; it encodes
-   $A/\alpha$ for some subnormalization $\alpha \ge \lVert A\rVert$. Every
+   This first item also hides a cost. A block encoding encodes
+   $A/\alpha$, not $A$, for some subnormalization $\alpha \ge \lVert A\rVert$,
+   and $\alpha=1$ is the lucky case. Every
    later query count is stated in terms of that normalized matrix, so a
    loose $\alpha$ inflates the condition number, the effective evolution
    time, or the number of amplitude-amplification rounds needed to
@@ -552,7 +501,7 @@ instance's cost becomes the same.
    realizable. It does not produce one. For a new target function you
    need a bounded, definite-parity polynomial approximation with a degree
    you can afford, and finding it is an approximation-theory problem that
-   can be genuinely open. The known cases in the table were each a small
+   can be open. The known cases in the table were each a small
    result: Jacobi-Anger for $e^{-ixt}$, a regularized odd approximation
    to $1/x$ that has to dodge the singularity at the origin without
    destroying accuracy over $[1/\kappa, 1]$.
@@ -563,47 +512,45 @@ instance's cost becomes the same.
    phase-finding is numerically ill-conditioned at high degree, and high
    degree is precisely the regime where a real application lives.
 
-   The reason these two are the honest answer, rather than a list of
-   caveats, is that the *middle* of the pipeline genuinely is mechanical.
-   Given $U_A$ and given $\{\phi_k\}$, writing the circuit is
-   bookkeeping. So the difficulty in any new application has nowhere to
-   sit except at the two ends, and knowing that in advance is what makes
-   the framework useful for scoping a problem: within an hour you can
-   usually tell whether an idea is blocked on encoding or blocked on
-   approximation, which are answered by completely different literatures.
+   These two are the answer because the *middle* of the pipeline is
+   mechanical. Given $U_A$ and given $\{\phi_k\}$, writing the circuit is
+   bookkeeping, so the difficulty in any new application has nowhere to
+   sit except at the two ends. That makes the framework useful for scoping
+   a problem: within an hour you can usually tell whether an idea is blocked
+   on encoding or on approximation, which are answered by completely
+   different literatures.
 
    </details>
 
 4. In your own words, distinguish "QSVT proves these algorithms are
    secretly identical" from "QSVT proves these algorithms are all
    instances of one construction, with different query-complexity
-   consequences." Which one is this capstone's actual claim?
+   consequences." Which one does this lesson claim?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The second, and the table is what makes the difference checkable
-   rather than a matter of emphasis.
+   The second, and the table lets you check the difference.
 
    "Identical" would mean the algorithms are interchangeable: same
-   circuit, same cost, same behaviour, differing only in what you call
+   circuit, same cost, same behavior, differing only in what you call
    them. Read the last column and they plainly are not. Search costs
    $\Theta(\sqrt N)$ and provably cannot cost less. Hamiltonian
-   simulation costs $O(t\lVert H\rVert+\log(1/\epsilon))$ and is not
+   simulation costs $O(\alpha t+\log(1/\epsilon))$ and is not
    bounded below by anything resembling $\sqrt N$. Linear systems cost
-   $O(\kappa\log(1/\epsilon))$ and depend on a property of the matrix
+   $O(\kappa\log(\kappa/\epsilon))$ and depend on a property of the matrix
    that the other two do not have. These are different functions of
    different parameters. Nothing that varies that much is one algorithm.
 
    "Instances of one construction" is the weaker and true claim: the
-   first three boxes of the pipeline diagram are shared verbatim, and
-   every difference in the corpus of algorithms lives in the fourth box.
+   first three steps of the pipeline diagram are shared verbatim, and
+   the differences among the algorithms live in which matrix is encoded and in the fourth step.
    The construction is a compiler; the polynomial is the program. Two
    programs written in one language are not the same program, and the
    cost of each is set by what it asks the language to do. Degree is the
    currency, and the four rows spend wildly different amounts of it.
 
-   A precision the phrase "unification" tends to blur. For rows that
+   The word "unification" tends to blur one distinction. For rows that
    describe a *task*, QSVT does not show that the historical algorithm
    was QSVT in disguise. QSVT-based Hamiltonian simulation is not
    Trotterization viewed correctly; it is a different algorithm for the
@@ -611,22 +558,20 @@ instance's cost becomes the same.
    QSVT" would be false. Saying "Hamiltonian simulation is a special case
    of QSVT" is fine.
 
-   **The strongest counter-argument, and it is a good one.** For the
+   **The strongest counter-argument.** For the
    first two rows, "secretly identical" is nearly defensible. Amplitude
    estimation really does run the amplitude-amplification circuit
    unmodified, and Grover-via-QSVT really does reproduce the original
    iteration count exactly rather than approximately, as the
    degree-{toolboxGroverDegree} realization over {toolboxGroverClassical}
-   items in this lesson shows. Someone could reasonably say the identification
-   there is an equivalence and not an analogy.
+   items shows. Someone could reasonably say the identification there is an
+   equivalence and not an analogy.
 
-   Granting that is the right move, and it sharpens the claim rather than
-   weakening it. The identity holds between rows that use the *same*
-   polynomial family. It fails the moment the polynomial changes, which
-   is the moment the degree changes, which is the moment the query
-   complexity changes. So the honest summary is that QSVT provides one
-   construction whose instances are exactly as related to one another as
-   their polynomials are: nearly identical when the polynomial is shared,
+   Grant it, and the claim gets sharper. The identity holds between rows that use the *same*
+   polynomial family. Once the target function changes, the degree it
+   needs is a new question, and the query complexity follows the answer.
+   QSVT provides one construction whose instances are as closely related to
+   one another as their polynomials are: nearly identical when the polynomial is shared,
    merely siblings when it is not.
 
    </details>
@@ -635,35 +580,21 @@ instance's cost becomes the same.
 
 ## Summary
 
-- Block encodings, QSP, and QSVT are one construction: embed a matrix
-  in a unitary, apply an arbitrary feasible polynomial to a signal
-  qubit, then lift that same polynomial to act on every singular value
-  of the block-encoded matrix at once.
 - Grover's algorithm/amplitude amplification, amplitude estimation,
   Hamiltonian simulation, and linear-systems solving are each this
-  construction with a different $P(x)$: a near-step function, the same
-  reused at multiple depths, a Chebyshev approximation to $e^{-ixt}$, and
+  construction with a different $P(x)$: a Chebyshev polynomial, the same
+  family reused at multiple depths, a Chebyshev approximation to $e^{-ixt}$, and
   a regularized approximation to $1/x$, respectively.
-- This is an honest unification, not an overclaim: QSVT explains and, in
+- The unification holds up: QSVT explains and, in
   several cases, matches-or-improves the older constructions' scaling
   with a more composable methodology, but it does not make block-encoding
   construction or polynomial approximation automatically easy, and
   whether it yields new exponential speedups beyond known
   algorithm families remains an open research question.
-- The durable takeaway skill this course confers: recognizing a block
-  encoding, a QSP phase sequence, or a QSVT construction in a real paper,
-  and being able to parse what matrix and what polynomial it's actually
-  using, even for an application you've never seen before.
+- When a paper uses a block encoding, a QSP phase sequence or a QSVT
+  construction, work out which matrix and which polynomial it uses, even for
+  an application you've never seen before.
 
-## A Reading Skill That Outlasts the Framework
-
-<NextDiscovery>
-  This completes **Algorithmic Frontiers**. The skill this capstone names
-  directly, reading a real construction out of a real paper, is the
-  explicit subject of a later APEX course: [How to Read a Quantum
-  Computing
-  Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper),
-  which takes this course's "what polynomial, what block encoding" reading
-  strategy and applies it to actual published claims, alongside the tools
-  for telling a theorem from a heuristic from a numerical experiment.
-</NextDiscovery>
+[How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper),
+the first lesson of a later APEX course, asks which block encoding and which
+polynomial of published claims.

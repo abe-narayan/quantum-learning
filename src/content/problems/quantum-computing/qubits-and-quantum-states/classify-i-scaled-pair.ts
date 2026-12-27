@@ -37,13 +37,13 @@ export const classifyIScaledPair: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "A relative phase would multiply only ONE of the two coefficients by a phase factor. Here, BOTH coefficients got multiplied by the same factor, $i$.",
+      b: "A relative phase would multiply only one of the two coefficients by a phase factor. Here, both coefficients got multiplied by the same factor, $i$.",
       c: "There is a simple relationship: $|\\psi_4\\rangle = i|\\psi_1\\rangle$, every coefficient scaled by the same factor. That's the definition of global phase.",
     },
     defaultIncorrectFeedback: "Check whether both coefficients were multiplied by the same factor, or only one of them.",
   },
   hints: [
-    { text: "Compare the ratio of |ψ₄⟩'s coefficients to |ψ₁⟩'s coefficients, term by term." },
+    { text: "Compare the ratio of $|\\psi_4\\rangle$'s coefficients to $|\\psi_1\\rangle$'s coefficients, term by term." },
     { text: "Divide each amplitude of the second state by the matching amplitude of the first, and see whether the two ratios agree." },
     { text: "A single common factor multiplying every coefficient equally is exactly the definition of a global phase." },
   ],
@@ -52,17 +52,17 @@ export const classifyIScaledPair: MultipleChoiceProblem = {
       { description: "Compare coefficients: $\\frac{0.6i}{0.6}=i$ and $\\frac{0.8i}{0.8}=i$, the same ratio for both." },
       { description: "So $|\\psi_4\\rangle = i|\\psi_1\\rangle = e^{i\\pi/2}|\\psi_1\\rangle$: every amplitude scaled by the identical factor $e^{i\\pi/2}$." },
       {
-        description: `This is confirmed directly: both states land at the exact same Bloch point, ${sameBlochPoint ? "as expected for a global-phase pair" : "(unexpected; recheck)"}.`,
+        description: `Both states land at the same Bloch point, ${sameBlochPoint ? "as a global-phase pair must" : "(unexpected; recheck)"}.`,
       },
     ],
     finalAnswer: "Global phase ($\\gamma=\\pi/2$)",
   },
   explanation: {
-    correctIdea: "Global phase means multiplying the entire state by one common factor, and both coefficients here were multiplied by the same i.",
-    whyCorrect: "Since both terms scale by the identical factor, this is exactly the pattern the lesson defines as global phase, unobservable in any basis.",
+    correctIdea: "Global phase means multiplying the whole state by one common factor, and both coefficients here were multiplied by the same i.",
+    whyCorrect: "Both terms scale by the same factor, which is the definition of a global phase, and a global phase is unobservable in any basis.",
     whyWrong: [
       { optionId: "b", text: "A relative phase touches one coefficient and leaves the other alone. Here both picked up the same factor, which is what makes it global." },
-      { optionId: "c", text: "Reads i as too exotic to be a global phase. Any unit-modulus factor qualifies, i included, and here the relationship is the simple one |ψ₄⟩ = i|ψ₁⟩." },
+      { optionId: "c", text: "i can look too exotic to be a global phase, but any unit-modulus factor qualifies, i included, and here the relationship is just $|\\psi_4\\rangle = i|\\psi_1\\rangle$." },
     ],
   },
 };

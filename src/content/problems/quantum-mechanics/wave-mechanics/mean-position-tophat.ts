@@ -14,16 +14,16 @@ export const meanPositionTophat: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "A normalized wavefunction is uniform on [2, 8] and zero elsewhere. Find <x>.",
+    prompt: "A normalized wavefunction is uniform on [2, 8] and zero elsewhere. Find $\\langle x\\rangle$.",
     inputHint: "a decimal",
   },
   answer: {
     type: "numeric",
     value: 5,
     tolerance: 0.01,
-    incorrectFeedback: "<x> = integral of x*|psi(x)|^2 dx. For a uniform density on an interval, this is just the interval's midpoint.",
+    incorrectFeedback: "$\\langle x\\rangle = \\int x\\,|\\psi(x)|^2\\,dx$. Ask where a uniform density balances.",
     nearMisses: [
-      { value: 6, feedback: "6 is the interval's width. The mean is its centre, halfway between the two endpoints." },
+      { value: 6, feedback: "6 is the interval's width. The mean is its center, halfway between the two endpoints." },
       { value: 3, feedback: "3 is half the width. The interval starts at 2, not at 0, so the midpoint is shifted." },
     ],
   },

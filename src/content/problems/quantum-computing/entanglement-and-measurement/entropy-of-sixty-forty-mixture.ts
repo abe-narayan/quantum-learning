@@ -23,14 +23,14 @@ export const entropyOfSixtyFortyMixture: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Find the von Neumann entropy of ρ = diag(0.6, 0.4).",
+    prompt: "Find the von Neumann entropy of $\\rho = \\operatorname{diag}(0.6, 0.4)$.",
     inputHint: "in bits, as a decimal",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "Since ρ is already diagonal, its eigenvalues are its diagonal entries. Apply Shannon entropy directly to (0.6, 0.4).",
+    incorrectFeedback: "Since $\\rho$ is already diagonal, its eigenvalues are its diagonal entries. Apply Shannon entropy directly to (0.6, 0.4).",
     nearMisses: [
       {
         value: -0.6 * Math.log(0.6) - 0.4 * Math.log(0.4),
@@ -42,19 +42,19 @@ export const entropyOfSixtyFortyMixture: NumericProblem = {
     ],
   },
   hints: [
-    { text: "ρ is already diagonal, so its eigenvalues are 0.6 and 0.4 directly." },
-    { text: "S = -0.6 log₂(0.6) - 0.4 log₂(0.4)." },
-    { text: "log₂(0.6) ≈ -0.737, log₂(0.4) ≈ -1.322." },
+    { text: "$\\rho$ is already diagonal, so its eigenvalues are 0.6 and 0.4 directly." },
+    { text: "$S = -0.6$ $\\log_2(0.6) - 0.4$ $\\log_2(0.4)$." },
+    { text: "$\\log_2(0.6) \\approx -0.737$, $\\log_2(0.4) \\approx -1.322$." },
   ],
   solution: {
     steps: [
       { description: "Eigenvalues: 0.6 and 0.4 (already diagonal)." },
       { description: "$S = -0.6\\log_2(0.6) - 0.4\\log_2(0.4) \\approx 0.442+0.529$", latex: "S \\approx 0.971 \\text{ bits}" },
     ],
-    finalAnswer: "S ≈ 0.971 bits",
+    finalAnswer: "$S \\approx 0.971$ bits",
   },
   explanation: {
-    correctIdea: "For a diagonal ρ, entropy is just the Shannon entropy of the diagonal entries.",
+    correctIdea: "For a diagonal $\\rho$, entropy is just the Shannon entropy of the diagonal entries.",
     whyCorrect: "0.971 bits is close to the maximum of 1 bit, consistent with 0.6/0.4 being close to a balanced 50/50 split.",
     whyWrong: ["Answering exactly 1 would assume this is the maximally mixed state, but 0.6/0.4 isn't perfectly balanced."],
   },

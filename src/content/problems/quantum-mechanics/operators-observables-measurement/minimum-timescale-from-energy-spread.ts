@@ -14,24 +14,24 @@ export const minimumTimescaleFromEnergySpread: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "A state has Delta E = 2 (natural units, hbar = 1). What is the minimum possible value of Delta t_A, for any observable A, consistent with the energy-time bound?",
+    prompt: "A state has $\\Delta E = 2$ (natural units, $\\hbar = 1$). What is the minimum possible value of $\\Delta t_A$, for any observable $A$, consistent with the energy-time bound $\\Delta E\\,\\Delta t_A \\geq \\hbar/2$?",
     inputHint: "a decimal",
   },
   answer: {
     type: "numeric",
     value: 0.25,
     tolerance: 0.001,
-    incorrectFeedback: "Solve Delta E * Delta t_A >= hbar/2 for the minimum Delta t_A: Delta t_A >= hbar/(2*Delta E).",
+    incorrectFeedback: "Solve $\\Delta E\\,\\Delta t_A \\geq \\hbar/2$ for the minimum $\\Delta t_A$: $\\Delta t_A \\geq \\hbar/(2\\,\\Delta E)$.",
     nearMisses: [
-      { value: 1, feedback: "1 multiplies ΔE by ħ/2 instead of dividing. Isolating Δt from a product bound means dividing by ΔE." },
-      { value: 0.5, feedback: "0.5 is ħ/2, the bound itself. It still has to be divided by ΔE = 2." },
+      { value: 1, feedback: "1 multiplies $\\Delta E$ by $\\hbar/2$ instead of dividing. Isolating $\\Delta t$ from a product bound means dividing by $\\Delta E$." },
+      { value: 0.5, feedback: "0.5 is $\\hbar/2$, the bound itself. It still has to be divided by $\\Delta E = 2$." },
       { value: 4, feedback: "4 inverts the relationship: a larger energy spread makes the minimum timescale shorter, not longer." },
     ],
   },
   hints: [
     { text: "The bound constrains a product from below, so fixing one factor forces the other to be at least something. No new physics is needed beyond that." },
-    { text: "Write the energy-time bound with hbar = 1 and rearrange so the timescale stands alone on one side." },
-    { text: "There is a factor of 2 on the right-hand side before you divide by the energy spread. If your answer came out as 0.5, only one of the two divisions was applied." },
+    { text: "Write the energy-time bound with $\\hbar = 1$ and rearrange so the timescale stands alone on one side." },
+    { text: "$\\hbar/2$ is 0.5 and still has to be divided by $\\Delta E$." },
   ],
   solution: {
     steps: [
@@ -43,6 +43,6 @@ export const minimumTimescaleFromEnergySpread: NumericProblem = {
   explanation: {
     correctIdea: "A larger energy spread forces a shorter minimum characteristic timescale, consistent with sharply-defined-energy states changing slowly.",
     whyCorrect: "Direct algebraic rearrangement of the bound.",
-    whyWrong: ["Computing 2*0.5=1 confuses which direction the inequality has to be solved. The bound is a product, so isolating Delta t_A requires dividing, not multiplying."],
+    whyWrong: ["Computing $2\\times 0.5=1$ confuses which direction the inequality has to be solved. The bound is a product, so isolating $\\Delta t_A$ requires dividing, not multiplying."],
   },
 };

@@ -19,7 +19,7 @@ export const lEquals2DegeneracyCount: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Trace this course's chain to its end. The commutation relations $[J_i,J_j]=i\\hbar\\varepsilon_{ijk}J_k$ alone force each $l$ to carry a fixed number of $m$ values. Hydrogen adds one further fact from outside the algebra: its Coulomb energy does not depend on $l$, so a shell of principal quantum number $n$ collects every $l$ from 0 up to $n-1$ at the same energy. For $n=3$, whose top rung is $l=2$, how many degenerate orbital states does the shell hold? Ignore spin.",
+      "Trace the chain from the commutation relations to the end. The commutation relations $[J_i,J_j]=i\\hbar\\epsilon_{ijk}J_k$ alone force each $l$ to carry a fixed number of $m$ values. Hydrogen adds one further fact from outside the algebra: its Coulomb energy does not depend on $l$, so a shell of principal quantum number $n$ collects every $l$ from 0 up to $n-1$ at the same energy (an accidental degeneracy of the $1/r$ potential). For $n=3$, whose top rung is $l=2$, how many degenerate orbital states does the shell hold? Ignore spin.",
     inputHint: "as an integer",
   },
   answer: {
@@ -32,12 +32,12 @@ export const lEquals2DegeneracyCount: NumericProblem = {
       {
         value: 5,
         feedback:
-          "5 is the l=2 rung on its own, the largest single contribution. It is the answer to 'how many states at this l', not 'how many in the shell', and the shell collects the smaller l values too.",
+          "5 is the $l = 2$ rung on its own, the largest single contribution. It is the answer to 'how many states at this l', not 'how many in the shell', and the shell collects the smaller $l$ values too.",
       },
       {
         value: 3,
         feedback:
-          "3 counts the allowed values of l rather than the states. Each l carries a whole multiplet of its own, and only l=0 carries just one.",
+          "3 counts the allowed values of $l$ rather than the states. Each $l$ carries a whole multiplet of its own, and only $l = 0$ carries just one.",
       },
       {
         value: 18,
@@ -47,7 +47,7 @@ export const lEquals2DegeneracyCount: NumericProblem = {
       {
         value: 27,
         feedback:
-          "27 is n³. Summing the first n odd numbers gives n², and it is worth checking that on the small cases: 1, then 1+3, then 1+3+5.",
+          "27 is $n^{3}$. Summing the first $n$ odd numbers gives $n^{2}$: 1, then 1+3, then 1+3+5.",
       },
     ],
   },
@@ -56,7 +56,7 @@ export const lEquals2DegeneracyCount: NumericProblem = {
       text: "Two separate facts are doing work here, and only one of them comes from the commutation relations. Say which part of the count the algebra fixes on its own, and which part needs something the Coulomb potential contributes.",
     },
     {
-      text: "The algebra fixes how many states sit at one fixed value of $l$. The l-independence of the energy is what lets you add those counts together across the shell instead of treating each $l$ as its own level.",
+      text: "The algebra fixes how many states sit at one fixed value of $l$. The $l$-independence of the energy is what lets you add those counts together across the shell instead of treating each $l$ as its own level.",
     },
     {
       text: "Write out the allowed values of $l$ for $n=3$, put each one's multiplet size beside it, and add the column. The numbers in that column come out as the odd integers in order, which is worth noticing.",
@@ -81,12 +81,12 @@ export const lEquals2DegeneracyCount: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "The n² degeneracy of a hydrogen shell is two results stacked: an algebraic one that fixes 2l+1 at each l, and a potential-specific one that puts every l at the same energy so those counts can be added.",
+      "The $n^{2}$ degeneracy of a hydrogen shell is two results stacked: an algebraic one that fixes 2l+1 at each $l$, and a potential-specific one, the accidental degeneracy of the $1/r$ potential, that puts every $l$ at the same energy so those counts can be added.",
     whyCorrect:
-      "Summing the first n odd numbers gives n² exactly, which is why hydrogen's shells hold 1, 4 and 9 orbital states. Pull out the l-independence and the sum stops being meaningful: each l would be its own energy level with its own 2l+1 degeneracy, and no shell total would exist to ask about.",
+      "Summing the first $n$ odd numbers gives $n^{2}$ exactly, which is why hydrogen's shells hold 1, 4 and 9 orbital states. Pull out the $l$-independence and the sum stops being meaningful: each $l$ would be its own energy level with its own 2l+1 degeneracy, and no shell total would exist to ask about.",
     whyWrong: [
       "Reporting 5 stops at the top rung and treats the largest multiplet as the whole shell, which is what happens when the l-independence step is skipped.",
-      "Doubling to 18 counts spin. Spin multiplies the orbital count by 2 and is what makes the periodic table's shells hold 2n² electrons, but the prompt asks for the orbital count itself.",
+      "Doubling to 18 counts spin. Spin multiplies the orbital count by 2 and is what lets each shell hold $2n^{2}$ electrons, but the prompt asks for the orbital count itself.",
     ],
   },
 };

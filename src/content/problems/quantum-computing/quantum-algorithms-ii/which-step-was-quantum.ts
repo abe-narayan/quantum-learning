@@ -15,7 +15,7 @@ export const whichStepWasQuantum: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt: "List every step in the factor-15 worked example, and identify which single one required quantum interference rather than ordinary classical computation.",
-    placeholder: "List: choosing a, checking gcd, the period-finding circuit, reading the peak, computing a^(r/2), the final gcd's...",
+    placeholder: "List: choosing a, checking gcd, the period-finding circuit, reading the peak, computing a to the power r/2, the final gcd's...",
   },
   answer: {
     type: "conceptual",
@@ -31,7 +31,7 @@ export const whichStepWasQuantum: ConceptualProblem = {
           "You have identified the quantum step. Now be explicit about the remainder: list the operations in the worked example that a laptop could do unaided, so the contrast is visible.",
       },
     ],
-    incorrectFeedback: "You named 'Shor's algorithm' as the quantum step, which is the whole pipeline rather than one step in it. Enumerate the steps and test each one against a plain laptop.",
+    incorrectFeedback: "'Shor's algorithm' names the whole pipeline, not one step in it. Enumerate the steps and test each one against a plain laptop.",
     partialFeedback: "You have named the quantum step. Now characterize the rest of the pipeline: what kind of machine would each remaining step need?",
     modelAnswers: [
       "Choosing a, taking the gcd, reading the peak, computing a^(r/2) and the two final gcds are all ordinary arithmetic you could do by hand. The only step that needs the machine is period finding, because that is where the QFT interferes the register into a peaked distribution.",
@@ -45,10 +45,10 @@ export const whichStepWasQuantum: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Choosing a, checking gcd(a,N)=1, computing a^(r/2) mod N, and the two final gcd computations are all ordinary classical arithmetic." },
+      { description: "Choosing a, checking $\\gcd(a,N) = 1$, computing $a^{r/2} \\bmod N$, and the two final gcd computations are all ordinary classical arithmetic." },
       { description: "Only the period-finding circuit's QFT-based interference step, the one producing the sharp probability peaks, requires a quantum computer." },
     ],
-    finalAnswer: "Every other step, the gcd computations and the continued-fraction post-processing included, is ordinary arithmetic. Only period-finding needs the quantum machine, because that is where the QFT interferes the modular-exponentiation register into a distribution peaked on multiples of the period.",
+    finalAnswer: "Every other step, the gcd computations and the continued-fraction post-processing included, is ordinary arithmetic. Only period-finding needs the quantum machine, because that is where the QFT interferes the counting register into a distribution peaked at or near multiples of $2^t/r$, with $r$ the period.",
   },
   explanation: {
     correctIdea: "Shor's algorithm's quantum speedup is concentrated in exactly one narrow subroutine, not spread across the whole pipeline.",

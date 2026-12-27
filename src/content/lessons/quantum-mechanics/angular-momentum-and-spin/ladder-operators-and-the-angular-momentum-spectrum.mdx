@@ -3,6 +3,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { angularMomentumRaising } from "@/lib/quantum/angularMomentum";
 import { Complex } from "@/lib/quantum/complex";
+import { VectorCones } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum"
@@ -21,8 +22,10 @@ export const ladderRaiseNorm = (j, mIndex) => Math.sqrt(
 
 export const ladderMValues = (j) => Array.from({ length: ladderDim(j) }, (_, i) => j - i);
 
+export const ladderHalves = (x) => Number.isInteger(x) ? `${x}` : `${x < 0 ? "−" : ""}${Math.abs(2 * x)}/2`;
+
 export const ladderRaiseBarsForJ = (j) => ladderMValues(j).map((m, i) => ({
-  label: `m = ${m}`,
+  label: ladderHalves(m),
   value: ladderRaiseNorm(j, i),
   highlight: i === 0,
   caption: ladderRaiseNorm(j, i).toFixed(2)
@@ -30,7 +33,7 @@ export const ladderRaiseBarsForJ = (j) => ladderMValues(j).map((m, i) => ({
 
 export const ladderJValues = [0.5, 1, 1.5, 2];
 export const ladderFrames = ladderJValues.map((j) => ({
-  paramLabel: `j = ${j}`,
+  paramLabel: `j = ${ladderHalves(j)}`,
   bars: ladderRaiseBarsForJ(j)
 }));
 
@@ -41,7 +44,7 @@ export const ladderMaxNorm = Math.max(
 export const lessonMeta = {
   title: "Ladder Operators and the Angular Momentum Spectrum",
   description:
-    "The full quantized spectrum of angular momentum, j(j+1)ħ² total, m from −j to +j in integer steps, derived from the commutation algebra alone, using the same raising/lowering strategy already proven for the harmonic oscillator.",
+    "The allowed values of angular momentum, derived from the commutation relations alone.",
   course: "angular-momentum-and-spin",
   module: "ladder-operators-and-the-angular-momentum-spectrum",
   order: 1,
@@ -49,55 +52,48 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations"],
   objectives: [
-    "Derive [Jz,J±]=±ħJ± and explain why this makes J± raise/lower Jz's eigenvalue by ħ",
-    "Derive the boundedness argument that forces m between −j and +j",
+    "Derive $[J_z,J_\\pm]=\\pm\\hbar J_\\pm$ and explain why this makes $J_\\pm$ raise/lower $J_z$'s eigenvalue by $\\hbar$",
+    "Derive the boundedness argument that forces $m$ between −$j$ and $+j$",
     "State why j must be an integer or half-integer, not any real number",
   ],
 };
 
-<LessonHook eyebrow="Why half-integers are allowed at all">
-The <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>'s entire energy spectrum came from ladder operators and one commutation relation, with no calculus and no wavefunctions. Angular momentum yields to the same strategy, and answers a question the oscillator never raised: why half-integers are allowed at all.
+<LessonHook>
+In From Classical to Quantum, the whole energy spectrum of the <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> came from two ladder operators $a,a^\dagger$ and the single relation $[a,a^\dagger]=1$, with no wavefunctions. The same method works for angular momentum, with ladder operators built from $J_x$ and $J_y$, and it allows values such as $j=\tfrac12$.
 </LessonHook>
 
-## The oscillator's trick, aimed somewhere new
+## Ladder operators again
 
-The oscillator's spectrum fell out, back in From Classical to Quantum,
-from the ladder operators $a,a^\dagger$ and the single relation
-$[a,a^\dagger]=1$. Here the ladder operators are built from $J_x$ and
-$J_y$ instead.
-
-The two cases differ in one respect that turns out to matter. The
-oscillator's ladder had a floor and no ceiling, so its spectrum ran
+The oscillator's ladder had a floor and no ceiling, so its spectrum ran
 $0,1,2,\dots$ upward forever. Angular momentum's ladder is bounded at
 *both* ends, and being trapped between two walls while stepping in fixed
 units is a much stronger constraint. It is what produces the
 half-integers.
 
-<ExternalFigure
-  src="https://www.nist.gov/sites/default/files/images/2019/07/10/19pml016_leibrandt_alclockuncertainty_hr.png"
-  alt="Illustration of NIST's quantum-logic optical atomic clock: a single trapped aluminum ion (blue) whose clock transition is read out via a companion magnesium ion (yellow), held in a gold ion-trap chip"
-  caption="NIST's quantum-logic optical clock: one aluminum ion, read out through a companion magnesium ion. Every internal state of that ion is labeled by the (j, m) pair this lesson derives, and the shifts between neighbouring m sublevels in a stray magnetic field are among the systematic errors a clock at this accuracy has to measure and subtract."
-  credit="NIST / JILA (S. Burrows)"
-  creditUrl="https://www.nist.gov/programs-projects/trapped-ion-optical-clocks"
-  license="Public domain (U.S. federal government work)"
-/>
-
-## Building the rungs, then finding both ends
+## Deriving the allowed values of $j$ and $m$
 
 ### Building the ladder operators
 
-Define $J_\pm=J_x\pm iJ_y$. From last lesson's <Term id="commutator">commutators</Term>:
+Define $J_\pm=J_x\pm iJ_y$. From the <Term id="commutator">commutators</Term> of [Angular Momentum Commutation Relations](/lessons/quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations):
 
 $$
-[J_z,J_\pm] = [J_z,J_x]\pm i[J_z,J_y] = i\hbar J_y \pm i(-i\hbar J_x) = \pm\hbar(J_x\pm iJ_y) = \pm\hbar J_\pm
+\begin{aligned}
+[J_z,J_\pm] &= [J_z,J_x]\pm i[J_z,J_y] \\
+&= i\hbar J_y \pm i(-i\hbar J_x) \\
+&= \pm\hbar(J_x\pm iJ_y) = \pm\hbar J_\pm
+\end{aligned}
 $$
 
-### J± raises/lowers Jz's eigenvalue by ħ
+### $J_\pm$ raises and lowers $J_z$ by $\hbar$
 
 Suppose $J_z|j,m\rangle=m\hbar|j,m\rangle$ for some eigenstate. Then:
 
 $$
-J_z(J_\pm|j,m\rangle) = (J_\pm J_z + [J_z,J_\pm])|j,m\rangle = J_\pm(m\hbar)|j,m\rangle \pm\hbar J_\pm|j,m\rangle = (m\pm1)\hbar\,(J_\pm|j,m\rangle)
+\begin{aligned}
+J_z(J_\pm|j,m\rangle) &= (J_\pm J_z + [J_z,J_\pm])|j,m\rangle \\
+&= J_\pm(m\hbar)|j,m\rangle \pm\hbar J_\pm|j,m\rangle \\
+&= (m\pm1)\hbar\,(J_\pm|j,m\rangle)
+\end{aligned}
 $$
 
 So $J_\pm|j,m\rangle$ is itself a $J_z$ eigenstate, with eigenvalue raised
@@ -105,10 +101,10 @@ or lowered by exactly $\hbar$. This is the harmonic oscillator's
 $a^\dagger|n\rangle\propto|n+1\rangle$ argument with $J_z$ in the role
 $\hat N$ played there.
 
-One more operator earns its keep before the main argument. $\vec J^{\,2}
-= J_x^2+J_y^2+J_z^2$ commutes with all three components (check it on
-$J_z$: the $J_x^2$ and $J_y^2$ terms produce cancelling contributions),
-so it commutes with $J_\pm$ too. Climbing the ladder therefore never
+The argument also needs $\vec J^{\,2} = J_x^2+J_y^2+J_z^2$, which
+commutes with all three components (check it on $J_z$: the $J_x^2$ and
+$J_y^2$ terms produce canceling contributions), so it commutes with
+$J_\pm$ too. Climbing the ladder therefore never
 changes $\vec J^{\,2}$'s eigenvalue: the whole ladder sits at one fixed
 total, which is why a single label $j$ can name all of it.
 
@@ -129,11 +125,21 @@ stop: some **top rung** $m_{\max}$ must satisfy $J_+|m_{\max}\rangle=0$,
 and by the mirror argument some **bottom rung** $m_{\min}$ must satisfy
 $J_-|m_{\min}\rangle=0$.
 
+<PredictBeforeReveal
+  question="The ladder will turn out to run from a bottom rung at $m=-j$ to a top rung at $m=+j$, with every step in between exactly 1 apart. What does that force $j$ itself to be?"
+  options={[
+    { label: "Any non-negative real number", value: "any-real" },
+    { label: "Any non-negative integer only", value: "integer-only" },
+    { label: "An integer or a half-integer", value: "half-integer" },
+  ]}
+  correctValue="half-integer"
+  explanation="Count the rungs. Climbing from $-j$ to $+j$ in unit steps covers a distance of $2j$, so $2j$ has to be a non-negative whole number, which leaves $j$ itself at $0, 1/2, 1, 3/2, 2$, and nothing in between. Integers alone would be the answer if $2j$ had to be even, and nothing in the argument says it does. Nothing about rotation or three-dimensional space entered any of this: it is a pure consequence of a ladder taking equal steps between two fixed ends."
+/>
+
 ### Why the top rung is at exactly $m=j$
 
-So far $j$ was only a way of writing $\vec J^{\,2}$'s eigenvalue. The
-following identity is what ties it to the ladder's actual endpoints.
-Expand $J_-J_+$ using $J_\pm = J_x \pm iJ_y$ and $[J_x,J_y]=i\hbar J_z$:
+So far $j$ is only a way of writing $\vec J^{\,2}$'s eigenvalue, and one
+identity ties it to the ends of the ladder. Expand $J_-J_+$ using $J_\pm = J_x \pm iJ_y$ and $[J_x,J_y]=i\hbar J_z$:
 
 $$
 J_-J_+ = J_x^2+J_y^2 + i[J_x,J_y] = \vec J^{\,2} - J_z^2 - \hbar J_z
@@ -154,48 +160,39 @@ $m_{\min}=-j$ and $m_{\min}=j+1$; the second is discarded because the
 bottom rung cannot sit above the top rung $m_{\max}=j$, leaving
 $m_{\min}=-j$.
 
-Everything needed is now on the table: a bottom rung at $-j$, a top rung
-at $+j$, and steps of exactly $1$ between them. That alone pins down which
-values of $j$ are possible, and it is worth committing to an answer before
-reading the next line.
-
-<PredictBeforeReveal
-  question="The top rung sits at m = j and the bottom rung at m = -j, with every step in between exactly 1 apart. What does that force j itself to be?"
-  options={[
-    { label: "Any non-negative real number", value: "any-real" },
-    { label: "Any non-negative integer only", value: "integer-only" },
-    { label: "An integer or a half-integer", value: "half-integer" },
-  ]}
-  correctValue="half-integer"
-  explanation="Count the rungs. Climbing from -j to +j in unit steps covers a distance of 2j, so 2j has to be a non-negative whole number, which leaves j itself at 0, 1/2, 1, 3/2, 2, and nothing in between. Integers alone would be the answer if 2j had to be even, and nothing in the argument says it does. Nothing about rotation or three-dimensional space entered any of this: it is a pure consequence of a ladder taking equal steps between two fixed ends."
-/>
-
 The ladder therefore runs from $-j$ to $+j$ in steps of $1$, so the total
-climb $2j$ is a **non-negative integer**.
+climb $2j$ is a whole number of steps, and
 
 $$
 \boxed{j = 0,\ \tfrac12,\ 1,\ \tfrac32,\ 2,\ \dots}
 $$
 
-This is the integer-or-half-integer spectrum angular momentum is known
-for, and it arrived without a single wavefunction. Note what did the
-work: the ladder steps by $1$ and is pinned at both ends, so $2j$ counts
-the rungs and has to be a whole number. Nothing forbids $2j$ from being
-odd, which is the entire origin of half-integer spin.
+No wavefunction was needed, and nothing forbids $2j$ from being odd, which
+is what leaves room for half-integer spin.
 
-### Verified directly
+A state $|j,m\rangle$ is often drawn as an arrow of length
+$\sqrt{j(j+1)}\,\hbar$ whose height along $z$ is $m\hbar$. Because
+$\sqrt{j(j+1)}$ is larger than $j$, not even the top state's arrow can
+point straight up:
 
-The platform builds `angularMomentumRaising(j)` from the standard matrix-
-element formula, with no reference to the argument above. Applied to the
-top state ($m=j$, index 0 in this basis convention) it returns the zero
-vector for every $j$ tested, and `angularMomentumLowering(j)` does the
-same at the bottom. Two independent routes, one answer.
+<VectorCones />
+
+### The norm of $J_+$ on each rung
+
+The standard matrix elements of $J_+$ are
+$\hbar\sqrt{j(j+1)-m(m+1)}$. On the top state, $m=j$, this is zero, so the
+matrix for $J_+$ sends that state to the zero vector for every $j$, and the
+matrix for $J_-$ does the same at the bottom. The formula comes from the
+same $J_-J_+$ identity used above, so this checks that the matrices and the
+argument agree rather than proving the result a second way.
 
 <InteractiveSection
-  title="Watch J+ vanish at the top rung"
-  description="Pick a j value. Each bar is the norm of J+ applied to that |j,m⟩ basis state, read off the real raising-operator matrix. Every bar but one is nonzero, meaning J+ raised m successfully; the top-rung bar at m = j reads zero, because there is nothing above it to raise into. Notice also that the bars are not equal. The norm √(j(j+1)−m(m+1)) is largest for the rungs near the middle of the ladder and falls off toward both ends, symmetrically about m = −½ rather than about m = 0, so it vanishes at the top rung but not at the bottom one: at j=2 the bars read 0, 2, √6, √6, 2 going down from m=2. So the ladder does not merely stop at the top; it runs out of strength on the approach. The vertical scale is held fixed across j, so the bars also grow as j does."
+  title="Watch $J_+$ vanish at the top rung"
+  description="Drag the slider to change $j$. Each bar is the norm of $J_+$ applied to that $|j,m\rangle$ basis state, in units of $\hbar$. The bar at $m=j$ reads zero, because there is nothing above it to raise into. The norm $\sqrt{j(j+1)-m(m+1)}$ is largest near the middle of the ladder and symmetric about $m=-\tfrac12$, so it vanishes at the top rung but not at the bottom one: at $j=2$ the bars read $0, 2, \sqrt6, \sqrt6, 2$ going down from $m=2$. The vertical scale is the same for every $j$, so the bars also grow as $j$ does."
 >
   <BarChartExplorer
+    xName="quantum number m"
+    yName="norm of J₊|j,m⟩, in units of ħ"
     frames={ladderFrames}
     sliderLabel="Total angular momentum j"
     ariaLabel="Norm of J-plus applied to each basis state |j,m>, for m from the top rung down to the bottom rung, at several values of j, drawn on one fixed vertical scale shared by every j"
@@ -203,86 +200,89 @@ same at the bottom. Two independent routes, one answer.
   />
 </InteractiveSection>
 
-## No rotation entered this argument anywhere
+## Why the result also applies to spin
 
-Nothing about space or rotation entered this derivation. It followed from
-the commutation algebra $[J_i,J_j]=i\hbar\epsilon_{ijk}J_k$ and nothing
-else, which is why it applies unchanged to spin, a quantity with no
-classical rotational picture behind it at all. Spin-$\tfrac12$ is not an
-extra postulate bolted on: $j=\tfrac12$ is the smallest nontrivial
-solution the algebra already had.
+The derivation used only the commutation algebra
+$[J_i,J_j]=i\hbar\epsilon_{ijk}J_k$, with nothing about space or
+rotation, so it applies unchanged to spin, a quantity with no classical
+rotational picture behind it at all. The algebra already
+contains $j=\tfrac12$ as its smallest nontrivial solution; that
+electrons actually carry it is an experimental fact.
 
-The next lesson supplies the other half of the story. Orbital angular
-momentum, which does come from motion through space, turns out to admit
-only the *integer* solutions, and the half-integers are left over for
-something that is not motion.
-
-## Counting the m values at j = 1
+## Counting the $m$ values at $j=1$
 
 **For $j=1$, list every allowed value of $m$ and confirm there are
 exactly $2j+1=3$ of them.**
 
 Starting at the top rung $m=j=1$ and stepping down by $1$ until reaching
 the bottom rung $m=-j=-1$ gives $m=1,0,-1$: three values, matching
-$2j+1=3$. The platform's `angularMomentumZ(1)` is a $3\times3$ matrix
-with exactly those three numbers on its diagonal.
+$2j+1=3$. The $J_z$ matrix at $j=1$ is $3\times3$ with exactly those three
+numbers on its diagonal.
 
-Total angular momentum for this state is $\sqrt{j(j+1)}\,\hbar =
+At $j=1$ the total angular momentum is $\sqrt{j(j+1)}\,\hbar =
 \sqrt2\,\hbar \approx 1.41\hbar$, while the largest projection available
 is $1\hbar$. The vector can never lie along $z$, however you prepare it.
 
-Drawn as a ladder, each rung is one $m$ value, spaced by $\hbar$, with
-$J_+$ climbing and $J_-$ descending until each runs out of rungs:
+Drawn as a ladder, each rung is one $m$ value, spaced by $\hbar$. $J_+$
+moves you up a rung and $J_-$ down a rung, until each runs out of rungs:
 
 <EnergyLevelDiagram
   levels={[
-    { label: "m = +1 (top rung, J₊ = 0 here)", energy: 1 },
+    { label: "m = +1, top rung", energy: 1 },
     { label: "m = 0", energy: 0 },
-    { label: "m = −1 (bottom rung, J₋ = 0 here)", energy: -1 },
+    { label: "m = −1, bottom rung", energy: -1 },
   ]}
-  unit="ħ"
+  quantity="Jz"
+  unit="units of ħ"
   ariaLabel="The three m rungs for j=1, evenly spaced by ħ"
 />
 
-## Which j a system has is a separate question
+## Which values of $j$ occur in nature
 
-<Callout type="note">
+The $(j,m)$ labels are in daily use. Each internal level of the aluminum ion in
+NIST's quantum-logic optical clock carries them, alongside others
+naming the electronic level (with the aluminum nucleus included, the total
+is written $F$), and the shifts between neighboring $m$ sublevels in a
+stray magnetic field are among the systematic errors a clock at that
+accuracy has to measure and subtract.
+
+<Callout type="mistake">
 **Assuming $j$ can be any half-integer independently of the specific
 system.** The *set* of allowed $j$ values is $0,\tfrac12,1,\tfrac32,\dots$
 in general, but which $j$ a specific physical system actually has (spin-
 $\tfrac12$ for an electron's intrinsic spin, integer $l$ for orbital
-angular momentum specifically, shown next lesson) is additional physical
+angular momentum specifically, shown in [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics)) is additional physical
 input, not derivable from the commutation algebra alone.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing $\vec J^{\,2}$'s eigenvalue $j(j+1)\hbar^2$ with $(j\hbar)^2$.**
 They're different numbers for any $j>0$: $j(j+1)>j^2$ always, reflecting
-that $\vec J^{\,2}$ includes contributions from $J_x^2+J_y^2$, not just
-$J_z^2$'s own eigenvalue squared.
+that $\vec J^{\,2}=J_x^2+J_y^2+J_z^2$ includes $J_x^2+J_y^2$ as well as
+$J_z^2$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. For $j=3/2$, list all four allowed values of $m$.
+1. For $j=5/2$, list every allowed value of $m$.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $m=\tfrac32,\ \tfrac12,\ -\tfrac12,\ -\tfrac32$.
+   $m=\tfrac52,\ \tfrac32,\ \tfrac12,\ -\tfrac12,\ -\tfrac32,\ -\tfrac52$.
 
-   Start at the top rung $m=j=\tfrac32$ and step down by $1$ until the
-   bottom rung $m=-j=-\tfrac32$. The count is $2j+1=4$, matching the
-   $4\times4$ matrices `angularMomentumZ(1.5)` builds.
+   Start at the top rung $m=j=\tfrac52$ and step down by $1$ until the
+   bottom rung $m=-j=-\tfrac52$. The count is $2j+1=6$, matching the
+   $6\times6$ $J_z$ matrix at $j=\tfrac52$.
 
-   Worth noticing: there is no $m=0$ on this ladder, and there never is
+   There is no $m=0$ on this ladder, and there never is
    for half-integer $j$. Every $m$ differs from $j$ by a whole number, so
-   a half-integer $j$ gives half-integer $m$ throughout. A spin-$\tfrac32$
+   a half-integer $j$ gives half-integer $m$ throughout. A spin-$\tfrac52$
    nucleus therefore cannot have zero angular momentum projection along
-   any axis you choose to measure, while an $l=1$ orbital state can. That
-   difference has experimental consequences, and it is the reason
-   half-integer and integer systems behave differently in a magnetic
-   field rather than just carrying different labels.
+   any axis you choose to measure, while an $l=1$ orbital state can. In a
+   magnetic field, that means an integer-$j$ level always has an $m=0$
+   sublevel, which the first-order Zeeman shift leaves in place, and a
+   half-integer-$j$ level has no such sublevel.
 
    </details>
 
@@ -301,7 +301,10 @@ $J_z^2$'s own eigenvalue squared.
    On $|j,j\rangle$, both $\vec J^{\,2}$ and $J_z$ act as numbers, so
 
    $$
-   \langle J_x^2+J_y^2\rangle = \langle \vec J^{\,2}\rangle - \langle J_z^2\rangle = j(j+1)\hbar^2 - j^2\hbar^2 = j\hbar^2
+   \begin{aligned}
+   \langle J_x^2+J_y^2\rangle &= \langle \vec J^{\,2}\rangle - \langle J_z^2\rangle \\
+   &= j(j+1)\hbar^2 - j^2\hbar^2 = j\hbar^2
+   \end{aligned}
    $$
 
    For $j=1$ that is $\hbar^2$, nonzero on the very state that is supposed
@@ -310,7 +313,7 @@ $J_z^2$'s own eigenvalue squared.
    its longest available projection is $\hbar$, so
    $\sqrt{2-1}\,\hbar=\hbar$ of it is always left over sideways.
 
-   The cross-check that makes this more than an inequality. Symmetry
+   You can check this with the spreads. Symmetry
    between $x$ and $y$ on $|j,j\rangle$ gives
    $\langle J_x^2\rangle=\langle J_y^2\rangle=\tfrac{j\hbar^2}{2}$, and
    $\langle J_x\rangle=\langle J_y\rangle=0$ there (both $J_x$ and $J_y$
@@ -322,17 +325,17 @@ $J_z^2$'s own eigenvalue squared.
    \Delta J_x\,\Delta J_y = \frac{j\hbar^2}{2} = \frac{\hbar}{2}\left|\langle J_z\rangle\right|
    $$
 
-   The top rung saturates the uncertainty relation from Lesson 1 exactly.
-   The leftover transverse piece is not slack in the bound. It is the
-   minimum the bound allows, which is why no state can do better.
+   The top rung saturates the uncertainty relation from [Angular Momentum Commutation Relations](/lessons/quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations),
+   so the leftover transverse piece is as small as that bound allows for
+   this state.
 
-   The misconception to name: reading $j\hbar^2$ as the vector being
-   *tilted* off the $z$ axis by some definite amount, so that a classical
-   cone picture with a definite tilt angle would work. It is not a tilt.
+   Don't read $j\hbar^2$ as the vector being *tilted* off the $z$ axis by
+   some definite amount, so that a classical cone picture with a definite
+   tilt angle would work.
    The first moments $\langle J_x\rangle$ and $\langle J_y\rangle$ both
    vanish, so there is no direction the transverse part points. What is
    nonzero is the second moment, the spread. The cone picture is a
-   drawing of a variance, and treating it as a real orientation is what
+   drawing of a variance, and treating it as an orientation is what
    leads people to expect $\vec J^{\,2}=(j\hbar)^2$ in the first place.
 
    </details>
@@ -345,7 +348,7 @@ $J_z^2$'s own eigenvalue squared.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The whole move is to trade $J_zJ_+$ for $J_+J_z$ plus a correction, so
+   The idea is to trade $J_zJ_+$ for $J_+J_z$ plus a correction, so
    that $J_z$ ends up next to the state whose $J_z$ eigenvalue you know.
 
    Rearranging the definition of the commutator, $[J_z,J_+]=J_zJ_+-J_+J_z$,
@@ -353,30 +356,36 @@ $J_z^2$'s own eigenvalue squared.
    $|j,m\rangle$:
 
    $$
-   J_z\left(J_+|j,m\rangle\right) = \left(J_+J_z + \hbar J_+\right)|j,m\rangle = J_+\left(J_z|j,m\rangle\right) + \hbar J_+|j,m\rangle
+   \begin{aligned}
+   J_z\left(J_+|j,m\rangle\right) &= \left(J_+J_z + \hbar J_+\right)|j,m\rangle \\
+   &= J_+\left(J_z|j,m\rangle\right) + \hbar J_+|j,m\rangle
+   \end{aligned}
    $$
 
    The inner $J_z|j,m\rangle$ is $m\hbar|j,m\rangle$ by hypothesis, and
    $m\hbar$ is a number, so it slides out through $J_+$ by linearity:
 
    $$
-   = J_+\left(m\hbar|j,m\rangle\right) + \hbar J_+|j,m\rangle = m\hbar\left(J_+|j,m\rangle\right) + \hbar\left(J_+|j,m\rangle\right) = (m+1)\hbar\left(J_+|j,m\rangle\right)
+   \begin{aligned}
+   &= J_+\left(m\hbar|j,m\rangle\right) + \hbar J_+|j,m\rangle \\
+   &= m\hbar\left(J_+|j,m\rangle\right) + \hbar\left(J_+|j,m\rangle\right) \\
+   &= (m+1)\hbar\left(J_+|j,m\rangle\right)
+   \end{aligned}
    $$
 
-   Notice why the commutator was needed at all. $J_+|j,m\rangle$ is an
-   unknown vector, so $J_z$ acting on it cannot be evaluated. The only
+   The commutator was needed because $J_+|j,m\rangle$ is an unknown
+   vector, so $J_z$ acting on it cannot be evaluated directly. The only
    thing in the problem with a known action is $J_z$ acting on
-   $|j,m\rangle$, and the commutator is the licence to move $J_z$ past
-   $J_+$ to reach it. The price of moving it is the $\hbar J_+$ term, and
-   that price is precisely the step of the ladder.
+   $|j,m\rangle$, and the commutator lets you move $J_z$ past $J_+$ to
+   reach it. Moving it costs the $\hbar J_+$ term, which is the step of
+   the ladder.
 
-   One caveat that matters more than it looks, and that the next question
-   turns on. This shows $J_+|j,m\rangle$ *satisfies* the eigenvalue
+   One caveat, which the next question turns on. This shows $J_+|j,m\rangle$ *satisfies* the eigenvalue
    equation for $(m+1)\hbar$. It does not show $J_+|j,m\rangle$ is an
    eigenvector, because the zero vector satisfies every eigenvalue
    equation and is excluded from being an eigenvector by definition. So
    the correct conclusion is: either a rung at $m+1$ exists, or
-   $J_+|j,m\rangle=0$. That escape hatch is what lets the ladder end.
+   $J_+|j,m\rangle=0$. The second case is how the ladder ends.
 
    </details>
 
@@ -390,7 +399,7 @@ $J_z^2$'s own eigenvalue squared.
    Because $2j$ is the *distance between the two ends*, measured in unit
    steps. One end alone gives you nothing to measure against.
 
-   Spell out what each end contributes. The top rung sets
+   Here is what each end contributes. The top rung sets
    $\vec J^{\,2}$'s eigenvalue to $m_{\max}(m_{\max}+1)\hbar^2$, which is
    only the statement that $j$ is defined as $m_{\max}$. Nothing there
    restricts $j$. Take $j=0.317$ and a ladder running downward forever:
@@ -401,7 +410,7 @@ $J_z^2$'s own eigenvalue squared.
    top rung alone never tells you that; it only tells you where the ladder
    starts.
 
-   The bottom rung is where it becomes visible. Descending from $j$ in
+   The bottom rung is where this shows up. Descending from $j$ in
    unit steps produces $j-n$ for $n=0,1,2,\dots$, and the ladder must
    terminate at $-j$, so
 
@@ -410,30 +419,26 @@ $J_z^2$'s own eigenvalue squared.
    $$
 
    with $n$ a non-negative whole number by construction, since it counts
-   how many times $J_-$ was applied. That is the entire quantization. It
-   is a closure condition: the descent starting at $+j$ has to land on
+   how many times $J_-$ was applied. This closure condition is the whole
+   quantization: the descent starting at $+j$ has to land on
    $-j$ exactly, never overshoot it. In the $j=0.317$ example the descent
-   passes $-0.317$ without stopping (the nearest rungs are $0.317$ and
-   $-0.683$), so the ladder never closes and no such $j$ exists.
+   steps from $0.317$ straight to $-0.683$ and jumps over $-0.317$, so the
+   ladder never closes and no such $j$ exists.
 
    With only a bottom rung the picture mirrors: the ladder climbs forever
    and $m^2\le j(j+1)$ is violated above instead of below.
 
-   The contrast with the harmonic oscillator is the point of the whole
-   argument. That ladder has a floor and no ceiling, so the closure
+   Compare the harmonic oscillator. That ladder has a floor and no ceiling, so the closure
    condition never applies, and its quantum number is fixed instead by
    pinning the floor itself to a specific value through
    $a|0\rangle=0$. Angular momentum pins neither end to a specific
    number. Both ends are set by the same unknown $j$, and quantization
    comes from the two ends having to be consistent with each other.
 
-   The subtle wrong turn worth naming: imagining the ladder "stops"
-   because the next rung would violate $m^2\le j(j+1)$, as though the
-   bound acts as a wall. It does not work that way. If $J_+|j,j\rangle$
-   were any nonzero vector, it would be a genuine eigenstate with
-   $m=j+1$, and the bound would simply be false. The only consistent exit
-   is $J_+|j,j\rangle=0$ exactly, which the interactive above confirms
-   against the real matrices: the top bar reads zero, not small.
+   At the top, if $J_+|j,j\rangle$ were a nonzero vector it would be an
+   eigenstate with $m=j+1$, which breaks the bound. So
+   $J_+|j,j\rangle=0$, and the bar chart above shows it for the explicit
+   matrices: the top bar is zero.
 
    </details>
 
@@ -445,17 +450,6 @@ $J_z^2$'s own eigenvalue squared.
   raise/lower $J_z$'s eigenvalue by exactly $\hbar$, the same strategy as
   the harmonic oscillator's ladder operators.
 - Boundedness ($J_x^2+J_y^2\geq0$) forces a top and bottom rung, and the
-  integer-step spacing between them forces $j=0,\tfrac12,1,\tfrac32,\dots$,
-  derived, not assumed.
-- Verified directly: `angularMomentumRaising`/`Lowering` annihilate the
-  predicted top/bottom states exactly, for every $j$ tested.
-
-## Where half of those values disappear
-
-<NextDiscovery>
-[Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) shows
-specifically why *orbital* angular momentum is restricted to integer $j$
-only. Half-integer orbital angular momentum, while allowed by this
-lesson's algebra alone, turns out to be physically excluded for a
-particle in ordinary 3D space.
-</NextDiscovery>
+  integer-step spacing between them forces $j=0,\tfrac12,1,\tfrac32,\dots$
+- In the explicit matrices, $J_+$ sends the top state to zero and $J_-$
+  sends the bottom state to zero.

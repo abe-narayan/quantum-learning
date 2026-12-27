@@ -1,6 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
+import { StaticCircuitDiagram } from "@/components/visualizations/StaticCircuitDiagram";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { StateVector } from "@/lib/quantum/state";
@@ -16,25 +17,25 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Data-Processing Inequality",
   description:
-    "Quantum relative entropy can only shrink under a physical channel, S(N(rho)||N(sigma)) <= S(rho||sigma). That is the exact reason correlated information can never be manufactured by processing, only lost, and it is checked here numerically on a dephased Bell pair.",
+    "Why no physical process can make two quantum states easier to tell apart.",
   course: "quantum-shannon-theory",
   module: "the-data-processing-inequality",
   order: 4,
   difficulty: "master",
-  estimatedMinutes: 26,
+  estimatedMinutes: 35,
   prerequisites: [
     "quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures",
     "quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification",
   ],
   objectives: [
-    "State the monotonicity of quantum relative entropy under CPTP maps: S(N(rho) || N(sigma)) <= S(rho || sigma)",
-    "Derive the data-processing inequality for mutual information, I(A:B) >= I(A:B') when B' = N(B) for any channel N, as a direct corollary",
-    "Explain concretely why this single inequality underlies 'you cannot gain information by processing data you already have', the impossibility of increasing entanglement by LOCC, and the security intuition behind quantum key distribution",
+    "State the monotonicity of quantum relative entropy under CPTP maps: $S(N(\\rho) \\| N(\\sigma)) \\le S(\\rho \\| \\sigma)$",
+    "Derive the data-processing inequality for mutual information, $I(A:B) \\ge I(A:B')$ when $B' = N(B)$ for any channel $N$, as a direct corollary",
+    "Explain concretely why this single inequality underlies 'you cannot gain information by processing data you already have', why a local operation cannot raise mutual information, and the security intuition behind quantum key distribution",
   ],
   related: [
     {
       slug: "quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement",
-      note: "That lesson proves S(rho||sigma) >= 0 for a fixed pair of states via Klein's inequality; this lesson proves the strictly stronger, dynamical statement that any physical channel can only push that same quantity further toward zero, never away from it.",
+      note: "That lesson proves $S(\\rho\\|\\sigma) \\ge 0$ for a fixed pair of states via Klein's inequality; this lesson proves the strictly stronger, dynamical statement that any physical channel can only push that same quantity further toward zero, never away from it.",
     },
   ],
 };
@@ -86,7 +87,6 @@ export const dataProcessingFrames = [
     series: [
       {
         label: "I(A:B') under dephasing on B",
-        color: "brand",
         points: dephasingSweepResults.map((r) => ({ x: r.lambda, y: r.I })),
       },
     ],
@@ -94,65 +94,56 @@ export const dataProcessingFrames = [
 ];
 
 <LessonHook eyebrow="You cannot gain information by processing data you already have">
-  Send a qubit through any physical channel (noisy, lossy, or into the
-  hands of an eavesdropper) and one inequality guarantees the same
-  thing every time: whatever it shares with the rest of the world can
-  only look *less* correlated afterward, never more.
+  A Bell pair shares $I(A:B)=2$ bits of mutual information, the most two
+  qubits can. Now send $B$'s qubit down a noisy channel, hand it to an
+  eavesdropper, or measure it and forget the result. Can what it says
+  about $A$'s qubit ever go up?
 </LessonHook>
 
-## Processing Cannot Create Information
+## Can processing B increase what it says about A?
 
-Quantum Entropy and Information Measures defined quantum mutual
-information $I(A:B)=S(A)+S(B)-S(AB)$ and computed $I(A:B)=2$ bits for a
-Bell pair, the maximum two qubits can share. A natural next question:
-what happens to that shared information if $B$'s qubit is then sent
-down a noisy channel, or handed to an eavesdropper, or measured
-and forgotten? Intuition says it can only get worse: you cannot learn
-more about $A$ from a *processed* copy of $B$ than from $B$ itself. This
-lesson turns that intuition into an actual theorem, derives its most
-useful corollary in full, and checks it against a computed number.
+It can't, as long as the processing acts on $B$ alone: you cannot learn
+more about $A$ from a *processed* copy of $B$ than from $B$ itself.
+[Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures)
+defined $I(A:B)=S(A)+S(B)-S(AB)$ and found the 2 bits of the Bell pair.
+That no processing of $B$ can raise it is a theorem, and it follows from
+an inequality for relative entropy.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c2/Claude_Shannon_c1930.png"
-  alt="Portrait photograph of Claude Shannon as a young man"
-  caption="Claude Shannon, whose 1948 theory of information first made 'processing cannot create information, only destroy it' a precise, provable statement. This lesson upgrades that same intuition to a fully quantum theorem about relative entropy under CPTP maps."
-  credit="University of Michigan Bentley Historical Library, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Claude_Shannon_c1930.png"
-  license="Public domain"
-/>
-
-## Monotonicity, and What Follows From It
+## Monotonicity of relative entropy
 
 ### The monotonicity theorem
 
-<TheoremBox title="Monotonicity of quantum relative entropy (data-processing for S(.||.))" provenance="cited">
+<TheoremBox title="Monotonicity of quantum relative entropy" provenance="cited">
+<TheoremNote>
 
 **Hypotheses.** $\rho$ and $\sigma$ are density matrices on the same
 finite-dimensional Hilbert space, and $\mathcal N$ is CPTP. Nothing is
 assumed about commutation or purity, and the supports need not nest: if
 $\text{supp}(\rho)\not\subseteq\text{supp}(\sigma)$ the right-hand side
-is $+\infty$ by the convention of the previous course and the inequality
-holds trivially. Where complete positivity is load-bearing is the
+is $+\infty$ by the convention of [Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement) and the inequality
+holds trivially. Complete positivity matters for the
 corollary below rather than the bare inequality: the corollary applies
 $\text{id}_A\otimes\mathcal N$ to a bipartite state, and only complete
 positivity guarantees that map sends states to states at all.
-Transposition is the standard witness that mere positivity does not:
+Transposition shows that positivity alone is not enough:
 Relative Entropy and Mixed-State Entanglement's Werner state at $p=0.7$
 has a partial transpose with eigenvalue $-0.275$, so
 $\text{id}_A\otimes T$ carries a legitimate density matrix to something
-that is not one, and the corollary's very first step would have nothing
+that is not one, and the corollary's first step would have nothing
 to work with.
+
+</TheoremNote>
 
 For any two density matrices $\rho,\sigma$ on a system, and any
 completely positive trace-preserving (CPTP) map $\mathcal N$ (any
-physical channel, in the Stinespring Dilation and Channel Purification
-sense: a unitary on a larger space followed by discarding an ancilla):
+physical channel, in the sense of
+[Stinespring dilation](/lessons/quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification): a unitary on a larger space followed by discarding an ancilla):
 
 <EquationReveal
   terms={[
-    { id: "N", symbol: "𝒩", gloss: "Any physical (CPTP) channel, meaning a unitary on a larger space followed by discarding an ancilla." },
-    { id: "lhs", symbol: "S(𝒩(ρ)‖𝒩(σ))", gloss: "Relative entropy between the two states after both have gone through the same channel." },
-    { id: "rhs", symbol: "S(ρ‖σ)", gloss: "Relative entropy between the two original, unprocessed states." },
+    { id: "N", symbol: "$\\mathcal N$", gloss: "any physical (CPTP) channel, meaning a unitary on a larger space followed by discarding an ancilla," },
+    { id: "lhs", symbol: "$S(\\mathcal N(\\rho)\\,\\|\\,\\mathcal N(\\sigma))$", gloss: "relative entropy between the two states after both have gone through the same channel," },
+    { id: "rhs", symbol: "$S(\\rho\\|\\sigma)$", gloss: "relative entropy between the two original, unprocessed states." },
   ]}
 >
 
@@ -161,27 +152,25 @@ S\big(\mathcal N(\rho)\,\big\|\,\mathcal N(\sigma)\big) \;\leq\; S(\rho\|\sigma)
 $$
 
 </EquationReveal>
+</TheoremBox>
 
 Since relative entropy measures how distinguishable $\sigma$ is from
 the true state $\rho$, this says: **no physical operation can ever make
 two states easier to tell apart than they already were.** Processing
 can only destroy distinguishing information, never create it.
 
-**Equality condition.** The inequality is saturated precisely when the
-channel is *reversible on this particular pair*: there exists a CPTP map
+**Equality condition.** When $S(\rho\|\sigma)$ is finite, the inequality
+is saturated precisely when the channel is *reversible on this particular
+pair*: there exists a CPTP map
 $\mathcal R$ with $\mathcal R(\mathcal N(\rho))=\rho$ and
 $\mathcal R(\mathcal N(\sigma))=\sigma$, and it can always be taken to be
 the **Petz recovery map** built from $\sigma$ and $\mathcal N$ (Petz,
-1986). Note what this does *not* say. It does not require $\mathcal N$
-to be invertible as a map, only that nothing separating these two states
-was destroyed. A channel can be badly lossy overall and still lose
+1986). It does *not* require $\mathcal N$ to be invertible as a map, only
+that nothing separating these two states was destroyed. A channel can be badly lossy overall and still lose
 nothing that distinguishes $\rho$ from $\sigma$.
 
-</TheoremBox>
-
 <Callout type="note">
-**This proof is out of scope here, and that is stated
-outright rather than glossed over.** Klein's inequality (Relative
+**The proof is out of scope here.** Klein's inequality (Relative
 Entropy and Mixed-State Entanglement) proved $S(\rho\|\sigma)\geq0$ for
 a *fixed* pair of states using two applications of Jensen's inequality
 on scalars. The monotonicity theorem above is a different, harder
@@ -191,56 +180,66 @@ either **strong subadditivity** of von Neumann entropy (Lieb and Ruskai,
 1973) or the joint convexity of relative entropy, both of which rest in
 turn on **Lieb's concavity theorem** and the **operator convexity** of
 $x\mapsto x\log x$ (a statement about matrix-valued, not scalar,
-convexity), machinery this platform has not built. It is
-stated here as a precisely-quoted theorem, not derived. See
+convexity), machinery we don't build here. See
 Nielsen & Chuang, *Quantum Computation and Quantum Information*, §11.3,
 or Wilde, *Quantum Information Theory*, Ch. 11, for the full proof.
 </Callout>
 
-**Why it has to be true, physically.** A channel $\mathcal N$ is not an
-abstract map. It is *literally* something that can happen to a
-system: append an ancilla, evolve unitarily, discard part of the
-result. Suppose the inequality failed, so some channel existed that
-*increased* $S(\mathcal N(\rho)\|\mathcal N(\sigma))$ above
-$S(\rho\|\sigma)$. Chain enough copies of that channel together and the
-gap between two states that started only slightly different could be
-amplified without bound, until two non-orthogonal states could be told
-apart with certainty using nothing but ordinary physical evolution and
-no measurement postulate at all. That is exactly
-the kind of thing linearity forbids: it is the same structural fact
-behind no-cloning (no physical process can be built that reliably
-distinguishes or copies arbitrary non-orthogonal states). Monotonicity
-of relative entropy is the distinguishability-flavored statement of
-"you cannot get something for nothing" that no-cloning is the
-copying-flavored statement of.
-
-<InsightBlock>
-  Monotonicity is the same "no free lunch" structure that underlies
-  no-cloning, restated in the currency of relative entropy rather than
-  copying. A channel can spend distinguishability; it can never mint it.
-</InsightBlock>
+**Why it has to be true, physically (a heuristic, not a proof).** A channel $\mathcal N$
+is something that can physically happen to a system: append an ancilla,
+evolve unitarily, discard part of the result. Relative entropy sets the
+best rate at which experiments on many
+copies can tell $\rho$ from $\sigma$ (the quantum Stein's lemma, cited
+here rather than proved). Any experiment that tells $\mathcal N(\rho)$
+from $\mathcal N(\sigma)$ is also an experiment on $\rho$ and $\sigma$:
+apply $\mathcal N$ to each copy first. So the outputs cannot be easier to
+tell apart than the inputs. It is a relative of no-cloning (no physical
+process can reliably distinguish or copy arbitrary non-orthogonal
+states), stated for distinguishability instead of copying.
 
 ### The corollary: data processing for mutual information
 
 Take a bipartite state $\rho_{AB}$ and a channel $\mathcal N$ acting on
 $B$ alone, producing $B'=\mathcal N(B)$, a Markov chain
 $A\to B\to B'$, since $B'$ is built from $B$ with no further access to
-$A$. Claim: $I(A:B)\geq I(A:B')$.
+$A$. Claim: $I(A:B)\geq I(A:B')$. For a Bell pair the situation looks
+like this:
+
+<StaticCircuitDiagram
+  wires={[
+    { in: "|0⟩", out: "A", name: "qubit A" },
+    { in: "|0⟩", out: "B′", name: "qubit B" },
+  ]}
+  instructions={[
+    { gate: "H", targets: [0] },
+    { gate: "CNOT", targets: [0, 1] },
+    { gate: "BOX", targets: [1], label: "N" },
+  ]}
+  highlightColumn={2}
+  ariaLabel="A Bell pair is made with a Hadamard on qubit A and a CNOT onto qubit B, and then the channel N acts on qubit B alone, turning it into B prime. Qubit A is not touched again."
+  caption="A Hadamard and a CNOT make the pair, and then the channel N acts on B's wire alone. A's wire is never touched after that, so A → B → B′."
+/>
 
 <DerivationSteps>
-  <DerivationStep annotation="For any bipartite state, compare rho_AB to the product of its own marginals rho_A ⊗ rho_B. Since log2(rho_A ⊗ rho_B) = log2(rho_A) ⊗ I + I ⊗ log2(rho_B) for operators on separate factors, the second trace term splits into -S(A)-S(B), while the first is -S(AB) by definition.">
+  <DerivationStep annotation="For any bipartite state, compare $\rho_{AB}$ to the product of its own marginals $\rho_A\otimes\rho_B$. Since $\log_2(\rho_A\otimes\rho_B)=\log_2(\rho_A)\otimes I+I\otimes\log_2(\rho_B)$ for operators on separate factors, the second trace term splits into $-S(A)-S(B)$, while the first is $-S(AB)$ by definition.">
     $$
-    S(\rho_{AB}\,\|\,\rho_A\otimes\rho_B) = \text{Tr}(\rho_{AB}\log_2\rho_{AB}) - \text{Tr}\big(\rho_{AB}\log_2(\rho_A\otimes\rho_B)\big)
+    \begin{aligned}
+S(\rho_{AB}\,\|\,\rho_A\otimes\rho_B) &= \text{Tr}(\rho_{AB}\log_2\rho_{AB}) \\
+&\quad - \text{Tr}\big(\rho_{AB}\log_2(\rho_A\otimes\rho_B)\big)
+\end{aligned}
     $$
 
     $$
-    S(\rho_{AB}\|\rho_A\otimes\rho_B) = S(A)+S(B)-S(AB) = I(A:B)
+    \begin{aligned}
+    S(\rho_{AB}\|\rho_A\otimes\rho_B) &= S(A)+S(B)-S(AB) \\
+    &= I(A:B)
+    \end{aligned}
     $$
 
     Mutual information *is* the relative entropy between the true joint
     state and the (wrong, but marginal-matching) product state.
   </DerivationStep>
-  <DerivationStep annotation="Apply id_A ⊗ N to both sides. Tracing a trace-preserving map out again reproduces the original trace, so rho_AB'’s marginal on A is still exactly rho_A; its marginal on B' is N(rho_B) = rho_B' by definition. So Step 1's identity applies again to the primed state without modification.">
+  <DerivationStep annotation="Apply $\text{id}_A\otimes\mathcal N$ to both sides. Tracing a trace-preserving map out again reproduces the original trace, so $\rho_{AB'}$’s marginal on $A$ is still exactly $\rho_A$; its marginal on $B'$ is $\mathcal N(\rho_B)=\rho_{B'}$ by definition. So Step 1's identity applies again to the primed state without modification.">
     On the left, $(\text{id}_A\otimes\mathcal N)(\rho_{AB})=\rho_{AB'}$,
     the post-channel joint state. On the right,
     $(\text{id}_A\otimes\mathcal N)(\rho_A\otimes\rho_B)=\rho_A\otimes\mathcal N(\rho_B)=\rho_A\otimes\rho_{B'}$.
@@ -251,7 +250,10 @@ $A$. Claim: $I(A:B)\geq I(A:B')$.
   </DerivationStep>
   <DerivationStep annotation="Monotonicity, applied to this pair of states and this channel, then substituting Steps 1 and 2 into the left and right sides directly.">
     $$
-    S\big((\text{id}_A\otimes\mathcal N)(\rho_{AB})\,\big\|\,(\text{id}_A\otimes\mathcal N)(\rho_A\otimes\rho_B)\big) \leq S(\rho_{AB}\|\rho_A\otimes\rho_B)
+    \begin{aligned}
+    &S\big((\text{id}_A\otimes\mathcal N)(\rho_{AB})\,\big\|\,(\text{id}_A\otimes\mathcal N)(\rho_A\otimes\rho_B)\big) \\
+    &\quad \leq S(\rho_{AB}\|\rho_A\otimes\rho_B)
+    \end{aligned}
     $$
 
     $$
@@ -260,30 +262,31 @@ $A$. Claim: $I(A:B)\geq I(A:B')$.
   </DerivationStep>
 </DerivationSteps>
 
-This is a corollary, not a re-assertion of the same theorem under a new
-name: it required identifying the *specific* pair of states
-($\rho_{AB}$ and $\rho_A\otimes\rho_B$) for which the abstract
-monotonicity statement collapses exactly onto the mutual-information
-identity.
+The only new idea in the derivation is the choice of the pair $\rho_{AB}$
+and $\rho_A\otimes\rho_B$, for which monotonicity turns into a statement
+about mutual information.
 
-## What B Can Never Recover Alone
+## Consequences for local operations and QKD
 
-- **LOCC cannot increase entanglement.** Any protocol built from local
-  operations and classical communication is, from $B$'s side alone, a
-  sequence of local channels applied to $B$'s share of an entangled
-  pair (plus classical messages, which do not touch the quantum state
-  at all). The <Term id="data-processing-inequality">data-processing inequality</Term> applied to each local step
-  says $A$'s correlation with $B$'s (evolving) share can only fall or
-  hold steady, never rise: the quantitative reason entanglement is a
-  resource that LOCC can spend but never manufacture.
-- **QKD security proofs are built directly on this inequality.** In a
-  protocol like BB84, an eavesdropper's information about the final key
-  is bounded by treating their interaction with the transmitted qubits
-  as the channel $\mathcal N$ in the corollary above: whatever
-  correlation Eve's measurement device ends up holding with Alice's
-  bits is bounded by the correlation Alice and Bob's *un-eavesdropped*
-  qubits would have had, because Eve's device is $B'$, one
-  more processing step downstream of $B$.
+- **A local operation on $B$ alone cannot raise $I(A:B)$.** If $B$
+  applies a channel to its own share of a shared pair, with no
+  communication, the <Term id="data-processing-inequality">data-processing inequality</Term>
+  says $A$'s correlation with $B$'s share can only fall or hold steady.
+  This does not carry over to full LOCC: classical communication can
+  raise $I(A:B)$ (if Bob flips a coin and tells Alice the result, they
+  now share one bit of correlation and no entanglement). The statement
+  that no LOCC protocol can increase an *entanglement measure* is a
+  separate monotonicity result, proved for measures such as the
+  entanglement entropy of a pure state, and the mutual information is
+  not one of them.
+- **QKD security proofs use this inequality.** In a
+  protocol like BB84, an eavesdropper ends up holding some quantum system
+  $E$ that interacted with the transmitted qubits. Whatever she does to it
+  afterward, a measurement included, is a channel acting on $E$ alone, so
+  by the corollary it cannot raise its correlation with Alice's bits above
+  $I(A:E)$. A proof can therefore bound $I(A:E)$ once and cover every
+  measurement she might choose. The inequality does not make $I(A:E)$ small
+  by itself: that comes from how little disturbance Alice and Bob observe.
 - **This is the direct quantum generalization of the classical Data
   Processing Inequality.** Classically, for a Markov chain
   $X\to Y\to Z$ (i.e. $Z=g(Y)$ or more generally $Z$ depends on $Y$
@@ -293,33 +296,38 @@ identity.
   distributions replaced by density matrices and Shannon entropy
   replaced by von Neumann entropy throughout.
 
-## Worked Example: dephasing one half of a Bell pair
+## Worked example: dephasing one half of a Bell pair
+
+<PredictBeforeReveal
+  question="Dephase qubit $B$ of a Bell pair completely, wiping out every phase-coherent term. Does the mutual information between the two qubits, 2 bits to begin with, collapse all the way to 0, or does something survive?"
+  options={[
+    { label: "It goes negative", value: "negative" },
+    { label: "It collapses to 0 bits", value: "zero" },
+    { label: "It settles at 1 bit", value: "one" },
+  ]}
+  correctValue="one"
+  explanation="The mutual information falls to 1 bit, not 0. Dephasing kills phase coherence but never touches populations, and the Bell pair's perfect classical correlation ('both 0 or both 1') is carried entirely by populations. Half of the pair's original 2 bits is classical correlation that no amount of dephasing can remove; only the quantum half is vulnerable to this particular noise."
+/>
 
 Start from $|\Phi^+\rangle=\tfrac1{\sqrt2}(|00\rangle+|11\rangle)$,
-built with this platform's own `StateVector` and
-`pureStateDensityMatrix`, the same state Quantum Entropy and
-Information Measures used for its $I(A:B)=2$ bits maximum. Apply the
-existing `dephasingChannel(lambda)` from Open Quantum Systems and
-Kraus Operators to qubit $B$ **only**, via
-`IDENTITY.tensor(K)` for each Kraus operator $K$, and
-`applyKrausChannel`.
+the same state [Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures)
+used for its $I(A:B)=2$ bits maximum. Apply the
+dephasing channel with parameter $\lambda$ from
+[Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) to qubit $B$ **only**, using $I\otimes K$ for each
+Kraus operator $K$.
 
-Because `dephasingChannel`'s Kraus operators are themselves diagonal in
+Because the dephasing channel's Kraus operators are themselves diagonal in
 the computational basis ($K_0\propto I$, $K_1\propto\sigma_z$),
 $I\otimes K_0$ and $I\otimes K_1$ are diagonal too. Conjugating a matrix
 by diagonal matrices, $(D\rho D^\dagger)_{ij}=D_{ii}\,\rho_{ij}\,\overline{D_{jj}}$,
-can never move a zero entry off zero, so $\rho_{AB}'$ keeps the same
-support as the original Bell state: nonzero only at the four
-corners $\{|00\rangle,|11\rangle\}\times\{|00\rangle,|11\rangle\}$. That
-is a real structural fact about diagonal channels, not a coincidence
-specific to this state, and it is what makes the following
-computation land back on `eigenvaluesHermitian2x2` (this platform's
-$2\times2$-only closed-form eigensolver) despite the joint state living
-on four dimensions, the same "block-diagonal, structurally special
-case" pattern Relative Entropy and Mixed-State Entanglement used for
-the Werner state.
+can never move a zero entry off zero, so $\rho_{AB}'$ keeps the zero
+pattern of the original Bell state: nonzero only at the four
+corners $\{|00\rangle,|11\rangle\}\times\{|00\rangle,|11\rangle\}$. This
+holds for any diagonal channel, and it reduces the computation to the
+eigenvalues of a $2\times2$ block even though the joint state lives in
+four dimensions.
 
-Working it out (Klein-style diagonal conjugation, $\lambda\in[0,1]$):
+Working it out for $\lambda\in[0,1]$:
 
 $$
 \rho_{AB}' = \begin{pmatrix} 0.5 & 0 & 0 & 0.5(1-\lambda) \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 0.5(1-\lambda) & 0 & 0 & 0.5 \end{pmatrix}
@@ -329,28 +337,16 @@ The middle $2\times2$ block (the $\{|01\rangle,|10\rangle\}$ subspace)
 is identically zero, contributing two zero eigenvalues; the outer block
 $\left(\begin{smallmatrix}0.5 & 0.5(1-\lambda)\\ 0.5(1-\lambda) & 0.5\end{smallmatrix}\right)$
 has eigenvalues $1-\lambda/2$ and $\lambda/2$ by
-`eigenvaluesHermitian2x2`. So $S(AB')=-[(1-\tfrac\lambda2)\log_2(1-\tfrac\lambda2)+\tfrac\lambda2\log_2\tfrac\lambda2]$.
+the closed-form $2\times2$ formula. So $S(AB')=-[(1-\tfrac\lambda2)\log_2(1-\tfrac\lambda2)+\tfrac\lambda2\log_2\tfrac\lambda2]$.
 Both reduced marginals stay maximally mixed for every
-$\lambda$ (dephasing never touches populations, computed directly via
-`partialTrace` and confirmed at $S_A=S_B=1$ bit throughout), so
+$\lambda$ (dephasing never touches populations, so the partial traces
+give $S_A=S_B=1$ bit throughout), so
 
 $$
 I(A:B') = S_A+S_B-S_{AB}' = 2 - S_{AB}'(\lambda)
 $$
 
-<PredictBeforeReveal
-  question="Full dephasing (lambda=1) wipes out every off-diagonal, phase-coherent term on qubit B. Does the shared mutual information I(A:B') collapse all the way down to 0 bits, or does something survive?"
-  options={[
-    { label: "It goes negative, the way S(A|B) can for the untouched Bell pair", value: "negative" },
-    { label: "It collapses to 0, since no coherence left means no correlation left", value: "zero" },
-    { label: "It settles at exactly 1 bit, since the classical population correlation survives", value: "one" },
-  ]}
-  correctValue="one"
-  explanation="I(A:B') -> 1 bit as lambda -> 1, not 0. Dephasing kills phase coherence but never touches populations, and the Bell pair's perfect classical correlation ('both 0 or both 1') is carried entirely by populations. Half of the pair's original 2 bits is classical correlation that no amount of dephasing can remove; only the quantum half is vulnerable to this particular noise."
-/>
-
-Computed values (`mutualInformationAfterDephasingB`, exact, no
-rounding beyond display):
+At five noise strengths:
 
 | $\lambda$ | $S(AB')$ (bits) | $I(A:B')$ (bits) |
 |---|---|---|
@@ -360,32 +356,32 @@ rounding beyond display):
 | 0.8 | 0.970951 | 1.029049 |
 | 1.0 | 1.000000 | 1.000000 |
 
-Every single value satisfies $I(A:B')\leq2=I(A:B)$, strictly for any
-$\lambda>0$, as the theorem requires. It never drops
+All of them satisfy $I(A:B')\leq2=I(A:B)$, strictly for any
+$\lambda>0$, as the theorem requires. $I(A:B')$ never drops
 below $1$ bit even at maximal dephasing ($\lambda=1$): dephasing
 destroys *phase* coherence but never the fully classical (population)
 correlation the Bell pair also carries, so 1 of its 2 bits survives
 even total decoherence on one side.
 
-## Interactive: watching the inequality hold at every noise level
+## The inequality at every noise strength
 
-<InteractiveSection
-  title="Scan the noise parameter"
-  description="Every point on this curve is I(A:B') computed after dephasing qubit B with strength lambda. The dashed line marks the noiseless value I(A:B)=2; the data-processing inequality makes a claim about which side of that line the curve is allowed to sit on.">
-  <ParametricCurve
-    frames={dataProcessingFrames}
-    xAxisLabel="dephasing strength λ"
-    yAxisLabel="I(A:B′) (bits)"
-    ariaLabel="Quantum mutual information I(A:B') between qubit A and dephased qubit B', plotted against the dephasing strength lambda from 0 to 1, staying at or below the noiseless value of 2 bits and decreasing monotonically toward 1 bit"
-    referenceLines={[{ y: 2, label: "Noiseless I(A:B) = 2 bits" }]}
-  />
-</InteractiveSection>
+The inequality says $I(A:B')$ can never sit above the noiseless value of
+2 bits. Here is the whole curve.
 
-## Confusing Monotonicity With Entropy Increase
+<ParametricCurve
+  frames={dataProcessingFrames}
+  xAxisLabel="dephasing strength λ"
+  yAxisLabel="mutual information after dephasing (bits)"
+  caption="I(A:B′) for the Bell pair after dephasing B, from the eigenvalues above. It stays below 2 bits and stops at 1 bit, the classical correlation that dephasing cannot remove."
+  ariaLabel="Mutual information I(A:B') between qubit A and dephased qubit B', against the dephasing strength lambda from 0 to 1. It starts at 2 bits and falls steadily to 1 bit."
+  referenceLines={[{ y: 0, label: "" }, { y: 2, label: "noiseless, 2 bits" }, { y: 1, label: "1 bit" }]}
+/>
 
-<Callout type="warning">
+## Two ways to misapply the inequality
+
+<Callout type="mistake">
 **Confusing "channels can't increase distinguishability" with "channels
-can't increase entropy."** The theorem in this lesson is about
+can't increase entropy."** The theorem is about
 *relative* entropy between two states (or, via the corollary, mutual
 information between two systems), not the entropy $S(\rho)$ of a
 single state. $S(\rho)$ itself is **not** monotonic under a general
@@ -396,7 +392,7 @@ the *relative* quantity: how distinguishable two states, or how
 correlated two systems, remain.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Applying the mutual-information corollary to a channel that touches
 *both* $A$ and $B$.** The derivation above depends on
 $(\text{id}_A\otimes\mathcal N)(\rho_A\otimes\rho_B)=\rho_A\otimes\mathcal N(\rho_B)$
@@ -409,7 +405,7 @@ not apply; only the more general (and less immediately useful) raw
 monotonicity statement does.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Confirm from the theorem's equality condition (the reversibility
    condition stated in the theorem box above) that a **unitary** channel leaves
@@ -438,7 +434,10 @@ monotonicity statement does.
    and once with the channel $\mathcal R$ applied to the transformed pair,
 
    $$
-   S(\rho\|\sigma)=S\big(U^\dagger(U\rho U^\dagger)U\,\big\|\,U^\dagger(U\sigma U^\dagger)U\big)\leq S(U\rho U^\dagger\|U\sigma U^\dagger).
+   \begin{aligned}
+   S(\rho\|\sigma)&=S\big(U^\dagger(U\rho U^\dagger)U\,\big\|\,U^\dagger(U\sigma U^\dagger)U\big)\\
+   &\leq S(U\rho U^\dagger\|U\sigma U^\dagger).
+   \end{aligned}
    $$
 
    Two inequalities in opposite directions force equality. Any invertible
@@ -451,7 +450,11 @@ monotonicity statement does.
    of the trace removes every $U$:
 
    $$
-   \mathrm{Tr}\big(U\rho U^\dagger\log_2(U\sigma U^\dagger)\big)=\mathrm{Tr}\big(U\rho\log_2\sigma\,U^\dagger\big)=\mathrm{Tr}(\rho\log_2\sigma).
+   \begin{aligned}
+   &\mathrm{Tr}\big(U\rho U^\dagger\log_2(U\sigma U^\dagger)\big)\\
+   &=\mathrm{Tr}\big(U\rho\log_2\sigma\,U^\dagger\big)\\
+   &=\mathrm{Tr}(\rho\log_2\sigma).
+   \end{aligned}
    $$
 
    The physical reading is the cleanest of the three. Distinguishability is
@@ -461,12 +464,6 @@ monotonicity statement does.
    $\{U^\dagger E_iU\}$, which is an equally valid POVM. No experiment can
    tell the two situations apart, so no measure of distinguishability may
    either.
-
-   One thing not to over-read. The equality condition says "reversible on
-   this pair", which is weaker than "unitary". A badly lossy channel can
-   still saturate the inequality for a particular $\rho,\sigma$, provided
-   nothing that separated *those two* states was discarded. Saturation is
-   evidence about a pair, not a certificate that the channel is invertible.
 
    </details>
 
@@ -484,7 +481,10 @@ monotonicity statement does.
    $\lambda=0.6$ they are $0.7$ and $0.3$:
 
    $$
-   S(AB')=-0.7\log_20.7-0.3\log_20.3=0.360201+0.521090=0.881291,
+   \begin{aligned}
+   S(AB')&=-0.7\log_20.7-0.3\log_20.3\\
+   &=0.360201+0.521090=0.881291,
+   \end{aligned}
    $$
 
    $$
@@ -558,16 +558,6 @@ monotonicity statement does.
    the corollary simply does not apply to a channel that touches both
    halves.
 
-   The distinction worth carrying is that the *theorem* survives a joint
-   channel and the *corollary* does not. Monotonicity of relative entropy
-   holds for every CPTP map without exception. What the locality hypothesis
-   buys is the identification of both sides of that inequality with mutual
-   informations, which is what makes the abstract statement usable. This is
-   also why the LOCC and QKD applications insist so carefully that each
-   step is local: every one of them is an invocation of the corollary, and
-   a step that acted jointly would break the chain of reasoning rather than
-   merely weakening it.
-
    </details>
 
 <PracticeLinks problems={practiceProblems} />
@@ -576,27 +566,17 @@ monotonicity statement does.
 
 - Quantum relative entropy is monotonic under any physical (CPTP)
   channel, $S(\mathcal N(\rho)\|\mathcal N(\sigma))\leq S(\rho\|\sigma)$,
-  stated precisely and motivated physically here, with the full
-  proof explicitly cited (Nielsen & Chuang; Wilde) rather than
-  re-derived, since it needs operator-convexity machinery beyond this
-  platform's scope.
+  motivated physically above. The full proof is cited (Nielsen & Chuang;
+  Wilde), since it needs operator-convexity machinery beyond what we build
+  here.
 - Applied to $\rho_{AB}$ vs. $\rho_A\otimes\rho_B$ pushed through
   $\text{id}_A\otimes\mathcal N$, this yields the fully derived
   corollary $I(A:B)\geq I(A:B')$ for any Markov chain $A\to B\to B'$.
 - Verified numerically: dephasing one half of a Bell pair
   ($I(A:B)=2$ bits) drives $I(A:B')$ down monotonically to $1$ bit as
-  $\lambda\to1$, computed exactly via this platform's own
-  `dephasingChannel`, `partialTrace`, and `eigenvaluesHermitian2x2`,
-  never once violating the bound.
-- The same inequality is the quantitative backbone of LOCC entanglement
-  monotonicity, QKD eavesdropper-information bounds, and is the direct
-  quantum lift of the classical Data Processing Inequality.
-
-## Turning the Bound Into a Rate
-
-<NextDiscovery>
-  [Entanglement Distillation and Typical Subspaces](/lessons/quantum-mastery/quantum-shannon-theory/entanglement-distillation-and-typical-subspaces)
-  uses this exact monotonicity fact in the opposite direction:
-  asking how much *pure* entanglement can be recovered from many noisy
-  copies of a state, bounded by precisely the inequality proved here.
-</NextDiscovery>
+  $\lambda\to1$, computed exactly from the $2\times2$ eigenvalues
+  above, never once violating the bound.
+- The same inequality bounds how much a local operation on $B$ can
+  raise $I(A:B)$ (it cannot), enters QKD eavesdropper-information bounds,
+  and is the direct quantum lift of the classical Data Processing
+  Inequality.

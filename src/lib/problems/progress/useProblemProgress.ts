@@ -64,7 +64,17 @@ export function useProblemProgress(slug: string) {
     notify();
   }
 
-  return { progress, recordAttempt, revealHint, revealSolution } as const;
+  function overruleVerdict() {
+    getProgressStore().overruleVerdict(slug);
+    notify();
+  }
+
+  function clearReveals() {
+    getProgressStore().clearReveals(slug);
+    notify();
+  }
+
+  return { progress, recordAttempt, revealHint, revealSolution, overruleVerdict, clearReveals } as const;
 }
 
 /**

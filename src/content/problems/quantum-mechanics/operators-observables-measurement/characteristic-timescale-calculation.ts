@@ -14,16 +14,16 @@ export const characteristicTimescaleCalculation: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "An observable A has Delta A = 2 and |d<A>/dt| = 3. Find its characteristic evolution timescale Delta t_A.",
+    prompt: "An observable $A$ has $\\Delta A = 2$ and $|d\\langle A\\rangle/dt| = 3$. Find its characteristic evolution timescale $\\Delta t_A$.",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value: 0.666667,
     tolerance: 0.001,
-    incorrectFeedback: "Delta t_A = Delta A / |d<A>/dt| directly.",
+    incorrectFeedback: "$\\Delta t_A = \\Delta A / |d\\langle A\\rangle/dt|$ directly.",
     nearMisses: [
-      { value: 1.5, tolerance: 0.002, feedback: "That is the ratio the other way up. The timescale is the spread divided by the rate: how long the rate needs to move ⟨A⟩ by one spread." },
+      { value: 1.5, tolerance: 0.002, feedback: "That is the ratio the other way up. The timescale is the spread divided by the rate: how long the rate needs to move $\\langle A\\rangle$ by one spread." },
       { value: 6, feedback: "6 multiplies the two. A time comes from dividing a spread by a rate of change." },
     ],
   },

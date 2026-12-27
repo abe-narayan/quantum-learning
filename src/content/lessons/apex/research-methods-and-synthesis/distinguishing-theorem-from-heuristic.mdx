@@ -1,8 +1,9 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
+import { ClassificationFlowchart } from "@/components/visualizations/ClassificationFlowchart";
+import { ThresholdCurves } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/research-methods-and-synthesis/distinguishing-theorem-from-heuristic"
@@ -11,7 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Distinguishing Theorem from Heuristic",
   description:
-    "An explicit four-question checklist, built on a proven/conjectured/open framework, for classifying any quantum-computing claim as a theorem, a well-supported heuristic, a conjecture, or genuinely open, practiced on real results this platform already built.",
+    "Four questions that sort a claim into theorem, heuristic, conjecture or open problem.",
   course: "research-methods-and-synthesis",
   module: "distinguishing-theorem-from-heuristic",
   order: 2,
@@ -19,66 +20,56 @@ export const lessonMeta = {
   estimatedMinutes: 75,
   prerequisites: ["apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper", "apex/quantum-complexity-theory/capstone-what-we-know-and-dont"],
   objectives: [
-    "Build an explicit checklist for classifying a claim as a proven theorem, a numerically/empirically supported heuristic, or a conjecture, using specific real examples this platform's OWN courses already covered",
+    "Build an explicit checklist for classifying a claim as a proven theorem, a numerically/empirically supported heuristic, or a conjecture, using specific real examples from the earlier courses",
     "Explain why some important, widely-used quantum algorithms (e.g. QAOA's real-world performance) rest on heuristic/numerical evidence rather than proven worst-case guarantees, and why this doesn't make them worthless",
     "Practice applying the checklist to several specific claims, correctly classifying each and stating what additional evidence (if any) would be needed to upgrade a heuristic to a theorem",
   ],
   related: [
     {
       slug: "apex/quantum-complexity-theory/capstone-what-we-know-and-dont",
-      note: "That capstone built the proven/strongly-evidenced-conjecture/genuinely-open three-tier map specifically for complexity-class questions (P vs. NP, BQP vs. NP, random circuit sampling); this lesson takes the exact same three-way distinction, splits its middle tier into 'well-supported heuristic' and 'conjecture' (two different kinds of unproven-but-evidenced claim), and generalizes the whole thing into a checklist for any quantum-computing claim at all, not just complexity classes.",
+      note: "That capstone sorts complexity-class questions (P vs. NP, BQP vs. NP, random circuit sampling) into proven, strongly-evidenced conjecture and open. Here the middle tier splits into well-supported heuristic and conjecture, two kinds of unproven claim with evidence, and the checklist covers any quantum-computing claim.",
     },
   ],
 };
 
-<LessonHook eyebrow="Four confident sentences, three different truths">
-  Grover's algorithm cannot be beaten. QAOA finds near-optimal cuts.
-  Factoring has no efficient classical algorithm. Barren plateaus make
-  variational circuits untrainable. All four sound equally certain.
-  Exactly one is a proven theorem.
+<LessonHook>
+  Grover's algorithm cannot be beaten by any black-box quantum algorithm.
+  QAOA finds near-optimal Max-Cut solutions on the graphs it has been
+  benchmarked on. Factoring has no efficient classical algorithm. Barren
+  plateaus make variational circuits untrainable at scale. All four come
+  from earlier courses and all four sound equally certain, but only one is a
+  proven mathematical theorem as stated.
 </LessonHook>
 
-## Four Claims That Sound Alike
+## Which of these four claims has been proven?
 
-Four claims, all real, all built in earlier courses. Grover's algorithm
-cannot be beaten by any black-box quantum algorithm. QAOA finds
-near-optimal Max-Cut solutions on real, practically-sized graphs.
-Factoring has no efficient classical algorithm. Barren plateaus make
-variational circuits untrainable at scale. Each sounds like the same
-kind of statement: confident, technical, stated by experts. Only one is
-a proven mathematical theorem.
+Public discussion of quantum computing often blurs which one, and why. A
+heuristic gets reported as a theorem, a conjecture gets reported as settled fact, or,
+just as damaging in the other direction, a useful heuristic gets dismissed
+as worthless because it lacks a proof. [How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
+warned that a numerical experiment and a proven bound are different kinds
+of evidence. The checklist below sharpens that warning into four questions
+you can ask of any single sentence.
 
-Knowing which one, and why, is not a pedantic footnote. It marks the
-single most common place where public discussion of quantum computing
-goes wrong. A heuristic gets reported as a theorem. A conjecture gets
-reported as settled fact. Or, just as damaging in the other direction,
-a useful heuristic gets dismissed as worthless because it lacks a
-proof. The previous lesson warned that a numerical experiment and a
-proven bound are different kinds of evidence; this lesson turns that
-warning into a usable tool. What follows is a checklist precise enough
-to apply to a specific sentence, then a full run of it on results you
-have already checked yourself.
-
-Commit to an answer before reading the checklist. The value of the
-exercise is in noticing which way your instinct pulls, not in scoring.
+Pick an answer before you read the checklist.
 
 <PredictBeforeReveal
-  question="Of the four claims above (Grover's algorithm cannot be beaten; QAOA finds near-optimal cuts on practical instances; factoring has no efficient classical algorithm; barren plateaus make variational circuits untrainable), which one is a proven mathematical theorem as stated?"
+  question="Of the four claims above (Grover's algorithm cannot be beaten; QAOA finds near-optimal cuts on benchmarked instances; factoring has no efficient classical algorithm; barren plateaus make variational circuits untrainable), which one is a proven mathematical theorem as stated?"
   options={[
     { label: "Grover's algorithm cannot be beaten", value: "grover" },
-    { label: "QAOA finds near-optimal cuts on practical instances", value: "qaoa" },
+    { label: "QAOA finds near-optimal cuts on benchmarked instances", value: "qaoa" },
     { label: "Factoring has no efficient classical algorithm", value: "factoring" },
     { label: "Barren plateaus make variational circuits untrainable", value: "plateaus" },
   ]}
   correctValue="grover"
-  explanation="Grover, and even that one carries a scope clause worth stating: the Θ(√N) bound is proven in the black-box query model, not against classical algorithms that get to inspect the problem's structure. QAOA's practical performance is evaluated empirically. Factoring's classical hardness is a conjecture with decades of failed attacks behind it and no proof. Barren plateaus split in two: the zero-mean gradient is an unconditional theorem, the variance decay is a theorem for a stated ansatz class, and the unscoped sentence above is neither. Sections (a) through (d) below run the checklist on each."
+  explanation="Grover, and even that one carries a scope clause worth stating: the $\Theta(\sqrt{N})$ bound is proven in the black-box query model, not against classical algorithms that get to inspect the problem's structure. QAOA's performance is evaluated empirically. Factoring's classical hardness is a conjecture with decades of failed attacks behind it and no proof. Barren plateaus split in two: the zero-mean gradient is a theorem for uniform independent initialization, the variance decay is a theorem for stated ansatz classes, and the unscoped sentence above is neither."
 />
 
-## The Checklist: Operationalizing Proven / Evidenced / Open
+## The four-question checklist
 
 The Quantum Complexity Theory capstone sorted every result in that
 course into three tiers: **proven theorems**, **strongly-evidenced
-conjectures**, and **genuinely open questions**. That framework was
+conjectures**, and **open questions**. That framework was
 built for one narrow kind of claim: statements about complexity
 classes. The checklist below is the same three-way epistemic
 distinction, generalized to *any* quantum-computing claim, with the
@@ -108,93 +99,94 @@ questions **in order**, stopping at the first "yes":
    strongly, but not proven and not (yet) backed by the kind of broad
    empirical sweep that would make it a heuristic finding instead.
 4. **None of the above?** No decisive proof, no broad numerical sweep,
-   no strong motivating argument either way: **Genuinely open.**
+   no strong motivating argument either way: **Open.**
 
 Then, whichever tier the claim landed in, ask one more question every
 time: **what specific additional result would move this claim up a
 tier?** A vague "more research" does not count as an answer. A precise
 classification names a concrete target (a general proof, a benchmark
 across a stated instance class, a restricted-case theorem extended to
-the general case); a vague gesture at uncertainty does not.
+the general case).
 
 </DefinitionBox>
 
-Tier 2 (heuristic) and Tier 3 (conjecture) both sit inside what the
-complexity capstone called "strongly-evidenced conjecture": this
-lesson's split exists because *how* a claim is evidenced changes what
-would settle it. A heuristic algorithm's performance claim is normally
+Heuristic and conjecture both sit inside what the complexity capstone
+called "strongly-evidenced conjecture". They are split here because *how*
+a claim is evidenced changes what would settle it. A heuristic algorithm's performance claim is normally
 upgraded by a proof of a matching worst-case bound; a conjecture like
 factoring's classical hardness is normally upgraded by an unconditional
 lower bound. Different target, different research program, same
 underlying "not yet proven" status.
 
-## Worked Examples: Four Claims, Four Verdicts
-
-Four claims, four different answers to the checklist, all drawn directly
-from real results built earlier in this curriculum.
+## Four worked classifications
 
 ### (a) Grover's algorithm's optimality: Theorem
 
 **The claim:** No black-box quantum algorithm can search an unsorted
-list of size $N$ in fewer than $\Theta(\sqrt N)$ queries: Grover's
-algorithm is optimal, not merely good.
+list of size $N$ in fewer than $\Theta(\sqrt N)$ queries, so Grover's
+algorithm is optimal.
 
-**Checklist:** Question 1: yes. Two separate, complete, checkable
-mathematical arguments establish the bound, the adversary method and
-the polynomial method, each sufficient on its own. Tier 1 evidence
-does not get much stronger than a theorem proved twice.
+**Checklist:** Question 1: yes. The adversary method and the polynomial
+method each give a complete, checkable proof of the bound.
 
-<TheoremBox title="Grover optimality, doubly proven" provenance="cited">
+<TheoremBox title="Grover optimality, proven twice" provenance="cited">
 
 Grover's $\Theta(\sqrt N)$ query complexity is proven optimal in the
 black-box model by two independent techniques: the adversary method and
 the polynomial method (Query Complexity and Lower Bounds; restated in the
-Quantum Complexity Theory capstone). No future algorithmic cleverness
-can beat this bound in that model. The question is closed.
+Quantum Complexity Theory capstone).
 
+<TheoremNote>
+
+No algorithm, however clever, can
+beat this bound in that model.
+
+</TheoremNote>
 </TheoremBox>
 
-**What would move it up a tier:** Nothing. It is already Tier 1, the
+**What would move it up a tier:** Nothing. It is already a theorem, the
 ceiling of the checklist. (The open question nearby is different:
 whether query-complexity techniques like these can be extended to
 *unconditional circuit-complexity* separations outside the black-box
-model. On its own checklist that question lands at the bottom, and the
-capstone lists it as open.)
+model. Run through the checklist, that question lands at the bottom, and
+the capstone lists it as open.)
 
-### (b) QAOA's real-world performance: mostly heuristic
+### (b) QAOA's benchmarked performance: mostly heuristic
 
-**The claim:** QAOA finds near-optimal solutions to large, practically
-relevant Max-Cut instances.
+**The claim:** QAOA finds near-optimal solutions to the small Max-Cut
+instances it has been benchmarked on.
 
 **Checklist:** Question 1: no general proof exists for this claim as
 stated, and the QAOA lessons themselves say so. QAOA and Combinatorial
 Optimization warns against assuming QAOA always finds the exact maximum
 cut, and the worked Max-Cut example is plain that how the approximation
-ratio improves with circuit depth $p$, and whether it can be pushed
-arbitrarily close to $1$ for hard instances, is an open, actively
-studied question. The two worked examples there (a single edge and a
-3-node triangle, both solved by grid search and checked against
-`bruteForceMaxCut`) demonstrate the *mechanism* on tiny, fully
+ratio improves with circuit depth $p$ on hard instances is an open,
+actively studied question. (The original paper shows that the best
+achievable ratio tends to $1$ as $p\to\infty$ on any fixed graph; what
+nobody knows is how large $p$ must be as the graphs grow.) The two worked examples there (a single edge and a
+3-node triangle, both solved by grid search and checked against a
+brute-force maximum cut) demonstrate the *mechanism* on tiny, fully
 checkable instances, not a general performance guarantee, and that
 lesson warns against assuming its near-100% result generalizes to
 larger, harder graphs.
 
-Question 2: yes, at the level of the broader field. QAOA's approximation
-ratio on large, practically-sized instances is evaluated the way most
-heuristic algorithms are evaluated anywhere in computer science: by
-benchmarking across many problem instances and circuit depths, not by a
-matching general proof.
+Question 2: yes, at the level of the broader field. On small graphs,
+QAOA's approximation ratio is evaluated the way most heuristic
+algorithms are evaluated anywhere in computer science: by benchmarking
+across many problem instances and circuit depths, not by a matching
+general proof.
 
-Question 3 is worth a beat, though, because this claim is mixed rather
-than purely heuristic. The *original* QAOA construction (Farhi,
-Goldstone & Gutmann 2014) does carry a proven guarantee:
-a specific worst-case approximation ratio for $p=1$ QAOA on a specific
-restricted graph class (3-regular graphs). That is a Tier 1 result for
-one $p$ and one instance family, not for "large,
-practically relevant instances" in general, which is the claim under
-evaluation here. This restricted-case-versus-general-case gap is the
-one How to Read a Quantum Computing Paper's worked example was built
-to catch.
+The claim needs a closer look, because it is mixed rather than purely
+heuristic. The *original* QAOA construction (Farhi, Goldstone & Gutmann
+2014) does carry a proven guarantee: a specific worst-case approximation
+ratio for $p=1$ QAOA on a specific restricted graph class (3-regular
+graphs). That is a theorem for one $p$ and one instance family, and the
+ratio it guarantees is about $0.69$, well short of near-optimal. Headlines
+also stretch the sentence the other way, to "large, practically relevant
+instances". No sweep at that scale shows near-optimal cuts, so that
+version stops at Question 3: a Conjecture at best. This
+restricted-case-versus-general-case gap is the kind that the worked example
+in How to Read a Quantum Computing Paper showed.
 
 <ResearchConnection
   title="QAOA's original worst-case approximation guarantee"
@@ -203,27 +195,27 @@ to catch.
 >
   The construction that introduced QAOA proves a specific worst-case
   approximation ratio for $p=1$ QAOA, but only on a restricted graph
-  class: 3-regular graphs. It is a real Tier 1 theorem for that scope,
-  not a general performance guarantee for the large, practical instances
-  a headline claim usually means.
+  class: 3-regular graphs. The theorem holds for that scope only and gives
+  no general performance guarantee for the large, practical instances a
+  headline claim usually means.
 </ResearchConnection>
 
-**Classification:** Tier 2, heuristic/empirical, for the claim as stated
-("real-world performance on large, practical instances"), sitting
-alongside a narrower Tier 1 result for the $p=1$, restricted-graph-class
-special case.
+**Classification:** Heuristic/empirical, for the claim as stated
+(performance on the instances actually benchmarked), sitting alongside a
+narrower theorem for the $p=1$, restricted-graph-class special case. The
+extrapolation to large, practical instances is only a conjecture.
 
 **What would move it up a tier:** A proof of a matching worst-case
 approximation-ratio bound for QAOA at general depth $p$, on the actual
 instance classes practitioners care about: not a restricted graph
 family, and not limited to $p=1$. This is active research, and
-its difficulty is why the claim currently sits at Tier 2, not Tier 1.
+its difficulty is why the claim is currently a heuristic, not a theorem.
 
 ### (c) Factoring's classical hardness: Conjecture
 
 **The claim:** No efficient (polynomial-time) classical algorithm exists
 for integer factoring: the assumption underlying RSA's security and the
-real significance of Shor's algorithm.
+significance of Shor's algorithm.
 
 **Checklist:** Question 1: no proof exists; nobody has an unconditional
 lower bound ruling out a fast classical factoring algorithm. Question 2:
@@ -231,11 +223,11 @@ no. This isn't a broad-numerical-sweep kind of claim; there is no
 "benchmark" that would even make sense here. Question 3: yes. The
 evidence is decades of attempted classical attacks, none successful,
 reinforced by factoring's structural relationship to other believed-hard
-number-theoretic problems. That is motivated evidence.
-It is not a proof.
+number-theoretic problems. That is motivated evidence, short of a proof.
 
-**Classification:** Tier 3, conjecture. This matches the capstone's own
-classification, carried over unchanged, since the claim is a pure
+**Classification:** Conjecture. The complexity capstone files this claim
+as a strongly-evidenced conjecture, which is the same verdict reached
+here with its middle tier split in two. The claim is a pure
 complexity-theoretic belief statement, not an algorithm's performance
 claim.
 
@@ -252,23 +244,25 @@ evidence, just not proof).
 **The claim:** "Variational quantum circuits become untrainable as the
 number of qubits grows: their gradients vanish."
 
-This one does not have a single answer, and pulling it apart is the
-point. Barren Plateaus and Variational Trainability actually proves two
-separate results with two separate epistemic statuses:
+This one has no single answer. Barren Plateaus and Variational
+Trainability proves two separate results with two separate epistemic
+statuses:
 
 - **The gradient's mean is exactly zero.** The lesson derives this
-  fully, in closed form, for *any* joint distribution of the other
-  parameters, at every circuit depth and every qubit count. Checklist
-  Question 1: yes, unconditionally. **Theorem.**
+  fully, in closed form, for a parameter drawn uniformly over a full
+  period and independently of the others (whose joint distribution can be
+  anything), at every circuit depth and every qubit count. Checklist
+  Question 1: yes, for that initialization. **Theorem.**
 - **The gradient's *variance* vanishes exponentially in qubit count.**
-  This is the actual barren-plateau phenomenon, and its scope is part
-  of the statement: it holds for sufficiently deep, sufficiently random
-  ansätze and global cost functions, proved via concentration of
-  measure (Lévy's lemma, cited to McClean, Boixo, Smelyanskiy, Babbush
-  & Neven 2018). A rigorous proof for that ansatz class, not for
-  every possible variational circuit design. Checklist Question 1: yes,
-  *for a restricted class of circuits*. A proven theorem with a stated
-  scope, not a universal one.
+  This is the barren-plateau phenomenon itself, and its scope is part of
+  the statement. McClean, Boixo, Smelyanskiy, Babbush and Neven (2018)
+  prove it, by concentration of measure, for circuits deep and random
+  enough to approximate a unitary 2-design, whether the cost is local or
+  global. Cerezo and coauthors (2021) prove that a *global* cost
+  plateaus even in shallow circuits built from random local blocks.
+  Neither result covers every variational circuit design. Checklist
+  Question 1: yes, *for stated classes of circuits and costs*. It is a
+  proven theorem with a stated scope, short of a universal one.
 
 The lesson's own numerical verification (scaling a real ansatz from
 $n=2$ to $6$ qubits, $300$ samples per size, a seeded deterministic
@@ -276,34 +270,32 @@ generator) is Question-2-shaped supporting evidence that the scoped
 theorem holds up in practice. The numerics also get messy in an
 instructive place: at *insufficient* circuit depth, the measured
 variance at $n=2\to3$ *increased* before decreasing. A reproducible
-wrinkle like that is what separates an honest numerical check from a
+wrinkle like that is what separates a numerical check from a
 cherry-picked one.
 
-**Classification:** Tier 1 (zero-mean gradient, unconditionally) **plus**
-Tier 1-for-a-restricted-class (vanishing variance, for sufficiently
-deep/random ansätze and global costs), reinforced by Tier-2-style direct
-numerical confirmation. The claim that goes wrong is the *unscoped*
+**Classification:** Theorem (zero-mean gradient, for uniform independent
+initialization) **plus** theorem for restricted classes (vanishing
+variance, for 2-design-deep random ansätze, or for global costs even at
+shallow depth), reinforced by direct numerical
+confirmation of the heuristic kind. The claim that goes wrong is the *unscoped*
 version, "variational circuits are always untrainable at scale". That
-same lesson's second Common Mistakes callout flags it directly:
+same lesson's second common mistake flags it directly:
 shallower, problem-tailored ansätze and *local* cost functions are
 partially effective mitigations. The unscoped claim overclaims a
 narrower proven result, the same way an unqualified "exponential
 speedup" can overclaim an oracle-model theorem.
 
 **What would move the restricted-class result up to fully general:**
-Nothing can. A circuit that is *not* deep and expressive enough to
-approximate Haar-randomness, or a *local* rather than global cost
-function, falls outside the proven theorem's own hypotheses.
-"Generalizing" it further isn't a missing proof so much as a different
-(and, for many ansätze, false) claim.
+Nothing can. A shallow circuit with a *local* cost function falls outside
+both theorems' hypotheses, and Cerezo and coauthors show that for their
+layered ansatz at depth $O(\log n)$ the variance falls only polynomially.
+Generalizing the plateau to every circuit would mean proving a false
+claim.
 
-### Practice Round: Classify Four More Claims
-
-Same checklist, four new claims, drawn again from the curriculum's own
-content.
+### Practice: classify four more claims
 
 **Practice claim 1: "The surface code's threshold is approximately
-1%."** Full walkthrough:
+1%."**
 
 - **Step 1, what was actually shown:** Decoding Surface Codes reports a
   well-established empirical and theoretical relationship between
@@ -317,40 +309,50 @@ content.
   decoder equally. A single clean percent-level number is not what any
   proof delivers.
 - **Step 3, Question 2: is there strong numerical evidence?** Yes:
-  simulation and experiment on real surface-code patches, estimating
-  the threshold for a specific noise model and decoder.
+  circuit-level simulations of surface-code patches, estimating the
+  threshold for a specific noise model and decoder.
 - **Step 4, is there *also* real theory underneath it?** Yes, and it
-  deserves to be separated out. The *scaling law's shape*,
-  $p_L\sim A(p/p_{th})^{(d+1)/2}$, is tied to a phase-transition
-  argument (the Nishimori point of a random-bond Ising model, Dennis,
-  Kitaev, Landahl & Preskill 2002). That is citable theory, but
-  it proves the *functional form* of the suppression, not the specific
-  $\sim1\%$ numerical value for any given decoder and noise model.
+  deserves to be separated out. Dennis, Kitaev, Landahl and Preskill
+  (2002) show that a nonzero threshold exists, and for simple noise
+  models with optimal decoding they identify it with a phase transition
+  in a statistical-mechanics model (the Nishimori point of a random-bond
+  Ising model when syndromes are measured perfectly). That theory says
+  what a threshold *is*; it does not deliver the $\sim1\%$ value for
+  circuit-level noise and a practical decoder. The familiar form
+  $p_L\approx A(p/p_{th})^{(d+1)/2}$ is a different thing again: the
+  exponent comes from counting the fewest errors that can fool the
+  decoder, and the formula as a whole is an empirical fit to
+  simulations.
 
   <ResearchConnection
-    title="The surface-code threshold's scaling law"
+    title="The surface-code threshold as a phase transition"
     source="Dennis, Kitaev, Landahl & Preskill (2002)"
     url="https://arxiv.org/abs/quant-ph/0110143"
   >
-    Ties the logical-error suppression $p_L\sim A(p/p_{th})^{(d+1)/2}$ to
-    a phase-transition argument at the Nishimori point of a random-bond
-    Ising model. Real, citable theory for the *shape* of the curve; it
-    does not by itself pin down the specific $\sim 1\%$ numerical
-    threshold for any particular decoder and noise model.
+    Shows that a nonzero accuracy threshold exists and maps it onto an
+    order-disorder phase transition in a statistical-mechanics model.
+    Real, citable theory for *what* the threshold is; it does not by
+    itself give the $\sim 1\%$ figure quoted for circuit-level noise.
   </ResearchConnection>
-- **Step 5, classification:** Tier 2, heuristic/empirical, for the
+- **Step 5, classification:** Heuristic/empirical, for the
   specific $\sim1\%$ figure: a well-supported, decoder-specific
-  numerical estimate, resting on (but not equal to) a proven theoretical
-  scaling law.
+  numerical estimate, resting on (but not equal to) a proof that a
+  threshold exists.
 - **Step 6, what would move it up a tier:** An analytic derivation of
   the *exact* threshold value for a fully specified decoder and noise
   model, from first principles rather than from simulation. That is a
-  much harder target than proving the scaling law's shape, which is
+  much harder target than proving that a threshold exists, which is
   already done.
 
+Below is the fitted form of the suppression law, drawn for distances 3, 5
+and 7. Drag $p$ across the point where the curves cross and watch what a
+larger distance does on each side.
+
+<ThresholdCurves />
+
 **Practice claim 2: "Random circuit sampling is classically hard."**
-Already classified in full by the Quantum Complexity Theory capstone:
-Tier 3, conjecture. A citable theoretical basis (the
+The Quantum Complexity Theory capstone already classifies it as a
+strongly-evidenced conjecture, which is a conjecture here. A citable theoretical basis (the
 polynomial-hierarchy-collapse argument) provides Question-3-style
 motivated evidence, but that basis itself rests on an unproven, if
 widely believed, assumption, so the claim never reaches Question 1.
@@ -358,8 +360,10 @@ widely believed, assumption, so the claim never reaches Question 1.
 **Practice claim 3: "Below a constant physical error rate, concatenated
 quantum error correction drives logical error arbitrarily close to
 zero."** The Threshold Theorem proves this outright: independently
-established by Shor, Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek and
-others via the concatenation recursion $p_{k+1}\approx cp_k^2$, unrolled
+established by Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek and others,
+building on Shor's fault-tolerant constructions (whose own 1996 bound
+still needed error rates that shrink with circuit size), via the
+concatenation recursion $p_{k+1}\approx cp_k^2$, unrolled
 to a double-exponential collapse below threshold. Question 1: yes.
 **Theorem.** (Contrast this with practice claim 1: *that* a threshold
 exists and *what happens* on either side of it is proven; *where,
@@ -370,178 +374,64 @@ the separate, heuristic question.)
 solve NP-complete problems in polynomial time" (i.e., $\mathsf{NP}
 \subseteq\mathsf{BQP}$).** Question 1: no proof either way. Question 2:
 no broad numerical sweep would even settle a question about worst-case
-asymptotic complexity. Question 3 is the interesting part: there isn't
-a strong *motivated* argument for this claim, either. If anything, the
-field's evidence (Grover's proven optimality, BBBV, the adversary- and
-polynomial-method lower bounds) points the other way, in the black-box
-model. But that evidence is scoped to black-box query complexity, and
-once explicitly-given, structured instances are considered, the
-capstone's verdict holds: not even a strong heuristic argument points
-either way. **Genuinely open**, and open in the specific sense of "no
-decisive evidence in either direction for the general, structured
-setting," not "open because nobody has looked."
+asymptotic complexity. For Question 3, the motivated evidence (Grover's
+proven optimality, BBBV, the adversary- and polynomial-method lower
+bounds) points *against* the claim. It is scoped to black-box query
+complexity, so it proves nothing about explicitly-given, structured
+instances, which is the shape of evidence Question 3 describes. The
+sentence as worded therefore earns no tier in its favor. What the checklist files is its negation,
+$\mathsf{NP}\not\subseteq\mathsf{BQP}$, as a **Conjecture**, the same
+verdict the complexity capstone reached. (The capstone's "no argument
+either way" remark is about the converse, whether
+$\mathsf{BQP}\subseteq\mathsf{NP}$, which it lists as open.)
 
-## The Classification Flowchart
+## The checklist as a decision tree
 
-<ScrollableFigure label="Flowchart classifying a claim as theorem, heuristic, conjecture, or genuinely open" className="my-8">
-<svg viewBox="0 0 760 580" width="760" height="580" role="img" aria-label="A flowchart classifying a quantum-computing claim. Start: a specific, precisely-stated claim. Question 1: is there a complete, checkable mathematical proof? If yes, branch right to THEOREM, containing Grover's optimality, the threshold theorem's existence, the barren-plateau zero-mean gradient, and the barren-plateau variance decay for its stated ansatz class. If no, continue down to Question 2: is there strong numerical or simulation evidence across many cases without a general proof? If yes, branch right to HEURISTIC, containing QAOA's real-world performance and the surface code's numerically estimated threshold. If no, continue down to Question 3: is there a plausible, motivated argument with some real evidence but unverified in the general setting? If yes, branch right to CONJECTURE, containing factoring's classical hardness and random circuit sampling's classical hardness. If no, fall through to GENUINELY OPEN, containing whether NP is a subset of BQP. A dashed footer box below notes that at every tier, the same follow-up question applies: what specific additional result would move this claim up a tier?">
-  <rect x="180" y="10" width="220" height="40" rx="20" className="fill-surface stroke-foreground/40" strokeWidth="1.5" />
-  <text x="290" y="35" textAnchor="middle" className="fill-foreground text-[11px] font-semibold">A specific, precisely-stated claim</text>
+<ClassificationFlowchart />
 
-  <text x="290" y="70" textAnchor="middle" className="fill-muted-foreground text-[14px]">&#8595;</text>
+## Are unproven results still useful?
 
-  <rect x="90" y="76" width="400" height="74" rx="10" className="fill-surface stroke-border" strokeWidth="1.5" />
-  <text x="290" y="104" textAnchor="middle" className="fill-foreground text-[12px] font-medium">Q1: Is there a complete, checkable</text>
-  <text x="290" y="124" textAnchor="middle" className="fill-foreground text-[12px] font-medium">mathematical proof of the claim?</text>
-
-  <text x="525" y="105" textAnchor="middle" className="fill-brand text-[10px] font-semibold">YES</text>
-  <text x="525" y="122" textAnchor="middle" className="fill-muted-foreground text-[14px]">&#8594;</text>
-  <rect x="560" y="97" width="150" height="42" rx="8" className="fill-brand/10 stroke-brand" strokeWidth="1.5" />
-  <text x="635" y="123" textAnchor="middle" className="fill-brand text-[13px] font-semibold">THEOREM</text>
-
-  <text x="303" y="164" className="fill-muted-foreground text-[10px] font-semibold">NO</text>
-  <text x="290" y="172" textAnchor="middle" className="fill-muted-foreground text-[14px]">&#8595;</text>
-
-  <rect x="90" y="180" width="400" height="84" rx="10" className="fill-surface stroke-border" strokeWidth="1.5" />
-  <text x="290" y="206" textAnchor="middle" className="fill-foreground text-[12px] font-medium">Q2: Strong numerical/simulation</text>
-  <text x="290" y="224" textAnchor="middle" className="fill-foreground text-[12px] font-medium">evidence across many cases,</text>
-  <text x="290" y="242" textAnchor="middle" className="fill-foreground text-[12px] font-medium">without a matching general proof?</text>
-
-  <text x="525" y="211" textAnchor="middle" className="fill-accent text-[10px] font-semibold">YES</text>
-  <text x="525" y="228" textAnchor="middle" className="fill-muted-foreground text-[14px]">&#8594;</text>
-  <rect x="560" y="201" width="150" height="42" rx="8" className="fill-accent/10 stroke-accent" strokeWidth="1.5" />
-  <text x="635" y="227" textAnchor="middle" className="fill-accent text-[13px] font-semibold">HEURISTIC</text>
-
-  <text x="303" y="278" className="fill-muted-foreground text-[10px] font-semibold">NO</text>
-  <text x="290" y="286" textAnchor="middle" className="fill-muted-foreground text-[14px]">&#8595;</text>
-
-  <rect x="90" y="296" width="400" height="94" rx="10" className="fill-surface stroke-border" strokeWidth="1.5" />
-  <text x="290" y="322" textAnchor="middle" className="fill-foreground text-[12px] font-medium">Q3: A plausible, motivated argument</text>
-  <text x="290" y="340" textAnchor="middle" className="fill-foreground text-[12px] font-medium">with some real evidence, but</text>
-  <text x="290" y="358" textAnchor="middle" className="fill-foreground text-[12px] font-medium">unverified in the general setting?</text>
-
-  <text x="525" y="335" textAnchor="middle" className="fill-warning text-[10px] font-semibold">YES</text>
-  <text x="525" y="352" textAnchor="middle" className="fill-muted-foreground text-[14px]">&#8594;</text>
-  <rect x="560" y="322" width="150" height="42" rx="8" className="fill-warning/10 stroke-warning" strokeWidth="1.5" />
-  <text x="635" y="348" textAnchor="middle" className="fill-warning text-[12px] font-semibold">CONJECTURE</text>
-
-  <text x="303" y="404" className="fill-muted-foreground text-[10px] font-semibold">NO</text>
-  <text x="290" y="412" textAnchor="middle" className="fill-muted-foreground text-[14px]">&#8595;</text>
-
-  <rect x="190" y="422" width="200" height="48" rx="10" className="fill-surface-muted stroke-border" strokeWidth="1.5" />
-  <text x="290" y="451" textAnchor="middle" className="fill-muted-foreground text-[12px] font-semibold">GENUINELY OPEN</text>
-
-  <rect x="40" y="494" width="680" height="70" rx="10" className="fill-none stroke-border" strokeWidth="1.5" strokeDasharray="6 5" />
-  <text x="380" y="521" textAnchor="middle" className="fill-muted-foreground text-[11px] font-medium">Whichever tier you land in, always ask Q4: what specific new result (a general proof,</text>
-  <text x="380" y="540" textAnchor="middle" className="fill-muted-foreground text-[11px] font-medium">a broader benchmark, a restricted-case theorem extended further) would move it up a tier?</text>
-</svg>
-</ScrollableFigure>
-
-<div className="not-prose my-8 grid gap-4 rounded-panel border border-border bg-surface-muted/40 p-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div className="rounded-(--radius-tight) border border-brand/40 bg-brand/5 p-4">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Theorem</p>
-    <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground">
-      <li>Grover's Θ(√N) optimality, proved twice (a)</li>
-      <li>Threshold theorem: p_th &gt; 0 exists, drives error → 0 below it</li>
-      <li>Zero-mean parameter-shift gradient, any depth/qubit count (d)</li>
-      <li>Barren-plateau variance decay, for sufficiently deep random ansätze and global costs (d)</li>
-    </ul>
-  </div>
-  <div className="rounded-(--radius-tight) border border-accent/40 bg-accent/5 p-4">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Heuristic / empirical</p>
-    <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground">
-      <li>QAOA's real-world approximation ratio on large instances (b)</li>
-      <li>Surface code's numerically-estimated ~1% threshold</li>
-    </ul>
-  </div>
-  <div className="rounded-(--radius-tight) border border-warning/40 bg-warning/5 p-4">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-warning">Conjecture</p>
-    <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground">
-      <li>Factoring has no efficient classical algorithm (c)</li>
-      <li>Random circuit sampling is classically hard (polynomial-hierarchy argument)</li>
-    </ul>
-  </div>
-  <div className="rounded-(--radius-tight) border border-border bg-surface-muted/60 p-4">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Genuinely open</p>
-    <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground">
-      <li>Is NP ⊆ BQP?</li>
-      <li>Ceiling on quantum advantage for practically useful problems</li>
-    </ul>
-  </div>
-</div>
-
-## Unproven Is Not Untrustworthy
-
-<InsightBlock>
-  "Not yet proven" and "not worth trusting" are entirely different
-  claims: a well-supported heuristic sits in the same respectable
-  company as simulated annealing and industrial SAT solvers, not in some
-  lesser category invented for quantum algorithms.
-</InsightBlock>
-
-Being unable to tell "proven" from "well-supported heuristic" from
-"hopeful conjecture" is one of the most common sources of confusion and
-overclaiming in how quantum computing results get reported. A headline
-says "proven," a press release says "breakthrough," and a casual reader
-has no tool for asking which of this lesson's four tiers the underlying
-claim occupies. Worse, the confusion runs in both directions. Treating
-a heuristic as a theorem overclaims it. Treating a heuristic as
-*worthless because it isn't a theorem* is its own serious error, and
-the one this lesson's QAOA example was chosen to correct. Heuristic
-algorithms with strong empirical support but no general worst-case
-proof are not a quantum-computing quirk; they are one of the most
-common and useful categories in *all* of computer science. Simulated
-annealing has driven real optimization results for decades with no
+A headline says "proven," a press release says "breakthrough," and a casual
+reader has no tool for asking which of the four categories the underlying
+claim occupies. Confusing "proven" with "well-supported heuristic" or
+"hopeful conjecture" is one of the most common sources of overclaiming in
+how quantum computing results get reported, and it runs in both directions.
+Treating a heuristic as a theorem overclaims it. Treating a heuristic as
+*worthless because it isn't a theorem* is its own serious error. Heuristic
+algorithms with strong empirical support but no general worst-case proof are
+one of the most common and useful categories in *all* of computer science.
+Simulated annealing has driven real optimization results for decades with no
 general convergence-rate guarantee for hard instances. Many of the SAT
-solvers used in real industrial verification pipelines have no proven
-polynomial bound on worst-case runtime and are used anyway, constantly,
-because they work extremely well on the instances that actually show up
-in practice. QAOA sits in that company, not in some lesser category
-invented for quantum algorithms specifically.
+solvers used in industrial verification pipelines have no proven polynomial
+bound on worst-case runtime and are used anyway, constantly, because they
+work extremely well on the instances that show up in practice. QAOA sits in
+that company.
 
-None of this skill is specific to quantum computing, either. Proof,
-broad empirical support, motivated-but-unverified belief, or open: the
-same four questions evaluate *any* technical claim you will ever
-encounter, inside or outside this field. A machine-learning paper's
-benchmark numbers, a medical study's effect size, an economic model's
-prediction, all classify the same way. Quantum computing is simply
-where you practiced, on results precise and well-documented enough to
-classify with confidence.
-
-## Collapsing the Tiers Into One Word
-
-<Callout type="note">
+<Callout type="mistake">
 **Reporting a well-supported heuristic as a proven theorem.** "QAOA
 solves Max-Cut" and "Grover's algorithm is provably optimal" are not the
 same kind of sentence, even though both sound equally confident. Before
-repeating either claim, ask this lesson's Question 1: is there an actual
-proof, or is the confidence coming from broad numerical support instead?
+repeating either claim, ask Question 1: is there a proof, or is the
+confidence coming from broad numerical support?
 </Callout>
 
-<Callout type="note">
-**Dismissing a heuristic as unscientific or worthless because it isn't a
-proven theorem.** QAOA's lack of a general worst-case guarantee places
-it in the same epistemic category as simulated annealing and most
-practical SAT solvers: useful, extensively studied, and completely
-normal for a heuristic algorithm to be. "Not yet proven" and "not worth
-studying" are entirely different claims, and conflating them is the
-mirror image of the first mistake above.
-</Callout>
+The same four questions apply to any technical claim, inside or outside this
+field: a machine-learning paper's benchmark numbers, a medical study's
+effect size, an economic model's prediction.
 
-## Practice Questions
+## Practice questions
 
 1. Consider these two related claims about the same computational
    problem: "Shor's algorithm factors an $n$-bit integer using
    $O(n^3)$-scale quantum gates" and "no efficient classical algorithm
-   for factoring exists." Run this lesson's four-question checklist on
-   each separately, and explain why they land in different tiers even
+   for factoring exists." Run the four-question checklist on each
+   separately, and explain why they land in different tiers even
    though both describe the exact same problem.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Tier 1 and Tier 3, and the gap between them is the whole reason this
-   checklist exists.
+   The first is a theorem and the second a conjecture.
 
    **Claim 1: Shor's gate count. Theorem.** Question 1 is answered yes
    immediately. The algorithm is a construction: modular exponentiation
@@ -551,19 +441,17 @@ mirror image of the first mistake above.
    claim is measured or extrapolated; the count comes from adding up the
    circuit. The checklist stops at Question 1.
 
-   One precision worth attaching, since it is the kind of clause this
-   lesson exists to notice. The exponent is implementation-dependent:
+   One clause to attach. The exponent is implementation-dependent:
    $O(n^3)$ assumes schoolbook modular multiplication, and faster
-   multiplication algorithms improve it, while nearest-neighbour
+   multiplication algorithms improve it, while nearest-neighbor
    connectivity makes it worse. The robust theorem is "polynomial-size
    uniform circuit family," and the cubic is one instantiation of it. So
-   the claim as worded is Tier 1 for a stated arithmetic subroutine and
-   the *polynomiality* is Tier 1 unconditionally.
+   the claim as worded is a theorem for a stated arithmetic subroutine
+   and the *polynomiality* is a theorem unconditionally.
 
    **Claim 2: no efficient classical factoring algorithm. Conjecture.**
    Question 1: no. There is no unconditional lower bound, and nobody is
-   close to one. Question 2: no, and the reason is worth stating rather
-   than skipping, because "decades of failed attempts" *sounds* like
+   close to one. Question 2: no, and the reason matters, because "decades of failed attempts" *sounds* like
    empirical evidence. It is not a numerical sweep across test cases. A
    heuristic finding is a regularity that has been *observed*; this is
    the absence of a discovery, which is a different kind of thing and is
@@ -572,13 +460,13 @@ mirror image of the first mistake above.
    produced nothing better than the subexponential general number field
    sieve, plus the largest adversarial test ever conducted, which is that
    public-key infrastructure has stood on the assumption in the open for
-   decades. **Tier 3, conjecture.**
+   decades. **Conjecture.**
 
    What would move it up: an unconditional superpolynomial lower bound.
-   That has a price tag attached, since factoring's decision version is
+   That would be a very large result, since factoring's decision version is
    in $\mathsf{NP}$, so proving it is not in $\mathsf{P}$ proves
    $\mathsf{P}\neq\mathsf{NP}$ on the way past. Anyone promoting this
-   claim to Tier 1 has also settled the field's most famous open problem.
+   claim to a theorem has also settled the field's most famous open problem.
 
    **Why the same problem yields two different tiers.** The two claims
    have opposite logical shapes.
@@ -606,8 +494,8 @@ mirror image of the first mistake above.
    restrictions are structurally *part of* the claim before it can be
    evaluated at all (the matrix must be sparse and well-conditioned, and
    the algorithm outputs a quantum state encoding the solution rather
-   than the solution vector itself), the same way this lesson's barren-
-   plateau example required specifying "sufficiently deep, sufficiently
+   than the solution vector itself), the same way the barren-plateau
+   example required specifying "sufficiently deep, sufficiently
    random ansätze" before its variance-decay theorem applied. State
    whether the unrestricted, unqualified version of the claim survives
    Question 1.
@@ -615,11 +503,10 @@ mirror image of the first mistake above.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Fully qualified, it is **Tier 1**. Unqualified, it does not reach
-   Question 1 at all, because it is not unproven, it is false.
+   Fully qualified, it is a **theorem**. Unqualified, it does not reach
+   Question 1 at all, because it is false rather than unproven.
 
-   **The restrictions, and each one is load-bearing rather than
-   decorative.**
+   **The restrictions, and each one changes the answer.**
 
    *Sparsity, or an efficient block encoding.* The algorithm begins at
    "there is a cheap circuit implementing $A$." For an arbitrary dense
@@ -628,8 +515,8 @@ mirror image of the first mistake above.
 
    *Well-conditioning.* The cost carries a factor of the condition number
    $\kappa$, so an exponential advantage requires $\kappa$ to stay
-   polylogarithmic in $N$. This is the restriction most often waved past
-   and it has the sharpest teeth. The Applications lesson computes
+   polylogarithmic in $N$. This is the restriction most often overlooked,
+   and the most severe. The Applications lesson computes
    $\kappa = 4.46\times10^{11}$ for a discretized one-dimensional
    Laplacian at $N=2^{20}$, a completely ordinary matrix, which turns an
    estimate of 14 queries into $3\times10^{12}$.
@@ -650,7 +537,7 @@ mirror image of the first mistake above.
    form is BQP-complete, so a classical algorithm running in
    $\mathrm{poly}(\log N)$ would imply $\mathsf{BQP}=\mathsf{BPP}$. That
    puts the classical half of the claim on a named complexity assumption
-   rather than on "nobody has found one," which is a genuinely stronger
+   rather than on "nobody has found one," which is a stronger
    footing than factoring's.
 
    **Unqualified, the claim fails, and not for lack of evidence.** Drop
@@ -658,20 +545,19 @@ mirror image of the first mistake above.
    people actually solve. Drop the state-output caveat and the speedup is
    provably gone, since the readout alone is linear in $N$. "Solving
    linear systems of equations," as an unrestricted English sentence, is
-   a problem HHL does not solve. So the unqualified version is not a Tier
-   2 or Tier 3 claim awaiting evidence. It is a false statement, and the
+   a problem HHL does not solve. So the unqualified version is not a
+   heuristic or conjecture awaiting evidence. It is a false statement, and the
    checklist's first job here is to notice that the restrictions are part
    of the *claim* rather than caveats attached to it.
 
-   **One further narrowing worth knowing, because it moved after the
-   original paper.** Dequantization results starting with Tang's work
+   **The territory has narrowed since the original paper.** Dequantization results starting with Tang's work
    showed that for *low-rank* matrices with sample-and-query access,
    classical algorithms also achieve polylogarithmic scaling, removing
    the exponential advantage in that regime. So the surviving territory
    is narrower than "sparse and well-conditioned" suggested in 2009: it
    is sparse-but-not-low-rank, well-conditioned, cheaply loadable, and
    read out only through global properties. That is a real set of
-   problems and it is a much smaller room than the abstract implies. It
+   problems and it is a much smaller set than the abstract implies. It
    is also a clean example of the field narrowing its own claim, which is
    what the Evaluating Quantum Advantage lesson argues is healthy rather
    than embarrassing.
@@ -683,27 +569,25 @@ mirror image of the first mistake above.
    Then state the specific additional assumption (about the physical
    implementation, not the idealized protocol) that would need to be
    violated for a real-world BB84 deployment to fall outside that
-   guarantee, in the same spirit as this lesson's barren-plateau example
-   separating a proven theorem from the unscoped claim it gets mistaken
+   guarantee, as the barren-plateau example separated a proven theorem from the unscoped claim it gets mistaken
    for.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **Tier 1, for the idealized protocol.** Complete security proofs
+   **Theorem, for the idealized protocol.** Complete security proofs
    exist, from Mayers and from Shor and Preskill, later recast in
    composable frameworks. The guarantee is information-theoretic: it
    holds against an adversary limited only by quantum mechanics, with no
    assumption about the eavesdropper's computational power. That is what
-   "including future ones" earns, and it is a real and remarkable
-   property that no computational cryptosystem has.
+   "including future ones" refers to, and no computational cryptosystem has
+   this property.
 
-   **What "unconditional" actually means, since the word oversells
-   itself.** It means "not conditional on a *computational* hardness
+   **What "unconditional" means.** It means "not conditional on a *computational* hardness
    assumption." It does not mean "conditional on nothing." The proofs
    assume the devices behave as modeled, that no information leaks from
    the two labs by any channel outside the model, that the random number
-   generators are genuinely random, and that the classical channel used
+   generators are truly random, and that the classical channel used
    for basis reconciliation is authenticated, which itself requires a
    short pre-shared secret. Every one of those is an assumption, and each
    is about the world rather than about mathematics.
@@ -721,41 +605,40 @@ mirror image of the first mistake above.
    only the multi-photon ones, and the security proof's conclusion simply
    does not apply to the system being run.
 
-   That is the exact structure of the barren-plateau case. A proven
-   theorem about a stated model gets repeated as an unscoped claim about
-   a deployed system, and the sentence stays true right up until someone
-   builds the thing.
+   This has the structure of the barren-plateau case: a proven theorem about
+   a stated model gets repeated as an unscoped claim about a deployed system.
 
-   **The repair, and it is a good one.** Decoy-state BB84, due to Hwang
+   **The repair.** Decoy-state BB84, due to Hwang
    and to Lo, Ma, and Chen, sends pulses at several randomly chosen
    intensities and compares their transmission yields. A
    photon-number-splitting attacker cannot make the different intensities
    behave consistently, so the attack becomes detectable, and a provable
    key rate is restored for weak coherent sources. The claim returns to
-   Tier 1 with the model corrected rather than the caveat waived, which
-   is the right way for this to be fixed.
+   theorem status because the model was corrected and the caveat was not
+   waived.
 
-   **Why the caveat should be taken seriously rather than noted
-   politely.** Commercial QKD systems running provably secure protocols
+   **Why the caveat is serious.** Commercial QKD systems running provably secure protocols
    have been broken in the laboratory, by detector-blinding attacks that
    drive avalanche photodiodes into a linear regime the security model
    never described, and by timing side channels. Nothing in those attacks
    contradicts any theorem. They go around the model. The research
-   response is device-independent QKD, whose proofs assume only an
-   observed Bell-inequality violation and nothing about how the boxes
-   work, at a heavy cost in rate and distance. The existence of that
-   research programme is the clearest evidence available that the
-   implementation assumption in ordinary BB84 is load-bearing.
+   response is device-independent QKD, whose proofs rest on an observed
+   Bell-inequality violation and assume nothing about how the boxes work
+   inside (they still need sealed labs, trusted random setting choices
+   and an authenticated classical channel), at a heavy cost in rate and
+   distance. The existence of that
+   research program is the clearest evidence available that the
+   implementation assumption in ordinary BB84 carries real weight.
 
    </details>
 
 <PracticeLinks problems={practiceProblems} />
 
 <ChallengePrompt prompt="Take a claim from your own field of work, not quantum computing, that you have repeated to someone else in the last month, and run the four questions on it.">
-  Most claims people repeat professionally turn out to be Tier 2: a
+  Most claims people repeat professionally turn out to be heuristics: a
   regularity that holds across the cases anyone has checked, with no
   general derivation behind it. That is not a criticism of the claim.
-  The failure mode is repeating a Tier 2 claim in Tier 1 language, and
+  The failure mode is repeating a heuristic in the language of a theorem, and
   the only reliable defense is having named the tier out loud once.
   Finish by answering Question 4: name the specific result that would
   move it up.
@@ -763,38 +646,21 @@ mirror image of the first mistake above.
 
 ## Summary
 
-- The checklist: (1) is there a complete mathematical proof? → Theorem.
-  (2) Strong numerical/simulation evidence across many cases, no general
-  proof? → Heuristic/empirical finding. (3) A plausible, motivated
-  argument with some real evidence, unverified in the general setting?
-  → Conjecture. (4) None of the above? → Genuinely open. Always follow
-  up by naming the specific result that would move a claim up a tier.
-- Four settled examples: Grover's optimality is a Theorem (proved twice,
-  by the adversary and polynomial methods); QAOA's real-world Max-Cut
+- Always follow the four questions by naming the specific result that
+  would move a claim up a tier. Four settled examples: Grover's optimality is a Theorem (proved twice,
+  by the adversary and polynomial methods); QAOA's benchmarked Max-Cut
   performance is mostly Heuristic (a narrow $p=1$, restricted-graph-class
-  proof exists, but general large-instance performance is evaluated
-  empirically); factoring's classical hardness is a Conjecture (decades
-  of failed attacks, no proof); barren plateaus are mixed: a fully
-  general, unconditional Theorem (zero-mean gradient) alongside a
-  Theorem proven only for a restricted, sufficiently-deep/random ansatz
-  class (vanishing variance), reinforced by direct numerical
+  proof exists, and stretching the claim to large practical instances
+  leaves only a conjecture); factoring's classical hardness is a
+  Conjecture (decades of failed attacks, no proof); barren plateaus are
+  mixed: a Theorem for uniform independent initialization (zero-mean
+  gradient) alongside Theorems proven only for restricted classes of
+  circuits and costs (vanishing variance), reinforced by direct numerical
   confirmation.
 - A well-supported heuristic is not a lesser or unscientific result. It
   is one of the most common, useful categories in all of computer
   science, and treating "unproven" as "untrustworthy" is as serious a
   misreading as treating "unproven" as "proven."
-- This four-tier classification skill generalizes completely beyond
+- This four-way classification skill generalizes beyond
   quantum computing: it is a reusable tool for evaluating any technical
   claim, in any field, that you did not personally derive yourself.
-
-## The Same Checklist, Aimed at Advantage
-
-<NextDiscovery>
-  Next, [Evaluating Quantum Advantage
-  Claims](/lessons/apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims)
-  takes this lesson's checklist and specializes it into a five-question
-  framework built for the most publicly visible kind of quantum-computing
-  claim there is, turning "proven, heuristic, or conjecture?" into
-  "proven, heuristic, or conjecture, against which classical baseline,
-  and under which assumption?"
-</NextDiscovery>

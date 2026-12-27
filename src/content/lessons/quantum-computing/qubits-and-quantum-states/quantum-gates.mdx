@@ -4,6 +4,9 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { PAULI_X, PAULI_Y, PAULI_Z, HADAMARD, S_GATE, T_GATE } from "@/lib/quantum/gates";
+import { Figure } from "@/components/figure/Figure";
+import { GateAxes } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/qubits-and-quantum-states/quantum-gates"
@@ -19,9 +22,9 @@ export const unitarityPresets = [
 ].map(({ label, gate }) => ({
   label,
   panels: [
-    { label: `${label}`, cells: matrixToCells(gate) },
-    { label: `${label}†`, cells: matrixToCells(gate.dagger()) },
-    { label: `${label}†${label}`, cells: matrixToCells(gate.dagger().mul(gate)), highlightDiagonal: true },
+    { label: `$${label}$`, cells: matrixToCells(gate) },
+    { label: `$${label}^†$`, cells: matrixToCells(gate.dagger()) },
+    { label: `$${label}^†${label}$`, cells: matrixToCells(gate.dagger().mul(gate)), highlightDiagonal: true },
   ],
 }));
 
@@ -49,28 +52,27 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="The gates you have been borrowing">
-You have been clicking gate buttons in the simulator since Lesson 1, and last lesson you borrowed two of H's rules outright on the promise they would be paid for later. This is later: six matrices, and one requirement that rules out almost every other matrix you could write down.
+In [Measurement and Probability](/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability), the Hadamard gate $H$ turned $|0\rangle$ into $|+\rangle$ and $|1\rangle$ into $|-\rangle$. Those two rules come from a $2\times2$ matrix, and every gate button you've pressed in the simulator since [What Is a Qubit?](/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit) is a matrix of the same kind.
 </LessonHook>
 
-## Six matrices, and one requirement
+## What is a quantum gate?
 
 The operations that move a qubit from one Bloch-sphere point to another
 are <Term id="quantum-gates">quantum gates</Term>, and every quantum circuit
-you'll ever see is a sequence of them. There are only six you need for now,
-and one structural rule they all obey. The rule comes first, because it is
-what rules out most matrices you could write down.
+you'll ever see is a sequence of them. The six you need here are $X$, $Y$,
+$Z$, $H$, $S$ and $T$, and each of them has to satisfy one condition that
+most matrices you could write down fail.
 
-## Classical gates throw information away
+## Why quantum gates must be reversible
 
-A classical logic gate (AND, NOT, OR) takes a bit and produces a bit, and
-most of them are irreversible: given the output of an AND gate, you can't
-recover its two inputs. Quantum gates are different by requirement: they
-must be **reversible**, which turns out to mean every quantum gate is a
-*rotation* of the <Term id="bloch-sphere-term">Bloch sphere</Term>. Rotations never destroy information.
-Rotate one way, then rotate back, and you are where you started.
-That single constraint shapes everything about how quantum gates behave.
+Most classical logic gates (AND, OR) are irreversible: given the output of
+an AND gate, you can't recover its two inputs. Quantum gates must be
+**reversible**, and for a single qubit that turns out to mean every gate is a
+*rotation* of the <Term id="bloch-sphere-term">Bloch sphere</Term>. Rotations
+never destroy information. Rotate one way, then rotate back, and you are
+where you started. Every gate below has an inverse for this reason.
 
-## Why unitary, then the six of them
+## Unitarity and the six gates
 
 ### Why gates must be unitary
 
@@ -91,22 +93,36 @@ $$
 $$
 
 For this to equal $\langle\psi|\psi\rangle$ for *every* state
-$|\psi\rangle$, we need $U^\dagger U = I$. A matrix satisfying this is
-called **<Term id="unitary-operator">unitary</Term>**. Unitary matrices are automatically invertible (with
-$U^{-1}=U^\dagger$), which is the reversibility property from the intuition
-above: undoing a gate means applying its conjugate transpose.
+$|\psi\rangle$, we need
 
-That test is worth seeing performed rather than asserted. Below, each of
-this lesson's six gates is shown next to its conjugate transpose and next
-to the product $U^\dagger U$, all three computed from the platform's own
-gate definitions. The third panel comes out as the identity every time,
-including for $T$, whose entries are not even real:
+<LabeledEquation labels={[
+  { term: "t-u-dagger", symbol: "U†", text: "conjugate transpose of U", side: "above" },
+  { term: "t-u-identity", symbol: "I", text: "identity: the gate is undone", narrow: "identity", side: "below" },
+]}>
 
-<MatrixGridExplorer
-  presets={unitarityPresets}
-  ariaLabel="For each of the gates X, Y, Z, H, S and T: the gate matrix, its conjugate transpose, and their product, which is the 2x2 identity matrix in every case."
-  digits={2}
-/>
+$$
+\term{t-u-dagger}{U^\dagger}\, U = \term{t-u-identity}{I}
+$$
+
+</LabeledEquation>
+
+A matrix satisfying this is called **<Term id="unitary-operator">unitary</Term>**. Unitary matrices are automatically invertible (with
+$U^{-1}=U^\dagger$), which is the reversibility we wanted: undoing a gate
+means applying its conjugate transpose.
+
+Here is that test performed. Below, each of the six gates sits next to its
+conjugate transpose and the product $U^\dagger U$. The third panel comes out
+as the identity every time, including for $T$, whose entries are not even
+real:
+
+<Figure caption="The chosen gate, its conjugate transpose and their product. The boxed diagonal of the product is 1 and the other entries are 0, whichever gate you pick.">
+  <MatrixGridExplorer
+    presets={unitarityPresets}
+    basis={["0", "1"]}
+    ariaLabel="For each of the gates X, Y, Z, H, S and T: the gate matrix, its conjugate transpose, and their product, which is the 2x2 identity matrix in every case."
+    digits={2}
+  />
+</Figure>
 
 ### The gates
 
@@ -116,7 +132,10 @@ rotation of the Bloch vector by some angle about some axis.
 **$X$: bit flip.**
 
 $$
-X = \begin{pmatrix}0&1\\1&0\end{pmatrix}, \qquad X|0\rangle=|1\rangle, \quad X|1\rangle=|0\rangle
+\begin{gathered}
+X = \begin{pmatrix}0&1\\1&0\end{pmatrix} \\[6pt]
+X|0\rangle=|1\rangle, \quad X|1\rangle=|0\rangle
+\end{gathered}
 $$
 
 Swaps the two basis states, which is what a classical NOT gate does. Rotates the
@@ -125,20 +144,26 @@ Bloch vector by $\pi$ about the $x$-axis.
 **$Y$.**
 
 $$
-Y = \begin{pmatrix}0&-i\\i&0\end{pmatrix}, \qquad Y|0\rangle=i|1\rangle, \quad Y|1\rangle=-i|0\rangle
+\begin{gathered}
+Y = \begin{pmatrix}0&-i\\i&0\end{pmatrix} \\[6pt]
+Y|0\rangle=i|1\rangle, \quad Y|1\rangle=-i|0\rangle
+\end{gathered}
 $$
 
 Rotates by $\pi$ about the $y$-axis. Notice $Y|0\rangle = i|1\rangle$, not
 plain $|1\rangle$: an extra phase factor $i$ appears that $X|0\rangle$
 didn't have. Geometrically, though, $X|0\rangle$ and $Y|0\rangle$ land on
-the same point of the sphere. Hold onto that discrepancy: two states with
-different amplitudes and identical physics is the subject of the
-global-phase lesson two steps from here.
+the same point of the sphere. The amplitudes differ and the physics is
+identical, which is what [Global Phase vs. Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase)
+is about.
 
 **$Z$: phase flip.**
 
 $$
-Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}, \qquad Z|0\rangle=|0\rangle, \quad Z|1\rangle=-|1\rangle
+\begin{gathered}
+Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix} \\[6pt]
+Z|0\rangle=|0\rangle, \quad Z|1\rangle=-|1\rangle
+\end{gathered}
 $$
 
 Leaves $|0\rangle$ untouched and flips the sign of $|1\rangle$'s
@@ -149,7 +174,10 @@ every other point.
 **$H$: Hadamard.**
 
 $$
-H = \frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}, \qquad H|0\rangle=|+\rangle, \quad H|1\rangle=|-\rangle
+\begin{gathered}
+H = \frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix} \\[6pt]
+H|0\rangle=|+\rangle, \quad H|1\rangle=|-\rangle
+\end{gathered}
 $$
 
 Let's verify $H|0\rangle$ directly, writing out the matrix-vector product
@@ -157,16 +185,20 @@ from Dirac Notation in full: row 0 of $H$ against the whole column to
 make entry 0, row 1 against the whole column to make entry 1.
 
 $$
-H|0\rangle = \frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\cdot1 + 1\cdot0\\1\cdot1 + (-1)\cdot0\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} = \frac{1}{\sqrt2}(|0\rangle+|1\rangle) = |+\rangle
+\begin{aligned}
+H|0\rangle &= \frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} \\
+&= \frac{1}{\sqrt2}\begin{pmatrix}1\cdot1 + 1\cdot0\\1\cdot1 + (-1)\cdot0\end{pmatrix} \\
+&= \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} \\
+&= \frac{1}{\sqrt2}(|0\rangle+|1\rangle) = |+\rangle
+\end{aligned}
 $$
 
-Every other gate application in this lesson is the same three lines of
-arithmetic with different entries, which is why the results below are
-stated rather than each worked out.
+Any other gate on any other state is the same arithmetic with different
+entries.
 $H$ is the gate that *creates* <Term id="superposition">superposition</Term> from a definite state, and
-since it's its own inverse ($H^2=I$, worth checking), it also *removes*
+since it's its own inverse ($H^2=I$, which you can check), it also *removes*
 superposition: $H|+\rangle=|0\rangle$. Geometrically, $H$ rotates by $\pi$
-about the diagonal axis halfway between the $x$- and $z$-axes, the only
+about the diagonal axis halfway between the $x$ axis and the $z$ axis, the only
 one of these six gates whose axis isn't a coordinate axis.
 
 **$S$ and $T$: phase gates.**
@@ -183,40 +215,44 @@ quarter turn), $T$ by $\pi/4$ (an eighth turn). Unlike $X,Y,Z,H$, neither
 is its own inverse: $S^2=Z$ (two quarter-turns make a half-turn) and
 $S^4=I$.
 
-## Every one of them is a rotation
+## Each gate is a rotation of the Bloch sphere
 
 Every gate here rotates the Bloch vector by a fixed angle about a fixed
-axis. That's not a coincidence of these six examples. It's a general
-fact about single-qubit gates that the next lesson proves directly. Once
-you see it that way, you don't need to memorize six unrelated matrices;
-you need one geometric picture ("rotate the sphere") and six axis/angle
-pairs.
+axis. The same holds for any single-qubit gate, as
+[Single-Qubit Rotations](/lessons/quantum-computing/qubits-and-quantum-states/single-qubit-rotations) proves. So you don't need to memorize six unrelated
+matrices. Picture the sphere turning, and learn one axis and one angle for
+each gate. All six are collected on one sphere below.
+
+<GateAxes />
 
 ## Apply each gate and find the axis it turns about
 
 <PredictBeforeReveal
-  question="Apply H to |−⟩ using the matrix above. Which Bloch point does the result land on?"
+  question="Apply $H$ to $|{-}\rangle$ using the matrix above. Which Bloch point does the result land on?"
   options={[
-    { label: "The north pole, |0⟩", value: "north" },
-    { label: "The south pole, |1⟩", value: "south" },
-    { label: "The +x point on the equator, |+⟩", value: "plusx" },
-    { label: "The −x point, |−⟩: H leaves it fixed", value: "minusx" },
+    { label: "The north pole, $|0\\rangle$", value: "north" },
+    { label: "The south pole, $|1\\rangle$", value: "south" },
+    { label: "The $+x$ point on the equator, $|{+}\\rangle$", value: "plusx" },
+    { label: "The $-x$ point, $|{-}\\rangle$: $H$ leaves it fixed", value: "minusx" },
   ]}
   correctValue="south"
-  explanation="H|−⟩ = (1/√2)[[1,1],[1,-1]]·(1/√2)[1,-1]ᵀ = (1/2)[1−1, 1+1]ᵀ = [0,1]ᵀ = |1⟩, the south pole. The quick route is H²=I: H sent |1⟩ to |−⟩, so a second H has to send |−⟩ straight back to |1⟩. H does not only create superposition, it removes it, and which pole you land on is decided by the sign inside the superposition you started from: |+⟩ goes to |0⟩, |−⟩ goes to |1⟩."
+  explanation="$H|{-}\rangle = \frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix} = \frac12\begin{pmatrix}1-1\\1+1\end{pmatrix} = \begin{pmatrix}0\\1\end{pmatrix} = |1\rangle$, the south pole. The quick route is $H^2=I$: $H$ sent $|1\rangle$ to $|{-}\rangle$, so a second $H$ has to send $|{-}\rangle$ straight back to $|1\rangle$. $H$ removes superposition as well as creating it, and the sign inside the superposition you started from decides which pole you land on: $|{+}\rangle$ goes to $|0\rangle$, $|{-}\rangle$ goes to $|1\rangle$."
 />
 
-<InteractiveSection title="Survey the gates, then compose two" description="Starting from |0⟩, apply each gate one at a time (resetting to |0⟩ between each) and watch where the vector lands. Then try composing two gates without resetting, e.g. H then S then H, and predict the final position before you click, using the matrices above.">
+<InteractiveSection title="Survey the gates, then compose them" description="Starting from $|0\rangle$, apply each gate one at a time (resetting to $|0\rangle$ between each) and watch where the vector lands. Then try composing gates without resetting, e.g. H then S then H, and predict the final position before you click, using the matrices above.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-## Y on the north pole, and where it lands
+## Example: applying $Y$ to $|0\rangle$
 
 **Compute $Y|0\rangle$ by matrix multiplication, and confirm it lands on
 the same Bloch point as $X|0\rangle$.**
 
 $$
-Y|0\rangle = \begin{pmatrix}0&-i\\i&0\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}0\\i\end{pmatrix} = i|1\rangle
+\begin{aligned}
+Y|0\rangle &= \begin{pmatrix}0&-i\\i&0\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} \\
+&= \begin{pmatrix}0\\i\end{pmatrix} = i|1\rangle
+\end{aligned}
 $$
 
 Bloch coordinates use $\alpha=0,\beta=i$:
@@ -225,22 +261,22 @@ $z=|\alpha|^2-|\beta|^2 = 0-1=-1$. That's $(0,0,-1)$, the south pole,
 where $X|0\rangle=|1\rangle$ also lands. Same point, different
 amplitudes: $i|1\rangle$ vs. plain $|1\rangle$.
 
-## Not every gate is its own inverse
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming every gate is its own inverse.** $X,Y,Z,H$ are (applying any
 of them twice gives back the identity), but $S$ and $T$ are not: $S$
 needs to be applied four times, $T$ needs eight, to return to identity.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Reading matrix-vector multiplication in the wrong order.** $U|\psi\rangle$
 means "apply $U$'s rows to $|\psi\rangle$'s column," the standard
 matrix-vector product. If your arithmetic keeps producing the wrong
 answer, write out $|\psi\rangle$ as an explicit column vector first.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $X|+\rangle$ by matrix multiplication. Does the result match
    what you'd expect geometrically (recall $|+\rangle$ sits on the
@@ -250,24 +286,27 @@ answer, write out $|\psi\rangle$ as an explicit column vector first.
    <summary>Answer</summary>
 
    $$
-   X|+\rangle = \begin{pmatrix}0&1\\1&0\end{pmatrix}\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} = |+\rangle.
+   \begin{aligned}
+   X|+\rangle &= \begin{pmatrix}0&1\\1&0\end{pmatrix}\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} \\
+   &= \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} = |+\rangle.
+   \end{aligned}
    $$
 
    $X$ swaps the two amplitudes, and $|+\rangle$'s two amplitudes are already
    equal, so the swap changes nothing at all. $|+\rangle$ is a fixed point
    of $X$.
 
-   That is exactly what the geometry predicts. $X$ is a $180°$ rotation *about
+   That is what the geometry predicts. $X$ is a $180°$ rotation *about
    the $x$-axis*, and every rotation leaves the points on its own axis alone,
    the way spinning a globe moves every city except the two poles.
    $|+\rangle$ sits at the $+x$ pole, so $X$ cannot move it. ($|-\rangle$, at
-   the $-x$ pole, is fixed too: $X|-\rangle = |-\rangle$ is worth checking as
-   a second case.)
+   the $-x$ pole, is fixed too: $X|-\rangle = -|-\rangle$, the same point on
+   the sphere, is a good second case to check.)
 
-   The reflex that misfires here is "$X$ is the quantum NOT gate, so it must
-   flip something". It flips $|0\rangle \leftrightarrow |1\rangle$, and that
+   It's tempting to think that $X$, the quantum NOT gate, must flip
+   something. It does flip $|0\rangle \leftrightarrow |1\rangle$, but that
    description is complete only on the computational basis. On a general state
-   $X$ is a rotation, and a rotation's effect depends entirely on where the
+   $X$ is a rotation, and what a rotation does depends on where the
    state already is.
 
    </details>
@@ -279,23 +318,24 @@ answer, write out $|\psi\rangle$ as an explicit column vector first.
    <summary>Answer</summary>
 
    $$
-   Z|+\rangle = \begin{pmatrix}1&0\\0&-1\end{pmatrix}\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix} = |-\rangle.
+   \begin{aligned}
+   Z|+\rangle &= \begin{pmatrix}1&0\\0&-1\end{pmatrix}\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} \\
+   &= \frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix} = |-\rangle.
+   \end{aligned}
    $$
 
    On the sphere the state moved from $(1,0,0)$ to $(-1,0,0)$: straight across
    the equator to the antipodal point, half a turn about the $z$-axis, which is
    what $Z$ is.
 
-   The pairing with question 1 is the point of this pair. $X$ left $|+\rangle$
-   alone because $|+\rangle$ lies on $X$'s rotation axis. $Z$ moves it as far
-   as anything on the sphere can move, because $|+\rangle$ lies as far from
-   $Z$'s axis as possible, out on the equator. Same state, two gates, opposite
-   extremes, and the deciding factor is geometric rather than algebraic.
+   Compare this with question 1. $X$ left $|+\rangle$ alone because
+   $|+\rangle$ lies on $X$'s rotation axis. $Z$ moves it as far as anything on
+   the sphere can move, because $|+\rangle$ is out on the equator, as far from
+   $Z$'s axis as possible.
 
-   Notice also what a measurement would and would not see. $P(0) = P(1) = \tfrac12$
-   both before and after, so a computational-basis measurement is completely
-   blind to what just happened. The change is entirely in the relative phase,
-   and the way to see it is to measure in the X basis, where $P(+)$ goes from 1
+   A computational-basis measurement can't see any of this, since
+   $P(0) = P(1) = \tfrac12$ both before and after. Only the relative phase
+   changed, and to see it you measure in the X basis, where $P(+)$ goes from 1
    to 0.
 
    </details>
@@ -306,7 +346,11 @@ answer, write out $|\psi\rangle$ as an explicit column vector first.
    <summary>Answer</summary>
 
    $$
-   S^2 = \begin{pmatrix}1&0\\0&i\end{pmatrix}\begin{pmatrix}1&0\\0&i\end{pmatrix} = \begin{pmatrix}1&0\\0&i^2\end{pmatrix} = \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z \checkmark
+   \begin{aligned}
+   S^2 &= \begin{pmatrix}1&0\\0&i\end{pmatrix}\begin{pmatrix}1&0\\0&i\end{pmatrix} \\
+   &= \begin{pmatrix}1&0\\0&i^2\end{pmatrix} \\
+   &= \begin{pmatrix}1&0\\0&-1\end{pmatrix} = Z \checkmark
+   \end{aligned}
    $$
 
    Diagonal matrices multiply entrywise, so the whole computation is
@@ -340,12 +384,12 @@ answer, write out $|\psi\rangle$ as an explicit column vector first.
    $Z = \mathrm{diag}(1,-1)$, $S = \mathrm{diag}(1,i)$,
    $T = \mathrm{diag}(1,e^{i\pi/4})$. Applied to $|0\rangle = (1,0)^\mathsf{T}$,
    the lower entry is multiplied by zero, so only the 1 survives and the state
-   comes back exactly, not merely up to a phase.
+   comes back exactly, not just up to a phase.
 
    Geometrically all three are rotations about the $z$-axis, and $|0\rangle$ is
    the north pole, sitting *on* that axis. A rotation fixes its own axis, so it
-   cannot move a state at either pole. The same argument immediately gives the
-   companion fact: these three also leave $|1\rangle$ where it is, at the south
+   cannot move a state at either pole. By the same argument, these three also
+   leave $|1\rangle$ where it is, at the south
    pole, though there they multiply it by a phase (for instance
    $Z|1\rangle = -|1\rangle$), which is invisible because with only one nonzero
    amplitude that phase is global.
@@ -370,25 +414,28 @@ answer, write out $|\psi\rangle$ as an explicit column vector first.
    $8 \times \pi/4 = 2\pi$: one complete turn. A full turn of the Bloch sphere
    returns every point to itself, so the state must come back.
 
-   The reason "exactly" is worth saying is that a full turn does *not*
+   "Exactly" matters because a full turn does *not*
    guarantee this in general. $R_z(2\pi) = -I$, a full turn that returns every
-   Bloch point but leaves a global phase of $-1$ behind, and that sign is real
-   enough to matter inside a controlled operation. What makes $T$ different is
+   Bloch point but leaves a global phase of $-1$ behind, and that sign does
+   matter inside a controlled operation. What makes $T$ different is
    the convention its matrix is written in: $T = \mathrm{diag}(1, e^{i\pi/4})$
-   puts the entire phase on $|1\rangle$ and none on $|0\rangle$, so
+   puts all of the phase on $|1\rangle$ and none on $|0\rangle$, so
 
    $$
-   T^8 = \mathrm{diag}\!\left(1, \left(e^{i\pi/4}\right)^8\right) = \mathrm{diag}(1, e^{2\pi i}) = I,
+   \begin{aligned}
+   T^8 &= \mathrm{diag}\!\left(1, \left(e^{i\pi/4}\right)^8\right) \\
+   &= \mathrm{diag}(1, e^{2\pi i}) = I,
+   \end{aligned}
    $$
 
-   the identity on the nose. $R_z$ splits the same rotation symmetrically as
-   $\mathrm{diag}(e^{-i\theta/2}, e^{i\theta/2})$, and it is that split, not the
-   rotation, that produces the sign. Same physical operation, different choice
-   of global phase.
+   the identity, with no leftover phase. $R_z$ splits the same rotation
+   symmetrically as $\mathrm{diag}(e^{-i\theta/2}, e^{i\theta/2})$, and the
+   sign comes from that split, not from the rotation. It is the same physical
+   operation with a different choice of global phase.
 
-   The trap is stopping at "eight eighth-turns is a full turn, so it is the
-   identity up to phase" and calling that the answer. Up to phase is the easy
-   half; the question asks what $T^8|1\rangle$ *equals*.
+   It's tempting to stop at "eight eighth-turns make a full turn, so it is the
+   identity up to phase". The question asks what $T^8|1\rangle$ *equals*, and
+   that includes the phase.
 
    </details>
 
@@ -402,13 +449,5 @@ answer, write out $|\psi\rangle$ as an explicit column vector first.
   $\pi$ about the diagonal between $x$ and $z$; $S$ and $T$ rotate by
   $\pi/2$ and $\pi/4$ about $z$.
 - $Y|0\rangle=i|1\rangle$ lands on the same Bloch point as $X|0\rangle=|1\rangle$,
-  same rotation, different overall phase.
-
-## One formula that covers all six
-
-<NextDiscovery>
-[Single-Qubit Rotations](/lessons/quantum-computing/qubits-and-quantum-states/single-qubit-rotations) generalizes every gate in this
-lesson into one formula, a rotation by *any* angle about *any* axis,
-and proves the claim that every single-qubit gate is secretly one of
-these.
-</NextDiscovery>
+  although $X$ and $Y$ are different rotations (about $x$ and $y$), and the
+  amplitudes differ by a factor of $i$, a global phase.

@@ -2,22 +2,17 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
-import { createGrid } from "@/lib/quantum/wavefunction";
-import { barrierPotential } from "@/lib/quantum/potentials";
 import { LazyTunnelingIntroVisual } from "@/components/visualizations/tunneling-intro/LazyTunnelingIntroVisual";
-import { PotentialDiagram } from "@/components/visualizations/PotentialDiagram";
+import { BarrierWave } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier"
 );
 
-export const barrierGrid = createGrid(256, 0.1);
-export const barrierShape = barrierPotential(barrierGrid, 0, 1, 5);
-
 export const lessonMeta = {
   title: "Tunneling and the Finite Barrier",
   description:
-    "Solving the Schrödinger equation inside a classically forbidden region to show the wavefunction decays exponentially rather than vanishing outright, which is the mechanism behind quantum tunneling, verified live via the simulator's transmission/reflection accounting.",
+    "Why a wavefunction decays inside a barrier without reaching zero, so some of it gets through.",
   course: "wave-mechanics",
   module: "tunneling-and-the-finite-barrier",
   order: 1,
@@ -25,7 +20,7 @@ export const lessonMeta = {
   estimatedMinutes: 24,
   prerequisites: ["quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion"],
   objectives: [
-    "Solve the Schrödinger equation inside a classically forbidden region (E < V) and show it gives exponential, not oscillatory, behavior",
+    "Solve the Schrödinger equation inside a classically forbidden region $(E < V)$ and show it gives exponential, not oscillatory, behavior",
     "Explain why a finite-width barrier lets some amplitude survive to the far side, unlike an infinitely thick one",
     "Verify numerically that transmitted and reflected probability sum to 1, confirming no probability is created or destroyed",
   ],
@@ -35,40 +30,55 @@ export const lessonMeta = {
 Picture a ball rolled at a hill it doesn't have enough energy to climb. Classically the outcome is never in doubt: it rises partway, stalls, and rolls back down, every time. Give a quantum particle the same hill and the same shortfall in energy, and every so often it turns up on the far side anyway, having never had the energy to get over the top.
 </LessonHook>
 
-## What 'cannot get over' means for a wavefunction
+## What happens to a wavefunction at a barrier?
 
 No energy bookkeeping is violated when a particle turns up beyond a
 barrier it lacked the energy to climb; what changes is what "can't get over"
 means for something described by a <Term id="wavefunction">wavefunction</Term> instead of a trajectory.
-Solve the Schrödinger equation honestly inside the "forbidden" region,
+Solve the Schrödinger equation inside the "forbidden" region,
 and the wavefunction doesn't vanish there. It decays, smoothly and
 continuously, which is all that's needed for some <Term id="amplitude">amplitude</Term> to survive
 to the far side of a barrier that isn't infinitely thick.
 
 <LazyTunnelingIntroVisual />
 
-## Oscillation on one side, decay on the other
+## Allowed and forbidden regions
 
 The infinite well's math showed that in a classically *allowed* region
-($E>V$), $\psi$ oscillates (sines and cosines). This lesson asks: what
-happens in a classically *forbidden* region ($E<V$)? The same equation,
-solved honestly, gives a different but equally legitimate kind of
-solution: not zero, not oscillatory, but exponential.
+($E>V$), $\psi$ oscillates (sines and cosines). What
+happens in a classically *forbidden* region ($E<V$)? The same equation
+gives an exponential there, which neither oscillates nor vanishes.
 
-## Exponentials inside, and what survives to the far edge
+## Solving inside the barrier
 
-### Inside the barrier
+### The decaying solution
 
 For a barrier of height $V_0$ where the particle's energy $E<V_0$, the
 time-independent Schrödinger equation inside the barrier reads
 
 $$
--\frac{\hbar^2}{2m}\psi''(x) + V_0\psi(x) = E\,\psi(x) \quad\Longrightarrow\quad \psi''(x) = \kappa^2\,\psi(x), \qquad \kappa \equiv \frac{\sqrt{2m(V_0-E)}}{\hbar}
+\begin{aligned}
+& -\frac{\hbar^2}{2m}\psi''(x) + V_0\psi(x) = E\,\psi(x) \\
+& \Longrightarrow\quad \psi''(x) = \kappa^2\,\psi(x), \\
+& \kappa \equiv \frac{\sqrt{2m(V_0-E)}}{\hbar}
+\end{aligned}
 $$
 
-Critically, $\kappa^2$ is **positive** here (since $V_0>E$), the
-opposite sign from the well's $\psi''=-k^2\psi$. This flips the character
-of the solution entirely: instead of $\sin,\cos$ (oscillatory), the
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$V_0$</dt>
+<dd>is the height of the barrier,</dd>
+<dt>$E$</dt>
+<dd>is the energy of the particle, here below $V_0$,</dd>
+<dt>$\kappa$</dt>
+<dd>is the decay rate inside, an inverse length.</dd>
+</dl>
+</div>
+
+Here $\kappa^2$ is **positive** (since $V_0>E$), the
+opposite sign from the well's $\psi''=-k^2\psi$. So in place of the
+oscillating $\sin$ and $\cos$, the
 general solution is
 
 $$
@@ -89,38 +99,29 @@ resuming beyond the barrier (where $V=0$ again and $E>V$ once more)
 produces a transmitted wave with nonzero amplitude. The transmission
 probability falls off roughly as $e^{-2\kappa a}$, exponentially
 sensitive to both the barrier's height (through $\kappa$) and its width
-$a$. That exponential is why <Term id="quantum-tunneling">tunneling</Term> matters at subatomic barriers and
-disappears at everyday ones: doubling $a$ squares an already tiny number.
-If the barrier were infinitely wide, $e^{-2\kappa a}\to0$ exactly,
+$a$. That exponential is why <Term id="quantum-tunneling">tunneling</Term> shows up at subatomic barriers and
+not at everyday ones: doubling $a$ squares an already tiny number.
+If the barrier were infinitely wide, $e^{-2\kappa a}$ would go to zero,
 recovering the classical "never crosses" result as a limiting case.
 
-## Continuity of psi and its slope does all the work
+## Continuity at the barrier edges
 
-Tunneling isn't the particle "borrowing energy" or briefly violating
-energy conservation. Energy is exactly conserved throughout. It's a
-direct, unavoidable consequence of the Schrödinger equation being a
+The particle doesn't borrow energy or break conservation for a moment;
+energy is exactly conserved throughout. Tunneling follows from the
+Schrödinger equation being a
 second-order differential equation: continuity of $\psi$ and $\psi'$
 across the barrier's edges (required for $\psi''$ to stay well-defined)
 forces some amplitude to always be present in and past the barrier,
 however small.
 
-Before running the simulator, it helps to see the shape being described:
-a flat-bottomed rectangular bump, height $V_0$, sitting in an otherwise
-empty landscape.
+Outside the barrier $V=0$ and the oscillatory solutions of [The Infinite Square Well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well)
+apply; inside it $V=V_0$ and the exponentials take over. Joining the three
+pieces with matching values and slopes gives the state below. Widen the
+barrier and watch the wave that comes out the far side.
 
-<PotentialDiagram
-  xValues={[...barrierGrid.x]}
-  potential={barrierShape}
-  ariaLabel="A rectangular potential barrier of height 5 and half-width 1, centered at the origin"
-/>
+<BarrierWave />
 
-Everywhere outside the shaded bump, $V=0$ and the earlier lessons'
-oscillatory solutions apply; inside it, $V=V_0$ and this section's
-exponential solution takes over. The wavefunction has to be continuous
-across both edges, and that matching condition is what lets a sliver of
-amplitude survive to the far side.
-
-Two real devices depend directly on this exponential sensitivity to
+Two devices depend on this exponential sensitivity to
 barrier width. A scanning tunneling microscope images individual atoms
 by measuring the tunneling current across the vacuum gap between a sharp
 metal tip and a surface, a current so sensitive to that gap's width that
@@ -131,29 +132,33 @@ because past a certain point the stored charge tunnels back out on its
 own, one of the physical limits on how far that layer can be scaled down.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/5a/First_STM.jpg"
+  src="/images/photos/first-stm.webp"
+  width={1280}
+  height={960}
   alt="A hand-built laboratory instrument standing on a plain base in a museum display, small enough to sit on a desk. Its core is a squat stack of circular metal plates held apart by spacers, a vibration-isolation mount, with the sample and probe assembly at the centre and loose wiring running out to the electronics. Nothing about it is machined for appearance; it reads as a prototype rather than a product."
-  caption="The original scanning tunneling microscope, built at IBM Zurich in 1981: it images individual atoms by measuring the tunneling current derived above, a current exponentially sensitive to the vacuum gap's width."
+  caption="The original scanning tunneling microscope, built at IBM Zurich in 1981. It images individual atoms by measuring a tunneling current that depends exponentially on the width of the vacuum gap."
+  title="First STM"
   credit="J Brew (Flickr)"
   creditUrl="https://commons.wikimedia.org/wiki/File:First_STM.jpg"
   license="CC BY-SA 2.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/2.0/"
+  changes="resized"
 />
 
-## Send a packet at the barrier and watch it split
+## A wave packet at the barrier
 
 <PredictBeforeReveal
-  question="A Gaussian wave packet with energy below the barrier's height hits a barrier of finite width. Classically the packet always bounces back. Does any probability make it through quantum mechanically?"
+  question="A wave of definite energy E, below the barrier height, arrives from the left. Past the barrier the potential is zero again, as it was before it. How does the wavelength of the transmitted wave compare with the incident one?"
   options={[
-    { label: "No, exactly zero gets through", value: "zero" },
-    { label: "Yes, a small but nonzero fraction transmits", value: "nonzero" },
-    { label: "Yes, and it's always over 50%", value: "majority" },
-    { label: "It depends only on momentum, not the barrier", value: "momentum-only" },
+    { label: "Longer: the particle spent energy getting through, so it moves slower", value: "longer" },
+    { label: "The same wavelength, with a smaller amplitude", value: "same" },
+    { label: "Shorter: the barrier gave it a kick", value: "shorter" },
   ]}
-  correctValue="nonzero"
-  explanation="Inside the barrier ψ is a combination of the real exponentials e^(κx) and e^(-κx) rather than a wave, so it decays. But decaying isn't vanishing: continuity of ψ and ψ' forces a nonzero, if small, amplitude to survive to the far side, giving real transmission of order e^(-2κa). That is what the Explorer's Tunneling preset below shows: a nonzero P(transmitted), splitting the packet's probability between transmission and reflection."
+  correctValue="same"
+  explanation="The same wavelength. Energy is conserved, and on both sides $V = 0$, so $k = \sqrt{2mE}/\hbar$ is identical there. What the barrier changes is the amplitude: the decay inside it leaves a transmitted wave smaller by roughly $\exp(-\kappa a)$, giving a transmitted probability of order $\exp(-2\kappa a)$. The simulator below shows the packet version: part of the packet's probability gets through and the rest comes back."
 />
 
-<InteractiveSection title="Raise the barrier, then read the two fractions" description="The Wavefunction Explorer's Tunneling Through a Barrier preset sends a Gaussian packet at a rectangular barrier. Play it forward past the interaction and check the comparison panel: read P(transmitted) and P(reflected), add them, and decide what that sum says about whether a barrier can create or destroy probability. Then raise the barrier height, read the transmitted fraction again, and compare the change against what e^(-2κa) predicts.">
+<InteractiveSection title="Raise the barrier, then read the two fractions" description="The simulator sends a Gaussian packet at a rectangular barrier. Press Play and let the run finish, then read the two percentages in the picture, on the near side and got through. Add them, and decide what the sum says about whether a barrier can create or destroy probability. Then move the Barrier height slider from 3 to 4, play it again, and read the share that got through. Compare how far it fell with $\exp(-2\kappa a)$, where a is the full width of the barrier (twice the half-width slider). Expect the same steep fall, not the same numbers: the estimate is for a single energy and drops a prefactor, while the packet carries a spread of energies.">
   <LazyWavefunctionExplorer initialPresetId="tunneling" />
 </InteractiveSection>
 
@@ -166,16 +171,20 @@ how much?**
 $\kappa=\sqrt{2m(V_0-E)}/\hbar$ increases (since $V_0$ increased), so
 $\kappa a$ increases, so $e^{-2\kappa a}$, the rough transmission scale,
 *decreases*, and it decreases exponentially fast in $\kappa$, so even a
-modest increase in barrier height suppresses transmission sharply. This
-prediction is directly checkable: raise the Explorer's barrier height
-parameter and watch $P(\text{transmitted})$ fall.
+modest increase in barrier height suppresses transmission sharply. You can
+check this in the simulator: raise the barrier height and watch the share
+that got through fall.
 
 **Now with real numbers.** Take an electron facing a vacuum gap with
 $V_0-E = 4$ eV, roughly a metal's work function, which is the situation
 inside a scanning tunneling microscope:
 
 $$
-\kappa = \frac{\sqrt{2m_e(V_0-E)}}{\hbar} = \frac{\sqrt{2(9.11\times10^{-31})(6.41\times10^{-19})}}{1.055\times10^{-34}} \approx 1.02\times10^{10}\ \mathrm{m^{-1}} = 10.2\ \mathrm{nm^{-1}}
+\begin{aligned}
+\kappa &= \frac{\sqrt{2m_e(V_0-E)}}{\hbar} \\
+&= \frac{\sqrt{2(9.11\times10^{-31})(6.41\times10^{-19})}}{1.055\times10^{-34}} \\
+&\approx 1.02\times10^{10}\ \mathrm{m^{-1}} = 10.2\ \mathrm{nm^{-1}}
+\end{aligned}
 $$
 
 At a gap of $a=0.5$ nm, $2\kappa a \approx 10.2$, giving
@@ -184,14 +193,14 @@ gets across. Now move the tip $1$ ångström closer, $a = 0.4$ nm. The
 exponent drops by $2\kappa(0.1\ \mathrm{nm}) \approx 2.05$, and the
 transmission rises by $e^{2.05}\approx 7.8$.
 
-Nearly an order of magnitude of current for a tenth of a nanometre of
-motion is what makes atomic-resolution imaging possible. An STM does not
-need a probe sharpened to atomic dimensions so much as it needs this
-exponential: whichever atom on the tip is closest to the surface carries
+Moving the tip a tenth of a nanometer changes the current nearly tenfold,
+and that makes atomic-resolution imaging possible. An STM needs this
+exponential more than it needs a probe sharpened to atomic
+dimensions: whichever atom on the tip is closest to the surface carries
 almost all the current, so the instrument images with a single atom
 whether or not it was built to.
 
-## Exponentially small is still not zero
+## Common mistakes about tunneling
 
 <Callout type="mistake">
 **Thinking $\psi=0$ inside a classically forbidden region.** It's
@@ -199,15 +208,16 @@ exponentially *small* for a thick or tall barrier, not exactly zero. The
 distinction is the entire mechanism behind tunneling.
 </Callout>
 
-<Callout type="warning">
-**Expecting all-or-nothing transmission.** A real packet is a
-superposition (Free-Particle Wave Packets lesson) of many momenta, some
-above and some below the classical threshold. This course's tunneling
-preset splits into transmitted and reflected *parts*, not one outcome or
-the other, matching the correct probabilistic interpretation.
+<Callout type="mistake">
+**Expecting all-or-nothing transmission, or blaming the split on a spread of
+energies.** Send in particles that all have the same energy $E<V_0$. Each one
+still gets through with some probability $T$ and comes back with probability
+$1-T$, where $0<T<1$. The packet in the simulator does carry a spread of
+energies (Free-Particle Wave Packets lesson), which changes how large the two
+parts are. It would split without any spread.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does $\kappa^2$ flip sign between the classically allowed
    ($E>V$) and forbidden ($E<V$) cases? Trace it through the
@@ -224,7 +234,10 @@ the other, matching the correct probabilistic interpretation.
    second derivative:
 
    $$
-   -\frac{\hbar^2}{2m}\psi'' + V\psi = E\psi \quad\Longrightarrow\quad \psi'' = \frac{2m\left(V-E\right)}{\hbar^2}\,\psi
+   \begin{aligned}
+   & -\frac{\hbar^2}{2m}\psi'' + V\psi = E\psi \\
+   & \Longrightarrow\quad \psi'' = \frac{2m\left(V-E\right)}{\hbar^2}\,\psi
+   \end{aligned}
    $$
 
    In an allowed region $E>V$, so the coefficient is negative and the
@@ -234,17 +247,17 @@ the other, matching the correct probabilistic interpretation.
    definitions differ only in which way the subtraction runs, chosen so
    that the square root stays real in each case.
 
-   The sign is not cosmetic; it changes what kind of function solves the
+   The sign changes what kind of function solves the
    equation. $\psi''=-k^2\psi$ says the curvature always points *back
-   toward the axis*, which is a restoring behaviour and produces the
+   toward the axis*, which is a restoring behavior and produces the
    oscillating $\sin$ and $\cos$. $\psi''=+\kappa^2\psi$ says the curvature
-   points *away* from the axis, which is runaway behaviour and produces
+   points *away* from the axis, which is runaway behavior and produces
    the real exponentials $e^{\pm\kappa x}$. A function cannot oscillate
    without curving back, so no combination of exponentials will ever cross
    zero more than once, and no combination of sines will ever decay
    monotonically.
 
-   The reading that matters physically is what happens to kinetic energy.
+   Physically, look at the kinetic energy.
    In the allowed region $E-V>0$ is the kinetic energy, and it sets a
    wavelength. In the forbidden region $E-V<0$ would be a negative kinetic
    energy, which is why classical mechanics stops here: no real momentum
@@ -254,12 +267,12 @@ the other, matching the correct probabilistic interpretation.
    another way of naming the decay rate rather than a physical momentum
    anyone could measure.
 
-   The wrong turn to name is concluding from $E<V$ that $\psi=0$ inside,
-   by analogy with the infinite well. The infinite well gets $\psi=0$
+   Concluding from $E<V$ that $\psi=0$ inside, by analogy with the infinite
+   well, is wrong. The infinite well gets $\psi=0$
    because $V\to\infty$ sends $\kappa\to\infty$ and the decay becomes
    instantaneous. For finite $V_0$, $\kappa$ is finite, the decay is
    gradual, and the difference between "small" and "zero" is the entire
-   tunnelling effect.
+   tunneling effect.
 
    </details>
 
@@ -280,7 +293,7 @@ the other, matching the correct probabilistic interpretation.
    $$
 
    so $T_{\text{new}} = T_{\text{old}}^{2}$. Squaring a number already far
-   below $1$ is catastrophic for it, which is the point.
+   below $1$ is catastrophic for it.
 
    With the lesson's STM numbers, $\kappa\approx10.2\ \mathrm{nm^{-1}}$
    and $T\approx3.7\times10^{-5}$ at $a=0.5$ nm, or roughly one electron in
@@ -292,9 +305,9 @@ the other, matching the correct probabilistic interpretation.
 
    about one electron in $700$ million. The current falls by the same
    factor of $27{,}000$ that the original transmission was, from an extra
-   half-nanometre of vacuum.
+   half-nanometer of vacuum.
 
-   Two things follow, and both are worth stating.
+   Two things follow.
 
    The dependence on width is exponential, not proportional. Doubling $a$
    does not halve the current; it squares an already tiny fraction. A
@@ -310,10 +323,10 @@ the other, matching the correct probabilistic interpretation.
    $\kappa\propto\sqrt{V_0-E}$, so doubling $V_0-E$ multiplies $\kappa$ by
    $\sqrt2\approx1.41$ and raises $T$ to the power $1.41$: a large effect,
    but a smaller one than doubling the width. Width is the more powerful
-   knob, which is why flash-memory scaling runs into tunnelling by thinning
+   knob, which is why flash-memory scaling runs into tunneling by thinning
    an oxide rather than by weakening it.
 
-   One honest caveat: $e^{-2\kappa a}$ is the exponential *scale* of the
+   One caveat: $e^{-2\kappa a}$ is the exponential *scale* of the
    transmission, not the exact coefficient. The full expression carries a
    prefactor that depends on $E$, $V_0$ and $a$ algebraically. That
    prefactor is of order one and changes slowly, so it never competes with
@@ -323,7 +336,7 @@ the other, matching the correct probabilistic interpretation.
    </details>
 
 3. Explain briefly why $P(\text{transmitted})+P(\text{reflected})\approx1$
-   is a *check* on the simulator's correctness, not merely a nice-to-have.
+   is a *check* on the simulator's correctness.
    What would it mean physically if this sum were significantly less
    than 1?
 
@@ -337,43 +350,44 @@ the other, matching the correct probabilistic interpretation.
    add to one, as an identity rather than an approximation, and a
    simulator that reports otherwise has a defect.
 
-   That makes the sum a genuine test with a pass condition known in
-   advance, which is what separates a check from a decoration. It does not
-   require knowing the right answer for $T$; it holds for every barrier
-   height, width and incident energy, so it can be run on any preset
-   without a reference calculation to compare against.
+   So you know the pass condition in advance. You don't
+   need the right answer for $T$, because the sum holds for every barrier
+   height, width and incident energy and can be checked at any setting
+   without a reference calculation.
 
-   If the sum came out significantly below $1$, the candidate explanations
-   are all numerical, since no physical process here destroys probability.
+   Read the two shares too early and they fall short of $1$ with nothing
+   wrong: probability still inside the barrier is counted on neither side.
+   The total probability readout covers the whole grid, barrier included,
+   and stays at $1$ throughout. The grid is periodic, and a packet that went
+   round from one edge to the other would be counted on the wrong side, so the
+   simulator makes its grid long enough that no packet gets that far.
 
-   Probability is still inside the barrier, or still in transit. The
-   accounting is only meaningful after the interaction is complete; read
-   too early, some amplitude is in neither region yet. This is the first
-   thing to rule out, and the fix is to run longer.
+   If the total itself came out significantly below $1$, the explanation
+   would have to be numerical, since no physical process here destroys
+   probability. The suspect is an evolution operator that is not unitary. A
+   non-unitary method can lose norm at every step, which is the failure mode
+   the split-operator method exists to avoid.
 
-   Probability has left the grid. A finite simulation box means a packet
-   that reaches an edge is either wrapped around by periodic boundaries or
-   clipped, and the left-and-right accounting no longer covers all of
-   space.
-
-   The evolution operator is not unitary. A method not built from
-   pure-phase factors leaks norm every step, which is the failure mode the
-   split-operator method exists to avoid.
-
-   What the sum would *not* mean is that the barrier absorbed the particle.
+   A low total would *not* mean that the barrier absorbed the particle.
    A real, static potential barrier has no mechanism to do that: it is a
    Hermitian term in the Hamiltonian, and a Hermitian Hamiltonian conserves
    probability. Absorption in a simulation is something you have to add
    deliberately, as a complex potential, and if it is not there the missing
    probability is missing from the arithmetic rather than from the physics.
 
-   Note also the direction of the check. The sum being $1$ confirms nothing
+   A sum of $1$ also says nothing
    about whether $T$ itself is *correct*: a method could conserve
    probability perfectly while splitting it between the two sides in the
-   wrong proportion. That is the same distinction the next lesson draws
-   between norm conservation and accuracy, and it is why the lesson also
-   asks you to compare $T$ against $e^{-2\kappa a}$ rather than stopping at
-   the sum.
+   wrong proportion. That is the same distinction [Numerically Evolving Quantum States](/lessons/quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states) draws
+   between norm conservation and accuracy.
+
+   Testing $T$ itself needs an independent calculation of the same packet,
+   and $e^{-2\kappa a}$ is not one: it drops an algebraic prefactor and
+   assumes a single energy. At its opening settings the simulator
+   transmits about $20\%$ of the packet, while $e^{-2\kappa a}$ with
+   $\kappa=\sqrt2$ and $a=1$ is about $5.9\%$, more than three times smaller,
+   and both are right about what they describe. Use the estimate for the
+   trend: a taller or wider barrier should cut $T$ steeply.
 
    </details>
 
@@ -390,14 +404,5 @@ the other, matching the correct probabilistic interpretation.
 - Transmission falls off roughly as $e^{-2\kappa a}$, explaining why
   tunneling is significant at atomic scales and negligible at macroscopic
   ones.
-- The Wavefunction Explorer's tunneling preset numerically confirms
-  probability conservation across the whole process.
-
-## How the simulator actually integrates this
-
-<NextDiscovery>
-[Numerically Evolving Quantum States](/lessons/quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states)
-turns to *how* this platform's simulator integrates the Schrödinger
-equation forward in time, and to why the method it uses conserves norm
-exactly where simpler ones do not.
-</NextDiscovery>
+- The Wavefunction simulator's barrier run keeps the total probability at
+  $1$ across the whole process.

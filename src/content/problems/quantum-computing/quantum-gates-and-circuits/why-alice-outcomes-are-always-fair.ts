@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const whyAliceOutcomesAreAlwaysFair: ConceptualProblem = {
   meta: {
     slug: "why-alice-outcomes-are-always-fair",
-    title: "Why Alice's Outcomes Must Be Independent of the Message",
+    title: "Alice's Outcomes in Teleportation",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/quantum-teleportation",
     difficulty: "advanced",
@@ -27,7 +27,7 @@ export const whyAliceOutcomesAreAlwaysFair: ConceptualProblem = {
           "Start with Alice's own statistics. Say what her two outcome probabilities are, and what they are conspicuously not a function of.",
       },
       {
-        phrases: ["signal", "signaling", "faster than light", "instantaneous", "communicate"],
+        phrases: ["signal", "signaling", "faster than light", "instantaneous", "communicate", "no information", "leaks to bob"],
         missingFeedback:
           "You have Alice's statistics. Now say what would go wrong physically if they did depend on the message: name the principle that would be broken.",
       },
@@ -38,7 +38,7 @@ export const whyAliceOutcomesAreAlwaysFair: ConceptualProblem = {
       },
     ],
     incorrectFeedback:
-      "You asserted the outcome statistics are fair rather than deriving them. Read the four-branch expansion and compare the four coefficient magnitudes; then ask what Bob could infer from a skewed distribution, and at what moment he could infer it.",
+      "The outcome statistics have to be derived, not just stated to be fair. Read the four-branch expansion and compare the four coefficient magnitudes; then ask what Bob could infer from a skewed distribution, and at what moment he could infer it.",
     partialFeedback: "Connect the statistics you found to what Bob would be able to work out, and how soon he could work it out.",
     modelAnswers: [
       "Alice's marginal is 50/50 whatever alpha and beta are, because her outcome probabilities are independent of the message. If they were not, Bob could look at his own qubit's statistics and learn something about the message before Alice's two classical bits ever arrived, which would be faster than light signaling.",
@@ -52,8 +52,8 @@ export const whyAliceOutcomesAreAlwaysFair: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The four-branch formula's coefficients (before Bob's correction) all have magnitude $\\frac12$, independent of $\\alpha,\\beta$, so each of Alice's four measurement outcomes has probability $\\frac14$ and each individual bit is 50/50." },
-      { description: "If this failed, say if outcome $(0,0)$ became more likely for some messages, Bob could in principle learn something about $\\alpha,\\beta$ just from the statistics of Alice's announced outcomes over many runs, without needing her actual classical bits to arrive." },
+      { description: "The four-branch formula's coefficients (before Bob's correction) all have magnitude $\\frac12$, independent of $\\alpha,\\beta$, so each of Alice's four measurement outcomes has probability $\\frac14$ and each individual bit is 50/50. Averaged over those outcomes, Bob's qubit before any correction is the maximally mixed state $\\tfrac12 I$ whatever $\\alpha,\\beta$ are." },
+      { description: "If this failed, say if outcome $(0,0)$ became more likely for some messages, the even mixture behind $\\tfrac12 I$ would tilt toward some corrections and would in general depend on $\\alpha,\\beta$. Bob could then learn something about the message by measuring his own qubit over many runs, without needing Alice's classical bits to arrive." },
       { description: "Since Alice could choose her message the instant before measuring, and Bob is arbitrarily far away, this would let information travel faster than light, violating no-signaling." },
     ],
     finalAnswer:

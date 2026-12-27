@@ -1,22 +1,14 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { Complex } from "@/lib/quantum/complex";
 import { projectorOntoSubspace } from "@/lib/quantum/projectors";
-import { VectorDiagram } from "@/components/visualizations/VectorDiagram";
+import { VectorDiagram } from "@/components/visualizations/lazy";
 import { MeasurementTree } from "@/components/visualizations/MeasurementTree";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized"
 );
-
-export const degenerateBornFrame = (phiDeg) => ({
-  paramLabel: `φ = ${phiDeg}°`,
-  bars: [
-    { label: "P(N=1)", value: Math.cos((phiDeg * Math.PI) / 180) ** 2 },
-    { label: "P(N=2)", value: Math.sin((phiDeg * Math.PI) / 180) ** 2 }
-  ]
-});
 
 export const collapseE0 = [new Complex(1), new Complex(0), new Complex(0)];
 export const collapseE1 = [new Complex(0), new Complex(1), new Complex(0)];
@@ -53,15 +45,16 @@ export const collapseRenormalizedNormOnto2 = Math.sqrt(
 );
 
 export const collapseVectors = [
-  { label: "|ψ⟩", x: collapseNormOnto1, y: collapseNormOnto2, color: "muted" },
-  { label: "P₁|ψ⟩", x: collapseNormOnto1, y: 0, color: "brand", dashed: true },
-  { label: "|ψ'⟩", x: collapseRenormalizedNormOnto1, y: collapseRenormalizedNormOnto2, color: "accent" }
+  { label: "|ψ⟩", x: collapseNormOnto1, y: collapseNormOnto2, length: true },
+  { label: "P₁|ψ⟩", x: collapseNormOnto1, y: 0, role: "part", length: true },
+  { label: "|ψ′⟩", x: collapseRenormalizedNormOnto1, y: collapseRenormalizedNormOnto2, length: true },
+  { label: "", x: collapseNormOnto1, y: 0, from: { x: collapseNormOnto1, y: collapseNormOnto2 }, role: "drop" }
 ];
 
 export const lessonMeta = {
   title: "The Measurement Postulate, Generalized",
   description:
-    "Restating Born's rule with projectors instead of raw coefficients: correct whether or not the measured eigenvalue is degenerate, and reducing exactly to the familiar |c_i|^2 form when it isn't.",
+    "Born's rule with projectors, which also covers eigenvalues with more than one eigenvector.",
   course: "operators-observables-measurement",
   module: "the-measurement-postulate-generalized",
   order: 1,
@@ -72,7 +65,7 @@ export const lessonMeta = {
     "quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics",
   ],
   objectives: [
-    "State the measurement postulate using projectors and show it reduces to |c_i|^2 in the nondegenerate case",
+    "State the measurement postulate using projectors and show it reduces to $|c_i|^2$ in the nondegenerate case",
     "Compute a measurement probability and the post-measurement collapsed state for a degenerate eigenvalue",
     "Explain why collapse is described by the projector rather than by picking one eigenvector out of the degenerate subspace",
   ],
@@ -81,41 +74,54 @@ export const lessonMeta = {
       slug: "quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code",
       note: "Syndrome extraction there is a real, worked example of this lesson's degenerate projective measurement: measuring the ancilla parities collapses onto a syndrome subspace without ever touching the encoded α,β.",
     },
+    {
+      slug: "quantum-mastery/quantum-shannon-theory/povms-and-generalized-measurement",
+      note: "This lesson's Born rule is the projector form; POVMs drop the projector assumption and prove the optimal state-discrimination bound.",
+    },
   ],
 };
 
 <LessonHook eyebrow="The old formula does not typecheck">
-The earlier measurement postulate, P(aᵢ)=|cᵢ|², is exactly right when aᵢ is nondegenerate. When several eigenvectors share an eigenvalue, it does not even typecheck.
+Measure $N=\mathrm{diag}(1,1,2)$ and get $1$. Two eigenvectors, $|0\rangle$ and $|1\rangle$, go with that result, so which coefficient do you square to find its probability?
 </LessonHook>
 
-## No single eigenvector to take a coefficient of
+## Why the |cᵢ|² rule fails for degenerate eigenvalues
 
 From Classical to Quantum's measurement postulate defined
-$c_i=\langle a_i|\psi\rangle$ for a *single* eigenvector $|a_i\rangle$.
-Once several eigenvectors share an eigenvalue there is no single
-$|a_i\rangle$ to take a coefficient of, and the formula has nothing to
-compute. This lesson repairs it using last lesson's projectors, arriving
-at the form von Neumann gave in 1932: project onto the eigenspace, then
-renormalize.
+$c_i=\langle a_i|\psi\rangle$ for a *single* eigenvector $|a_i\rangle$, and
+$P(a_i)=|c_i|^2$ is exactly right when $a_i$ is nondegenerate. Once several
+eigenvectors share an eigenvalue there is no single $|a_i\rangle$ to take a
+coefficient of, and the formula has nothing to compute. The projectors from [Spectral Decomposition and Degeneracy](/lessons/quantum-mechanics/operators-observables-measurement/spectral-decomposition-and-degeneracy) repair it and
+give the projection rule, which says to project onto the eigenspace and then
+renormalize. (Von Neumann stated it in 1932 for nondegenerate eigenvalues, and Lüders
+extended it to degenerate ones, so the whole-eigenspace version is often
+called the Lüders rule.)
 
-## Ask about the eigenspace, not the eigenvector
+## The probability of an eigenspace
 
 Instead of asking "how much of this *one* eigenvector is in my state," the
 generalized rule asks "how much of my state lies in this *whole
-eigenspace*," a question that makes sense whether the eigenspace is one
-dimension or several, answered by the projector onto that eigenspace.
+eigenspace*." That question makes sense whether the eigenspace has one
+dimension or several, and the projector onto the eigenspace answers it.
 
-## The projector form, and what it reduces to
+## The generalized Born rule
 
-### The generalized Born rule
+### Probability and collapse
 
 For an <Term id="observable">observable</Term> $A=\sum_i a_iP_i$ (spectral decomposition, distinct
 eigenvalues $a_i$, projectors $P_i$ possibly higher-rank) measured on a
 <Term id="normalization">normalized</Term> state $|\psi\rangle$:
 
+<LabeledEquation labels={[
+  { term: "t-born-value", symbol: "aᵢ", text: "one distinct eigenvalue", narrow: "eigenvalue", side: "above" },
+  { term: "t-born-proj", symbol: "Pᵢ", text: "projector onto its eigenspace", narrow: "its eigenspace", side: "below" },
+]}>
+
 $$
-P(a_i) = \langle\psi|P_i|\psi\rangle
+P(\term{t-born-value}{a_i}) = \langle\psi|\term{t-born-proj}{P_i}|\psi\rangle
 $$
+
+</LabeledEquation>
 
 and the state **<Term id="wavefunction-collapse">collapses</Term>** to
 
@@ -124,9 +130,7 @@ $$
 $$
 
 Two steps, in order: apply the projector (keeping only the component of
-$|\psi\rangle$ lying in that eigenspace), then renormalize. In code that
-is `state.applyMatrix(P_i).normalize()`, built from operations this
-platform's `StateVector` already had.
+$|\psi\rangle$ lying in that eigenspace), then renormalize.
 
 ### Reducing to the familiar case
 
@@ -138,8 +142,8 @@ $$
 
 using $\langle\psi|a_i\rangle=\langle a_i|\psi\rangle^*$ (conjugate
 symmetry of the inner product), which recovers the earlier formula
-unchanged. The generalized rule is the same postulate as before,
-correctly accounting for degeneracy, not a different one.
+unchanged. The generalized rule is the earlier postulate with degeneracy
+accounted for.
 
 ### Degenerate case: probabilities add
 
@@ -151,44 +155,51 @@ $$
 P(a_i) = \sum_{k=1}^d |\langle e_{i,k}|\psi\rangle|^2
 $$
 
-the sum of the individual squared-coefficient probabilities across
-every eigenvector *sharing* that eigenvalue. This is the ordinary rule
-from probability theory: "probability the outcome is $a_i$" is the sum
-over every way the system could produce that outcome.
+the sum of the squared coefficients over the eigenvectors that *share*
+that eigenvalue. The eigenvectors must be orthonormal for this, and any
+orthonormal basis of the eigenspace gives the same total, because $P_i$
+is the same operator whichever one you pick.
+
+<PredictBeforeReveal
+  question="Take $N=\mathrm{diag}(1,1,2)$, so the outcome $N = 1$ belongs to the eigenspace spanned by $|0\rangle$ and $|1\rangle$, and the state $(|0\rangle+|1\rangle+|2\rangle)/\sqrt3$. What is $P(N = 1)$?"
+  options={[
+    { label: "1/3", value: "third" },
+    { label: "1/2", value: "half" },
+    { label: "2/3", value: "twothirds" },
+  ]}
+  correctValue="twothirds"
+  explanation="The projector $P_1 = |0\rangle\langle 0| +|1\rangle\langle 1|$ collects every amplitude in the eigenspace, so $P(N = 1) = |1/\sqrt{3}|^2 +|1/\sqrt{3}|^2 = 2/3$. A degenerate outcome gets as much probability as its eigenspace holds. With $P(N = 2) = 1/3$, the total comes to 1."
+/>
 
 ## Why collapse keeps the superposition inside the subspace
 
-Collapse to $P_i|\psi\rangle/\|P_i|\psi\rangle\|$ (rather than, say,
-picking one specific eigenvector out of the degenerate subspace) is the
-physically correct rule. A measurement that only resolves "the eigenvalue
-is $a_i$" gives you no information about *where* in that eigenspace the
-state was, and it must not destroy the information that was there.
+The postulate collapses the state to $P_i|\psi\rangle/\|P_i|\psi\rangle\|$.
+Why not pick one specific eigenvector out of the degenerate subspace
+instead? A measurement that only resolves "the eigenvalue is $a_i$" gives you no information about *where*
+in that eigenspace the state was, so nothing in the outcome justifies
+throwing away the information that was there.
 Projecting keeps the part of $|\psi\rangle$ consistent with the observed
 outcome, and discards only the part the outcome ruled out.
 
-## A degenerate outcome and the state it leaves behind
+## Example: measuring a degenerate eigenvalue
 
 **For $N=\mathrm{diag}(1,1,2)$ and $|\psi\rangle=\tfrac{1}{\sqrt3}
 (|0\rangle+|1\rangle+|2\rangle)$, find $P(N=1)$ and the post-measurement
 state.**
 
-<PredictBeforeReveal
-  question="Commit to a value before the calculation: the outcome N = 1 belongs to a two-dimensional eigenspace spanned by |0⟩ and |1⟩, and |ψ⟩ weights all three basis states equally. What is P(N = 1)?"
-  options={[
-    { label: "1/3, one outcome out of three equally weighted states", value: "third" },
-    { label: "1/2, two outcomes are possible so they split evenly", value: "half" },
-    { label: "2/3, the eigenspace holds two of the three", value: "twothirds" },
-  ]}
-  correctValue="twothirds"
-  explanation="The projector P₁ = |0⟩⟨0| + |1⟩⟨1| collects every amplitude in the eigenspace, so P(N=1) = |1/√3|² + |1/√3|² = 2/3. A degenerate outcome is not one branch among equals: it owns as much probability as its eigenspace holds. The calculation below confirms it, and P(N=2) = 1/3 makes the total come out to 1."
-/>
-
 $$
-P(N{=}1) = \langle\psi|P_1|\psi\rangle = \left|\frac{1}{\sqrt3}\right|^2 + \left|\frac{1}{\sqrt3}\right|^2 = \frac13+\frac13 = \frac23
+\begin{aligned}
+P(N{=}1) &= \langle\psi|P_1|\psi\rangle = \left|\frac{1}{\sqrt3}\right|^2 + \left|\frac{1}{\sqrt3}\right|^2 \\
+&= \frac13+\frac13 = \frac23
+\end{aligned}
 $$
 
 $$
-P_1|\psi\rangle = \frac{1}{\sqrt3}|0\rangle + \frac{1}{\sqrt3}|1\rangle, \qquad \|P_1|\psi\rangle\| = \sqrt{\frac23}
+P_1|\psi\rangle = \frac{1}{\sqrt3}|0\rangle + \frac{1}{\sqrt3}|1\rangle
+$$
+
+$$
+\|P_1|\psi\rangle\| = \sqrt{\frac23}
 $$
 
 $$
@@ -203,14 +214,14 @@ possible outcomes, each carrying its own collapsed state:
 
 <MeasurementTree
   root={{
-    label: "|ψ⟩ = (|0⟩+|1⟩+|2⟩)/√3",
+    label: <var className="not-italic">|<i>ψ</i>⟩ = (|0⟩+|1⟩+|2⟩)/√3</var>,
     children: [
       {
-        label: `N=1 (${((collapseNormOnto1 ** 2) * 100).toFixed(0)}%) → (|0⟩+|1⟩)/√2`,
+        label: <><var>N</var> = 1 → <var className="not-italic">(|0⟩+|1⟩)/√2</var></>,
         probability: collapseNormOnto1 ** 2,
       },
       {
-        label: `N=2 (${((collapseNormOnto2 ** 2) * 100).toFixed(0)}%) → |2⟩`,
+        label: <><var>N</var> = 2 → <var className="not-italic">|2⟩</var></>,
         probability: collapseNormOnto2 ** 2,
       },
     ],
@@ -223,19 +234,20 @@ whether the branch's own eigenspace is degenerate (N=1, two-dimensional)
 or not (N=2, one-dimensional). The generalized rule needs no special case
 for either.
 
-The bar chart below shows the *probabilities* that collapse produces, but
-not collapse itself. Projecting and renormalizing are two distinct
-geometric steps, and they become visible if, instead of tracking all three
+The probabilities above do not show collapse itself. Projecting and
+renormalizing are two distinct geometric steps, and they become visible
+if, instead of tracking all three
 components of $|\psi\rangle$, we track only how much of it lies in each
 eigenspace: $\|P_1|\psi\rangle\|$ against $\|P_2|\psi\rangle\|$, computed
-by this platform's own `projectorOntoSubspace` and `Matrix.apply` rather
-than written in by hand. Since $N$'s two eigenspaces are orthogonal
+directly from the state and the two projectors. Since $N$'s two eigenspaces are orthogonal
 complements spanning the whole space, that pair is always a point on the
 unit circle.
 
 <VectorDiagram
   vectors={collapseVectors}
-  ariaLabel="Vector diagram whose horizontal axis is the amplitude in the N equals 1 eigenspace and whose vertical axis is the amplitude in the N equals 2 eigenspace. Psi starts as a unit vector at coordinates root two thirds, root one third, about 0.816, 0.577. Projecting onto the N equals 1 eigenspace, labeled P sub 1 ket psi and drawn dashed, drops straight down onto the horizontal axis at 0.816, 0, leaving the horizontal coordinate unchanged and deleting only the vertical one. Renormalizing then stretches that shortened vector back out to the unit circle, landing exactly on the horizontal axis at 1, 0, the post-measurement state psi prime."
+  axes={{ x: "‖P₁ψ‖", y: "‖P₂ψ‖" }}
+  unitCircle
+  ariaLabel="Vector diagram whose horizontal axis is the amplitude in the N equals 1 eigenspace and whose vertical axis is the amplitude in the N equals 2 eigenspace. Psi starts as a unit vector at coordinates root two thirds, root one third, about 0.816, 0.577. Projecting onto the N equals 1 eigenspace, labeled P sub 1 ket psi, drops straight down onto the horizontal axis at 0.816, 0, leaving the horizontal coordinate unchanged and deleting only the vertical one. Renormalizing then stretches that shortened vector back out to the unit circle, landing exactly on the horizontal axis at 1, 0, the post-measurement state psi prime."
 />
 
 Follow what each step did. Projecting left the horizontal (eigenspace-1)
@@ -247,40 +259,28 @@ that did not happen. Only the second step, dividing by
 $\|P_1|\psi\rangle\|$, changes the horizontal coordinate itself,
 stretching the vector back out to unit length.
 
-One caveat about reading this diagram: its axes are not the basis kets
-$|0\rangle,|1\rangle$. Each axis tracks the *total* amplitude within one
-whole eigenspace, so the picture deliberately hides $|\psi'\rangle$'s
-remaining internal superposition across $|0\rangle$ and $|1\rangle$, which
-is the thing the next Common Mistake warns against flattening away. What
-it buys in exchange is that the project-then-renormalize mechanism becomes
-two visible moves rather than one algebraic formula.
+The axes of this diagram are not the basis kets $|0\rangle,|1\rangle$.
+Each axis tracks the *total* amplitude within one whole eigenspace, so the
+picture hides the superposition of $|0\rangle$ and $|1\rangle$ that survives
+inside $|\psi'\rangle$.
 
-<InteractiveSection title="Sweep the state, watch both probabilities move" description="A one-parameter family of normalized states, parameterized by φ in 5° steps, sweeping between an eigenstate of N=1 and an eigenstate of N=2. Add the two bars at a few points along the sweep. Then hunt for the frame nearest the worked example's 2/3, 1/3 split: the exact value needs φ=35.26°, and since the slider moves in 5° steps the nearest frame lands a quarter of a degree short of it. Find that frame and read both bars.">
-  <BarChartExplorer
-    frames={Array.from({ length: 19 }, (_, i) => degenerateBornFrame(i * 5))}
-    sliderLabel="φ"
-    ariaLabel="Two bars, P(N=1) = cos²φ and P(N=2) = sin²φ, as φ steps from 0° to 90° in 5° increments. At φ=0° the first bar is at full height 1 and the second is flat at 0. They cross at φ=45°, both at 0.5, and the situation is reversed at φ=90°. At φ=35° they read 0.67 and 0.33, the worked example's split. The two always sum to 1."
-    maxValue={1}
-  />
-</InteractiveSection>
+## Common mistakes about collapse
 
-## Picking one eigenvector out is the wrong move
-
-<Callout type="warning">
+<Callout type="mistake">
 **Collapsing to an arbitrarily chosen single eigenvector.** The correct
 post-measurement state is the *normalized projection*, which in general
-retains a superposition *within* the degenerate eigenspace. Only if the
-pre-measurement state happened to already be a single eigenvector does
-collapse leave it looking "simple."
+retains a superposition *within* the degenerate eigenspace. Collapse leaves
+it looking "simple" only if the state's component in that eigenspace was
+already a single basis vector.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting to renormalize after applying the projector.** $P_i|\psi
 \rangle$ generally has norm less than 1 (some probability went to *other*
 outcomes). Dividing by $\|P_i|\psi\rangle\|$ is not optional.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For the worked example's $|\psi\rangle$, verify $P(N{=}2)=\tfrac13$
    directly using the projector $P_2=|2\rangle\langle2|$.
@@ -289,7 +289,11 @@ outcomes). Dividing by $\|P_i|\psi\rangle\|$ is not optional.
    <summary>Answer</summary>
 
    $$
-   P_2|\psi\rangle = |2\rangle\langle2|\psi\rangle = \frac{1}{\sqrt3}|2\rangle, \qquad P(N{=}2) = \langle\psi|P_2|\psi\rangle = \left|\frac{1}{\sqrt3}\right|^2 = \frac13
+   P_2|\psi\rangle = |2\rangle\langle2|\psi\rangle = \frac{1}{\sqrt3}|2\rangle
+   $$
+
+   $$
+   P(N{=}2) = \langle\psi|P_2|\psi\rangle = \left|\frac{1}{\sqrt3}\right|^2 = \frac13
    $$
 
    Computing it the other way round confirms the same number:
@@ -297,27 +301,23 @@ outcomes). Dividing by $\|P_i|\psi\rangle\|$ is not optional.
    because $P_2$ is both idempotent and Hermitian, so
    $\langle\psi|P_2|\psi\rangle = \langle\psi|P_2^\dagger P_2|\psi\rangle =
    \|P_2|\psi\rangle\|^2$. That identity is why the rule can be stated
-   either as a sandwich or as a squared length, and it is worth knowing
-   both forms: the sandwich generalizes to density matrices, and the
+   either as a sandwich or as a squared length, and both forms are useful: the sandwich generalizes to density matrices, and the
    squared length is what a numerical implementation actually computes.
 
-   Since $a=2$ is nondegenerate, the general rule collapses back to the
-   familiar $|c_i|^2$ here, with $c_2=\langle2|\psi\rangle=1/\sqrt3$. That
-   is the reduction the lesson proves in general, seen in a single case.
+   Since $a=2$ is nondegenerate, this is the familiar $|c_2|^2$ with
+   $c_2=\langle2|\psi\rangle=1/\sqrt3$, and together with
+   $P(N{=}1)=\tfrac23$ the probabilities sum to $1$, and
+   question 3 shows that completeness guaranteed this in advance.
 
-   Together with $P(N{=}1)=\tfrac23$, the probabilities sum to $1$, which
-   question 3 shows was guaranteed in advance by completeness rather than
-   confirmed by luck.
-
-   The instructive contrast is what the two outcomes do to the state.
-   Outcome $2$ collapses $|\psi\rangle$ to $|2\rangle$, a single basis
+   The two outcomes do different things to the state. Outcome $2$
+   collapses $|\psi\rangle$ to $|2\rangle$, a single basis
    vector with nothing left inside it, because its eigenspace is
    one-dimensional. Outcome $1$ collapses it to
    $(|0\rangle+|1\rangle)/\sqrt2$, still a superposition, because its
-   eigenspace has room for one. Same observable, same measurement, and
-   whether the result is a definite basis state or a surviving
-   superposition depends entirely on the rank of the projector that
-   fired.
+   eigenspace has room for one. The observable and the measurement are the
+   same in both cases. Whether the result is a definite basis state or a
+   surviving superposition depends on the rank of the projector that fired
+   and on what the state had inside that eigenspace.
 
    </details>
 
@@ -342,29 +342,25 @@ outcomes). Dividing by $\|P_i|\psi\rangle\|$ is not optional.
    projected changes nothing, which is the same fact that makes an
    immediately repeated measurement certain to reproduce its own outcome.
 
-   The trap this question is built around is the assumption that a
-   degenerate outcome must leave the state "spread out" across its
-   eigenspace. It does not. The post-measurement state is whatever the
+   It's tempting to assume that a degenerate outcome must leave the state
+   "spread out" across its eigenspace. It does not. The post-measurement state is whatever the
    pre-measurement state's component in that eigenspace was, renormalized,
    and if that component happened to be a single basis vector, a single
-   basis vector is what you get. The Common Mistakes note above puts the
-   same point the other way round: only if the state was already an
-   eigenvector does collapse leave it looking simple.
+   basis vector is what you get.
 
    Two contrasts sharpen it. Had the state been $|2\rangle$ instead, the
    answer would be $P(N{=}1)=0$: $P_1|2\rangle$ is the zero vector, and the
    renormalization step is undefined, correctly, since an outcome of
    probability zero never occurs and there is no post-measurement state to
    compute. And had the state been the worked example's equal
-   superposition, $P(N{=}1)=\tfrac23$ with a genuine superposition
-   surviving. The rule handles all three without a special case, which is
-   the whole point of writing it with projectors.
+   superposition, $P(N{=}1)=\tfrac23$ with a superposition
+   surviving. The projector rule handles all three without a special case.
 
    </details>
 
 3. Explain briefly why $\sum_iP(a_i)=1$ is guaranteed for *any* normalized
-   $|\psi\rangle$, using completeness ($\sum_iP_i=I$) from the first
-   lesson of this course.
+   $|\psi\rangle$, using completeness ($\sum_iP_i=I$) from
+   Spectral Decomposition and Degeneracy.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -373,40 +369,33 @@ outcomes). Dividing by $\|P_i|\psi\rangle\|$ is not optional.
    sandwiched, and completeness turns that sum into the identity:
 
    $$
-   \sum_i P(a_i) = \sum_i \langle\psi|P_i|\psi\rangle = \left\langle\psi\left|\left(\sum_iP_i\right)\right|\psi\right\rangle = \langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle = 1
+   \begin{aligned}
+   \sum_i P(a_i) &= \sum_i \langle\psi|P_i|\psi\rangle \\
+   &= \left\langle\psi\left|\left(\sum_iP_i\right)\right|\psi\right\rangle \\
+   &= \langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle = 1
+   \end{aligned}
    $$
 
    Only two facts were used: linearity, which lets the sum move inside the
    bracket, and $\sum_iP_i=I$. Normalization supplies the final step.
 
-   What makes this a real guarantee rather than a restatement is that
-   completeness is itself a theorem, not an assumption. The spectral
-   theorem says a Hermitian operator's eigenvectors form a full orthonormal
-   basis of the space, and $\sum_iP_i$ is exactly the projector onto the
-   span of all of them, which is everything. So the probabilities sum to
-   one because the observable's outcomes exhaust the possibilities, which
-   is what "the eigenvectors span the space" means physically.
+   Completeness needs no extra assumption. The spectral theorem says a
+   Hermitian operator has an orthonormal basis of eigenvectors, so the
+   $P_i$ are orthogonal projectors that add to the identity. Real
+   eigenvalues alone would not be enough: a non-Hermitian matrix can have
+   them with non-orthogonal eigenvectors, and then
+   $\langle\psi|P_i|\psi\rangle$ can come out negative.
 
-   Note how little the argument needed. It never mentioned which
-   observable, whether any eigenvalue is degenerate, what the ranks of the
-   projectors are, or which state was measured. That universality is the
-   payoff of writing the Born rule with projectors: the nondegenerate proof
-   in the earlier course had to count coefficients one eigenvector at a
-   time, and this one does not count anything.
+   The argument never mentioned which observable, whether any eigenvalue is
+   degenerate, what the ranks of the projectors are, or which state was
+   measured. The nondegenerate proof in the earlier course had to count
+   coefficients one eigenvector at a time, and this one does not count
+   anything.
 
-   Two places the argument would break, both worth recognizing.
-
-   If the $P_i$ were not mutually orthogonal, the sum could overcount and
-   exceed $1$. Orthogonality comes free for a Hermitian operator's distinct
-   eigenvalues, proven in Mathematical Foundations, which is why the
-   generalized rule requires a Hermitian observable and not merely any
-   operator with real eigenvalues.
-
-   And if some eigenvalues were left out of the sum, completeness fails and
-   the total falls below $1$. That is not a hypothetical: it is exactly
-   what a *selective* measurement looks like, where an apparatus registers
-   only some outcomes, and the missing probability is the chance the
-   apparatus stayed silent.
+   The argument does break if some eigenvalues are left out of the sum. Then
+   completeness fails and the total falls below $1$. This happens in a
+   *selective* measurement, where an apparatus registers only some outcomes,
+   and the missing probability is the chance the apparatus stayed silent.
 
    </details>
 
@@ -417,17 +406,7 @@ outcomes). Dividing by $\|P_i|\psi\rangle\|$ is not optional.
 - $P(a_i)=\langle\psi|P_i|\psi\rangle$, with collapse to
   $P_i|\psi\rangle/\|P_i|\psi\rangle\|$: correct for any eigenvalue,
   degenerate or not.
-- This reduces exactly to $|c_i|^2$ in the nondegenerate case, a
-  generalization, not a different rule.
+- This reduces exactly to $|c_i|^2$ in the nondegenerate case.
 - In the degenerate case, the probability is the sum of $|c|^2$ over
   every eigenvector sharing that eigenvalue, and the post-measurement
   state can remain a superposition within the degenerate subspace.
-
-## Making disturbance concrete and numeric
-
-<NextDiscovery>
-[Sequential Measurements and Incompatibility](/lessons/quantum-mechanics/operators-observables-measurement/sequential-measurements-and-incompatibility) makes
-"measuring one observable disturbs another" concrete, with a worked
-numeric example using operators you already know well: measure spin along
-$z$, then $x$, then $z$ again, and the first answer does not survive.
-</NextDiscovery>

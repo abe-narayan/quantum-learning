@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { GraphDiagram } from "@/components/visualizations/GraphDiagram";
+import { CouplerLoads, RoutingCircuit } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/simulation-and-compilation-frontiers/noise-aware-compilation-and-resource-estimation"
@@ -56,7 +56,7 @@ export const successProbabilityRelativeGainPercent =
 export const lessonMeta = {
   title: "Noise-Aware Compilation and Resource Estimation",
   description:
-    "Adds the two pieces a real device forces onto SWAP-overhead counting beyond a uniform, error-blind linear chain: a 4-logical-qubit routing example's exact SWAP total, and a remapping of the same 17-gate circuit that changes only which physical coupler each gate runs on, then costs both layouts against a real per-edge error table.",
+    "The same circuit routed on two sets of couplers, and what the difference costs in fidelity.",
   course: "simulation-and-compilation-frontiers",
   module: "noise-aware-compilation-and-resource-estimation",
   order: 4,
@@ -65,39 +65,36 @@ export const lessonMeta = {
   prerequisites: ["quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation", "apex/simulation-and-compilation-frontiers/clifford-t-synthesis-and-resource-counting"],
   objectives: [
     "Explain qubit routing and SWAP overhead precisely: mapping a circuit's logical two-qubit gates onto a real device's limited connectivity graph, and computing the SWAP-gate overhead for a specific concrete circuit and device topology",
-    "Judge why noise-aware compilation (choosing among multiple valid circuit compilations based on WHICH specific physical qubits/gates have the lowest measured error rates, not just gate count) can meaningfully change a circuit's expected success probability on real, non-uniform hardware",
-    "Combine gate count, routing overhead, and per-gate error rates into a single estimated circuit success probability for a concrete small example, synthesizing this course's compilation threads into one number a real experimentalist would actually care about",
+    "Judge why noise-aware compilation (choosing among multiple valid circuit compilations based on which specific physical qubits/gates have the lowest measured error rates, not just gate count) can meaningfully change a circuit's expected success probability on real, non-uniform hardware",
+    "Combine gate count, routing overhead, and per-gate error rates into a single estimated circuit success probability for a concrete small example, synthesizing this course's compilation threads into one number an experimentalist would care about",
   ],
   related: [
     {
       slug: "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation",
-      note: "That lesson's swapOverheadForLinearChain formula, 2(d-1) per non-adjacent gate, is reused directly below for a real 4-logical-qubit routing problem; this lesson's new ingredient is combining that overhead with a device's non-uniform per-coupler error rates to get an actual success probability, not just a SWAP count.",
+      note: "Its swap-overhead formula, 2(d-1) per non-adjacent gate, is applied here to a 4-logical-qubit routing problem and combined with non-uniform per-coupler error rates to give a success probability.",
     },
   ],
 };
 
-<LessonHook eyebrow="Same gate count, two different odds">
-  A circuit's real physical error rates are never uniform across its
-  qubits and couplers. This lesson computes one gate count's success
-  probability two ways, naive and noise-aware, and the gap between them
-  comes entirely from which physical qubits were chosen.
+<LessonHook>
+  Run the same 17 CNOT-equivalent gates on the same four-qubit chain with the
+  logical qubits placed two different ways, and the estimated chance of
+  success changes by about ten percentage points. Couplers do not fail at the
+  same rate, and the whole difference comes from that.
 </LessonHook>
 
-## Routing When the Couplers Differ
+## Routing when the couplers differ
 
-Quantum Compilation & Transpilation established the mechanics of
-SWAP-network routing on an idealized linear chain where every coupler
-was equally reliable, and the previous lesson, Clifford+T Synthesis and
-Resource Counting, established T-count as the currency a fault-tolerant
-compiler actually spends. Real devices force two more honest ingredients
-into the picture at once: a circuit with several two-qubit interactions
-rarely maps cleanly onto a small device's connectivity graph, so SWAP
-overhead compounds across many gates, not just one; and error rates
-vary qubit to qubit and coupler to coupler in the first place.
-This lesson works both pieces through a single concrete example, then
-combines them into one estimated circuit success probability.
+A circuit with several two-qubit interactions rarely maps cleanly onto a
+small device's connectivity graph, so SWAP overhead compounds across many
+gates, not just one. And error rates vary qubit to qubit and coupler to
+coupler, so the same gate count can carry very different odds of success.
+[Quantum Compilation and Transpilation](/lessons/quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation)
+worked routing on an idealized linear chain where every coupler was equally
+reliable. A circuit with five interactions on four qubits is enough to show
+both effects.
 
-## Counting the SWAP Overhead
+## Counting the SWAP overhead
 
 ### A concrete routing problem
 
@@ -125,7 +122,7 @@ and so does $(q_1,q_3)$ (with $P_2$ in between).
 ### Adding up the inserted SWAPs
 
 Reusing Quantum Compilation & Transpilation's own result for a linear
-chain, bridging a gap of distance $d$ costs $\text{swapOverheadForDistance}(d) = 2(d-1)$
+chain, bridging a gap of distance $d$ costs $2(d-1)$
 SWAP gates: walk one qubit's data into adjacency, apply the two-qubit
 gate, walk it back. For $(q_0,q_2)$: SWAP $P_0\leftrightarrow P_1$
 (carrying $q_0$'s data to sit next to $q_2$ at $P_2$), apply the gate on
@@ -135,31 +132,40 @@ P_2$ (carrying $q_1$ to sit next to $q_3$ at $P_3$), apply the gate on
 $(P_2,P_3)$, then SWAP $P_1\leftrightarrow P_2$ back, another $2$ SWAPs.
 
 $$
-\text{totalSwapsInserted} = \underbrace{0+0+0}_{\text{already adjacent}} + \underbrace{2+2}_{(q_0,q_2),\,(q_1,q_3)} = 4.
+\begin{aligned}
+\text{total SWAPs} &= \underbrace{0+0+0}_{\text{already adjacent}} + \underbrace{2+2}_{(q_0,q_2),\,(q_1,q_3)}\\
+&= 4.
+\end{aligned}
 $$
 
-`totalSwapsInserted` above evaluates to **{totalSwapsInserted}**. Each
-SWAP itself costs 3 CNOTs on real hardware (or is implemented as a
+<RoutingCircuit />
+
+Each SWAP costs 3 CNOTs on real hardware (or is implemented as a
 native but still non-trivial-cost operation on some platforms; either
 way, it is never free), so the total two-qubit-gate-equivalent cost of
 this circuit is the 5 logical gates plus $4\times3=12$ CNOTs' worth of
 SWAP machinery:
 
 $$
-\text{totalCnotEquivalentGates} = 5 + 4\times 3 = 17,
+\text{CNOT-equivalents} = 5 + 4\times 3 = 17.
 $$
 
-exactly `totalCnotEquivalentGates` = **{totalCnotEquivalentGates}** above.
-A circuit whose "textbook" gate count is 5 two-qubit interactions
-actually asks the device to execute 17 CNOT-equivalent operations once
-this specific, restricted connectivity is honestly accounted for.
+A circuit whose "textbook" gate count is 5 two-qubit interactions asks the
+device to execute **{totalCnotEquivalentGates}** CNOT-equivalent operations
+under this walk-there-and-back routing rule.
 
-## Couplers Are Not Interchangeable
+The rule is simple rather than optimal. A router that leaves qubits where
+the SWAPs put them, and keeps track of the new layout, can run these five
+gates with a single SWAP: after the first three, SWAP $P_1$ and $P_2$, and
+both remaining pairs are adjacent, for $8$ CNOT-equivalents in all. The
+comparison below keeps the 17-operation circuit, which gives calibration more
+to act on.
 
-### Real couplers are not interchangeable
+## Using calibration data to choose a mapping
 
-Noise, Decoherence & Scaling's sources-of-noise catalog and Control &
-Readout's Calibration lesson both established that real devices are
+### Error rates per coupler
+
+The Sources of Noise and Calibration lessons both show that real devices are
 characterized qubit by qubit and coupler by coupler, not by one shared
 number: some couplers carry a stray two-level-system defect or sit
 further from resonance and measurably fail more often than their
@@ -178,16 +184,16 @@ SWAPs for $(q_0,q_2)$, for $1+2\times3=7$ operations; coupler
 $P_1\!-\!P_2$ carries $(q_1,q_2)$, the routed $(q_0,q_2)$ gate itself,
 and both SWAPs for $(q_1,q_3)$, for $1+1+2\times3=8$ operations;
 coupler $P_2\!-\!P_3$ carries only $(q_2,q_3)$ and the routed
-$(q_1,q_3)$ gate, for $1+1=2$ operations. These are exactly
-`naiveOperationsByEdge` above: **{naiveOperationsByEdge.p0p1}**,
+$(q_1,q_3)$ gate, for $1+1=2$ operations. These come to
+**{naiveOperationsByEdge.p0p1}**,
 **{naiveOperationsByEdge.p1p2}**, and **{naiveOperationsByEdge.p2p3}**
 respectively (summing to the same 17 total).
 
 Suppose this device's calibration data flags $P_0\!-\!P_1$ as its worst
-coupler, a per-operation error rate of `badCouplerErrorRate` =
+coupler, a per-operation error rate of
 **{(badCouplerErrorRate * 100).toFixed(1)}%**, against a typical
-`midCouplerErrorRate` = **{(midCouplerErrorRate * 100).toFixed(1)}%**
-for $P_1\!-\!P_2$ and a well-calibrated `goodCouplerErrorRate` =
+**{(midCouplerErrorRate * 100).toFixed(1)}%**
+for $P_1\!-\!P_2$ and a well-calibrated
 **{(goodCouplerErrorRate * 100).toFixed(1)}%** for $P_2\!-\!P_3$. The
 identity mapping, chosen with no regard for calibration, happens to run
 7 of its 17 operations across the *worst* coupler on the device.
@@ -196,20 +202,19 @@ A noise-aware compiler can do better here without inserting a single
 extra SWAP: mirror the mapping, $q_0\mapsto P_3,\ q_1\mapsto P_2,\
 q_2\mapsto P_1,\ q_3\mapsto P_0$. Every distance in the routing problem
 is unchanged by this reflection (the chain looks the same read
-backwards), so the SWAP count is still exactly 4 and the total gate
-count is still exactly 17: the same compiled circuit size.
+backwards), so the SWAP count is still 4 and the total gate count 17.
 What changes is *which* coupler now carries the heavy $(q_0,q_1)$-plus-two-SWAPs
-load: under the mirror mapping that load sits between $q_3$ and $q_2$ at
+load: under the mirror mapping that load sits between $q_1$ and $q_0$ at
 physical edge $P_2\!-\!P_3$ (the *good* coupler), while the bad coupler
 $P_0\!-\!P_1$ now carries only the light $(q_2,q_3)$-and-one-routed-gate
-load. This is `noiseAwareOperationsByEdge` above: **{noiseAwareOperationsByEdge.p0p1}**
+load. The new split is **{noiseAwareOperationsByEdge.p0p1}**
 operations on the bad coupler (down from **{naiveOperationsByEdge.p0p1}**),
 **{noiseAwareOperationsByEdge.p1p2}** unchanged on the middle coupler
-(it sits on the chain's own mirror axis, so no mapping choice can move
+(it sits on the chain's own mirror axis, so mirroring cannot move
 its load elsewhere), and **{noiseAwareOperationsByEdge.p2p3}** on the
 now-good coupler.
 
-## Two Mappings, Compared
+## Success probability of the two mappings
 
 **What is the estimated overall circuit success probability under each
 mapping?**
@@ -217,139 +222,80 @@ mapping?**
 <PredictBeforeReveal
   question="The naive and noise-aware mappings run the exact same 17 CNOT-equivalent operations: same gate count, same SWAP count. Do you expect their estimated success probabilities to differ much?"
   options={[
-    { label: "No: same gate count means essentially the same success probability", value: "no-difference" },
-    { label: "A small difference, well under a percentage point", value: "small" },
-    { label: "A real difference, several percentage points, from remapping alone", value: "real-difference" },
+    { label: "No, they come out the same", value: "no-difference" },
+    { label: "By well under a percentage point", value: "small" },
+    { label: "By several percentage points", value: "real-difference" },
   ]}
   correctValue="real-difference"
   explanation="Gate count says nothing about which physical coupler absorbs the load. Below, the same 17 operations reach noticeably different overall success probabilities purely because the noise-aware mapping routes the heaviest-used gates through the device's better-calibrated coupler instead of its worst one."
 />
 
-Following the same union-bound-style reasoning Fault-Tolerance
-Frontiers' resource-estimation capstone used (the circuit succeeds only
-if *every* gate succeeds, so the overall success probability is the
-product of each gate's own success probability), and modeling each
-coupler's operations as independent:
+Count the run as a success only if *every* gate succeeds, and treat the
+gate errors as independent. The success probability is then the product of
+the individual success probabilities:
 
 $$
-P_{\text{success}} = (1-p_{\text{bad}})^{n_{\text{bad}}}\,(1-p_{\text{mid}})^{n_{\text{mid}}}\,(1-p_{\text{good}})^{n_{\text{good}}}.
+\begin{aligned}
+P_{\text{success}} ={}& (1-p_{\text{bad}})^{n_{\text{bad}}}\,(1-p_{\text{mid}})^{n_{\text{mid}}}\\
+&\times(1-p_{\text{good}})^{n_{\text{good}}}.
+\end{aligned}
 $$
 
-**Naive (identity) mapping**, using `naiveOperationsByEdge`'s
+**Naive (identity) mapping**, using the
 $(7,8,2)$ split:
 
 $$
 P_{\text{naive}} = (0.97)^7\,(0.99)^8\,(0.995)^2
 $$
 
-which comes out at {naiveSuccessProbability.toFixed(4)}, exactly
-`naiveSuccessProbability` above: **{(naiveSuccessProbability * 100).toFixed(2)}%**.
+which comes out at {naiveSuccessProbability.toFixed(4)}, or **{(naiveSuccessProbability * 100).toFixed(2)}%**.
 
-**Noise-aware (mirrored) mapping**, using `noiseAwareOperationsByEdge`'s
+**Noise-aware (mirrored) mapping**, using the
 $(2,8,7)$ split, the same three exponents redistributed:
 
 $$
 P_{\text{noiseAware}} = (0.97)^2\,(0.99)^8\,(0.995)^7
 $$
 
-which comes out at {noiseAwareSuccessProbability.toFixed(4)}, exactly
-`noiseAwareSuccessProbability` above: **{(noiseAwareSuccessProbability * 100).toFixed(2)}%**.
+which comes out at {noiseAwareSuccessProbability.toFixed(4)}, or **{(noiseAwareSuccessProbability * 100).toFixed(2)}%**.
 
-Both compilations run the exact same 17 CNOT-equivalent gates on the
-exact same device. The only difference is which physical coupler
-absorbs which share of that load. Yet the noise-aware choice reaches
-`successProbabilityGainPoints` = **{successProbabilityGainPoints.toFixed(1)}**
-percentage points higher success probability
-(**{successProbabilityRelativeGainPercent.toFixed(1)}%** relatively
-higher) than the naive one, purely from remapping. That is the whole
-point of noise-aware compilation as one comparable number: gate count
-held fixed, success probability moved ten percentage points by
-respecting calibration data.
+Both compilations run the same 17 CNOT-equivalent gates on the same device,
+and the noise-aware choice reaches
+**{successProbabilityGainPoints.toFixed(1)}** percentage points higher success
+probability (**{successProbabilityRelativeGainPercent.toFixed(1)}%**
+relatively higher) purely from remapping.
 
-## The Coupling Graph, Weighted by Error
+## Where the operations run on the chain
 
-<div className="not-prose grid gap-4 sm:grid-cols-2">
-
-<div>
-<GraphDiagram
-  nodes={[
-    { id: "P0", label: "q0", x: 0.1, y: 0.5, group: 0 },
-    { id: "P1", label: "q1", x: 0.367, y: 0.5, group: 1 },
-    { id: "P2", label: "q2", x: 0.633, y: 0.5, group: 1 },
-    { id: "P3", label: "q3", x: 0.9, y: 0.5, group: 0 }
+<CouplerLoads
+  errors={[badCouplerErrorRate, midCouplerErrorRate, goodCouplerErrorRate]}
+  mappings={[
+    { name: "Identity", logical: [0, 1, 2, 3], ops: [naiveOperationsByEdge.p0p1, naiveOperationsByEdge.p1p2, naiveOperationsByEdge.p2p3], success: naiveSuccessProbability },
+    { name: "Mirrored", logical: [3, 2, 1, 0], ops: [noiseAwareOperationsByEdge.p0p1, noiseAwareOperationsByEdge.p1p2, noiseAwareOperationsByEdge.p2p3], success: noiseAwareSuccessProbability }
   ]}
-  edges={[
-    { from: "P0", to: "P1", cut: true },
-    { from: "P1", to: "P2", cut: false },
-    { from: "P2", to: "P3", cut: false }
-  ]}
-  ariaLabel="Naive identity mapping on the 4-qubit linear chain: logical qubit qi sits on physical qubit Pi. The device's known worst coupler, P0-P1, highlighted, carries 7 of the circuit's 17 CNOT-equivalent operations"
 />
-<div className="mt-1 text-center text-xs text-muted-foreground">
-  Naive mapping: the flagged worst coupler (P0–P1) carries {naiveOperationsByEdge.p0p1} of 17 operations
-</div>
-</div>
 
-<div>
-<GraphDiagram
-  nodes={[
-    { id: "P0", label: "q3", x: 0.1, y: 0.5, group: 0 },
-    { id: "P1", label: "q2", x: 0.367, y: 0.5, group: 1 },
-    { id: "P2", label: "q1", x: 0.633, y: 0.5, group: 1 },
-    { id: "P3", label: "q0", x: 0.9, y: 0.5, group: 0 }
-  ]}
-  edges={[
-    { from: "P0", to: "P1", cut: true },
-    { from: "P1", to: "P2", cut: false },
-    { from: "P2", to: "P3", cut: false }
-  ]}
-  ariaLabel="Noise-aware mirrored mapping on the same 4-qubit linear chain: logical qubits reversed onto the chain. The same flagged worst coupler, P0-P1, now carries only 2 of the circuit's 17 CNOT-equivalent operations"
-/>
-<div className="mt-1 text-center text-xs text-muted-foreground">
-  Noise-aware mapping: the same flagged coupler (P0–P1) now carries only {noiseAwareOperationsByEdge.p0p1} of 17 operations
-</div>
-</div>
-
-</div>
-
-Same chain, same flagged bad coupler (highlighted in both panels), same
-17-gate circuit. Only which logical qubits sit where changed, and that
-alone moves the heaviest load off the bad coupler, which is worth the
-{successProbabilityGainPoints.toFixed(1)}-point success-probability gap
-computed above.
-
-## Where the Gate Count Actually Goes
-
-SWAP overhead and noise-aware routing are not academic footnotes. They
-are why a circuit's "ideal," textbook gate count (the 5 two-qubit
-interactions this lesson started with) can badly understate what
-actually runs on near-term hardware, which turned out to be 17
-CNOT-equivalent operations before a single error rate was even
-considered. Programming Quantum Computers' Simulators vs. Real Hardware
-lesson already flagged connectivity constraints as one of the practical
-gaps between a simulator and a real device; this lesson has now made
-that gap fully quantitative, and added the further fact that the *same*
-compiled circuit can perform meaningfully differently on two different
-real devices, or even on the same device at two different calibration
-times, purely because of which physical qubits a compiler happened to
-choose. Neither effect shows up if all anyone reports is a logical gate
-count. This course's own upcoming capstone, From Algorithm to Qubit
-Count, is where all three ingredients this course has now built
-(T-count from Clifford+T Synthesis and Resource Counting, routing
-overhead, and noise-aware success probability) get chained together into
-one end-to-end resource estimate for a real algorithm, the same kind of
-synthesis Fault-Tolerance Frontiers' own capstone already modeled for
-the fault-tolerant side of the pipeline.
+In both rows the chain, the worst coupler and the 17-gate circuit are the
+same. Only the placement of the logical qubits changed. That moves the heavy
+load off the bad coupler and accounts for the
+{successProbabilityGainPoints.toFixed(1)}-point gap. A logical gate count of 5
+understates what runs (17 CNOT-equivalents before any error rate is
+considered), and the same compiled circuit can perform very differently on two
+devices, or on one device at two calibration times, purely because of which
+physical qubits the compiler chose. A logical gate count shows neither
+effect.
 
 <ResearchConnection
   title="Noise-aware mapping as a compiler pass"
   source="Murali, Baker, Javadi-Abhari, Chong & Martonosi, ASPLOS 2019 (arXiv:1901.11054)"
   url="https://arxiv.org/abs/1901.11054"
 >
-  The paper that built this lesson's idea into a real compiler and
-  measured it on IBM hardware, reporting success-probability improvements
-  of the same order as the toy calculation above. Two things worth
-  extracting. First, the mapping problem it solves is intractable to
+  This paper built noise-aware mapping into a compiler and measured it on
+  IBM hardware. It reports an average $2.9\times$ (and up to
+  $18\times$) improvement in program success rate over IBM's Qiskit
+  compiler of early 2019, a far larger effect than in the toy calculation
+  above. Two
+  points to take from it. First, the mapping problem it solves is intractable to
   solve exactly at scale, so every production compiler uses heuristics
   or a bounded-time solver, and two compilers can hand you different
   circuits for the same program. Second, the calibration data the pass
@@ -367,20 +313,19 @@ instead, so $n$ repetitions of a small coherent error can degrade
 fidelity like $n^2 p$ rather than $np$, and the product formula
 understates the damage. It can also overstate it: coherent errors from
 successive gates sometimes cancel. Randomized compiling exists
-specifically to convert coherent error into stochastic error, at a small
-gate-count cost, so that estimates like the one above become
-trustworthy. Quoting a product-model success probability for a circuit
+specifically to convert coherent error into stochastic error, with little
+or no added circuit depth (the price is running many randomized copies),
+so that estimates like the one above become trustworthy. Quoting a product-model success probability for a circuit
 that has not been randomized is quoting a number whose error bars are
 unknown in both directions.
 </Callout>
 
-## Assuming the Best Mapping Is Obvious
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming noise-aware compilation works by reducing gate count.** It
-doesn't, and this lesson's worked example is deliberately built to show
-that directly: both the naive and noise-aware mappings execute exactly
-17 CNOT-equivalent gates. The entire {successProbabilityGainPoints.toFixed(1)}-point
+doesn't: the naive and noise-aware mappings above both execute 17
+CNOT-equivalent gates. All of the {successProbabilityGainPoints.toFixed(1)}-point
 success-probability gain comes from *which* physical coupler each
 operation lands on, not from doing less work.
 </Callout>
@@ -392,20 +337,20 @@ devices are characterized component by component because they
 are *not* uniform; some qubits or couplers can be several times worse
 than the device's median. A resource estimate that plugs in one average
 error rate for every gate, as Fault-Tolerance Frontiers' capstone
-explicitly did as a stated simplification, will systematically miss
-the effect this lesson just computed.
+explicitly did as a stated simplification, will systematically miss the
+effect computed above.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Under the identity mapping, why does coupler $P_1\!-\!P_2$ carry 8
-   operations regardless of whether the compiler is noise-aware or not?
+1. Why does coupler $P_1\!-\!P_2$ carry 8 operations under both the
+   identity mapping and the mirrored one?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    Because the middle coupler sits on the chain's mirror axis, and
-   mirroring is the only relabeling the noise-aware compiler used.
+   mirroring is the only difference between those two layouts.
 
    First, where the 8 comes from. Under the identity mapping,
    $P_1\!-\!P_2$ carries the $(q_1,q_2)$ gate, the routed $(q_0,q_2)$
@@ -425,12 +370,10 @@ the effect this lesson just computed.
    loads exactly as it permutes the couplers themselves. The 7 and the 2
    trade places; the 8 is a fixed point.
 
-   That is why the lesson's table reads 7/8/2 before and 2/8/7 after.
-   The middle number was never going to move, and it is worth
-   recognizing that as a structural fact about the pair of layouts rather
-   than a coincidence of the arithmetic. Question 2 asks what happens
-   when that immovable 8 is sitting on the coupler you most want to
-   avoid.
+   That is why the loads read 7/8/2 before and 2/8/7 after. Mirroring was
+   never going to move the middle number, because of the structure of the two
+   layouts. Question 2 asks what happens when that immovable 8 is sitting on
+   the coupler you most want to avoid.
 
    </details>
 
@@ -447,13 +390,13 @@ the effect this lesson just computed.
 
    What mirroring can still do is decide which of the two *end* couplers
    carries the heavy 7 and which carries the light 2, so it helps only to
-   the extent that those two differ from each other. Price it. Put the
+   the extent that those two differ from each other. Work it out. Put the
    worst rate $0.03$ on the middle coupler and leave $0.01$ and $0.005$
    on the two ends. The identity layout $(7,8,2)$ succeeds with
    probability $0.7232$; the mirror $(2,8,7)$ gives $0.7417$. A gain of
    about $1.8$ percentage points, against the $10$ points mirroring
-   bought when the bad coupler was on an end. The lever is still there
-   and it is pointed at the wrong problem.
+   bought when the bad coupler was on an end. Mirroring still helps a little,
+   but it cannot reach the problem.
 
    **What does work is a mapping that is not a mirror.** Send
    $q_0\mapsto P_0$, $q_2\mapsto P_1$, $q_1\mapsto P_2$,
@@ -470,15 +413,14 @@ the effect this lesson just computed.
    better than the identity. The immovable 8 was immovable only under
    mirroring.
 
-   **The general lesson,** which is the reason this question is worth
-   more than its answer: the mirror is a *symmetry* of the layout, and
-   symmetries can only permute what is already there. Real noise-aware
+   The mirror is a *symmetry* of the layout, and symmetries can only permute
+   what is already there. Real noise-aware
    compilation searches over mappings that are not symmetries, and the
    useful ones change which interactions are near each other, not merely
    which end of the chain they sit on. A search restricted to symmetries
    will find the 7-and-2 swap and will never find the 8-to-3 one.
 
-   **The wrong turn** would be concluding that the middle load can always
+   It would be a mistake to conclude that the middle load can always
    be pushed down. It cannot go to zero. Removing $P_1\!-\!P_2$
    disconnects the chain, so every interaction between the two halves has
    to cross it, and the best any 2-2 split of the logical qubits can do
@@ -525,28 +467,17 @@ the effect this lesson just computed.
    distances for everything else, which inserts SWAPs, and each SWAP is
    three more two-qubit operations that themselves have to run somewhere.
    Past a certain point the extra operations cost more expected error
-   than the better coupler saves. The optimum is a real trade rather than
-   a free relabeling. The lesson's remapping escaped the trade because it
+   than the better coupler saves. The optimum is a trade-off. The lesson's remapping escaped the trade because it
    was a symmetry of the chain; question 2's $(7,3,7)$ layout escaped it
    for a different reason, by rearranging the distance profile without
    changing its total. Free remappings exist, then, but they are the
    exception a particular circuit happens to admit, not something a
    compiler can count on.
 
-   Set against those, "route everything through the best coupler" is not
-   a hard optimization problem that current compilers fail at. It is a
-   description of something the hardware graph forbids.
-
-   **What a compiler is actually optimizing,** stated correctly, is the
-   *product* over couplers of $(1-\epsilon_e)^{n_e}$, subject to the
-   $n_e$ being a feasible routing of the circuit on the device graph. It
-   pushes exponent onto small $\epsilon_e$ where the graph permits, and
-   accepts the floor where it does not. That is an optimization with
-   genuine structure and no clean closed form, which is why real
-   compilers search rather than compute, and why the search is worth
-   running: 10 percentage points of success probability, for free, on a
-   17-operation circuit is a large return for changing nothing but a
-   labeling.
+   What a compiler maximizes is the product over couplers of
+   $(1-\epsilon_e)^{n_e}$, subject to the $n_e$ coming from a feasible
+   routing on the device graph. There is no closed form, so compilers
+   search.
 
    </details>
 
@@ -557,30 +488,23 @@ the effect this lesson just computed.
 - Routing a circuit's logical two-qubit gates onto a device's limited
   connectivity graph can multiply its real gate count substantially:
   this lesson's 5-interaction, 4-logical-qubit circuit needed 4 inserted
-  SWAP gates (`totalSwapsInserted`), for 17 total CNOT-equivalent
-  operations (`totalCnotEquivalentGates`) on a 4-qubit linear chain.
+  SWAP gates when every swap is undone, for 17 total CNOT-equivalent
+  operations on a 4-qubit linear chain. A router that tracks the new
+  layout needs only 1.
 - Real devices have non-uniform, individually-calibrated error rates
   across their qubits and couplers (Sources of Noise, Calibration). A
   noise-aware compiler chooses among mappings with identical gate count
   to favor the device's better-calibrated components for its
   heaviest-used operations.
-- Computed directly for this lesson's example: the same 17-gate circuit
-  reaches {(naiveSuccessProbability * 100).toFixed(1)}% estimated success
+- In this example the same 17-gate circuit reaches {(naiveSuccessProbability * 100).toFixed(1)}% estimated success
   probability under a naive, calibration-blind mapping, versus
   {(noiseAwareSuccessProbability * 100).toFixed(1)}% under a noise-aware
   one. That gap is driven purely by which physical qubits were chosen,
   not by any change in what the circuit computes or how many gates it
   uses.
 
-## Costing Circuits That Are Not Small
-
-This lesson costed a circuit that was chosen to be small. The habit of
-mind is the same at any scale, but the molecule that motivates the whole
-exercise has not appeared yet.
-
-<NextDiscovery>
-  [Quantum Simulation of Molecules](/lessons/apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules),
-  this course's flagship application, connects a real molecule's
-  electronic structure to a concrete qubit count, applying the same
-  gate-count-to-physical-cost accounting to an entire chemistry problem.
-</NextDiscovery>
+The circuit costed here was chosen to be small, and the same accounting
+applies at any scale. Next:
+[Quantum Simulation of Molecules](/lessons/apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules)
+connects a molecule's electronic structure to a qubit count, with the same
+gate-count-to-physical-cost accounting applied to a chemistry problem.

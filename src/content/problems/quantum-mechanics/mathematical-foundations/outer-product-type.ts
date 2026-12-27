@@ -26,8 +26,8 @@ export const outerProductType: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "c",
     optionFeedback: {
-      a: "A complex number is what a bra times a ket (⟨·|·⟩) gives. The reverse order, ket times bra, gives a matrix instead.",
-      b: "A ket is a column vector on its own; |0⟩⟨1| is a column times a row, which is a matrix.",
+      a: "A complex number is what a bra times a ket $(\\langle\\cdot|\\cdot\\rangle)$ gives. The reverse order, ket times bra, gives a matrix instead.",
+      b: "A ket is a column vector on its own; $|0\\rangle\\langle 1|$ is a column times a row, which is a matrix.",
       d: "A bra is a row vector on its own, not the product of a ket and a bra.",
     },
     defaultIncorrectFeedback: "Column vector times row vector is matrix multiplication. Think about the shapes involved.",
@@ -48,8 +48,8 @@ export const outerProductType: MultipleChoiceProblem = {
     correctIdea: "Outer products (ket-then-bra) are operators; inner products (bra-then-ket) are numbers.",
     whyCorrect: "The shape arithmetic (column × row = matrix) settles it directly.",
     whyWrong: [
-      { optionId: "a", text: "Reads the product in the other order. ⟨0|1⟩, a row times a column, is the number; this is a column times a row." },
-      { optionId: "b", text: "Keeps only the ket half. |0⟩ alone is the column; the bra on its right changes the shape of the result." },
+      { optionId: "a", text: "Reads the product in the other order. $\\langle 0|1\\rangle$, a row times a column, is the number; this is a column times a row." },
+      { optionId: "b", text: "Keeps only the ket half. $|0\\rangle$ alone is the column; the bra on its right changes the shape of the result." },
       { optionId: "d", text: "Keeps only the bra half, and a row times nothing is still a row." },
     ],
   },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateMultipleChoice } from "../validators/multipleChoice";
-import { displayLetters, seededShuffle } from "@/components/problems/optionOrder";
+import { seededShuffle } from "@/components/problems/optionOrder";
 import { PROBLEMS } from "../registry.generated";
 import { validateAnswer } from "../validators";
 import type { MultipleChoiceAnswer, MultipleChoiceQuestion, MultipleChoiceProblem } from "../types";
@@ -99,7 +99,7 @@ describe("seeded display order — corpus invariants", () => {
 
   it("has a corpus worth measuring", () => {
     // The invariants below all assert an empty list, which is what an empty
-    // corpus produces. A floor, not the count: see `CLAUDE.md`.
+    // corpus produces. A floor, not the count, which is derived and never typed.
     expect(multipleChoiceProblems.length).toBeGreaterThanOrEqual(100);
   });
 
@@ -147,18 +147,6 @@ describe("seeded display order — corpus invariants", () => {
       const second = seededShuffle(problem.question.options, problem.meta.slug).map((option) => option.id);
       expect(second, problem.meta.slug).toEqual(first);
     }
-  });
-
-  it("gives every option a distinct display letter", () => {
-    const broken = multipleChoiceProblems.flatMap((problem) => {
-      const letters = displayLetters(problem.question.options, problem.meta.slug);
-      const distinct = new Set(letters.values());
-      if (letters.size !== problem.question.options.length || distinct.size !== letters.size) {
-        return [`${problem.meta.slug}: display letters are not a bijection over its options`];
-      }
-      return [];
-    });
-    expect(broken).toEqual([]);
   });
 
   it("grades every real problem the same before and after its own shuffle", () => {

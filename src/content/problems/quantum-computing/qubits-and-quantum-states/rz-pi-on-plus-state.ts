@@ -1,18 +1,11 @@
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
 import { rotationZ, applySingleQubitGate } from "@/lib/quantum/gates";
-import { formatAmplitudeLatex } from "@/lib/quantum/format";
+import { formatKetLatex } from "@/lib/quantum/format";
 import type { MultipleChoiceProblem } from "@/lib/problems/types";
 
 const plusState = new StateVector([new Complex(Math.SQRT1_2), new Complex(Math.SQRT1_2)]);
 const result = applySingleQubitGate(plusState, rotationZ(Math.PI), 0);
-
-function ketLatex(state: StateVector): string {
-  const terms = state.amplitudes
-    .map((amplitude, index) => ({ amplitude, label: state.basisLabel(index) }))
-    .filter(({ amplitude }) => amplitude.magnitudeSquared() > 1e-9);
-  return terms.map(({ amplitude, label }) => `(${formatAmplitudeLatex(amplitude)})|${label}\\rangle`).join(" + ");
-}
 
 export const rzPiOnPlusState: MultipleChoiceProblem = {
   meta: {
@@ -44,28 +37,28 @@ export const rzPiOnPlusState: MultipleChoiceProblem = {
       c: "$R_z$ never changes $\\theta$, so the result stays on the equator where $|+\\rangle$ began and cannot land on a pole.",
       d: "That would correspond to adding $3\\pi/2$ (or $-\\pi/2$) to $\\varphi$, not $\\pi$.",
     },
-    defaultIncorrectFeedback: "Rz(θ) adds θ to φ and leaves θ (the latitude) fixed. |+⟩ starts at φ=0; add π to it and identify the resulting equatorial state.",
+    defaultIncorrectFeedback: "$R_{z}(\\theta)$ adds $\\theta$ to $\\varphi$ and leaves $\\theta$ (the latitude) fixed. $|+\\rangle$ starts at $\\varphi = 0$; add $\\pi$ to it and identify the resulting equatorial state.",
   },
   hints: [
-    { text: "Rz(θ) leaves the Bloch θ (latitude) fixed and adds θ (the rotation angle) to φ (longitude)." },
-    { text: "|+⟩ has φ = 0. Adding π gives φ = π, still on the equator." },
-    { text: "Which of the equatorial states (|+⟩, |−⟩, |+i⟩, |−i⟩) sits at φ = π?" },
+    { text: "$R_{z}(\\theta)$ leaves the Bloch $\\theta$ (latitude) fixed and adds $\\theta$ (the rotation angle) to $\\varphi$ (longitude)." },
+    { text: "$|+\\rangle$ has $\\varphi = 0$. Adding $\\pi$ gives $\\varphi = \\pi$, still on the equator." },
+    { text: "Which of the equatorial states $(|+\\rangle,|-\\rangle,|{+i}\\rangle,|{-i}\\rangle)$ sits at $\\varphi = \\pi$?" },
   ],
   solution: {
     steps: [
       { description: "$|+\\rangle$ has $\\theta=\\pi/2$, $\\varphi=0$." },
       { description: "$R_z(\\pi)$ adds $\\pi$ to $\\varphi$, giving $\\theta=\\pi/2$, $\\varphi=\\pi$, the coordinates of $|-\\rangle$." },
-      { description: `Confirmed directly by applying the gate: the result is $${ketLatex(result)}$.` },
+      { description: `Confirmed directly by applying the gate: the result is $${formatKetLatex(result)}$.` },
     ],
     finalAnswer: "$|-\\rangle$",
   },
   explanation: {
-    correctIdea: "Rz's entire effect is φ → φ + θ; tracking φ alone is enough to identify the resulting named state on the equator.",
-    whyCorrect: "Starting at φ=0 and adding π lands exactly at φ=π, which is |−⟩'s defining longitude.",
+    correctIdea: "Rz's only effect is $\\varphi \\to \\varphi  +\\theta$; tracking $\\varphi$ alone is enough to identify the resulting named state on the equator.",
+    whyCorrect: "Starting at $\\varphi = 0$ and adding $\\pi$ lands exactly at $\\varphi = \\pi$, which is $|-\\rangle$'s defining longitude.",
     whyWrong: [
-      { optionId: "b", text: "Applies half the requested angle. Rz(π/2) is the lesson's worked example, and it lands here instead." },
-      { optionId: "c", text: "Moves the state off the equator, which Rz cannot do: it changes φ and leaves θ alone." },
-      { optionId: "d", text: "Adds 3π/2 to φ rather than π, going three quarters of the way round instead of half." },
+      { optionId: "b", text: "Applies half the requested angle. $R_{z}(\\pi/2)$ is the lesson's worked example, and it lands here instead." },
+      { optionId: "c", text: "Moves the state off the equator, which Rz cannot do: it changes $\\varphi$ and leaves $\\theta$ alone." },
+      { optionId: "d", text: "Adds $3\\pi/2$ to $\\varphi$ rather than $\\pi$, going three quarters of the way round instead of half." },
     ],
   },
 };

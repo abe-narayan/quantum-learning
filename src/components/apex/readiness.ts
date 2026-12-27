@@ -7,11 +7,9 @@ import type { Course, LessonMetaWithSlug } from "@/lib/content/types";
  * ============================================================
  * "Am I ready for this?", computed, not asserted
  * ============================================================
- * Server-side only (it reads the curriculum registry). `ReadinessReadout`
- * in this same directory is the paired client leaf that turns the shapes
- * below into a rendered readout against the visitor's stored progress; per
- * docs/DESIGN_SYSTEM.md §10 the graph walk stays here so no content registry
- * is ever pulled into the client bundle.
+ * Server-side only (it reads the curriculum registry).
+ * The graph walk stays here so no content registry is ever pulled into the
+ * client bundle (docs/DESIGN_SYSTEM.md §10).
  *
  * `/apex`, `/mastery` and every lesson page consume this. It lives under
  * `components/apex/` because `/apex` is where the two-audience problem is
@@ -64,16 +62,6 @@ export function authoredLessonSlugs(courseSlug: string, lessons: LessonMetaWithS
     .filter((slug): slug is string => Boolean(slug));
 }
 
-/** The first authored lesson for a course, in module order, the fallback
- *  destination `getCourseHref` uses if `/courses/<slug>` is ever gated again,
- *  so a link built from it never depends on that flag alone. */
-export function firstAuthoredLessonSlug(
-  courseSlug: string,
-  lessons: LessonMetaWithSlug[]
-): string | undefined {
-  return authoredLessonSlugs(courseSlug, lessons)[0];
-}
-
 function toReadinessCourse(course: Course, lessons: LessonMetaWithSlug[]): ReadinessCourse {
   const lessonSlugs = authoredLessonSlugs(course.slug, lessons);
   return {
@@ -83,30 +71,6 @@ function toReadinessCourse(course: Course, lessons: LessonMetaWithSlug[]): Readi
     pillarLabel: PILLAR_VISUALS[course.pillar].short,
     lessonSlugs,
   };
-}
-
-/**
- * The courses a pillar *directly* assumes: every entry of its courses'
- * `prerequisites` arrays whose own course lives outside the pillar. The
- * within-pillar prerequisites aren't assumed background, they're the
- * pillar's own internal structure, surfaced by its course index instead.
- * De-duplicated by slug, since two courses can share a prerequisite.
- */
-export function directPrerequisites(
-  courses: Course[],
-  lessons: LessonMetaWithSlug[]
-): ReadinessCourse[] {
-  const ownSlugs = new Set(courses.map((course) => course.slug));
-  const seen = new Map<string, ReadinessCourse>();
-  for (const course of courses) {
-    for (const slug of course.prerequisites) {
-      if (seen.has(slug) || ownSlugs.has(slug)) continue;
-      const prerequisite = getCourse(slug);
-      if (!prerequisite) continue;
-      seen.set(slug, toReadinessCourse(prerequisite, lessons));
-    }
-  }
-  return Array.from(seen.values());
 }
 
 /**
@@ -149,8 +113,8 @@ export function prerequisiteChain(
  * pillar neither contains nor requires, in curriculum order.
  *
  * This exists because `/apex` is the one track page with no track after it, and
- * `PillarNext` (which keeps the other five off a dead end by naming the pillar
- * on either side) has nothing to offer at the end of `PILLAR_ORDER`. The honest
+ * what keeps the other five off a dead end (naming the tracks that build on
+ * them) has nothing to offer at the end of `PILLAR_ORDER`. The honest
  * answer to "what now" at the summit is not "nothing" and not a generic
  * "explore more": nine of the thirty-two courses sit outside Apex's entire
  * prerequisite closure, so a reader who has finished every Apex course has

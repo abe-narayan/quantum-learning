@@ -15,11 +15,11 @@ export const capstoneClassifyRcsClaimMc: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "A press release states: 'Our random circuit sampling experiment proves that quantum computers are unconditionally more powerful than classical computers.' Using this capstone's three-tier framework, which is the most precise assessment?",
+      "A press release states: 'Our random circuit sampling experiment proves that quantum computers are unconditionally more powerful than classical computers.' Using the three-tier framework (Tier 1 proven theorem, Tier 2 strongly-evidenced conjecture, Tier 3 open question), which is the most precise assessment?",
     options: [
       {
         id: "a",
-        text: "Strong evidence for a Tier 2 conjecture about one engineered sampling task, conditional on the polynomial hierarchy not collapsing",
+        text: "Strong evidence for a Tier 2 conjecture about one engineered sampling task, conditional on two unproven complexity assumptions",
       },
       {
         id: "b",
@@ -39,7 +39,7 @@ export const capstoneClassifyRcsClaimMc: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "The scope caveat is right and the tier is not. The classical-hardness argument for this sampling task is conditional on the polynomial hierarchy failing to collapse, so nothing in it is unconditionally proven.",
+      b: "The scope caveat is right and the tier is not. The classical-hardness argument for this sampling task is conditional on the polynomial hierarchy not collapsing and on average-case hardness of the output probabilities, so nothing in it is unconditionally proven.",
       c: "The tier is right and the scope is not. The hardness argument is built around this particular circuit family, chosen for that property; nothing in it carries over to a task anyone wanted the answer to.",
       d: "A contested runtime margin is ordinary self-correction, and it lowers confidence in one number rather than emptying the evidence. Tier 3 is for questions with no strong evidence either way, which is not this one.",
     },
@@ -48,24 +48,24 @@ export const capstoneClassifyRcsClaimMc: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Is this claim a mathematical proof (Tier 1), a conjecture with stated evidence (Tier 2), or an open question (Tier 3)?" },
-    { text: "What specific, named theoretical assumption does random circuit sampling's classical-hardness argument rest on?" },
+    { text: "What specific, named theoretical assumptions does random circuit sampling's classical-hardness argument rest on?" },
     { text: "Two things have to be right at once here: the tier the claim belongs in, and how wide the claim is. An answer that lands one and misses the other is not the best assessment." },
   ],
   solution: {
     steps: [
-      { description: "Random circuit sampling's classical hardness rests on a real, citable argument: if a classical computer could efficiently sample the same distribution, the polynomial hierarchy would collapse to a finite level. That non-collapse is itself an unproven, if widely believed, assumption." },
+      { description: "Random circuit sampling's classical hardness rests on a real, citable argument: if a classical computer could efficiently sample the same distribution exactly, the polynomial hierarchy would collapse to a finite level. Real devices sample only approximately, so the argument also assumes that computing output probabilities is hard on average. Both the non-collapse and the average-case hardness are unproven, if widely believed, assumptions." },
       { description: "This places the underlying theoretical claim in Tier 2 (strongly-evidenced conjecture), not Tier 1 (proven theorem): the experiment is empirical evidence consistent with the conjecture, for one specific engineered task." },
       { description: "Subsequent classical algorithms narrowing or contesting specific instances' hardness margins are a normal part of testing a Tier 2 claim, not evidence the whole enterprise is invalid." },
     ],
-    finalAnswer: "Strong empirical evidence for a Tier 2 conjecture on one engineered task, resting on the polynomial hierarchy not collapsing, and not an unconditional proof.",
+    finalAnswer: "Strong empirical evidence for a Tier 2 conjecture on one engineered task, resting on the polynomial hierarchy not collapsing and on average-case hardness, and not an unconditional proof.",
   },
   explanation: {
     correctIdea:
       "A random circuit sampling experiment is strong empirical evidence for a real but unproven complexity-theoretic conjecture, on one specific task. It is neither a proof nor noise.",
     whyCorrect:
-      "The Tier 2 reading names the conjecture at stake, names the real theoretical basis for it (the polynomial hierarchy not collapsing), and declines to call the experiment an unconditional proof: this capstone's worked example, step for step.",
+      "The Tier 2 reading names the conjecture at stake, names the real theoretical basis for it (the polynomial hierarchy not collapsing, plus average-case hardness), and declines to call the experiment an unconditional proof, as the capstone's worked example does.",
     whyWrong: [
-      { optionId: "b", text: "Reads a conditional separation as an unconditional one. The hardness argument itself assumes the polynomial hierarchy does not collapse, which nobody has established." },
+      { optionId: "b", text: "Reads a conditional separation as an unconditional one. The hardness argument itself assumes that the polynomial hierarchy does not collapse and that output probabilities are hard on average, neither of which anybody has established." },
       { optionId: "c", text: "Generalises past the evidence. The circuit family was engineered for hardness, and the argument does not travel to tasks that were not." },
       { optionId: "d", text: "Confuses a contested margin with an absence of evidence. Improved classical simulation narrows a number; it does not return the question to open." },
     ],

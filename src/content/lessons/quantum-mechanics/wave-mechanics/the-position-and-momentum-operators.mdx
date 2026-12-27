@@ -2,6 +2,8 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
+import { CommutatorOrderings } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/the-position-and-momentum-operators"
@@ -10,7 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Position and Momentum Operators",
   description:
-    "Redeeming the last course's preview: deriving p-hat = -i*hbar*d/dx from the plane-wave eigenfunction requirement, and reproving the canonical commutator [x,p]=i*hbar from calculus rather than assertion.",
+    "Why momentum is a derivative in position space, and the commutator that follows.",
   course: "wave-mechanics",
   module: "the-position-and-momentum-operators",
   order: 1,
@@ -19,54 +21,40 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/wave-mechanics/expectation-values-in-position-space"],
   objectives: [
     "State the position operator's action in position space and explain why it's just multiplication",
-    "Derive the momentum operator p-hat = -i*hbar*d/dx from requiring plane waves to be its eigenfunctions with eigenvalue p",
-    "Show by integration by parts that the factor of i is exactly what makes p-hat Hermitian",
-    "Compute [x,p]psi(x) directly by calculus and reproduce [x,p]=i*hbar exactly",
+    "Derive the momentum operator $\\hat{p} = -i\\hbar\\,d/dx$ from requiring plane waves to be its eigenfunctions with eigenvalue $p$",
+    "Show by integration by parts that the factor of i is exactly what makes $\\hat{p}$ Hermitian",
+    "Compute $[x,p]\\psi(x)$ directly by calculus and reproduce $[x,p]=i\\hbar$ exactly",
   ],
 };
 
 <LessonHook eyebrow="Derived, not decreed">
-The earlier Position and Momentum lesson stated [x̂,p̂]=iħ and moved on, promising the derivation once continuous position existed. This lesson is that promise kept: p̂ isn't asserted here, it's derived from a single physical requirement.
+A particle with momentum $p$ behaves as a wave of wavelength $\lambda = h/p$. That one fact is enough to build the momentum operator, the $\hat p$ in $[\hat x,\hat p]=i\hbar$.
 </LessonHook>
 
-## The preview that owed you a derivation
+## Where does the momentum operator come from?
 
-The "From Classical to Quantum" course's Position and Momentum lesson was
-explicit that it was only a *preview*. It wrote down
-$[\hat x,\hat p]=i\hbar$, drew the uncertainty principle out of it, and
-said the justification would have to wait. The reason for the wait was
-concrete: $\hat p$ is a derivative, and a derivative has nothing to act on
-until states are functions of a continuous variable. Three lessons ago
-they became exactly that.
+From Classical to Quantum wrote down $[\hat x,\hat p]=i\hbar$ and drew the
+uncertainty principle out of it without justifying it. It couldn't, because
+$\hat p$ is a derivative, and a derivative has nothing to act on until states
+are functions of a continuous variable, which they now are.
 
-So the debt can now be paid. Two operators are needed, and the lesson
-treats them very differently. Position is almost free: in a basis labelled
-by position, $\hat x$ can only multiply. Momentum is the interesting one,
-because nothing in the position basis obviously represents it, and this
-lesson does not postulate an answer. It states one physical fact about
-momentum, that a plane wave of wavelength $\lambda = h/p$ carries momentum
-$p$, and lets that fact determine the operator uniquely. The commutator
-then falls out of the product rule, and the uncertainty principle follows
+We need two operators. Position is almost free: in a basis labeled
+by position, $\hat x$ can only multiply. Momentum is harder, because
+nothing in the position basis obviously represents it. We don't postulate
+it. We take one physical fact, that a plane wave of wavelength
+$\lambda = h/p$ carries momentum $p$, and that fact fixes the operator. The
+commutator then follows from the product rule, and the uncertainty principle
 from the commutator with no further physics.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Bundesarchiv_Bild183-R57262%2C_Werner_Heisenberg.jpg"
-  alt="Formal 1933 portrait photograph of physicist Werner Heisenberg"
-  caption="Werner Heisenberg, whose 1927 uncertainty relation is the physical content of the commutator [x-hat, p-hat] = i*hbar this lesson derives directly from calculus."
-  credit="Bundesarchiv, Bild 183-R57262"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild183-R57262,_Werner_Heisenberg.jpg"
-  license="CC BY-SA 3.0 DE"
-/>
-
-## Start from the plane wave and work backwards
+## Momentum and the plane wave
 
 A free particle with definite momentum $p$ is described (from ordinary
 wave physics, de Broglie's relation $p=\hbar k$) by a plane wave $e^{ikx}
 = e^{ipx/\hbar}$. Whatever operator represents momentum, it had better
-have this plane wave as an eigenfunction with <Term id="eigenvalue-eigenvector">eigenvalue</Term> $p$. That single
-requirement pins down the operator's form completely.
+have this plane wave as an eigenfunction with <Term id="eigenvalue-eigenvector">eigenvalue</Term> $p$. That
+requirement fixes the operator completely.
 
-## One requirement, and p-hat has no choice
+## The position and momentum operators
 
 ### The position operator
 
@@ -78,7 +66,7 @@ $$
 $$
 
 This is what makes $\langle x\rangle = \int\psi^* (x\psi)\,dx = \int
-x|\psi|^2 dx$ from the last lesson consistent with the general
+x|\psi|^2 dx$ from Expectation Values in Position Space consistent with the general
 $\langle\psi|\hat x|\psi\rangle$ definition: $\hat x$ acting as "multiply
 by $x$" is what turns the general sandwich into that integral.
 
@@ -101,24 +89,35 @@ $$
 Comparing to the eigenvalue equation above identifies the operator
 directly:
 
+<LabeledEquation labels={[
+  { term: "t-wm2-i", symbol: "i", text: "makes p̂ Hermitian", narrow: "makes p̂\nHermitian", side: "above" },
+  { term: "t-wm2-ddx", symbol: "d/dx", text: "takes the slope of ψ", narrow: "slope of ψ", side: "below" },
+]}>
+
 $$
-\boxed{\hat p = -i\hbar\,\frac{d}{dx}}
+\hat p = -\term{t-wm2-i}{i}\hbar\,\term{t-wm2-ddx}{\frac{d}{dx}}
 $$
 
-Nothing was postulated to get here. The *only* input was "plane waves
-carry definite momentum $p=\hbar k$," a statement about what momentum
-physically means, translated into an eigenvalue requirement and then
-solved.
+</LabeledEquation>
+
+The only physical input was "plane waves carry definite momentum
+$p=\hbar k$," translated into an eigenvalue requirement and solved. (Since
+every wavefunction is a superposition of plane waves and $\hat p$ is
+linear, fixing its action on plane waves fixes it everywhere.)
 
 ### Hermiticity check
 
 For $\hat p$ to be a valid observable it must be <Term id="hermitian-operator">Hermitian</Term> (the last
 course's requirement for real eigenvalues). Using integration by parts
-(boundary terms vanish for normalizable $\psi,\phi$, which go to zero at
-$\pm\infty$):
+(boundary terms vanish when $\psi$ and $\phi$ go to zero at $\pm\infty$, as
+they do if each function and its derivative are square-integrable):
 
 $$
-\int \phi^*\left(-i\hbar\frac{d\psi}{dx}\right)dx = -i\hbar\Big[\phi^*\psi\Big]_{-\infty}^{\infty} + i\hbar\int\frac{d\phi^*}{dx}\psi\,dx = \int\left(-i\hbar\frac{d\phi}{dx}\right)^{\!*}\psi\,dx
+\begin{aligned}
+& \int \phi^*\left(-i\hbar\frac{d\psi}{dx}\right)dx \\
+& \quad = -i\hbar\Big[\phi^*\psi\Big]_{-\infty}^{\infty} + i\hbar\int\frac{d\phi^*}{dx}\psi\,dx \\
+& \quad = \int\left(-i\hbar\frac{d\phi}{dx}\right)^{\!*}\psi\,dx
+\end{aligned}
 $$
 
 confirming $\langle\phi|\hat p\psi\rangle = \langle\hat p\phi|\psi\rangle$,
@@ -138,13 +137,20 @@ $$
 $$
 
 $$
-\hat p\hat x\,\psi = -i\hbar\frac{d}{dx}(x\psi) = -i\hbar\left(\psi + x\psi'\right) = -i\hbar\psi - i\hbar x\psi'
+\begin{aligned}
+\hat p\hat x\,\psi &= -i\hbar\frac{d}{dx}(x\psi) = -i\hbar\left(\psi + x\psi'\right) \\
+&= -i\hbar\psi - i\hbar x\psi'
+\end{aligned}
 $$
 
 Subtracting,
 
 $$
-[\hat x,\hat p]\psi = \hat x\hat p\,\psi - \hat p\hat x\,\psi = -i\hbar x\psi' - \left(-i\hbar\psi - i\hbar x\psi'\right) = i\hbar\,\psi
+\begin{aligned}
+[\hat x,\hat p]\psi &= \hat x\hat p\,\psi - \hat p\hat x\,\psi \\
+&= -i\hbar x\psi' - \left(-i\hbar\psi - i\hbar x\psi'\right) \\
+&= i\hbar\,\psi
+\end{aligned}
 $$
 
 Since this holds for *every* $\psi$, the operators satisfy
@@ -153,80 +159,85 @@ $$
 [\hat x,\hat p] = i\hbar\,\hat I
 $$
 
-the relation the last course stated, now derived from two lines of
-calculus rather than asserted. The <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>
+the relation From Classical to Quantum stated, now derived in two lines of
+calculus. The <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>
 $\Delta x\,\Delta p \ge \tfrac12|\langle[\hat x,\hat p]\rangle| =
 \hbar/2$, proven in full generality in that course's Expectation Values
-and Uncertainty lesson, carries over with no changes at all: that proof
+and Uncertainty lesson, carries over unchanged: that proof
 never needed $\hat p$'s explicit form, only the value of the commutator.
 
+Here are the two orderings on one Gaussian. Neither result is zero or looks
+like the other, yet their difference is the Gaussian itself, times $i\hbar$.
+
+<CommutatorOrderings />
+
 <PredictBeforeReveal
-  question="The calculation above applies x-hat then p-hat, in that order, to get [x-hat, p-hat] = i*hbar. If you instead compute [p-hat, x-hat], with the operators in the opposite order, what do you get?"
+  question="The calculation above gave $[\hat{x},\hat{p}] = i\hbar$. Now put $\hat{x}^2$ in place of $\hat{x}$. What is $[\hat{x}^2,\hat{p}]$?"
   options={[
-    { label: "The same thing, +i*hbar", value: "same" },
-    { label: "The sign flips: -i*hbar", value: "flip" },
-    { label: "Zero, because the operators end up commuting", value: "zero" },
+    { label: "$i\\hbar$", value: "same" },
+    { label: "$2i\\hbar\\hat{x}$", value: "twox" },
+    { label: "$2i\\hbar$", value: "two" },
   ]}
-  correctValue="flip"
-  explanation="[p-hat, x-hat] = -[x-hat, p-hat] = -i*hbar, since swapping the order of a commutator flips its sign by definition ([A,B] = -[B,A]). Redoing the product-rule calculation with the operators reversed confirms it directly, and that is Practice Question 2 below."
+  correctValue="twox"
+  explanation="Apply both orderings to $\psi$: $\hat{x}^2\hat{p}\psi = -i\hbar x^2\psi'$, while $\hat{p}\hat{x}^2\psi = -i\hbar(x^2\psi)' = -i\hbar(2x\psi + x^2\psi')$. The difference is $2i\hbar x\psi$, so $[\hat{x}^2,\hat{p}] = 2i\hbar\hat{x}$. The product rule acts on $x^2$ and leaves behind its derivative, $2x$."
 />
 
-## Why multiplying and differentiating refuse to commute
+## Why position and momentum do not commute
 
 $\hat x$ and $\hat p$ don't commute because "multiply by $x$" and "take a
-derivative" interfere with each other: differentiating a product picks up
-a term the other order does not, and that leftover term *is* the
+derivative" interfere with each other: differentiating the product $x\psi$
+picks up a term that the other order doesn't, and that leftover term *is* the
 commutator.
 
-The physical content is visible in the shapes involved. Squeeze a Gaussian
-packet to a width of $\sigma = 0.1$ nm, roughly an atomic radius, and its
-slopes steepen in proportion, so the momentum content it needs in order to
-be that narrow grows as $1/\sigma$. Putting numbers to it,
-$\Delta p \ge \hbar/(2\sigma) \approx 5.3\times10^{-25}\ \mathrm{kg\,m/s}$,
-which for an electron is a speed spread of around $580$ km/s. Confining an
-electron to an atom is what makes it fast. There is no way to have a
-narrow spike and a slowly varying derivative at once, and the uncertainty
-principle is that statement about calculus, read as physics.
+You can see the physics in the shapes. Squeeze a Gaussian
+packet to a spread of $\Delta x = 0.1$ nm, roughly an atomic radius, and
+its slopes steepen in proportion, so the momentum content it needs grows
+as $1/\Delta x$. With numbers,
+$\Delta p \ge \hbar/(2\Delta x) \approx 5.3\times10^{-25}\ \mathrm{kg\,m/s}$,
+which for an electron is a speed spread of around $580$ km/s. A narrow
+spike can't have a slowly varying derivative, and the uncertainty
+principle is this fact about calculus, read as physics.
 
-## Checking the eigenvalue equation in one line
+## Worked example: the eigenvalue of a plane wave
 
 **Verify $\hat p\phi_p(x)=p\,\phi_p(x)$ directly for $\phi_p(x)=e^{ipx/\hbar}$.**
 
 $$
-\hat p\,\phi_p = -i\hbar\frac{d}{dx}e^{ipx/\hbar} = -i\hbar\cdot\frac{ip}{\hbar}\,e^{ipx/\hbar} = p\,e^{ipx/\hbar} = p\,\phi_p
+\begin{aligned}
+\hat p\,\phi_p &= -i\hbar\frac{d}{dx}e^{ipx/\hbar} = -i\hbar\cdot\frac{ip}{\hbar}\,e^{ipx/\hbar} \\
+&= p\,e^{ipx/\hbar} = p\,\phi_p
+\end{aligned}
 $$
 
-confirming the eigenvalue equation this whole derivation was built to
-satisfy, by direct substitution.
+as the derivation required.
 
 A true plane wave isn't normalizable, but a broad Gaussian packet
-built with a definite central momentum approximates one closely, and
-this platform's simulator computes its momentum expectation value by
-running the Fourier transform, not by reading back a label you set:
+built with a definite central momentum approximates one closely.
 
 <InteractiveSection
-  title="Set the momentum, then read ⟨p⟩"
-  description="Try the Free Gaussian Packet preset and change its Momentum parameter. Set it to a few different values and read ⟨p⟩ each time. The eigenvalue relation derived above commits to a specific relationship between the number you set and the number you read, and this is where it gets checked against a computed expectation value rather than assumed."
+  title="Set the momentum, then read $\langle p\rangle$"
+  description="Choose Free packet, set the Momentum slider to a few different values and read Mean momentum $\langle p\rangle$ each time. The eigenvalue relation says what to expect: a packet built around momentum $p$ should report $\langle p\rangle = p$."
 >
   <LazyWavefunctionExplorer />
 </InteractiveSection>
 
-## The factor of i is load-bearing
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Dropping the factor of $i$.** $\hat p = -\hbar\,d/dx$ (missing the $i$)
-is not Hermitian and gives an imaginary $[\hat x,\hat p]$. The $i$ is
-load-bearing, not decorative.
+is not Hermitian, and its commutator comes out as the real number
+$[\hat x,\hat p]=\hbar$ instead of $i\hbar$. Without the $i$ the operator
+fails both tests.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Applying $\hat x\hat p$ and $\hat p\hat x$ in the wrong order.**
 $\hat p\hat x\,\psi$ requires differentiating the *product* $x\psi(x)$
 (product rule, picking up the extra $\psi$ term). It is not the same as
 $x$ times $\hat p\psi$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Show that $\hat x$ is trivially Hermitian (i.e. that "multiply by the
    real number $x$" satisfies the Hermiticity condition without needing
@@ -239,7 +250,11 @@ $x$ times $\hat p\psi$.
    \langle\hat x\phi|\psi\rangle$. Write both sides out:
 
    $$
-   \langle\phi|\hat x\psi\rangle = \int \phi(x)^*\,x\,\psi(x)\,dx, \qquad \langle\hat x\phi|\psi\rangle = \int \left(x\,\phi(x)\right)^*\psi(x)\,dx = \int x^*\,\phi(x)^*\,\psi(x)\,dx
+   \begin{aligned}
+   \langle\phi|\hat x\psi\rangle &= \int \phi(x)^*\,x\,\psi(x)\,dx \\
+   \langle\hat x\phi|\psi\rangle &= \int \left(x\,\phi(x)\right)^*\psi(x)\,dx \\
+   &= \int x^*\,\phi(x)^*\,\psi(x)\,dx
+   \end{aligned}
    $$
 
    Since $x$ is a real number, $x^* = x$, and the two integrands are
@@ -247,23 +262,19 @@ $x$ times $\hat p\psi$.
    from one factor to the other, so no integration by parts and no boundary
    terms were needed.
 
-   The contrast with $\hat p$ is the point of the exercise. Multiplication
+   Compare $\hat p$. Multiplication
    is a *pointwise* operation: at each $x$ it scales the value of $\psi$
    there by a number, and the only way that can fail Hermiticity is if the
    number is not real. Differentiation is not pointwise. It compares
-   neighbouring values, so moving it across the inner product means
+   neighboring values, so moving it across the inner product means
    integrating by parts, which flips a sign and produces boundary terms.
    That flip is why $d/dx$ alone is anti-Hermitian and why the $i$ in
    $\hat p = -i\hbar\,d/dx$ is required.
 
-   The same one-line argument covers more than $\hat x$. Any operator that
-   acts as multiplication by a real-valued function $V(x)$ is Hermitian by
-   this identical calculation, which is why the potential term of the
-   Hamiltonian never needs a separate check. The rule to carry forward is
-   that a multiplication operator is Hermitian exactly when the function it
-   multiplies by is real; a complex potential, the tool for modelling
-   absorption, is non-Hermitian for precisely this reason and loses norm on
-   purpose.
+   The same argument shows that multiplication by any real function $V(x)$
+   is Hermitian, so the potential term of the Hamiltonian never needs a
+   separate check. A complex potential, used to model absorption, fails it
+   and loses norm on purpose.
 
    </details>
 
@@ -295,29 +306,25 @@ $x$ times $\hat p\psi$.
    product rule generated:
 
    $$
-   [\hat p,\hat x]\psi = -i\hbar\psi - i\hbar x\psi' - \left(-i\hbar x\psi'\right) = -i\hbar\,\psi
+   \begin{aligned}
+   [\hat p,\hat x]\psi &= -i\hbar\psi - i\hbar x\psi' - \left(-i\hbar x\psi'\right) \\
+   &= -i\hbar\,\psi
+   \end{aligned}
    $$
 
    Since this holds for every $\psi$, the operator identity is
    $[\hat p,\hat x] = -i\hbar\,\hat I$, which is $-[\hat x,\hat p]$ as
-   antisymmetry requires. Redoing the calculation rather than negating is
-   the check: an independent route landing on the same answer means the
-   product rule was applied to the right factor both times.
+   antisymmetry requires.
 
-   The mistake this question is designed to expose is applying the product
-   rule in the wrong place, or in both places. It is easy to write
-   $\hat x\hat p\,\psi = -i\hbar\,(x\psi)'$ by reflex, which would make the
-   two terms identical and give a commutator of zero, that is, position and
-   momentum commuting and no uncertainty principle at all. The operators
-   are read right to left: in $\hat x\hat p$, $\hat p$ acts first on $\psi$
-   and $\hat x$ multiplies the result afterwards, so the derivative never
-   sees the $x$.
+   The usual mistake is to write
+   $\hat x\hat p\,\psi = -i\hbar\,(x\psi)'$, which makes the two terms
+   identical and the commutator zero. Operators act right to left, so in
+   $\hat x\hat p$ the derivative acts on $\psi$ first and never sees the $x$.
 
-   The whole of the canonical commutator therefore comes from one term in
-   one product rule. That is a small piece of calculus carrying the entire
-   position-momentum uncertainty relation, since the bound
+   The whole canonical commutator comes from one term in one product rule,
+   and the bound
    $\Delta x\,\Delta p\ge\tfrac12|\langle[\hat x,\hat p]\rangle|$ collapses
-   to zero the moment that term is dropped.
+   to zero if that term is dropped.
 
    </details>
 
@@ -339,7 +346,11 @@ $x$ times $\hat p\psi$.
    $$
 
    $$
-   \hat p^2\psi = -i\hbar\frac{d}{dx}\left(-i\hbar k\cos(kx)\right) = (-i\hbar)^2 k\,\frac{d}{dx}\cos(kx) = \left(-\hbar^2\right)\left(-k^2\sin(kx)\right) = \hbar^2k^2\,\psi
+   \begin{aligned}
+   \hat p^2\psi &= -i\hbar\frac{d}{dx}\left(-i\hbar k\cos(kx)\right) \\
+   &= (-i\hbar)^2 k\,\frac{d}{dx}\cos(kx) \\
+   &= \left(-\hbar^2\right)\left(-k^2\sin(kx)\right) = \hbar^2k^2\,\psi
+   \end{aligned}
    $$
 
    using $(-i\hbar)^2 = -\hbar^2$ and $\tfrac{d}{dx}\cos(kx) =
@@ -348,11 +359,11 @@ $x$ times $\hat p\psi$.
 
    The identification of $\langle\hat p^2\rangle/(2m)$ follows from
    promoting the classical kinetic energy $p^2/2m$ to an operator, exactly
-   as the Hamiltonian's kinetic term is built in the next lesson: for this
+   as the Hamiltonian's kinetic term is built in [The Schrödinger Equation in Position Space](/lessons/quantum-mechanics/wave-mechanics/the-schrodinger-equation-in-position-space): for this
    state it equals $\hbar^2k^2/(2m)$, a definite number.
 
-   The subtlety worth the effort here is that $\sin(kx)$ is an
-   eigenfunction of $\hat p^2$ while emphatically *not* being an
+   Note that $\sin(kx)$ is an
+   eigenfunction of $\hat p^2$ and *not* an
    eigenfunction of $\hat p$. Check it: $\hat p\psi = -i\hbar k\cos(kx)$,
    and $\cos$ is not a multiple of $\sin$. Written as a superposition,
 
@@ -362,23 +373,28 @@ $x$ times $\hat p\psi$.
 
    the state is an equal mix of momentum $+\hbar k$ and momentum
    $-\hbar k$. So $\langle p\rangle = 0$ while $\langle p^2\rangle =
-   \hbar^2k^2$, giving $\Delta p = \hbar k$. The particle has a perfectly
-   definite kinetic energy and a completely undetermined direction of
-   travel, which is exactly what a standing wave is.
+   \hbar^2k^2$, giving $\Delta p = \hbar k$. The particle has a
+   definite kinetic energy and an undetermined direction of
+   travel, as a standing wave should.
 
-   The wrong turn is to reason that a definite $\hat p^2$ means a definite
-   $\hat p$, and to report $\langle p\rangle = \hbar k$. Squaring destroys
+   It is wrong to reason that a definite $\hat p^2$ means a definite
+   $\hat p$ and to report $\langle p\rangle = \hbar k$. Squaring destroys
    the sign, so $\hat p^2$ cannot distinguish the two directions and has a
-   larger set of eigenfunctions than $\hat p$ does. This is why an infinite
-   well's eigenstates, which are exactly these sines, have sharp energies
-   and zero average momentum: the particle is not sitting still, it is
-   going both ways at once.
+   larger set of eigenfunctions than $\hat p$ does. For the sine filling the
+   whole line, a momentum measurement would return $+\hbar k$ or $-\hbar k$
+   with equal probability.
 
-   One caveat on rigour. $\sin(kx)$ is not normalizable on the whole line,
+   An infinite well's eigenstates are these sines cut off at the walls. They
+   too have sharp energies and zero average momentum, but the cut changes
+   the momentum statistics: a measurement can return any value, spread
+   continuously and symmetrically about zero. For large $n$ that spread
+   peaks near $\pm\hbar k$, while for the ground state the most likely value
+   is zero.
+
+   One caveat on rigor. $\sin(kx)$ is not normalizable on the whole line,
    so $\langle\psi|\hat p^2|\psi\rangle$ is not literally defined there;
-   the calculation above is an operator identity, and it becomes a genuine
-   expectation value on a finite interval, which is the infinite
-   square well two lessons ahead, with $k = n\pi/L$.
+   the calculation above is an operator identity, and it becomes an
+   expectation value on a finite interval, which is [The Infinite Square Well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well), with $k = n\pi/L$.
 
    </details>
 
@@ -392,15 +408,6 @@ $x$ times $\hat p\psi$.
 - The factor of $i$ is what makes $\hat p$ Hermitian, as integration by
   parts shows; without it the operator is anti-Hermitian.
 - $[\hat x,\hat p]=i\hbar$ follows from two lines of calculus (product
-  rule), reproving what the last course previewed.
-- The uncertainty principle's proof from the last course applies
+  rule), reproving what From Classical to Quantum previewed.
+- The uncertainty principle's proof in the From Classical to Quantum course applies
   unchanged, since it only used the commutator's value.
-
-## Where the plane waves lead next
-
-<NextDiscovery>
-Up next is [Momentum Space and the Fourier Transform](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform), the momentum-space
-representation $\phi(k)$ this section's plane-wave eigenfunctions build
-toward, and the actual numerical machinery (a real FFT) this platform uses
-to compute it, explored live in the Wavefunction Explorer.
-</NextDiscovery>

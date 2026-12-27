@@ -3,7 +3,8 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyGroverExplorer } from "@/components/simulators/grover-explorer/LazyGroverExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { InteractiveSection } from "@/components/mdx/InteractiveSection";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
+import { GroverReflection } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { uniformSuperposition, groverDiffusion } from "@/lib/quantum/grover";
 import { applyPhaseOracle } from "@/lib/quantum/oracles";
 
@@ -17,25 +18,17 @@ export const reflectionAfterOracle = applyPhaseOracle(reflectionStart, [reflecti
 export const reflectionAfterDiffusion = groverDiffusion(reflectionAfterOracle);
 
 export const reflectionStages = [
-  { label: "Start: uniform superposition", state: reflectionStart },
-  { label: "After the oracle (sign flipped on |101⟩)", state: reflectionAfterOracle },
-  { label: "After diffusion (one full iteration)", state: reflectionAfterDiffusion },
-];
+  { id: "start", name: "Start", state: reflectionStart },
+  { id: "oracle", name: "After the oracle", state: reflectionAfterOracle },
+  { id: "diffusion", name: "After diffusion", state: reflectionAfterDiffusion },
+].map(({ id, name, state }) => ({ id, name, values: state.amplitudes.map((amp) => amp.re) }));
 
-export const reflectionFrames = reflectionStages.map(({ label, state }) => ({
-  paramLabel: label,
-  bars: state.amplitudes.map((amp, i) => ({
-    label: `|${state.basisLabel(i)}⟩`,
-    value: amp.re,
-    caption: amp.re.toFixed(3),
-    highlight: i === reflectionMarked,
-  })),
-}));
+export const reflectionLabels = reflectionStart.amplitudes.map((_, i) => reflectionStart.basisLabel(i));
 
 export const lessonMeta = {
   title: "Grover's Algorithm: Oracle and Diffusion",
   description:
-    "The two building blocks of unstructured search: a phase-marking oracle, and a diffusion operator derived algebraically as H^⊗n(2|0⟩⟨0|−I)H^⊗n, including a real sign bug this exact derivation caught during engine development.",
+    "The two steps of quantum search: mark the item with a sign, then reflect about the average.",
   course: "quantum-algorithms-i",
   module: "grovers-algorithm-oracle-and-diffusion",
   order: 1,
@@ -43,55 +36,51 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-computing/quantum-algorithms-i/quantum-phase-estimation"],
   objectives: [
-    "State Grover's problem (unstructured search) and why no classical algorithm beats O(N) queries",
-    "Derive the diffusion operator 2|s⟩⟨s|−I as H^⊗n(2|0⟩⟨0|−I)H^⊗n",
+    "State Grover's problem (unstructured search) and why every classical algorithm needs on the order of N queries",
+    "Derive the diffusion operator $2|s\\rangle\\langle s|-I$ as $H^{\\otimes n}(2|0\\rangle\\langle 0|-I)H^{\\otimes n}$",
     "Explain why a sign error in the reflection step is invisible to a success-probability-only test",
   ],
 };
 
 <LessonHook eyebrow="A million items and no structure at all">
-Suppose someone hands you a list of one million unsorted items and asks you to find the one that satisfies some hard-to-guess condition, checkable only by testing items one at a time. Classically, there's no way around it: up to a million checks in the worst case.
+Suppose you have a list of one million unsorted items and want the one that satisfies some hard-to-guess condition, which you can only check by testing items one at a time. Classically there's no way around that, and in the worst case you'll make up to a million checks.
 </LessonHook>
 
-## How many guesses should you expect to need?
-
-Handed a million unsorted items and one condition to test, how many
-guesses should you expect
-to need? With no structure to
-exploit, up to a million checks in the worst case, half a million on
-average. That's the general fact for a "black box" that marks one
-specific item among $N=2^n$ unsorted possibilities: a classical algorithm
-needs $O(N)$ queries on average, with no way around it.
-
 <PredictBeforeReveal
-  question="How does the number of oracle queries Grover's algorithm needs to find the marked item scale with N, compared to the classical O(N)?"
+  question="A classical search through $N$ unsorted items needs $O(N)$ checks. How does the number of oracle queries Grover's algorithm needs to find the marked item scale with $N$?"
   options={[
     { label: "Linearly in N, same as classical, just a smaller constant", value: "linear" },
     { label: "Quadratically in N, which is worse than classical", value: "quadratic" },
     { label: "As log N, exponentially fewer queries", value: "log" },
-    { label: "As √N, a quadratic speedup over classical", value: "sqrt" },
+    { label: "As $\\sqrt{N}$, a quadratic speedup over classical", value: "sqrt" },
   ]}
   correctValue="sqrt"
-  explanation="Grover needs O(√N) queries rather than O(N). For a million items that is roughly a thousand queries instead of up to a million: a real and useful speedup, and also a much smaller one than the exponential separations quantum computing is usually advertised on. Square-root speedups are what unstructured problems get, and this one is provably optimal, so the modest size of it is not a defect of the algorithm."
+  explanation="Grover needs $O(\sqrt{N})$ queries where a classical search needs $O(N)$. For a million items that's roughly a thousand queries instead of up to a million. It's a useful speedup, though much smaller than the exponential separations quantum computing is usually advertised on. Unstructured problems get square-root speedups, and this one is provably optimal, so its modest size isn't a defect of the algorithm."
 />
 
-**<Term id="grovers-algorithm">Grover's algorithm</Term>** finds it in $O(\sqrt N)$ queries. That is the
-quadratic speedup, and it is provably the best possible for unstructured
-search (proven elsewhere, not claimed here), so the remaining gap is not
-waiting on someone cleverer.
+## How many guesses should you expect to need?
 
-This lesson builds the two operators the algorithm alternates between. The
-next one composes them and counts the iterations.
+With no structure to exploit, a classical search takes half a million
+checks on average. In general, when a "black box" marks one specific item
+among $N=2^n$ unsorted possibilities, a classical algorithm needs
+$\Theta(N)$ queries on average.
 
-## The oracle, the diffusion operator, and a real bug
+**<Term id="grovers-algorithm">Grover's algorithm</Term>** finds it in $O(\sqrt N)$ queries. This quadratic
+speedup is provably the best possible for unstructured search, so no
+cleverer algorithm is going to do better.
+
+The algorithm alternates between two operators, an oracle and a diffusion
+step. [Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification) composes them and counts the
+iterations.
+
+## The oracle and the diffusion operator
 
 ### The oracle
 
-Grover's <Term id="oracle">oracle</Term> marks the target directly with a sign, using
-`applyPhaseOracle`: $|x\rangle\to-|x\rangle$ for the marked $x$, unchanged
-otherwise. This is the phase-oracle form Phase Kickback derived
-from the bit-oracle model with the ancilla in $|-\rangle$, reused here
-directly, not redefined.
+Grover's <Term id="oracle">oracle</Term> marks the target directly with a sign:
+$|x\rangle\to-|x\rangle$ for the marked $x$, unchanged
+otherwise. This is the phase-oracle form [Phase Kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback) derived
+from the bit-oracle model with the ancilla in $|-\rangle$.
 
 ### The diffusion operator, derived
 
@@ -101,15 +90,25 @@ s|-I$, a reflection about $|s\rangle$. Substitute $|s\rangle=H^{\otimes
 n}|0\rangle$ directly:
 
 $$
-D = 2|s\rangle\langle s| - I = 2H^{\otimes n}|0\rangle\langle0|H^{\otimes n} - I
+\begin{aligned}
+D &= 2|s\rangle\langle s| - I \\
+&= 2H^{\otimes n}|0\rangle\langle0|H^{\otimes n} - I
+\end{aligned}
 $$
 
 Since $H^{\otimes n}$ is its own inverse ($H^{\otimes n}H^{\otimes
 n}=I$), insert $I=H^{\otimes n}H^{\otimes n}$ into the second term:
 
+<LabeledEquation labels={[
+  { term: "t-grover-h", symbol: "H⊗ⁿ", text: "a Hadamard on every qubit", narrow: "H on each qubit", side: "above" },
+  { term: "t-grover-r", symbol: "2|0⟩⟨0|−I", text: "flip every sign except on |0…0⟩", narrow: "flip all but |0…0⟩", side: "below" },
+]}>
+
 $$
-D = H^{\otimes n}\big(2|0\rangle\langle0|-I\big)H^{\otimes n}
+D = \term{t-grover-h}{H^{\otimes n}}\,\term{t-grover-r}{\big(2|0\rangle\langle0|-I\big)}H^{\otimes n}
 $$
+
+</LabeledEquation>
 
 $2|0\rangle\langle0|-I$ is a **reflection about $|0\rangle^{\otimes n}$**:
 acting on $|0\rangle^{\otimes n}$ itself gives
@@ -120,93 +119,92 @@ flipped, since $\langle0|k\rangle=0$). So $D$'s full circuit is: $H^{\otimes
 n}$, flip the sign of every basis state *except* $|0\rangle^{\otimes n}$,
 $H^{\otimes n}$ again.
 
-### The two operators, applied to real amplitudes
+<StaticCircuitDiagram
+  numQubits={3}
+  instructions={[
+    [{ gate: "H", targets: [0] }, { gate: "H", targets: [1] }, { gate: "H", targets: [2] }],
+    { gate: "BOX", targets: [0, 1, 2], label: "2|0⟩⟨0| − I" },
+    [{ gate: "H", targets: [0] }, { gate: "H", targets: [1] }, { gate: "H", targets: [2] }],
+  ]}
+  highlightColumn={1}
+  ariaLabel="The diffusion operator on three qubits: a Hadamard on every wire, then one box over all three wires that flips the sign of every basis state except all zeros, then a Hadamard on every wire again"
+  caption="The diffusion operator on three qubits. The highlighted box is the sign flip on every basis state except 000, drawn as one box and not broken into elementary gates."
+/>
 
-Words like "marks" and "amplifies" are easy to nod along to and hard to
-picture. Below is one full iteration on $n=3$ qubits with $|101\rangle$
-marked, showing the *signed amplitude* of each basis state at three
-stages, computed by `uniformSuperposition`, `applyPhaseOracle` and
-`groverDiffusion` themselves.
+### One iteration on three qubits
 
-Plotting amplitudes rather than probabilities is the point of the figure.
-The oracle's entire effect is a sign, and a probability plot would show
-the first two frames as identical.
+Here is one full iteration on $n=3$ qubits with $|101\rangle$ marked. The
+chart shows the *signed amplitude* of each basis state after the uniform
+preparation, after the oracle and after diffusion. It plots amplitudes
+because the oracle's only effect is a sign, and a probability plot would show
+the first two stages as identical.
 
 <InteractiveSection
   title="One Grover iteration, amplitude by amplitude"
-  description="Three stages, eight amplitudes each. Start: all eight equal at 0.354. After the oracle: seven unchanged and the marked one flipped to −0.354, with every probability still 1/8. After diffusion: the marked amplitude has jumped to 0.884 while the other seven have shrunk to 0.177. Nothing was added to the marked state from outside; amplitude was moved to it from the other seven."
+  description="The dashed line is the average of the eight amplitudes, and a short line over a slot marks where that amplitude was one step earlier. Step to diffusion and compare each old mark and new bar: they sit at equal distances on opposite sides of the average."
 >
-  <BarChartExplorer
-    frames={reflectionFrames}
-    sliderLabel="Stage"
-    ariaLabel="Signed amplitudes of all eight basis states across three stages of one Grover iteration on three qubits with |101⟩ marked: uniform at 0.354, then the marked amplitude flipped negative by the oracle, then the marked amplitude raised to 0.884 by diffusion while the other seven fall to 0.177"
-    maxValue={1}
-  />
+  <GroverReflection stages={reflectionStages} labels={reflectionLabels} marked={reflectionMarked} />
 </InteractiveSection>
 
-The middle frame is where the mechanism hides. After the oracle every
+Look at the middle stage. After the oracle every
 measurement probability is still $1/8$, so the marked item is no more
 likely than any other and measuring at that point would tell you nothing.
-The information sits in a sign, invisible to the Born rule, until
-diffusion converts it into a difference in magnitude.
+The information sits in a sign, which a measurement in this basis can't
+see, until diffusion turns it into a difference in magnitude.
 
-### A real bug this distinction caught
+### Can measurements detect the overall sign of the diffusion operator?
 
-An earlier version of `groverDiffusion` built the middle step by reusing
-`applyPhaseOracle(s, [0])`, which flips *only* index $0$ and leaves
-everything else alone: the **opposite** reflection,
-$I-2|0\rangle\langle0|$, not $2|0\rangle\langle0|-I$. The two differ by an
-overall factor of $-1$, an unobservable global phase, so every
-success-probability test (measuring $P(\text{marked item})$ after running
-full Grover iterations) passed anyway, since a global phase never affects
-Born-rule probabilities. The bug was caught only by testing the reflection
-*in isolation*: $D|s\rangle$ must equal $|s\rangle$ **exactly** (not
-$-|s\rangle$), and the buggy version failed that specific check. This is
-why `grover.test.ts` tests `groverDiffusion` against $D|s\rangle=|s\rangle$
-directly rather than only Grover's end-to-end success rate. Some bugs are
-invisible to outcome-only tests, and a global phase is the classic one.
+Suppose you build the middle step by flipping *only* index $0$ and leaving
+everything else alone. You get the **opposite** reflection,
+$I-2|0\rangle\langle0|$, instead of $2|0\rangle\langle0|-I$. The two differ
+by an overall factor of $-1$, an unobservable global phase, so every
+success-probability check (measuring $P(\text{marked item})$ after running
+full Grover iterations) passes anyway, since a global phase never affects
+Born-rule probabilities. The error shows when the amplitudes themselves are
+tested, since $D|s\rangle$ must equal $|s\rangle$ **exactly** (not
+$-|s\rangle$), or when the operator is used under a control, where the sign
+turns relative and measurable.
 
 ## Two reflections compose into a rotation
 
 Geometrically, both the oracle and the diffusion operator are reflections:
 the oracle reflects about the "unmarked" subspace, diffusion reflects
 about $|s\rangle$, and composing two reflections is always a rotation.
-The next lesson makes this rotation picture exact and uses it to derive
+[Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification) makes this rotation picture exact and uses it to derive
 Grover's $O(\sqrt N)$ query count directly.
 
-<InteractiveSection title="Watch the marked bar grow" description={`Step through a few full iterations below (each step applies the oracle and diffusion together, exactly as groverIteration does) and watch the marked bar grow while the others shrink. Try a small N first: with N=4 you should see the marked state's probability jump close to 1 in a single step.`}>
+<InteractiveSection title="Watch the marked bar grow" description={`Each step is half an iteration, first the oracle and then diffusion. Press Reset, run two iterations and watch the marked bar grow while the others shrink. Then try 4 items, where one iteration takes the chance of the marked item to 100%.`}>
   <LazyGroverExplorer />
 </InteractiveSection>
 
 ## Checking the reflection on one basis state
 
-**Verify $2|0\rangle\langle0|-I$ acting on $|1\rangle$ (a 1-qubit basis
-state, $k\neq0$) gives $-|1\rangle$.**
+Verify $2|0\rangle\langle0|-I$ acting on $|1\rangle$ (a 1-qubit basis
+state, $k\neq0$) gives $-|1\rangle$.
 
 $\langle0|1\rangle=0$ (orthogonal basis states), so
 $2|0\rangle\langle0|1\rangle-|1\rangle=2|0\rangle(0)-|1\rangle=-|1\rangle$.
 Matches the general rule: every state except $|0\rangle$ itself picks up a
 sign flip.
 
-## The sign convention that hides a bug
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Building the reflection by flipping $|0\rangle$'s sign instead of
-everything else's.** This is the bug described above: the
-resulting operator is $-(2|0\rangle\langle0|-I)$, differing from the
-correct diffusion operator by an unobservable-in-aggregate but
-structurally wrong global phase.
+everything else's.** The resulting operator is $-(2|0\rangle\langle0|-I)$,
+which differs from the correct diffusion operator by a global phase.
+Measurement statistics can't show it, but the operator is still wrong.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Testing only end-to-end success probability.** A global-phase bug can
 hide indefinitely behind measurement statistics that only ever depend on
 $|{\rm amplitude}|^2$. Testing an intermediate operator's exact action on
-a known input (as the `groverDiffusion` check $D|s\rangle=|s\rangle$ does)
+a known input (such as checking $D|s\rangle=|s\rangle$ exactly)
 catches what an outcome-only test cannot.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Show that $2|0\rangle\langle0|-I$ acting on $|0\rangle$ (for any number
    of qubits) leaves it exactly unchanged.
@@ -215,27 +213,31 @@ catches what an outcome-only test cannot.
    <summary>Answer</summary>
 
    $$
-   \big(2|0\rangle\langle0|-I\big)|0\rangle = 2|0\rangle\langle0|0\rangle - |0\rangle = 2|0\rangle(1) - |0\rangle = |0\rangle
+   \begin{aligned}
+   \big(2|0\rangle\langle0|-I\big)|0\rangle &= 2|0\rangle\langle0|0\rangle - |0\rangle \\
+   &= 2|0\rangle(1) - |0\rangle \\
+   &= |0\rangle
+   \end{aligned}
    $$
 
-   using $\langle0|0\rangle=1$. The engine confirms it on three qubits:
-   the operator returns $|000\rangle$ with amplitude $1$, while any other
+   using $\langle0|0\rangle=1$. On three qubits the operator returns
+   $|000\rangle$ with amplitude $1$, while any other
    basis state, say $|101\rangle$, comes back as $-|101\rangle$, since
-   $\langle 0|101\rangle = 0$ kills the first term.
+   $\langle 0|101\rangle = 0$ removes the first term.
 
    The two cases together are the definition of a reflection. In the
    language of projectors, $2P-I$ with $P=|0\rangle\langle0|$ acts as $+1$
    on the subspace $P$ projects onto and $-1$ on everything orthogonal to
-   it, which is exactly what a mirror does: fixed points on the mirror,
-   sign flip along the perpendicular. Nothing here is special to
+   it. A mirror does the same, keeping the points that lie on it and
+   flipping the sign along the perpendicular. Nothing here is special to
    $|0\rangle^{\otimes n}$ or to any particular qubit count; the same two
    lines work for $2|v\rangle\langle v|-I$ for any unit vector $|v\rangle$,
-   which is how the lesson gets $D = 2|s\rangle\langle s| - I$.
+   which is where $D = 2|s\rangle\langle s| - I$ comes from.
 
-   The wrong turn is expecting the $2$ to double something. It does not:
-   the factor of $2$ is exactly what is needed to turn "project onto
-   $|0\rangle$" into "keep $|0\rangle$ and flip the rest", and any other
-   coefficient gives an operator that is not even unitary. Check it: with a
+   Don't expect the $2$ to double anything. It is what turns "project onto
+   $|0\rangle$" into "keep $|0\rangle$ and flip the rest",
+   and any other nonzero real coefficient gives an operator that is not even
+   unitary. Check it: with a
    coefficient $\lambda$, the operator has eigenvalues $\lambda-1$ and
    $-1$, and unitarity needs $|\lambda-1|=1$, so $\lambda=2$ is the only
    real choice other than the trivial $\lambda=0$.
@@ -252,7 +254,11 @@ catches what an outcome-only test cannot.
    Square it and let the inner Hadamards cancel:
 
    $$
-   D^2 = H^{\otimes n}R\,H^{\otimes n}H^{\otimes n}R\,H^{\otimes n} = H^{\otimes n}R\,I\,R\,H^{\otimes n} = H^{\otimes n}R^2H^{\otimes n}
+   \begin{aligned}
+   D^2 &= H^{\otimes n}R\,H^{\otimes n}H^{\otimes n}R\,H^{\otimes n} \\
+   &= H^{\otimes n}R\,I\,R\,H^{\otimes n} \\
+   &= H^{\otimes n}R^2H^{\otimes n}
+   \end{aligned}
    $$
 
    writing $R = 2|0\rangle\langle0|-I$ and using $H^{\otimes n}H^{\otimes n}=I$.
@@ -260,12 +266,12 @@ catches what an outcome-only test cannot.
    other basis state, so applying it twice fixes everything. That leaves
    $D^2 = H^{\otimes n}H^{\otimes n} = I$.
 
-   The engine agrees. `groverDiffusion` applied to $|101\rangle$ gives
+   On three qubits, $D$ applied to $|101\rangle$ gives
    amplitude $-0.75$ on $|101\rangle$ and $+0.25$ on the other seven, and
    applying it again returns $|101\rangle$ with amplitude $1$ and nothing
    elsewhere.
 
-   The geometric reading is shorter and worth having. $D$ is a reflection
+   The geometric reading is shorter. $D$ is a reflection
    about $|s\rangle$, and every reflection is its own inverse: reflect
    twice in the same mirror and you are back where you started. The
    sandwich form is just that same reflection written in the basis where
@@ -273,13 +279,12 @@ catches what an outcome-only test cannot.
    conjugation by a unitary cannot change whether an operator squares to
    the identity.
 
-   The wrong turn is inferring that Grover's whole iteration is its own
-   inverse, since both of its pieces are. It is not. The oracle and $D$ are
-   each involutions, but their *product* is a rotation by $2\theta$, and
-   applying it twice rotates by $4\theta$ rather than returning anywhere.
-   That the composition of two reflections is a rotation, not a reflection,
-   is precisely what makes the algorithm work, and it is the next lesson's
-   subject.
+   Both pieces are their own inverse, but Grover's whole iteration isn't.
+   The oracle and $D$ are each involutions, but their *product* is a rotation
+   by $2\theta$, and applying it twice rotates by $4\theta$ instead of
+   returning to the start. The algorithm works because two reflections
+   compose into a rotation, which is the subject of
+   [Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification).
 
    </details>
 
@@ -309,20 +314,19 @@ catches what an outcome-only test cannot.
    called "the reflection" without changing any prediction of the
    algorithm.
 
-   This is the fact behind the bug the lesson describes, and it is worth
-   being precise about why the bug was hard to catch. An implementation
+   This is the fact behind the sign pitfall described above, and it explains
+   why that pitfall is hard to catch. An implementation
    that flips $|0\rangle$'s sign and leaves the rest alone computes $-R$
    instead of $R$. Every probability-based test passes, because
    probabilities cannot see the difference. What such a bug does break is
    any *later* use of the operator inside a controlled operation or on one
    branch of a superposition, where the overall sign becomes a relative
-   sign between branches and is fully measurable. The test suite was
-   testing the right numbers and the wrong level.
+   sign between branches and can be measured.
 
-   The wrong turn is concluding that sign errors are harmless in general.
-   A sign is harmless exactly when it multiplies the entire state, and
-   catastrophic when it multiplies part of it. Grover's own oracle is the
-   example: it flips one amplitude out of $N$, every probability is
+   None of this makes signs harmless in general.
+   A sign is physically meaningless when it multiplies the entire state, but
+   one that multiplies only part of it can be picked up by later
+   interference. Grover's own oracle is the example: it flips one amplitude out of $N$, every probability is
    unchanged at that instant, and the whole algorithm depends on the
    flip.
 
@@ -330,9 +334,9 @@ catches what an outcome-only test cannot.
 
 4. Why is "the marked-item oracle reflects about the unmarked subspace" an
    accurate description, given that it only ever flips the sign of the
-   *marked* item (not every unmarked one)? (Hint: a reflection about a
-   subspace and a sign flip on its orthogonal complement have the same
-   overall effect up to global phase; connect this to question 3.)
+   *marked* item (not every unmarked one)? (Hint: use projectors to see what
+   a reflection about a subspace does to the orthogonal complement, then
+   connect this to question 3.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -342,7 +346,10 @@ catches what an outcome-only test cannot.
    the reflection about it is
 
    $$
-   2P - I = 2(I - P_{\text{marked}}) - I = I - 2P_{\text{marked}},
+   \begin{aligned}
+   2P - I &= 2(I - P_{\text{marked}}) - I \\
+   &= I - 2P_{\text{marked}},
+   \end{aligned}
    $$
 
    which fixes every unmarked basis state ($|k\rangle \mapsto |k\rangle$)
@@ -351,8 +358,8 @@ catches what an outcome-only test cannot.
    the one marked item and reflecting about the $N-1$-dimensional unmarked
    subspace are the same operator written two ways.
 
-   The intuition that has to be dropped is that a reflection must move most
-   of the vectors it acts on. A mirror leaves everything *in* the mirror
+   It's tempting to think a reflection must move most of the vectors it acts
+   on. It doesn't have to. A mirror leaves everything *in* the mirror
    alone, and the mirror here is $N-1$ dimensional, so almost everything is
    left alone. Only the single direction perpendicular to it is flipped.
 
@@ -361,18 +368,17 @@ catches what an outcome-only test cannot.
    description corresponds to $2P_{\text{marked}} - I$, which is
    $-(I - 2P_{\text{marked}})$: the same operator times $-1$. So the two
    descriptions differ by a global phase and are physically identical, and
-   the choice between them is a convention rather than a fact. The lesson
-   uses the unmarked version because it is the one that matches the
-   amplitude picture, where the marked amplitude is the one that goes
-   negative.
+   the choice between them is a convention. We use the unmarked version
+   because it matches the amplitude picture, where the marked amplitude is
+   the one that goes negative.
 
-   The wrong turn is thinking the two reflections are different operations
-   that happen to agree on probabilities. In the two-dimensional
-   $\{|\alpha\rangle, |\beta\rangle\}$ picture the next lesson uses, they
+   The two aren't different operations that just happen to agree on
+   probabilities. In the two-dimensional
+   $\{|\alpha\rangle, |\beta\rangle\}$ picture of Amplitude Amplification, they
    are the reflection about the $|\alpha\rangle$ axis and the reflection
-   about the $|\beta\rangle$ axis, which in the plane really are the same
-   map up to sign. Composed with the diffusion operator, both give a
-   rotation by the same $2\theta$, which is why the algorithm's iteration
+   about the $|\beta\rangle$ axis, which in the plane are the same
+   map up to sign. Composed with the diffusion operator, both give the same
+   rotation by $2\theta$ up to an overall sign, which is why the algorithm's iteration
    count does not depend on which convention you picked.
 
    </details>
@@ -381,20 +387,11 @@ catches what an outcome-only test cannot.
 
 ## Summary
 
-- Grover's oracle marks the target with a sign flip via `applyPhaseOracle`,
-  reusing the same phase-oracle primitive Deutsch-Jozsa and phase
-  kickback established.
-- The diffusion operator $D=2|s\rangle\langle s|-I$ is derived exactly as
+- Grover's oracle marks the target with a sign flip, the same phase oracle
+  that phase kickback established and Deutsch-Jozsa uses.
+- The diffusion operator $D=2|s\rangle\langle s|-I$ equals
   $H^{\otimes n}(2|0\rangle\langle0|-I)H^{\otimes n}$, a reflection about
   $|0\rangle^{\otimes n}$ sandwiched between two Hadamard layers.
-- A real implementation bug, reflecting the wrong basis state, produced
-  a global-phase error invisible to success-probability tests, caught only
-  by testing $D|s\rangle=|s\rangle$ directly.
-
-## Composing the two into a rotation
-
-<NextDiscovery>
-[Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification)
-composes the oracle and diffusion operator into a rotation and derives
-the exact, closed-form optimal number of iterations.
-</NextDiscovery>
+- Flipping the sign of $|0\rangle$ instead of everything else's gives $-D$,
+  a global-phase error invisible to success-probability tests of the plain
+  algorithm; testing $D|s\rangle=|s\rangle$ directly catches it.

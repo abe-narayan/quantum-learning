@@ -1,6 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
+import { SvdShape } from "@/components/visualizations/SvdShape";
+import { CosineTruncationError, InversePolynomial, QsvtPlanePath } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/algorithmic-frontiers/the-quantum-singular-value-transformation"
@@ -8,6 +10,12 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export function qsvtDemoPolynomial(x) {
   return 1 - (x * x) / 2 + (x * x * x * x) / 24;
+}
+
+export function scientific(value) {
+  const [mantissa, exponent] = value.toExponential(3).split("e");
+  const raised = [...exponent].map((c) => (c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c] ?? "")).join("");
+  return `${mantissa} × 10${raised}`;
 }
 
 export const qsvtDemoSigmas = [0.2, 0.6, 0.9];
@@ -19,32 +27,10 @@ export const qsvtDemoResults = qsvtDemoSigmas.map((sigma) => ({
   error: Math.abs(Math.cos(sigma) - qsvtDemoPolynomial(sigma)),
 }));
 
-export const qsvtCurveXValues = Array.from({ length: 41 }, (_, i) => -1 + i * 0.05);
-
-export const qsvtCurvePoints = qsvtCurveXValues.map((x) => ({ x, y: qsvtDemoPolynomial(x) }));
-
-export const qsvtCurveFrames = [
-  {
-    paramLabel: "",
-    series: [
-      {
-        label: "P(x) = 1 - x^2/2 + x^4/24 (a degree-4 QSP/QSVT polynomial approximating cos x)",
-        color: "brand",
-        points: qsvtCurvePoints,
-      },
-    ],
-  },
-];
-
-export const qsvtReferenceLines = qsvtDemoResults.map((result) => ({
-  y: result.approx,
-  label: "P(" + result.sigma + ") ≈ " + result.approx.toFixed(3),
-}));
-
 export const lessonMeta = {
   title: "The Quantum Singular Value Transformation",
   description:
-    "How alternating a block-encoding unitary with ancilla-only phase rotations lifts single-qubit quantum signal processing onto the singular values of an arbitrary matrix: the construction now understood to unify Grover's algorithm, Hamiltonian simulation, and linear-systems solving.",
+    "Quantum signal processing applied to all the singular values of a matrix at once.",
   course: "algorithmic-frontiers",
   module: "the-quantum-singular-value-transformation",
   order: 3,
@@ -53,63 +39,47 @@ export const lessonMeta = {
   prerequisites: ["apex/algorithmic-frontiers/quantum-signal-processing"],
   objectives: [
     "Explain how QSVT lifts single-qubit Quantum Signal Processing to act on the singular values of an arbitrary block-encoded matrix, by alternating the block-encoding unitary with projector-controlled phase rotations",
-    "State the key theorem, parity clause included: for a block-encoded matrix A with singular value decomposition A = sum_i sigma_i |u_i><v_i|, QSVT with the right phases produces a block encoding of the singular value transform, sum_i P(sigma_i) |u_i><v_i| for odd P and sum_i P(sigma_i) |v_i><v_i| for even P, for the same polynomial P realized in single-qubit QSP, the two coinciding when A is Hermitian",
+    "State the key theorem, parity clause included: for a block-encoded matrix $A$ with singular value decomposition $A = \\sum_i \\sigma_i |u_i\\rangle\\langle v_i|$, QSVT with the right phases produces a block encoding of the singular value transform, $\\sum_i P(\\sigma_i) |u_i\\rangle\\langle v_i|$ for odd $P$ and $\\sum_i P(\\sigma_i) |v_i\\rangle\\langle v_i|$ for even $P$, for the same polynomial $P$ realized in single-qubit QSP, the two coinciding when $A$ is Hermitian",
     "Recover, concretely, Grover's amplitude amplification, Hamiltonian simulation, and (qualitatively) the HHL linear-systems algorithm as special cases of one construction",
   ],
   related: [
     {
       slug: "apex/algorithmic-frontiers/quantum-signal-processing",
-      note: "QSVT is that lesson's signal rotation W(x) and phase sequence, run independently inside one 2D subspace per singular value: same phases, same polynomial, same degree/parity constraints, embedded in an ancilla-tagged subspace instead of applied by hand to a bare qubit.",
+      note: "QSVT is that lesson's alternating construction, run independently for each singular value between a pair of 2D subspaces: same polynomial and same degree/parity constraints, with the phases shifted by fixed offsets, embedded in ancilla-tagged subspaces instead of applied by hand to a bare qubit.",
     },
     {
       slug: "apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries",
-      note: "The unitary U and ancilla register this lesson alternates with U-dagger and phase rotations are exactly that lesson's block encoding and its |0>-ancilla subspace. QSVT is what you can do once a matrix is block-encoded, not a substitute for encoding it.",
+      note: "The unitary U and ancilla register this lesson alternates with $U^\\dagger$ and phase rotations are exactly that lesson's block encoding and its $|0\\rangle$-ancilla subspace. QSVT is what you can do once a matrix is block-encoded, not a substitute for encoding it.",
     },
   ],
 };
 
-<LessonHook eyebrow="The conceptual summit">
-  One circuit template. Change only the phases and it becomes Grover's
-  algorithm, or near-optimal Hamiltonian simulation, or the modern
-  replacement for the HHL linear-systems algorithm.
+<LessonHook>
+  The same circuit can run Grover's algorithm, near-optimal Hamiltonian
+  simulation, or a linear-systems solver that supersedes HHL. Only the block
+  encoding and a list of phase angles change.
 </LessonHook>
 
-## Both Ingredients, Finally Combined
+## Combining block encoding with signal processing
 
-Block encodings showed how to smuggle an arbitrary
-matrix $A$ into a single unitary, as long as you're willing to pay for it
-with an ancilla register and accept success only in a subspace. Quantum
-signal processing showed something that looks, at first, like a cute fact
-about one qubit: alternating a fixed "signal" rotation $W(x)$ with
-freely-chosen phase gates lets you apply *any* sufficiently well-behaved
-polynomial $P(x)$ to that single real number $x$, entirely by choice of
-phases. Neither result, on its own, looks like it should be the center of
-modern quantum algorithms.
+A block encoding puts an arbitrary matrix $A$ inside a unitary, at the cost of
+an ancilla register and success only in a subspace. Quantum signal processing
+showed what looks at first like a curiosity about one qubit: alternating a
+fixed "signal" rotation $W(x)$ with freely-chosen phase gates lets you apply
+*any* sufficiently well-behaved polynomial $P(x)$ to that single real number
+$x$, entirely by choice of phases.
 
-The quantum singular value transformation (QSVT) is the observation that
-these two results are not separate tricks: they are one machine. Feed a
+The quantum singular value transformation (QSVT) fits the two together. Feed a
 block encoding of $A$ into the QSP phase sequence, treating the
 block-encoding ancilla itself as the "signal qubit," and the *entire
 matrix* $A$ gets the same polynomial transformation, applied
-simultaneously and independently to every one of its singular values. That
-observation is what the rest of this lesson unpacks, and it is the piece of
-this course with the widest reach into current research.
+simultaneously and independently to every one of its singular values.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c8/Singular_value_decomposition_visualisation.svg"
-  alt="Diagram visualizing the singular value decomposition of a matrix as a rotation, a scaling, and a second rotation"
-  caption="The singular value decomposition this lesson transforms: any matrix as a rotation, a scaling along orthogonal axes by the singular values σᵢ, and a second rotation. QSVT applies a chosen polynomial to exactly those σᵢ, simultaneously."
-  credit="CMG Lee / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Singular_value_decomposition_visualisation.svg"
-  license="CC BY-SA 4.0"
-/>
+<SvdShape />
 
-## Many Decoupled Single-Qubit Problems
+## The QSVT sequence and its theorem
 
-### Setup: what QSVT starts from
-
-Recall the two ingredients from the last two lessons, stated exactly as
-they'll be used here.
+### The two ingredients
 
 A **block encoding** of an $n$-qubit matrix $A$ with $\|A\|\leq1$ is an
 $(a+n)$-qubit unitary $U$ satisfying
@@ -118,10 +88,8 @@ $$
 (\langle0|^{\otimes a}\otimes I)\,U\,(|0\rangle^{\otimes a}\otimes I) = A
 $$
 
-Before the second ingredient, one piece of linear algebra that neither of
-those lessons supplies and that this course's prerequisite chain never
-delivers either. It is what the whole construction acts on, so it is stated
-here rather than assumed.
+QSVT acts on the singular values of $A$, so we need the singular value
+decomposition.
 
 <TheoremBox title="Singular value decomposition" provenance="cited">
 
@@ -132,7 +100,10 @@ A=\sum_i\sigma_i|u_i\rangle\langle v_i|,
 $$
 
 with real $\sigma_i\geq0$ and the sets $\{|u_i\rangle\}$ and
-$\{|v_i\rangle\}$ each orthonormal. The $\sigma_i$, the **singular
+$\{|v_i\rangle\}$ each orthonormal.
+</TheoremBox>
+
+The $\sigma_i$, the **singular
 values**, are the non-negative square roots of the eigenvalues of
 $A^\dagger A$; the $|v_i\rangle$ are $A^\dagger A$'s eigenvectors (the
 **right** singular vectors), and $|u_i\rangle=A|v_i\rangle/\sigma_i$ for
@@ -142,16 +113,10 @@ and $|u_i\rangle=\pm|v_i\rangle$; for general $A$ the two bases differ,
 which is why a *singular value* transformation is a different
 object from an eigenvalue one.
 
-Borrowed, not proved here. The corpus proves it once, inside Schmidt
-Decomposition and Purification in Rigorous Quantum Information Theory,
-which is not on this course's prerequisite path. Nothing below needs the
-proof, only the form.
-
-</TheoremBox>
-
-For a block-encoded $A$ the norm bound $\|A\|\leq1$ puts every $\sigma_i$
-in $[0,1]$, which is the interval quantum signal processing works on, and
-that coincidence is the whole hinge of this lesson.
+[Schmidt Decomposition and Purification](/lessons/quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification)
+proves this; QSVT needs only the form. For a block-encoded $A$ the norm bound
+$\|A\|\leq1$ puts every $\sigma_i$ in $[0,1]$, inside the interval $[-1,1]$
+that quantum signal processing works on.
 
 **Quantum signal processing** showed that alternating the single-qubit
 signal rotation $W(x)=\begin{pmatrix}x&i\sqrt{1-x^2}\\i\sqrt{1-x^2}&x\end{pmatrix}$
@@ -159,36 +124,42 @@ with phase gates $S(\varphi)=e^{i\varphi Z}$ according to a sequence of
 phases $\Phi=(\varphi_0,\dots,\varphi_d)$ produces
 
 $$
-U_\Phi(x) = e^{i\varphi_0Z}\prod_{k=1}^{d}\Big[W(x)\,e^{i\varphi_kZ}\Big]
-= \begin{pmatrix}P(x)&\cdot\\\cdot&\cdot\end{pmatrix}
+\begin{aligned}
+U_\Phi(x) &= e^{i\varphi_0Z}\prod_{k=1}^{d}\Big[W(x)\,e^{i\varphi_kZ}\Big] \\
+&= \begin{pmatrix}P(x)&\cdot\\\cdot&\cdot\end{pmatrix}
+\end{aligned}
 $$
 
-whose top-left entry is a degree-$d$ polynomial $P(x)$, with parity fixed
-by $d\bmod2$, satisfying $|P(x)|\leq1$ on $[-1,1]$, and essentially any
-polynomial obeying those constraints is reachable by some choice of $\Phi$.
+whose top-left entry is a polynomial $P(x)$ of degree at most $d$, with parity
+fixed by $d\bmod2$, satisfying $|P(x)|\leq1$ on $[-1,1]$, and any
+polynomial obeying those constraints and the completeness condition below is
+reachable by some choice of $\Phi$.
 
 <TheoremBox title="Quantum Signal Processing (recap)" provenance="cited">
 
-For any degree-$d$ real polynomial $P$ with parity $d\bmod2$,
+For any real polynomial $P$ of degree at most $d$ with parity $d\bmod2$,
 $|P(x)|\leq1$ on $[-1,1]$, **and** satisfying the *completeness*
 condition, that there exists a **complementary polynomial** $Q$ (degree
 $\leq d$, parity matching $d-1$) with
 
 $$
-|P(x)|^2+(1-x^2)\,|Q(x)|^2=1 \quad\text{for all } x\in[-1,1],
+\begin{aligned}
+&|P(x)|^2+(1-x^2)\,|Q(x)|^2=1 \\
+&\text{for all } x\in[-1,1],
+\end{aligned}
 $$
 
 there exists a phase sequence $\Phi=(\varphi_0,\dots,\varphi_d)$ such that
 the alternating sequence above realizes $P$ as $U_\Phi(x)$'s top-left entry,
-for every $x\in[-1,1]$ simultaneously. Stated (with machine-checked
-low-degree cases) in the prerequisite lesson; cited there, used here.
-
+for every $x\in[-1,1]$ simultaneously.
 </TheoremBox>
 
+[Quantum Signal Processing](/lessons/apex/algorithmic-frontiers/quantum-signal-processing)
+quotes this theorem too, and works out its low-degree cases.
+
 <Callout type="warning">
-That last condition is a real obstruction, not a boundary technicality:
-$P$ and $Q$ have to be assemblable into two genuine rows of a unitary,
-and plenty of otherwise-legal polynomials cannot be. Take $P(x)=x^2$,
+That last condition rules out some polynomials that pass the other tests,
+because $P$ and $Q$ have to fit into the rows of a unitary. Take $P(x)=x^2$,
 which is degree 2, even, and bounded by 1 on $[-1,1]$. Completeness
 forces $(1-x^2)|Q(x)|^2=1-x^4=(1-x^2)(1+x^2)$, so $|Q(x)|^2=1+x^2$,
 while $Q$ must have odd parity, and any odd polynomial vanishes at
@@ -197,9 +168,9 @@ any higher even degree, so no phase sequence realizes $x^2$ at all.
 Quantum Signal Processing's own $d=2$
 closed form, $P(x)=e^{ia}x^2-e^{ib}(1-x^2)$, says the same thing
 directly: the coefficient of $(1-x^2)$ has modulus 1 and can never be
-cancelled, so every achievable degree-2 polynomial carries that second
-term. The standard workaround is not to weaken the condition but to read
-out differently. With one extra ancilla and a linear combination of two
+canceled, so every achievable degree-2 polynomial carries that second
+term. The standard workaround keeps the condition and reads the answer out
+differently. With one extra ancilla and a linear combination of two
 phase sequences, a real $P$ obeying only parity and $|P|\leq1$ can be
 realized as the *real part* of the top-left entry, which is how applied
 QSVT papers usually state their guarantees.
@@ -232,83 +203,99 @@ projector-controlled phases, in exact analogy with QSP's alternation of
 $W(x)$ with $e^{i\varphi Z}$:
 
 $$
-U_\Phi = e^{i\varphi_0(2\Pi_0-I)}\prod_{k=1}^{d}\Big[U^{(-1)^{k+1}}\,e^{i\varphi_k(2\Pi_0-I)}\Big]
+U_\Phi = e^{i\varphi_0(2\Pi_0-I)}\prod_{k=1}^{d}\Big[U^{(-1)^{d-k}}\,e^{i\varphi_k(2\Pi_0-I)}\Big]
 $$
 
-### The key leap: one matrix problem, many decoupled single-qubit problems
+The exponent makes the rightmost factor $U$ whatever $d$ is, so $U$ acts
+first and the two then alternate.
 
-One fact carries the whole construction, and it is easier to hold as a
-picture than as an equation. Fix one singular pair
+### How does one circuit act on every singular value?
+
+Fix one singular pair
 $(\sigma_i,|u_i\rangle,|v_i\rangle)$, and look only at the state
 $|v_i^0\rangle:=|0\rangle^{\otimes a}|v_i\rangle$. By the block-encoding
 relation:
 
 <DerivationSteps>
-<DerivationStep annotation="This follows directly from the block-encoding relation and the definition of the singular value decomposition A = Σᵢ σᵢ|uᵢ⟩⟨vᵢ|.">
+<DerivationStep annotation="This follows directly from the block-encoding relation and the definition of the singular value decomposition $A=\sum_i\sigma_i|u_i\rangle\langle v_i|$.">
 $$
 \langle u_i|\langle0|^{\otimes a}\,U\,|0\rangle^{\otimes a}|v_i\rangle=\langle u_i|A|v_i\rangle=\sigma_i
 $$
 </DerivationStep>
-<DerivationStep annotation="U sends |v_i⁰⟩ to a state with exactly σᵢ overlap on |u_i⁰⟩ := |0⟩^⊗a|u_i⟩ (defined in parallel with |v_i⁰⟩ above); since U is unitary and σᵢ ≤ 1, the rest of the amplitude, √(1-σᵢ²), lands entirely outside the ancilla-zero subspace, in some normalized state |u_i⊥⟩ with Π₀|u_i⊥⟩ = 0.">
+<DerivationStep annotation="$U$ sends $|v_i^0\rangle$ to a state with exactly $\sigma_i$ overlap on $|u_i^0\rangle:=|0^a\rangle|u_i\rangle$ (defined in parallel with $|v_i^0\rangle$ above); since $U$ is unitary and $\sigma_i\leq1$, the rest of the amplitude, $\sqrt{1-\sigma_i^2}$, lands entirely outside the ancilla-zero subspace, in some normalized state $|u_i^\perp\rangle$ with $\Pi_0|u_i^\perp\rangle=0$.">
 $$
 U|v_i^0\rangle = \sigma_i|u_i^0\rangle + \sqrt{1-\sigma_i^2}\,|u_i^\perp\rangle
 $$
 </DerivationStep>
-<DerivationStep annotation="That one equation already fixes U's action on the two-dimensional subspace H_i = span{|v_i⁰⟩, |u_i⊥⟩} up to the phase convention chosen for |u_i⊥⟩. Fixing that phase the standard way (as Gilyén, Su, Low & Wiebe's construction does, absorbing a factor of i into |u_i⊥⟩'s definition) puts U's restriction, in this ordered basis, into exactly the QSP signal-rotation form evaluated at x = σᵢ.">
+<DerivationStep annotation="The same argument run on $U^\dagger$, whose ancilla-zero block is $A^\dagger$, gives a second partner state $|v_i^\perp\rangle$ outside the ancilla-zero subspace.">
 $$
-U\big|_{\mathcal H_i} = \begin{pmatrix}\sigma_i&i\sqrt{1-\sigma_i^2}\\i\sqrt{1-\sigma_i^2}&\sigma_i\end{pmatrix} = W(\sigma_i)
+U^\dagger|u_i^0\rangle = \sigma_i|v_i^0\rangle + \sqrt{1-\sigma_i^2}\,|v_i^\perp\rangle
+$$
+</DerivationStep>
+<DerivationStep annotation="Unitarity and the two lines above fix $U$ on $|v_i^\perp\rangle$ as well. So $U$ carries the input plane $\mathcal H_i$, spanned by $|v_i^0\rangle$ and $|v_i^\perp\rangle$, onto a different output plane $\tilde{\mathcal H}_i$, spanned by $|u_i^0\rangle$ and $|u_i^\perp\rangle$, and $U^\dagger$ carries it back by the same real $2\times2$ matrix.">
+$$
+U\big|_{\mathcal H_i\to\tilde{\mathcal H}_i} = \begin{pmatrix}\sigma_i&\sqrt{1-\sigma_i^2}\\\sqrt{1-\sigma_i^2}&-\sigma_i\end{pmatrix} = R(\sigma_i)
+$$
+</DerivationStep>
+<DerivationStep annotation="This reflection is not $W(\sigma_i)$ itself, but it differs from it only by fixed rotations about $Z$ and an overall constant, all of which the neighboring phase gates can absorb.">
+$$
+R(\sigma_i) = -i\,e^{i\pi Z/4}\,W(\sigma_i)\,e^{i\pi Z/4}
 $$
 </DerivationStep>
 </DerivationSteps>
 
-(the general theorem, proved in full in Gilyén, Su, Low & Wiebe's
-original construction, cited below without re-derivation here, extends
-this to show $\mathcal H_i$ is invariant under the *whole* alternating
-sequence, not just one application of $U$, that $U^\dagger$ preserves
-$\mathcal H_i$ too, and that distinct $\mathcal
-H_i$'s are mutually orthogonal; fixing the exact phase convention that
-makes this identification precise is the real technical heart of that
-proof). And $\Pi_0$ restricted to $\mathcal H_i$
-is, by construction, exactly the projector onto $|v_i^0\rangle$, the same
-role $|0\rangle\langle0|$ plays in bare single-qubit QSP, so
-$\Pi_\varphi$ restricted to $\mathcal H_i$ is *identical* to the
-single-qubit phase gate $e^{i\varphi Z}$ in that subspace's own local
-basis.
-
-Before reading on, price the construction.
+(For $\sigma_i=1$ there is no partner state and each plane is just a line.)
+Distinct input planes are mutually orthogonal, as are distinct output
+planes, so the alternating sequence bounces between $\mathcal H_i$ and
+$\tilde{\mathcal H}_i$ and never leaks into another singular value's pair;
+the general statement is proved in Gilyén, Su, Low & Wiebe, cited below.
+And $\Pi_0$ restricted to $\mathcal H_i$ is the projector onto
+$|v_i^0\rangle$, restricted to $\tilde{\mathcal H}_i$ the projector onto
+$|u_i^0\rangle$, the same role $|0\rangle\langle0|$ plays in bare
+single-qubit QSP, so in both planes $\Pi_\varphi$ acts as the single-qubit
+phase gate $e^{i\varphi Z}$.
 
 <PredictBeforeReveal
-  question="A degree-d QSVT sequence applies P to every singular value of A at once. If A has 2^n distinct singular values instead of 3, how many times does the circuit have to call the block encoding U?"
+  question="You want a degree-$d$ polynomial $P$ applied to a matrix $A$ that has $2^n$ distinct singular values. About how many times does the QSVT circuit have to call the block encoding $U$?"
   options={[
-    { label: "About 2^n times, one call per singular value", value: "exponential" },
-    { label: "About n times, one call per qubit A acts on", value: "log" },
-    { label: "d times, the length of the phase sequence, whatever A's dimension", value: "degree" },
-    { label: "d x 2^n times, the sequence re-run once per invariant subspace", value: "product" },
+    { label: "About $2^n$ times", value: "exponential" },
+    { label: "About $n$ times", value: "log" },
+    { label: "$d$ times", value: "degree" },
+    { label: "$d \\times 2^n$ times", value: "product" },
   ]}
   correctValue="degree"
-  explanation="d times, regardless of how many singular values A has. Nothing in the alternating sequence U, Π_φ, U†, Π_φ, … references a particular σᵢ: one physical circuit acts linearly across every invariant subspace at once. The query cost is set by the degree the target polynomial needs for the accuracy you want, and by nothing about A's spectrum. That decoupling is the entire content of the theorem, and it is why the same construction is affordable for a 2^n-dimensional matrix and a 2-dimensional one."
+  explanation="$d$ times, regardless of how many singular values A has. Nothing in the alternating sequence $U$, $\Pi_{\varphi}$, $U^{\dagger}$, $\Pi_{\varphi}$, … references a particular $\sigma_i$: one physical circuit acts linearly on the planes belonging to every singular value at once. The query cost is set by the degree the target polynomial needs for the accuracy you want, and by nothing about A's spectrum. That decoupling is what the theorem says, and it is why the same construction is affordable for a $2^n$-dimensional matrix and a 2-dimensional one."
 />
 
-<InsightBlock>
-  The huge $(a+n)$-qubit Hilbert space splits into many independent
-  two-dimensional "rooms," one per singular value $\sigma_i$, each
-  running its own private copy of the identical QSP phase sequence with
-  $x=\sigma_i$ plugged in. No room's computation talks to any other
-  room's.
-</InsightBlock>
-
-The phases $\Phi$ are chosen once, globally, from the *single-qubit* QSP
-theorem, and every room then applies them to its own $\sigma_i$ at the same
-time, with no extra calls to $U$.
+So the huge $(a+n)$-qubit Hilbert space splits into many independent two-level
+pieces, one per singular value $\sigma_i$, each with an input plane and an
+output plane. Each runs its own copy of the same alternating sequence with
+$x=\sigma_i$, and none talks to another. The phases are chosen once, from the
+*single-qubit* QSP theorem (then shifted by the fixed offsets below), and every
+pair of planes applies them to its own $\sigma_i$ at the same time, with no
+extra calls to $U$.
 
 <TheoremBox title="The Quantum Singular Value Transformation" provenance="cited">
+<TheoremNote>
 
 Let $U$ be a block encoding of $A=\sum_i\sigma_i|u_i\rangle\langle v_i|$,
-and let $\Phi$ be phases realizing polynomial $P$ in single-qubit QSP (same
-degree/parity/boundedness constraints as above). Then the QSVT sequence
-$U_\Phi$ built from $U$, $U^\dagger$, and $\Pi_\varphi$ is a block encoding
-of the **singular value transform** $P^{\mathrm{SV}}(A)$, which is
-*parity-dependent*:
+and let $\Phi=(\varphi_0,\dots,\varphi_d)$, with $d\geq1$, be phases
+realizing polynomial $P$ in single-qubit QSP (same constraints as above).
+Shift them to account for the reflection $R$ that replaces $W$:
+
+$$
+\begin{aligned}
+\theta_0&=\varphi_0+\frac{(2d-1)\pi}{4}, \\
+\theta_k&=\varphi_k-\frac{\pi}{2}\quad(0<k<d), \\
+\theta_d&=\varphi_d-\frac{\pi}{4}.
+\end{aligned}
+$$
+
+</TheoremNote>
+
+Then the QSVT sequence $U_\Phi$ built from $U$ and $U^\dagger$ with
+$\theta_k$ in place of $\varphi_k$ is a block encoding of the **singular
+value transform** $P^{\mathrm{SV}}(A)$, which is *parity-dependent*:
 
 $$
 \boxed{P^{\mathrm{SV}}(A) = \begin{cases}
@@ -318,16 +305,23 @@ $$
 $$
 
 i.e. $(\langle0|^{\otimes a}\otimes I)\,U_\Phi\,(|0\rangle^{\otimes a}\otimes I)=P^{\mathrm{SV}}(A)$,
-for the *same* $P$ QSP realizes on a single qubit. (Gilyén, Su, Low &
-Wiebe, 2019; see "Why This Matters" below.)
+for the *same* $P$ QSP realizes on a single qubit.
 
-The parity split is not cosmetic. An odd $P$ maps right singular vectors
+<TheoremNote>
+
+(Gilyén, Su, Low &
+Wiebe, 2019.)
+
+</TheoremNote>
+</TheoremBox>
+
+An odd $P$ maps right singular vectors
 to *left* ones and so lands on $|u_i\rangle\langle v_i|$; an even $P$
 maps the right singular space to itself and lands on
-$|v_i\rangle\langle v_i|$. In the general statement, where the block
-encoding carries distinct left and right projectors $\Pi$ and
-$\tilde\Pi$, the even case's block sits on $\tilde\Pi$ from both sides
-rather than between $\Pi$ and $\tilde\Pi$; here $\Pi_0$ plays both
+$|v_i\rangle\langle v_i|$. In the general statement, where
+$A=\tilde\Pi U\Pi$ with an input projector $\Pi$ and an output projector
+$\tilde\Pi$, the even case's block sits on $\Pi$ from both sides
+rather than between $\tilde\Pi$ and $\Pi$; here $\Pi_0$ plays both
 roles, so the extraction formula above is unchanged either way. The two
 forms coincide whenever
 $A$ is **Hermitian**, $A=\sum_i\lambda_i|w_i\rangle\langle w_i|$: there
@@ -336,21 +330,23 @@ $|u_i\rangle=\mathrm{sgn}(\lambda_i)|w_i\rangle$, and since
 $P(\lambda)=\mathrm{sgn}(\lambda)P(|\lambda|)$ for odd $P$ and
 $P(\lambda)=P(|\lambda|)$ for even $P$, *both* branches reduce to the
 ordinary eigenvalue transform $P(A)=\sum_i P(\lambda_i)|w_i\rangle\langle w_i|$.
-Every worked case below (including the degree-4, even-parity
-$\cos$ approximation) is Hermitian, so the distinction never changes a
-number here; it changes what the theorem is allowed to claim for a
-general, non-Hermitian $A$.
 
-</TheoremBox>
+The parity of $d$ shows in the path one singular value takes. Each call to $U$
+moves the state from the input plane to the output plane, and each call to
+$U^\dagger$ brings it back. It is one circuit for the whole matrix: the same
+$U$, $U^\dagger$ and $\Pi_\varphi$ gates on the $(a+n)$-qubit register act on
+every pair of planes at once, because a unitary acts linearly on independent
+blocks.
 
-## Grover, Simulation, and Linear Systems as One
+<QsvtPlanePath />
+
+## Grover, Hamiltonian simulation and linear systems as special cases
 
 ### Special case 1: Grover's algorithm and amplitude amplification
 
 Suppose $A$'s relevant singular value $\sigma=\sqrt{p}$ is the amplitude of
 some target subspace under a state-preparation routine with success
-probability $p$, so small $p$ means the "good" outcome is a rare needle in
-a haystack. A polynomial $P$ that's steep and pushes small $\sigma$ sharply
+probability $p$, so a small $p$ means the "good" outcome is rare. A polynomial $P$ that's steep and pushes small $\sigma$ sharply
 toward $1$ (a Chebyshev polynomial is the standard, near-optimal choice)
 applied via QSVT *is* amplitude amplification: it's the same reflection
 that classic Grover search performs, generalized from "reflect about the
@@ -359,8 +355,8 @@ circuit you actually have." In fact, a single query to the
 state-preparation/block-encoding unitary is the $d=1$ case of
 this construction: one QSP layer, alternating one block-encoding call with
 one specific, simple phase choice, rotates the 2D subspace spanned by
-"target" and "everything else" by a fixed angle, exactly as $W(\sigma)$
-rotates $\mathcal H_i$ above. A full Grover iterate (reflect about the
+"target" and "everything else" by a fixed angle, the same kind of
+two-level step that $R(\sigma_i)$ takes between the planes above. A full Grover iterate (reflect about the
 marked state, then reflect about the initial superposition) spends one call
 to $U$ and one to $U^\dagger$, and is therefore the $d=2$ case. Repeating that basic layer
 $d$ times is what higher-degree QSVT polynomials do all at once, with a
@@ -369,41 +365,45 @@ polynomial can be.
 
 ### Special case 2: Hamiltonian simulation
 
-Let $A=H$ be a Hermitian matrix, block-encoded exactly as in the
-prerequisite lesson. A truncated Jacobi-Anger/Chebyshev expansion of
-$e^{-ixt}$ in the variable $x$ is a genuine polynomial of degree scaling
-with $t$ and the desired precision $\varepsilon$, so QSP/QSVT can realize
-it directly. Applying that polynomial to $H$'s block encoding via QSVT
-reproduces $e^{-iHt}$ to accuracy $\varepsilon$, giving a completely
-different route to Hamiltonian simulation than the prerequisite Mastery
-course's Trotter-Suzuki product formulas.
+Let $A=H$ be a Hermitian matrix, block-encoded exactly as in
+[Block Encodings and Linear Combinations of Unitaries](/lessons/apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries). A truncated Jacobi-Anger/Chebyshev expansion of
+$e^{-ixt}$ in the variable $x$ is a polynomial of degree scaling
+with $t$ and the desired precision $\varepsilon$, but it mixes even and odd
+powers, so no single phase sequence realizes it. Its even part approximates
+$\cos(xt)$ and its odd part $-i\sin(xt)$. QSVT on $H$'s block encoding
+realizes each separately (by the real-part construction above), a linear combination with one more ancilla block-encodes
+$e^{-iHt}/2$, and oblivious amplitude amplification removes the $1/2$. The
+result reproduces $e^{-iHt}$ to accuracy $\varepsilon$, a different route to
+Hamiltonian simulation from the Trotter-Suzuki product formulas of
+[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization).
 
-The comparison is worth stating precisely. First-order Trotterization is a
-first-principles product-formula approximation whose error per unit
-simulation scales like $t^2/n$ for $n$ steps (derived in full in that
-earlier lesson), a *polynomial* dependence on $1/\varepsilon$. QSVT-based
+First-order Trotterization is a
+product-formula approximation whose total error
+scales like $t^2/n$ for $n$ steps (derived in full in that
+lesson), a *polynomial* dependence on $1/\varepsilon$. QSVT-based
 simulation instead achieves query complexity that is optimal, or
-near-optimal, in *all* of $t$, $1/\varepsilon$, and the block encoding's
-own cost, scaling like $t\lVert H\rVert+\log(1/\varepsilon)/\log\log(1/\varepsilon)$,
-matching, up to the log factor, the information-theoretic
-no-fast-forwarding lower bound of $\Omega(t)$. That "$\log(1/\varepsilon)$
-instead of $\mathrm{poly}(1/\varepsilon)$" gap is the headline of Low &
-Chuang's QSP-based Hamiltonian simulation result: provably near-optimal
-query complexity.
+near-optimal, in both $t$ and $1/\varepsilon$, scaling like
+$\alpha t+\log(1/\varepsilon)/\log\log(1/\varepsilon)$, where
+$\alpha\geq\lVert H\rVert$ is the block encoding's normalization ($U$
+encodes $H/\alpha$). Its growth in $t$ matches the information-theoretic
+no-fast-forwarding lower bound of $\Omega(t)$. Getting $\log(1/\varepsilon)$
+where Trotterization needs $\mathrm{poly}(1/\varepsilon)$ is the headline of
+Low & Chuang's QSP-based Hamiltonian simulation result, whose query complexity
+is provably near-optimal.
 
 <ResearchConnection
   title="The optimality claim behind special case 2"
-  source="Low & Chuang, Phys. Rev. Lett. 118, 010501 (2017) (arXiv:1606.02685); Low & Chuang, Quantum 3, 163 (2019) (arXiv:1610.06546)"
-  url="https://arxiv.org/abs/1610.06546"
+  source="Low & Chuang, Phys. Rev. Lett. 118, 010501 (2017)"
+  url="https://arxiv.org/abs/1606.02685"
+  more={[{ source: "Low & Chuang, Quantum 3, 163 (2019)", url: "https://arxiv.org/abs/1610.06546" }]}
 >
-  The first paper proves the query complexity quoted above; the second,
-  "Hamiltonian simulation by qubitization," is the one that makes the
-  block-encoding connection explicit and is the direct ancestor of the
-  QSVT theorem stated here. Read the qubitization paper for the
+  Low and Chuang's 2017 paper proves that query complexity for sparse Hamiltonians;
+  the second, "Hamiltonian simulation by qubitization," is the one that
+  makes the block-encoding connection explicit and is the direct ancestor of
+  the QSVT theorem stated here. Read the qubitization paper for the
   invariant-subspace argument in its original form: the two-dimensional
-  "rooms" this lesson draws are its Lemma, and seeing it stated for a
-  Hermitian $H$ before the general singular-value case makes the
-  generalization read as the small step it is.
+  planes above start as its invariant SU(2) subspaces, and after seeing them
+  for a Hermitian $H$ the general singular-value case is a small step.
 </ResearchConnection>
 
 <Callout type="warning">
@@ -412,46 +412,52 @@ only cost.** Three things sit outside it. The block encoding of $H$ has
 to be built, and its own gate cost multiplies every one of the $d$
 queries. The subnormalization factor an LCU-style encoding introduces
 (the $\|\alpha\|_1$ of the block-encoding lesson) rescales $H$, so the
-effective $t\lVert H\rVert$ in the bound is $t\lVert\alpha\rVert_1$, not
+$\alpha t$ in the bound is $t\lVert\alpha\rVert_1$, not
 $t$ times the spectral norm anyone quotes for the physical Hamiltonian.
 And the phase sequence $\Phi$ has to be computed classically at the
 degree the target accuracy demands, which at degrees in the thousands is
-a numerically delicate calculation in its own right (see the
-prerequisite lesson's honest accounting of it). "Optimal query
-complexity" is a true and useful statement about one of these three
-costs.
+a numerically delicate calculation in its own right (see the discussion of phase finding in Quantum Signal Processing). "Optimal query
+complexity" is a true and useful statement about the query count, which is one
+cost among four.
 </Callout>
 
 ### Special case 3: linear systems (a preview)
 
 Let $A$ again be Hermitian and block-encoded, and suppose we want (a state
 proportional to) $A^{-1}|b\rangle$, the quantum linear-systems problem HHL
-first solved. Exact $1/x$ is not a polynomial at all, and it is unbounded
-near $x=0$, so no QSP phase sequence realizes it; but a polynomial that
-closely approximates $1/x$ on $[-1,1]$ away from a small regularized region
-near $0$ *is* realizable, and applying it via QSVT to $A$'s block encoding
-produces (something proportional to) $A^{-1}|b\rangle$.
-This is the modern, QSVT-based approach to solving linear systems,
-superseding HHL's original, more specialized phase-estimation-based
-construction, and its full derivation, including exactly how the
-near-$0$ region is regularized and what that costs in condition number,
-belongs to this course's own later lesson,
-[Applications: Eigenvalues and Linear Systems](/lessons/apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems).
-This lesson only previews the shape of the idea: same construction, a
-different choice of $P$.
+first solved. Exact $1/x$ is not a polynomial. It is unbounded near $x=0$,
+and its magnitude is at least $1$ everywhere on $[-1,1]$, so no QSP phase
+sequence realizes it. A bounded odd polynomial *is* realizable if it closely
+approximates a rescaled $c/x$ away from a small regularized region near $0$,
+with $c$ small enough to keep $|P|\leq1$. Applying it via QSVT to $A$'s block
+encoding produces (something proportional to) $A^{-1}|b\rangle$, the same
+construction with a different choice of $P$. This approach supersedes HHL's
+original, more specialized phase-estimation-based one.
+[Applications: Eigenvalues and Linear Systems](/lessons/apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems)
+derives it in full, including how the region near $0$ is regularized and what
+that costs in condition number.
 
-### Why This Matters
+One choice that works is $P(x)=\frac{\delta}{2x}\big(1-(1-x^2)^b\big)$, with
+$b$ of order $\delta^{-2}\log(1/\varepsilon)$. It follows $\delta/(2x)$ for
+$|x|\geq\delta$ and turns back to zero inside the window. Narrowing the window,
+which a worse-conditioned matrix needs, drives the degree up as $1/\delta^2$.
+Better polynomials need degree only $O(\kappa\log(\kappa/\varepsilon))$ with
+$\kappa=1/\delta$, as the applications lesson explains.
+
+<InversePolynomial />
+
+### The unification papers
 
 <ResearchConnection
   title="Quantum singular value transformation and beyond"
-  source="Gilyén, Su, Low & Wiebe, 2018-2019 (STOC 2019)"
+  source="Gilyén, Su, Low & Wiebe, Proc. STOC 2019"
   url="https://arxiv.org/abs/1806.01838"
 >
   Building on Low and Chuang's earlier "qubitization" technique, this
   paper is widely cited as a unifying framework, subsuming most of the
   pre-2018 "zoo" of specialized quantum algorithms as special cases of a
   single construction: Grover's algorithm and amplitude estimation,
-  essentially every variant of Hamiltonian simulation, and HHL-style
+  query-optimal Hamiltonian simulation, and HHL-style
   linear-systems solving all fall out of "block-encode a matrix, then
   apply a polynomial to its singular values," for different choices of
   $P$.
@@ -459,164 +465,60 @@ different choice of $P$.
 
 <ResearchConnection
   title="Grand Unification of Quantum Algorithms"
-  source="Martyn, Rossi, Tan & Chuang, 2021"
+  source="Martyn, Rossi, Tan & Chuang, PRX Quantum 2, 040203 (2021)"
   url="https://arxiv.org/abs/2105.02859"
 >
-  This review makes exactly the unification case above at length.
+  A review that argues this unification at length.
 </ResearchConnection>
 
-QSVT does not prove new physics or new complexity-theoretic results by
-itself. The claim is about *organization*: an entire research area's
-separately-invented tricks turned out to be one trick, viewed correctly.
+QSVT adds no new physics. The GSLW paper does give new algorithms and a lower
+bound on what singular value transformation can do, but its larger claim is
+about *organization*: many separately invented tricks in this research area
+turned out to be one trick.
 
-## A Polynomial Approximation, Checked Numerically
-
-**Apply one polynomial to three different "singular values," and check its
-accuracy against the function it's meant to approximate.**
+## Numerical example: approximating cos x
 
 Take the degree-4, even-parity polynomial $P(x)=1-\tfrac{x^2}{2}+\tfrac{x^4}{24}$
-(the first three terms of $\cos x$'s Taylor series), standing in here for
-the kind of truncated Jacobi-Anger/Chebyshev polynomial that special case
-2 above uses to approximate $e^{-ixt}$ (with $t=1$). Evaluate it, using
-this lesson's own `qsvtDemoPolynomial`, at three representative singular
-values a block-encoded Hermitian matrix might have:
+(the first three terms of $\cos x$'s Taylor series), a stand-in for the kind of
+truncated Jacobi-Anger/Chebyshev polynomial that special case 2 uses for the
+cosine half of $e^{-ixt}$ (with $t=1$). Evaluate it at three singular values a
+block-encoded Hermitian matrix might have:
 
 | $\sigma_i$ | $P(\sigma_i)$ (computed) | $\cos(\sigma_i)$ (exact) | absolute error |
 |---|---|---|---|
-| {qsvtDemoResults[0].sigma} | {qsvtDemoResults[0].approx.toFixed(6)} | {qsvtDemoResults[0].exact.toFixed(6)} | {qsvtDemoResults[0].error.toExponential(3)} |
-| {qsvtDemoResults[1].sigma} | {qsvtDemoResults[1].approx.toFixed(6)} | {qsvtDemoResults[1].exact.toFixed(6)} | {qsvtDemoResults[1].error.toExponential(3)} |
-| {qsvtDemoResults[2].sigma} | {qsvtDemoResults[2].approx.toFixed(6)} | {qsvtDemoResults[2].exact.toFixed(6)} | {qsvtDemoResults[2].error.toExponential(3)} |
+| {qsvtDemoResults[0].sigma} | {qsvtDemoResults[0].approx.toFixed(6)} | {qsvtDemoResults[0].exact.toFixed(6)} | {scientific(qsvtDemoResults[0].error)} |
+| {qsvtDemoResults[1].sigma} | {qsvtDemoResults[1].approx.toFixed(6)} | {qsvtDemoResults[1].exact.toFixed(6)} | {scientific(qsvtDemoResults[1].error)} |
+| {qsvtDemoResults[2].sigma} | {qsvtDemoResults[2].approx.toFixed(6)} | {qsvtDemoResults[2].exact.toFixed(6)} | {scientific(qsvtDemoResults[2].error)} |
 
-The same fixed polynomial, one choice of phases $\Phi$ in the underlying
-QSP sequence, is applied identically at every $\sigma_i$; there is no
-per-$\sigma_i$ retuning. QSVT would apply this exact polynomial
+The same fixed polynomial is applied identically at every $\sigma_i$; there
+is no per-$\sigma_i$ retuning. (This particular $P$ needs two phase
+sequences combined on one extra ancilla rather than a single one, as
+practice question 1 shows.) QSVT would apply this exact polynomial
 simultaneously to *all three* singular values (and any others $A$ has) in
-a single circuit, because each lives in its own decoupled $\mathcal H_i$.
-Notice also the error column: it grows with $\sigma_i$, which is exactly
-the qualitative tradeoff special case 2 describes. A fixed-degree
-truncation is more accurate near $x=0$ and less accurate as $|x|$ grows, so
+a single circuit, because each lives in its own decoupled pair of planes.
+The error grows with $\sigma_i$, the same tradeoff as in special case 2. A
+fixed-degree truncation is more accurate near $x=0$ and less accurate as $|x|$ grows, so
 approximating $e^{-iHt}$ well across $H$'s whole spectrum for larger $t$
 requires a higher-degree polynomial (and hence more QSVT
 layers), not a fixed one.
 
-<ParametricCurve
-  frames={qsvtCurveFrames}
-  referenceLines={qsvtReferenceLines}
-  xAxisLabel="singular value x"
-  yAxisLabel="P(x)"
-  ariaLabel="The polynomial P(x) = 1 - x^2/2 + x^4/24 plotted over x in [-1, 1], with three horizontal reference lines marking P evaluated at the three sample singular values 0.2, 0.6, and 0.9"
-/>
+<CosineTruncationError />
 
-Reading the curve at $x=0.2$, $x=0.6$, and $x=0.9$ against the three
-marked reference lines is the same statement as the table above, drawn
-instead of computed: one continuous polynomial, sampled at every singular
-value a real block-encoded matrix might have.
-
-## Visualizing the Decoupled Subspaces
-
-The picture behind the key leap above, one big alternating circuit that
-secretly decomposes into many independent 2D rotations, is worth drawing
-directly. Each row below is one invariant subspace $\mathcal H_i$, running
-its own private copy of the identical phase sequence; the polynomial
-values shown match the worked example's table exactly.
-
-<div role="img" aria-label="Three independent two-dimensional subspaces, one per singular value 0.2, 0.6, and 0.9, each showing the same alternating sequence of the block-encoding unitary U and projector-controlled phase rotations acting entirely within that subspace, converging to P evaluated at that subspace's own singular value" tabIndex={0} className="not-prose overflow-x-auto rounded-panel border border-border bg-surface-muted/40 p-4">
-<svg viewBox="0 0 640 320" width="640" height="320">
-  <g>
-    <rect x="4" y="8" width="628" height="80" rx="10" fill="none" className="stroke-border" strokeWidth="1.5" strokeDasharray="5 4" />
-    <text x="16" y="26" className="fill-muted-foreground text-[10px] font-mono">H_1 (invariant subspace for sigma_1 = {qsvtDemoResults[0].sigma})</text>
-    <rect x="12" y="44" width="112" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="68" y="65" textAnchor="middle" className="fill-foreground text-[10px] font-mono">|0⟩|v_1⟩</text>
-    <text x="134" y="65" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="146" y="44" width="46" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="169" y="65" textAnchor="middle" className="fill-foreground text-[10px] font-mono">U</text>
-    <text x="200" y="65" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="212" y="44" width="58" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="241" y="65" textAnchor="middle" className="fill-foreground text-[10px] font-mono">&#928;_&#966;</text>
-    <text x="278" y="65" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="290" y="44" width="46" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="313" y="65" textAnchor="middle" className="fill-foreground text-[10px] font-mono">U&#8224;</text>
-    <text x="344" y="65" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="356" y="44" width="58" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="385" y="65" textAnchor="middle" className="fill-foreground text-[10px] font-mono">&#928;_&#966;</text>
-    <text x="422" y="65" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8943;</text>
-    <text x="446" y="65" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="458" y="44" width="168" height="34" rx="6" className="fill-accent/10 stroke-accent" strokeWidth="1.5" />
-    <text x="542" y="65" textAnchor="middle" className="fill-accent text-[10px] font-mono">P(sigma_1) &#8776; {qsvtDemoResults[0].approx.toFixed(3)}</text>
-  </g>
-  <g>
-    <rect x="4" y="98" width="628" height="80" rx="10" fill="none" className="stroke-border" strokeWidth="1.5" strokeDasharray="5 4" />
-    <text x="16" y="116" className="fill-muted-foreground text-[10px] font-mono">H_2 (invariant subspace for sigma_2 = {qsvtDemoResults[1].sigma})</text>
-    <rect x="12" y="134" width="112" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="68" y="155" textAnchor="middle" className="fill-foreground text-[10px] font-mono">|0⟩|v_2⟩</text>
-    <text x="134" y="155" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="146" y="134" width="46" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="169" y="155" textAnchor="middle" className="fill-foreground text-[10px] font-mono">U</text>
-    <text x="200" y="155" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="212" y="134" width="58" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="241" y="155" textAnchor="middle" className="fill-foreground text-[10px] font-mono">&#928;_&#966;</text>
-    <text x="278" y="155" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="290" y="134" width="46" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="313" y="155" textAnchor="middle" className="fill-foreground text-[10px] font-mono">U&#8224;</text>
-    <text x="344" y="155" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="356" y="134" width="58" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="385" y="155" textAnchor="middle" className="fill-foreground text-[10px] font-mono">&#928;_&#966;</text>
-    <text x="422" y="155" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8943;</text>
-    <text x="446" y="155" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="458" y="134" width="168" height="34" rx="6" className="fill-accent/10 stroke-accent" strokeWidth="1.5" />
-    <text x="542" y="155" textAnchor="middle" className="fill-accent text-[10px] font-mono">P(sigma_2) &#8776; {qsvtDemoResults[1].approx.toFixed(3)}</text>
-  </g>
-  <g>
-    <rect x="4" y="188" width="628" height="80" rx="10" fill="none" className="stroke-border" strokeWidth="1.5" strokeDasharray="5 4" />
-    <text x="16" y="206" className="fill-muted-foreground text-[10px] font-mono">H_3 (invariant subspace for sigma_3 = {qsvtDemoResults[2].sigma})</text>
-    <rect x="12" y="224" width="112" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="68" y="245" textAnchor="middle" className="fill-foreground text-[10px] font-mono">|0⟩|v_3⟩</text>
-    <text x="134" y="245" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="146" y="224" width="46" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="169" y="245" textAnchor="middle" className="fill-foreground text-[10px] font-mono">U</text>
-    <text x="200" y="245" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="212" y="224" width="58" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="241" y="245" textAnchor="middle" className="fill-foreground text-[10px] font-mono">&#928;_&#966;</text>
-    <text x="278" y="245" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="290" y="224" width="46" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="313" y="245" textAnchor="middle" className="fill-foreground text-[10px] font-mono">U&#8224;</text>
-    <text x="344" y="245" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="356" y="224" width="58" height="34" rx="6" className="fill-surface stroke-border" strokeWidth="1.25" />
-    <text x="385" y="245" textAnchor="middle" className="fill-foreground text-[10px] font-mono">&#928;_&#966;</text>
-    <text x="422" y="245" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8943;</text>
-    <text x="446" y="245" textAnchor="middle" className="fill-muted-foreground text-[13px]">&#8594;</text>
-    <rect x="458" y="224" width="168" height="34" rx="6" className="fill-accent/10 stroke-accent" strokeWidth="1.5" />
-    <text x="542" y="245" textAnchor="middle" className="fill-accent text-[10px] font-mono">P(sigma_3) &#8776; {qsvtDemoResults[2].approx.toFixed(3)}</text>
-  </g>
-  <text x="320" y="298" textAnchor="middle" className="fill-foreground text-[10px] font-mono">P^SV(A) = sum_i P(sigma_i) |u_i⟩⟨v_i| for odd P, |v_i⟩⟨v_i| for even P</text>
-</svg>
-</div>
-
-Each row is completely self-contained: nothing computed inside $\mathcal
-H_1$ ever touches $\mathcal H_2$ or $\mathcal H_3$. What makes QSVT a
-statement about the *whole matrix* $A$, rather than three separate
-one-qubit calculations, is that a single physical circuit (one sequence
-of $U$, $U^\dagger$, and $\Pi_\varphi$ gates, acting on the real
-$(a+n)$-qubit register) implements all three rows (and every other
-singular value $A$ has) simultaneously, simply because quantum mechanics
-lets a single unitary act linearly across every invariant subspace at
-once.
-
-<Callout type="note">
-**Thinking QSVT makes Hamiltonian simulation or Grover's algorithm
-obsolete.** It doesn't. QSVT *explains* why they work, as two of many
-possible choices of the polynomial $P$ inside one construction, and it
-can *sometimes* (as in Hamiltonian simulation's query complexity) give a
-genuine asymptotic improvement over the specialized method it
-generalizes. But "unifying framework" is not the same claim as "always
-strictly better in practice": a specialized algorithm can still have a
+<Callout type="mistake">
+**Thinking QSVT makes every older method obsolete.** It doesn't. Grover's
+algorithm is one choice of the polynomial $P$ inside one construction, and
+a query-optimal method for Hamiltonian simulation is another, but product
+formulas such as Trotterization are a separate construction that QSVT does
+not contain. It can *sometimes* (as in Hamiltonian simulation's query
+complexity) give an asymptotic improvement over an older method. But a
+unifying framework need not be better in practice: a specialized algorithm can still have a
 smaller circuit, fewer ancillas, or simpler phase-finding for its
 particular case, and QSVT's asymptotic optimality says nothing about
 constant factors or near-term circuit depth for a fixed, modest problem
 size.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. For the polynomial $P(x)=1-\tfrac{x^2}{2}+\tfrac{x^4}{24}$ used in this
    lesson's worked example, compute $P(\sigma)$ for $\sigma=0.5$ by hand,
@@ -632,10 +534,14 @@ size.
    **The arithmetic.** With $\sigma=0.5$: $\sigma^2=0.25$ and $\sigma^4=0.0625$, so
 
    $$
-   P(0.5)=1-\frac{0.25}{2}+\frac{0.0625}{24}=1-0.125+0.002604166\overline{6}=0.877604166\overline{6}.
+   \begin{aligned}
+   P(0.5)&=1-\frac{0.25}{2}+\frac{0.0625}{24}\\
+   &=1-0.125+0.002604166\overline{6}\\
+   &=0.877604166\overline{6}.
+   \end{aligned}
    $$
 
-   Against $\cos(0.5)=0.877582561890$, the absolute error is $2.160478\times10^{-5}$. Worth one more line: the first omitted Taylor term is $-\sigma^6/720=-2.170139\times10^{-5}$, which accounts for the error to within half a percent of itself. For an alternating series with decreasing terms that is exactly what should happen, and it is a cheap way to predict a truncation error without computing the true value at all. The same check holds across the lesson's three sample points: errors $8.88\times10^{-8}$, $6.44\times10^{-5}$, $7.28\times10^{-4}$ at $\sigma=0.2,0.6,0.9$, against first-omitted terms $8.89\times10^{-8}$, $6.48\times10^{-5}$, $7.38\times10^{-4}$.
+   Against $\cos(0.5)=0.877582561890$, the absolute error is $2.160478\times10^{-5}$. The first omitted Taylor term is $-\sigma^6/720=-2.170139\times10^{-5}$, which accounts for the error to within half a percent of itself. For an alternating series with decreasing terms that is exactly what should happen, and it is a cheap way to predict a truncation error without computing the true value at all. The same check holds across the lesson's three sample points: errors $8.88\times10^{-8}$, $6.44\times10^{-5}$, $7.28\times10^{-4}$ at $\sigma=0.2,0.6,0.9$, against first-omitted terms $8.89\times10^{-8}$, $6.48\times10^{-5}$, $7.38\times10^{-4}$.
 
    **Which branch of the parity split.** $P$ contains only $x^0$, $x^2$ and $x^4$, so it is **even**, and the theorem's even branch applies: the circuit block-encodes
 
@@ -643,17 +549,17 @@ size.
    \sum_iP(\sigma_i)\,|v_i\rangle\langle v_i| ,
    $$
 
-   built entirely from the *right* singular vectors, not $\sum_iP(\sigma_i)|u_i\rangle\langle v_i|$. For a non-Hermitian $A$ those are genuinely different operators: the even branch is diagonal in the $\{|v_i\rangle\}$ basis and so is normal (and positive semidefinite whenever $P\geq0$), while $\sum_iP(\sigma_i)|u_i\rangle\langle v_i|$ maps one orthonormal basis to a different one and in general is neither. This lesson's worked numbers are unaffected only because every $A$ it uses is Hermitian, where $|u_i\rangle=\pm|v_i\rangle$ and the two branches collapse into the ordinary eigenvalue transform. Quoting the odd-branch formula for an even $P$ on a general $A$ is dropping a hypothesis, not simplifying a notation.
+   built entirely from the *right* singular vectors, not $\sum_iP(\sigma_i)|u_i\rangle\langle v_i|$. For a non-Hermitian $A$ those are different operators: the even branch is diagonal in the $\{|v_i\rangle\}$ basis and so is normal (and positive semidefinite whenever $P\geq0$), while $\sum_iP(\sigma_i)|u_i\rangle\langle v_i|$ maps one orthonormal basis to a different one and in general is neither. This lesson's worked numbers are unaffected only because every $A$ it uses is Hermitian, where $|u_i\rangle=\pm|v_i\rangle$ and the two branches collapse into the ordinary eigenvalue transform. Using the odd-branch formula for an even $P$ on a general $A$ drops a hypothesis.
 
-   **The completeness check, which the polynomial fails.** Evaluate the condition $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ at $x=1$. The second term dies whatever $Q$ is, so the condition demands $|P(1)|=1$. But
+   **The completeness check.** This polynomial fails it. Evaluate the condition $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ at $x=1$. The second term dies whatever $Q$ is, so the condition demands $|P(1)|=1$. But
 
    $$
    P(1)=1-\tfrac12+\tfrac1{24}=0.541666\overline{6},
    $$
 
-   giving $1-P(1)^2=0.706597$, nowhere near zero. So no complementary $Q$ exists and **no single phase sequence realizes this $P$ as the top-left entry of a QSP unitary**. It is realizable only through the workaround the lesson's earlier callout describes: one extra ancilla, a linear combination of two phase sequences, and $P$ recovered as the *real part* of the top-left entry.
+   giving $1-P(1)^2=0.706597$, nowhere near zero. So no complementary $Q$ exists and **no single phase sequence realizes this $P$ as the top-left entry of a QSP unitary**. It is realizable only through the workaround described earlier: one extra ancilla, a linear combination of two phase sequences, and $P$ recovered as the *real part* of the top-left entry.
 
-   That is the part most worth carrying away, because it is invisible if you only check degree, parity and boundedness. This $P$ passes all three of those (degree $4$, even, $|P(x)|\leq1$ on $[-1,1]$) and is still not directly realizable. Boundedness is not the same condition as completeness; completeness asks for $|P|$ to reach $1$ exactly at the endpoints so that $P$ and $Q$ can be assembled into two honest rows of a unitary, and a merely-bounded polynomial that stays strictly inside $1$ at $x=\pm1$ has no room for a $Q$ at all. The truncated Taylor polynomial here is a stand-in for a Jacobi-Anger or Chebyshev approximant, and real implementations reach for the two-sequence real-part construction for exactly this reason rather than because the target was badly chosen.
+   You would miss this failure if you checked only degree, parity and boundedness. This $P$ passes all three of those (degree $4$, even, $|P(x)|\leq1$ on $[-1,1]$) and is still not directly realizable. Boundedness is not the same condition as completeness; completeness asks for $|P|$ to reach $1$ exactly at the endpoints so that $P$ and $Q$ can be assembled into two rows of a unitary, and a merely-bounded polynomial that stays strictly inside $1$ at $x=\pm1$ has no room for a $Q$ at all. The truncated Taylor polynomial here is a stand-in for a Jacobi-Anger or Chebyshev approximant, and real implementations use the two-sequence real-part construction for this reason. The target itself was not badly chosen.
 
    </details>
 
@@ -669,15 +575,21 @@ size.
    The block-encoding relation is an *operator* equation on the $n$-qubit system space. Sandwich both sides between $\langle u_i|$ and $|v_i\rangle$, which are vectors in exactly that space:
 
    $$
-   \langle u_i|\big(\langle0|^{\otimes a}\otimes I\big)\,U\,\big(|0\rangle^{\otimes a}\otimes I\big)|v_i\rangle=\langle u_i|A|v_i\rangle .
+   \begin{aligned}
+   &\langle u_i|\big(\langle0|^{\otimes a}\otimes I\big)\,U\,\big(|0\rangle^{\otimes a}\otimes I\big)|v_i\rangle\\
+   &\qquad=\langle u_i|A|v_i\rangle .
+   \end{aligned}
    $$
 
    The left-hand side, with the tensor factors written out in order, is exactly $\langle u_i|\langle0|^{\otimes a}\,U\,|0\rangle^{\otimes a}|v_i\rangle$: the ancilla is prepared in $|0\rangle^{\otimes a}$ and projected back onto $\langle0|^{\otimes a}$, while the system register enters in $|v_i\rangle$ and is read out against $\langle u_i|$.
 
-   The right-hand side is where the SVD does its work, in two separate steps that use two different orthonormality facts:
+   The right-hand side uses the SVD, in two steps that rest on two different orthonormality facts:
 
    $$
-   A|v_i\rangle=\sum_j\sigma_j|u_j\rangle\langle v_j|v_i\rangle=\sum_j\sigma_j|u_j\rangle\delta_{ji}=\sigma_i|u_i\rangle ,
+   \begin{aligned}
+   A|v_i\rangle&=\sum_j\sigma_j|u_j\rangle\langle v_j|v_i\rangle\\
+   &=\sum_j\sigma_j|u_j\rangle\delta_{ji}=\sigma_i|u_i\rangle ,
+   \end{aligned}
    $$
 
    using orthonormality of the *right* singular vectors to collapse the sum, and then
@@ -686,48 +598,46 @@ size.
    \langle u_i|\big(\sigma_i|u_i\rangle\big)=\sigma_i\langle u_i|u_i\rangle=\sigma_i ,
    $$
 
-   using normalization of the left singular vector to turn the surviving amplitude into a bare number. Both steps are needed; neither is decoration.
+   using normalization of the left singular vector to turn the surviving amplitude into a bare number. Both steps are needed.
 
-   **The wrong turn that matters here is putting $\langle v_i|$ on the left instead of $\langle u_i|$.** It is the natural slip, because bra and ket then look pleasingly symmetric, and it gives $\langle v_i|A|v_i\rangle=\sigma_i\langle v_i|u_i\rangle$, which is not $\sigma_i$ unless the left and right singular vectors happen to coincide. For a general $A$ that overlap can be anything, zero included. Take
+   **The tempting mistake is to put $\langle v_i|$ on the left instead of $\langle u_i|$.** It is a natural slip, because bra and ket then look pleasingly symmetric, and it gives $\langle v_i|A|v_i\rangle=\sigma_i\langle v_i|u_i\rangle$, which is not $\sigma_i$ unless the left and right singular vectors happen to coincide. For a general $A$ that overlap can be anything, zero included. Take
 
    $$
    A=\begin{pmatrix}0&1\\0&0\end{pmatrix} .
    $$
 
-   Its singular values are $1$ and $0$, with $|v_1\rangle=|1\rangle$ and $|u_1\rangle=|0\rangle$, so $\langle v_1|A|v_1\rangle=0$ while $\langle u_1|A|v_1\rangle=1$. The same matrix disposes of a neighbouring slip, that $\sigma_i$ is an eigenvalue of $A$: both eigenvalues of this $A$ are $0$ and its largest singular value is $1$. Singular values are eigenvalues of $\sqrt{A^\dagger A}$, and coincide with $|{\lambda_i}|$ only when $A$ is normal.
+   Its singular values are $1$ and $0$, with $|v_1\rangle=|1\rangle$ and $|u_1\rangle=|0\rangle$, so $\langle v_1|A|v_1\rangle=0$ while $\langle u_1|A|v_1\rangle=1$. The same matrix shows that $\sigma_i$ need not be an eigenvalue of $A$: both eigenvalues of this $A$ are $0$ and its largest singular value is $1$. Singular values are eigenvalues of $\sqrt{A^\dagger A}$, and coincide with $|{\lambda_i}|$ only when $A$ is normal.
 
-   That asymmetry is not a side remark. It is the same fact that later forces the main theorem's parity split, where an odd $P$ lands on $|u_i\rangle\langle v_i|$ and an even $P$ on $|v_i\rangle\langle v_i|$. Any step here that quietly identifies $|u_i\rangle$ with $|v_i\rangle$ has silently assumed $A$ is Hermitian.
+   The same asymmetry forces the main theorem's parity split, where an odd $P$ lands on $|u_i\rangle\langle v_i|$ and an even $P$ on $|v_i\rangle\langle v_i|$. Any step here that identifies $|u_i\rangle$ with $|v_i\rangle$ has assumed $A$ is Hermitian.
 
-   One point of precision about what this identity does and does not deliver. On its own it is a single matrix element, and the decoupled-subspace argument needs strictly more: it needs the full operator identity, which says that the *entire* ancilla-zero component of $U|0\rangle^{\otimes a}|v_i\rangle$ is $\sigma_i|0\rangle^{\otimes a}|u_i\rangle$, with nothing else hiding in that subspace. Only then does unitarity force the remaining weight, of norm $\sqrt{1-\sigma_i^2}$, entirely outside the ancilla-zero subspace, which is what manufactures the $W(\sigma_i)$ form. And $\sqrt{1-\sigma_i^2}$ is real only because $\sigma_i\leq1$, that is, only because $\|A\|\leq1$ was assumed when the block encoding was defined. Two hypotheses, the operator-strength relation and the norm bound, and both are load-bearing.
+   On its own this identity is a single matrix element, and the decoupled-subspace argument needs strictly more: it needs the full operator identity, which says that the *entire* ancilla-zero component of $U|0\rangle^{\otimes a}|v_i\rangle$ is $\sigma_i|0\rangle^{\otimes a}|u_i\rangle$, with nothing else hiding in that subspace. Only then does unitarity force the remaining weight, of norm $\sqrt{1-\sigma_i^2}$, entirely outside the ancilla-zero subspace, which, together with the same step run on $U^\dagger$, is what manufactures the two-by-two form between the input and output planes. And $\sqrt{1-\sigma_i^2}$ is real only because $\sigma_i\leq1$, that is, only because $\|A\|\leq1$ was assumed when the block encoding was defined. Two hypotheses, the operator-strength relation and the norm bound, are both needed.
 
    </details>
 
 3. A classmate argues that since QSVT-based Hamiltonian simulation has
    better asymptotic scaling in $1/\varepsilon$ than first-order
-   Trotterization, Trotterization is now obsolete. Using this lesson's
-   "Common Mistake" above, explain precisely what's wrong with treating an
-   asymptotic query-complexity result as a universal practical
-   recommendation. Then make it concrete rather than general: name the
-   three costs the lesson's warning callout says sit *outside* the query
-   bound, and for a Hamiltonian with $\|H\|=1$ block-encoded by an LCU
+   Trotterization, Trotterization is now obsolete. Explain what's wrong with
+   treating an asymptotic query-complexity result as a universal practical
+   recommendation. Then make it concrete: name the three costs that sit
+   *outside* the query bound, and for a Hamiltonian with $\|H\|=1$ block-encoded by an LCU
    decomposition whose coefficient vector has $\|\alpha\|_1=40$, say what
-   the bound's leading $t\|H\|$ term actually becomes and by what factor
-   the query count grows against a naive reading.
+   the bound's leading term actually is and by what factor the query count
+   grows against a naive reading of it as $t\|H\|$.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   **What the claim gets wrong.** It promotes a statement about one cost, measured in one asymptotic limit, into a recommendation about total running time at a fixed problem size. Three separate leaps are involved, and each fails on its own.
+   **What the claim gets wrong.** It turns a statement about one cost, in one asymptotic limit, into a recommendation about total running time at a fixed problem size, and it takes three separate leaps to get there. Each fails on its own.
 
    The first is asymptotic against finite. "Better scaling in $1/\varepsilon$" describes a limit, and says nothing about which method is cheaper at the $\varepsilon$ you actually want. A $\log(1/\varepsilon)$ method with a large constant loses to a $\mathrm{poly}(1/\varepsilon)$ method with a small one until $\varepsilon$ is small enough, and where that crossover sits is a property of exactly the constants the asymptotic statement discards on purpose.
 
    The second is queries against gates. The QSVT bound counts calls to the block encoding and prices each at one unit. A real circuit pays whatever the block encoding costs in gates, multiplied by every one of those queries. Trotterization carries no such multiplier, because it applies the Hamiltonian's terms directly.
 
-   The third is what QSVT actually establishes, which is organization rather than replacement. It shows that Grover's algorithm, amplitude amplification, Hamiltonian simulation and linear-systems solving are one construction with different choices of $P$. Explaining why a specialized method works is not the same as beating it: the specialized method can still have a smaller circuit, fewer ancillas, and no classical phase-finding problem attached.
+   The third is about what QSVT establishes, which is organization. It shows that Grover's algorithm, amplitude amplification, a Hamiltonian-simulation algorithm and linear-systems solving are one construction with different choices of $P$. Trotterization is not one of them, and nothing in that unification says it is beaten at your problem size: it can still have a smaller circuit, fewer ancillas, and no classical phase-finding problem attached.
 
-   **The three costs sitting outside the query bound**, as the callout lists them: the gate cost of *constructing* the block encoding, which multiplies every query; the *subnormalization factor* an LCU-style encoding introduces, which rescales $H$; and the *classical phase-finding* for $\Phi$, which at the degrees a useful approximation needs is a numerically delicate calculation in its own right.
+   **The three costs outside the query bound** are the gate cost of *constructing* the block encoding, which multiplies every query; the *subnormalization factor* an LCU-style encoding introduces, which rescales $H$; and the *classical phase-finding* for $\Phi$, which at the degrees a useful approximation needs is a numerically delicate calculation in its own right.
 
-   **The concrete case.** The bound reads $t\|H\|+\log(1/\varepsilon)/\log\log(1/\varepsilon)$, and the norm appearing in it belongs to the operator the circuit actually block-encodes. LCU block-encodes $H/\|\alpha\|_1$, not $H$, so reaching simulation time $t$ on the physical Hamiltonian means driving the encoded evolution as though the norm were $\|\alpha\|_1$. The leading term is therefore
+   **The concrete case.** The bound reads $\alpha t+\log(1/\varepsilon)/\log\log(1/\varepsilon)$, where $\alpha$ is the normalization of the block encoding the circuit actually uses. LCU block-encodes $H/\|\alpha\|_1$, not $H$, so here $\alpha=\|\alpha\|_1$: reaching simulation time $t$ on the physical Hamiltonian means simulating the encoded operator for time $t\|\alpha\|_1$. The leading term is therefore
 
    $$
    t\|\alpha\|_1=40\,t\quad\text{rather than}\quad t\|H\|=t ,
@@ -735,7 +645,7 @@ size.
 
    a **factor of 40** more queries than a naive substitution of the physical spectral norm $\|H\|=1$ suggests. Two things make that worse than it first looks. It multiplies the *dominant* term, the one that does not shrink as $\varepsilon$ tightens, so demanding more accuracy never makes it relatively smaller. And $40$ is not a worst case: molecular Hamiltonians in a realistic basis routinely carry $\|\alpha\|_1$ in the hundreds or thousands while $\|H\|$ stays modest, which is why shrinking $\|\alpha\|_1$ through a better decomposition is an open research problem rather than a preprocessing step.
 
-   The honest summary is narrower than either the classmate's claim or its opposite. QSVT-based simulation has provably near-optimal *query* complexity, matching the $\Omega(t)$ no-fast-forwarding bound up to a log factor. That is a true and useful statement about one of at least four costs, and it turns into a practical recommendation only once the other three have been priced for the specific Hamiltonian, the specific accuracy, and the specific hardware in front of you.
+   So the supported claim is narrower than the classmate's, and narrower than its opposite too. QSVT-based simulation has provably near-optimal *query* complexity, and its growth in $t$ matches the $\Omega(t)$ no-fast-forwarding bound. That is a true and useful statement about one of at least four costs, and it turns into a practical recommendation only once the other three have been priced for the specific Hamiltonian, the specific accuracy, and the specific hardware in front of you.
 
    </details>
 
@@ -747,11 +657,12 @@ size.
   projector-controlled phase rotations $\Pi_\varphi=e^{i\varphi(2\Pi_0-I)}$,
   the direct generalization of QSP's $e^{i\varphi Z}$ to an ancilla
   register instead of a bare qubit.
-- The key structural fact: the big Hilbert space decomposes into
-  independent 2D invariant subspaces $\mathcal H_i$, one per singular
-  value $\sigma_i$ of $A$, in each of which $U$ acts exactly as the
-  single-qubit QSP rotation $W(\sigma_i)$, so one globally-chosen phase
-  sequence $\Phi$ realizing polynomial $P$ in ordinary QSP produces a block
+- The big Hilbert space decomposes into
+  independent pairs of 2D subspaces $\mathcal H_i$ and
+  $\tilde{\mathcal H}_i$, one pair per singular value $\sigma_i$ of $A$,
+  between which $U$ and $U^\dagger$ act as a single-qubit reflection built
+  from $\sigma_i$, so one globally-chosen phase sequence, the QSP phases for
+  $P$ shifted by fixed offsets, produces a block
   encoding of the singular value transform for the whole matrix at once:
   $\sum_iP(\sigma_i)|u_i\rangle\langle v_i|$ when $P$ is odd, and
   $\sum_iP(\sigma_i)|v_i\rangle\langle v_i|$ when $P$ is even, the two
@@ -759,26 +670,7 @@ size.
 - Three special cases of one construction: a steep polynomial gives
   Grover's algorithm and amplitude amplification (a single query is the
   $d=1$ case; a full Grover iterate, two queries via its two reflections,
-  is $d=2$); a truncated Jacobi-Anger/Chebyshev approximation to
-  $e^{-ixt}$ gives Hamiltonian simulation with provably near-optimal query
-  complexity; a regularized approximation to $1/x$ previews the modern,
-  QSVT-based replacement for HHL.
-- Gilyén, Su, Low & Wiebe's 2018-2019 QSVT construction is now widely
-  regarded as the framework that unifies most of the pre-2018 "zoo" of
-  specialized quantum algorithms, a real and well-cited
-  organizing result in quantum algorithms research.
-
-## The Framework's Own Limits
-
-<NextDiscovery>
-  [Amplitude Estimation Without Phase Estimation](/lessons/apex/algorithmic-frontiers/amplitude-estimation-without-phase-estimation)
-  pushes special case 1 above further: the same reflect-and-compose
-  structure reappears there to get Grover's quadratic speedup for
-  *estimating* a probability rather than just amplifying it, without ever
-  calling the phase-estimation subroutine the original algorithm needed. For
-  the full treatment of
-  special case 3, see
-  [Applications: Eigenvalues and Linear Systems](/lessons/apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems),
-  which works out exactly how a regularized approximation to $1/x$ turns
-  this lesson's $P(A)$ machinery into a modern quantum linear-systems solver.
-</NextDiscovery>
+  is $d=2$); truncated Jacobi-Anger/Chebyshev approximations to
+  $\cos(xt)$ and $\sin(xt)$, combined, give Hamiltonian simulation with
+  provably near-optimal query complexity; a regularized approximation to a
+  rescaled $1/x$ previews the modern, QSVT-based replacement for HHL.

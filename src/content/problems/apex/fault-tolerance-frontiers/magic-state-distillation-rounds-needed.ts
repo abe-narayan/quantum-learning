@@ -13,7 +13,7 @@ export const magicStateDistillationRoundsNeeded: NumericProblem = {
     title: "How Many 15-to-1 Distillation Rounds Reach a 10⁻¹⁰ Target?",
     course: "fault-tolerance-frontiers",
     lesson: "apex/fault-tolerance-frontiers/magic-states-and-distillation",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["magic-state-distillation", "resource-estimation", "cubic-suppression"],
@@ -22,7 +22,7 @@ export const magicStateDistillationRoundsNeeded: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A magic-state factory starts from a raw magic-state error rate of ε₀ = 0.01 and applies successive rounds of 15-to-1 distillation, each round taking an input error rate ε to an output error rate of 35ε³ (feeding one round's output into the next round as its input). The factory needs its output error rate below 10⁻¹⁰ before injecting a magic state into the computation. What is the smallest number of distillation rounds that achieves this?",
+      "A magic-state factory starts from a raw magic-state error rate of $\\epsilon_0 = 0.01$ and applies successive rounds of 15-to-1 distillation, each round taking an input error rate $\\epsilon$ to an output error rate of $35\\epsilon^3$ (feeding one round's output into the next round as its input). The factory needs its output error rate below $10^{-10}$ before injecting a magic state into the computation. What is the smallest number of distillation rounds that achieves this?",
     inputHint: "as a whole number of rounds",
   },
   answer: {
@@ -30,24 +30,24 @@ export const magicStateDistillationRoundsNeeded: NumericProblem = {
     value: roundsNeeded,
     tolerance: 0,
     incorrectFeedback:
-      "Apply ε_out = 35ε_in³ once to get ε₁, check it against 10⁻¹⁰, and if it's not yet below target, apply the same formula again to ε₁ to get ε₂.",
+      "Apply $\\epsilon_{\\text{out}} = 35\\,\\epsilon_{\\text{in}}^3$ once to get $\\epsilon_1$, check it against $10^{-10}$, and if it's not yet below target, apply the same formula again to $\\epsilon_1$ to get $\\epsilon_2$.",
     nearMisses: [
       {
         value: 1,
         feedback:
-          "One round gives ε₁ = 35×10⁻⁶ ≈ 3.5×10⁻⁵, five orders of magnitude above the 10⁻¹⁰ target. The 35 prefactor also works against you at the first round.",
+          "One round gives $\\epsilon_1 = 35\\times 10^{-6} \\approx 3.5\\times 10^{-5}$, five orders of magnitude above the $10^{-10}$ target. The 35 prefactor also works against you at the first round.",
       },
       {
         value: 3,
         feedback:
-          "Round 2 already lands at ≈1.5×10⁻¹², below the target. Check ε₂ before assuming a third round is needed: cubic suppression moves fast once ε is small.",
+          "Round 2 already lands at ≈$1.5\\times 10^{-12}$, below the target. Check $\\epsilon_2$ before assuming a third round is needed: cubic suppression moves fast once $\\epsilon$ is small.",
       },
     ],
   },
   hints: [
-    { text: "Compute ε₁ = 35 × (0.01)³ first, and compare it to 10⁻¹⁰." },
-    { text: "ε₁ ≈ 3.5×10⁻⁵, still far above 10⁻¹⁰, so one round is not enough." },
-    { text: "Feed ε₁ back into the same formula to get ε₂ = 35 × ε₁³, and compare that to 10⁻¹⁰." },
+    { text: "Compute $\\epsilon_1 = 35\\times (0.01)^3$ first, and compare it to $10^{-10}$." },
+    { text: "$\\epsilon_1 \\approx 3.5\\times 10^{-5}$, still far above $10^{-10}$, so one round is not enough." },
+    { text: "Feed $\\epsilon_1$ back into the same formula to get $\\epsilon_2 = 35\\times \\epsilon_1^3$, and compare that to $10^{-10}$." },
   ],
   solution: {
     steps: [
@@ -58,8 +58,8 @@ export const magicStateDistillationRoundsNeeded: NumericProblem = {
     finalAnswer: "2 rounds",
   },
   explanation: {
-    correctIdea: "Each round applies the same cubic-suppression formula to the previous round's output, so the exponent on the original ε₀ roughly triples each round, a double-exponential collapse.",
-    whyCorrect: "35×10⁻⁶ ≈ 3.5×10⁻⁵ (round 1) is still 5 orders of magnitude above the 10⁻¹⁰ target; feeding that back in gives ≈1.5×10⁻¹² (round 2), which clears the target.",
-    whyWrong: ["Answering 1 round mistakes ε₁ ≈ 3.5×10⁻⁵ for something below 10⁻¹⁰, when it is five orders of magnitude larger.", "Answering 3 or more overshoots. Round 2's output already clears the target with room to spare."],
+    correctIdea: "Each round applies the same cubic-suppression formula to the previous round's output, so the exponent on the original $\\epsilon_0$ roughly triples each round, a double-exponential collapse.",
+    whyCorrect: "$35\\times 10^{-6} \\approx 3.5\\times 10^{-5}$ (round 1) is still 5 orders of magnitude above the $10^{-10}$ target; feeding that back in gives ≈$1.5\\times 10^{-12}$ (round 2), which clears the target.",
+    whyWrong: ["Answering 1 round mistakes $\\epsilon_1 \\approx 3.5\\times 10^{-5}$ for something below $10^{-10}$, when it is five orders of magnitude larger.", "Answering 3 or more overshoots. Round 2's output already clears the target with room to spare."],
   },
 };

@@ -1,36 +1,15 @@
-import { SternGerlachScreen } from "@/components/visualizations/SternGerlachScreen";
-import { BarChart } from "@/components/visualizations/BarChart";
-import { Complex } from "@/lib/quantum/complex";
-import { StateVector } from "@/lib/quantum/state";
+import { QubitSplits, SternGerlachScreen } from "@/components/visualizations/lazy";
+import { QubitEquation } from "@/components/visualizations/QubitEquation";
 import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/LazyBlochSphereExplorer";
 import { LazySuperpositionJourney } from "@/components/visualizations/superposition-journey/LazySuperpositionJourney";
-import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { ScreenSpots } from "@/components/mdx/ScreenSpots";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/qubits-and-quantum-states/what-is-a-qubit"
 );
-
-export const lopsidedState = new StateVector([new Complex(0.6), new Complex(0, 0.8)]);
-export const equalState = new StateVector([new Complex(Math.SQRT1_2), new Complex(Math.SQRT1_2)]);
-
-export const lopsidedBars = [
-  { label: "P(0), equal", value: equalState.probabilities()[0], caption: "50%" },
-  { label: "P(1), equal", value: equalState.probabilities()[1], caption: "50%" },
-  {
-    label: "P(0), 0.6|0⟩+0.8i|1⟩",
-    value: lopsidedState.probabilities()[0],
-    caption: `${(lopsidedState.probabilities()[0] * 100).toFixed(0)}%`,
-    highlight: true,
-  },
-  {
-    label: "P(1), 0.6|0⟩+0.8i|1⟩",
-    value: lopsidedState.probabilities()[1],
-    caption: `${(lopsidedState.probabilities()[1] * 100).toFixed(0)}%`,
-    highlight: true,
-  },
-];
 
 export const lessonMeta = {
   title: "What Is a Qubit?",
@@ -41,6 +20,7 @@ export const lessonMeta = {
   order: 1,
   difficulty: "foundational",
   estimatedMinutes: 30,
+  symbols: ["up", "down", "instrument", "classical"],
   prerequisites: [],
   objectives: [
     "Explain why a classical bit can't describe a quantum system",
@@ -50,178 +30,156 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mechanics/angular-momentum-and-spin/the-stern-gerlach-experiment",
-      note: "The experiment this lesson leans on for motivation, done properly: where the two discrete outcomes come from, and why measuring spin along a second axis erases the first answer.",
+      note: "Where the two outcomes come from, and why measuring spin along a second axis erases the first answer.",
     },
   ],
 };
 
-<LessonHook eyebrow="Not a gap in what we know">
-A qubit does not keep a definite value in reserve, waiting for you to look. It can be in a combination of "0" and "1" at once. That is a claim about the system itself, not a polite way of saying we don't yet know which one it is.
+<LessonHook>
+In 1922, Otto Stern and Walther Gerlach fired a beam of silver atoms through a magnet <Sym name="instrument" /> whose field was stronger at the top than at the bottom, and looked at where the atoms landed.
 </LessonHook>
 
-## Two spots, and nothing between them
+## The <span className="whitespace-nowrap">Stern-Gerlach</span> experiment
 
-Right now, every bit in your phone or laptop has a definite value. Nobody
-needs to check it for that to be true: it's 0, or it's 1, sitting there
-waiting, whether or not anything ever reads it. That assumption is so basic
-to how we think about information that it's easy to forget it's an
-assumption at all.
+Every bit in your phone or laptop has a definite value right now. Nobody needs
+to check it for that to be true: it's 0 or it's 1, whether or not anything ever
+reads it. That assumption is so basic to how we think about information that
+it's easy to forget it's an assumption at all. For a single silver atom it stops
+working.
 
-Shrink the question down to a single atom and the assumption stops working.
-In 1922, Otto Stern and Walther Gerlach fired a beam of silver atoms through
-a magnet whose field was stronger at the top than at the bottom. Each atom
-carries a tiny magnetic compass needle, and classical physics is unambiguous
-about what should happen: the needles point in all directions, so the beam
-should be deflected by every amount between "fully up" and "fully down" and
-smear into a continuous band on the far screen.
+Each silver atom carries a tiny magnetic compass needle, and the needles point
+in all directions. By classical physics the magnet should push the atoms by
+every amount between "fully up" and "fully down", smearing the beam into a
+continuous band <Sym name="classical" /> on the far screen.
 
-<InteractiveSection title="What the beam does on the screen" description="Toggle between the smear classical physics predicts and the two spots Stern and Gerlach actually recorded. Nothing lands in between.">
-  <SternGerlachScreen ariaLabel="Schematic of the Stern-Gerlach apparatus: an atom beam through an inhomogeneous magnet onto a screen, toggling between a continuous classical smear across the whole screen and the two discrete spots that were observed." />
-</InteractiveSection>
+<SternGerlachScreen />
 
-They got two spots. Not a band, not a bright middle with faint edges: two,
-with nothing between them. Measure that atom's compass needle along any axis
-you like and you get one of two answers, and only two.
+Stern and Gerlach got two spots, one up <Sym name="up" /> and one
+down <Sym name="down" />, with nothing between them. Measure an atom's compass needle along any axis you
+like and you get one of only two answers. Their beam passed through narrow
+slits, so each "spot" is a line. On the 1922 plate the two lines are curved,
+apart in the middle and joined at the ends, like the outline of a pair of lips.
 
-Two spots on their own still admit an easy explanation: perhaps each atom
-was simply born carrying a hidden "up" or "down" label, and the magnet
-only reads it off. Ruling that out takes one more magnet.
+Two spots could still have an easy explanation. Maybe each atom was born
+carrying a hidden "up" or "down" label, and the magnet only reads it off. Two
+more magnets put that explanation under strain.
 
-Take the atoms from the upper spot, so every one of them has measured
-"up" along the vertical axis. Send that filtered beam through a second
-magnet turned on its side, measuring left-versus-right instead. It splits
-evenly, half left and half right, which is unsurprising: a vertical label
-says nothing about horizontal. Now keep only the "left" half and send it
-through a *third* magnet, vertical again. Every atom in this beam has been
-confirmed "up" once already, and nothing since has touched the vertical
-axis.
+Take the atoms from the upper spot, so every one of them has measured "up" along
+the vertical axis. Send that filtered beam through a second magnet turned on its
+side <Sym name="instrumentSideways" />, which measures left versus right. It
+splits evenly, half left <Sym name="left" /> and half right <Sym name="right" />,
+which is no surprise, because a vertical label says nothing about horizontal.
+Now keep only the "left" half and send it through a *third* magnet, vertical
+again. Every atom in this beam has already been confirmed "up" once, and nothing
+since has touched the vertical axis.
 
 <PredictBeforeReveal
   question="Atoms measured up, then filtered to left. Measure vertically a third time. What comes out?"
   options={[
-    { label: "All up. They were sorted for that already", value: "allup" },
-    { label: "Mostly up, with a few strays from imperfect magnets", value: "mostly" },
-    { label: "Half up, half down", value: "half" },
-    { label: "All down. The sideways magnet flipped them", value: "alldown" },
+    { label: "All up. They were sorted for that already", value: "allup", picture: <ScreenSpots up={1} down={0} /> },
+    { label: "Mostly up, with a few strays from imperfect magnets", value: "mostly", picture: <ScreenSpots up={0.9} down={0.1} /> },
+    { label: "Half up, half down", value: "half", picture: <ScreenSpots up={0.5} down={0.5} /> },
+    { label: "All down. The sideways magnet flipped them", value: "alldown", picture: <ScreenSpots up={0} down={1} /> },
   ]}
   correctValue="half"
-  explanation="Half up, half down. The vertical answer you carefully sorted for is gone, wiped out by a measurement along a different axis, and no amount of engineering the magnets improves it. That is what kills the hidden-label story: a label the atom carried all along would still be there, because a label does not change when you ask an unrelated question. There is no third property being disturbed either. The atom simply does not carry a vertical answer and a horizontal answer at the same time."
+  explanation="Half up, half down. The vertical answer you sorted for is gone. Measuring along a different axis wiped it out, and better magnets won't bring it back. So there is no fixed label that survives a later measurement along another axis. Standard quantum mechanics reads this as a property of the state itself: the atom does not carry a vertical answer and a horizontal answer at the same time. (Sequential magnets alone cannot rule out every hidden-variable story. Bell tests rule out the local ones, and they come much later.)"
 />
 
-Half up, half down. The vertical answer you carefully sorted for is gone.
-No fixed label the atom was carrying all along can survive that, because a
-label wouldn't change when you asked an unrelated question.
+A two-outcome system with no fixed answer in storage needs a unit of
+information that a bit can't supply, and that unit is the **qubit**.
 
-So a two-outcome system with no fixed answer in storage needs a unit of
-information a bit cannot supply. That unit is the **qubit**.
+Silver atoms aren't the only qubits. Today they're also superconducting circuits
+etched onto chips, trapped ions and more (the
+[Physical Qubit Platforms](/courses/physical-qubit-platforms) course covers each
+in turn). The same mathematics describes all of them.
 
-Qubits are not only silver atoms. Today they are superconducting loops
-etched onto chips, single ions held in electromagnetic traps, and
-polarized photons in optical fibre, among others (the
-[Physical Qubit Platforms](/courses/physical-qubit-platforms) course covers
-each in turn). The mathematics below describes all of them at once, which
-is why it is worth learning before any particular hardware.
+## Is a qubit like a spinning coin?
 
-## The coin analogy, and where it breaks
+Imagine a coin that hasn't landed yet. While it spins in the air you can't yet
+call it heads or tails, and both are still possible. A qubit's
+<Term id="superposition">superposition</Term> is similar in spirit but stronger,
+and the sideways magnet shows the difference. The spinning coin's outcome is only
+*unknown*. Once it lands, it will turn out to have been heads or tails all along,
+and a slow-motion camera could have told you which. On the standard reading, the
+silver atom has no such answer to photograph. Its state is a mathematical
+combination of the two outcomes, written $|0\rangle$ and $|1\rangle$ (for now,
+read them as labels for "up" and "down"), and that combination has measurable
+consequences of its own, like <Term id="phase-interference">interference</Term>
+between the two possibilities, which a "maybe heads, maybe tails" coin could
+never produce.
 
-A useful (if imperfect) way to start: imagine a coin that hasn't landed yet.
-While it's spinning in the air, it isn't heads and it isn't tails; it's in a
-mixture of both possibilities. A qubit's <Term id="superposition">superposition</Term> is similar in spirit,
-but stronger, and the difference is the one the sideways magnet exposed. The
-spinning coin's outcome is only *unknown*. Once it lands, it will turn out to
-have been heads or tails all along, and a slow-motion camera could have told
-you which. The silver atom has no such answer to be photographed. Its state
-is a mathematical combination of the two outcomes, written $|0\rangle$ and
-$|1\rangle$ (the notation is set up properly in the next section; for now
-read them as labels for "up" and "down"), and that combination has
-measurable consequences of its own, like <Term id="phase-interference">interference</Term>
-between the two possibilities, which a "maybe heads, maybe tails" coin
-could never produce.
+## Amplitudes and normalization
 
-<Callout type="note">
-Superposition is not classical uncertainty. A classical bit you haven't
-looked at yet is still secretly 0 or 1. A qubit in superposition has no
-definite value until it's measured. That's a physical fact, not a gap in
-your knowledge.
-</Callout>
+We write a qubit's state in <Term id="dirac-notation">Dirac notation</Term>. The
+two basis states are written <span className="zero">$|0\rangle$</span> and <span className="one">$|1\rangle$</span>,
+for the classical bit values 0 and 1, and a general qubit state $|\psi\rangle$ is
+a linear combination of the two:
 
-## Two amplitudes, and one condition on them
+<QubitEquation />
 
-We write a qubit's state using <Term id="dirac-notation">Dirac notation</Term>. The two basis states are
-written $|0\rangle$ and $|1\rangle$, corresponding to the classical bit
-values 0 and 1. A general qubit state $|\psi\rangle$ is a linear combination
-of these two:
-
-<EquationReveal
-  terms={[
-    { id: "psi", symbol: "|ψ⟩", gloss: "The qubit's state: everything there is to know about it." },
-    { id: "alpha", symbol: "α", gloss: "The amplitude on |0⟩. A complex number, and not a probability itself." },
-    { id: "zero", symbol: "|0⟩", gloss: "The basis state corresponding to the classical bit value 0." },
-    { id: "beta", symbol: "β", gloss: "The amplitude on |1⟩. A complex number, and not a probability itself." },
-    { id: "one", symbol: "|1⟩", gloss: "The basis state corresponding to the classical bit value 1." },
-  ]}
->
-$$
-|\psi\rangle = \alpha|0\rangle + \beta|1\rangle
-$$
-</EquationReveal>
-
-where $\alpha$ and $\beta$ are complex numbers called <Term id="amplitude">amplitudes</Term>. For
-this to describe a physically valid state, the amplitudes must satisfy the
+Here <span className="zero">$\alpha$</span> and <span className="one">$\beta$</span> are
+complex numbers called <Term id="amplitude">amplitudes</Term>, and neither one is
+a probability. To describe a physically valid state they have to satisfy the
 <Term id="normalization">normalization</Term> condition:
 
 $$
 |\alpha|^2 + |\beta|^2 = 1
 $$
 
-This condition exists because $|\alpha|^2$ and $|\beta|^2$ will turn out to
-be *probabilities*, and probabilities have to add up to 1.
+The two squares in the figure have areas <span className="zero">$|\alpha|^2 = 0.36$</span> and <span className="one">$|\beta|^2 = 0.64$</span>,
+and by Pythagoras they add up to 1, the square of the long side. The condition
+exists because $|\alpha|^2$ and $|\beta|^2$ will turn out to be *probabilities*,
+and probabilities have to add up to 1.
 
 <Callout type="note">
-If complex numbers are new to you, keep going: every calculation in this
-lesson works if you treat $\alpha$ and $\beta$ as ordinary numbers, and the
-bars in $|\alpha|^2$ as "square the size, ignore the sign." The next lesson
-builds the complex case from scratch; nothing here depends on it yet.
+If complex numbers are new to you, keep going. Every calculation in this lesson
+works if you treat $\alpha$ and $\beta$ as ordinary numbers, and the bars in
+$|\alpha|^2$ as "square the size, ignore the sign." [Complex Numbers for Quantum Mechanics](/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics)
+builds the complex case from scratch, and nothing here depends on it yet.
 </Callout>
 
-## The Born rule, and the one place randomness enters
+## The Born rule
 
-The connection between the math and what you can observe is the
-<Term id="born-rule">Born rule</Term>: if you measure a qubit in state $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$,
-you get outcome 0 with probability $|\alpha|^2$ and outcome 1 with
-probability $|\beta|^2$. Measurement is the one place where the smooth,
-continuous evolution of $\alpha$ and $\beta$ gives way to a single, random,
-classical outcome: the superposition <Term id="wavefunction-collapse">collapses</Term>.
+The <Term id="born-rule">Born rule</Term> connects the math to what you can
+observe. If you measure a qubit in state $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$,
+you get outcome 0 with probability $|\alpha|^2$ and outcome 1 with probability
+$|\beta|^2$. In the standard description, measurement is the one place where the
+smooth, continuous evolution of $\alpha$ and $\beta$ gives way to a single,
+random, classical outcome: the superposition
+<Term id="wavefunction-collapse">collapses</Term>.
 
-That is why normalization is a physical requirement rather than a
-bookkeeping convention. It is the statement that "probability of 0" plus
-"probability of 1" must come to 1. The Stern-Gerlach screen makes the same
-point: every atom lands somewhere, so the two spot intensities have to
-account for the whole beam.
+Normalization is therefore a physical requirement, since the probability of 0
+and the probability of 1 must come to 1. The Stern-Gerlach screen says the same
+thing: every atom lands somewhere, so the two spot intensities have to account
+for the whole beam.
 
-## See It Collapse
+## Measuring a single qubit
 
-The Born rule is the most important idea in this lesson, so before moving on,
-watch it happen. The tool below shows a single qubit's amplitudes turning
-into probabilities in real time, and lets you measure it: each click samples
-an outcome using the probabilities shown, then snaps the state to a single
-definite ket.
+Below is one qubit, $\alpha|0\rangle + \beta|1\rangle$. You set $\alpha$,
+normalization sets $\beta$, and each measurement draws an outcome with the
+Born-rule probabilities and leaves the qubit in that ket. The next measurement
+starts from a fresh copy of the same superposition.
 
-<InteractiveSection title="Amplitudes to probabilities to collapse" description="Set α with the slider; β is then fixed by normalization. Press Measure several times without touching the slider. You are re-preparing the same superposition each time, so watch the running tally and the probability readout side by side and decide which of the two the randomness actually lives in.">
+Measure ten times with $\alpha$ near 0.71. An even split, five and five, is the
+likeliest result, but it comes up only about one time in four. With $\alpha$ at
+0, 1 or −1, every measurement gives the same answer because there's no
+superposition left. As you go, watch which of the two strips changes from run to
+run, the chance or the tally of measurements.
+
+<div className="interactive">
   <LazySuperpositionJourney />
-</InteractiveSection>
+</div>
 
-## Every state as a point on a sphere
+## The Bloch sphere
 
-Every qubit state can be pictured as a point on the surface of a sphere, the
-<Term id="bloch-sphere-term">Bloch sphere</Term>, where the north pole is $|0\rangle$, the south pole is
-$|1\rangle$, and every other point is some superposition of the two. The
-closer a point sits to a pole, the larger that outcome's probability; the
-equator, exactly halfway between the poles, is where the two are equally
-likely.
+Every state of the form $\alpha|0\rangle + \beta|1\rangle$ can be pictured as a
+point on the surface of a sphere, the
+<Term id="bloch-sphere-term">Bloch sphere</Term>. The north pole is $|0\rangle$,
+the south pole is $|1\rangle$, and every other point is some superposition of the
+two. The closer a point sits to a pole, the larger that outcome's probability.
 
 <PredictBeforeReveal
-  question="Start from |0⟩ and apply a Hadamard gate, which takes |0⟩ to the state (1/√2)|0⟩ + (1/√2)|1⟩. If you then measure many times, what fraction of measurements will read |1⟩?"
+  question="Start from $|0\rangle$ and apply a Hadamard gate, which takes $|0\rangle$ to the state $(1/\sqrt{2})|0\rangle + (1/\sqrt{2})|1\rangle$. If you then measure many times, what fraction of measurements will read $|1\rangle$?"
   options={[
     { label: "0%", value: "0" },
     { label: "25%", value: "25" },
@@ -229,73 +187,68 @@ likely.
     { label: "100%", value: "100" },
   ]}
   correctValue="50"
-  explanation="A Hadamard gate takes |0⟩ to the equal superposition (1/√2)|0⟩ + (1/√2)|1⟩. By the Born rule, P(1) = |1/√2|² = 1/2, so measurement reads |1⟩ on about half your attempts and |0⟩ on the other half. Never something in between, even though the state you measured was a combination of both. This is the Stern-Gerlach screen again: two spots, no smear."
+  explanation="A Hadamard gate takes $|0\rangle$ to the equal superposition $(1/\sqrt{2})|0\rangle + (1/\sqrt{2})|1\rangle$. By the Born rule, $P(1) = |1/\sqrt{2}|^2 = 1/2$, so about half your measurements read $|1\rangle$ and the other half read $|0\rangle$. No single measurement gives anything in between, even though the state was a combination of both. It's the Stern-Gerlach screen again, two spots and no smear."
 />
 
-<InteractiveSection title="Apply a gate, then measure" description="Apply a gate below and watch α, β, and the measurement probabilities update as the vector moves. Then hit Measure a few times from the same state, noting which values come back and how often each one does relative to the probabilities shown.">
+On the equator, halfway between the poles, the two outcomes are equally likely.
+
+<div className="interactive">
   <LazyBlochSphereExplorer />
-</InteractiveSection>
+</div>
 
-## The equal superposition, checked twice
+## The equal superposition
 
-Consider the state:
+Take the state with equal amplitudes:
 
 $$
 |\psi\rangle = \frac{1}{\sqrt{2}}|0\rangle + \frac{1}{\sqrt{2}}|1\rangle
 $$
 
 <DerivationSteps>
-  <DerivationStep annotation="Both amplitudes are 1/√2, so squaring each and adding must give 1 for this to be a valid state.">
+  <DerivationStep annotation="Both amplitudes are $1/\sqrt2$, so squaring each and adding must give 1 for this to be a valid state.">
 $$
-\left|\frac{1}{\sqrt{2}}\right|^2 + \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2} + \frac{1}{2} = 1 \checkmark
+\left|\frac{1}{\sqrt{2}}\right|^2 + \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2} + \frac{1}{2} = 1
 $$
   </DerivationStep>
   <DerivationStep annotation="The Born rule turns each amplitude into a measurement probability by squaring its size.">
 $$
-P(0) = \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2}, \qquad P(1) = \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2}
+\begin{aligned}
+P(0) &= \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2} \\
+P(1) &= \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2}
+\end{aligned}
 $$
   </DerivationStep>
 </DerivationSteps>
 
-So this qubit, when measured, gives 0 or 1 with equal 50% probability: an
-**equal superposition**. It is the state a <Term id="hadamard-gate">Hadamard gate</Term>
-produces from $|0\rangle$, and it is, up to the sign on one amplitude, the state the
-Stern-Gerlach atoms were in after the sideways magnet, when the vertical
-measurement came back half up and half down.
+Measured, this qubit gives 0 or 1 with 50% probability each. It is called an
+**equal superposition**, and it's the state a
+<Term id="hadamard-gate">Hadamard gate</Term> produces from $|0\rangle$. Up to
+the sign on one amplitude, it is also the state the Stern-Gerlach atoms were in
+after the sideways magnet, when the vertical measurement came back half up and
+half down.
 
-## Squaring, and the split that need not be even
+## Unequal probabilities
 
-<Callout type="warning">
-**Forgetting to square the amplitude.** The probability of an outcome is
+The two amplitudes don't have to be equal. $|\psi\rangle = 0.6|0\rangle + 0.8i|1\rangle$
+is a valid, normalized qubit state ($0.6^2 + 0.8^2 = 1$) with a 36% chance of
+measuring 0 and a 64% chance of measuring 1. The $i$ in $0.8i$ is the imaginary
+unit, $i = \sqrt{-1}$, covered in [Complex Numbers for Quantum Mechanics](/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics).
+For the probabilities, only the amplitude's size matters, and $|0.8i| = 0.8$.
+
+<QubitSplits />
+
+Both states are superpositions, but only the first splits 50-50. The even
+split is one point in a whole range of allowed splits.
+
+<Callout type="mistake">
+Forgetting to square the amplitude. The probability of an outcome is
 $|\alpha|^2$, not $\alpha$ itself. For a real amplitude like $-\tfrac{1}{\sqrt2}$,
 the probability is still a positive $\tfrac12$. The sign disappears once you
 square it, but it isn't irrelevant: it affects how this state interferes with
 others later on.
 </Callout>
 
-<Callout type="note">
-**Treating superposition as "50/50 either way."** The coefficients don't have
-to be equal. $|\psi\rangle = 0.6|0\rangle + 0.8i|1\rangle$ is a valid,
-normalized qubit state ($0.6^2 + 0.8^2 = 1$) with a 36% chance of measuring 0
-and a 64% chance of measuring 1. (The $i$ in $0.8i$ is the imaginary unit,
-$i = \sqrt{-1}$, coming in the next lesson. For the probabilities, only the
-amplitude's size matters, and $|0.8i| = 0.8$.)
-</Callout>
-
-The two cases side by side, with every bar computed by squaring the
-amplitudes exactly as the Born rule says:
-
-<BarChart
-  bars={lopsidedBars}
-  maxValue={1}
-  ariaLabel="Four bars. The equal superposition gives 50 percent for outcome 0 and 50 percent for outcome 1. The state 0.6|0⟩ + 0.8i|1⟩ gives 36 percent for outcome 0 and 64 percent for outcome 1, a lopsided split rather than an even one."
-/>
-
-Both states are superpositions. Only one of them is a fair coin. A qubit
-in superposition is described by two numbers you get to choose, and the
-even split is one point in that range rather than the meaning of the word.
-
-## Practice Questions
+## Practice questions
 
 1. Is $|\psi\rangle = \tfrac{1}{2}|0\rangle + \tfrac{\sqrt3}{2}|1\rangle$ a
    valid qubit state? Show your work.
@@ -307,17 +260,17 @@ even split is one point in that range rather than the meaning of the word.
    amplitude's size and add:
 
    $$
-   \left|\tfrac{1}{2}\right|^2 + \left|\tfrac{\sqrt3}{2}\right|^2 = \tfrac{1}{4} + \tfrac{3}{4} = 1 \checkmark
+   \left|\tfrac{1}{2}\right|^2 + \left|\tfrac{\sqrt3}{2}\right|^2 = \tfrac{1}{4} + \tfrac{3}{4} = 1
    $$
 
    It is valid, and the Born rule then reads off $P(0) = \tfrac14 = 25\%$ and
-   $P(1) = \tfrac34 = 75\%$. A lopsided superposition, not a fair coin.
+   $P(1) = \tfrac34 = 75\%$. It's a lopsided superposition.
 
    The usual way to get "no" here is to add the amplitudes instead of their
    squares: $\tfrac12 + \tfrac{\sqrt3}{2} \approx 1.37$, which is not 1, so the
    state looks broken. Nothing in quantum mechanics ever asks the amplitudes
-   themselves to sum to 1. They are not probabilities. Squaring is the step
-   that turns them into probabilities, and it is the squares that must sum
+   themselves to sum to 1, because they are not probabilities. Squaring is the
+   step that turns them into probabilities, and it is the squares that must sum
    to 1.
 
    </details>
@@ -329,7 +282,7 @@ even split is one point in that range rather than the meaning of the word.
    <summary>Answer</summary>
 
    $(\alpha, \beta) = \left(\tfrac{1}{2}, \tfrac{\sqrt3}{2}\right)$ works, which
-   is exactly the state from question 1.
+   is the state from question 1.
 
    Run it backwards from the Born rule. $P(0) = |\alpha|^2 = 0.25$ forces
    $|\alpha| = 0.5$. Normalization then fixes the other one:
@@ -339,9 +292,10 @@ even split is one point in that range rather than the meaning of the word.
    amplitudes and says nothing about their signs or their complex phases, so
    $\left(-\tfrac12, \tfrac{\sqrt3}{2}\right)$ and
    $\left(\tfrac12, \tfrac{\sqrt3}{2}i\right)$ are equally correct answers to
-   this question. They are genuinely different states, they just happen to be
-   indistinguishable by this one measurement. Two lessons from now that
-   leftover freedom turns out to be the whole subject.
+   this question. They are different states, they just happen to be
+   indistinguishable by this one measurement. The lesson on
+   [Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase)
+   shows which part of that leftover freedom is physical.
 
    The common wrong answer is $\alpha = 0.25$: reading "25%" straight into the
    amplitude slot without squaring. That state has $P(0) = 0.25^2 = 6.25\%$
@@ -364,14 +318,13 @@ even split is one point in that range rather than the meaning of the word.
    which would say the two outcomes together happen 200% of the time. There is
    no such state.
 
-   The trap in this question is the word "negative", and it is worth being
-   clear that the sign is not what breaks it.
+   The word "negative" is a distraction, because the sign is not what breaks it.
    $\alpha = \beta = -\tfrac{1}{\sqrt2}$ is a perfectly good qubit state: both
    amplitudes are negative, both squares are $\tfrac12$, and they sum to 1. It
-   is the *size* that is illegal, not the sign. Squaring throws the sign away,
-   so an amplitude near $-1$ is exactly as oversized as one near $+1$.
+   is the *size* that is illegal. Squaring throws the sign away, so two amplitudes
+   near $-1$ are as much too large as two near $+1$.
 
-   Geometrically: normalization says the vector $(\alpha, \beta)$ has length 1.
+   Geometrically, normalization says the vector $(\alpha, \beta)$ has length 1.
    Both components close to $-1$ puts it at length $\approx\sqrt2$, off the unit
    circle. Which quadrant it points into was never the constraint.
 
@@ -387,15 +340,6 @@ even split is one point in that range rather than the meaning of the word.
 - The Born rule connects amplitudes to measurement probabilities:
   $P(0) = |\alpha|^2$, $P(1) = |\beta|^2$.
 - Measurement collapses the superposition to a single classical outcome.
-- Every qubit state corresponds to a point on the Bloch sphere.
+- Every state $\alpha|0\rangle + \beta|1\rangle$ corresponds to a point on the surface of the Bloch sphere, up to an overall phase that has no physical effect.
 
-## Where the complex part starts mattering
-
-<NextDiscovery>
-We've been using $\alpha$ and $\beta$ as complex numbers without really using
-their complex structure yet: every example above could have used real
-numbers. That changes fast. Next in this course: [Complex Numbers for
-Quantum Mechanics](/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics), which builds the machinery (polar form, Euler's
-formula) that phases like $e^{i\varphi}$ on the Bloch sphere actually need,
-followed by [Dirac Notation](/lessons/quantum-computing/qubits-and-quantum-states/dirac-notation), which makes the bra-ket formalism precise.
-</NextDiscovery>
+Next: [Complex Numbers for Quantum Mechanics](/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics), which covers polar form and Euler's formula, then [Dirac Notation](/lessons/quantum-computing/qubits-and-quantum-states/dirac-notation).

@@ -30,18 +30,18 @@ export const superdenseVsTeleportationSharedResource: ConceptualProblem = {
           "Deal with what is held in advance before you deal with the transmission. Say what each protocol must have in hand before anything is sent, and whether the two answers differ.",
       },
       {
-        phrases: ["unknown quantum state", "unknown state", "state it does not know", "state she does not know", "a qubit's state", "moves a quantum state", "transmits a state", "sends a state", "carries a state"],
+        phrases: ["unknown quantum state", "unknown state", "state it does not know", "state she does not know", "a qubit's state", "moves a quantum state", "transmits a state", "sends a state", "carries a state", "unknown qubit", "arbitrary qubit", "arbitrary quantum state", "quantum information"],
         missingFeedback:
           "You have the advance resource. Now say what teleportation is built to move afterwards, and be specific about whether the sender knows what it is.",
       },
       {
-        phrases: ["two known classical bits", "known classical bits", "two bits of information", "two bits using one qubit", "two classical bits via one qubit", "one qubit carries two bits", "two bits with a single qubit"],
+        phrases: ["two known classical bits", "known classical bits", "two bits of information", "two bits using one qubit", "two classical bits via one qubit", "one qubit carries two bits", "two bits with a single qubit", "two bits over one qubit", "classical bits using one qubit", "classical bits with one qubit", "encodes two classical bits", "encodes two bits", "carries two classical"],
         missingFeedback:
           "You have teleportation's job. Now say what superdense coding sends instead, counting both what is transmitted and what it is carried on.",
       },
     ],
     incorrectFeedback:
-      "You described the two protocols separately instead of comparing them. Lay out three items: the resource both hold before anything starts, what teleportation puts on the wire afterwards and over what sort of wire, and the same two facts for superdense coding.",
+      "Describing the two protocols separately does not compare them. Lay out three items: the resource both hold before anything starts, what teleportation puts on the wire afterwards and over what sort of wire, and the same two facts for superdense coding.",
     partialFeedback:
       "Name the resource both protocols hold before they begin, then contrast what each one puts on the wire once they do.",
     modelAnswers: [

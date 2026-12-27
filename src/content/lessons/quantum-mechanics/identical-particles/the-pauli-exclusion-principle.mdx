@@ -3,7 +3,8 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Complex } from "@/lib/quantum/complex";
 import { tensorProduct, symmetrize } from "@/lib/quantum/identicalParticles";
 import { vectorToExchangeGrid } from "@/components/visualizations/ExchangeDiagram";
-import { ExchangeDiagramExplorer } from "@/components/visualizations/ExchangeDiagramExplorer";
+import { ExchangeDiagramExplorer, SqueezedBox } from "@/components/visualizations/lazy";
+import { Sym } from "@/components/figure/Symbols";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/identical-particles/the-pauli-exclusion-principle"
@@ -16,20 +17,22 @@ export const unnormalizedAntisymmetricEE = productEE.map((c) => c.sub(c));
 export const psiSAtAB = symmetrize(e0, e0);
 export const exclusionPresets = [
   {
-    label: "Fermions: antisymmetrize(e0, e0)",
+    label: "Fermions: antisymmetrize |0⟩ with itself",
     before: vectorToExchangeGrid(productEE, basisDim),
     after: vectorToExchangeGrid(unnormalizedAntisymmetricEE, basisDim),
-    beforeLabel: "e0 ⊗ e0",
-    afterLabel: "e0⊗e0 − e0⊗e0 (before normalizing)",
+    beforeLabel: "|0⟩⊗|0⟩",
+    afterLabel: "|0⟩⊗|0⟩ − |0⟩⊗|0⟩ (before normalizing)",
+    operationLabel: "antisymmetrize",
     basisLabels: ["0", "1", "2"],
     verdict: "undefined-zero-vector"
   },
   {
-    label: "Bosons: symmetrize(e0, e0)",
+    label: "Bosons: symmetrize |0⟩ with itself",
     before: vectorToExchangeGrid(productEE, basisDim),
     after: vectorToExchangeGrid(psiSAtAB, basisDim),
-    beforeLabel: "e0 ⊗ e0",
-    afterLabel: "normalize(e0⊗e0 + e0⊗e0)",
+    beforeLabel: "|0⟩⊗|0⟩",
+    afterLabel: "normalized |0⟩⊗|0⟩ + |0⟩⊗|0⟩",
+    operationLabel: "symmetrize",
     basisLabels: ["0", "1", "2"],
     verdict: "symmetric"
   }
@@ -38,7 +41,7 @@ export const exclusionPresets = [
 export const lessonMeta = {
   title: "The Pauli Exclusion Principle",
   description:
-    "No two identical fermions can occupy the same single-particle state. This isn't an extra postulate, but a direct algebraic consequence of antisymmetrization: antisymmetrize(a,a) is exactly the zero vector, which this platform's normalizeVector correctly refuses to treat as a state.",
+    "Why two identical fermions can't share a state, derived from antisymmetry.",
   course: "identical-particles",
   module: "the-pauli-exclusion-principle",
   order: 1,
@@ -47,170 +50,173 @@ export const lessonMeta = {
   prerequisites: ["quantum-mechanics/identical-particles/bosons-and-fermions"],
   objectives: [
     "State the Pauli exclusion principle and derive it directly from the antisymmetrization formula",
-    "Explain why this platform's engine throwing on antisymmetrize(a,a) is the correct behavior, not a limitation",
+    "Explain why antisymmetrizing a state with itself gives the zero vector and why no valid state exists",
     "Distinguish exclusion for fermions occupying the exact same single-particle state from any restriction on bosons",
   ],
 };
 
 <LessonHook eyebrow="What actually stops your hand">
-  Push your hand against a table and something stops it, though both are
-  mostly empty space and both are electrically neutral. What resists is
-  not charge. It is electrons having nowhere left to go.
+  Push your hand against a table and something stops it, even though your
+  hand and the table are both mostly empty space and electrically neutral.
+  So what does the stopping?
 </LessonHook>
 
-## Electrostatics is the obvious answer, and it fails
+## Why electrostatics does not explain solidity
 
-Electrostatics is the obvious explanation for solidity and it does not
-work. An atom is neutral overall, so at any appreciable distance its
-fields cancel, and pushing two neutral atoms together produces no large
-Coulomb penalty until the nuclei come close: a separation far smaller
-than the one at which matter actually starts to resist.
+The obvious answer is electrostatics, and it does not work. An atom is
+neutral overall, so at any appreciable distance its fields cancel, and
+pushing two neutral atoms together produces no large Coulomb penalty until
+the nuclei come close: a separation far smaller than the one at which
+matter actually starts to resist.
 
-What resists is that electrons run out of available states. Compressing
-two atoms together means their electrons must share a region, and the low
-states are already occupied, so the electrons are forced into
-higher-momentum states whose kinetic energy is the price of compression.
-That price is what your hand feels.
+The resistance comes from electrons running out of available states. Push
+two atoms together and their electrons have to share a region where the low
+states are already occupied, which forces them into higher-momentum states.
+The kinetic energy of those states is the price of compression, and it is
+what your hand feels.
 
-The rule behind it is the <Term id="pauli-exclusion-principle">Pauli exclusion principle</Term>, and the previous
-lesson derived it without stopping to say so. It observed in passing that
+The rule behind it is the <Term id="pauli-exclusion-principle">Pauli exclusion principle</Term>, which
+[Bosons & Fermions](/lessons/quantum-mechanics/identical-particles/bosons-and-fermions) derived and named in passing:
 $|\psi_A\rangle\propto|a\rangle\otimes|a\rangle-|a\rangle\otimes|a\rangle=0$
-whenever both fermions are assigned the same single-particle state. That
-line *is* the exclusion principle. Nothing gets added to it here; this
-lesson only takes it seriously.
+whenever both fermions are assigned the same single-particle state.
 
 <HistoricalMoment date="1925">
   Pauli reached this rule while trying to explain the anomalous Zeeman
   effect and the fixed numbers at which electron shells close, submitting
   the paper stating it on January 16, 1925. Lacking any physical mechanism
-  for the necessary extra property, he described it only as "a particular
+  for the necessary extra property, he had described it the month before,
+  in a paper on the Zeeman effect in alkali atoms, only as "a particular
   two-valuedness of the quantum theoretic properties of the electron,
   which cannot be described from a classical point of view," a placeholder
-  filled in physically later that same year by Uhlenbeck and Goudsmit's
-  proposal of electron spin.
+  filled in physically in late 1925 by Uhlenbeck and Goudsmit's proposal of
+  electron spin.
 </HistoricalMoment>
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f3/Sirius_A_and_B_Hubble_photo.jpg"
-  alt="Hubble Space Telescope photograph of the bright star Sirius A, with its faint white dwarf companion Sirius B visible as a small point of light nearby"
-  caption="Sirius B, the faint dot below and left of the overexposed Sirius A, is a white dwarf: roughly the Sun's mass packed into the volume of Earth, held against its own gravity by electron degeneracy pressure rather than by heat. The same line of algebra this lesson derives sets the mass above which that support fails, at about 1.4 solar masses."
-  credit="NASA, ESA, H. Bond (STScI), M. Barstow (University of Leicester)"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Sirius_A_and_B_Hubble_photo.jpg"
-  license="Public domain"
-/>
-
-## Swap two things that are already the same
+## Exchanging two fermions in the same state
 
 Swapping two identical fermions flips the sign of the <Term id="wavefunction">wavefunction</Term>. That is
-antisymmetry, established last lesson.
+antisymmetry, established in Bosons & Fermions.
 
 Now put both fermions in the same state and swap them again. Swapping two
 things that are already identical changes nothing, so the wavefunction
-must equal itself. Antisymmetry says it must equal its own negative. Both
-at once leaves exactly one possibility, and it is not a small one: the
-only number equal to its own negative is zero.
+must equal itself. Antisymmetry says it must equal its own negative. The
+only number equal to its own negative is zero, which leaves no wavefunction
+at all.
 
-Notice the character of the conclusion. Nothing here is approximate or
-suppressed by a small factor. The formalism does not make the
-configuration unlikely; it declines to represent it.
+Nothing here is approximate or suppressed by a small factor. The
+configuration isn't merely unlikely: the formalism has no way to represent
+it.
 
-## Exactly zero, for any state whatsoever
+## Antisymmetrizing a state with itself
 
-### The vanishing is exact, not approximate
+### The combination is the zero vector
+
+<EquationReveal
+  terms={[
+    { id: "aa", symbol: "$|a\\rangle\\otimes|a\\rangle$", gloss: "both fermions in the single-particle state $a$, in either order," },
+    { id: "zero", symbol: "$\\vec 0$", gloss: "the zero vector (the arrow marks it as a vector), which has no length." },
+  ]}
+>
 
 $$
 |a\rangle\otimes|a\rangle - |a\rangle\otimes|a\rangle = \vec 0
 $$
 
+</EquationReveal>
+
 This is the zero vector, algebraically, for any $|a\rangle$ whatsoever.
 No <Term id="normalization">normalization</Term> constant converts a zero vector into a unit-norm
 state: the required $\mathcal N$ would be $1/0$.
-
-The platform's `normalizeVector` checks the norm before dividing and
-throws rather than returning something. That throw is the implementation
-agreeing with the physics: there is no state to hand back, so returning
-any vector at all would be a lie.
 
 ### Statement of the principle
 
 **No two identical fermions can occupy the same single-particle quantum
 state.** For electrons specifically, "state" means a full specification
 including spin. Two electrons *can* share the same spatial orbital
-(like hydrogen's 1s) provided their spins differ (one spin-up, one
-spin-down), since a spin-up electron and a spin-down electron are, in
+(like hydrogen's 1s) provided their spins differ (one spin-up
+<Sym name="up" />, one spin-down <Sym name="down" />), since a spin-up electron and a spin-down electron are, in
 the full state description, distinct single-particle states even with
 identical spatial wavefunctions.
 
 ### No such restriction for bosons
 
 The symmetric combination $|\psi_S\rangle\propto|a\rangle\otimes|a\rangle+|a\rangle\otimes|a\rangle=2|a\rangle\otimes|a\rangle$
-is manifestly nonzero and normalizes just fine. Bosons face no
-analogous restriction, and in fact tend to *prefer* clustering into the
-same state at low temperature (Bose-Einstein condensation, well beyond
-this course's scope but a direct large-N consequence of this same
-symmetric-combination mathematics).
+is nonzero and normalizes without trouble. Bosons face no analogous
+restriction, and in fact tend to *prefer* clustering into the same state at
+low temperature. That is Bose-Einstein condensation, a direct large-N
+consequence of the same symmetric combination, though its full treatment is
+well beyond this course.
 
-## Why atoms have shells and the table has rows
+## Atomic shells and dead stars
 
 Exclusion is why atoms have structure. It is the reason a multi-electron
-atom fills successive shells (the next lesson) instead of stacking every
+atom fills successive shells (see [Multi-Electron Atoms](/lessons/quantum-mechanics/identical-particles/multi-electron-atoms-introduction)) instead of stacking every
 electron into the 1s orbital, and it is why the periodic table has rows
 rather than being one long list of increasingly heavy versions of
-hydrogen. Scale it up and it is why white dwarfs hold together, and why
-they stop holding together above about $1.4$ solar masses. None of this
-is extra physics. It all comes from demanding one sign flip under
-exchange.
+hydrogen. Scale it up and it is why white dwarfs hold up against their own
+gravity, and why they stop holding up above about $1.4$ solar masses. The
+sign flip under exchange is what these facts share, but it does not produce
+them alone: atomic structure also needs the nucleus's pull on the
+electrons, and the $1.4$ limit needs gravity and electrons moving at nearly
+the speed of light.
 
-That $1.4$ is worth pushing on, because a core just past it does not
-simply vanish.
+<ExternalFigure
+  src="/images/photos/sirius-a-and-b-hubble-photo.webp"
+  width={330}
+  height={360}
+  alt="Hubble Space Telescope photograph of the bright star Sirius A, with its faint white dwarf companion Sirius B visible as a small point of light nearby"
+  caption="Sirius B, the faint dot below and left of the overexposed Sirius A, is a white dwarf: roughly the Sun's mass packed into the volume of Earth, held against its own gravity by electron degeneracy pressure rather than by heat. The exclusion principle supplies that pressure, and the mass above which the support fails, about 1.4 solar masses, is the Chandrasekhar limit."
+  title="Sirius A and B Hubble photo"
+  credit="NASA, ESA, H. Bond (STScI), M. Barstow (University of Leicester)"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Sirius_A_and_B_Hubble_photo.jpg"
+  license="Public domain"
+  changes="resized"
+/>
+
+Ten particles in a one-dimensional box at zero temperature show where that
+support comes from. All ten bosons can sit in the lowest level. Fermions fit
+two to a level, one spin up and one spin down, and have to stack up to the fifth.
+Push the wall in and compare what the squeeze costs each group.
+
+<SqueezedBox ariaLabel="Two boxes side by side on one energy axis. In the left box ten bosons all sit on the lowest level, n = 1. In the right box ten spin one-half fermions sit two to a level, one spin up and one spin down, on n = 1 to 5. Dragging the right-hand wall inward raises every level as 1 over the box length squared. At the starting length the totals are 10 and 110 times the starting ground energy." />
 
 <PredictBeforeReveal
   question="Electron degeneracy pressure gives out above about 1.4 solar masses, and the stellar core collapses further. Just past that limit, what stops the collapse?"
   options={[
-    { label: "Neutrons are fermions too; their own pressure takes over", value: "neutrons" },
+    { label: "Neutrons are fermions too, and their pressure, helped by nuclear forces, takes over", value: "neutrons" },
     { label: "The electrons pair into bosons, which lifts the restriction", value: "pairing" },
-    { label: "Nothing stops it: exclusion is exhausted and collapse continues", value: "nothing" },
+    { label: "Nothing: exclusion is used up and the collapse goes on", value: "nothing" },
   ]}
   correctValue="neutrons"
-  explanation="Neutron degeneracy pressure. A neutron is spin-½, so neutrons antisymmetrize among themselves exactly as electrons do, and the same vanishing that forbids two electrons in one state forbids two neutrons. Past the limit the core's electrons and protons combine into neutrons, and what settles is a neutron star, roughly 20 km across, held up by the identical line of algebra one particle species over. That support has a ceiling of its own, somewhere near 2 to 3 solar masses, and above that nothing known holds."
+  explanation="Neutrons, helped by nuclear forces. A neutron is spin-½, so neutrons antisymmetrize among themselves the way electrons do, and the same vanishing that forbids two electrons in one state forbids two neutrons. Past the limit the core's electrons and protons combine into neutrons, and what settles is a neutron star, roughly 20 km across. Degeneracy pressure alone would not be enough: a gas of non-interacting neutrons can support only about 0.7 solar masses, so the strong repulsion between nuclear particles at very short range does much of the work. Even that has a ceiling, somewhere near 2 to 3 solar masses, and above it nothing known can hold the core up."
 />
 
-It pays to be exact about when exclusion applies, because it is easy to
-over-apply. The trigger is antisymmetry under exchange of *identical*
-particles, not a general property of two-level systems.
+Exclusion is easy to over-apply. It comes from antisymmetry under exchange
+of *identical* particles, and it is not a general property of two-level
+systems.
 
 Consider two qubits in a quantum computer. Each is addressable: this
 transmon, that trapped ion, this electron spin in that quantum dot. The
 location distinguishes them even when the hardware is manufactured
-identically, so nothing requires their joint state to antisymmetrize, and
-both can sit in $|0\rangle$ without difficulty. Exclusion bites only when
-two genuinely identical particles are candidates for the same
-single-particle state with no label available to separate them, which is
-a narrower condition than "two similar systems."
+identically. Two electrons in separate dots still have an antisymmetric
+total state, but position is part of each one's single-particle state, so
+antisymmetry puts no restriction on the two spins and both can sit in
+$|0\rangle$. While the two wavefunctions do not overlap, it has no
+observable effect; once they do, it shows up as the exchange interaction
+that spin-qubit gates use. Exclusion applies only when two identical
+fermions would need the same complete single-particle state, which is a
+narrower condition than "two similar systems."
 
-## Why the engine throws instead of returning a state
+## Fermions and bosons at a = b
 
-**Confirm directly that `antisymmetrize(e0, e0)` throws, using a
-3-dimensional basis, and explain exactly why.**
-
-Calling `antisymmetrize(e0, e0)` computes
-`tensorProduct(e0,e0) - tensorProduct(e0,e0)`, which is the zero vector
-in every component by construction (subtracting an identical vector from
-itself). `normalizeVector` then finds a norm of $0$ and throws `"Cannot
-normalize a (near-)zero vector, this state does not exist."` The
-platform's test suite asserts that this throw occurs, which is an unusual
-kind of test: it asserts that a physical configuration has no
-representation, and it would fail if some future refactor quietly
-returned a fallback vector instead.
-
-<InteractiveSection title="See the vanishing, and its absence for bosons" description="For fermions, the antisymmetric combination of e0 with itself is the zero vector entry by entry: not small, zero. Switch to bosons and the symmetric combination of the same two states is nonzero and normalizes without complaint. Both grids start from the identical input, e0 ⊗ e0, so the only thing separating a forbidden configuration from an allowed one is the sign between the two terms.">
+<InteractiveSection title="Antisymmetrize or symmetrize $|0\rangle$ with itself" description="For fermions, the antisymmetric combination of $|0\rangle$ with itself is zero in every entry. Switch to bosons and the symmetric combination of the same two states is nonzero and normalizes without trouble. Both grids start from the same input, $|0\rangle \otimes |0\rangle$, and only the sign between the two terms separates the forbidden configuration from the allowed one.">
   <ExchangeDiagramExplorer
     presets={exclusionPresets}
-    ariaLabel="Two 3-by-3 coefficient grids side by side, before and after, rows and columns labelled 0, 1, 2. Both presets start from the same before grid: a single entry of 1 at row 0, column 0, and zeros everywhere else. In the fermion preset the after grid is zero in all nine cells, including the one that held the 1. In the boson preset the after grid is identical to the before grid, the 1 still at row 0 column 0."
+    ariaLabel="Two 3-by-3 coefficient grids side by side, before and after, rows and columns labeled 0, 1, 2. Both presets start from the same before grid: a single entry of 1 at row 0, column 0, and zeros everywhere else. In the fermion preset the after grid is zero in all nine cells, including the one that held the 1. In the boson preset the after grid is identical to the before grid, the 1 still at row 0 column 0."
   />
 </InteractiveSection>
 
-## The same complete state, spin included
+## What counts as the same state
 
 <Callout type="mistake">
 **Thinking exclusion means two fermions can never have the same energy,
@@ -220,13 +226,13 @@ with opposite spins are in different states (different spin part) and
 are completely allowed.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Applying exclusion to bosons.** The symmetric combination above never
 vanishes at $a=b$: it doubles, to $2|a\rangle\otimes|a\rangle$, and
 normalizes without complaint. There is no boson exclusion principle.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Derive, in one line of algebra, why $|a\rangle\otimes|a\rangle-|a\rangle\otimes|a\rangle=\vec0$
    for any $|a\rangle$.
@@ -239,9 +245,7 @@ normalizes without complaint. There is no boson exclusion principle.
    $|v\rangle-|v\rangle=\vec0$, with no property of $|a\rangle$ used and
    nothing left to check.
 
-   The arithmetic being this trivial is the point, and it is worth
-   resisting the urge to look for something deeper in it. All the physics
-   sits upstream, in the claim that identical fermions must be described
+   The arithmetic is trivial. All the physics sits upstream, in the claim that identical fermions must be described
    by the antisymmetric combination. Once that is granted, exclusion is
    not a further law: it is the antisymmetrization formula evaluated at
    $b=a$, and it returns nothing because there was nothing to return.
@@ -273,104 +277,99 @@ normalizes without complaint. There is no boson exclusion principle.
    it has to be:
 
    $$
-   |\Psi\rangle = \underbrace{\psi_{1s}(\vec r_1)\,\psi_{1s}(\vec r_2)}_{\text{symmetric in space}} \times \underbrace{\frac{|{\uparrow}{\downarrow}\rangle - |{\downarrow}{\uparrow}\rangle}{\sqrt2}}_{\text{antisymmetric in spin}}
+   \begin{aligned}
+   |\Psi\rangle = {} & \underbrace{\psi_{1s}(\vec r_1)\,\psi_{1s}(\vec r_2)}_{\text{symmetric in space}} \\
+   & \times \underbrace{\frac{|{\uparrow}{\downarrow}\rangle - |{\downarrow}{\uparrow}\rangle}{\sqrt2}}_{\text{antisymmetric in spin}}
+   \end{aligned}
    $$
 
    Swapping the two electrons swaps both factors at once: the spatial
    factor is unchanged, the spin factor flips sign, and the product flips
    sign overall. Antisymmetry is satisfied, and nothing vanishes.
 
-   Notice what that spin factor is. It is the singlet $|0,0\rangle$ from
+   That spin factor is the singlet $|0,0\rangle$ from
    Addition of Angular Momentum, and it is not chosen for convenience. If
    both electrons share one spatial orbital, the spatial factor has no
    choice but to be symmetric, so the spin factor is forced to be the
-   antisymmetric one. The helium ground state has total spin zero, and
-   that is a prediction of exclusion rather than an observation about
-   helium.
+   antisymmetric one. So exclusion predicts that the helium ground state
+   has total spin zero.
 
-   The rule this makes precise: one spatial orbital holds at most two
+   This makes the counting rule precise: one spatial orbital holds at most two
    electrons, since there are only two orthogonal spin states to
    distinguish them. A third electron in 1s would have to duplicate one of
    the two, and the state would vanish. That "at most two" is where every
-   shell-filling count in the next lesson comes from, and it is why the
+   shell-filling count in Multi-Electron Atoms comes from, and it is why the
    $n^2$ orbital degeneracy of hydrogen becomes $2n^2$ electrons.
 
    </details>
 
-3. Why does this platform's engine treat `normalizeVector`'s throw on a
-   zero vector as a feature (a correct physical statement) rather than
-   fixing it to return some fallback vector?
+3. Ten spin-½ fermions sit in a one-dimensional box at zero temperature,
+   where level $n$ has energy $n^2E_1$. What is their total energy, what
+   would ten spin-0 bosons have, and what happens to both totals if the box
+   is squeezed to half its length?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because there is no correct vector to return. The configuration has no
-   representation, and any fallback would assert that it does.
+   Each level holds two fermions, one spin up and one spin down, so ten of
+   them fill $n=1$ to $5$ and the total is
 
-   Consider what a fallback would cost. Return the zero vector and every
-   downstream probability comes out zero, so a caller summing outcome
-   probabilities gets $0$ instead of $1$ and has to notice on their own.
-   Return some arbitrary unit vector and the engine is reporting
-   measurement statistics for a configuration that cannot exist. Both are
-   worse than stopping, because both are silent, and a wrong number that
-   arrives quietly is harder to find than an exception with a message.
+   $$
+   2\,(1+4+9+16+25)\,E_1 = 110\,E_1
+   $$
 
-   The throw carries the physics accurately: asking for two identical
-   fermions in one state is not a computation with an unusual answer, it
-   is a question with no answer. The test asserting that the throw happens
-   is doing something slightly unusual as tests go, since it pins down the
-   *absence* of a state, and it exists so a later refactor cannot quietly
-   introduce a fallback in the name of robustness.
+   All ten bosons can share $n=1$, which gives $10\,E_1$.
 
-   One boundary worth marking, since "throw on zero" is not a universal
-   rule. The check is on a *near*-zero norm, and that threshold is a
-   judgment call. A genuine state with a very small norm, arising from
-   accumulated floating-point error somewhere upstream, would trip the
-   same guard and be reported as nonexistent. Encoding physics into an
-   error is right when the impossibility is exact, as it is here; it needs
-   more care when the quantity being tested is only approximately zero.
+   Every level of a box goes as $1/L^2$, so halving $L$ multiplies each
+   energy by $4$. The totals become $440\,E_1$ and $40\,E_1$, where $E_1$
+   is still the ground energy of the box at its starting length. Squeezing
+   the fermions costs $330\,E_1$ and squeezing the bosons $30\,E_1$. The
+   fermions push back eleven times as hard, and in a white dwarf this push
+   from stacked electrons is called degeneracy pressure.
 
    </details>
 
-4. Explain why Bose-Einstein condensation (bosons clustering into the
-   same state) is not just "allowed" but actively suggested by the
-   symmetric-combination math, in a way exclusion actively forbids for
-   fermions.
+4. Why does the symmetric-combination math favor Bose-Einstein
+   condensation (bosons clustering into the same state), and not merely
+   allow it, while for fermions exclusion forbids it?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because symmetrization does not merely fail to forbid $a=b$; it
-   increases the amplitude for the two particles to be found in the same
-   state, relative to what distinguishable particles would give.
+   Because symmetrization does not merely fail to forbid $a=b$. It adds two
+   amplitudes before they are squared, which raises the chance of finding
+   the two particles together, relative to what distinguishable particles
+   would give.
 
-   The norms from the previous lesson show it in one line. For two
-   single-particle states with overlap $s=\langle a|b\rangle$:
+   Take two orthogonal states and ask for the probability density of finding
+   both particles at the same point $x$. In the combination
+   $\tfrac1{\sqrt2}\big(a(x_1)\,b(x_2)\pm b(x_1)\,a(x_2)\big)$ the two terms
+   become the same number at $x_1=x_2=x$, so the density is
 
    $$
-   \big\||ab\rangle \pm |ba\rangle\big\|^2 = 2\left(1 \pm |s|^2\right)
+   \tfrac12\,\big|a(x)\,b(x) \pm b(x)\,a(x)\big|^2
    $$
 
-   The symmetric norm squared *grows* as the states approach each other,
-   reaching $4$ at $s=1$; the antisymmetric one shrinks to $0$. Once these are
-   normalized, the same asymmetry appears as a bias in the statistics:
-   bosons are more likely than distinguishable particles to be found close
-   together, and fermions are less likely. Those effects have names and
-   have been measured, as photon bunching and its fermionic counterpart,
-   antibunching, in Hanbury Brown and Twiss style experiments.
+   That is $2\,|a(x)b(x)|^2$ with the plus sign and $0$ with the minus sign,
+   against $|a(x)b(x)|^2$ for distinguishable particles. So bosons are more
+   likely than distinguishable particles to be found close together, and
+   fermions are less likely. The changing norms in Bosons & Fermions are not
+   the cause, since normalization divides them out and the effect is already
+   there for orthogonal states. It comes from the cross term. These effects
+   have names and have been measured, as photon bunching and its fermionic
+   counterpart, antibunching, in Hanbury Brown and Twiss style experiments.
 
-   The dynamical version is the one with an industry attached. The rate
+   The dynamical version is the one behind lasers. The rate
    for a boson to enter a mode that already contains $n$ bosons carries a
    factor of $n+1$, so occupancy encourages further occupancy: the more
    crowded the state, the more attractive it becomes. That factor is
    stimulated emission, and it is why a laser produces a single mode
    rather than a spread. Fermions have the reverse factor, $1-n$, which
-   hits zero at $n=1$ and shuts the transition off entirely. Exclusion in
-   dynamical clothing.
+   hits zero at $n=1$ and shuts the transition off entirely, which is
+   exclusion again.
 
-   Where to stop, in the interest of not overclaiming. The two-particle
-   algebra establishes the *tendency*, not the phase transition. Actual
-   Bose-Einstein condensation, a macroscopic fraction of the gas in one
+   The two-particle algebra establishes the *tendency* and stops short of
+   the phase transition. Actual Bose-Einstein condensation, a macroscopic fraction of the gas in one
    state below a sharp critical temperature, needs statistical mechanics
    and a thermodynamic limit that this course does not build. What the
    symmetric combination tells you is which way the bias points, and that
@@ -384,23 +383,16 @@ normalizes without complaint. There is no boson exclusion principle.
 
 - The Pauli exclusion principle is a direct algebraic consequence of
   antisymmetrization: $|a\rangle\otimes|a\rangle-|a\rangle\otimes|a\rangle=\vec0$
-  identically, for any single-particle state $a$.
-- This platform's `antisymmetrize(a,a)` throws exactly because no valid
-  normalized state exists, correct behavior, not a limitation.
+  identically, for any single-particle state $a$. The zero vector can't be
+  normalized, so no state has two identical fermions there.
 - "State," for electrons, includes spin. Two electrons can share a
   spatial orbital if their spins differ, since that makes their complete
   single-particle states distinct.
 
-## Two electrons in 1s, and whether that counts
+## Challenge: two spin-up electrons in 1s
 
 <ChallengePrompt prompt="Same setup as practice question 2, but with matching spins this time: two electrons in hydrogen's 1s orbital, both spin-up. Does this violate exclusion? Justify using the same 'complete single-particle state' definition.">
   Check whether the two electrons' complete single-particle states,
   spatial wavefunction and spin together, are now identical or still
-  distinct. Then say what `antisymmetrize` would return for that pair.
+  distinct. Then say what antisymmetrizing that pair would give.
 </ChallengePrompt>
-
-<NextDiscovery>
-  Up next, [Multi-Electron Atoms (Introduction)](/lessons/quantum-mechanics/identical-particles/multi-electron-atoms-introduction) uses exclusion
-  directly to explain why electrons fill successive shells rather than all
-  crowding into hydrogen's 1s orbital.
-</NextDiscovery>

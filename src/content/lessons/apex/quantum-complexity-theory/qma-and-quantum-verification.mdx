@@ -1,42 +1,17 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
-import { ComplexityClassDiagram } from "@/components/visualizations/ComplexityClassDiagram";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
+import {
+  AlternatingMeasurements,
+  AmplificationCurves,
+  ComplexityClassDiagram,
+  WitnessAcceptance,
+} from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/quantum-complexity-theory/qma-and-quantum-verification"
 );
-
-export function binomialCoefficient(n, k) {
-  if (k < 0 || k > n) return 0;
-  let result = 1;
-  for (let i = 0; i < k; i++) {
-    result *= (n - i) / (i + 1);
-  }
-  return result;
-}
-
-export function exactMajorityFailureProbability(k, perCopyErrorProb) {
-  const threshold = (k + 1) / 2;
-  let sum = 0;
-  for (let i = threshold; i <= k; i++) {
-    sum += binomialCoefficient(k, i) * perCopyErrorProb ** i * (1 - perCopyErrorProb) ** (k - i);
-  }
-  return sum;
-}
-
-export const qmaPerCopyError = 1 / 3;
-export const qmaK = [1, 3, 5, 7, 9, 11, 15, 21, 31, 41, 45, 47, 51];
-export const qmaExactFailure = qmaK.map((k) => exactMajorityFailureProbability(k, qmaPerCopyError));
-export const qmaHoeffdingBound = qmaK.map((k) => Math.exp(-k / 18));
-
-export const qmaSmallestKBelow1Percent = 47;
-export const qmaHoeffdingKBelow1Percent = 83;
-export const qmaExactAtSmallestK = exactMajorityFailureProbability(qmaSmallestKBelow1Percent, qmaPerCopyError);
-export const qmaHoeffdingAtSmallestK = Math.exp(-qmaSmallestKBelow1Percent / 18);
-export const qmaHoeffdingAtItsOwnThreshold = Math.exp(-qmaHoeffdingKBelow1Percent / 18);
 
 export function witnessDensityMatrixCells(a, b) {
   return [
@@ -46,45 +21,26 @@ export function witnessDensityMatrixCells(a, b) {
 }
 
 export const qmaToyWitnessPresets = [
-  { name: "|0⟩", a: 1, b: 0 },
-  { name: "|1⟩", a: 0, b: 1 },
-  { name: "|+⟩ = (|0⟩+|1⟩)/√2", a: 1 / Math.sqrt(2), b: 1 / Math.sqrt(2) },
-  { name: "√0.1|0⟩ + √0.9|1⟩", a: Math.sqrt(0.1), b: Math.sqrt(0.9) },
+  { name: "$|0\\rangle$", a: 1, b: 0 },
+  { name: "$|1\\rangle$", a: 0, b: 1 },
+  { name: "$|{+}\\rangle = (|0\\rangle+|1\\rangle)/\\sqrt2$", a: 1 / Math.sqrt(2), b: 1 / Math.sqrt(2) },
+  { name: "$\\sqrt{0.1}|0\\rangle + \\sqrt{0.9}|1\\rangle$", a: Math.sqrt(0.1), b: Math.sqrt(0.9) },
 ];
 
 export const qmaToyVerifierPresets = qmaToyWitnessPresets.map((w) => ({
   label: `${w.name}: Pr[accept] = ${(w.b * w.b * 100).toFixed(0)}%`,
   panels: [
     {
-      label: "ρ = |ψ⟩⟨ψ| (bottom-right entry is the accept probability)",
+      label: "$\\rho = |\\psi\\rangle\\langle\\psi|$ (bottom-right entry is the accept probability)",
       cells: witnessDensityMatrixCells(w.a, w.b),
-      highlightDiagonal: true,
     },
   ],
 }));
 
-export const qmaAmplificationCurveFrames = [
-  {
-    paramLabel: "",
-    series: [
-      {
-        label: "log₁₀(exact majority-vote failure probability), per-copy error = 1/3",
-        color: "brand",
-        points: qmaK.map((k, i) => ({ x: k, y: Math.log10(qmaExactFailure[i]) })),
-      },
-      {
-        label: "log₁₀(Hoeffding bound exp(-k/18)), a valid but loose certificate",
-        color: "muted",
-        points: qmaK.map((k, i) => ({ x: k, y: Math.log10(qmaHoeffdingBound[i]) })),
-      },
-    ],
-  },
-];
-
 export const lessonMeta = {
   title: "QMA and Quantum Verification",
   description:
-    "The quantum analogue of NP: a precise definition of QMA via a polynomial-size quantum witness and verifier, a careful amplification argument that confronts no-cloning head-on, and the known containments NP ⊆ QMA ⊆ PSPACE.",
+    "The quantum version of NP, where the proof handed to the verifier is a quantum state.",
   course: "quantum-complexity-theory",
   module: "qma-and-quantum-verification",
   order: 2,
@@ -92,9 +48,9 @@ export const lessonMeta = {
   estimatedMinutes: 75,
   prerequisites: ["apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp"],
   objectives: [
-    "Define QMA precisely: decision problems where a YES instance has a polynomial-size QUANTUM state (the 'quantum witness') that a polynomial-time quantum verifier circuit accepts with probability >= 2/3, while every witness for a NO instance is accepted with probability <= 1/3",
+    "Define QMA precisely: decision problems where a yes instance has a polynomial-size quantum state (the 'quantum witness') that a polynomial-time quantum verifier circuit accepts with probability $\\ge 2/3$, while every witness for a NO instance is accepted with probability $\\le 1/3$",
     "Explain the amplitude/soundness-completeness gap and why it can be amplified (via parallel repetition, with care taken over how many repetitions are needed and why naive intuition about independent trials needs adjustment for quantum witnesses)",
-    "State the known containment NP subseteq QMA subseteq PSPACE, and explain conceptually why a quantum witness could plausibly be MORE powerful than a classical NP witness for some problems",
+    "State the known containment $\\mathsf{NP}\\subseteq\\mathsf{QMA}\\subseteq\\mathsf{PSPACE}$, and explain conceptually why a quantum witness could plausibly be more powerful than a classical NP witness for some problems",
   ],
   related: [
     {
@@ -107,36 +63,36 @@ export const lessonMeta = {
 <LessonHook eyebrow="A witness no classical string can be">
   Some ground states of physical interest are believed to need
   exponentially many classical bits to describe, yet a quantum computer
-  can hold one in a handful of qubits and check it. What happens to
+  can hold one in a number of qubits that grows only polynomially, and
+  check it. What happens to
   "NP-style verification" when the certificate itself has to be quantum?
 </LessonHook>
 
-## NP With a Quantum Certificate
+## NP with a quantum certificate
 
 The prerequisite lesson defined $\mathsf{BQP}$ by direct analogy with
 $\mathsf{BPP}$: a lone quantum computer, no outside help, bounded error.
-But classical complexity theory's single richest class isn't $\mathsf{BPP}$,
-it's $\mathsf{NP}$: problems where a *solution*, once handed to you, is easy
-to check even if it's hard to find. $\mathsf{NP}$ is formalized as a game
+The richest class in classical complexity theory is $\mathsf{NP}$, though,
+the problems where a *solution*, once handed to you, is easy to check even
+if it's hard to find. $\mathsf{NP}$ is formalized as a game
 between two fictional characters: **Merlin**, an all-powerful but
 untrustworthy prover, and **Arthur**, a skeptical polynomial-time verifier.
 Merlin sends a candidate certificate and Arthur checks it.
 
-This lesson asks the natural next question: what happens when Merlin is
-allowed to send a *quantum* state instead of a classical string, and Arthur
-verifies it with a quantum circuit? The resulting class, $\mathsf{QMA}$
-(Quantum Merlin-Arthur), looks at first like a routine relabeling of
-$\mathsf{NP}$'s definition. It isn't. Two new phenomena show up
-immediately: amplifying $\mathsf{QMA}$'s error gap runs straight into the
-no-cloning theorem (a classical certificate can be re-read as many times as
-Arthur likes, for free; a quantum witness generally cannot), and some
-problems' most natural witness is a highly entangled quantum state with no
-known compact classical description at all, which foreshadows this course's
-next lesson, the Local Hamiltonian problem.
+Now let Merlin send a *quantum* state instead of a classical string, and
+let Arthur verify it with a quantum circuit. The resulting class,
+$\mathsf{QMA}$ (Quantum Merlin-Arthur), looks like a relabeling of
+$\mathsf{NP}$'s definition, and two new things show up at once. Amplifying
+$\mathsf{QMA}$'s error gap runs into the no-cloning theorem, because a
+classical certificate can be re-read for free as many times as Arthur
+likes and a quantum witness generally cannot. And some problems' most
+natural witness is a highly entangled quantum state with no known compact
+classical description that a verifier could check, which is where
+[The Local Hamiltonian Problem](/lessons/apex/quantum-complexity-theory/the-local-hamiltonian-problem) comes in.
 
-## Defining QMA, and Amplifying Without Cloning
+## Defining QMA and reducing its error
 
-### Defining QMA precisely
+### The definition of QMA
 
 <DefinitionBox title="QMA (Quantum Merlin-Arthur)">
 
@@ -157,83 +113,53 @@ probability $\leq 1/3$.
 
 </DefinitionBox>
 
-The quantifier structure is worth stating with the same care
-$\mathsf{NP}$'s own definition demands, because it's the entire content of
-the definition: completeness is **existential** (one good witness is
-enough), soundness is **universal** (every possible state, not just the
-ones a well-behaved prover would send, must fail). Getting this backwards,
-checking only the witness Merlin was "supposed" to send, doesn't define a
-soundness condition at all; see the first Common Mistake below.
+The two quantifiers carry the definition, as they do for $\mathsf{NP}$.
+Completeness is **existential** (one good witness is enough) and soundness
+is **universal** (every possible state has to fail, including the ones a
+well-behaved prover would never send). A condition that checks only the
+witness Merlin was "supposed" to send is no soundness condition at
+all.
 
-<ScrollableFigure label="Side by side panels contrasting the completeness and soundness quantifiers of QMA">
-<svg viewBox="0 0 760 300" width={760} height={300} role="img" aria-label="Two side-by-side panels contrasting QMA's completeness and soundness quantifiers. Left panel, titled 'x in L (completeness, existential)': Merlin picks one witness state, sends it to Arthur's verifier circuit V_n alongside the input x and blank ancillas, and a probability gauge shows the output qubit accepting with probability at least 2/3, satisfied by that one chosen witness. Right panel, titled 'x not in L (soundness, universal)': a cloud of many different, even entangled, candidate witness states funnels into the same verifier circuit V_n, and the probability gauge shows every single one of them accepted with probability at most 1/3, with no exceptions allowed.">
-  <text x={190} y={24} textAnchor="middle" className="fill-brand text-[13px] font-semibold">x ∈ L: completeness (∃)</text>
-  <text x={570} y={24} textAnchor="middle" className="fill-danger text-[13px] font-semibold">x ∉ L: soundness (∀)</text>
-  <line x1={380} y1={10} x2={380} y2={290} className="stroke-border" strokeWidth={1.5} strokeDasharray="4 4" />
+<StaticCircuitDiagram
+  wires={[
+    { in: "|x⟩", name: "the input register", register: "n" },
+    { in: "|ψ⟩", name: "the witness register", register: "p(n)" },
+    { in: "|0…0⟩", name: "the ancilla register", register: "" },
+    { in: "|0⟩", name: "the output qubit" },
+  ]}
+  instructions={[{ gate: "BOX", targets: [0, 1, 2, 3], label: "Vₙ" }, { gate: "MEASURE", targets: [3] }]}
+  ariaLabel="Arthur's verifier circuit Vₙ takes the input x, Merlin's witness state ψ, blank ancillas and a blank output qubit, and only the output qubit is measured."
+  caption="Arthur runs the circuit on the input, Merlin's witness and blank ancillas, then measures one output qubit."
+/>
 
-  <circle cx={70} cy={90} r={30} className="fill-brand/10 stroke-brand" strokeWidth={2} />
-  <text x={70} y={86} textAnchor="middle" className="fill-brand text-[11px] font-semibold">Merlin</text>
-  <text x={70} y={100} textAnchor="middle" className="fill-brand text-[10px]">picks one |ψ⟩</text>
-  <path d="M100 90 H165" className="stroke-foreground/70" strokeWidth={2} markerEnd="url(#arrowL)" />
-  <text x={132} y={82} textAnchor="middle" className="fill-muted-foreground text-[9px]">sends |ψ⟩</text>
+The same circuit appears in both cases. They differ in which witnesses the
+bound covers.
 
-  <rect x={170} y={55} width={140} height={70} rx={8} className="fill-surface stroke-foreground" strokeWidth={2} />
-  <text x={240} y={86} textAnchor="middle" className="fill-foreground text-[12px] font-semibold">Vₙ</text>
-  <text x={240} y={102} textAnchor="middle" className="fill-muted-foreground text-[9px]">|x⟩|ψ⟩|0…0⟩</text>
+| Case | Witnesses the bound covers | $\Pr[\text{accept}]$ |
+|---|---|---|
+| $x\in L$ (completeness) | at least one $\vert\psi\rangle$ | $\geq 2/3$ |
+| $x\notin L$ (soundness) | every $\vert\psi\rangle$ | $\leq 1/3$ |
 
-  <path d="M240 125 V165" className="stroke-foreground/70" strokeWidth={2} markerEnd="url(#arrowL)" />
-  <rect x={190} y={170} width={100} height={26} rx={13} className="fill-brand/15 stroke-brand" strokeWidth={2} />
-  <text x={240} y={187} textAnchor="middle" className="fill-brand text-[10px] font-semibold">measure output</text>
-  <text x={240} y={222} textAnchor="middle" className="fill-brand text-[13px] font-bold">Pr[accept] ≥ 2/3</text>
-  <text x={240} y={240} textAnchor="middle" className="fill-muted-foreground text-[9.5px]">true for this chosen |ψ⟩</text>
-  <text x={240} y={266} textAnchor="middle" className="fill-foreground text-[18px] font-bold">✓</text>
-
-  <ellipse cx={465} cy={90} rx={40} ry={30} className="fill-danger/10 stroke-danger" strokeWidth={2} strokeDasharray="3 3" />
-  <text x={465} y={84} textAnchor="middle" className="fill-danger text-[10px] font-semibold">every possible</text>
-  <text x={465} y={98} textAnchor="middle" className="fill-danger text-[10px] font-semibold">p(n)-qubit |ψ⟩</text>
-  <path d="M508 90 H555" className="stroke-foreground/70" strokeWidth={2} markerEnd="url(#arrowR)" />
-
-  <rect x={560} y={55} width={140} height={70} rx={8} className="fill-surface stroke-foreground" strokeWidth={2} />
-  <text x={630} y={86} textAnchor="middle" className="fill-foreground text-[12px] font-semibold">Vₙ</text>
-  <text x={630} y={102} textAnchor="middle" className="fill-muted-foreground text-[9px]">|x⟩|ψ⟩|0…0⟩</text>
-
-  <path d="M630 125 V165" className="stroke-foreground/70" strokeWidth={2} markerEnd="url(#arrowR)" />
-  <rect x={580} y={170} width={100} height={26} rx={13} className="fill-danger/15 stroke-danger" strokeWidth={2} />
-  <text x={630} y={187} textAnchor="middle" className="fill-danger text-[10px] font-semibold">measure output</text>
-  <text x={630} y={222} textAnchor="middle" className="fill-danger text-[13px] font-bold">Pr[accept] ≤ 1/3</text>
-  <text x={630} y={240} textAnchor="middle" className="fill-muted-foreground text-[9.5px]">true for every |ψ⟩, no exceptions</text>
-  <text x={630} y={266} textAnchor="middle" className="fill-foreground text-[18px] font-bold">✗ (for all)</text>
-
-  <defs>
-    <marker id="arrowL" markerWidth={8} markerHeight={8} refX={6} refY={4} orient="auto">
-      <path d="M0 0 L8 4 L0 8 Z" className="fill-foreground/70" />
-    </marker>
-    <marker id="arrowR" markerWidth={8} markerHeight={8} refX={6} refY={4} orient="auto">
-      <path d="M0 0 L8 4 L0 8 Z" className="fill-foreground/70" />
-    </marker>
-  </defs>
-</svg>
-</ScrollableFigure>
-
-The left panel is satisfied by exhibiting a single witness; the right panel
+The first row is satisfied by exhibiting a single witness; the second
 is a claim about the *entire* space of $2^{p(n)}$-dimensional states,
 including ones with no resemblance to any witness a cooperative prover
-would send. That asymmetry (one witness suffices on the YES side, none at
-all may work on the NO side) is what the rest of this section's
-amplification argument has to respect. Amplifying the left panel is
-ordinary independent-trials probability; amplifying the right panel has to
-hold up against an adversary who gets to choose the worst possible state
-across all $k$ copies at once.
+would send. That asymmetry, one witness on the YES side and none at all on
+the NO side, is what any amplification argument has to respect.
+Amplifying completeness is ordinary independent-trials probability.
+Amplifying soundness has to hold up against an adversary who gets to
+choose the worst possible state across all $k$ copies at once. The two
+quantifiers look like this for an example verifier on a 2-qubit witness.
 
-### Amplifying the gap: where no-cloning bites
+<WitnessAcceptance />
+
+### Amplifying the gap when witnesses cannot be copied
 
 As with $\mathsf{BQP}$, the constants $2/3$ and $1/3$ aren't
 fundamental. The classical intuition for fixing that is *parallel
 repetition*: run $k$ independent copies of the verification circuit and
-take a majority vote. For $\mathsf{NP}$, this costs Arthur nothing extra
-from Merlin's side. Merlin's certificate is a classical string, and a
-classical string can be copied and re-examined by $k$ independent checking
-procedures as many times as anyone likes, entirely for free.
+take a majority vote. With a classical certificate this costs nothing extra
+on Merlin's side, because a classical string can be copied and re-examined
+by $k$ independent checking procedures for free.
 
 For $\mathsf{QMA}$ this shortcut is unavailable. The no-cloning theorem
 (Quantum Computing track) says there is no way to produce $k$ independent
@@ -242,32 +168,36 @@ the simplest amplification procedure for $\mathsf{QMA}$ requires Merlin to
 send $k$ **independent** copies of the witness up front,
 $|\psi\rangle^{\otimes k}$ on $k$ separate $p(n)$-qubit registers, and
 Arthur runs one independent instance of $V_n$ on each register, then takes
-a majority vote over the $k$ output bits. This is a concrete resource cost
-with no classical counterpart: the witness itself grows by a factor of $k$,
-not just the verifier's running time. (Whether that growth is forced turns
-out to be a separate question, taken up after the theorem.)
+a majority vote over the $k$ output bits. This cost has no classical
+counterpart, since the witness itself grows by a factor of $k$ along with
+the verifier's running time.
 
 <TheoremBox title="Amplification via independent witness copies" provenance="cited">
 
 Running $k$ independent copies of $V_n$, each on its own independent copy
 of the witness, and taking the majority vote, drives the completeness
-probability up and the soundness probability down to $1 - 2^{-\Omega(k)}$
-and $2^{-\Omega(k)}$ respectively, for any constants strictly inside
-$(1/3, 2/3)$ desired. Any two constants bounded away from $1/2$ in the
-original definition therefore give the same class $\mathsf{QMA}$, up to a
-polynomial blow-up in witness size and circuit size.
+probability up to $1 - 2^{-\Omega(k)}$ and the soundness probability down
+to $2^{-\Omega(k)}$.
 
+<TheoremNote>
+
+Other thresholds in the original definition work the
+same way: for any completeness $c$ and soundness $s$ with $c - s$ at
+least inverse-polynomial, accepting when the fraction of accepting copies
+exceeds $(c+s)/2$, with polynomially many copies, gives the same class
+$\mathsf{QMA}$, at a polynomial blow-up in witness size and circuit size.
+
+</TheoremNote>
 </TheoremBox>
 
-*Why this needs more care than it looks like it does.* On the completeness
-side, the argument is exactly the classical Chernoff-Hoeffding argument the
-prerequisite lesson already cited for $\mathsf{BQP}$: an honest Merlin sends
+The completeness side is the classical Chernoff-Hoeffding argument the
+BQP lesson already cited: an honest Merlin sends
 $k$ literal, independent copies of one fixed $|\psi\rangle$, so the $k$
-accept/reject outcomes genuinely are independent Bernoulli trials with
+accept/reject outcomes are independent Bernoulli trials with
 success probability $\geq 2/3$ each, and the classical tail bound applies
 without modification.
 
-The soundness side is the subtle part. $\mathsf{QMA}$'s soundness
+The soundness side is harder. $\mathsf{QMA}$'s soundness
 quantifier ranges over **every** $kp(n)$-qubit state Merlin might send for
 a NO instance, and there is nothing forcing an adversarial Merlin to send
 a product state $|\phi\rangle^{\otimes k}$ of $k$ identical registers.
@@ -275,48 +205,45 @@ Merlin could just as well send some single, exotic state **entangled
 across all $k$ registers**. When the joint state isn't a product state, the
 $k$ individual accept/reject outcomes are no longer obviously independent
 random variables, so the naive move of "plug $k$ i.i.d. Bernoulli trials
-into Chernoff-Hoeffding" isn't immediately justified on this side. That is
-the "naive intuition about independent trials needs adjustment" this
-lesson's objectives flag. The theorem above survives it. Each of the $k$
-sub-verifications is applied by a circuit that touches only its own
-register, and a more careful operator-level argument (due to Kitaev and
-Watrous; strengthened further by Marriott and Watrous, who showed the same
-exponential amplification is achievable even reusing a *single* witness
-copy coherently) recovers the same exponential decay for the worst case
-over all states, entangled and adversarial ones included. That argument is
-cited here, not re-derived. The point to take away is that the conclusion
-holds, but "just apply the classical Chernoff bound" is not, by itself,
-a valid proof of the soundness side the way it is for completeness.
+into Chernoff-Hoeffding" isn't immediately justified on this side. The
+theorem holds anyway, by a short argument due to Kitaev. Each of the $k$ sub-verifications touches only
+its own register, so they can be analyzed one after another. Whatever the
+earlier ones returned, the next register is left in some state, and every
+state is accepted with probability at most $1/3$. A large number of
+accepts is therefore no more likely than a large number of heads in $k$
+independent tosses of a coin with bias $1/3$, and the tail bound applies
+after all, entangled and adversarial witnesses included. So "apply the
+classical Chernoff bound" is a complete proof on the completeness side and
+not, by itself, on the soundness side.
+
+Marriott and Watrous later showed that the same exponential amplification
+is achievable even reusing a *single* witness copy coherently. Arthur
+measures that one register again and again, alternating between the
+verifier's accept test and a check that the ancillas are back at zero. If
+the witness is an eigenvector of the acceptance operator with eigenvalue
+$p$, each outcome repeats the one before with probability $p$, so counting
+repeats estimates $p$. Set $p$ and compare a good witness with a bad one.
+
+<AlternatingMeasurements />
 
 <ResearchConnection
-  title="QMA's amplification, and the survey that collects it"
-  source="Aharonov & Naveh, 'Quantum NP - A Survey' (arXiv:quant-ph/0210077); Marriott & Watrous, Computational Complexity 14, 122 (2005)"
+  title="Amplifying QMA with one witness copy"
+  source="Aharonov & Naveh, Quantum NP: A Survey (2002)"
   url="https://arxiv.org/abs/quant-ph/0210077"
+  more={[{ source: "Marriott & Watrous, Comput. Complex. 14, 122 (2005)", url: "https://arxiv.org/abs/cs/0506068" }]}
 >
-  Aharonov and Naveh's survey is the compact place to see this lesson's
-  definitions, the amplification argument, and the Local Hamiltonian
-  connection stated together with proofs. Marriott and Watrous is the
-  result that changes what you should believe about the cost: their
-  analysis achieves the same exponential gap amplification while keeping
-  the witness at its original size, by measuring the same single copy
-  repeatedly with a pair of projectors rather than consuming $k$ copies.
-  So the $k$-fold witness blow-up described above is a consequence of the
-  simplest amplification procedure, not an inherent price $\mathsf{QMA}$
-  charges. The distinction is worth keeping straight, because the informal
-  claim "no-cloning makes QMA amplification expensive" is, stated that
-  way, false.
+  Aharonov and Naveh's survey states the definitions, the amplification
+  argument and the Local Hamiltonian connection together, with proofs.
+  Marriott and Watrous change the cost. Their analysis achieves the same
+  exponential gap amplification while keeping the witness at its original
+  size, by measuring the same single copy repeatedly with a pair of
+  projectors, so no $k$ copies are consumed. The $k$-fold witness blow-up
+  comes from the simplest amplification procedure and $\mathsf{QMA}$ does
+  not require it. Stated without qualification, "no-cloning makes QMA
+  amplification expensive" is false.
 </ResearchConnection>
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/6/6d/John_Watrous.jpg"
-  alt="Portrait photograph of John Watrous, the computer scientist whose operator-level analysis with Alexei Kitaev, and separately with Chris Marriott in the Marriott-Watrous result, established that QMA's soundness side amplifies correctly even against adversarial, entangled witness states"
-  caption="John Watrous, whose work with Kitaev (and separately with Marriott) supplies the operator-level argument this lesson cites rather than re-derives: that QMA's soundness gap amplifies exponentially even when Merlin's k witness copies are entangled across every register, not sent as an honest product state."
-  credit="Joseph Petrik / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:John_Watrous.jpg"
-  license="CC BY-SA 4.0"
-/>
-
-### NP ⊆ QMA: a classical certificate is a valid quantum witness
+### NP inside QMA
 
 <TheoremBox title="NP ⊆ QMA" provenance="derived">
 
@@ -342,52 +269,51 @@ each basis state coherently: $|w\rangle|0\rangle \mapsto
 input $|\psi\rangle$ accepts with probability exactly $\sum_w |a_w|^2
 \cdot C(x,w)$, a probability-weighted average of the classical
 accept/reject bit over every classical string $w$ that appears in the
-superposition. If $x \notin L$, $C(x,w) = 0$ for *every* string $w$ (that's
-exactly $\mathsf{NP}$'s own soundness), so this sum is $0$ regardless of
+superposition. If $x \notin L$, $C(x,w) = 0$ for *every* string $w$ (that
+is $\mathsf{NP}$'s own soundness), so this sum is $0$ regardless of
 which superposition Merlin sends, for **every** possible quantum state
-$|\psi\rangle$, not just basis states. $\mathsf{QMA}$'s soundness condition
-is satisfied trivially, with slack to spare.
+$|\psi\rangle$, not just basis states. So $\mathsf{QMA}$'s soundness
+condition holds with room to spare.
 
-**Try it: the smallest possible instance of this proof.** Take the
-simplest non-trivial verifier circuit $V_n$ of exactly this reversible
-form: a single CNOT gate, witness qubit as control, one ancilla
-(initialized $|0\rangle$) as target, so $|w\rangle|0\rangle \mapsto
-|w\rangle|w\rangle$. That is $C(x,w)=w$ compiled the way the
-proof above describes. Measuring the ancilla accepts (outputs $1$) with
-probability exactly $|b|^2$ for a general witness $|\psi\rangle=a|0\rangle+b|1\rangle$,
-by the same linearity argument used above. Toggle through four witnesses
-Merlin might send and read the real accept probability off the
-bottom-right diagonal entry of $\rho=|\psi\rangle\langle\psi|$:
+The smallest instance of this proof is a verifier made of a single CNOT
+gate, with the witness qubit as control and one ancilla (initialized
+$|0\rangle$) as target, so $|w\rangle|0\rangle \mapsto
+|w\rangle|w\rangle$. That is $C(x,w)=w$ compiled the way the proof above
+describes. Measuring the ancilla accepts (outputs $1$) with probability
+exactly $|b|^2$ for a general witness
+$|\psi\rangle=a|0\rangle+b|1\rangle$, by the same linearity argument. Pick
+one of four witnesses Merlin might send and read the accept probability
+off the bottom-right diagonal entry of $\rho=|\psi\rangle\langle\psi|$:
 
 <MatrixGridExplorer
   presets={qmaToyVerifierPresets}
-  ariaLabel="Density matrix of four candidate witness states sent to the toy verifier V_n = CNOT(witness, ancilla), with the bottom-right diagonal entry showing the real acceptance probability for each witness"
+  basis={["0", "1"]}
+  ariaLabel="Density matrix of four candidate witness states sent to the toy verifier Vₙ = CNOT(witness, ancilla), with the bottom-right diagonal entry showing the real acceptance probability for each witness"
 />
 
-$|1\rangle$ is the single witness that achieves probability $1$, the
-one existential witness completeness needs. $|0\rangle$ achieves
-probability $0$, and $|{+}\rangle$ only $0.5$: most $p(n)$-qubit states
-are bad witnesses even for a YES instance, which is why completeness
-only requires *some* witness to work, not every witness. The last preset,
-$\sqrt{0.1}|0\rangle+\sqrt{0.9}|1\rangle$, accepts with probability
-$0.9\geq2/3$: a legitimate if imperfect witness, showing the $2/3$
-threshold has real slack rather than demanding a "perfect" witness state.
+$|1\rangle$ is the one witness here with probability $1$, and completeness
+needs only one such witness to exist. $|0\rangle$ achieves probability
+$0$, and $|{+}\rangle$ only $0.5$. Even for a YES instance many
+$p(n)$-qubit states can be bad witnesses, which is why completeness only
+requires *some* witness to work, not every witness. The last state,
+$\sqrt{0.1}|0\rangle+\sqrt{0.9}|1\rangle$, is accepted with probability
+$0.9\geq2/3$, so it is a legitimate witness too: the $2/3$ threshold does
+not ask for a perfect state.
 
-### QMA ⊆ PSPACE: the same resource argument, with one more layer
+### Why is QMA contained in PSPACE?
 
 The prerequisite lesson's proof sketch that $\mathsf{BQP} \subseteq
 \mathsf{PSPACE}$ relies on the fact that a quantum circuit's final
 acceptance probability is a sum over exponentially many computational
-paths (or, equivalently, a product of polynomially many, polynomially-sized
-matrices), and such a sum can be evaluated path-by-path, reusing space
+paths (or, equivalently, comes from a product of polynomially many gate
+matrices, each exponentially large but with entries that are easy to
+compute), and such a sum can be evaluated path-by-path, reusing space
 between paths, using only polynomial workspace even though there are
 exponentially many terms and the computation itself takes exponential
-*time*. $\mathsf{QMA}$ needs exactly this fact plus one further step:
-**maximizing** over every possible witness state, not just evaluating one
-fixed input.
+*time*. $\mathsf{QMA}$ needs the same fact and one further step,
+**maximizing** over every possible witness state where $\mathsf{BQP}$ had
+one fixed input.
 
-That extra step is where the argument needs more than the
-$\mathsf{BQP}$ version did.
 The acceptance probability, as a function of the witness, is a quadratic
 form in the witness's amplitude vector; its maximum over all unit-norm
 witnesses equals the largest eigenvalue of an associated $2^{p(n)}$-
@@ -396,17 +322,19 @@ cannot write that exponential-size matrix down, but, as with the
 path-sum for $\mathsf{BQP}$, it doesn't need to: it has enough *space*, if
 not time, to run a space-efficient eigenvalue-estimation procedure that
 touches the matrix's exponentially many entries one small piece at a time,
-recomputing rather than storing. Kitaev and Watrous established
-$\mathsf{QMA} \subseteq \mathsf{PSPACE}$ along exactly these lines (cited
-here, not re-derived; the full argument is a substantial piece of
-space-bounded linear algebra on its own). Combined with the previous
-section:
+recomputing rather than storing. The containment goes back to Kitaev and
+Watrous, who noted the stronger bound $\mathsf{QMA} \subseteq \mathsf{PP}$
+($\mathsf{PP}$ itself sits inside $\mathsf{PSPACE}$) without writing out a
+proof; Marriott and Watrous give a short one. $\mathsf{BQP}$ is inside
+$\mathsf{QMA}$ as well, since Arthur can ignore the witness and run the
+$\mathsf{BQP}$ circuit himself. Together with
+$\mathsf{NP}\subseteq\mathsf{QMA}$ this gives
 
 <EquationReveal
   terms={[
-    { id: "NP", symbol: "NP", gloss: "Classical certificate, classical polynomial-time verifier." },
-    { id: "QMA", symbol: "QMA", gloss: "Quantum witness, quantum polynomial-time verifier. Proven to contain NP, since a classical certificate is a valid computational-basis quantum witness." },
-    { id: "PSPACE", symbol: "PSPACE", gloss: "Everything decidable with polynomial workspace, however much time it takes. QMA's acceptance probability is a maximization that a space-efficient procedure can still evaluate piece by piece." },
+    { id: "NP", symbol: "$\\mathsf{NP}$", gloss: "classical certificate, classical polynomial-time verifier," },
+    { id: "QMA", symbol: "$\\mathsf{QMA}$", gloss: "quantum witness, quantum polynomial-time verifier. Proven to contain NP, since a classical certificate is a valid computational-basis quantum witness." },
+    { id: "PSPACE", symbol: "$\\mathsf{PSPACE}$", gloss: "everything decidable with polynomial workspace, however much time it takes. QMA's acceptance probability is a maximization that a space-efficient procedure can still evaluate piece by piece." },
   ]}
 >
 $$
@@ -417,141 +345,101 @@ $$
 <ComplexityClassDiagram
   outer={{ id: "PSPACE", label: "PSPACE" }}
   ring={{ id: "QMA", label: "QMA" }}
+  lensA={{ id: "BQP", label: "BQP" }}
   lensB={{ id: "NP", label: "NP" }}
-  footnote="Both containments are proven: NP is a valid computational-basis QMA witness, and QMA's acceptance probability is a space-efficient maximization, exactly as BQP ⊆ PSPACE's path-sum argument was."
-  ariaLabel="A containment diagram: a solid outer boundary labeled PSPACE contains a solid ring labeled QMA, which in turn contains a solid ellipse labeled NP. Both containments are proven, not conjectured."
+  core={{ id: "P", label: "P" }}
+  footnote="BQP and NP both lie inside QMA, and QMA lies inside PSPACE."
+  ariaLabel="A containment diagram: a solid outer boundary labeled PSPACE contains a solid ring labeled QMA. Inside it two dashed ellipses labeled BQP and NP overlap, with a small solid circle labeled P in the overlap. Every containment drawn is proven."
 />
 
-### Could a quantum witness ever help? A concrete flavor
+### Could a quantum witness ever help?
 
 Nobody has proven $\mathsf{NP} \neq \mathsf{QMA}$ or found a problem
-provably requiring a quantum witness; that separation remains open, like
-$\mathsf{P}$ vs. $\mathsf{NP}$ and $\mathsf{BPP}$ vs. $\mathsf{BQP}$
-before it. Even without a proof, though, one can see concretely *why* a
-quantum witness could plausibly matter for some problems.
+that provably needs a quantum witness, so that separation is open, like
+$\mathsf{P}$ vs. $\mathsf{NP}$ and $\mathsf{BPP}$ vs. $\mathsf{BQP}$. You
+can still see *why* a quantum witness could plausibly matter for some
+problems.
 
 Consider a problem whose natural witness isn't a string or a formula, but
 the **ground state of a many-body quantum Hamiltonian**, the
-lowest-energy quantum state of a system of interacting qubits. A generic
-such ground state is highly entangled across all the qubits, and is known,
-in general, to require exponentially many classical bits to describe
-exactly: there is no known efficient classical encoding that a classical
-$\mathsf{NP}$ certificate could use to specify it. Yet a poly-size quantum
-state (the ground state itself, physically prepared) is exactly the
+lowest-energy quantum state of a system of interacting qubits. Such a
+ground state can be highly entangled across all the qubits, and writing
+out its amplitudes takes exponentially many numbers: in general there is
+no known efficient classical encoding that a classical $\mathsf{NP}$
+certificate could use to specify it in a checkable way. Yet a poly-size quantum
+state (the ground state itself, physically prepared) is the
 right size to serve as a $\mathsf{QMA}$ witness. This is the
 **Local Hamiltonian problem** (decide whether a given local Hamiltonian's
 ground-state energy is below one threshold or above another), the subject
-of this course's next lesson, where this intuition is made precise and the
+of [The Local Hamiltonian Problem](/lessons/apex/quantum-complexity-theory/the-local-hamiltonian-problem), where the
 problem is shown to be $\mathsf{QMA}$-complete.
 
-## What a Quantum Witness Can Carry
+## Why QMA matters for physics and chemistry
 
 <InsightBlock>
   QMA is what NP looks like once the certificate is allowed to be a
   quantum state, and the first thing that breaks is the free reuse of the
-  certificate that NP's own amplification argument silently assumes.
+  certificate that amplification with a classical certificate relies on.
 </InsightBlock>
 
-$\mathsf{QMA}$ is the natural target class for a question the quantum
-chemistry material elsewhere on this platform runs into directly: *does
-this molecule's Hamiltonian have a low-energy state below some physically
-important threshold?* That's a decision problem about a real physical
-system, and it is Local-Hamiltonian-shaped. Classifying such
-problems as $\mathsf{QMA}$ rather than $\mathsf{NP}$ isn't a technicality;
-it's an honest statement that the natural certificate is a quantum state,
-checkable by a quantum computer, with no known classical shortcut.
+Quantum chemistry keeps asking whether a molecule's Hamiltonian has a
+low-energy state below some physically important threshold, and
+$\mathsf{QMA}$ is the natural class for that question. It is a decision
+problem about a physical system, shaped like the Local Hamiltonian
+problem. Putting such problems in $\mathsf{QMA}$, as opposed to
+$\mathsf{NP}$, says what the certificate has to be: a quantum state that a
+quantum computer can check, with no known classical shortcut.
 
-$\mathsf{QMA}$-completeness results (proving a specific problem is exactly
-as hard as *any* problem in $\mathsf{QMA}$) are the precise tool for
-identifying the hardest problems in this class, in exact analogy to how
-$\mathsf{NP}$-completeness identifies the hardest classical search and
-decision problems. This isn't an abstract exercise: $\mathsf{QMA}$-hardness
-results for physically motivated problems (the Local Hamiltonian problem
-foremost among them) are an active research area connecting complexity
-theory directly to condensed-matter physics and quantum chemistry. They
-tell physicists, in a precise and provable sense, which "find the ground
-state" questions are unlikely ever to have an efficient answer, quantum or
-classical.
+A problem is $\mathsf{QMA}$-complete when it is in $\mathsf{QMA}$ and every
+problem in $\mathsf{QMA}$ reduces to it, which picks out the hardest
+problems in the class as $\mathsf{NP}$-completeness does for classical
+search and decision problems. $\mathsf{QMA}$-hardness results for
+physically motivated problems (the Local Hamiltonian problem foremost
+among them) are an active research area connecting complexity theory to
+condensed-matter physics and quantum chemistry. An efficient quantum
+algorithm for any $\mathsf{QMA}$-hard problem would put every
+$\mathsf{QMA}$ problem in $\mathsf{BQP}$.
+
+## How many witness copies bring the error below 1%?
 
 <PredictBeforeReveal
-  question="Starting from a 2/3-vs-1/3 gap (per-copy error 1/3), both the exact majority-vote failure probability and the looser Hoeffding tail bound exp(-k/18) eventually drop below 1% as the number of independent witness copies k grows. Predict which one crosses below 1% at a smaller k, and roughly how far apart the two crossing points are."
+  question="With per-copy error 1/3, the Hoeffding tail bound exp(-k/18) first guarantees a majority-vote failure below 1% at $k = 83$ copies. At what $k$ does the exact failure probability first drop below 1%?"
   options={[
-    { label: "They cross at essentially the same k", value: "same" },
-    { label: "The exact probability crosses first, needing meaningfully fewer copies", value: "exact_first" },
-    { label: "The Hoeffding bound crosses first, since it's built to be conservative", value: "bound_first" },
+    { label: "Near $k = 17$", value: "k17" },
+    { label: "Near $k = 47$", value: "k47" },
+    { label: "Near $k = 79$", value: "k79" },
   ]}
-  correctValue="exact_first"
-  explanation="The exact binomial failure probability first drops to 1% at k=47 (about 0.90%). The Hoeffding bound doesn't cross 1% until k=83 (about 0.99% there). Both statements are correct: the true failure probability really is below 1% already at k=47, and the bound only guarantees that once k=83. The bound is loose, not wrong. This is the same gap between 'exact value' and 'certified bound' the adversary-method lesson draws for query complexity."
+  correctValue="k47"
+  explanation="The exact binomial failure probability first drops below 1% at $k = 47$ (about 0.90%). The Hoeffding bound doesn't cross 1% until $k = 83$ (about 0.99% there). The failure probability is already below 1% at $k = 47$, and the bound only guarantees it from $k = 83$. The bound is loose, and it is still correct."
 />
 
-## Driving the Gap Below One Percent
+Take the completeness side, where Merlin is honest and sends independent
+copies of the witness. In the worst case the theorem has to cover, each of
+the $k$ copies is wrong with probability $1/3$, and for odd $k$ the
+majority vote fails only if at least $(k+1)/2$ of them are wrong. That is
+a binomial tail that can be added up exactly.
 
-**How many independent witness copies does it take to drive the
-completeness/soundness gap below $1\%$, starting from the standard $2/3$
-vs. $1/3$ gap, and how does the exactly-computed answer compare to the
-Chernoff-Hoeffding bound's own answer to the same question?**
-
-Take the completeness side, where the amplification argument is fully
-rigorous (independent, honestly-sent witness copies): with $k$ independent
-copies and each copy wrong with probability exactly $1/3$ in the worst
-case the theorem needs to cover, the majority vote fails only if at least
-$(k+1)/2$ of the $k$ copies are wrong. That's an exact binomial tail,
-computed here rather than merely bounded, by `exactMajorityFailureProbability(k, 1/3)`:
-
-<BarChart
-  bars={qmaK.map((k, i) => ({
-    label: `k=${k}`,
-    value: qmaExactFailure[i],
-    highlight: k === qmaSmallestKBelow1Percent,
-  }))}
-  maxValue={qmaPerCopyError}
-  formatCaption={(v) => `${(v * 100).toFixed(2)}%`}
-  ariaLabel={`Exact majority-vote failure probability versus number of independent witness copies k, for k = ${qmaK.join(", ")}, each copy wrong with probability 1/3 in the worst case; bars are drawn against a fixed 1/3 scale, so each bar's height is the fraction of the un-amplified k=1 error that survives, and the highlighted bar at k=${qmaSmallestKBelow1Percent} is the first to fall below 1%`}
-/>
-
-The exact values, all reproduced by `exactMajorityFailureProbability`
-above: at $k=1$ the failure probability is exactly $1/3 \approx 33.3\%$
+At $k=1$ the failure probability is exactly $1/3 \approx 33.3\%$
 (no amplification yet). It falls to about $14.5\%$ at $k=9$, and the
-**smallest $k$ for which the exact failure probability first drops to
-$1\%$ or below is $k=47$**, where it equals about $0.90\%$
-(`qmaSmallestKBelow1Percent` and `qmaExactAtSmallestK`).
+**smallest odd $k$ for which it drops to $1\%$ or below is $k=47$**, where
+it is about $0.90\%$.
 
-Compare that to the loose-but-honest Hoeffding tail bound
-$\exp(-k/18)$ (one clean instance of the "Chernoff-bound-style argument"
-cited above, derived from Hoeffding's inequality with the gap
-$1/2 - 1/3 = 1/6$): at that same $k=47$, the bound only *guarantees*
-failure probability $\leq 7.3\%$ (`qmaHoeffdingAtSmallestK`), nowhere
-near $1\%$ yet. The bound doesn't cross $1\%$ until $k=83$
-(`qmaHoeffdingKBelow1Percent`), where $\exp(-83/18) \approx 0.99\%$
-(`qmaHoeffdingAtItsOwnThreshold`). Both statements are correct: the exact
-value really is below $1\%$ already at $k=47$, and the bound really is
-only *guaranteed* to be below $1\%$ once $k=83$. The bound is not tight,
-which is the caveat this platform's $\mathsf{BQP}$ amplification citation
-carries too: Chernoff-Hoeffding bounds *certify* exponential decay, they
-don't claim to pin down the sharpest possible constant in the exponent.
+Hoeffding's inequality, with the gap $1/2 - 1/3 = 1/6$, gives the tail
+bound $\exp(-k/18)$. At $k=47$ it only *guarantees* failure probability
+$\leq 7.35\%$, and it doesn't cross $1\%$ until $k=83$, where
+$\exp(-83/18) \approx 0.99\%$. The bound is correct and loose.
+Chernoff-Hoeffding bounds *certify* exponential decay, and they don't claim
+to pin down the sharpest possible constant in the exponent.
 
-## Watching the Gap Amplify
+## Exact failure probability and the Hoeffding bound
 
-<ParametricCurve
-  frames={qmaAmplificationCurveFrames}
-  xAxisLabel="witness copies k"
-  yAxisLabel="log₁₀(failure probability)"
-  ariaLabel="Log10 of failure probability versus number of independent witness copies k, showing two curves: the exact binomial majority-vote failure probability (computed from real combinatorics, per-copy error 1/3), and the looser Hoeffding tail bound exp(-k/18), both decreasing roughly linearly on the log scale as k grows from 1 to 51, with the exact curve consistently below (better than) the bound"
-/>
+<AmplificationCurves />
 
-Both curves are real arithmetic: the brand curve is
-`exactMajorityFailureProbability(k, 1/3)`, an exact binomial tail sum, and
-the muted curve is the closed-form Hoeffding bound $\exp(-k/18)$. Plotting
-$\log_{10}$ of each turns the exponential decay $2^{-\Omega(k)}$ into a
-straight line, the same log-axis trick the $\mathsf{BQP}$ lesson used for
-Grover's quadratic speedup: an exponentially decaying quantity looks like
-a flat, uninformative curve on a linear axis and a clean straight line
-once logged. Both lines trend downward at roughly the same order of slope,
-confirming both really are exponential in $k$; the exact curve sits
-strictly below the bound at every $k$ shown, showing how loose a valid
-Chernoff-Hoeffding certificate can be relative to the truth.
+On a logarithmic axis the exponential decay $2^{-\Omega(k)}$ shows up as a
+nearly straight line. Both curves fall at a similar rate, as exponentials in
+$k$ should, and the exact probability sits below the bound at every $k$.
 
-## Assuming a Witness Can Be Copied
+## Common mistakes
 
 <Callout type="mistake">
 **Assuming the witness copies for amplification can be reused, the way a
@@ -561,20 +449,20 @@ $w$ doesn't consume or disturb it. A quantum verifier cannot: the no-cloning
 theorem forbids producing $k$ independent copies of an unknown witness
 state from one copy, so the *parallel-repetition* procedure requires Merlin
 to send $k$ separate copies of $|\psi\rangle$ up front, a witness-size cost
-with no classical analogue. Note the limit of that statement: it indicts
-the procedure, not the class. Marriott and Watrous amplify the same gap
-from a single witness copy, so "no-cloning makes QMA amplification
-expensive" is false as a claim about $\mathsf{QMA}$ even though it is
-accurate as a claim about the naive scheme.
+with no classical analogue. That statement is about the procedure and not
+about the class. Marriott and Watrous amplify the same gap from a single
+witness copy, so "no-cloning makes QMA amplification expensive" is false
+as a claim about $\mathsf{QMA}$ even though it is accurate as a claim
+about the naive scheme.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Checking only the "intended" cheating witness instead of every possible
 quantum state.** $\mathsf{QMA}$'s soundness condition is a **universal**
 quantifier over every $p(n)$-qubit state Merlin might send for a NO
 instance, including exotic, fully entangled states with no resemblance to
 any "obvious" fake witness. Verifying that one plausible-looking bad
-witness fails is not a soundness proof; it's exactly the same error as
+witness fails is not a soundness proof; it's the same error as
 believing an $\mathsf{NP}$ verifier is sound because one wrong guess for
 $w$ gets rejected. This is also why amplifying the soundness side isn't a
 one-line application of the classical Chernoff bound: an adversarial
@@ -582,9 +470,9 @@ witness spanning all $k$ registers need not be a product state, so the $k$
 sub-verifications aren't automatically independent trials.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Using `exactMajorityFailureProbability`, find the smallest odd number of
+1. Using the exact binomial tail, find the smallest odd number of
    independent witness copies $k$ that drives the exact majority-vote
    failure probability (per-copy error exactly $1/3$) to $5\%$ or below.
 
@@ -593,14 +481,13 @@ sub-verifications aren't automatically independent trials.
 
    $k=23$.
 
-   The relevant stretch of the exact binomial tail, each value from
-   `exactMajorityFailureProbability(k, 1/3)`:
+   Near the crossing, the exact binomial tail sums are
 
    | $k$ | failure probability |
    |---|---|
    | $19$ | $0.0648$ |
    | $21$ | $0.0557$ |
-   | $23$ | $0.0481$ |
+   | $23$ | $0.0480$ |
    | $25$ | $0.0415$ |
 
    $k=21$ is still above $5\%$ and $k=23$ is the first odd value below
@@ -612,20 +499,16 @@ sub-verifications aren't automatically independent trials.
    The bound demands almost two and a half times as many witness copies
    as the truth requires, and every one of those copies is a full
    $p(n)$-qubit quantum state that Merlin has to send and Arthur has to
-   store. The gap is the same phenomenon the lesson computes at the $1\%$
-   level ($47$ exact against $83$ from the bound), and it is worth
-   internalizing as a general habit: **a Chernoff-Hoeffding bound
-   certifies exponential decay, it does not measure it.** When the
-   quantity being bounded is a resource someone has to pay for, compute
-   the exact tail.
+   store. At the $1\%$ level the same gap was $47$ exact against $83$ from
+   the bound. **A Chernoff-Hoeffding bound certifies exponential decay, it
+   does not measure it.** When the quantity being bounded is a resource
+   someone has to pay for, compute the exact tail.
 
-   **The wrong turn** is reading the exact answer as a correction to the
-   bound, as though Hoeffding were slightly wrong. It is not wrong; it is
-   an upper bound and it holds. Its job is to prove that *some* finite
-   $k$ suffices and that $k$ grows only linearly in $\log(1/\delta)$,
-   which is the asymptotic statement the amplification theorem needs. Its
-   job is not to be tight, and using it as a design number is asking a
-   proof technique to do an engineering calculation.
+   The exact answer does not correct the bound, which is an upper bound and
+   holds. The bound is there to prove that *some* finite $k$ suffices and
+   that $k$ grows only linearly in $\log(1/\delta)$, which is the
+   asymptotic statement the amplification theorem needs. As a design number
+   it is a poor choice, because it was never meant to be tight.
 
    </details>
 
@@ -643,8 +526,8 @@ sub-verifications aren't automatically independent trials.
    least $2/3$. On a NO instance, *every* state, without exception, is
    accepted with probability at most $1/3$.
 
-   That asymmetry is the entire content of "untrusted prover," and each
-   half fails differently when reversed.
+   That asymmetry is what "untrusted prover" means, and each half fails
+   differently when reversed.
 
    **Requiring every witness to work on YES instances makes the prover
    redundant.** If all states are accepted, then in particular
@@ -660,8 +543,7 @@ sub-verifications aren't automatically independent trials.
    because it is a promise about an adversary's best move, and
    a bound on an adversary's best move is a bound over all his moves.
 
-   **What the swap actually defines,** since it is worth being accurate
-   rather than dismissive. Read the two swapped conditions as statements
+   **What the swap defines.** Read the two swapped conditions as statements
    about $\min_\psi \Pr[\text{accept}]$: it is at least $2/3$ on YES
    instances and at most $1/3$ on NO instances. Flip the verifier's
    output bit and $\min_\psi\Pr[\text{accept}]$ becomes
@@ -671,26 +553,25 @@ sub-verifications aren't automatically independent trials.
    whether it equals $\mathsf{QMA}$ is open in the same way
    $\mathsf{NP}$ versus $\mathsf{coNP}$ is.
 
-   So the honest verdict is not that the swap is meaningless. It is that
-   the swap silently changes the subject. It stops being a model of "a
-   powerful, untrustworthy helper convinces a bounded verifier of a yes
-   answer" and becomes a model of the mirror-image question, about
-   convincing the verifier of a no answer. Those coincide in
+   So the swapped conditions are meaningful, and they change the subject.
+   In place of "a powerful, untrustworthy helper convinces a bounded
+   verifier of a yes answer" they model the mirror-image question, about
+   convincing the verifier of a no answer. The two coincide in
    $\mathsf{BQP}$, where the verifier can flip its own output, and they
-   are not known to coincide anywhere a witness is doing real work.
+   are not known to coincide where the witness is needed.
 
    </details>
 
 3. Explain, in your own words, why the *completeness* side of the
    amplification theorem is a direct application of the classical
-   Chernoff-Hoeffding bound, while the *soundness* side needs the more
-   careful, cited operator-level argument instead.
+   Chernoff-Hoeffding bound, while the *soundness* side needs a more
+   careful argument.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    Because on the completeness side we get to choose the witness, and we
-   choose one that makes the trials genuinely independent. On the
+   choose one that makes the trials independent. On the
    soundness side the witness is chosen against us, and a cheating prover
    is under no obligation to hand over anything independent.
 
@@ -702,49 +583,45 @@ sub-verifications aren't automatically independent trials.
    disjoint registers, the $k$ accept/reject outcomes are independent
    Bernoulli variables with success probability at least $2/3$.
    Chernoff-Hoeffding is a theorem about sums of independent bounded
-   random variables, and its hypothesis is literally satisfied. No
-   quantum mechanics enters the probability argument at all; the quantum
-   part finished when the product state was chosen.
+   random variables, and its hypothesis is satisfied. The probability
+   argument uses no quantum mechanics; that part ended when the product
+   state was chosen.
 
    **Soundness.** The quantifier is universal, so the claim has to hold
    for *every* state of the $k$ witness registers. A cheating Merlin can
    send a state entangled across all $k$ of them, and then the $k$
-   outcomes are not independent random variables. They are measurements
-   on a correlated system, so Chernoff-Hoeffding's one hypothesis fails
-   before the argument starts. It is not that the bound gives a weak
-   answer; it does not apply.
+   outcomes need not be independent random variables. They are
+   measurements on a correlated system, so the independence that
+   Chernoff-Hoeffding assumes is not there to be used directly.
 
-   Nor can the entanglement be argued away cheaply. The witness cannot be
-   cloned, so the verifier cannot manufacture independent copies. It
-   cannot be re-read after measurement, so the runs cannot be made
-   sequential and treated as fresh. And correlation is exactly the
-   resource that could, a priori, push a majority of accepts above what
-   $k$ independent biased coins would deliver.
+   **What replaces it.** Kitaev's argument is short. The runs act on
+   disjoint registers, so they commute and can be analyzed one at a time.
+   Whatever the earlier runs returned, the next register is left in some
+   state, and soundness says every state is accepted with probability at
+   most $1/3$. So each new run accepts with probability at most $1/3$
+   whatever came before, the number of accepts is no more likely to be
+   large than for $k$ independent coins of bias $1/3$, and the tail bound
+   goes through. The outcomes never needed to be independent; a bound on
+   each one given the others is enough.
 
-   **What replaces it.** The maximum acceptance probability over all
-   states is not an average, it is a supremum, and a supremum of
-   $\langle\psi|\Pi_{\text{acc}}|\psi\rangle$ over unit vectors is the
-   largest eigenvalue of $\Pi_{\text{acc}}$. So the right object is an
-   operator norm, and the Kitaev-Watrous argument bounds the top
-   eigenvalue of the $k$-fold verification's accepting operator directly.
-   That covers every input state in one stroke, entangled ones included,
-   without ever needing the outcomes to be independent. The conclusion is
-   the one the naive argument wanted, exponential decay in $k$, reached
-   by a tool that matches the shape of the statement.
+   In operator language: the maximum acceptance probability over all
+   states is a supremum of
+   $\langle\psi|\Pi_{\text{acc}}|\psi\rangle$ over unit vectors, which is
+   the largest eigenvalue of $\Pi_{\text{acc}}$, and the argument above
+   bounds that eigenvalue for the $k$-fold verification. It covers every
+   input state in one stroke, entangled ones included.
 
-   The moral generalizes past this theorem. **Completeness is about an
-   average over one chosen state; soundness is about a maximum over all
-   states.** Averages are the natural home of concentration inequalities
-   and maxima are the natural home of spectral bounds, and reaching for
-   the wrong one is the standard way a quantum proof-system argument goes
-   wrong.
+   The same holds past this theorem: **completeness is about one chosen
+   state, soundness about every state.** A concentration bound needs its
+   hypothesis checked for whatever the adversary might send, not only for
+   the convenient product state, and skipping that check is the standard
+   way a quantum proof-system argument goes wrong.
 
-   Worth knowing where the story ends up. Marriott and Watrous later
-   showed that $\mathsf{QMA}$ amplifies *without* asking Merlin for extra
-   copies at all, re-using a single witness register. That matters for
-   more than elegance: repetition-based amplification multiplies the
-   witness length by $k$, and witness length is the resource
-   $\mathsf{QMA}$'s definition is stingiest about.
+   Marriott and Watrous later showed that $\mathsf{QMA}$ amplifies
+   *without* asking Merlin for extra copies at all, re-using a single
+   witness register. Repetition multiplies the witness length by $k$, so
+   this saves the resource $\mathsf{QMA}$'s definition is stingiest
+   about.
 
    </details>
 
@@ -755,8 +632,8 @@ sub-verifications aren't automatically independent trials.
 - $\mathsf{QMA}$ is $\mathsf{NP}$'s quantum-verification analogue: YES
   instances have *some* poly-qubit witness accepted with probability
   $\geq 2/3$ (existential); NO instances have *every* possible witness
-  accepted with probability $\leq 1/3$ (universal). Quantifier direction
-  matters exactly as much here as in $\mathsf{NP}$'s own definition.
+  accepted with probability $\leq 1/3$ (universal). The direction of each
+  quantifier matters as much here as in $\mathsf{NP}$'s definition.
 - The $2/3$-vs-$1/3$ gap amplifies to any constant via $k$ independent
   witness copies and majority vote, and no-cloning makes Merlin send $k$
   separate copies, unlike a classical $\mathsf{NP}$ certificate,
@@ -774,11 +651,7 @@ sub-verifications aren't automatically independent trials.
   problems like the Local Hamiltonian problem, whose natural witness, a
   many-body ground state, has no known compact classical description.
 
-## QMA's Own Complete Problem
-
-<NextDiscovery>
-  [The Local Hamiltonian Problem](/lessons/apex/quantum-complexity-theory/the-local-hamiltonian-problem)
-  makes the ground-state intuition sketched above precise, and shows the
-  problem is $\mathsf{QMA}$-complete, the exact quantum analogue of a
-  Cook-Levin-style completeness theorem.
-</NextDiscovery>
+Next: [The Local Hamiltonian Problem](/lessons/apex/quantum-complexity-theory/the-local-hamiltonian-problem),
+which makes the ground-state intuition sketched above precise and shows the
+problem is $\mathsf{QMA}$-complete, the quantum analogue of the Cook-Levin
+theorem.

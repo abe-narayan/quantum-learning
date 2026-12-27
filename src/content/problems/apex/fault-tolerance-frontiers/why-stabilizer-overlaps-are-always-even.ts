@@ -18,7 +18,7 @@ export const whyStabilizerOverlapsAreAlwaysEven: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "The lesson verified that bulk X-stabilizer xB (q4,q5,q2,q7) and bulk Z-stabilizer zC (q6,q7,q4,q9) share exactly 2 qubits (q4,q7) and therefore commute. Stabilizers xE (q9,q10,q7,q12) and zD (q7,q8,q5,q10) also share exactly 2 qubits (q7,q10). Using the lattice's geometry (an X-stabilizer sits on a face, a Z-stabilizer sits on a vertex, and the qubits are the edges between them), explain why an X-stabilizer and a Z-stabilizer anywhere in the surface code can only ever share 0 or 2 qubits, never 1 or 3, so that every such pair is guaranteed to commute.",
+      "Surface Codes in Depth verified that bulk X-stabilizer $x_B$ ($q_4,q_5,q_2,q_7$) and bulk Z-stabilizer $z_C$ ($q_6,q_7,q_4,q_9$) share exactly 2 qubits ($q_4,q_7$) and therefore commute. Stabilizers $x_E$ ($q_9,q_{10},q_7,q_{12}$) and $z_D$ ($q_7,q_8,q_5,q_{10}$) also share exactly 2 qubits ($q_7,q_{10}$). Using the lattice's geometry (an X-stabilizer sits on a face, a Z-stabilizer sits on a vertex, and the qubits are the edges between them), explain why an X-stabilizer and a Z-stabilizer anywhere in the surface code can only ever share 0 or 2 qubits, never 1 or 3, so that every such pair is guaranteed to commute.",
     placeholder: "Think about the face's boundary as a closed loop drawn on the lattice. How many of that loop's edges can touch one specific vertex?",
   },
   answer: {
@@ -44,7 +44,7 @@ export const whyStabilizerOverlapsAreAlwaysEven: ConceptualProblem = {
       {
         phrases: ["even", "0 or 2", "zero or two", "even number", "two edges", "two qubits"],
         missingFeedback:
-          "You have described the geometry correctly. Now state the arithmetic conclusion it forces about how many qubits the two checks can share, and why that parity is what makes them commute.",
+          "The geometry only sets up the argument. The conclusion is arithmetic: state what it forces about how many qubits the two checks can share, and why that parity is what makes them commute.",
       },
     ],
     incorrectFeedback:
@@ -64,14 +64,14 @@ export const whyStabilizerOverlapsAreAlwaysEven: ConceptualProblem = {
       { description: "An X-stabilizer (face) is bounded by a closed loop of edges (its qubits); a Z-stabilizer (vertex) is the qubits (edges) meeting at one point." },
       { description: "If the vertex lies strictly inside or outside the face's boundary loop, none of the face's edges touch it: 0 shared qubits." },
       { description: "If the vertex lies exactly on the face's boundary, the closed loop must both enter and leave through it, using exactly 2 of the loop's edges there: 2 shared qubits." },
-      { description: "A count of exactly 1 would require the loop to have a loose end at that vertex, impossible for a closed boundary loop. So the overlap is always 0 or 2, both even, and by the binary dot-product commutation rule (Objective from CSS Codes and the General Stabilizer Formalism), X and Z always commute." },
-      { description: "The weight-3 boundary faces need one extra sentence, and they get the same answer. Their edge set is an open path rather than a closed loop, so it does have two loose ends, but a face is truncated precisely where the lattice runs out: the vertices those loose ends reach lie off the patch and carry no $Z$-stabilizer. Against every vertex that is a stabilizer, the path still enters and leaves, and the overlap is even. Checking the lesson's own patch confirms it: all 36 X/Z generator pairs overlap in 0 or 2 qubits." },
+      { description: "A count of exactly 1 would require the loop to have a loose end at that vertex, impossible for a closed boundary loop. So the overlap is always 0 or 2, both even, and by the binary dot-product commutation rule (proved in CSS Codes and the General Stabilizer Formalism), X and Z always commute." },
+      { description: "The weight-3 boundary faces need one extra sentence, and they get the same answer. Their edge set is an open path rather than a closed loop, so it does have two loose ends, but a face is truncated precisely where the lattice runs out: the vertices those loose ends reach lie off the patch and carry no $Z$-stabilizer. Against every vertex that is a stabilizer, the path still enters and leaves, and the overlap is even. Checking the lesson's own patch confirms it: all 36 $X/Z$ generator pairs overlap in 0 or 2 qubits." },
     ],
     finalAnswer: "0 or 2 shared qubits, always even, because a face's boundary is a closed loop that can only pass fully through a vertex (using 2 edges) or miss it (0 edges). It can never touch a vertex with a single loose end.",
   },
   explanation: {
     correctIdea: "The surface code's commutation guarantee is not a coincidence of the small patch checked by hand. It is forced by the topology of faces and vertices on any planar lattice, so it holds at every stabilizer pair, at every distance d.",
-    whyCorrect: "This is the geometric reason underneath the same algebraic fact CSS Codes and the General Stabilizer Formalism proved via the binary dot product g.h mod 2: here, 'g.h is even' becomes 'a closed loop meets a point an even number of times,' the topological version of the same statement.",
+    whyCorrect: "This is the geometric reason underneath the same algebraic fact CSS Codes and the General Stabilizer Formalism proved via the binary dot product $g\\cdot h\\bmod  2$: here, 'g·$h$ is even' becomes 'a closed loop meets a point an even number of times,' the topological version of the same statement.",
     whyWrong: ["Assuming the even-overlap property only holds for the specific bulk pairs checked by hand in the lesson misses that it's a structural guarantee of the vertex/face lattice geometry itself, true for every stabilizer pair including boundary (weight-3) ones."],
   },
 };

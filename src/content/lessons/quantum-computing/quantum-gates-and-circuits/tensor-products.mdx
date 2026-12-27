@@ -3,41 +3,16 @@ import { StateVector } from "@/lib/quantum/state";
 import { LazyTwoQubitExplorer } from "@/components/simulators/two-qubit-explorer/LazyTwoQubitExplorer";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { BarChart } from "@/components/visualizations/BarChart";
-import { stateVectorAmplitudeCount, stateVectorMemoryBytes } from "@/lib/quantum/simulationCost";
+import { StateMemoryPlot, TensorProductFigure } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-gates-and-circuits/tensor-products"
 );
 
-export const growthQubitCounts = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
-
-export const growthBars = growthQubitCounts.map((n) => {
-  const bytes = stateVectorMemoryBytes(n);
-  const readable =
-    bytes < 1e3
-      ? `${bytes} B`
-      : bytes < 1e6
-        ? `${(bytes / 1e3).toFixed(0)} kB`
-        : bytes < 1e9
-          ? `${(bytes / 1e6).toFixed(0)} MB`
-          : bytes < 1e12
-            ? `${(bytes / 1e9).toFixed(0)} GB`
-            : bytes < 1e15
-              ? `${(bytes / 1e12).toFixed(0)} TB`
-              : `${(bytes / 1e15).toFixed(0)} PB`;
-  return {
-    label: `${n}q`,
-    value: Math.log2(stateVectorAmplitudeCount(n)),
-    caption: readable,
-    highlight: n === 50,
-  };
-});
-
 export const lessonMeta = {
   title: "Tensor Products: Combining Qubits",
   description:
-    "How two qubits become a single four-amplitude system, the tensor product, derived rather than just defined.",
+    "How two qubits become a single four-amplitude system through the tensor product.",
   course: "quantum-gates-and-circuits",
   module: "tensor-products",
   order: 1,
@@ -46,8 +21,8 @@ export const lessonMeta = {
   prerequisites: ["quantum-computing/qubits-and-quantum-states/building-qubit-circuits"],
   objectives: [
     "Compute the tensor product of two qubit states from their amplitudes",
-    "Explain why an n-qubit system needs 2^n amplitudes, not 2n",
-    "State and use the qubit-ordering convention this platform follows",
+    "Explain why an $n$-qubit system needs $2^n$ amplitudes, not $2n$",
+    "State and use the qubit-ordering convention this course follows",
   ],
   related: [
     {
@@ -61,42 +36,47 @@ export const ketZeroOne = StateVector.zero(1).tensor(StateVector.basis(1, 1));
 export const ketOneZero = StateVector.basis(1, 1).tensor(StateVector.zero(1));
 
 <LessonHook eyebrow="Not the single-qubit thing, twice">
-Everything in the last course lived on one qubit's Bloch sphere. Real computation needs several qubits working together, and "several qubits" is not "the single-qubit thing, twice."
+Two bits tell you which one of $\{00,01,10,11\}$ a classical register is in. Two qubits can be in a superposition of all four at once, and writing that down takes four complex numbers.
 </LessonHook>
 
-## Four possibilities, held all at once
+## Why do two qubits need four amplitudes?
 
-A classical 2-bit register needs 2 bits to describe: which one of
-$\{00,01,10,11\}$ it is in. A quantum 2-qubit register has to describe a
-*superposition* over all four of those possibilities at once, which takes 4
-complex <Term id="amplitude">amplitudes</Term>, not 2. This lesson derives where that "4" comes from,
-and it does not stop at 4. By the end you will see why $n$ qubits need
-$2^n$ amplitudes, the one fact that makes quantum computers hard to
-simulate classically and (in later courses) part of why they can be
-powerful.
+The four come from the way single-qubit states combine, and the count does
+not stop there. Three qubits need 8, and $n$ qubits need $2^n$
+<Term id="amplitude">amplitudes</Term>, which is the reason direct simulation of a quantum
+computer becomes so expensive and (later courses show) part of why quantum
+computers can be powerful.
 
-## Two spheres, and what combining them should cost
+## Combining two qubits
 
-Think of two independent qubits as two independent Bloch spheres. Fully
-describing "where qubit A is" takes its own $(\theta,\varphi)$, and
+So far every state has lived on one qubit's Bloch sphere. Picture two
+independent qubits as two of those spheres. Fully describing "where qubit A
+is" takes its own $(\theta,\varphi)$, and
 "where qubit B is" takes another, independent, pair. Combining them
 shouldn't lose any of that information: whatever mathematical operation
 combines two qubit states needs to preserve both spheres' worth of detail
-*and* leave room for something classical bits could never do, correlation
-between them that isn't just "A's state" plus "B's state" separately. The
+*and* leave room for correlation between them that isn't just "A's state" plus "B's state" separately. The
 **<Term id="tensor-product">tensor product</Term>**, written $\otimes$, is that operation.
 
-## Every amplitude times every amplitude
+## The tensor product
 
-### Defining the tensor product
+### Definition
 
 For two single-qubit kets $|a\rangle = a_0|0\rangle + a_1|1\rangle$ and
 $|b\rangle = b_0|0\rangle+b_1|1\rangle$, their tensor product is the
 4-component vector:
 
+<EquationReveal terms={[
+  { id: "a", symbol: "$a_0, a_1$", gloss: "the amplitudes of qubit A on $|0\\rangle$ and $|1\\rangle$," },
+  { id: "b", symbol: "$b_0, b_1$", gloss: "the amplitudes of qubit B," },
+  { id: "ab", symbol: "$a_0b_1$", gloss: "the amplitude of $|01\\rangle$, with A on 0 and B on 1." },
+]}>
+
 $$
 |a\rangle \otimes |b\rangle = \begin{pmatrix}a_0\\a_1\end{pmatrix} \otimes \begin{pmatrix}b_0\\b_1\end{pmatrix} = \begin{pmatrix}a_0 b_0\\a_0 b_1\\a_1 b_0\\a_1 b_1\end{pmatrix}
 $$
+
+</EquationReveal>
 
 Every entry of the first vector multiplies every entry of the second.
 That is what makes the result 4-dimensional from two
@@ -104,51 +84,65 @@ That is what makes the result 4-dimensional from two
 "stacking" them ($2+2=4$ would give the wrong structure entirely; stacking
 loses the ability to represent correlations).
 
-### Basis states tensor by concatenating labels
+Set the two qubits below and follow the four amplitudes of the product. Its
+bars come in two pairs, and each pair is qubit B again, scaled by one
+amplitude of qubit A.
 
-Apply the definition to $|0\rangle=(1,0)$ and $|1\rangle=(0,1)$:
+<TensorProductFigure />
 
-$$
-|0\rangle \otimes |1\rangle = \begin{pmatrix}1\\0\end{pmatrix}\otimes\begin{pmatrix}0\\1\end{pmatrix} = \begin{pmatrix}1\cdot0\\1\cdot1\\0\cdot0\\0\cdot1\end{pmatrix} = \begin{pmatrix}0\\1\\0\\0\end{pmatrix} = |01\rangle
-$$
-
-The result is the <Term id="computational-basis">computational basis</Term> state whose label is the
-two input labels written side by side. This is a useful shorthand you'll
-lean on constantly: $|i\rangle\otimes|j\rangle = |ij\rangle$, and you
-rarely need to write out the column-vector arithmetic by hand once you
-trust this rule.
+### Tensor products of basis states
 
 <PredictBeforeReveal
-  question="Is |0⟩⊗|1⟩ the same state as |1⟩⊗|0⟩?"
+  question="Is $|0\rangle\otimes|1\rangle$ the same state as $|1\rangle\otimes|0\rangle$?"
   options={[
     { label: "Yes, tensor multiplication doesn't care about order", value: "same" },
     { label: "No, they're different states", value: "different" },
     { label: "They're the same up to normalization", value: "normalization" },
   ]}
   correctValue="different"
-  explanation="Computing both directly: |0⟩⊗|1⟩ = |01⟩ = (0,1,0,0) and |1⟩⊗|0⟩ = |10⟩ = (0,0,1,0). Neither the labels nor the underlying column vectors match. The tensor product is order-sensitive because it tracks which qubit each factor belongs to, the same way the classical strings '01' and '10' are different strings."
+  explanation="Directly, $|0\rangle\otimes|1\rangle = |01\rangle = (0,1,0,0)$, while $|1\rangle\otimes|0\rangle = |10\rangle = (0,0,1,0)$. Neither the labels nor the underlying column vectors match. The tensor product is order-sensitive because it tracks which qubit each factor belongs to, the same way the classical strings '01' and '10' are different strings."
 />
 
-<QuantumStateDisplay state={ketZeroOne} label="|0⟩ ⊗ |1⟩" />
-<QuantumStateDisplay state={ketOneZero} label="|1⟩ ⊗ |0⟩" />
+Apply the definition to $|0\rangle=(1,0)$ and $|1\rangle=(0,1)$:
 
-These are different states, confirming the prediction above: $|0\rangle\otimes|1\rangle$
-and $|1\rangle\otimes|0\rangle$ are as distinct as the classical strings
-"01" and "10".
+$$
+\begin{aligned}
+|0\rangle \otimes |1\rangle &= \begin{pmatrix}1\\0\end{pmatrix}\otimes\begin{pmatrix}0\\1\end{pmatrix} = \begin{pmatrix}1\cdot0\\1\cdot1\\0\cdot0\\0\cdot1\end{pmatrix} \\
+&= \begin{pmatrix}0\\1\\0\\0\end{pmatrix} = |01\rangle
+\end{aligned}
+$$
+
+The result is the <Term id="computational-basis">computational basis</Term> state whose label is the
+two input labels written side by side. You'll use this shorthand
+constantly: $|i\rangle\otimes|j\rangle = |ij\rangle$, and you
+rarely need to write out the column-vector arithmetic by hand once you
+trust this rule.
+
+<div className="not-prose my-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+  <QuantumStateDisplay state={ketZeroOne} name="$|0\rangle\otimes|1\rangle$" />
+  <QuantumStateDisplay state={ketOneZero} name="$|1\rangle\otimes|0\rangle$" />
+</div>
+
+$|0\rangle\otimes|1\rangle$ and $|1\rangle\otimes|0\rangle$ are as different
+as the classical strings "01" and "10".
 
 ### Combining superpositions: cross terms
 
-The tensor product is *bilinear*, it distributes over addition in each
-argument, so combining two states that are each already superpositions
-produces every pairwise cross term:
+The tensor product is *bilinear* (it distributes over addition in each
+argument), and combining two states that are already superpositions produces
+every pairwise cross term:
 
 $$
-(\alpha|0\rangle+\beta|1\rangle)\otimes(\gamma|0\rangle+\delta|1\rangle) = \alpha\gamma|00\rangle + \alpha\delta|01\rangle + \beta\gamma|10\rangle + \beta\delta|11\rangle
+\begin{aligned}
+&(\alpha|0\rangle+\beta|1\rangle)\otimes(\gamma|0\rangle+\delta|1\rangle) \\
+&\quad= \alpha\gamma|00\rangle + \alpha\delta|01\rangle \\
+&\qquad+ \beta\gamma|10\rangle + \beta\delta|11\rangle
+\end{aligned}
 $$
 
 All four terms are generally nonzero even if you started with two
-"simple" single-qubit superpositions. This is the mechanism, not yet the
-full story, behind why multi-qubit states can look complicated fast.
+"simple" single-qubit superpositions. This is part of why multi-qubit states
+get complicated fast, though not the whole story.
 
 ### Normalization survives tensoring
 
@@ -158,7 +152,11 @@ automatically normalized too? Compute its norm using the inner product
 from Dirac Notation:
 
 $$
-\langle a\otimes b|a\otimes b\rangle = \sum_{i,j}|a_ib_j|^2 = \left(\sum_i|a_i|^2\right)\left(\sum_j|b_j|^2\right) = \langle a|a\rangle\langle b|b\rangle = 1\cdot1 = 1
+\begin{aligned}
+\langle a\otimes b|a\otimes b\rangle &= \sum_{i,j}|a_ib_j|^2 \\
+&= \left(\sum_i|a_i|^2\right)\left(\sum_j|b_j|^2\right) \\
+&= \langle a|a\rangle\langle b|b\rangle = 1\cdot1 = 1
+\end{aligned}
 $$
 
 Yes. Tensoring two normalized states always gives a normalized state, so
@@ -171,23 +169,16 @@ Tensoring $n$ single qubits together gives a $2^n$-dimensional state
 vector: each additional qubit *doubles* the dimension rather than adding a
 fixed amount to it. Three qubits need 8 amplitudes, ten need 1024.
 
-Doubling is easy to say and hard to feel, so here is what it costs in
-memory. The bars plot $\log_2$ of the amplitude count at evenly spaced
-qubit counts (5, 10, 15, ..., 50), so a straight line means exponential
-growth, and the caption on each bar is the storage a double-precision
-state vector would need, computed by the same `stateVectorMemoryBytes`
-the platform's simulator-cost problems use.
+Memory shows what that doubling costs. A double-precision state vector needs
+$16\cdot 2^n$ bytes for $n$ qubits. On a logarithmic axis, where equal steps
+are equal factors, that is a straight line.
 
-<BarChart
-  bars={growthBars}
-  maxValue={50}
-  ariaLabel="Log-base-2 of the state vector size at ten evenly spaced qubit counts, 5 through 50 in steps of 5, rising in equal increments so the bar tops form a straight line, with each bar captioned by the memory a double-precision state vector would need: 512 bytes at five qubits, 17 megabytes at twenty, 17 gigabytes at thirty, 18 terabytes at forty, and 18 petabytes at fifty."
-/>
+<StateMemoryPlot />
 
-Each bar is exactly five units taller than the one before it, so the tops
-form a straight line: that is the point, since the cost is exponential in
-the qubit count, with no bend anywhere to grow out of. Thirty qubits fit
-in a large workstation's memory. Forty need a serious cluster. Fifty need
+Ten more qubits multiply the memory by $2^{10}$, a little over a thousand.
+The cost is exponential in the qubit count all the way up,
+with no bend where it eases off. Thirty qubits fit in a large workstation's
+memory. Forty need a serious cluster. Fifty need
 about 18 petabytes, and nobody has found a general way around that. This is
 why "just simulate it classically" stops being an answer at a few dozen
 qubits. The same $2^n$ is the raw resource multi-qubit algorithms will
@@ -196,29 +187,27 @@ later try to exploit.
 One convention needs to be fixed and used consistently everywhere from
 here on: **qubit 0 is the leftmost (most significant) label in a
 multi-qubit ket.** For three qubits, $|q_0q_1q_2\rangle$, so
-$|100\rangle$ has qubit 0 equal to 1 and qubits 1, 2 equal to 0. This
-matches how the simulator engine indexes qubits, and it's the convention
-every lesson, test, and future circuit diagram on this platform will use.
+$|100\rangle$ has qubit 0 equal to 1 and qubits 1, 2 equal to 0. The circuit
+diagrams and the two-qubit simulator number qubits the same way.
 
-## Another postulate, not a consequence
+## The composite-system postulate
 
 That composite systems are described by the tensor product of their
 parts' state spaces is itself a postulate of quantum mechanics, not
 something derivable from the single-qubit postulates you already know.
 It's an experimentally confirmed fact about how nature composes systems,
-and everything about multi-qubit computing follows from taking it
-seriously, including a consequence the next lesson is built entirely
-around: **not every vector in this combined space can be written as a
+and everything about multi-qubit computing follows from it, including a
+consequence that [Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors) is about: **not every vector in this combined space can be written as a
 tensor product of two single-qubit states.**
 
-<InteractiveSection title="Two orderings, one expansion" description="Try it yourself. Use Initialize to jump straight to |01⟩ and |10⟩ and confirm they're different states with different probability rows. Then use Apply a gate to build a superposition on each qubit independently (H on q0, then H on q1) and watch all four cross terms from this lesson's bilinear expansion appear in the state table at once.">
-  <LazyTwoQubitExplorer />
+<InteractiveSection title="Factor order and the four cross terms" description="Apply X to qubit 1 to reach $|01\rangle$, then Reset and X to qubit 0 to reach $|10\rangle$. The two states put their probability in different cells. Then Reset and apply H to each qubit, and all four cross terms of the bilinear expansion appear at once.">
+  <LazyTwoQubitExplorer start="zero" />
 </InteractiveSection>
 
-## Tensoring plus with minus
+## Worked example: |+⟩ ⊗ |−⟩
 
 **Compute $|+\rangle \otimes |-\rangle$**, where
-$|\pm\rangle=\frac{1}{\sqrt2}(|0\rangle\pm|1\rangle)$.
+$|{\pm}\rangle=\frac{1}{\sqrt2}(|0\rangle\pm|1\rangle)$.
 
 Using the bilinear expansion with $\alpha=\beta=\gamma=\frac{1}{\sqrt2}$,
 $\delta=-\frac{1}{\sqrt2}$:
@@ -233,23 +222,23 @@ and $|-\rangle$ are each individually 50/50 in the computational basis,
 and the qubits here are independent: nothing in this construction has
 correlated them.
 
-## Multiply amplitudes, not probabilities
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Multiplying probabilities instead of amplitudes.** It's tempting to
 combine "50% this, 50% that" intuitively and skip the amplitude algebra,
 but relative *phases* between terms only show up correctly if you
 multiply amplitudes first and take $|\cdot|^2$ afterward, not the other
-way around. This matters enormously once gates introduce phases.
+way around. This makes a big difference once gates introduce phases.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Getting the factor order backwards.** $|0\rangle\otimes|1\rangle=|01\rangle$
 is not the same state as $|1\rangle\otimes|0\rangle=|10\rangle$. Always
 track which ket is qubit 0.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $|1\rangle\otimes|+\rangle$ explicitly as a 4-component vector.
    Then compute $|+\rangle\otimes|1\rangle$ the same way. Which components
@@ -263,37 +252,45 @@ track which ket is qubit 0.
    times every entry of the second:
 
    $$
-   |1\rangle\otimes|+\rangle = \begin{pmatrix}0\\1\end{pmatrix}\otimes\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}0\cdot1\\0\cdot1\\1\cdot1\\1\cdot1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}0\\0\\1\\1\end{pmatrix} = \frac{|10\rangle+|11\rangle}{\sqrt2}
+   \begin{aligned}
+   |1\rangle\otimes|+\rangle &= \begin{pmatrix}0\\1\end{pmatrix}\otimes\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} \\
+   &= \frac{1}{\sqrt2}\begin{pmatrix}0\cdot1\\0\cdot1\\1\cdot1\\1\cdot1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}0\\0\\1\\1\end{pmatrix} \\
+   &= \frac{|10\rangle+|11\rangle}{\sqrt2}
+   \end{aligned}
    $$
 
    $$
-   |+\rangle\otimes|1\rangle = \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}\otimes\begin{pmatrix}0\\1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\cdot0\\1\cdot1\\1\cdot0\\1\cdot1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}0\\1\\0\\1\end{pmatrix} = \frac{|01\rangle+|11\rangle}{\sqrt2}
+   \begin{aligned}
+   |+\rangle\otimes|1\rangle &= \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}\otimes\begin{pmatrix}0\\1\end{pmatrix} \\
+   &= \frac{1}{\sqrt2}\begin{pmatrix}1\cdot0\\1\cdot1\\1\cdot0\\1\cdot1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}0\\1\\0\\1\end{pmatrix} \\
+   &= \frac{|01\rangle+|11\rangle}{\sqrt2}
+   \end{aligned}
    $$
 
    The two vectors agree in slot 1 (the $|00\rangle$ amplitude, zero in
    both) and in slot 4 (the $|11\rangle$ amplitude, $1/\sqrt2$ in both).
    They disagree in slots 2 and 3: the first state puts its second
    $1/\sqrt2$ on $|10\rangle$, the second puts it on $|01\rangle$. Two of
-   four components differ, which is enough to make them orthogonal states,
-   not merely differently written ones.
+   four components differ, which is enough to make them different states.
 
-   The measurement question is where the difference stops being
-   bookkeeping. In $|1\rangle\otimes|+\rangle$ every surviving term starts
+   Measurement shows the difference. In $|1\rangle\otimes|+\rangle$ every
+   surviving term starts
    with the label 1, so measuring qubit 0 returns 1 with probability
    $\tfrac12+\tfrac12 = 1$, a certainty. In $|+\rangle\otimes|1\rangle$ the
    surviving labels are $01$ and $11$, so qubit 0 comes out 0 half the time
    and 1 half the time. The certain qubit and the coin-flip qubit have
-   traded places, exactly as the written order says they should.
+   traded places, as the written order says they should.
 
-   The wrong turn is treating $\otimes$ like ordinary multiplication and
-   assuming it commutes, which it does not. What makes this seductive is
-   that both states really do contain "one definite qubit and one
-   $|+\rangle$ qubit", so they feel like the same physical situation
-   described in either order. They are not: the labels record *which
-   physical wire* is which, and a laboratory that measures wire 0 gets a
-   guaranteed 1 in one case and a fair coin in the other. If you ever need
-   to convert between them, that takes a real operation, the SWAP gate, and
-   SWAP costs three CNOTs.
+   It's a mistake to treat $\otimes$ like ordinary multiplication, because it
+   does not commute. The slip is easy to make, since both states contain "one
+   definite qubit and one $|+\rangle$ qubit" and feel like the same physical
+   situation described in either order. The labels record *which physical
+   wire* is which, and a laboratory that measures wire 0 gets a guaranteed 1
+   in one case and a fair coin in the other. Because both
+   factors here are known, one single-qubit gate on each wire converts one
+   state into the other ($HX$ on qubit 0 and $XH$ on qubit 1). Exchanging
+   the states of two wires whatever they are takes a two-qubit
+   operation, the SWAP gate, and SWAP costs three CNOTs.
 
    </details>
 
@@ -304,24 +301,26 @@ track which ket is qubit 0.
    <summary>Answer</summary>
 
    $$
-   |{+i}\rangle\otimes|0\rangle = \frac{1}{\sqrt2}\begin{pmatrix}1\\i\end{pmatrix}\otimes\begin{pmatrix}1\\0\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\cdot1\\1\cdot0\\i\cdot1\\i\cdot0\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\\0\\i\\0\end{pmatrix} = \frac{|00\rangle + i|10\rangle}{\sqrt2}
+   \begin{aligned}
+   |{+i}\rangle\otimes|0\rangle &= \frac{1}{\sqrt2}\begin{pmatrix}1\\i\end{pmatrix}\otimes\begin{pmatrix}1\\0\end{pmatrix} \\
+   &= \frac{1}{\sqrt2}\begin{pmatrix}1\cdot1\\1\cdot0\\i\cdot1\\i\cdot0\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\\0\\i\\0\end{pmatrix} \\
+   &= \frac{|00\rangle + i|10\rangle}{\sqrt2}
+   \end{aligned}
    $$
 
-   Normalization survives, as the lesson proved it must:
+   The state is still normalized, as it must be:
    $\left|\tfrac{1}{\sqrt2}\right|^2 + \left|\tfrac{i}{\sqrt2}\right|^2 = \tfrac12+\tfrac12 = 1$.
    The four measurement probabilities are $\tfrac12, 0, \tfrac12, 0$.
 
-   The slot the $i$ lands in is the whole exercise. It comes from qubit
-   0's $|1\rangle$ amplitude, and qubit 1 is definitely $|0\rangle$, so the
-   basis label is qubit 0's digit followed by qubit 1's digit: $10$, not
-   $01$. Writing $i|01\rangle$ is the standard slip, and it is seductive
-   because $|{+i}\rangle$ is written first while its interesting amplitude
-   sits second, so the eye wants to pair "second thing" with "second
-   digit". Concatenate labels instead of counting positions and the
-   ambiguity disappears.
+   Check which slot the $i$ lands in. It comes from qubit 0's $|1\rangle$
+   amplitude, and qubit 1 is definitely $|0\rangle$, which makes the basis
+   label qubit 0's digit followed by qubit 1's digit: $10$, not $01$. Writing
+   $i|01\rangle$ is the usual slip. $|{+i}\rangle$ is written first while its
+   interesting amplitude sits second, which tempts you to pair "second thing"
+   with "second digit". If you concatenate labels instead of counting
+   positions, the ambiguity disappears.
 
-   One more thing worth noticing: that $i$ is not a global phase you may
-   discard. It is a *relative* phase between the $|00\rangle$ and
+   The $i$ is not a global phase you may discard. It is a *relative* phase between the $|00\rangle$ and
    $|10\rangle$ branches, and it is what distinguishes this state from
    $|+\rangle\otimes|0\rangle$, which has the same four probabilities. A
    computational-basis measurement cannot tell the two apart; putting an
@@ -337,7 +336,7 @@ track which ket is qubit 0.
 
    $2^5 = 32$ amplitudes for 5 qubits, and $2^{20} = 1{,}048{,}576$ for 20.
 
-   The trap is $2n$: 10 and 40. That answer counts the amplitudes needed to
+   The tempting wrong answer is $2n$, giving 10 and 40. That answer counts the amplitudes needed to
    describe each qubit *separately*, two per qubit, and it is the right
    count for a product state. It is the wrong count for a general state,
    because the general state also has to carry every correlation between
@@ -346,14 +345,14 @@ track which ket is qubit 0.
    which is what the tensor product's "every entry times every entry" rule
    does.
 
-   Attaching a unit to the numbers makes the difference concrete. Stored in
-   double-precision complex numbers, 16 bytes each, the 5-qubit vector is
+   In bytes the difference is easier to picture. Stored in double-precision
+   complex numbers, 16 bytes each, the 5-qubit vector is
    $32 \times 16 = 512$ bytes, small enough to sit in a CPU's registers and
    caches. The 20-qubit vector is $1{,}048{,}576 \times 16 = 16{,}777{,}216$
-   bytes, about 17 MB, still ordinary but now a real array in memory. Add
-   another 20 qubits and the same formula gives about 18 TB. The bar chart
-   above plots exactly this, and the straight line of bar tops is the point:
-   the cost has no bend anywhere to grow out of.
+   bytes, about 17 MB, still ordinary but now a large array in memory. Add
+   another 20 qubits and the same formula gives about 18 TB. The 20 and 40
+   qubit values are two of the points on the straight line in the memory plot
+   above.
 
    </details>
 
@@ -365,37 +364,64 @@ track which ket is qubit 0.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   First write the state as a column vector. From the lesson's worked
-   expansion, $|0\rangle\otimes|1\rangle = (0,1,0,0)^\mathsf{T} = |01\rangle$.
+   First write the state as a column vector. From the worked expansion
+   above, $|0\rangle\otimes|1\rangle = (0,1,0,0)^\mathsf{T} = |01\rangle$.
    The two bras are the conjugate transposes of the corresponding basis
    columns, $\langle 01| = (0,1,0,0)$ and $\langle 00| = (1,0,0,0)$, with
    conjugation doing nothing here because every entry is real.
 
    $$
-   \langle 01|(|0\rangle\otimes|1\rangle) = (0,1,0,0)\begin{pmatrix}0\\1\\0\\0\end{pmatrix} = 0\cdot0 + 1\cdot1 + 0\cdot0 + 0\cdot0 = 1
+   \begin{aligned}
+   &\langle 01|(|0\rangle\otimes|1\rangle) \\
+   &\quad= (0,1,0,0)\begin{pmatrix}0\\1\\0\\0\end{pmatrix} \\
+   &\quad= 0\cdot0 + 1\cdot1 + 0\cdot0 + 0\cdot0 = 1
+   \end{aligned}
    $$
 
    $$
-   \langle 00|(|0\rangle\otimes|1\rangle) = (1,0,0,0)\begin{pmatrix}0\\1\\0\\0\end{pmatrix} = 1\cdot0 + 0\cdot1 + 0\cdot0 + 0\cdot0 = 0
+   \begin{aligned}
+   &\langle 00|(|0\rangle\otimes|1\rangle) \\
+   &\quad= (1,0,0,0)\begin{pmatrix}0\\1\\0\\0\end{pmatrix} \\
+   &\quad= 1\cdot0 + 0\cdot1 + 0\cdot0 + 0\cdot0 = 0
+   \end{aligned}
    $$
 
    Only one product term is ever nonzero, because a basis bra picks out one
-   slot of the column and discards the rest. That is the general fact these
-   two calculations are instances of: the four two-qubit computational
-   basis states are orthonormal, $\langle ij|kl\rangle = \delta_{ik}\delta_{jl}$,
+   slot of the column and discards the rest. Both calculations are instances
+   of a general fact: the four two-qubit computational basis states are
+   orthonormal, $\langle ij|kl\rangle = \delta_{ik}\delta_{jl}$,
    which is why $|\langle ij|\psi\rangle|^2$ is a probability and
    why the four probabilities sum to 1.
 
-   Two habits go wrong here. The first is reading $\langle 01|$ as somehow
+   Watch two things here. The first is reading $\langle 01|$ as somehow
    "the state $|01\rangle$ again" and expecting the answer to be a vector.
    A bra times a ket is a *number*, an overlap; a ket times a bra would be a
    $4\times4$ matrix. The second is forgetting the complex conjugate in the
-   bra. It costs nothing on this example and everything on the previous
-   question's state: $\langle {+i}0|({+i}\otimes 0)$ comes out to
+   bra. It makes no difference in this example and all the difference for
+   the state in question 2: $\langle {+i}0|({+i}\otimes 0)$ comes out to
    $\overline{(1/\sqrt2)}\cdot(1/\sqrt2) + \overline{(i/\sqrt2)}\cdot(i/\sqrt2) = \tfrac12+\tfrac12 = 1$
    only because the conjugate turns $i \cdot i$ into $(-i)\cdot i = +1$.
    Without it you would get $\tfrac12 - \tfrac12 = 0$ and conclude that a
    perfectly good normalized state has zero length.
+
+   </details>
+
+5. A 20-qubit state vector has about a million amplitudes. Does a 20-qubit
+   computer need a million operations to start in $|0\cdots0\rangle$, and does
+   measuring every qubit give a million numbers?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   No to both. Preparing $|0\rangle^{\otimes 20}$ takes 20 resets, one per
+   qubit, and measuring every qubit returns 20 bits. A 20-bit register also has
+   $2^{20}$ possible settings. The difference is that the qubit state can give
+   all of them an amplitude at once.
+
+   The million numbers are what a classical computer has to store to simulate
+   that state amplitude by amplitude. The quantum hardware never writes them
+   down, which is why building 1000 qubits does not require storing $2^{1000}$
+   numbers.
 
    </details>
 
@@ -407,16 +433,9 @@ track which ket is qubit 0.
   every amplitude of $|b\rangle$; basis states tensor by concatenating
   labels, $|i\rangle\otimes|j\rangle=|ij\rangle$.
 - Tensoring two normalized states always yields a normalized state.
-- $n$ qubits need $2^n$ amplitudes: exponential growth is structural, not
-  incidental.
-- Qubit 0 is the leftmost label in a multi-qubit ket, everywhere on this
-  platform.
+- $n$ qubits need $2^n$ amplitudes. The exponential growth is built into the
+  tensor product.
+- Qubit 0 is the leftmost label in a multi-qubit ket, everywhere in this course.
 
-## Is every state reachable this way?
-
-<NextDiscovery>
-Up next, [Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors) asks the sharper question
-this lesson set up: is every valid multi-qubit state *reachable*
-as a tensor product of single-qubit states? The answer is no, and the
-states that aren't are the entangled ones.
-</NextDiscovery>
+Not every multi-qubit state is a tensor product of single-qubit states, and the
+ones that aren't are the entangled ones.

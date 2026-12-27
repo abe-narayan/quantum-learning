@@ -1,9 +1,11 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { TheoremNote } from "@/components/mdx/TheoremBox";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { StateVector } from "@/lib/quantum/state";
 import { PAULI_Y } from "@/lib/quantum/gates";
+import { WernerThresholds } from "@/components/visualizations/lazy";
 import { pureStateDensityMatrix, convexCombination, maximallyMixedState, eigenvaluesHermitian2x2, purity } from "@/lib/quantum/densityMatrix";
 
 export const practiceProblems = getProblemMetaForLesson(
@@ -13,34 +15,32 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Relative Entropy and Mixed-State Entanglement",
   description:
-    "Quantum relative entropy, proved non-negative via Klein's inequality, then the general mixed-state Wootters concurrence formula, previously named and left uncomputed, built here and evaluated explicitly on a state that is actually mixed, not pure in disguise.",
+    "A distance-like measure between states, and the concurrence of a two-qubit state that is mixed.",
   course: "quantum-information-theory",
   module: "relative-entropy-and-mixed-state-entanglement",
   order: 5,
   difficulty: "master",
-  estimatedMinutes: 30,
+  estimatedMinutes: 40,
   prerequisites: [
     "quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure",
     "quantum-mastery/quantum-information-theory/trace-distance-and-fidelity",
   ],
   objectives: [
     "Define quantum relative entropy and prove its non-negativity via Klein's inequality",
-    "State the general (mixed-state) Wootters concurrence formula and prove it reduces to the platform's existing pure-state formula",
-    "Compute the Wootters concurrence exactly for a properly mixed two-qubit state, using this platform's own eigensolver",
+    "State the general (mixed-state) Wootters concurrence formula and prove it reduces to the pure-state formula",
+    "Compute the Wootters concurrence exactly for a properly mixed two-qubit state, using only the closed-form $2\\times2$ eigenvalue formula",
   ],
   related: [
     {
       slug: "quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure",
-      note: "That lesson names the general mixed-state formula and explicitly refuses to implement it; this is the lesson that closes the gap.",
+      note: "That lesson states the general mixed-state formula without computing it. Here it is computed.",
+    },
+    {
+      slug: "quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states",
+      note: "The pure-state entanglement measure that this lesson generalizes to mixed states.",
     },
   ],
 };
-
-export const rhoBiased = new Matrix([
-  [new Complex(0.9), Complex.ZERO],
-  [Complex.ZERO, new Complex(0.1)],
-]);
-export const sigmaMaxMixed = maximallyMixedState(2);
 
 export const relativeEntropyDiagonal = (p, q) => {
   return p.reduce((sum, pi, i) => sum + (pi > 1e-12 ? pi * Math.log2(pi / q[i]) : 0), 0);
@@ -102,64 +102,49 @@ export const wernerConcurrenceAt = (pv) => {
 export const wernerPValues = Array.from({ length: 41 }, (_, i) => i / 40);
 export const wernerEngineConcurrence = wernerPValues.map((pv) => wernerConcurrenceAt(pv));
 export const wernerClosedForm = wernerPValues.map((pv) => Math.max(0, (3 * pv - 1) / 2));
-export const wernerConcurrenceMaxGap = Math.max(
-  ...wernerPValues.map((_, i) => Math.abs(wernerEngineConcurrence[i] - wernerClosedForm[i]))
-);
 
 export const concurrenceFrames = [
   {
     paramLabel: "",
     series: [
       {
-        label: "C(p) computed from the engine's own R matrix at each p",
-        color: "brand",
-        points: wernerPValues.map((pv, i) => ({ x: pv, y: wernerEngineConcurrence[i] })),
+        label: "from the R matrix",
+        mode: "points",
+        points: wernerPValues.map((pv, i) => ({ x: pv, y: wernerEngineConcurrence[i] })).filter((_, i) => i % 4 === 0),
       },
       {
-        label: "closed form max(0, (3p-1)/2)",
-        color: "muted",
+        label: "closed form max(0, (3p−1)/2)",
         points: wernerPValues.map((pv, i) => ({ x: pv, y: wernerClosedForm[i] })),
       },
     ],
   },
 ];
 
-<LessonHook eyebrow="A gap left open on purpose">
-  A pure-state entanglement formula that refuses to run on a
-  mixed state poses a question this lesson answers head-on, not a
-  limitation to quietly work around.
+<LessonHook>
+  Mix the two-qubit singlet with pure noise, 70 parts to 30. Is the result
+  still entangled? The pure-state formula $C=2|ad-bc|$ can't say, because a
+  mixed state has no amplitudes $a,b,c,d$.
 </LessonHook>
 
-## When Purity Stops Measuring Entanglement
+## How is the entanglement of a mixed state measured?
 
-Concurrence: A Two-Qubit Entanglement Measure computed a real
-entanglement measure for pure states and then stopped, naming the
-general mixed-state Wootters concurrence formula explicitly and refusing
-to implement it: it needs eigenvalues of a **non-Hermitian** matrix
-product, which this platform's closed-form $2\times2$-Hermitian-only
-eigensolver cannot handle in general. This lesson builds the general
-formula properly, and finds one properly mixed, structurally special
-case where this platform's *existing* eigensolver, unchanged, is
-still exactly enough to compute it.
+Concurrence: A Two-Qubit Entanglement Measure computed entanglement for pure
+states and named the general mixed-state Wootters formula without
+implementing it, because that formula needs the eigenvalues of a
+**non-Hermitian** matrix product, which the closed-form $2\times2$ Hermitian
+eigenvalue formula can't handle in general. For the Werner state worked out
+below, the matrix has a special structure and the closed-form formula is still
+enough.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/3/3d/NIST_Physicists_Boost_Entanglement_of_Atom_Pairs_%285940505535%29.jpg"
-  alt="NIST researchers illuminating trapped beryllium ion pairs with ultraviolet laser pulses during an experiment to purify and boost entanglement between them"
-  caption="This NIST experiment purifies entanglement out of noisy, mixed pairs of trapped ions. That is the physical version of this lesson's question: how much entanglement survives once a state is no longer pure, and how do you extract or quantify it."
-  credit="Bill Pietsch / NIST"
-  creditUrl="https://commons.wikimedia.org/wiki/File:NIST_Physicists_Boost_Entanglement_of_Atom_Pairs_(5940505535).jpg"
-  license="Public domain (U.S. federal government work)"
-/>
-
-## Klein's Inequality, Concurrence, and Peres-Horodecki
+## Klein's inequality, concurrence, and Peres-Horodecki
 
 ### Quantum relative entropy
 
 <EquationReveal
   terms={[
-    { id: "Srel", symbol: "S(ρ‖σ)", gloss: "Quantum relative entropy, a measure of how costly it is to mistake σ for the true state ρ." },
-    { id: "rho", symbol: "ρ", gloss: "The true state." },
-    { id: "sigma", symbol: "σ", gloss: "The (possibly wrong) reference state being compared against." },
+    { id: "Srel", symbol: "$S(\\rho\\|\\sigma)$", gloss: "quantum relative entropy, a measure of how costly it is to mistake $\\sigma$ for the true state $\\rho$," },
+    { id: "rho", symbol: "$\\rho$", gloss: "the true state," },
+    { id: "sigma", symbol: "$\\sigma$", gloss: "the (possibly wrong) reference state being compared against." },
   ]}
 >
 
@@ -169,14 +154,15 @@ $$
 
 </EquationReveal>
 
-the <Term id="quantum-relative-entropy">quantum relative entropy</Term>, a
-generalization of the classical Kullback–Leibler divergence measuring how
-distinguishable $\sigma$ is from the "true" state $\rho$, in base-2
-logarithms to match this platform's von Neumann entropy convention.
+The <Term id="quantum-relative-entropy">quantum relative entropy</Term>
+generalizes the classical Kullback–Leibler divergence. It measures how
+distinguishable $\sigma$ is from the "true" state $\rho$. The logarithms are
+base 2, as for von Neumann entropy.
 
 ### Klein's inequality: $S(\rho\|\sigma)\geq0$
 
 <TheoremBox title="Klein's inequality" provenance="derived">
+<TheoremNote>
 
 **Hypotheses.** $\rho$ and $\sigma$ are density matrices on the same
 finite-dimensional Hilbert space. For $S(\rho\|\sigma)$ to be finite one
@@ -184,57 +170,56 @@ further condition is needed: $\text{supp}(\rho)\subseteq\text{supp}(\sigma)$.
 Otherwise the quantity is $+\infty$, which is the correct value rather
 than an error, and the inequality holds trivially.
 
+</TheoremNote>
+
 **Conclusion.** $S(\rho\|\sigma)\geq0$, with equality if and only if
 $\rho=\sigma$.
+</TheoremBox>
 
 Nothing is assumed about commutation. The proof below handles the
 non-commuting case through the doubly stochastic matrix
-$c_{ij}=|\langle i|j\rangle|^2$, which is exactly where the
-non-commutativity is absorbed; when $\rho$ and $\sigma$ do commute,
+$c_{ij}=|\langle i|j\rangle|^2$, which is where the non-commutativity
+goes; when $\rho$ and $\sigma$ do commute,
 $c_{ij}$ is a permutation and the argument collapses to the classical
 Kullback–Leibler statement.
-
-</TheoremBox>
 
 **Proof.**
 
 <DerivationSteps>
-  <DerivationStep annotation="Diagonalize both states in their own eigenbases, ρ=Σp_i|i⟩⟨i|, σ=Σq_j|j⟩⟨j|. Then Tr(ρ log₂σ) expands using c_ij ≡ |⟨i|j⟩|² ≥ 0, a doubly stochastic matrix (Σⱼc_ij = ⟨i|i⟩ = 1 and Σᵢc_ij = ⟨j|j⟩ = 1, both from completeness of each basis).">
+  <DerivationStep annotation="Diagonalize both states in their own eigenbases, $\rho=\sum_ip_i|i\rangle\langle i|$, $\sigma=\sum_jq_j|j\rangle\langle j|$. Then $\text{Tr}(\rho\log_2\sigma)$ expands using $c_{ij}\equiv|\langle i|j\rangle|^2\geq0$, a doubly stochastic matrix ($\sum_jc_{ij}=\langle i|i\rangle=1$ and $\sum_ic_{ij}=\langle j|j\rangle=1$, both from completeness of each basis).">
     $$
     S(\rho\|\sigma) = \sum_ip_i\Big[\log_2p_i - \sum_jc_{ij}\log_2q_j\Big]
     $$
   </DerivationStep>
-  <DerivationStep annotation="By concavity of log₂ (Jensen's inequality, weights c_ij summing to 1 over j): Σⱼc_ij log₂qⱼ ≤ log₂(Σⱼc_ijqⱼ) ≡ log₂rᵢ. So log₂pᵢ − Σⱼc_ijlog₂qⱼ ≥ log₂pᵢ − log₂rᵢ = log₂(pᵢ/rᵢ), where D_cl(p‖r) is the classical KL divergence between p and the distribution rᵢ ≡ Σⱼc_ijqⱼ.">
+  <DerivationStep annotation="By concavity of $\log_2$ (Jensen's inequality, weights $c_{ij}$ summing to 1 over $j$): $\sum_jc_{ij}\log_2q_j\leq\log_2\big(\sum_jc_{ij}q_j\big)\equiv\log_2r_i$. So $\log_2p_i-\sum_jc_{ij}\log_2q_j\geq\log_2p_i-\log_2r_i=\log_2(p_i/r_i)$, where $D_{cl}(p\|r)$ is the classical KL divergence between $p$ and the distribution $r_i\equiv\sum_jc_{ij}q_j$.">
     $$
     S(\rho\|\sigma) \geq \sum_ip_i\log_2(p_i/r_i) = D_{cl}(p\|r)
     $$
   </DerivationStep>
-  <DerivationStep annotation="r is itself a probability distribution: Σᵢrᵢ = Σᵢⱼc_ijqⱼ = Σⱼqⱼ Σᵢc_ij = Σⱼqⱼ = 1, using doubly-stochasticity again.">
+  <DerivationStep annotation="$r$ is itself a probability distribution: $\sum_ir_i=\sum_{ij}c_{ij}q_j=\sum_jq_j\sum_ic_{ij}=\sum_jq_j=1$, using doubly-stochasticity again.">
     $\sum_ir_i=\sum_{ij}c_{ij}q_j=\sum_jq_j\sum_ic_{ij}=\sum_jq_j=1$
   </DerivationStep>
-  <DerivationStep annotation="D_cl(p‖r) ≥ 0 by a second application of Jensen.">
+  <DerivationStep annotation="$D_{cl}(p\|r)\geq0$ by a second application of Jensen.">
     $-D_{cl}(p\|r)=\sum_ip_i\log_2(r_i/p_i)\leq\log_2\big(\sum_ip_i\cdot r_i/p_i\big)=\log_2\big(\sum_ir_i\big)=\log_2(1)=0$
   </DerivationStep>
-  <DerivationStep annotation="Chaining both steps proves the inequality. Equality throughout requires both Jensen steps to saturate, which forces pᵢ = rᵢ for every i and c_ij to reduce to a permutation matrix, i.e. ρ and σ commute and share eigenvectors with identical eigenvalues, i.e. ρ = σ.">
+  <DerivationStep annotation="Chaining both steps proves the inequality. Equality throughout requires both Jensen steps to saturate, which forces $p_i=r_i$ for every $i$ and $c_{ij}$ to reduce to a permutation matrix (with the bases inside degenerate eigenspaces chosen to match), i.e. $\rho$ and $\sigma$ commute and share eigenvectors with identical eigenvalues, i.e. $\rho=\sigma$.">
     $S(\rho\|\sigma)\geq D_{cl}(p\|r)\geq0$ $\blacksquare$
   </DerivationStep>
 </DerivationSteps>
-
-<MatrixGrid matrix={rhoBiased} label="rho = diag(0.9, 0.1)" compareTo={sigmaMaxMixed} compareLabel="sigma = I/2" ariaLabel="The two states used in the worked relative-entropy example" />
 
 **Worked example.** For $\rho=\text{diag}(0.9,0.1)$ and $\sigma=I/2$
 (both already diagonal in the same basis, so $c_{ij}=\delta_{ij}$ and
 the inequality above is already tight, $S=D_{cl}$ exactly):
 
 $$
-S(\rho\|\sigma) = 0.9\log_2\frac{0.9}{0.5} + 0.1\log_2\frac{0.1}{0.5} \approx 0.531 \text{ bits}
+\begin{aligned}
+S(\rho\|\sigma) &= 0.9\log_2\frac{0.9}{0.5} + 0.1\log_2\frac{0.1}{0.5} \\
+&\approx 0.531 \text{ bits}
+\end{aligned}
 $$
 
-a strictly positive number, as Klein's inequality requires, computed
-directly via `Matrix`/`Complex` arithmetic matching this platform's
-existing `vonNeumannEntropy` conventions. (A structural edge case worth
-naming: if $\sigma$ has a zero eigenvalue in a direction $\rho$ has
-support on (e.g. $\rho=|0\rangle\langle0|$, $\sigma=|+\rangle\langle+|$),
+a strictly positive number, as Klein's inequality requires. (An edge case:
+if $\sigma$ has a zero eigenvalue in a direction $\rho$ has support on (e.g. $\rho=|0\rangle\langle0|$, $\sigma=|+\rangle\langle+|$),
 $S(\rho\|\sigma)=+\infty$, since $\log_2(0)=-\infty$ appears with a
 nonzero $p_i$ weight; this is the standard, expected behavior of a
 divergence, not a computational error.)
@@ -246,7 +231,10 @@ $C=2|ad-bc|$. The general definition, valid for *any* two-qubit state
 $\rho$ (mixed or pure):
 
 $$
-\tilde\rho \equiv (\sigma_y\otimes\sigma_y)\,\rho^*\,(\sigma_y\otimes\sigma_y), \qquad R \equiv \rho\tilde\rho, \qquad C(\rho) \equiv \max\big(0,\ \sqrt{\mu_1}-\sqrt{\mu_2}-\sqrt{\mu_3}-\sqrt{\mu_4}\big)
+\begin{gathered}
+\tilde\rho \equiv (\sigma_y\otimes\sigma_y)\,\rho^*\,(\sigma_y\otimes\sigma_y), \qquad R \equiv \rho\tilde\rho, \\
+C(\rho) \equiv \max\big(0,\ \sqrt{\mu_1}-\sqrt{\mu_2}-\sqrt{\mu_3}-\sqrt{\mu_4}\big)
+\end{gathered}
 $$
 
 where $\mu_1\geq\mu_2\geq\mu_3\geq\mu_4\geq0$ are $R$'s eigenvalues. That
@@ -257,121 +245,115 @@ semidefiniteness), so with $A=\sqrt\rho$ and $B=\sqrt\rho\,\tilde\rho$ we
 have $R=AB$ while $BA=\sqrt\rho\,\tilde\rho\sqrt\rho\geq0$. Since $AB$
 and $BA$ always share their nonzero spectrum, $R$'s eigenvalues are those
 of a positive semidefinite matrix, with no invertibility assumed
-anywhere. This
-formula (Wootters, 1998) is *defined* here as stated; the theorem that
-it equals the **entanglement of formation** (the true convex-roof
-extension of entanglement entropy to mixed states) is a celebrated,
-difficult result whose proof is **cited, not re-derived**: it requires
-optimizing over every possible pure-state decomposition of $\rho$, a
-substantially harder problem than anything built so far
-on this platform.
+anywhere. We take this formula (Wootters, 1998) as the definition of
+concurrence. The theorem that it fixes the **entanglement of formation**
+$E_F$ (the true convex-roof extension of entanglement entropy to mixed
+states) through
 
-**Reduction to the pure-state formula, derived, not cited.** For
+$$
+\begin{gathered}
+E_F(\rho)=h\!\left(\frac{1+\sqrt{1-C(\rho)^2}}{2}\right), \\
+h(x)=-x\log_2x-(1-x)\log_2(1-x),
+\end{gathered}
+$$
+
+is a difficult result that we **cite without proof**: it requires optimizing
+over every possible pure-state decomposition of $\rho$. $E_F$
+increases with $C$ but is not equal to it: the $C=0.55$ computed below
+corresponds to $E_F\approx0.41$.
+
+**Reduction to the pure-state formula.** For
 $\rho=|\psi\rangle\langle\psi|$ pure, $\tilde\rho=|\tilde\psi\rangle\langle\tilde\psi|$
 for $|\tilde\psi\rangle\equiv(\sigma_y\otimes\sigma_y)|\psi^*\rangle$, so
 $R=\rho\tilde\rho=\langle\psi|\tilde\psi\rangle\,|\psi\rangle\langle\tilde\psi|$,
 rank 1 with a single nonzero eigenvalue
 $\mu_1=|\langle\psi|\tilde\psi\rangle|^2$ (the other three are exactly
-$0$). Then $C=\sqrt{\mu_1}=|\langle\psi|\tilde\psi\rangle|$. Direct
-symbolic computation for $|\psi\rangle=a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$
-with fully general complex amplitudes $a,b,c,d$ confirms
-$|\langle\psi|\tilde\psi\rangle|=2|ad-bc|$ exactly: the two formulas
-agree completely on every pure state, confirming that the general
-definition extends the pure-state one; the shared name is not a
-coincidence.
+$0$). Then $C=\sqrt{\mu_1}=|\langle\psi|\tilde\psi\rangle|$. For
+$|\psi\rangle=a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$ the state
+$|\tilde\psi\rangle$ has components $(-d^*,c^*,b^*,-a^*)$, so
+$\langle\psi|\tilde\psi\rangle=-2(ad-bc)^*$ and $C=2|ad-bc|$. The general
+definition therefore extends the pure-state one.
 
 ### A properly mixed worked example: the Werner state
 
 Take $\rho=p|\Psi^-\rangle\langle\Psi^-|+(1-p)\,I/4$ (a **Werner
 state**: a mixture of the singlet Bell state with the maximally mixed
-state) at $p=0.7$, built directly via `convexCombination` and
-`maximallyMixedState`, the same tools Convex Combinations and
-Physical Mixtures already established:
+state) at $p=0.7$, the kind of mixture built in Convex Combinations and
+Physical Mixtures:
 
-<MatrixGrid matrix={rhoWerner} label="Werner state, p=0.7" ariaLabel="The Werner state used as this lesson's mixed-state worked example, p=0.7" />
+<MatrixGrid matrix={rhoWerner} digits={3} basis={["00", "01", "10", "11"]} label="Werner state, $p = 0.7$" ariaLabel="The Werner state used as this lesson's mixed-state worked example, p=0.7" />
 
 Its purity is $\text{Tr}(\rho^2)\approx0.6175$, strictly less than $1$:
-this is a properly mixed state, not a pure one in disguise, the
-case Concurrence: A Two-Qubit Entanglement Measure's simpler formula
-cannot handle at all.
+this is a properly mixed state, which the pure-state formula of
+Concurrence: A Two-Qubit Entanglement Measure can't handle.
 
 <PredictBeforeReveal
-  question="p=0.7 means this Werner state is a 70/30 mix of a maximally entangled singlet and pure noise (I/4). Is it still entangled at all, or has the noise already washed the entanglement out?"
+  question="$p=0.7$ means this Werner state is a 70/30 mix of a maximally entangled singlet and pure noise ($I/4$). Is it still entangled at all, or has the noise already washed the entanglement out?"
   options={[
     { label: "Still entangled, since 70% singlet should dominate", value: "entangled" },
     { label: "Separable, since mixing in any maximally mixed state destroys entanglement", value: "separable" },
     { label: "Impossible to say without a full convex-roof optimization", value: "unknowable" },
   ]}
   correctValue="entangled"
-  explanation="C(0.7) = 0.55, computed below: a nonzero amount of entanglement survives. The formula's own max(0, ...) clipping only kicks in below p=1/3 (derived later from the closed form C(p)=max(0,(3p-1)/2)). A Werner state stays entangled for a wide range of mixing before the noise finally wins; entanglement does not vanish the moment the state stops being pure."
+  explanation="$C(0.7)=0.55$, computed below: a nonzero amount of entanglement survives. The formula's own $\max(0,\ldots)$ clipping only kicks in below $p=1/3$ (derived later from the closed form $C(p)=\max(0,(3p-1)/2)$). A Werner state stays entangled over a wide range of mixing; entanglement does not vanish as soon as the state stops being pure."
 />
 
-Building $\tilde\rho$ and $R=\rho\tilde\rho$
-directly via real `Matrix.tensor`, `.mul()`, and complex conjugation:
+For this state, $R=\rho\tilde\rho$ is
 
-<MatrixGrid matrix={R} label="R = rho * rho-tilde" ariaLabel="The R matrix for the Werner state, whose eigenvalues determine the mixed-state concurrence" />
+<MatrixGrid matrix={R} digits={4} basis={["00", "01", "10", "11"]} label="$R = \rho\,\tilde\rho$" ariaLabel="The R matrix for the Werner state, whose eigenvalues determine the mixed-state concurrence" />
 
-$R$ comes out **block-diagonal** for this particular family of states,
-a structural accident of the Werner state's symmetry, not something true
-of a general mixed two-qubit state, with two trivial $1\times1$ blocks
-(each exactly $0.005625$) and one honest $2\times2$ Hermitian block.
-Because that block happens to be Hermitian here,
-**`eigenvaluesHermitian2x2`, the same closed-form solver this
-platform has used since Entanglement, Mixed States & Bell Tests, is
-already enough**, and no new eigensolver was built or needed:
+$R$ is **block-diagonal** for Werner states, a consequence of their symmetry
+that a general mixed two-qubit state doesn't share. The same symmetry gives
+$\tilde\rho=\rho$, so here $R=\rho^2$ and is Hermitian. It has two
+$1\times1$ blocks, each $0.005625$, and one $2\times2$ block, so **the
+closed-form $2\times2$ eigenvalue formula from Entanglement, Mixed States &
+Bell Tests is enough**:
 
 $$
-\text{block eigenvalues: } \{0.600625,\ 0.005625\}, \qquad \text{full spectrum: } \{0.600625,\ 0.005625,\ 0.005625,\ 0.005625\}
+\begin{gathered}
+\text{block eigenvalues: } \{0.600625,\ 0.005625\} \\
+\text{full spectrum: } \{0.600625,\ 0.005625, \\
+\hphantom{\text{full spectrum: }\{}0.005625,\ 0.005625\}
+\end{gathered}
 $$
 
 $$
-\sqrt{\mu}: \{0.775,\ 0.075,\ 0.075,\ 0.075\} \qquad\Longrightarrow\qquad C(\rho) = \max(0,\ 0.775-0.075-0.075-0.075) = 0.55
+\begin{gathered}
+\sqrt{\mu}: \{0.775,\ 0.075, \\
+0.075,\ 0.075\} \\
+C(\rho) = \max(0,\ 0.775-0.075 \\
+-0.075-0.075) = 0.55
+\end{gathered}
 $$
 
-A concrete, nonzero, **computed** mixed-state concurrence. This Werner
-state at $p=0.7$ is entangled, and the number says by how much. It also
-matches the known closed form for Werner states,
-$C(p)=\max(0,(3p-1)/2)$, exactly: $(3\times0.7-1)/2=0.55$.
-
-Agreement at one point is not much, so the figure below runs the entire
-construction again at
-each of $41$ values of $p$: build $\rho_W(p)$ with `convexCombination`,
-form $\tilde\rho$ and $R$, pull the block eigenvalues out with
-`eigenvaluesHermitian2x2`, and take
-$\max(0,\sqrt{\mu_1}-\sqrt{\mu_2}-\sqrt{\mu_3}-\sqrt{\mu_4})$. The
-closed form is plotted underneath as a separate series.
+So this Werner state is entangled, with $C=0.55$. That matches the known
+closed form for Werner states, $C(p)=\max(0,(3p-1)/2)$:
+$(3\times0.7-1)/2=0.55$. The same construction works at every $p$, and the
+figure shows the result.
 
 <ParametricCurve
   frames={concurrenceFrames}
   xAxisLabel="Werner parameter p"
   yAxisLabel="concurrence C(p)"
-  ariaLabel="Werner-state concurrence plotted against p from 0 to 1, as two series that lie exactly on top of one another: one computed at each p from the engine's own R matrix and eigensolver, the other the closed form max(0, (3p-1)/2). Both are flat at zero up to p=1/3 and then rise as a straight line of slope 3/2 to C=1 at p=1"
+  ariaLabel="Werner-state concurrence against p from 0 to 1. Points computed from the R matrix at p = 0, 0.1 and so on up to 1 lie on the closed form max(0, (3p-1)/2): flat at zero up to p=1/3, then a straight line of slope 3/2 to C=1 at p=1"
 />
 
-The two series coincide: the largest discrepancy anywhere on the sweep is
-{wernerConcurrenceMaxGap.toExponential(1)}, which is floating-point
-roundoff. Two features of the curve repay a look. The block-diagonal
-structure of $R$ that made this computable holds at every $p$, not only at
-$p=0.7$, so the engine really does produce the whole curve and not one
-lucky point. And the kink at $p=1/3$ is a computed feature: the engine's
-raw $\sqrt{\mu_1}-\sqrt{\mu_2}-\sqrt{\mu_3}-\sqrt{\mu_4}$ goes negative
-below that threshold and the $\max(0,\cdot)$ clips it, which flattens the
-left half of the curve where it would otherwise slope down into
-meaningless negative entanglement.
+The block structure of $R$ holds at every $p$, not only at $p=0.7$. The kink
+at $p=1/3$ is where
+$\sqrt{\mu_1}-\sqrt{\mu_2}-\sqrt{\mu_3}-\sqrt{\mu_4}$ goes negative and the
+$\max(0,\cdot)$ clips it, flattening the left third of the curve where it
+would otherwise slope down into meaningless negative entanglement.
 
-Below $p=1/3$, $C(p)=0$: the Werner state becomes **separable**, not
-just weakly entangled, a qualitatively different physical regime this
-formula detects sharply via the $\max(0,\cdot)$ clipping, not something
-the pure-state formula could ever have expressed (a pure state's
-concurrence is never forced to $0$ by a competing classical mixture,
-since a pure state has no classical mixture in it at all).
+Below $p=1/3$, $C(p)=0$ and the Werner state is **separable**: not weakly
+entangled but not entangled at all. A pure state's concurrence is never forced to $0$
+this way, since a pure state has no classical mixture in it.
 
 ### A second, independent test: the Peres-Horodecki criterion
 
 Concurrence is not the only way to ask "is this mixed state entangled?"
-There is a second test, discovered the same year the Wootters program
-began, that needs no eigensolver gymnastics at all: transpose half the
-state and see if it is still a state.
+There is a second test, published in 1996, a year before Hill and Wootters
+found the first cases of the concurrence formula: transpose half the state
+and see whether it is still a state.
 
 <DefinitionBox title="Partial transpose">
 
@@ -385,7 +367,7 @@ $$
 $$
 
 $\rho^{T_B}$ is always Hermitian with trace 1, but it need not be
-positive semidefinite. That failure is the test.
+positive semidefinite, and that failure is what the test looks for.
 
 </DefinitionBox>
 
@@ -396,28 +378,34 @@ If $\rho$ is separable, then $\rho^{T_B}\geq0$ (Peres, Phys. Rev. Lett.
 entanglement. For $2\times2$ and $2\times3$ systems the converse also
 holds (M., P., and R. Horodecki, Phys. Lett. A 223, 1 (1996)):
 $\rho^{T_B}\geq0$ proves separability. So for two qubits, PPT is a
-complete entanglement test. Both directions are cited here, not
-re-derived; the sufficiency proof uses the theory of positive maps.
+complete entanglement test.
 
+<TheoremNote>
+
+Both directions are cited here, not re-derived; the sufficiency proof uses
+the theory of positive maps.
+
+</TheoremNote>
 </TheoremBox>
 
-**Cross-check on the same Werner state, all four eigenvalues computed.**
-In the basis $\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}$, with
+**The same Werner state, with all four eigenvalues.** In the basis $\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}$, with
 $p=0.7$:
 
 $$
-\rho_W=\begin{pmatrix}
+\begin{aligned}
+\rho_W&=\begin{pmatrix}
 \tfrac{1-p}{4} & 0 & 0 & 0\\[2pt]
 0 & \tfrac{1+p}{4} & -\tfrac{p}{2} & 0\\[2pt]
 0 & -\tfrac{p}{2} & \tfrac{1+p}{4} & 0\\[2pt]
 0 & 0 & 0 & \tfrac{1-p}{4}
-\end{pmatrix}
-=\begin{pmatrix}
+\end{pmatrix} \\
+&=\begin{pmatrix}
 0.075 & 0 & 0 & 0\\
 0 & 0.425 & -0.35 & 0\\
 0 & -0.35 & 0.425 & 0\\
 0 & 0 & 0 & 0.075
 \end{pmatrix}
+\end{aligned}
 $$
 
 The only off-diagonal entries sit at $(01,10)$ and $(10,01)$. The partial
@@ -425,18 +413,20 @@ transpose swaps the $B$ indices, so it moves those two coherences to the
 $(00,11)$ and $(11,00)$ corners and leaves every diagonal entry fixed:
 
 $$
-\rho_W^{T_B}=\begin{pmatrix}
+\begin{aligned}
+\rho_W^{T_B}&=\begin{pmatrix}
 \tfrac{1-p}{4} & 0 & 0 & -\tfrac{p}{2}\\[2pt]
 0 & \tfrac{1+p}{4} & 0 & 0\\[2pt]
 0 & 0 & \tfrac{1+p}{4} & 0\\[2pt]
 -\tfrac{p}{2} & 0 & 0 & \tfrac{1-p}{4}
-\end{pmatrix}
-=\begin{pmatrix}
+\end{pmatrix} \\
+&=\begin{pmatrix}
 0.075 & 0 & 0 & -0.35\\
 0 & 0.425 & 0 & 0\\
 0 & 0 & 0.425 & 0\\
 -0.35 & 0 & 0 & 0.075
 \end{pmatrix}
+\end{aligned}
 $$
 
 Two eigenvalues can be read off the untouched middle diagonal:
@@ -446,24 +436,28 @@ has eigenvalues $0.075\pm0.35$, i.e. $0.425$ and $-0.275$. The full
 spectrum of $\rho_W^{T_B}$ at $p=0.7$ is therefore
 
 $$
-\Big\{\tfrac{1+p}{4},\ \tfrac{1+p}{4},\ \tfrac{1+p}{4},\ \tfrac{1-3p}{4}\Big\}
+\begin{gathered}
+\Big\{\tfrac{1+p}{4},\ \tfrac{1+p}{4},\ \tfrac{1+p}{4},\ \tfrac{1-3p}{4}\Big\} \\
 = \{0.425,\ 0.425,\ 0.425,\ -0.275\}
+\end{gathered}
 $$
 
 which sums to $1$, as any partial transpose's spectrum must. One
-eigenvalue is negative, so the state is entangled: the same verdict the
-concurrence computation reached, by a completely different route. Better
-still, the general-$p$ spectrum makes the agreement quantitative. The
-lone candidate for negativity is $\tfrac{1-3p}{4}$, which drops below
-zero exactly at $p=1/3$: the same threshold where
-$C(p)=\max(0,(3p-1)/2)$ switches on. Two independent tests, one derived
-from an eigenvalue formula and one from a transpose, draw the
-entangled/separable boundary at the identical point. (For this family
-the match runs deeper: the negativity, defined as the absolute sum of
-$\rho^{T_B}$'s negative eigenvalues, is $(3p-1)/4=0.275$ at $p=0.7$,
-half the concurrence $0.55$.)
+eigenvalue is negative, so the state is entangled, the same verdict as the
+concurrence by a different route. The only eigenvalue that can go negative
+is $\tfrac{1-3p}{4}$, which drops below zero at $p=1/3$, where
+$C(p)=\max(0,(3p-1)/2)$ switches on. So the two independent tests put the
+entangled/separable boundary at the same point. (For this family the match
+goes further: the negativity, defined as the absolute sum of $\rho^{T_B}$'s
+negative eigenvalues, is $(3p-1)/4=0.275$ at $p=0.7$, half the concurrence
+$0.55$.)
 
-**Bound entanglement: where PPT stops being the whole story.** The
+On the $p$ axis, with the point where the CHSH inequality starts to fail
+marked too:
+
+<WernerThresholds />
+
+**Bound entanglement: where PPT stops being sufficient.** The
 two-qubit completeness above does not survive in higher dimensions. For
 $3\times3$ and $2\times4$ systems, P. Horodecki constructed states that
 are entangled yet have positive partial transpose (Phys. Lett. A 232,
@@ -471,58 +465,51 @@ are entangled yet have positive partial transpose (Phys. Lett. A 232,
 states turn out to be *bound entangled*: no amount of
 <Term id="locc">local operations and classical communication</Term> can
 distill their entanglement back into usable Bell pairs (M., P., and R.
-Horodecki, Phys. Rev. Lett. 80, 5239 (1998)). Entanglement you can prove
-is present but can never cash out is
-a phenomenon with no two-qubit analogue, and it is one reason mixed-state
-entanglement theory is still an active research area rather than a closed
-chapter.
+Horodecki, Phys. Rev. Lett. 80, 5239 (1998)). Two qubits have nothing like
+this, entanglement that is present but can never be distilled, and it is one
+reason mixed-state entanglement is still an active research area.
 
-## Two Questions That Come Apart for Mixed States
+## Mixedness and entanglement
 
 <InsightBlock>
   For a pure state, "how mixed is the part I hold?" and "how entangled is
-  the whole?" are the same question. For a mixed state they come apart,
-  and every difficulty in this lesson traces back to that one split.
+  the whole?" are the same question. For a mixed state they are different
+  questions, and that is where the difficulty comes from.
 </InsightBlock>
 
-Relative entropy quantifies how costly it is to mistake $\sigma$ for the
-true state $\rho$, and Klein's inequality is the statement that this cost
-is never negative: no wrong model pays.
-
-The concurrence story is harder for a reason worth naming precisely. A
-mixed $\rho$ carries two kinds of uncertainty at once, quantum
+A mixed $\rho$ carries two kinds of uncertainty at once, quantum
 correlation and classical ignorance about which pure state was prepared,
 and entropy of the reduced state cannot tell them apart. A separable
 mixture of product states has plenty of reduced-state entropy and no
 entanglement at all. The convex roof behind the Wootters formula is what
-performs the separation: it minimizes average pure-state entanglement
+performs the separation: it minimizes average pure-state concurrence
 over *every* decomposition of $\rho$, so any entanglement the number
 reports is entanglement no choice of preparation could have explained
 away as classical mixing. That minimization is why the general formula
-was hard to find and why its equality with entanglement of formation is a
-theorem rather than a definition.
+was hard to find and why its link to the entanglement of formation (a
+function of $C$, not $C$ itself) is a theorem rather than a definition.
 
-## Assuming the Two-Qubit Shortcut Always Applies
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming $R=\rho\tilde\rho$ is Hermitian in general, and that
-`eigenvaluesHermitian2x2` therefore always applies.** It happened to be
-block-Hermitian for this lesson's Werner-state example, a structural
-consequence of that state's high symmetry, not a general fact.
+the $2\times2$ eigenvalue formula therefore always applies.** It was
+Hermitian for the Werner state because of that state's high symmetry,
+which is not a general fact.
 Concurrence: A Two-Qubit Entanglement Measure's stated scope limitation
-(no general non-Hermitian eigensolver on this platform) still applies to
+(no closed-form eigenvalues for a general non-Hermitian matrix product) still applies to
 an arbitrary mixed two-qubit state.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the $\max(0,\cdot)$ clipping in the concurrence formula.**
 Without it, $\sqrt{\mu_1}-\sqrt{\mu_2}-\sqrt{\mu_3}-\sqrt{\mu_4}$ can come
-out negative (it does for any Werner state with $p<1/3$): the clipping
-is not a numerical-safety afterthought; it's the formula correctly
-reporting zero entanglement for a state that really is separable.
+out negative (it does for any Werner state with $p<1/3$). The clipping is
+not a numerical safeguard. It is how the formula reports zero entanglement
+for a state that really is separable.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify $S(\rho\|\rho)=0$ directly from the definition, for any valid
    density matrix $\rho$.
@@ -537,34 +524,21 @@ reporting zero entanglement for a state that really is separable.
    S(\rho\|\rho)=\mathrm{Tr}(\rho\log_2\rho)-\mathrm{Tr}(\rho\log_2\rho)=0.
    $$
 
-   No spectral decomposition is needed, but it is worth doing one anyway to
-   see that nothing is being swept under the rug in the singular case. With
-   $\rho=\sum_ip_i|i\rangle\langle i|$ the overlap matrix is
-   $c_{ij}=|\langle i|j\rangle|^2=\delta_{ij}$, so the proof's general
-   expression collapses to $\sum_ip_i(\log_2p_i-\log_2p_i)=0$, term by
-   term. Any $p_i=0$ contributes $0\log_20=0$ under the standard
-   convention, which is not an evasion: the limit
-   $x\log_2 x\to0$ as $x\to0^+$ makes it the only continuous choice. And
-   the finiteness hypothesis $\mathrm{supp}(\rho)\subseteq\mathrm{supp}(\sigma)$
-   is satisfied with room to spare, since the two supports are identical.
+   A zero eigenvalue causes no trouble, since $0\log_20=0$ by continuity
+   and the two supports are identical.
 
    The result is the "if" half of Klein's equality condition, and it is the
    half that gives relative entropy its meaning: the quantity measures the
    cost of using $\sigma$ as a model when the truth is $\rho$, and a
    correct model costs nothing.
 
-   What this emphatically does not make relative entropy is a distance. It
-   fails symmetry outright. With $\rho=\mathrm{diag}(0.9,0.1)$ and
-   $\sigma=I/2$ from the worked example,
-
-   $$
-   S(\rho\|\sigma)=0.531\ \text{bits},\qquad S(\sigma\|\rho)=0.737\ \text{bits},
-   $$
-
-   two different numbers for the same pair. It fails the triangle
+   This does not make relative entropy a distance, because it is not
+   symmetric. With $\rho=\mathrm{diag}(0.9,0.1)$ and $\sigma=I/2$ from the
+   worked example, $S(\rho\|\sigma)=0.531$ bits but
+   $S(\sigma\|\rho)=0.737$ bits. It fails the triangle
    inequality too, and it can be $+\infty$ while the two states are
-   perfectly ordinary. $S(\rho\|\rho)=0$ is one metric axiom holding by
-   accident, not evidence of the others.
+   perfectly ordinary. $S(\rho\|\rho)=0$ is one metric axiom, and it says
+   nothing about the others.
 
    </details>
 
@@ -591,7 +565,7 @@ reporting zero entanglement for a state that really is separable.
    and $r_i=p_i$ then says the matched eigenvalues agree. Together:
    $\rho=\sigma$.
 
-   So sharing a spectrum is not enough, and the gap is not small. Take
+   So sharing a spectrum is not enough. Take
    $\rho=\mathrm{diag}(0.9,0.1)$ in the $z$ basis and
    $\sigma=0.9|{+}\rangle\langle{+}|+0.1|{-}\rangle\langle{-}|$, the *same*
    eigenvalues rotated into the $x$ basis. Both have von Neumann entropy
@@ -599,7 +573,10 @@ reporting zero entanglement for a state that really is separable.
    $\langle{+}|\rho|{+}\rangle=\langle{-}|\rho|{-}\rangle=\tfrac12$, so
 
    $$
-   \mathrm{Tr}(\rho\log_2\sigma)=\tfrac12\log_2 0.9+\tfrac12\log_2 0.1=-1.737,
+   \begin{aligned}
+   \mathrm{Tr}(\rho\log_2\sigma)&=\tfrac12\log_2 0.9+\tfrac12\log_2 0.1 \\
+   &=-1.737,
+   \end{aligned}
    $$
 
    $$
@@ -607,17 +584,15 @@ reporting zero entanglement for a state that really is separable.
    $$
 
    nearly two and a half times the divergence from $\rho$ to the
-   maximally mixed state. Identical spectra, wildly different states.
+   maximally mixed state.
 
-   Where the proof felt it: here $c_{ij}=\tfrac12$ for all four entries,
-   about as far from a permutation matrix as a $2\times2$ doubly stochastic
-   matrix can get, so the first Jensen step is maximally slack. That is the
-   general lesson worth carrying: $c_{ij}$ is the only place the two
-   eigenbases meet, and it is exactly the term that vanishes from the
-   argument when $\rho$ and $\sigma$ commute. Relative entropy is sensitive
-   to the mismatch between eigenbases, which is the sensitivity
-   that makes it, and not the entropy difference, the right measure of how
-   wrong a model is.
+   In the proof, $c_{ij}=\tfrac12$ for all four entries here, as far
+   from a permutation matrix as a $2\times2$ doubly stochastic matrix can
+   get, so the first Jensen step is far from saturated. In general,
+   $c_{ij}$ is the only place the two eigenbases meet, and it drops out of
+   the argument when $\rho$ and $\sigma$ commute. Relative entropy is
+   sensitive to mismatched eigenbases, and that is why it, and not the
+   entropy difference, is the right measure of how wrong a model is.
 
    </details>
 
@@ -631,13 +606,15 @@ reporting zero entanglement for a state that really is separable.
    $C(1/3)=\max\big(0,(3\cdot\tfrac13-1)/2\big)=\max(0,0)=0$, the one point
    where the clipped and unclipped expressions meet.
 
-   The physical reason is best seen by rewriting the Werner state in the
-   Bell basis. Since $I/4$ is an equal mixture of the four Bell
+   To see the physical reason, rewrite the Werner state in the Bell basis. Since $I/4$ is an equal mixture of the four Bell
    projectors,
 
    $$
-   \rho_W(p)=\underbrace{\left(p+\frac{1-p}{4}\right)}_{\textstyle F=\frac{1+3p}{4}}|\Psi^-\rangle\langle\Psi^-|
-   +\frac{1-p}{4}\Big(|\Psi^+\rangle\langle\Psi^+|+|\Phi^+\rangle\langle\Phi^+|+|\Phi^-\rangle\langle\Phi^-|\Big),
+   \begin{aligned}
+   \rho_W(p)&=\underbrace{\left(p+\frac{1-p}{4}\right)}_{\textstyle F=\frac{1+3p}{4}}|\Psi^-\rangle\langle\Psi^-| \\
+   &\quad+\frac{1-p}{4}\Big(|\Psi^+\rangle\langle\Psi^+|+|\Phi^+\rangle\langle\Phi^+| \\
+   &\qquad\qquad\quad+|\Phi^-\rangle\langle\Phi^-|\Big),
+   \end{aligned}
    $$
 
    so the state is completely described by one number: $F$, its overlap
@@ -654,26 +631,30 @@ reporting zero entanglement for a state that really is separable.
    two-qubit state, which settles the $p>1/3$ side immediately. The
    converse direction is not true in general, but it is true within this
    family: for a Bell-diagonal state, which is what $\rho_W$ is, the
-   largest Bell weight is the whole story, and $F\leq\tfrac12$ leaves the
+   largest Bell weight decides it, and $F\leq\tfrac12$ leaves the
    singlet no longer dominant enough to survive. The Horodecki converse
-   cited in this lesson then guarantees an explicit decomposition of
+   cited above then guarantees an explicit decomposition of
    $\rho_W$ into product states exists at $p\leq1/3$, since the partial
    transpose is positive there.
 
-   The partial-transpose route reaches the same point from a different
-   direction, which is the cross-check worth having. The only eigenvalue of
-   $\rho_W^{T_B}$ that can go negative is $(1-3p)/4$, and it changes sign
-   at $p=1/3$. Two tests, one built from an eigenvalue formula and one from
-   a transpose, agree on the boundary to the digit.
+   The partial transpose reaches the same point. The only eigenvalue of
+   $\rho_W^{T_B}$ that can go negative is $(1-3p)/4$, and it changes sign at
+   $p=1/3$, so the two tests agree on the boundary.
 
-   One thing $p>1/3$ does *not* buy is Bell violation, and this is where
-   Werner states earn their name. The CHSH value for $\rho_W$ is
-   $2\sqrt2\,p$, which exceeds $2$ only for $p>1/\sqrt2\approx0.707$. The
-   lesson's own worked example sits at $p=0.7$: concurrence $0.55$, so
-   definitely entangled, yet CHSH value $2\sqrt2(0.7)=1.980<2$, so no
-   violation at all. Werner's 1989 point was exactly this, that
-   entanglement and Bell nonlocality are different properties and the first
-   does not imply the second for mixed states.
+   $p>1/3$ does *not* guarantee a Bell violation, and Werner states are known
+   for this. The CHSH value for $\rho_W$
+   is $2\sqrt2\,p$, which exceeds $2$ only for $p>1/\sqrt2\approx0.707$.
+   The worked example has $p=0.7$: concurrence $0.55$, so
+   definitely entangled, yet CHSH value $2\sqrt2(0.7)=1.980<2$, so no CHSH
+   violation. That does not make the state local. Bell inequalities with
+   many more measurement settings are violated below $1/\sqrt2$: for
+   projective measurements the true threshold lies between $0.6875$ and
+   $0.6961$ ([Designolle et al., 2023](https://arxiv.org/abs/2302.04721)),
+   so $p=0.7$ does violate a Bell inequality, just not CHSH. Below
+   $0.6875$ there are entangled Werner states that a local model reproduces
+   for every projective measurement. This was Werner's point in 1989,
+   that entanglement and Bell nonlocality are different properties and the
+   first does not imply the second for mixed states.
 
    </details>
 
@@ -689,7 +670,7 @@ reporting zero entanglement for a state that really is separable.
    are competing with the first, and for a pure state they are all
    identically zero.
 
-   The rank-1 structure does it in one line. For $\rho=|\psi\rangle\langle\psi|$,
+   The rank-1 structure shows it. For $\rho=|\psi\rangle\langle\psi|$,
 
    $$
    R=\rho\tilde\rho=|\psi\rangle\langle\psi|\tilde\psi\rangle\langle\tilde\psi|=\langle\psi|\tilde\psi\rangle\;|\psi\rangle\langle\tilde\psi|,
@@ -706,23 +687,19 @@ reporting zero entanglement for a state that really is separable.
    non-negative before the $\max$ is applied. The clipping has nothing to
    remove, and $C=2|ad-bc|$ follows.
 
-   The structural reason behind the algebra is the one to remember. The
-   concurrence formula is the closed-form solution of a convex-roof
+   The reason behind the algebra is that the concurrence formula is the closed-form solution of a convex-roof
    minimization over all pure-state decompositions of $\rho$, and the three
    subtracted roots are what that optimization charges for having several
    pure components that partially cancel. A pure state has exactly one
    component, so there is nothing to cancel against and no penalty to
-   assess. The clipping is a genuinely mixed-state phenomenon; it fires for
+   assess. The clipping is a mixed-state phenomenon; it fires for
    a Werner state below $p=1/3$ because the classical mixture in
    it can be redistributed into an all-product decomposition, and there is
    no such redistribution available to a pure state.
 
-   A precision worth keeping. "Never clipped" is not "never zero". A pure
-   product state such as $|00\rangle$ has $ad-bc=0$, hence $\mu_1=0$, and
-   $C=0$ arrives honestly as $\sqrt{\mu_1}$ rather than through the
-   $\max$. What cannot happen for a pure state is the situation the
-   clipping exists for: the unclipped quantity coming out strictly
-   negative, which would be a meaningless amount of entanglement.
+   "Never clipped" is not "never zero". A pure product state such as
+   $|00\rangle$ has $ad-bc=0$, hence $\mu_1=0$, and $C=0$ arrives as
+   $\sqrt{\mu_1}$ rather than through the $\max$.
 
    </details>
 
@@ -731,23 +708,13 @@ reporting zero entanglement for a state that really is separable.
 ## Summary
 
 - Quantum relative entropy $S(\rho\|\sigma)=\text{Tr}(\rho\log_2\rho)-\text{Tr}(\rho\log_2\sigma)$
-  is non-negative (Klein's inequality), proved here via two applications
-  of Jensen's inequality reducing to a classical KL-divergence bound.
+  is non-negative (Klein's inequality), by two applications of Jensen's
+  inequality that reduce it to a classical KL-divergence bound.
 - The general Wootters concurrence $C(\rho)=\max(0,\sqrt{\mu_1}-\sqrt{\mu_2}-\sqrt{\mu_3}-\sqrt{\mu_4})$,
   built from $R=\rho\tilde\rho$, is proved to reduce exactly to the
   pure-state formula $2|ad-bc|$ when $\rho$ is pure.
-- Computed on an actually mixed Werner state ($p=0.7$, purity
-  $\approx0.6175$): $C\approx0.55$, matching the known closed form
-  $(3p-1)/2$ exactly, using this platform's *existing* Hermitian
-  eigensolver on a structurally special (block-Hermitian) case, closing
-  the exact gap Concurrence: A Two-Qubit Entanglement Measure named and
-  left open.
+- For the mixed Werner state at $p=0.7$ (purity $\approx0.6175$),
+  $C\approx0.55$, matching the closed form $(3p-1)/2$. The closed-form
+  Hermitian eigenvalue formula is enough because $R$ is block-diagonal and
+  Hermitian there.
 
-## Entanglement as a Resource in Protocols
-
-<NextDiscovery>
-  [Rigorous Teleportation and Superdense Coding](/lessons/quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding)
-  returns to two protocols built with pure-state algebra alone, now
-  re-derived with the density-matrix and channel machinery this course
-  has built since.
-</NextDiscovery>

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
 import { SimulatorErrorBoundary } from "@/components/simulators/SimulatorErrorBoundary";
 import { SimulatorSkeleton } from "@/components/simulators/SimulatorSkeleton";
 import { useDeferredMount } from "@/components/motion/useDeferredMount";
@@ -13,26 +14,21 @@ const BlochSphereHeroExplorer = dynamic(
   }
 );
 
-/**
- * This wrapper is reused in two places (`/computing`'s own hero, and
- * further down the homepage in `ComputingSection`), unlike the wavefunction
- * hero, it is genuinely below the fold in the second case, so (unlike that
- * one) the visibility gate stays on here: `useDeferredMount`'s default
- * `rootMargin` means the chunk starts fetching shortly before a reader
- * scrolls to it rather than the instant the homepage mounts. On
- * `/computing`, where it's near the top, the same gate still fires almost
- * immediately (an element already in the viewport reports as intersecting
- * on the observer's first callback): one component, correct behavior in
- * both positions. See `LazyWavefunctionHeroExplorer` for the above-the-fold
- * case this deliberately differs from.
- */
-export function LazyBlochSphereHeroExplorer() {
+export function LazyBlochSphereHeroExplorer({ caption }: { caption: ReactNode }) {
   const { ref, ready } = useDeferredMount<HTMLDivElement>();
 
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <BlochSphereHeroExplorer /> : <SimulatorSkeleton variant="hero" />}
+        {ready ? (
+          <BlochSphereHeroExplorer caption={caption} />
+        ) : (
+          // The server renders this branch, so the caption is in the page's HTML.
+          <>
+            <SimulatorSkeleton variant="hero" />
+            <p className="cap mt-4">{caption}</p>
+          </>
+        )}
       </SimulatorErrorBoundary>
     </div>
   );

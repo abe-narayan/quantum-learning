@@ -15,7 +15,7 @@ export const whatAChshViolationRulesOut: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "A real laboratory experiment measures |S|>2. Explain why this is a stronger conclusion than 'quantum mechanics is confirmed'. Which class of alternative theories does it rule out, and which class does it leave untouched?",
+      "A real laboratory experiment measures $|S| > 2$. Explain why this is a stronger conclusion than 'quantum mechanics is confirmed'. Which class of alternative theories does it rule out, and which class does it leave untouched?",
     placeholder: "Think about what the CHSH inequality was actually proven to bound...",
   },
   answer: {
@@ -47,28 +47,28 @@ export const whatAChshViolationRulesOut: ConceptualProblem = {
           "survive",
         ],
         missingFeedback:
-          "You have named what the violation excludes. The question also asks what escapes: identify the assumption the proof leans on, then ask what happens to a hidden-variable theory that simply declines to make it.",
+          "What the violation excludes is covered. The question also asks what escapes: identify the assumption the proof leans on, then ask what happens to a hidden-variable theory that simply declines to make it.",
       },
     ],
     incorrectFeedback: "Recall what the CHSH inequality proof assumed: a class of theories defined by one specific property, not 'classical physics' in general.",
     partialFeedback: "Name both halves: which category is excluded, and which kind of alternative escapes.",
     modelAnswers: [
-      "It rules out every local hidden-variable theory in one go, not just one particular model, which is much stronger than saying quantum mechanics passed another test. It leaves nonlocal hidden-variable theories like de Broglie-Bohm completely untouched.",
-      "A |S|>2 result kills the whole class of locally realistic models at once. It says nothing about pilot-wave style nonlocal theories, which are still viable.",
+      "Given the proof's assumptions (outcomes fixed by shared variables and local settings, with settings chosen independently of those variables), it rules out every local hidden-variable theory in one go, not just one particular model. It leaves nonlocal hidden-variable theories like de Broglie-Bohm untouched.",
+      "A |S|>2 result kills the whole class of locally realistic models at once, assuming the settings are chosen freely and independently of the hidden variables. It says nothing about pilot-wave style nonlocal theories, which are still viable.",
     ],
   },
   hints: [
     { text: "What defining assumption did the CHSH derivation make about how each side's outcome may depend on the measurement settings? The proof covers every theory sharing that assumption." },
-    { text: "A measured |S|>2 therefore condemns an entire category of models at once. Which category, defined by which property?" },
+    { text: "A measured $|S| > 2$ therefore condemns an entire category of models at once. Which category, defined by which property?" },
     { text: "Now think of hidden-variable theories that reject that assumption. Did the derivation ever constrain them?" },
   ],
   solution: {
     steps: [
       { description: "The CHSH inequality's proof covers every possible local hidden-variable (LHV) model, not just one specific classical guess." },
-      { description: "A measured |S|>2 therefore rules out the entire category of LHV theories simultaneously, not merely 'a' classical explanation." },
+      { description: "A measured $|S| > 2$ therefore rules out the entire category of LHV theories simultaneously, not merely 'a' classical explanation." },
       { description: "Nonlocal hidden-variable theories (e.g. Bohmian mechanics) were never covered by the proof's locality assumption, so a CHSH violation says nothing about them." },
     ],
-    finalAnswer: "It rules out every local hidden-variable theory at once, but says nothing about nonlocal hidden-variable theories.",
+    finalAnswer: "It rules out every local hidden-variable theory at once (given freely chosen, independent measurement settings), but says nothing about nonlocal hidden-variable theories.",
   },
   explanation: {
     correctIdea: "Bell's theorem's power comes from covering an entire category of theories with one proof, not from testing one specific alternative.",

@@ -42,13 +42,13 @@ export const forcedCloneStateProbability: NumericProblem = {
       {
         value: 0.25,
         feedback:
-          "0.25 is P(11) for the genuine clone |i⟩⊗|i⟩, which is what a working cloner would have to produce. Linearity forces a different state, and the gap between the two is the no-cloning theorem.",
+          "0.25 is $P(11)$ for the true clone $|i\\rangle\\otimes|i\\rangle$, which is what a working cloner would have to produce. Linearity forces a different state, and the gap between the two is the no-cloning theorem.",
       },
-      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "1/√2 is the magnitude of the |11⟩ amplitude. The Born rule squares it." },
+      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "$1/\\sqrt{2}$ is the magnitude of the $|11\\rangle$ amplitude. The Born rule squares it." },
     ],
   },
   hints: [
-    { text: "Write $|i\\rangle\\otimes|0\\rangle = \\frac{1}{\\sqrt2}(|0\\rangle+i|1\\rangle)\\otimes|0\\rangle = \\frac{1}{\\sqrt2}(|00\\rangle+i|10\\rangle)$." },
+    { text: "Write $|i\\rangle\\otimes|0\\rangle$ $= \\frac{1}{\\sqrt2}(|0\\rangle+i|1\\rangle)\\otimes|0\\rangle$ $= \\frac{1}{\\sqrt2}(|00\\rangle+i|10\\rangle)$." },
     { text: "Apply $U$ term by term using linearity: $U$ is already fixed to act as $U(|00\\rangle)=|00\\rangle$ and $U(|10\\rangle)=|11\\rangle$." },
     { text: "The forced output is $\\frac{1}{\\sqrt2}(|00\\rangle+i|11\\rangle)$. Square the magnitude of the $|11\\rangle$ coefficient." },
   ],
@@ -60,7 +60,7 @@ export const forcedCloneStateProbability: NumericProblem = {
       },
       {
         description: "Apply $U$ term by term, using the two facts already assumed about $U$.",
-        latex: "U(|i\\rangle\\otimes|0\\rangle) = \\frac{1}{\\sqrt2}\\big(U(|00\\rangle) + i\\,U(|10\\rangle)\\big) = \\frac{1}{\\sqrt2}(|00\\rangle + i|11\\rangle)",
+        latex: "\\begin{aligned} &U(|i\\rangle\\otimes|0\\rangle) \\\\ &= \\frac{1}{\\sqrt2}\\big(U(|00\\rangle) + i\\,U(|10\\rangle)\\big) \\\\ &= \\frac{1}{\\sqrt2}(|00\\rangle + i|11\\rangle) \\end{aligned}",
       },
       {
         description: "The $|11\\rangle$ coefficient is $\\frac{i}{\\sqrt2}$; its squared magnitude is the probability of measuring 11.",
@@ -71,7 +71,7 @@ export const forcedCloneStateProbability: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Linearity does more than forbid perfect cloning in the abstract: it pins down which state a would-be cloner is forced into for every superposition input, once its behaviour on the basis states is fixed.",
+      "Linearity does more than forbid perfect cloning in the abstract: it pins down which state a would-be cloner is forced into for every superposition input, once its behavior on the basis states is fixed.",
     whyCorrect:
       "$U(|00\\rangle)=|00\\rangle$ and $U(|10\\rangle)=|11\\rangle$ together with linearity leave no freedom in what $U(|i\\rangle\\otimes|0\\rangle)$ can be. It is a fixed superposition of $|00\\rangle$ and $|11\\rangle$, an entangled state rather than two independent copies of $|i\\rangle$.",
     whyWrong: [

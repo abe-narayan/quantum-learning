@@ -44,7 +44,7 @@ export const infiniteWellNodeCount: NumericProblem = {
       {
         value: 64,
         feedback:
-          "64 comes from n=8, which counts the walls as internal nodes as well. Only the crossings strictly between them were counted.",
+          "64 comes from $n = 8$, which counts the walls as internal nodes as well. Only the crossings strictly between them were counted.",
       },
     ],
   },
@@ -53,7 +53,7 @@ export const infiniteWellNodeCount: NumericProblem = {
       text: "A sine that vanishes at both walls has its zeros evenly spaced across the well, and two of those zeros are the walls themselves. That relationship is what turns a node count into a quantum number.",
     },
     {
-      text: "Work out the quantum number first. Then recall what the level formula attaches to it, and note that the ground state is the same formula at n=1.",
+      text: "Work out the quantum number first. Then recall what the level formula attaches to it, and note that the ground state is the same formula at $n = 1$.",
     },
     {
       text: "Forming the ratio against the ground state cancels the width and every constant, leaving a pure number built from the two quantum numbers. Check what power the formula puts on them.",
@@ -78,7 +78,7 @@ export const infiniteWellNodeCount: NumericProblem = {
     correctIdea:
       "A node count is a complete label for an infinite-well eigenstate: it fixes n, and n fixes everything else about the state, including an energy that grows as its square.",
     whyCorrect:
-      "Counting nodes is how the shape of a numerically-computed eigenstate is identified in practice, since the solver returns a vector of numbers rather than a quantum number. The n² growth is then what makes highly excited states so much stiffer to resolve on a grid: each successive level adds more oscillation into the same width.",
+      "Counting nodes is how the shape of a numerically-computed eigenstate is identified in practice, since the solver returns a vector of numbers rather than a quantum number. The $n^{2}$ growth is then what makes highly excited states so much stiffer to resolve on a grid: each successive level adds more oscillation into the same width.",
     whyWrong: [
       "Reading the node count as n directly forgets that the two walls are zeros as well, which puts the state one rung too low.",
       "Reporting 7 stops at the quantum number. The prompt asks for an energy, and energy is not linear in n.",

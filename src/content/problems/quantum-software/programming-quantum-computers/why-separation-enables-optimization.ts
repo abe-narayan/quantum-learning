@@ -28,11 +28,11 @@ export const whySeparationEnablesOptimization: ConceptualProblem = {
       {
         phrases: ["immediate execution", "already happened", "cannot undo", "no list to modify"],
         missingFeedback:
-          "You have the advantage. Now make the contrast: say what running each gate as it arrives leaves you with at the moment you would want to improve things.",
+          "The advantage is half of it. The contrast: say what running each gate as it arrives leaves you with at the moment you would want to improve things.",
       },
     ],
-    incorrectFeedback: "Two sides. Say what having the circuit sit around as data lets a tool do to it, and when that becomes possible relative to the moment any gate acts. Then say what the alternative design forecloses: if each call has already taken effect by the time the next line runs, what is there left for an optimiser to work on?",
-    partialFeedback: "Good. Now say what the alternative design lacks: with each call taking effect at once, there is no intermediate object for a rewriting pass to examine or change.",
+    incorrectFeedback: "Two sides. Say what having the circuit sit around as data lets a tool do to it, and when that becomes possible relative to the moment any gate acts. Then say what the alternative design forecloses: if each call has already taken effect by the time the next line runs, what is there left for an optimizer to work on?",
+    partialFeedback: "The contrast is still missing: with each call taking effect at once, there is no intermediate object for a rewriting pass to examine or change.",
     modelAnswers: [
       "Because the circuit is held as data, you can inspect the whole circuit at once before any of it runs, and rewrite it: merge adjacent gates, cancel inverses, reorder. With immediate execution the gates have already happened by the time you would want to change them, and there is no list to modify.",
       "A list of instructions can be examined first and rewritten as a whole. Gate-by-gate execution leaves nothing to work on, because each step already happened and you cannot undo it.",
@@ -53,7 +53,7 @@ export const whySeparationEnablesOptimization: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "This connects the lesson's software-structure point forward to a concrete future use (compilation/optimization), rather than leaving 'why does this matter' unanswered.",
-    whyCorrect: "Optimisation needs something to look at. Holding the circuit as data hands a rewriting pass the whole sequence before any of it acts, so cancelling gates or re-routing becomes possible; executing each call immediately destroys that opportunity before it exists.",
+    whyCorrect: "Optimization needs something to look at. Holding the circuit as data hands a rewriting pass the whole sequence before any of it acts, so canceling gates or re-routing becomes possible; executing each call immediately destroys that opportunity before it exists.",
     whyWrong: ["Saying a data representation is 'more flexible' without identifying the specific mechanism, a rewritable list existing before execution, misses the reason."],
   },
 };

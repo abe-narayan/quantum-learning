@@ -15,7 +15,7 @@ export const noInteractionMeansNoEntanglement: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "A student claims: \"If two qubits have never interacted, meaning no gate has ever connected them, their combined state must be a product state.\" Is this true, given the tools this course has covered so far (single-qubit gates and two-qubit gates like CNOT)? Explain your reasoning.",
+      "A student claims: \"If two qubits have never interacted, meaning no gate has ever connected them, their combined state must be a product state.\" Assume the two qubits are the whole system. Is this true, given the tools this course has covered so far (single-qubit gates and two-qubit gates like CNOT)? Explain your reasoning.",
     placeholder: "Yes, because...",
   },
   answer: {
@@ -30,22 +30,22 @@ export const noInteractionMeansNoEntanglement: ConceptualProblem = {
           "The question asks for a verdict first. Say plainly whether it survives with the gates this course has given you, and what kind of state the pair is left in.",
       },
       {
-        phrases: ["single-qubit gate", "independently", "separately", "own qubit"],
+        phrases: ["single-qubit gate", "independently", "separately", "own qubit", "one qubit at a time", "tensor product of", "local gate", "local operation", "each qubit on its own"],
         missingFeedback:
           "You have the verdict. Now justify it from the gate side: say what a gate acting on one wire alone can and cannot do to the pair.",
       },
       {
-        phrases: ["two-qubit gate", "cnot", "genuine interaction", "connecting"],
+        phrases: ["two-qubit gate", "cnot", "interaction", "connecting", "entangling gate", "controlled gate", "multi-qubit gate", "joint gate"],
         missingFeedback:
           "You have said what one-wire gates cannot do. Now name the kind of gate that can, and say what makes it different.",
       },
     ],
     incorrectFeedback:
-      "You judged the claim without showing what fixes it. Take a product input, apply an arbitrary gate to each wire on its own, and check by hand whether the output still factors. Then say which kind of gate is missing from that picture.",
+      "A verdict without the mechanism is not enough. Take a product input, apply an arbitrary gate to each wire on its own, and check by hand whether the output still factors. Then say which kind of gate is missing from that picture.",
     partialFeedback: "Say whether the claim is true, and name the kind of gate required to break it.",
     modelAnswers: [
       "Yes, the claim is true with these tools. Single-qubit gates each act independently on their own qubit, so they map a product state to another product state. You need a two-qubit gate like CNOT connecting the wires to create entanglement at all.",
-      "The student is right. Entanglement requires a genuine interaction, a two-qubit gate such as CNOT. Any number of gates applied separately to each qubit leaves the state a product state.",
+      "The student is right. Entanglement requires an interaction, a two-qubit gate such as CNOT. Any number of gates applied separately to each qubit leaves the state a product state.",
     ],
   },
   hints: [
@@ -60,7 +60,7 @@ export const noInteractionMeansNoEntanglement: ConceptualProblem = {
       { description: "Only a gate that couples the two qubits together, such as CNOT, can produce the specific correlated coefficient pattern (as in the Bell-numerator proof) that no product state can reproduce." },
     ],
     finalAnswer:
-      "The claim holds, given this course's tools: entanglement requires a genuine two-qubit gate connecting the wires. Any sequence of single-qubit gates, each acting independently on its own qubit, keeps a product state a product state.",
+      "The claim holds, given this course's tools: entanglement requires a two-qubit gate connecting the wires. Any sequence of single-qubit gates, each acting independently on its own qubit, keeps a product state a product state.",
   },
   explanation: {
     correctIdea: "Entanglement does not emerge from qubits merely existing near each other. Creating it requires a joint, non-factorizable gate.",

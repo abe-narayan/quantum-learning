@@ -9,7 +9,7 @@ const BlochSphereExplorer = dynamic(
   () => import("./BlochSphereExplorer").then((mod) => mod.BlochSphereExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="bloch-sphere" variant="standard" />,
   }
 );
 
@@ -29,7 +29,7 @@ export function LazyBlochSphereExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <BlochSphereExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <BlochSphereExplorer /> : <SimulatorSkeleton name="bloch-sphere" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

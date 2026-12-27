@@ -18,10 +18,10 @@ if (Math.abs(entropy - 1) > 1e-9) {
 export const phaseInvarianceOfEntanglementMeasures: NumericProblem = {
   meta: {
     slug: "phase-invariance-of-entanglement-measures",
-    title: "A Relative Phase Doesn't Change Concurrence or Entropy",
+    title: "Concurrence of a State with a Relative Phase",
     course: "entanglement-and-measurement",
     lesson: "quantum-computing/entanglement-and-measurement/capstone-analyzing-quantum-correlations",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 7,
     problemType: "numeric",
     tags: ["concurrence", "entanglement-entropy", "capstone"],
@@ -37,30 +37,30 @@ export const phaseInvarianceOfEntanglementMeasures: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "Concurrence uses |ad-bc|, and a phase on d changes only its phase, not its magnitude. Compare against an ordinary Bell state.",
+    incorrectFeedback: "Concurrence uses $|ad-bc|$, and a phase on $d$ changes only its phase, not its magnitude. Compare against an ordinary Bell state.",
     nearMisses: [
-      { value: 0.5, feedback: "0.5 is |ad−bc|. Concurrence doubles it: C = 2|ad−bc|." },
+      { value: 0.5, feedback: "0.5 is $|ad-bc|$. Concurrence doubles it: $C = 2|ad-bc|$." },
       {
         value: Math.cos(Math.PI / 6),
         tolerance: 0.01,
-        feedback: "You let the phase into the magnitude. |e^{iπ/6}| = 1, so the phase leaves |ad| untouched and the concurrence matches an ordinary Bell state's.",
+        feedback: "You let the phase into the magnitude. $|e^{i\\pi/6}| = 1$, so the phase leaves $|ad|$ untouched and the concurrence matches an ordinary Bell state's.",
       },
     ],
   },
   hints: [
-    { text: "a=√0.5, d=√0.5·e^(iπ/6), b=c=0." },
-    { text: "|ad-bc|=|ad|=√0.5·√0.5=0.5, regardless of d's phase." },
-    { text: "C=2×0.5." },
+    { text: "$a=\\sqrt{0.5}$, $d=\\sqrt{0.5}\\,e^{i\\pi/6}$, $b=c=0$." },
+    { text: "$|ad-bc| = |ad| = \\sqrt{0.5}\\cdot\\sqrt{0.5} = 0.5$, regardless of d's phase." },
+    { text: "$C = 2\\times 0.5$." },
   ],
   solution: {
     steps: [
       { description: "$|ad-bc|=|a||d|=\\sqrt{0.5}\\times\\sqrt{0.5}=0.5$. The phase $e^{i\\pi/6}$ leaves the magnitude untouched." },
       { description: "$C=2\\times0.5=1$." },
     ],
-    finalAnswer: "C = 1, exactly the same as an ordinary |Φ+⟩ Bell state (phase 0), confirming that the phase does not affect concurrence.",
+    finalAnswer: "$C = 1$, exactly the same as an ordinary $|\\Phi^{+}\\rangle$ Bell state (phase 0), confirming that the phase does not affect concurrence.",
   },
   explanation: {
-    correctIdea: "Concurrence depends only on the magnitude |ad-bc|, and multiplying by a unit-magnitude phase factor doesn't change any magnitude.",
+    correctIdea: "Concurrence depends only on the magnitude $|ad-bc|$, and multiplying by a unit-magnitude phase factor doesn't change any magnitude.",
     whyCorrect: "This state's entanglement entropy is also exactly 1 bit (verified directly), matching a Bell state in every entanglement measure this course built.",
     whyWrong: ["Expecting a different value because of the phase confuses what determines entanglement (amplitude magnitudes) with what determines the state's full description (magnitudes and phases together)."],
   },

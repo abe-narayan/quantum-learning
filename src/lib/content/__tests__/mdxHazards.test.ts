@@ -1,6 +1,10 @@
+import { createProcessor } from "@mdx-js/mdx";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import { beforeAll, describe, expect, it } from "vitest";
+import { renderMath } from "@/lib/math/renderMath.mjs";
 
 /**
  * ============================================================
@@ -54,7 +58,170 @@ function readCorpus(): Array<{ slug: string; source: string }> {
 
 const corpus = readCorpus();
 
+/** The parts of an mdast (and embedded estree) node that the checks read. */
+type Node = {
+  type: string;
+  name?: string | null;
+  value?: unknown;
+  children?: Node[];
+  attributes?: Node[];
+  position?: { start: { line: number }; end: { line: number } };
+  data?: { estree?: unknown };
+};
+type TreeNode = Node & { value?: string };
+
+let parsed: Array<{ slug: string; source: string; tree: Node }> | undefined;
+
+/**
+ * The corpus as syntax trees, from the same parser and remark plugins the
+ * build uses. Parsing is not compiling: nothing is imported or evaluated.
+ */
+function parsedCorpus() {
+  const processor = createProcessor({ remarkPlugins: [remarkGfm, remarkMath] });
+  parsed ??= corpus.map((file) => ({ ...file, tree: processor.parse(file.source) as unknown as Node }));
+  return parsed;
+}
+
+/** Every node in the tree, with the names of the JSX elements around it. */
+function* walkTree(node: Node, inside: string[] = []): Generator<{ node: TreeNode; inside: string[] }> {
+  yield { node: node as TreeNode, inside };
+  const next = node.name ? [...inside, node.name] : inside;
+  for (const child of node.children ?? []) yield* walkTree(child, next);
+}
+
+/** Attributes and object keys whose strings are addresses or identifiers, never prose. */
+const NOT_PROSE =
+  /^(className|id|key|href|src|url|d|viewBox|points|transform|fill|stroke|marker(Start|Mid|End)|style|type|value|correctValue|code|language|slug|prerequisites|related|termId|.*(Url|Href|Id|Ids|Slug))$/;
+
+type Plain = (text: string) => string;
+const asTyped: Plain = (text) => text;
+/** A string as its typesetting component prints it: the math is not source. */
+const mathTypeset: Plain = (text) => text.replace(/\$[^$\n]+\$/g, "x");
+
+/**
+ * String and template-literal text inside an estree, skipping the non-prose
+ * keys. A template is read whole, so that `$${name}$` is one formula. The
+ * constants named in `typeset` are handed to a component that typesets them.
+ */
+function* estreeStrings(node: unknown, typeset = new Set<string>(), plain = asTyped): Generator<string> {
+  if (Array.isArray(node)) {
+    for (const child of node) yield* estreeStrings(child, typeset, plain);
+    return;
+  }
+  if (!node || typeof node !== "object") return;
+  const n = node as Record<string, unknown> & { type?: string };
+  if (n.type === "ImportDeclaration") return;
+  // `lessonMeta` writes math as `$...$` and its surfaces typeset it;
+  // `metadataMath.test.ts` owns those strings.
+  if (n.type === "VariableDeclarator" && (n.id as { name?: string }).name === "lessonMeta") return;
+  if (n.type === "VariableDeclarator" && typeset.has((n.id as { name?: string }).name!)) plain = mathTypeset;
+  if (n.type === "Literal") {
+    if (typeof n.value === "string") yield plain(n.value);
+    return;
+  }
+  if (n.type === "TemplateLiteral" && plain === mathTypeset) {
+    yield plain((n.quasis as { value: { cooked?: string } }[]).map((q) => q.value.cooked ?? "").join("x"));
+    yield* estreeStrings(n.expressions, typeset, plain);
+    return;
+  }
+  if (n.type === "Property" || n.type === "JSXAttribute") {
+    const key = (n.type === "Property" ? n.key : n.name) as { name?: string; value?: string };
+    if (NOT_PROSE.test(String(key.name ?? key.value))) return;
+    yield* estreeStrings(n.value, typeset, plain);
+    return;
+  }
+  for (const child of Object.values(n)) yield* estreeStrings(child, typeset, plain);
+}
+
+/** Components that typeset `$...$` in their own string props. */
+const TYPESETS = new Set([
+  "DerivationStep",
+  "PredictBeforeReveal",
+  "InteractiveSection",
+  "EquationReveal",
+  "MatrixGrid",
+  "MatrixGridExplorer",
+  "QuantumStateDisplay",
+]);
+
+/** Every identifier an estree mentions. */
+function* identifiers(node: unknown): Generator<string> {
+  if (!node || typeof node !== "object") return;
+  const n = node as Record<string, unknown>;
+  if (n.type === "Identifier") yield n.name as string;
+  for (const child of Object.values(n)) yield* identifiers(child);
+}
+
+/** The exported constants a typesetting component is given, and the ones those are built from. */
+function typesetExports(tree: Node): Set<string> {
+  const inits = new Map<string, unknown>();
+  const wanted: string[] = [];
+  for (const { node } of walkTree(tree)) {
+    if (node.type === "mdxjsEsm") {
+      const { body } = node.data!.estree as {
+        body: { declaration?: { declarations?: { id: { name: string }; init: unknown }[] } }[];
+      };
+      for (const statement of body) {
+        for (const { id, init } of statement.declaration?.declarations ?? []) inits.set(id.name, init);
+      }
+    }
+    if (TYPESETS.has(node.name ?? "")) {
+      for (const attribute of node.attributes ?? []) {
+        wanted.push(...identifiers((attribute.value as Node | null)?.data?.estree));
+      }
+    }
+  }
+  const found = new Set<string>();
+  while (wanted.length) {
+    const name = wanted.pop()!;
+    if (found.has(name) || !inits.has(name)) continue;
+    found.add(name);
+    wanted.push(...identifiers(inits.get(name)));
+  }
+  return found;
+}
+
+/** Every string a lesson hands to the page without markdown or KaTeX seeing it. */
+function* readerStrings(tree: Node): Generator<{ text: string; line: number }> {
+  const typeset = typesetExports(tree);
+  for (const { node, inside } of walkTree(tree)) {
+    const line = node.position?.start.line ?? 0;
+    // Their math is checked by lib/math; the rest of each string is checked here.
+    const plain = TYPESETS.has(node.name ?? "") ? mathTypeset : asTyped;
+    for (const text of estreeStrings(node.data?.estree, typeset)) yield { text, line };
+
+    for (const attribute of node.attributes ?? []) {
+      if (attribute.type !== "mdxJsxAttribute" || NOT_PROSE.test(attribute.name!)) continue;
+      const value = attribute.value as string | Node | null;
+      const at = attribute.position?.start.line ?? line;
+      if (typeof value === "string") yield { text: plain(value), line: at };
+      else for (const text of estreeStrings(value?.data?.estree)) yield { text: plain(text), line: at };
+    }
+
+    // Markdown text is what is left once markdown and math have been read, so
+    // source still in it (`p_th` in a heading) prints as typed.
+    if (node.type === "text") yield { text: node.value!, line };
+    // SVG labels take no KaTeX, even as element children.
+    if (node.type === "inlineMath" && inside.includes("text")) yield { text: `$${node.value}$`, line };
+  }
+}
+
+const SOURCE_SHAPES: Array<[string, RegExp]> = [
+  ["markdown bold", /\*\*[^*\s][^*]*\*\*/],
+  ["markdown emphasis", /(?<![\w*])\*[A-Za-z][^*\n]*[A-Za-z.]\*(?![\w*])/],
+  ["markdown link", /\[[^\]]+\]\((https?:|\/|#|\.)[^)\s]*\)/],
+  ["markdown code", /`[^`\n]+`/],
+  ["TeX command", /\\[A-Za-z]+/],
+  ["TeX math delimiters", /\$[^$\n]+\$/],
+  ["TeX superscript", /\^[^\s^]/],
+  ["TeX subscript", /[\p{L}\p{N})\]⟩|†]_(\{|[\p{L}\p{N}])/u],
+];
+
 describe("MDX corpus hazards", () => {
+  // Parsing every lesson takes seconds on an idle machine and minutes on a
+  // busy one, so it is not charged to whichever test happens to ask first.
+  beforeAll(() => void parsedCorpus(), 600_000);
+
   it("reads every authored lesson", () => {
     // Guards the guard: if the slug-to-path assumption above ever breaks, the
     // rest of this file would silently pass over an empty corpus.
@@ -158,39 +325,37 @@ describe("MDX corpus hazards", () => {
   });
 
   /**
-   * HAZARD 3 — raw LaTeX passed as an `EquationReveal` term chip label.
+   * HAZARD 3 — TeX in an `EquationReveal` term.
    *
-   * `EquationReveal`'s `terms[].symbol` is a short plain-text/Unicode chip
-   * label and is deliberately never typeset through KaTeX. Passing LaTeX
-   * source renders visible `^{...}` / `_{...}` / `\frac` syntax inside the
-   * chip button — broken-looking math, on exactly the lessons formal enough
-   * to reach for the component. This shipped once on a `master`-difficulty
-   * lesson about the Wigner-Eckart theorem.
+   * `terms[].symbol` and `terms[].gloss` are typeset by the component: math goes
+   * between `$` signs. They are JavaScript strings, so a TeX backslash is
+   * written twice; a single one is silently dropped or turned into a control
+   * character. TeX outside `$` reaches the reader as source (HAZARD 9).
    */
-  it("passes no raw LaTeX as an EquationReveal term chip label", () => {
-    // Sub/superscript braces and any backslash command are the tells. A bare
-    // `^` or `_` without braces is left alone: Unicode labels legitimately
-    // contain things like `a_1` in prose form.
-    const LATEX_TELLS = /(\^\{|_\{|\\[a-zA-Z]{2,})/;
+  it("writes EquationReveal terms as math the component can typeset", () => {
     const offenders: string[] = [];
 
     for (const { slug, source } of corpus) {
-      if (!source.includes("EquationReveal")) continue;
-      const lines = source.split(/\r?\n/);
-
-      lines.forEach((line, index) => {
-        const match = line.match(/\bsymbol:\s*(["'])((?:[^\\]|\\.)*?)\1/);
-        if (!match) return;
-        if (LATEX_TELLS.test(match[2])) {
-          offenders.push(`${slug}:${index + 1} — ${match[2]}`);
+      for (const [block] of source.matchAll(/<EquationReveal\b[\s\S]*?<\/EquationReveal>/g)) {
+        for (const [, field, , raw] of block.matchAll(/\b(symbol|gloss):\s*(["'])((?:[^\\]|\\.)*?)\2/g)) {
+          const lone = raw.replace(/\\\\/g, "").match(/\\[^"'\\]/);
+          const parts = raw.replace(/\\(.)/g, "$1").split("$");
+          let problem = "";
+          if (lone) problem = `single backslash ${lone[0]}`;
+          else if (parts.length % 2 === 0) problem = "unpaired $";
+          else {
+            try {
+              parts.filter((_, i) => i % 2 === 1).forEach((tex) => renderMath(tex));
+            } catch (error) {
+              problem = String(error);
+            }
+          }
+          if (problem) offenders.push(`${slug}: ${field} ${raw} (${problem})`);
         }
-      });
+      }
     }
 
-    expect(
-      offenders,
-      "EquationReveal `symbol` is a plain-text/Unicode chip label, not LaTeX source",
-    ).toEqual([]);
+    expect(offenders).toEqual([]);
   });
 
   /**
@@ -284,6 +449,159 @@ describe("MDX corpus hazards", () => {
       "the tag scan found almost no components — the strip step is probably too aggressive",
     ).toBeGreaterThan(30);
     expect(offenders, "an unregistered component renders as undefined at runtime, with no build error").toEqual([]);
+  });
+
+  /**
+   * HAZARD 6 — a `|` inside `$...$` in a table row.
+   *
+   * A table splits on every bare `|` before it looks for math, so `$|1,0\rangle$`
+   * becomes two cells holding half a formula each. Write `\lvert`, `\rvert` or
+   * `\vert`. An escaped `\|` stays in its cell and is TeX's double bar, so it
+   * is left alone.
+   */
+  it("has no bare `|` inside math in a table row", () => {
+    const offenders: string[] = [];
+    let tables = 0;
+
+    for (const { slug, source, tree } of parsedCorpus()) {
+      const lines = source.split(/\r?\n/);
+      for (const { node } of walkTree(tree)) {
+        if (node.type !== "table") continue;
+        tables += 1;
+        for (let n = node.position!.start.line; n <= node.position!.end.line; n += 1) {
+          const spans = lines[n - 1].match(/(?<!\\)\$(?:\\.|[^$\\])*\$/g) ?? [];
+          if (spans.some((span) => /(?<!\\)\|/.test(span))) offenders.push(`${slug}:${n}`);
+        }
+      }
+    }
+
+    expect(tables, "parsed almost no tables").toBeGreaterThan(50);
+    expect(offenders, "a bare `|` in math splits the table cell").toEqual([]);
+  });
+
+  /**
+   * HAZARD 7 — a table whose rows do not all have the header's cell count.
+   * Short rows are padded and long ones truncated without a word, so content
+   * moves under the wrong heading or disappears.
+   */
+  it("gives every table row the same number of cells as its header", () => {
+    const offenders: string[] = [];
+
+    for (const { slug, source, tree } of parsedCorpus()) {
+      const tableLines = new Set<number>();
+      for (const { node } of walkTree(tree)) {
+        if (node.type !== "table") continue;
+        const { start, end } = node.position!;
+        for (let n = start.line; n <= end.line; n += 1) tableLines.add(n);
+        const [header, ...rows] = node.children!;
+        for (const row of rows) {
+          if (row.children!.length !== header.children!.length) {
+            offenders.push(
+              `${slug}:${row.position!.start.line} has ${row.children!.length} cells, header has ${header.children!.length}`,
+            );
+          }
+        }
+      }
+
+      // A delimiter row whose header does not match it is not a table at all:
+      // the whole block prints as a paragraph full of pipes.
+      source
+        .replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, ""))
+        .split(/\r?\n/)
+        .forEach((line, index) => {
+          if (/^\s*\|(\s*:?-+:?\s*\|)+\s*$/.test(line) && !tableLines.has(index + 1)) {
+            offenders.push(`${slug}:${index + 1} looks like a table but does not parse as one`);
+          }
+        });
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  /**
+   * HAZARD 8 — `\*` in math. It is a markdown escape, not a TeX command, so
+   * KaTeX prints it in red as literal source. Write `^*`.
+   */
+  it("has no `\\*` in math", () => {
+    const offenders: string[] = [];
+    let formulas = 0;
+
+    for (const { slug, tree } of parsedCorpus()) {
+      for (const { node } of walkTree(tree)) {
+        if (node.type !== "inlineMath" && node.type !== "math") continue;
+        formulas += 1;
+        // An even run of backslashes before `*` is a line break, then a star.
+        if (/(?<!\\)(\\\\)*\\\*/.test(node.value!)) {
+          offenders.push(`${slug}:${node.position!.start.line} ${node.value!.slice(0, 40)}`);
+        }
+      }
+    }
+
+    expect(formulas, "parsed almost no math").toBeGreaterThan(1000);
+    expect(offenders, "`\\*` is not a TeX command").toEqual([]);
+  });
+
+  /**
+   * HAZARD 9 — markdown or TeX source as plain text: a JSX string prop, a
+   * string inside a `{...}` expression or an exported constant, the text of an
+   * SVG label, or lesson text outside `$...$`. None of these pass through
+   * markdown or KaTeX, so the reader sees `**not**`, `E_n` or `e^{-ixt}`
+   * exactly as typed. Use Unicode (Eₙ, x², ψ), or in lesson text `$...$`.
+   */
+  it("passes no markdown or TeX source as plain text", () => {
+    const offenders: string[] = [];
+    let strings = 0;
+
+    for (const { slug, tree } of parsedCorpus()) {
+      for (const { text, line } of readerStrings(tree)) {
+        strings += 1;
+        const hit = SOURCE_SHAPES.find(([, pattern]) => pattern.test(text));
+        if (hit) offenders.push(`${slug}:${line} ${hit[0]}: ${text.match(hit[1])![0].slice(0, 60)}`);
+      }
+    }
+
+    expect(strings, "found almost no strings to check").toBeGreaterThan(2000);
+    expect(offenders, "this source reaches the reader as typed").toEqual([]);
+  });
+
+  // A formula cut into pieces of `$...$` and Unicode leaves `∇_R` between
+  // them, which no shape above sees because `∇` is not a letter.
+  it("has no `_` outside `$...$` in a string prop", () => {
+    const offenders: string[] = [];
+    for (const { slug, tree } of parsedCorpus()) {
+      for (const { node } of walkTree(tree)) {
+        const plain = TYPESETS.has(node.name ?? "") ? mathTypeset : asTyped;
+        for (const attribute of node.attributes ?? []) {
+          if (attribute.type !== "mdxJsxAttribute" || NOT_PROSE.test(attribute.name!)) continue;
+          const value = attribute.value as string | Node | null;
+          const texts = typeof value === "string" ? [value] : [...estreeStrings(value?.data?.estree)];
+          for (const text of texts) {
+            if (plain(text).includes("_")) offenders.push(`${slug}: ${attribute.name}: ${text.slice(0, 80)}`);
+          }
+        }
+      }
+    }
+    expect(offenders, "an underscore reaches the reader as typed").toEqual([]);
+  });
+
+  it("recognises each source shape it looks for, and leaves plain text alone", () => {
+    const found = (text: string) => SOURCE_SHAPES.some(([, pattern]) => pattern.test(text));
+    for (const bad of [
+      "is **not** expressible",
+      "see [the lesson](/lessons/a/b)",
+      "call `solve`",
+      "this is *not* so",
+      "levels E_n",
+      "e^{-ixt} and Ham. sim",
+      "x^2",
+      "the state \\psi",
+      "energy $E$",
+    ]) {
+      expect(found(bad), bad).toBe(true);
+    }
+    for (const good of ["Eₙ = ħω(n + ½)", "a C*-algebra and ψ* = ψ", "[X, Z] (they anticommute)", "costs O(1/ε)"]) {
+      expect(found(good), good).toBe(false);
+    }
   });
 
   it("leaves no editor temp files in the lesson corpus", () => {

@@ -12,7 +12,7 @@ const probabilityOf00 = decoded.probabilities()[0];
 export const superdenseEntanglementFree25PercentExplanation: ConceptualProblem = {
   meta: {
     slug: "superdense-entanglement-free-25-percent-explanation",
-    title: "Why the Entanglement-Free Case Gives Exactly 0.25 Each",
+    title: "Superdense Coding Without Entanglement",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/superdense-coding",
     difficulty: "advanced",
@@ -23,8 +23,8 @@ export const superdenseEntanglementFree25PercentExplanation: ConceptualProblem =
   },
   question: {
     type: "conceptual",
-    prompt: `Bob's decode circuit is the exact inverse of the circuit that prepares the Bell pair, so it is a readout of which of the four Bell states it was handed: each one goes to its own computational-basis outcome. Run it instead on the unentangled $|+\\rangle\\otimes|0\\rangle$ and all four outcomes come out at ${probabilityOf00.toFixed(2)}, confirmed by the engine. Explain what that readout finds when it is pointed at $|+\\rangle\\otimes|0\\rangle$, and what the answer costs Bob.`,
-    placeholder: "Write |+>|0> in terms of the four Bell states first...",
+    prompt: `Bob's decode circuit is the exact inverse of the circuit that prepares the Bell pair, so it is a readout of which of the four Bell states it was handed: each one goes to its own computational-basis outcome. Run it instead on the unentangled $|+\\rangle\\otimes|0\\rangle$ and all four outcomes come out at ${probabilityOf00.toFixed(2)}, as a direct computation confirms. Explain what that readout finds when it is pointed at $|+\\rangle\\otimes|0\\rangle$, and what the answer costs Bob.`,
+    placeholder: "Write |+⟩|0⟩ in terms of the four Bell states first...",
   },
   answer: {
     type: "conceptual",
@@ -94,7 +94,7 @@ export const superdenseEntanglementFree25PercentExplanation: ConceptualProblem =
       },
     ],
     incorrectFeedback:
-      "You observed that all four bars are level without saying where the level comes from. Notice first that the input is a product state and so cannot be any of the four things the readout is built to recognize; then work out how it sits relative to all four at once.",
+      "Four level bars are the observation; what is wanted is where the level comes from. Notice first that the input is a product state and so cannot be any of the four things the readout is built to recognize; then work out how it sits relative to all four at once.",
     partialFeedback:
       "Part of it is there. The full account has three pieces: how the unentangled input sits relative to the four Bell states, what a reading that is the same whichever message was sent buys Bob, and which property of the pair the protocol was really spending.",
     modelAnswers: [
@@ -104,13 +104,13 @@ export const superdenseEntanglementFree25PercentExplanation: ConceptualProblem =
   },
   hints: [
     { text: "The decode circuit sorts Bell states. So write the unentangled input in the Bell basis before anything else, and look at the four coefficients you get." },
-    { text: "All four coefficients have the same size. Square one and compare it with the number the engine reports for each bar." },
+    { text: "All four coefficients have the same size. Square one and compare it with the probability shown for each bar." },
     { text: "Now ask what Bob does with that reading. Would it have looked any different for a different message, and if not, what has he learned?" },
   ],
   solution: {
     steps: [
       { description: "Bob's decode inverts the preparation, so it sorts the four Bell states onto the four computational-basis outcomes, one each. Pointed at anything else, it reports which Bell state the input most resembles, with probabilities set by the overlaps." },
-      { description: "The product state is not one of the four. In the Bell basis it is an equal-weight combination of all of them: $|+\\rangle\\otimes|0\\rangle=\\tfrac12(|\\Phi^+\\rangle+|\\Phi^-\\rangle+|\\Psi^+\\rangle-|\\Psi^-\\rangle)$." },
+      { description: "The product state is not one of the four. In the Bell basis it is an equal-weight combination of all of them: $|+\\rangle\\otimes|0\\rangle$ $=\\tfrac12(|\\Phi^+\\rangle+|\\Phi^-\\rangle+|\\Psi^+\\rangle-|\\Psi^-\\rangle)$." },
       { description: `Each coefficient has magnitude $\\tfrac12$, so each outcome carries $|\\tfrac12|^2 = ${probabilityOf00.toFixed(2)}$, matching all four bars exactly.` },
       { description: "That same level distribution would appear whichever gate Alice had applied, so it distinguishes nothing: Bob is left guessing. The pair being merely in superposition was never the resource. The entanglement between the two qubits is what the protocol spends." },
     ],
@@ -122,7 +122,7 @@ export const superdenseEntanglementFree25PercentExplanation: ConceptualProblem =
     whyCorrect:
       "The decode circuit is the preparation circuit run backwards, which makes it a Bell-basis readout. Overlap with all four Bell states being equal is precisely the condition for a flat output distribution, and a flat distribution is the same one Alice's every message would have produced.",
     whyWrong: [
-      "Arguing that the two qubits were prepared independently, so the joint probability is just 0.5 times 0.5, does not survive contact with the circuit. Bob's decode contains a CNOT, which correlates the pair before anything is measured, and the same argument applied to the product state |0⟩⊗|0⟩ would predict 0.25 across the board where the real circuit gives a half on |00⟩, a half on |10⟩ and nothing elsewhere.",
+      "Arguing that the two qubits were prepared independently, so the joint probability is just 0.5 times 0.5, does not survive contact with the circuit. Bob's decode contains a CNOT, which correlates the pair before anything is measured, and the same argument applied to the product state $|0\\rangle\\otimes|0\\rangle$ would predict 0.25 across the board where the real circuit gives a half on $|00\\rangle$, a half on $|10\\rangle$ and nothing elsewhere.",
     ],
   },
 };

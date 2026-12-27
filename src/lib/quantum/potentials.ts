@@ -7,8 +7,8 @@ import { Wavefunction1D } from "./wavefunction";
  * per grid point (natural units, hbar = 1) — plus, for the potentials with
  * a closed-form solution, the analytical energy levels and eigenstates
  * used to verify the numerical engine (time evolution + Fourier-based
- * kinetic energy) against known physics. See timeEvolution.ts and
- * docs/ARCHITECTURE.md for how these two halves (numerical potential,
+ * kinetic energy) against known physics. See timeEvolution.ts for how these
+ * two halves (numerical potential,
  * analytical eigenstate) are used together — the eigenstate presets in
  * this simulator are the closed-form solution evaluated on the grid, and
  * the numerical time-evolution engine is what *verifies* that solution

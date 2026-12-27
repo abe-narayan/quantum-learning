@@ -9,7 +9,7 @@ const CompareStatesExplorer = dynamic(
   () => import("./CompareStatesExplorer").then((mod) => mod.CompareStatesExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="compare-states-explorer" variant="standard" />,
   }
 );
 
@@ -22,7 +22,7 @@ export function LazyCompareStatesExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <CompareStatesExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <CompareStatesExplorer /> : <SimulatorSkeleton name="compare-states-explorer" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

@@ -1,6 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyDensityMatrixExplorer } from "@/components/simulators/density-matrix-explorer/LazyDensityMatrixExplorer";
+import { SameReducedStateFigure } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const shannonTerm = (x) => (x >= 1e-12 ? -x * Math.log2(x) : 0);
 
@@ -11,7 +13,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Entanglement Entropy for Pure Bipartite States",
   description:
-    "Combining the last two lessons into the standard entanglement measure, with a counterexample showing why it stops being valid the moment the global state is mixed.",
+    "How the entropy of one half of a pure state measures its entanglement, and why that fails for mixed states.",
   course: "entanglement-and-measurement",
   module: "entanglement-entropy-for-pure-states",
   order: 1,
@@ -31,71 +33,82 @@ export const lessonMeta = {
       slug: "quantum-software/simulating-quantum-systems/tensor-network-methods",
       note: "This lesson's entanglement entropy is the exact quantity that decides when a tensor-network simulation stays cheap: small entropy (an area law) means a small bond dimension suffices.",
     },
+    {
+      slug: "quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement",
+      note: "Where this lesson's pure-state entropy stops working: relative entropy gives an entanglement measure for mixed global states.",
+    },
   ],
 };
 
-<LessonHook eyebrow="One word is load-bearing">
-Two pieces are on the table. For a 2-qubit pure state, a reduced state's mixedness is equivalent to entanglement, and von Neumann entropy quantifies mixedness. Put them together and you have a number that measures entanglement. The word "pure" in the first piece is load-bearing, and this lesson shows what breaks without it.
+<LessonHook eyebrow="Entanglement measured in bits">
+Look at one qubit of a Bell pair on its own and it is completely random: its reduced state is $I/2$, with 1 bit of von Neumann entropy. Either qubit of $|00\rangle$ is definite, with 0 bits.
 </LessonHook>
 
-## Composing two earlier results
+## From mixedness to an entanglement measure
 
-Lesson 5 proved that a reduced state's mixedness is equivalent to
-entanglement for 2-qubit pure states, and Lesson 6 built von Neumann
-entropy to quantify mixedness. Composing the two gives **entanglement
+[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) proved that a reduced state's mixedness is equivalent to
+entanglement for 2-qubit pure states, and [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) built von Neumann
+entropy to quantify mixedness. Putting the two together gives **entanglement
 entropy**: a single number, in bits, saying how entangled a pure
 bipartite state is.
 
-Both halves of that sentence deserve scrutiny, and one of them is a trap.
-"How entangled" implies a graded quantity rather than a yes/no flag, which
-turns out to be right. "Pure bipartite state" looks like a technical
-precondition that could probably be relaxed later, which turns out to be
-wrong. Drop it and the formula reports entanglement for a state that has
-none, and the size of the error is worth predicting before you see it.
+The result is a graded quantity, more than a yes/no flag. The words "pure
+bipartite state" may look like a technical precondition that could be relaxed
+later, and it can't be: without purity the formula reports entanglement for
+a state that has none.
 
-## The definition, then the case that breaks it
+## Entanglement entropy and where it fails
 
 ### The definition
 
 For a pure 2-qubit state $|\psi\rangle_{AB}$, its **entanglement
 entropy** is defined as the <Term id="von-neumann-entropy-purity">von Neumann entropy</Term> of either reduced state:
 
+<LabeledEquation labels={[
+  { term: "t-ent-e", symbol: "E", text: "entanglement entropy, in bits", narrow: "in bits", side: "above" },
+  { term: "t-ent-s", symbol: "S(ρ) of qubit A", text: "entropy of one qubit on its own", narrow: "one qubit alone", side: "below" },
+]}>
+
 $$
-E(|\psi\rangle) = S(\rho_A) = S(\rho_B)
+\term{t-ent-e}{E(|\psi\rangle)} = \term{t-ent-s}{S(\rho_A)} = S(\rho_B)
 $$
 
-The two are always equal for a pure bipartite state, and for the 2-qubit
-case this course works in that is already settled rather than borrowed.
-Lesson 5's identity gave
+</LabeledEquation>
+
+The two are always equal for a pure bipartite state, and for two qubits you
+already have what you need to see why.
+The identity from [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) gave
 $1-\text{Tr}(\rho_A^2)=1-\text{Tr}(\rho_B^2)=2|ad-bc|^2$, so the two
 reduced states have the same purity; and a $2\times2$ density matrix's
 eigenvalue pair is $\left(1\pm\sqrt{2\,\text{Tr}(\rho^2)-1}\right)/2$,
-fixed by the purity alone. Same purity, same eigenvalues, same entropy.
+fixed by the purity alone. So equal purity means equal eigenvalues and
+equal entropy.
 (In any dimension it follows instead from $\rho_A$ and $\rho_B$ sharing
 their nonzero eigenvalues, a standard consequence of the <Term id="schmidt-decomposition">Schmidt
-decomposition</Term>; `entanglementEntropy`'s tests check the equality
-directly for several states either way.) `entanglementEntropy` in `entanglement.ts`
-computes $S(\rho_A)$ specifically: `pureStateDensityMatrix`, then
-`reducedDensityMatrixQubit0`, then `vonNeumannEntropy`, composing three
-pieces this course has already built and tested individually.
+decomposition</Term>.) To compute $S(\rho_A)$, build the density matrix of
+the pure state, take the partial trace over qubit 1, and take the von Neumann
+entropy of what is left.
 
-### Computed for the states this course has used
+### Entropy of product, Bell and partially entangled states
 
 $$
-E(|00\rangle) = 0 \qquad E(|{+}0\rangle) = 0 \qquad E(|\Phi^+\rangle) = 1 \text{ bit} \qquad E(|\psi(\theta)\rangle) = -\cos^2\theta\log_2\cos^2\theta - \sin^2\theta\log_2\sin^2\theta
+\begin{aligned}
+E(|00\rangle) &= 0 \\
+E(|{+}0\rangle) &= 0 \\
+E(|\Phi^+\rangle) &= 1 \text{ bit} \\
+E(|\psi(\theta)\rangle) &= -\cos^2\theta\log_2\cos^2\theta \\
+&\quad {}- \sin^2\theta\log_2\sin^2\theta
+\end{aligned}
 $$
 
-Product states give 0 (Lesson 5's theorem: pure reduced state implies zero
+Product states give 0 (the theorem from [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed): pure reduced state implies zero
 entropy). Bell states give 1 bit (maximally mixed reduced state). The
 partially entangled family
 $|\psi(\theta)\rangle=\cos\theta|00\rangle+\sin\theta|11\rangle$
-interpolates continuously between the two, since Lesson 4 already found
-$\rho_A(\theta)=\text{diag}(\cos^2\theta,\sin^2\theta)$. So this is a
-graded measure rather than a binary flag, and it increases monotonically
-as $\theta$ moves from $0$ toward $\pi/4$ (checked in
-`entanglement.test.ts`). Plotted across the family, the climb toward
-$\pi/4$ and the mirrored descent back to $0$ by $\pi/2$ are visible rather
-than asserted:
+interpolates continuously between the two, since [Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states) already found
+$\rho_A(\theta)=\text{diag}(\cos^2\theta,\sin^2\theta)$. The measure is
+therefore graded: it increases monotonically as $\theta$ moves from $0$
+toward $\pi/4$ and falls back to $0$ by $\pi/2$, as the plot shows.
 
 <ParametricCurve
   frames={[
@@ -104,23 +117,23 @@ than asserted:
       series: [
         {
           label: "Entanglement entropy E(θ)",
-          color: "brand",
           points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: shannonTerm(Math.cos((i / 40) * (Math.PI / 2)) ** 2) + shannonTerm(Math.sin((i / 40) * (Math.PI / 2)) ** 2) }))
         }
       ]
     }
   ]}
-  referenceLines={[{ y: 1, label: "1 bit: Bell state at θ=π/4" }]}
-  xAxisLabel="theta (radians)"
+  referenceLines={[{ y: 1, label: "1 bit" }]}
+  xAxisLabel="θ (radians)"
   yAxisLabel="Entanglement entropy E (bits)"
   ariaLabel="Entanglement entropy E(theta) plotted as a function of theta from 0 to pi/2, rising monotonically from 0 to 1 bit at theta equals pi/4 then falling back to 0"
+  caption="Entanglement entropy of cos θ|00⟩ + sin θ|11⟩. It is 0 at both ends, where the state is a product, and 1 bit for the Bell state in the middle."
 />
 
-<InteractiveSection title="Climb from 0 bits to 1 bit of entropy" description="Dial the mixing weight away from 1 toward 0.5, moving the point from the sphere's surface toward its center. Read the entropy at both ends of that dial, at weight 1 (pure) and at weight 0.5 (maximally mixed), and compare the pair of numbers against what this family's E(θ) does as θ moves from 0 toward π/4.">
+<InteractiveSection title="From 0 bits to 1 bit" description="With weight $\cos^2\theta$, this mixture of $|0\rangle$ and $|1\rangle$ is the family's reduced state of qubit A. Read the entropy at weight 1 (pure) and at weight 0.5 (maximally mixed), and compare the two numbers with what $E(\theta)$ does as $\theta$ moves from 0 to $\pi/4$.">
   <LazyDensityMatrixExplorer />
 </InteractiveSection>
 
-### Dropping "pure": the I/4 test case
+### What if the global state is mixed?
 
 Apply the same formula, $S(\rho_A)$, to a *mixed* 2-qubit global state and
 see what it reports. Take $\rho_{AB}=I/4$, the maximally mixed state on two
@@ -128,7 +141,7 @@ qubits, which factors as $(I/2)\otimes(I/2)$: a product of two independent
 qubits, with zero entanglement by construction.
 
 <PredictBeforeReveal
-  question="ρ_AB = I/4 is a product state, with provably zero entanglement and no correlation between the two qubits. What will S(ρ_A) report?"
+  question="$\rho_{AB}=I/4$ is a product state, with provably zero entanglement and no correlation between the two qubits. What will $S(\rho_A)$ report?"
   options={[
     { label: "0 bits, correctly reflecting zero entanglement", value: "zero" },
     { label: "Something strictly between 0 and 1 bit", value: "partial" },
@@ -136,13 +149,14 @@ qubits, with zero entanglement by construction.
     { label: "2 bits, one for each of the two maximally mixed qubits", value: "two" },
   ]}
   correctValue="max"
-  explanation="S(ρ_A) comes out to a full 1 bit, indistinguishable from a Bell state's reading, even though I/4 has provably zero entanglement. That is the largest error available, not a small one: the measure saturates on a state with nothing to measure. Applied to a mixed global state, reduced entropy cannot tell 'mixed because entangled' apart from 'mixed because the preparation was already a classical mixture.' That is why the definition above required the global state to be pure. (2 bits is out of reach for a different reason: S(ρ_A) is a single qubit's entropy, capped at 1 bit. The full 2-qubit ρ_AB=I/4 does have S=2 bits, but that is not the quantity being computed.)"
+  explanation="The reduced state is $\rho_A=\text{Tr}_B(I/4)=I/2$, so $S(\rho_A)$ comes out to a full 1 bit, indistinguishable from a Bell state's reading, even though $I/4$ has provably zero entanglement. That is the largest error the measure can make: it reads its maximum on a state with nothing to measure. Applied to a mixed global state, reduced entropy cannot tell 'mixed because entangled' apart from 'mixed because the preparation was already a classical mixture.' That is why the definition above required the global state to be pure. (2 bits is out of reach for a different reason: $S(\rho_A)$ is a single qubit's entropy, capped at 1 bit. The full 2-qubit $\rho_{AB}=I/4$ does have $S=2$ bits, but that is not the quantity being computed.)"
 />
 
-Its reduced state, computed by the same <Term id="partial-trace">partial trace</Term> as always, is
-$\rho_A=\text{Tr}_B(I/4)=I/2$ (verified against the engine), giving
-$S(\rho_A)=1$ bit: the same value as a maximally entangled Bell state.
-The formula has just reported maximal entanglement for a state with none.
+Set this product state beside a Bell state. The two global states have nothing
+in common except what the <Term id="partial-trace">partial trace</Term> leaves
+on qubit A:
+
+<SameReducedStateFigure />
 
 ### Diagnosing the failure
 
@@ -158,54 +172,52 @@ sources of uncertainty:
 
 For a pure global state, source 2 cannot occur. There is no leftover
 global uncertainty to confuse with entanglement, which is what made
-Lesson 5's proof work. For a mixed global state, the two sources add
+the proof in [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) work. For a mixed global state, the two sources add
 together in $S(\rho_A)$, and $\rho_A$ alone does not contain enough
 information to separate them again.
 
-The limitation is structural, deep in how the quantity is defined, which is why a real
-measure of mixed-state entanglement (the mixed-state Wootters concurrence,
-mentioned but not implemented in the next lesson) needs substantially more
-machinery than "take the reduced entropy."
-
-## When no other source of mixedness can confuse it
-
-Entanglement entropy is the right tool when there is no independent source
-of mixedness to confuse it with, and that is guaranteed only when the full
-system starts in a definite, known pure state. The moment the global state
-carries classical uncertainty of its own, reduced entropy stops tracking
-entanglement specifically, as the $I/4$ counterexample shows.
+So a measure of mixed-state entanglement (the mixed-state Wootters
+concurrence, named in
+[Concurrence: A Two-Qubit Entanglement Measure](/lessons/quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure)
+but not computed there) needs much more machinery than "take the reduced
+entropy."
 
 ## Entropy of a ninety-ten split
 
 **Compute the entanglement entropy of $|\psi\rangle=\sqrt{0.9}|00\rangle+\sqrt{0.1}|11\rangle$,
-using Lesson 5's identity as a shortcut.**
+using the purity identity as a shortcut.**
 
-Lesson 5 gives $\rho_A=\text{diag}(0.9,0.1)$ directly from
-$|a|^2=0.9,|d|^2=0.1$ (no off-diagonal terms here since $b=c=0$). This is
-already diagonal, so (Lesson 6) its entropy is just the Shannon entropy
-of $(0.9,0.1)$: $E=-0.9\log_2(0.9)-0.1\log_2(0.1)\approx0.469$ bits,
-well above 0 (it's entangled) but well below 1 bit (less than maximally
-entangled), consistent with its lopsided $90\%/10\%$ amplitude split.
+Here $b=c=0$, so $|ad-bc|^2=(0.9)(0.1)$ and the identity gives
 
-## The mixed global state that reports a large number
+$$
+\text{Tr}(\rho_A^2) = 1 - 2(0.9)(0.1) = 0.82 .
+$$
 
-<Callout type="warning">
+A $2\times2$ density matrix with purity $0.82$ has eigenvalues
+$(1\pm\sqrt{0.64})/2$, which are $0.9$ and $0.1$. Their Shannon entropy is
+$E=-0.9\log_2(0.9)-0.1\log_2(0.1)\approx0.469$ bits, well above 0 (it's
+entangled) but well below 1 bit (less than maximally entangled), consistent
+with its lopsided $90\%/10\%$ split.
+
+## Two mistakes with reduced entropy
+
+<Callout type="mistake">
 **Computing $S(\rho_A)$ for a mixed global state and calling it
 "entanglement entropy."** As the $I/4$ counterexample shows, this can
 report large values for states with zero entanglement. Entanglement
-entropy, as defined here, requires the global state to be pure:
-`entanglementEntropy`'s implementation works only with a `StateVector`
-for exactly this reason, and refuses a general density matrix.
+entropy, as defined here, requires the global state to be pure, because
+only for a pure global state does all of $\rho_A$'s mixedness come from
+entanglement.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating "entangled" as binary once entropy is nonzero.** Entanglement
 entropy is graded: $0.469$ bits (the worked example above) reflects
 partial entanglement, meaningfully less than a Bell state's full 1 bit,
-not merely "entangled, like any other entangled state."
+not "entangled, like any other entangled state."
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $E(|\Psi^-\rangle)$ for the Bell state
    $|\Psi^-\rangle=\frac{1}{\sqrt2}(|01\rangle-|10\rangle)$.
@@ -215,7 +227,7 @@ not merely "entangled, like any other entangled state."
 
    $E(|\Psi^-\rangle) = 1$ bit, the maximum.
 
-   Take the shortest route. Lesson 5's identity gives
+   The purity identity gives
    $\text{Tr}(\rho_A^2)=1-2|ad-bc|^2$, and for $|\Psi^-\rangle$ the
    determinant is $\tfrac12$, so the purity is $0.5$. A $2\times2$ density
    matrix with purity $0.5$ has eigenvalues
@@ -226,9 +238,7 @@ not merely "entangled, like any other entangled state."
    S = -2\left(\tfrac12\log_2\tfrac12\right) = 1 \text{ bit.}
    $$
 
-   The partial trace confirms it directly: $\rho_A = I/2$, and
-   `entanglementEntropy` returns $0.9999999999999999$, one bit to within
-   floating-point noise.
+   The partial trace confirms it directly, since $\rho_A = I/2$.
 
    All four Bell states give the same answer, for the same reason: all four
    have $|ad-bc|=\tfrac12$, and the identity depends on nothing else. So
@@ -238,16 +248,16 @@ not merely "entangled, like any other entangled state."
    why the four are interconvertible by single-qubit gates.
 
    One bit is not an arbitrary scale marker. It is the largest entropy a
-   single qubit's density matrix can have, from the last lesson, so
+   single qubit's density matrix can have, as [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) showed, so
    "maximally entangled pair" and "one ebit of entanglement" are the same
-   statement. The wrong turn is expecting a two-qubit maximally entangled
-   state to carry $2$ bits, one per qubit. $E$ is defined as the entropy of
+   statement. Expecting a two-qubit maximally entangled state to carry
+   $2$ bits, one per qubit, is a mistake. $E$ is defined as the entropy of
    *one* reduced state, not the sum over both, precisely so that the two
    qubits do not get counted twice for a single shared resource.
 
    </details>
 
-2. Using Lesson 5's identity as a shortcut, find the entanglement entropy
+2. Using the purity identity as a shortcut, find the entanglement entropy
    of $|\psi\rangle=\sqrt{0.99}|00\rangle+\sqrt{0.01}|11\rangle$, and
    confirm it's much closer to 0 than to 1 bit. Then describe how $E$
    behaves as the smaller weight shrinks further, and say whether it ever
@@ -270,11 +280,14 @@ not merely "entangled, like any other entangled state."
    $\mathrm{diag}(|a|^2,|d|^2)$. Then
 
    $$
-   E = -0.99\log_2 0.99 - 0.01\log_2 0.01 = 0.0144 + 0.0664 = 0.0808 \text{ bits,}
+   \begin{aligned}
+   E &= -0.99\log_2 0.99 - 0.01\log_2 0.01 \\
+   &= 0.0144 + 0.0664 \\
+   &= 0.0808 \text{ bits,}
+   \end{aligned}
    $$
 
-   and `entanglementEntropy` returns $0.08079313589591124$. About one
-   twelfth of a bit, far nearer $0$ than $1$.
+   about one twelfth of a bit, far nearer $0$ than $1$.
 
    As the smaller weight $\varepsilon$ shrinks, $E \approx \varepsilon\log_2(1/\varepsilon) + \varepsilon\log_2 e$
    and goes to zero, but not linearly. The $\log_2(1/\varepsilon)$ factor
@@ -283,16 +296,17 @@ not merely "entangled, like any other entangled state."
    entropy is $0.0808$, at $\varepsilon=0.001$ it is $0.0114$, a tenfold
    cut in weight buying only a sevenfold cut in entropy. It reaches exactly
    $0$ only at $\varepsilon=0$, where the state is $|00\rangle$ and there is
-   genuinely no entanglement. There is no threshold below which a state is
+   no entanglement. There is no threshold below which a state is
    "effectively unentangled" as far as the measure is concerned.
 
-   The wrong turn is reading $0.0808$ as "barely entangled, so essentially
-   a product state" and treating the two as interchangeable. They are not:
-   this state fails the separability test outright, and a small amount of
+   Reading $0.0808$ as "barely entangled, so essentially a product state"
+   and treating the two as interchangeable is a mistake. This state fails the separability test outright, and a small amount of
    entanglement is qualitatively different from none, in the way a small
    nonzero probability is different from an impossible event. What is true
-   is that using it as a teleportation resource would give a poor fidelity,
-   and that quantitative statement is what $0.0808$ bits is for.
+   is that this state is a weak teleportation resource: the standard
+   protocol run on it gives an average fidelity of about $0.73$, only just
+   above the $2/3$ that a purely classical measure-and-resend strategy
+   reaches.
 
    </details>
 
@@ -312,63 +326,64 @@ not merely "entangled, like any other entangled state."
    This is a product by construction, so the two qubits are uncorrelated in
    every respect and the entanglement is zero, with nothing to prove.
 
-   Now apply the formula anyway. The engine's partial trace over qubit 1
-   returns $\mathrm{diag}(0.7,0.3)$, exactly $\rho_A$ back, as question 3
-   of the partial-trace lesson guarantees for any product. Its von Neumann
+   Now apply the formula anyway. The partial trace over qubit 1
+   returns $\mathrm{diag}(0.7,0.3)$, exactly $\rho_A$ back, as a practice
+   question in [Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states) guarantees for any product. Its von Neumann
    entropy is
 
    $$
-   S(\rho_A) = -0.7\log_2 0.7 - 0.3\log_2 0.3 = 0.8813 \text{ bits,}
+   \begin{aligned}
+   S(\rho_A) &= -0.7\log_2 0.7 - 0.3\log_2 0.3 \\
+   &= 0.8813 \text{ bits.}
+   \end{aligned}
    $$
 
-   which `vonNeumannEntropy` confirms. A reading of $0.88$ bits for a state
-   with zero entanglement, and it is not a rounding artefact but almost the
-   full scale. Choosing $\rho_A$ closer to $I/2$ pushes the reading to $1$
+   That is a reading of $0.88$ bits for a state with zero entanglement,
+   almost the full scale. Choosing $\rho_A$ closer to $I/2$ pushes the reading to $1$
    bit, which is the $I/4$ case in the lesson.
 
-   The construction generalizes to any $\rho_A$ you like, and that is the
-   point. $S(\rho_A)$ measures how mixed qubit A is, full stop. When
+   The construction works for any $\rho_A$. $S(\rho_A)$
+   measures how mixed qubit A is, and nothing more. When
    $\rho_{AB}$ is pure, there is only one way for A to be mixed, namely by
    being entangled with B, so the measure is unambiguous. Once $\rho_{AB}$
    is itself mixed, A can be mixed because it is entangled, or because the
    preparation of A was already a classical coin flip, and $S(\rho_A)$
-   sums the two without labelling them. Here it is $100\%$ the second
+   sums the two without labeling them. Here it is $100\%$ the second
    source, and reduced entropy has no way to say so.
 
-   The wrong turn is trying to repair the measure by subtracting the global
-   entropy, $S(\rho_A) - S(\rho_{AB})$. Try it. Entropy is additive over a
+   Trying to repair the measure by subtracting the global entropy,
+   $S(\rho_A) - S(\rho_{AB})$, is a mistake. Try it. Entropy is additive over a
    tensor product, so $S(\rho_{AB}) = S(\rho_A)+S(\rho_B) = 0.8813 + 0.4690 = 1.3503$
    bits, and the difference is $-0.469$: a negative "entanglement" for a
-   state with none, which is a new failure rather than a fix. The quantity
-   worth knowing about is the conditional entropy
+   state with none, which is a new failure rather than a fix. The
+   conditional entropy is the relevant quantity here:
    $S(A|B) = S(\rho_{AB}) - S(\rho_B)$, which is $+0.8813$ here, as any
    sensible conditional uncertainty should be for independent systems, and
    $-1$ for a Bell state, where $S(\rho_{AB})=0$ and $S(\rho_B)=1$. Its
-   negativity really is a signature of entanglement, and it is still not a
-   measure. Honest entanglement measures for mixed states exist and cost
-   considerably more work, which is why this course stops at the pure case
-   and says so.
+   negativity is a signature of entanglement, and it is still not a
+   measure. Entanglement measures for mixed states exist, and they take
+   considerably more work.
 
    </details>
 
 4. Why does the diagnosis in "Diagnosing the failure" specifically fail
-   to apply when $\rho_{AB}$ is pure? Point to the exact step in Lesson
-   5's proof that breaks if $\rho_{AB}$ is allowed to be mixed.
+   to apply when $\rho_{AB}$ is pure? Point to the exact step in the proof
+   from [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) that breaks if $\rho_{AB}$ is allowed to be mixed.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Lesson 5's proof begins by writing
+   That proof begins by writing
    $|\psi\rangle = a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$ and
    derives the identity $1-\text{Tr}(\rho_A^2)=2|ad-bc|^2$ from those four
    amplitudes. That very first line is the step that breaks. A mixed
    $\rho_{AB}$ has no state vector, so there are no $a,b,c,d$ to write
    down, no determinant $ad-bc$ to form, and nothing for the right-hand
-   side of the identity to mean. Everything after it is downstream of a
-   quantity that does not exist.
+   side of the identity to mean. Everything after it depends on a quantity
+   that does not exist.
 
-   When $\rho_{AB}$ *is* pure the line is available, and it does all the
-   work. The identity ties the reduced state's mixedness to $|ad-bc|$,
+   When $\rho_{AB}$ *is* pure that first line is available, and the rest
+   follows from it. The identity ties the reduced state's mixedness to $|ad-bc|$,
    which is exactly the separability determinant, so "$\rho_A$ is mixed"
    and "$|\psi\rangle$ does not factor" become two readings of a single
    equation. There is only one possible source of mixedness in $\rho_A$,
@@ -377,22 +392,22 @@ not merely "entangled, like any other entangled state."
    part of a completely specified whole is uncertain, the uncertainty can
    only be about the relationship, which is what entanglement is.
 
-   Drop purity and that last sentence fails, which is the honest statement
-   of why the $I/4$ case is not a defect in the formula. $I/4$ has
+   Drop purity and that last sentence fails, which is why the $I/4$ case
+   is not a defect in the formula. $I/4$ has
    $\text{Tr}(\rho_{AB}^2)=0.25$, so the pair is not completely specified,
    and $\rho_A=I/2$'s uncertainty is inherited from the global mixture
    rather than created by correlation. The formula still computes the
    entropy of $\rho_A$ correctly; what fails is the *interpretation* that
    reduced mixedness can only have come from entanglement.
 
-   The wrong turn is to describe the requirement as a technicality that a
-   more careful implementation could relax. There is no version of
+   Describing the requirement as a technicality that a more careful
+   definition could relax is a mistake. There is no version of
    $S(\rho_A)$ that distinguishes the two sources, since $\rho_A$ is
    literally the same matrix in both cases: $I/2$ from a Bell state and
-   $I/2$ from $I/4$ are indistinguishable, by the very result the
-   convex-combinations lesson proved. Any measure that tells them apart has
+   $I/2$ from $I/4$ are indistinguishable, by the result
+   [Convex Combinations and Physical Mixtures](/lessons/quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures) proved. Any measure that tells them apart has
    to look at $\rho_{AB}$, not only at $\rho_A$, which is why mixed-state
-   entanglement measures are a harder subject and not a footnote.
+   entanglement measures are a harder subject.
 
    </details>
 
@@ -404,24 +419,15 @@ not merely "entangled, like any other entangled state."
   meaningful only for a globally *pure* bipartite state.
 - It equals 0 for product states, 1 bit for Bell states, and varies
   continuously in between, which makes it a graded measure and never a flag.
-- $\rho_{AB}=I/4$ is a concrete, verified counterexample: a product
-  (zero-entanglement) mixed global state whose reduced entropy is a
-  full 1 bit, proving reduced entropy is not a valid entanglement
-  measure once the global state is mixed.
-- The failure has a precise cause: a mixed global state lets reduced
-  entropy conflate real entanglement with ordinary classical mixedness,
+- $\rho_{AB}=I/4$ is a counterexample: a product (zero-entanglement)
+  mixed global state whose reduced entropy is a full 1 bit, so reduced
+  entropy is not a valid entanglement measure once the global state is
+  mixed.
+- The cause is that a mixed global state lets reduced
+  entropy conflate entanglement with ordinary classical mixedness,
   something a pure global state cannot do.
 
-## A second measure, derived independently
-
-<NextDiscovery>
-[Concurrence: A Two-Qubit Entanglement Measure](/lessons/quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure) is a second,
-independently-derived measure for pure 2-qubit states, reusing machinery
-this platform already built for testing separability.
-
-The "standard fact of the Schmidt decomposition" this lesson cites
-without proof is proved from scratch, via singular value decomposition,
-in [Schmidt Decomposition and Purification](/lessons/quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification),
-a graduate-level lesson for readers who want the missing proof now
-rather than later.
-</NextDiscovery>
+The fact about the Schmidt decomposition used here without proof is proved from
+the singular value decomposition in
+[Schmidt Decomposition and Purification](/lessons/quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification),
+a graduate-level lesson.

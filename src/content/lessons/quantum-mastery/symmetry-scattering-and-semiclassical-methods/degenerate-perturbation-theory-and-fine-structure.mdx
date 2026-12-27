@@ -37,12 +37,12 @@ export const LdotSCoupled = U.dagger().mul(LdotS).mul(U);
 
 export const ldotsPresets = [
   {
-    label: "Uncoupled |mL,mS⟩ basis",
-    panels: [{ label: "L·S, not diagonal", cells: matrixToCells(LdotS), highlightDiagonal: true }],
+    label: "Uncoupled $|m_L, m_S\\rangle$ basis",
+    panels: [{ label: "$\\vec L\\cdot\\vec S/ħ^2$, not diagonal", cells: matrixToCells(LdotS), highlightDiagonal: true, basis: ["1,+½", "1,−½", "0,+½", "0,−½", "−1,+½", "−1,−½"] }],
   },
   {
-    label: "Coupled |j,mj⟩ basis",
-    panels: [{ label: "U†(L·S)U, exactly diagonal", cells: matrixToCells(LdotSCoupled), highlightDiagonal: true }],
+    label: "Coupled $|j, m_j\\rangle$ basis",
+    panels: [{ label: "$U^\\dagger(\\vec L\\cdot\\vec S)U/ħ^2$, exactly diagonal", cells: matrixToCells(LdotSCoupled), highlightDiagonal: true, basis: ["3/2,3/2", "3/2,1/2", "3/2,−1/2", "3/2,−3/2", "1/2,1/2", "1/2,−1/2"] }],
   },
 ];
 
@@ -72,7 +72,7 @@ export const splitting2p = E2p32 - E2p12;
 export const lessonMeta = {
   title: "Degenerate Perturbation Theory and Fine Structure",
   description:
-    "Derives degenerate perturbation theory properly, diagonalizing H′ within the degenerate subspace first, applies it to hydrogen's 2p spin-orbit coupling, and computes the actual 2p₃/₂–2p₁/₂ splitting in eV, the calculation a prior lesson named and declined to do.",
+    "Perturbation theory when several states share an energy, used to compute the 2p splitting in hydrogen.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "degenerate-perturbation-theory-and-fine-structure",
   order: 1,
@@ -84,51 +84,43 @@ export const lessonMeta = {
     "quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum",
   ],
   objectives: [
-    "Derive degenerate perturbation theory: show the correct zeroth-order states diagonalize H′ within the degenerate subspace, not just any basis of it",
-    "Build the hydrogen 2p spin-orbit operator L·S explicitly and show it is diagonal in the coupled |j,mj⟩ basis but not the uncoupled |mL,mS⟩ basis",
-    "Compute hydrogen's real 2p₃/₂–2p₁/₂ spin-orbit splitting in eV, the calculation Fine Structure (Introduction) explicitly withheld",
+    "Derive degenerate perturbation theory: show the correct zeroth-order states diagonalize $H'$ within the degenerate subspace, not just any basis of it",
+    "Build the hydrogen 2p spin-orbit operator $L\\cdot S$ explicitly and show it is diagonal in the coupled $|j,m_j\\rangle$ basis but not the uncoupled $|m_L,m_S\\rangle$ basis",
+    "Compute hydrogen's $2p_{3/2}$–$2p_{1/2}$ spin-orbit splitting in eV, which Fine Structure (Introduction) left uncalculated",
   ],
   related: [
     {
       slug: "quantum-mechanics/the-hydrogen-atom/fine-structure-introduction",
-      note: "That lesson named this exact calculation as 'beyond this course's scope.' This lesson is the scope: the same L·S coupling, the same n=2 subspace, actually diagonalized and numerically evaluated.",
+      note: "It names spin-orbit coupling and gives its rough size. Here the same L·S coupling is diagonalized in the n=2 level and the splitting is computed.",
     },
   ],
 };
 
-<LessonHook eyebrow="Finishing what the earlier lesson left open">
-  Ordinary perturbation theory divides by zero the moment two states
-  share an energy, and in hydrogen that is the normal case rather than
-  the exception. Here is the fix, and the fine-structure number the
-  earlier lesson could only bound.
+<LessonHook eyebrow="Finishing what Fine Structure left open">
+  Spin-orbit coupling splits hydrogen's 2p level into two, about
+  $4.5\times10^{-5}\text{ eV}$ apart. Ordinary perturbation theory can't
+  compute that number, because it divides by zero as soon as two states
+  share an energy, and in hydrogen they usually do.
 </LessonHook>
 
-## The Gap the Introduction Admitted
+## Why the 2p level needs a new method
 
-Fine Structure (Introduction) was honest about a gap: it named spin-orbit
-coupling as one of two effects splitting hydrogen's $l$-degeneracy, stated
-its rough size ($\sim\alpha^2\times13.6\text{ eV}$), and then explicitly
-declined to compute it, citing "<Term id="degenerate-perturbation-theory">degenerate perturbation theory</Term>... beyond
-this course's scope." Ordinary (non-degenerate) perturbation theory,
-Time-Independent Perturbation Theory's $E_n^{(2)}=\sum_{m\neq
-n}|H'_{mn}|^2/(E_n^{(0)}-E_m^{(0)})$, breaks down the moment $E_n^{(0)}$ is
-degenerate: the denominator vanishes for any other degenerate state $m$,
-and the formula divides by zero. Hydrogen's $n=2$ level is $4$-fold
-degenerate (2s and 2p, before spin; $8$-fold with spin) in the
-non-relativistic theory, so this is the generic situation, not an edge
-case. This lesson derives the fix, then uses it to finish
-the calculation the earlier lesson set aside.
+Fine Structure (Introduction) named spin-orbit coupling as one of two
+effects splitting hydrogen's $l$-degeneracy, gave its rough size
+($\sim\alpha^2\times13.6\text{ eV}/n^3$), and stopped there, citing
+"<Term id="degenerate-perturbation-theory">degenerate perturbation theory</Term>... beyond
+this course's scope." The trouble is a denominator. Time-Independent
+Perturbation Theory's $E_n^{(2)}=\sum_{m\neq
+n}|H'_{mn}|^2/(E_n^{(0)}-E_m^{(0)})$ breaks down when $E_n^{(0)}$ is
+degenerate, because the denominator vanishes for any other state $m$ in the
+same level. Hydrogen's $n=2$ level is $4$-fold degenerate (2s and 2p,
+before spin; $8$-fold with spin) in the non-relativistic theory, so this is
+the normal situation.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d2/Seth_B._Nicholson_sits_at_his_spectroscope.jpg"
-  alt="Astronomer Seth B. Nicholson seated at a large spectroscope at Mt. Wilson Observatory, 1929"
-  caption="Fine structure, the splitting this lesson computes exactly for hydrogen's 2p level, was first discovered as closely-spaced doublet lines in this kind of high-resolution spectroscope, well before spin-orbit coupling existed as a theoretical explanation for what spectroscopists were already measuring."
-  credit="Los Angeles Times, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Seth_B._Nicholson_sits_at_his_spectroscope.jpg"
-  license="CC BY-SA 4.0"
-/>
+Fine structure was seen long before anyone could explain it: in 1887
+Michelson and Morley found that hydrogen's red H-alpha line is a doublet.
 
-## Diagonalizing Within the Degenerate Subspace
+## Diagonalizing within the degenerate subspace
 
 ### Why non-degenerate perturbation theory fails
 
@@ -136,13 +128,13 @@ Suppose $H_0$ has a degenerate eigenspace: $H_0|\alpha\rangle=E^{(0)}|\alpha\ran
 for every $|\alpha\rangle$ in some subspace of dimension $g>1$. Any linear
 combination $\sum_\alpha c_\alpha|\alpha\rangle$ is *equally* a valid
 zeroth-order eigenstate of $H_0$ at energy $E^{(0)}$; nothing in $H_0$
-alone picks out a preferred combination. But turning on $H'=\lambda H'$
-generically does pick one out (it lifts the degeneracy), so the "correct"
+alone picks out a preferred combination. But turning on a perturbation
+$\lambda H'$ generically does pick one out (it lifts the degeneracy), so the "correct"
 zeroth-order state, the one that continuously connects to the true
 perturbed eigenstate as $\lambda\to0$, has to be *derived*, not
 assumed to be any particular $|\alpha\rangle$ from the original basis.
 
-### The fix: diagonalize H′ within the degenerate subspace
+### The fix: diagonalize the perturbation within the degenerate subspace
 
 Write $|\psi\rangle=|\psi^{(0)}\rangle+\lambda|\psi^{(1)}\rangle+\cdots$,
 $H=H_0+\lambda H'$, with $|\psi^{(0)}\rangle=\sum_\alpha
@@ -169,13 +161,11 @@ restricted to the degenerate subspace (Hermitian, since $H'$ is). Its
 eigenvalues are the correct first-order energy corrections, splitting the
 degeneracy; its eigenvectors are the correct zeroth-order states, the
 specific combinations of $|\alpha\rangle$'s that $H'$ doesn't mix with
-each other at this order. This is a derivation, not a stated recipe: it
-uses nothing beyond first-order perturbation expansion and $H_0$'s
-Hermiticity, both already established in Time-Independent Perturbation
-Theory and Hermitian Operators.
+each other at this order. The only inputs are the first-order
+perturbation expansion and $H_0$'s Hermiticity, from Time-Independent
+Perturbation Theory and Hermitian Operators.
 
-One hypothesis is worth stating before it gets used, because this
-lesson's own example violates it. The claim "the eigenvectors of
+There is one hypothesis, and hydrogen's $2p$ level breaks it. The claim "the eigenvectors of
 $H'_{\text{sub}}$ *are* the correct zeroth-order states" needs
 $H'_{\text{sub}}$ to have **non-degenerate** eigenvalues. When it does,
 first order lifts the degeneracy completely, each eigenvector is pinned,
@@ -187,37 +177,34 @@ requires going to second order, or finding a further operator that
 commutes with both $H_0$ and $H'$ and using its eigenvalues as extra
 labels.
 
-Hydrogen's $2p$ level is the second case, not the first.
+Hydrogen's $2p$ level is the second case.
 $\vec L\cdot\vec S$ below has eigenvalue $+\tfrac12$ four times and $-1$
 twice, so first order leaves a $4$-fold and a $2$-fold degeneracy
-standing. Those are not an accident to be resolved at higher order: they
-are the $2j+1$ values of $m_j$, and rotational invariance of
-$H_0+H'_{SO}$ protects them exactly. It is the second route that applies
-here, with $J_z$ supplying the extra label $m_j$. Splitting *those*
-degeneracies requires breaking the rotational symmetry with an external
-field, which is what the Zeeman effect does.
+standing. Higher orders won't remove them, because they are the $2j+1$
+values of $m_j$, which rotational invariance of $H_0+H'_{SO}$ protects. So
+the second route applies, with $J_z$ supplying the extra label $m_j$.
+Splitting *those* degeneracies requires breaking the rotational symmetry
+with an external field, which is what the Zeeman effect does.
 
 ### Applying it: hydrogen's 2p spin-orbit coupling
 
 The spin-orbit interaction has the form $H'_{SO}=\xi(r)\,\vec L\cdot\vec
 S$, a radial function times the dot product of orbital and spin angular
-momentum (the standard, Thomas-precession-corrected coefficient
-$\xi(r)=\frac{1}{2m^2c^2}\frac1r\frac{dV}{dr}$ is cited here rather than
-re-derived: getting the factor of $\tfrac12$ right requires the
-relativistic kinematics of the electron's rotating rest frame, well
-outside this lesson's scope, an honest citation matching Fine Structure
-(Introduction)'s own convention). For fixed $n,l$, $\xi(r)$ is the *same*
+momentum. The coefficient
+$\xi(r)=\frac{1}{2m^2c^2}\frac1r\frac{dV}{dr}$, with its
+Thomas-precession factor of $\tfrac12$, is cited, as in Fine Structure
+(Introduction); getting the $\tfrac12$ right needs the relativistic
+kinematics of the electron's rotating rest frame. For fixed $n,l$, $\xi(r)$ is the *same*
 number for every state in that $(n,l)$ subspace (it depends only on $r$,
 not on $m_L,m_S$), so it factors out of the degenerate-subspace
 diagonalization entirely: **only the dimensionless angular operator $\vec
 L\cdot\vec S$ needs diagonalizing.**
 
 Take hydrogen's $2p$ subspace: $l=1$, $6$ states once spin is included
-($m_L\in\{1,0,-1\}$, $m_S\in\{+\tfrac12,-\tfrac12\}$). Building $\vec
-L\cdot\vec S=L_xS_x+L_yS_y+L_zS_z$ directly from this platform's own
-$j=1$ and $j=\tfrac12$ operators (`angularMomentumX/Y/Z`, tensored
-together the same way Addition of Angular Momentum tensored two spin-$\tfrac12$
-operators, just with unequal $j$'s now):
+($m_L\in\{1,0,-1\}$, $m_S\in\{+\tfrac12,-\tfrac12\}$). Build $\vec
+L\cdot\vec S=L_xS_x+L_yS_y+L_zS_z$ from the $j=1$ and $j=\tfrac12$
+angular-momentum matrices, tensored together as Addition of Angular
+Momentum did for two spin-$\tfrac12$ particles:
 
 <MatrixGridExplorer
   presets={ldotsPresets}
@@ -227,119 +214,121 @@ operators, just with unequal $j$'s now):
 In the **uncoupled** $|m_L,m_S\rangle$ basis (the natural basis from
 Orbital Angular Momentum and Spin-1/2 Systems separately), $\vec
 L\cdot\vec S$ has nonzero off-diagonal entries ($\tfrac1{\sqrt2}\approx0.707$,
-visible above): $H'$ mixes different $|m_L,m_S\rangle$ states, the
-situation the previous section's derivation addresses. Applying the
+visible above): $H'$ mixes different $|m_L,m_S\rangle$ states, which is
+the case the derivation above handles. Applying the
 coupled-basis transformation $U$ (columns = the $|j,m_j\rangle$ states,
-built from the specific $l{=}1\otimes s{=}\tfrac12$ Clebsch-Gordan
-coefficients the next lesson derives in general) gives $U^\dagger(\vec
-L\cdot\vec S)U$, shown in the second panel: **exactly diagonal**, with
+built from the $l{=}1\otimes s{=}\tfrac12$ Clebsch-Gordan coefficients,
+which are derived in
+[Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/clebsch-gordan-coefficients-and-the-wigner-eckart-theorem))
+gives $U^\dagger(\vec L\cdot\vec S)U$, shown in the second panel: **diagonal**, with
 eigenvalues $+\tfrac12$ (four-fold, the $j=\tfrac32$ quadruplet) and $-1$
 (two-fold, the $j=\tfrac12$ doublet), matching
 $\tfrac12[j(j+1)-l(l+1)-s(s+1)]$ exactly ($\tfrac12[\tfrac32\cdot\tfrac52-2-\tfrac34]=\tfrac12$
 and $\tfrac12[\tfrac12\cdot\tfrac32-2-\tfrac34]=-1$). The coupled
 $|j,m_j\rangle$ basis is the "correct zeroth-order basis" the derivation
-above demands, and it's not a coincidence that it's also the simultaneous
-eigenbasis of $\vec J^{\,2}=(\vec L+\vec S)^2$: $\vec L\cdot\vec
-S=\tfrac12(\vec J^{\,2}-\vec L^{\,2}-\vec S^{\,2})$ is automatically
-diagonal wherever $\vec J^{\,2}$ is.
+above demands. It is also the eigenbasis of
+$\vec J^{\,2}=(\vec L+\vec S)^2$: since $\vec L\cdot\vec
+S=\tfrac12(\vec J^{\,2}-\vec L^{\,2}-\vec S^{\,2})$, it is diagonal
+wherever $\vec J^{\,2}$ is.
 
-### The actual energy splitting
+### The energy splitting
 
 $\langle H'_{SO}\rangle_{nlj}=\langle\xi(r)\rangle_{nl}\times\tfrac12[j(j+1)-l(l+1)-s(s+1)]$,
 with $\langle\xi(r)\rangle_{nl}=\frac{\alpha^2}{2n^3l(l+\frac12)(l+1)}$ in
 atomic units ($\alpha\approx1/137$; this uses the standard closed-form
 radial integral $\langle1/r^3\rangle_{nl}=1/(n^3l(l+\frac12)(l+1))$,
-cited, but checked numerically just below rather than trusted blindly).
+cited, and checked numerically below).
 Converting to eV (using $13.6\text{ eV}=\alpha^2mc^2/2$) gives:
 
 $$
-\boxed{\;E_{SO}^{(1)}(n,l,j) = (13.6\text{ eV})\,\frac{\alpha^2\left[j(j+1)-l(l+1)-\tfrac34\right]}{2\,n^3\,l(l+\tfrac12)(l+1)}\;}
+\boxed{\;\begin{aligned}
+E_{SO}^{(1)}(n,l,j) &= (13.6\text{ eV})\,\frac{\alpha^2}{2n^3} \\
+&\quad\times\frac{j(j+1)-l(l+1)-\tfrac34}{l(l+\tfrac12)(l+1)}
+\end{aligned}\;}
 $$
 
-**Checking $\langle1/r^3\rangle_{2p}$ numerically**, by trapezoidal
-integration of $\int R_{21}(r)^2\,(1/r)\,dr$ using this platform's own
-`radial2p` from the Hydrogen Atom course:
+As a check on $\langle1/r^3\rangle_{2p}$, midpoint-rule integration of
+$\int R_{21}(r)^2\,(1/r)\,dr$ with the $2p$ radial function from the
+Hydrogen Atom course gives
 
 $$
-\langle 1/r^3\rangle_{2p}^{\text{numeric}} \approx 0.041667, \qquad
-\frac1{n^3l(l+\tfrac12)(l+1)}\Big|_{n=2,l=1} = \frac1{24} \approx 0.041667
+\begin{aligned}
+\langle 1/r^3\rangle_{2p}^{\text{numeric}} &\approx 0.041667, \\
+\frac1{n^3l(l+\tfrac12)(l+1)}\Big|_{n=2,l=1} &= \frac1{24} \\
+&\approx 0.041667
+\end{aligned}
 $$
 
-The two agree to eight decimal places. Plugging $n=2,l=1$
-into the boxed formula for both $2p$ fine-structure levels:
+and the two agree to eight decimal places. Now put $n=2,l=1$ into the boxed
+formula for both $2p$ fine-structure levels.
 
 <PredictBeforeReveal
-  question="Spin and orbital magnetic moments aligned (L·S>0) costs energy to hold in place; anti-aligned (L·S<0) is the lower-energy configuration. Given the coupled-basis eigenvalues above (+1/2 for j=3/2, −1 for j=1/2), which 2p sublevel ends up higher in energy?"
+  question="Spin-orbit coupling splits the six 2p states into four with $j = 3/2$ and two with $j = 1/2$. Averaged over all six states, where does the energy shift land?"
   options={[
-    { label: "2p₃/₂ (j=3/2) sits higher", value: "32" },
-    { label: "2p₁/₂ (j=1/2) sits higher", value: "12" },
-    { label: "They stay exactly degenerate, since spin-orbit coupling does not split them", value: "same" },
+    { label: "Above the unperturbed 2p level", value: "above" },
+    { label: "Below the unperturbed 2p level", value: "below" },
+    { label: "On the unperturbed 2p level", value: "on" },
   ]}
-  correctValue="32"
-  explanation="⟨L·S⟩=+1/2 for j=3/2 and −1 for j=1/2, so the j=3/2 quadruplet is pushed up and the j=1/2 doublet is pushed down, which is what the diagram below shows numerically. The weighted average still comes out to zero (4×(+1/2)+2×(−1)=0), since spin-orbit coupling only splits the level, it can't shift the l=1 subspace's center of mass."
+  correctValue="on"
+  explanation="$\xi(r)$ is positive, and $\langle L\cdot S\rangle$ is $+1/2$ for $j = 3/2$ and $-1$ for $j = 1/2$ (in units of $\hbar^2$), so the $j = 3/2$ quadruplet is pushed up and the $j = 1/2$ doublet is pushed down, which is what the diagram below shows numerically. The weighted average comes out to zero, $4\times(+1/2)+2\times(-1) = 0$: spin-orbit coupling splits the level without moving the center of mass of the $l = 1$ subspace."
 />
 
 <EnergyLevelDiagram
   levels={[
-    { label: "2p (unperturbed within n=2, l=1)", energy: 0 },
-    { label: "2p₁/₂  (j=1/2)", energy: E2p12 },
-    { label: "2p₃/₂  (j=3/2)", energy: E2p32, highlight: true },
+    { label: "2p, unperturbed", energy: 0 },
+    { label: "2p₁/₂ (j=1/2)", energy: E2p12 },
+    { label: "2p₃/₂ (j=3/2)", energy: E2p32, highlight: true },
   ]}
+  quantity="energy shift"
   unit="eV"
   ariaLabel="Spin-orbit energy shift of hydrogen's 2p level, splitting into 2p one-half below and 2p three-halves above the unperturbed energy"
 />
 
 $E_{SO}(2p_{3/2})\approx1.5096\times10^{-5}\text{ eV}$,
-$E_{SO}(2p_{1/2})\approx-3.0192\times10^{-5}\text{ eV}$, a computed
-splitting of $\Delta E\approx4.5287\times10^{-5}\text{ eV}$:
-the exact number Fine Structure (Introduction) only bounded by order of
-magnitude ($\sim\alpha^2\times13.6\text{ eV}\approx7\times10^{-4}\text{ eV}$,
-the right ballpark, now made precise: this specific splitting sits about
-an order of magnitude below that overall fine-structure *scale*, because
-of the additional numeric prefactors this lesson's diagonalization
-supplies).
+$E_{SO}(2p_{1/2})\approx-3.0192\times10^{-5}\text{ eV}$, so the splitting
+is $\Delta E\approx4.5287\times10^{-5}\text{ eV}$. Fine Structure
+(Introduction) gave only the order of magnitude,
+$\sim\alpha^2\times13.6\text{ eV}/n^3$, about $9.1\times10^{-5}\text{ eV}$
+at $n=2$. The computed splitting is half of that, a factor that comes from
+the radial integral and the angular algebra.
 
-## How a Sixfold Degeneracy Actually Splits
+## How the 2p level splits
 
-The 2p level's $6$-fold spin-orbital degeneracy is actually lifted, not
-just relabeled: $2p_{3/2}$ (four states, $m_j=\pm\tfrac32,\pm\tfrac12$)
-sits *above* the unperturbed energy, $2p_{1/2}$ (two states,
-$m_j=\pm\tfrac12$) sits *below* it, exactly as required for the
-weighted-average splitting to vanish ($4\times(+\tfrac12)+2\times(-1)=0$,
-the trace of $\vec L\cdot\vec S$ being zero, a basis-independent fact
-already visible in the uncoupled panel above). Physically, $\vec
-L\cdot\vec S>0$ means the electron's spin and orbital magnetic moments
-are aligned (higher energy, like two aligned magnets require energy to
-hold in place against their mutual repulsion in this configuration);
+Spin-orbit coupling lifts the $6$-fold degeneracy of $2p$.
+$2p_{3/2}$ (four states, $m_j=\pm\tfrac32,\pm\tfrac12$) sits *above* the
+unperturbed energy and $2p_{1/2}$ (two states, $m_j=\pm\tfrac12$) sits
+*below* it, as they must for the weighted average to vanish
+($4\times(+\tfrac12)+2\times(-1)=0$; the trace of $\vec L\cdot\vec S$ is
+zero in any basis, as the uncoupled panel above already shows). Physically, $\vec
+L\cdot\vec S>0$ means the electron's spin and orbital angular momenta
+are aligned, which costs energy because the spin-orbit coefficient
+$\tfrac{1}{r}\,dV/dr$ is positive for the attractive Coulomb potential;
 $\vec L\cdot\vec S<0$ means anti-aligned (lower energy). $2s$ ($l=0$) is
 untouched by this particular splitting, since $\vec L=0$ there makes
-$\vec L\cdot\vec S\equiv0$ identically, regardless of any diagonalization.
+$\vec L\cdot\vec S\equiv0$.
 
-## Hydrogen's 2p Spin-Orbit Splitting
+## Worked example: the j=3/2 eigenvalue
 
 **Confirm the $j=\tfrac32$ eigenvalue of $\vec L\cdot\vec S$ directly from
 the coupled-basis formula, without reading it off the matrix.**
 
 $\tfrac12[j(j+1)-l(l+1)-s(s+1)]$ with $j=\tfrac32,l=1,s=\tfrac12$:
 $j(j+1)=\tfrac32\cdot\tfrac52=\tfrac{15}4=3.75$; $l(l+1)=2$;
-$s(s+1)=\tfrac34$. So $\tfrac12[3.75-2-0.75]=\tfrac12(1)=0.5$, matching
-every diagonal entry in the $j=\tfrac32$ block of the coupled-basis panel
-above exactly ($U^\dagger(\vec L\cdot\vec S)U$'s first four diagonal
-entries), computed here from the formula alone, independently of the
-matrix diagonalization.
+$s(s+1)=\tfrac34$. So $\tfrac12[3.75-2-0.75]=\tfrac12(1)=0.5$, the value
+of the first four diagonal entries of $U^\dagger(\vec L\cdot\vec S)U$, the
+$j=\tfrac32$ block of the coupled-basis panel above.
 
-## Applying the Non-Degenerate Formula Anyway
+## Common mistakes
 
 <Callout type="mistake">
 **Applying the non-degenerate formula $E_n^{(2)}=\sum_{m\neq
 n}|H'_{mn}|^2/(E_n^{(0)}-E_m^{(0)})$ directly to a degenerate level.** The
 denominator is exactly zero for any other state in the same degenerate
-subspace; the fix is the different first step derived above (diagonalize
-$H'$ within the subspace *first*), not a small patch on top of the old
-formula.
+subspace. The fix is the different first step derived above: diagonalize
+$H'$ within the subspace *first*.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming the uncoupled $|m_L,m_S\rangle$ basis is "good enough" since
 it's a valid basis for the degenerate subspace.** It's a valid basis, but
 not the *correct zeroth-order* one: the uncoupled-basis panel above shows
@@ -348,7 +337,7 @@ starts as pure $|m_L,m_S\rangle$ does not stay an energy eigenstate once
 $H'_{SO}$ turns on.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the boxed splitting formula, compute $E_{SO}(2p_{3/2})-E_{SO}(2p_{1/2})$
    for $n=3,l=1$ (the $3p$ level), and compare its order of magnitude to
@@ -363,9 +352,12 @@ $H'_{SO}$ turns on.
    $j=\tfrac12$. So at $n=3$,
 
    $$
-   E_{SO}(3p_{3/2})=\frac{(13.6)\alpha^2(+1)}{2\cdot27\cdot3}=4.4728\times10^{-6}\text{ eV},
-   \qquad
-   E_{SO}(3p_{1/2})=\frac{(13.6)\alpha^2(-2)}{2\cdot27\cdot3}=-8.9457\times10^{-6}\text{ eV},
+   \begin{aligned}
+   E_{SO}(3p_{3/2})&=\frac{(13.6)\alpha^2(+1)}{2\cdot27\cdot3} \\
+   &=4.4728\times10^{-6}\text{ eV}, \\
+   E_{SO}(3p_{1/2})&=\frac{(13.6)\alpha^2(-2)}{2\cdot27\cdot3} \\
+   &=-8.9457\times10^{-6}\text{ eV},
+   \end{aligned}
    $$
 
    and the splitting is
@@ -374,8 +366,7 @@ $H'_{SO}$ turns on.
    \Delta E_{3p}=1.34185\times10^{-5}\text{ eV},
    $$
 
-   using `RYDBERG_EV` $=13.6$ and $\alpha=1/137$, the two constants this
-   lesson's `spinOrbitEnergyEV` actually uses.
+   using $13.6$ eV and $\alpha=1/137$.
 
    Same order of magnitude as the $2p$ splitting, $10^{-5}$ eV, and
    smaller by a clean factor. The bracket difference is
@@ -388,18 +379,15 @@ $H'_{SO}$ turns on.
 
    depending on nothing but $n$. Hence
    $\Delta E_{3p}/\Delta E_{2p}=(2/3)^3=8/27=0.2963$, and indeed
-   $4.52874\times10^{-5}\times8/27=1.34185\times10^{-5}$. The engine
-   returns the ratio as $0.2962962962962963$, which is $8/27$ to machine
-   precision.
+   $4.52874\times10^{-5}\times8/27=1.34185\times10^{-5}$.
 
-   The $1/n^3$ is worth reading physically rather than just recording. It
-   comes from $\langle1/r^3\rangle_{nl}=1/\big(n^3l(l+\tfrac12)(l+1)\big)$:
+   The $1/n^3$ comes from $\langle1/r^3\rangle_{nl}=1/\big(n^3l(l+\tfrac12)(l+1)\big)$:
    spin-orbit coupling is a short-range effect, weighted by how much of
    the wavefunction sits close to the nucleus, and higher-$n$ orbitals
    keep the electron further out. Fine structure fades quickly up the
    Rydberg ladder.
 
-   The wrong turn is expecting the $n^{-3}$ scaling to be $n^{-2}$ by
+   A tempting error is to expect $n^{-2}$ scaling here, by
    analogy with the gross Bohr energies $E_n=-13.6/n^2$. The two scalings
    are different because they weight different radial quantities: the
    Bohr energy tracks $\langle1/r\rangle\propto n^{-2}$ while the
@@ -422,18 +410,16 @@ $H'_{SO}$ turns on.
    4\times\left(+\tfrac12\right)+2\times(-1)=2-2=0 .
    $$
 
-   The uncoupled basis reaches the same zero by a completely different
-   route, which is the part worth seeing. In the $|m_L,m_S\rangle$ basis
+   The uncoupled basis reaches the same zero by a different route. In the $|m_L,m_S\rangle$ basis
    $L_x$ and $L_y$ have no diagonal entries at all (they raise or lower
    $m_L$), and the same is true of $S_x,S_y$, so the only surviving
    diagonal contribution is from $L_zS_z$, and the $k$-th diagonal entry
    is simply $m_Lm_S$. Running over $m_L\in\{1,0,-1\}$ and
    $m_S\in\{\pm\tfrac12\}$ gives
-   $+\tfrac12,-\tfrac12,0,0,-\tfrac12,+\tfrac12$, which is exactly the
-   diagonal a rebuild of the matrix prints, and it sums to zero because
+   $+\tfrac12,-\tfrac12,0,0,-\tfrac12,+\tfrac12$, which sum to zero because
    $\sum m_L=0$.
 
-   The structural reason is cleaner than either arithmetic. The trace of
+   The structural reason is shorter than either sum. The trace of
    a tensor product factorizes, $\mathrm{Tr}(A\otimes B)=\mathrm{Tr}A\cdot
    \mathrm{Tr}B$, and every angular-momentum component is traceless, since
    its eigenvalues $m$ run symmetrically from $-j$ to $j$. So
@@ -442,8 +428,7 @@ $H'_{SO}$ turns on.
    \mathrm{Tr}(\vec L\cdot\vec S)=\sum_{i}\mathrm{Tr}(L_i)\,\mathrm{Tr}(S_i)=0
    $$
 
-   for any $l$ and any $s$, not just this case. The vanishing is forced,
-   not arithmetic luck.
+   for any $l$ and any $s$, not just this case.
 
    Why a basis change cannot touch it: the trace is invariant under
    similarity, $\mathrm{Tr}(S^{-1}AS)=\mathrm{Tr}(AS S^{-1})=\mathrm{Tr}(A)$,
@@ -453,19 +438,11 @@ $H'_{SO}$ turns on.
    eigenvalues, and eigenvalues are properties of the operator rather than
    of the coordinates chosen to write it down.
 
-   Physically this is the statement that spin-orbit coupling has no
-   center of gravity to move. It redistributes the six states about the
+   Physically, spin-orbit coupling doesn't move the center of gravity of
+   the level. It redistributes the six states about the
    unperturbed $2p$ energy without shifting their weighted mean, which is
    why $2p_{3/2}$ rises by $1.5\times10^{-5}$ eV while $2p_{1/2}$ falls by
    twice that: four states up one unit, two states down two units.
-
-   The wrong turn is adding the two *distinct* eigenvalues,
-   $\tfrac12+(-1)=-\tfrac12$, and concluding the trace is nonzero. The
-   trace runs over all six basis vectors, so each eigenvalue enters with
-   its multiplicity; "two eigenvalues" is not "two diagonal entries."
-   That slip is the same one that produces a nonzero center of gravity and
-   therefore predicts a spurious overall shift of the $2p$ level, which
-   spectroscopy would have caught immediately.
 
    </details>
 3. Why does $2s$ ($l=0$) hydrogen have no spin-orbit splitting at all,
@@ -476,7 +453,7 @@ $H'_{SO}$ turns on.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because at $l=0$ the operator $\vec L$ is not small, it is *zero*. The
+   Because at $l=0$ the operator $\vec L$ is *zero*. The
    $l=0$ representation of the rotation group is one-dimensional, so
    $L_x$, $L_y$ and $L_z$ are all the zero operator on that subspace, and
    therefore
@@ -492,39 +469,39 @@ $H'_{SO}$ turns on.
    interaction. No diagonalization is required or even meaningful: the
    matrix to diagonalize is the $2\times2$ zero matrix.
 
-   The question's parenthetical is pointing at a real trap, so it is worth
-   spelling out why the formula cannot be used here. At $l=0$ the
+   The boxed formula can't be used here. At $l=0$ the
    denominator $l(l+\tfrac12)(l+1)$ vanishes, and so does the numerator's
    bracket, since $l=0$ forces $j=\tfrac12$ and
-   $\tfrac34-0-\tfrac34=0$. The boxed expression is genuinely $0/0$: an
-   indeterminate form, from which no limit can be read off honestly.
+   $\tfrac34-0-\tfrac34=0$. The boxed expression is $0/0$: an
+   indeterminate form, from which no limit can be read off.
 
-   Underneath the indeterminacy is a real divergence, which is the part
-   most treatments skip. $\langle1/r^3\rangle_{nl}=\int|R_{nl}|^2r^{-1}dr$
+   Underneath it is a divergence. $\langle1/r^3\rangle_{nl}=\int|R_{nl}|^2r^{-1}dr$
    converges for $l\ge1$ because $R_{nl}\sim r^l$ kills the integrand at
    the origin, but $R_{n0}(0)$ is finite and nonzero, so the $l=0$
    integrand behaves like $|R_{n0}(0)|^2/r$ and the integral diverges
-   logarithmically. The honest description of the $l=0$ case is therefore
+   logarithmically. The correct description of the $l=0$ case is therefore
    $\infty\times0$, and only the fact that the angular factor is exactly
    the zero *operator*, independent of whatever $\xi(r)$ does, settles it.
    Taking a limit in $l$ would be reasoning about a product where one
    factor is unbounded.
 
-   Worth adding for completeness: the $2s$ level does still receive a
-   relativistic correction of the same order, but it comes from the Darwin
-   term, which is nonzero precisely where the wavefunction is nonzero at
-   the nucleus and so acts only on $l=0$. Spin-orbit and Darwin are
-   complementary; "no spin-orbit splitting" is not "no fine structure."
+   The $2s$ level does still get a relativistic correction of the same
+   order, from two terms: the
+   relativistic kinetic-energy correction $-p^4/8m^3c^2$, which shifts
+   every $l$, and the Darwin term, which is nonzero precisely where the
+   wavefunction is nonzero at the nucleus and so acts only on $l=0$.
+   Spin-orbit and Darwin are complementary, and no spin-orbit splitting
+   doesn't mean no fine structure.
 
-   The wrong turn is answering that $\langle\vec L\cdot\vec S\rangle=0$
+   It is not enough to answer that $\langle\vec L\cdot\vec S\rangle=0$
    "by symmetry," as an expectation value that happens to cancel. The
-   claim here is much stronger and needs to be, because a vanishing
-   expectation value in one state says nothing about the off-diagonal
-   elements that degenerate perturbation theory lives on. A perturbation
+   claim here is much stronger, because a vanishing expectation value in
+   one state says nothing about the off-diagonal elements that degenerate
+   perturbation theory depends on. A perturbation
    with zero diagonal and nonzero off-diagonal entries still splits a
-   degenerate level, as the $\vec L\cdot\vec S$ block in the next answer
-   shows: its $|0,+\tfrac12\rangle$ diagonal entry is $0$ and it splits
-   the level anyway.
+   degenerate level. In the $\vec L\cdot\vec S$ block of the next answer,
+   for instance, the $|0,+\tfrac12\rangle$ diagonal entry is $0$, yet the
+   coupling mixes that state into levels at $-1$ and $+\tfrac12$.
 
    </details>
 
@@ -546,10 +523,9 @@ $H'_{SO}$ turns on.
    to be proportional to $\vec c$, so no scalar $E^{(1)}$ exists making
    both sides agree. Component $\beta$ demands
    $E^{(1)}=(H'_{\text{sub}}\vec c)_\beta/c_\beta$, and different $\beta$
-   return different numbers. The system is inconsistent, not merely
-   inaccurate.
+   return different numbers. The system is inconsistent.
 
-   Watch it fail on this lesson's own operator. Take the uncoupled state
+   Try it on $\vec L\cdot\vec S$. Take the uncoupled state
    $|m_L=1,m_S=-\tfrac12\rangle$, which looks like a perfectly respectable
    zeroth-order state. Naive first-order perturbation theory would offer
    its diagonal element, $m_Lm_S=-\tfrac12$. But $\vec L\cdot\vec S$
@@ -557,39 +533,37 @@ $H'_{SO}$ turns on.
    $\tfrac{1}{\sqrt2}=0.7071$, so within that two-dimensional block
 
    $$
-   H'_{\text{sub}}=\begin{pmatrix}-\tfrac12 & \tfrac{1}{\sqrt2}\\[2pt] \tfrac{1}{\sqrt2} & 0\end{pmatrix},
-   \qquad \text{eigenvalues } -1 \text{ and } +\tfrac12 .
+   \begin{gathered}
+   H'_{\text{sub}}=\begin{pmatrix}-\tfrac12 & \tfrac{1}{\sqrt2}\\[2pt] \tfrac{1}{\sqrt2} & 0\end{pmatrix}, \\
+   \text{eigenvalues } -1 \text{ and } +\tfrac12 .
+   \end{gathered}
    $$
 
-   A rebuilt matrix returns exactly $-1.000000$ and $+0.500000$. The naive
-   answer $-\tfrac12$ is neither of them; it sits strictly between the two
-   true shifts. This is not a small error to be improved at second order,
-   it is a value the exact answer never takes.
+   The naive answer $-\tfrac12$ is neither of them; it sits between the two
+   true shifts, and second order can't repair that.
 
-   The deeper reason is a solvability condition, and it explains why the
-   requirement is structural rather than stylistic. The first-order
-   equation is
+   Behind this is a solvability condition. The first-order equation is
    $(H_0-E^{(0)})|\psi^{(1)}\rangle=(E^{(1)}-H')|\psi^{(0)}\rangle$, and
    $H_0-E^{(0)}$ annihilates the entire degenerate subspace. An equation
    of the form (singular operator) times unknown equals known is solvable
    only when the right-hand side is orthogonal to that kernel, and
-   projecting onto $\langle\beta|$ is precisely the act of imposing that
+   projecting onto $\langle\beta|$ is the act of imposing that
    orthogonality. In the derivation above, this is why
    $\langle\beta|H_0|\psi^{(1)}\rangle$ cancels against
    $E^{(0)}\langle\beta|\psi^{(1)}\rangle$ and the unknown
    $|\psi^{(1)}\rangle$ drops out. Choose a non-eigenvector and the
    condition is violated, which shows up downstream as $|\psi^{(1)}\rangle$
    acquiring a component inside the degenerate subspace with a zero
-   energy denominator: the same $0/0$ that broke the non-degenerate
-   formula in the first place, reappearing one step later.
+   energy denominator: the same vanishing denominator that broke the
+   non-degenerate formula in the first place, reappearing one step later.
 
-   The wrong turn is treating the diagonalization as a convenience that
-   makes the algebra tidier, and reasoning that any basis of the subspace
-   ought to give the same physics since the subspace itself is
-   basis-independent. The subspace is; the split states are not. $H'$
+   It is a mistake to treat the diagonalization as a convenience and to
+   reason that any basis of the subspace ought to give the same physics,
+   since the subspace itself is basis-independent. The subspace is, but the
+   split states are not. $H'$
    selects a preferred basis inside it, and which combinations survive as
    the correct zeroth-order states is exactly the physical content
-   perturbation theory is being asked for. A second wrong turn is trusting
+   perturbation theory is being asked for. A second error is trusting
    diagonal elements because the off-diagonal ones "look small": $0.7071$
    here is larger than either diagonal entry in that block, and even a
    small off-diagonal element dominates when the diagonal splitting it
@@ -607,19 +581,7 @@ $H'_{SO}$ turns on.
   first-order Schrödinger equation, not assumed.
 - Applied to hydrogen's $2p$ level, $\vec L\cdot\vec S$ is
   non-diagonal in the uncoupled $|m_L,m_S\rangle$ basis but exactly
-  diagonal in the coupled $|j,m_j\rangle$ basis, checked directly via this
-  platform's own angular-momentum operators, not asserted by symmetry.
-- The resulting $2p_{3/2}$/$2p_{1/2}$ spin-orbit splitting is a
-  computed number ($\approx4.5\times10^{-5}\text{ eV}$), the specific
-  calculation Fine Structure (Introduction) named and explicitly withheld.
-
-## The Coupled Basis, Systematically
-
-<NextDiscovery>
-  [Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/clebsch-gordan-coefficients-and-the-wigner-eckart-theorem)
-  derives the $l=1\otimes s=\tfrac12$ coupling coefficients this lesson
-  borrowed to build $U$, as one case of a general construction. It also
-  explains why the good basis here had to be the total-angular-momentum
-  one: that is the basis in which the perturbation is diagonal by
-  symmetry, before any matrix element is computed.
-</NextDiscovery>
+  diagonal in the coupled $|j,m_j\rangle$ basis.
+- The resulting $2p_{3/2}$/$2p_{1/2}$ spin-orbit splitting is
+  $\approx4.5\times10^{-5}\text{ eV}$, which Fine Structure (Introduction)
+  left uncalculated.

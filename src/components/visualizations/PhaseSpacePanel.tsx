@@ -1,317 +1,376 @@
 "use client";
 
-import { useFrameIndex } from "./useFrameIndex";
-import { FrameSlider } from "./FrameSlider";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { Slider } from "@/components/figure/controls";
+import { Figure } from "@/components/figure/Figure";
+import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
+import { Arrow, Label, Leader, Tex, type Point } from "@/components/figure/marks";
+import { Axes, formatValue, plotFrame, type Plot } from "@/components/figure/plot";
+import { ARROWHEAD, COLOR, EXTENSION_OPACITY, STROKE } from "@/components/figure/spec";
 
 export type PhaseSpaceEllipseFrame = {
-  /** Pre-formatted, e.g. "x = 1, p = 2.0 → E(x,p) = 4.00" — computed by the caller, reused verbatim from an existing frame array rather than recomputed. */
-  paramLabel: string;
   /** Position coordinate of the state point (x, p) for this frame. */
   x: number;
-  /** Momentum coordinate of the state point (x, p) for this frame. */
+  /** Momentum coordinate. The frames step p evenly, and the slider reads it. */
   p: number;
 };
 
 export type PhaseSpaceBoxFrame = {
-  /** Pre-formatted, e.g. "Δx = 1.0×10⁻¹⁰ m" — computed by the caller. */
-  paramLabel: string;
-  /** Full box width along x for this frame (the box spans -deltaX/2 .. +deltaX/2). */
+  /** Full box width along x. The frames step it evenly, and the slider reads it. */
   deltaX: number;
-  /** Full box height along p for this frame — callers pass ħ/(2·deltaX) (the Heisenberg minimum Δp), so deltaX·deltaP stays pinned at ħ/2 across every frame. */
+  /** Full box height along p. Callers pass ħ/(2Δx), the Heisenberg minimum. */
   deltaP: number;
 };
 
-const WIDTH = 360;
-const HEIGHT = 320;
-const PAD = 44;
-/** Gridlines drawn at these fractions of the axis half-extent, mirrored to both sides of the origin. */
-const GRID_FRACTIONS = [0.25, 0.5, 0.75];
-
-type ToSvg = (x: number, p: number) => { x: number; y: number };
-
-/** Axes, gridlines, and axis labels shared by both panel modes — everything except the plotted shape itself. */
-function PhaseSpaceAxes({ maxX, maxP, toSvg }: { maxX: number; maxP: number; toSvg: ToSvg }) {
-  const origin = toSvg(0, 0);
-  const xAxisStart = toSvg(-maxX, 0);
-  const xAxisEnd = toSvg(maxX, 0);
-  const pAxisStart = toSvg(0, -maxP);
-  const pAxisEnd = toSvg(0, maxP);
-  const xTicks = GRID_FRACTIONS.flatMap((f) => [f * maxX, -f * maxX]);
-  const pTicks = GRID_FRACTIONS.flatMap((f) => [f * maxP, -f * maxP]);
-
+/** The drawing on the left, its slider and numbers on the right; stacked when narrow. */
+export function PhaseInstrument({ drawing, children }: { drawing: ReactNode; children: ReactNode }) {
   return (
-    <>
-      {/* Background ruling: `--axis-grid` is the token built for exactly
-          this - deliberately below the 3:1 floor so the plotted ellipse/box
-          stays the loudest thing in the frame. It replaces a half-alpha
-          panel edge, which was quiet by accident rather than by design and
-          gave no guarantee about which side of the data it landed on. */}
-      <g className="stroke-axis-grid" strokeWidth={1}>
-        {xTicks.map((v, i) => {
-          const top = toSvg(v, maxP);
-          const bottom = toSvg(v, -maxP);
-          return <line key={`gx${i}`} x1={top.x} y1={top.y} x2={bottom.x} y2={bottom.y} />;
-        })}
-        {pTicks.map((v, i) => {
-          const left = toSvg(-maxX, v);
-          const right = toSvg(maxX, v);
-          return <line key={`gp${i}`} x1={left.x} y1={left.y} x2={right.x} y2={right.y} />;
-        })}
-      </g>
-      {/* The x and p axes. A phase-space figure is unreadable without
-          them - the whole claim is *where* the state sits relative to the
-          origin - so they are load-bearing and move off `--border` (the
-          panel-edge token, 1.41:1 on `--surface-muted`, under the 3:1 WCAG
-          2.1 SC 1.4.11 floor) onto `--axis`. */}
-      <g className="stroke-axis" strokeWidth={1.25}>
-        <line x1={xAxisStart.x} y1={xAxisStart.y} x2={xAxisEnd.x} y2={xAxisEnd.y} />
-        <line x1={pAxisStart.x} y1={pAxisStart.y} x2={pAxisEnd.x} y2={pAxisEnd.y} />
-      </g>
-      {/* viewBox is 360 wide and renders `w-full`. The scale is NOT the 0.8
-          this note used to claim: The box is 254px, not 288px: 288 is the *page column* on a 320px phone
-          (320 less Container's `px-4` gutters), but this SVG renders inside
-          `panel-inset p-4`, and `panel-inset` (globals.css) supplies border,
-          radius and fill and no padding at all — the `p-4` does. Subtract
-          2 x (16px padding + 1px border) = 34px.
-          The real box is 254px, so the scale is 254/360 = 0.706 and every
-          effective size quoted here was ~13% optimistic — `text-[11px]`
-          painted at 7.8px, not 8.8px. 14 units still clears the floor at
-          9.88px, so the size stands and only the arithmetic is corrected.
-          These are the only two characters telling the reader which axis is
-          position and which is momentum. */}
-      <text x={xAxisEnd.x - 4} y={xAxisEnd.y - 8} textAnchor="end" fontSize={14} className="fill-axis">
-        x
-      </text>
-      <text x={pAxisEnd.x + 7} y={pAxisEnd.y + 5} textAnchor="start" fontSize={14} className="fill-axis">
-        p
-      </text>
-      <circle cx={origin.x} cy={origin.y} r={2} className="fill-axis" />
-    </>
+    <Figure panel>
+      <div className="@container">
+        <div className="grid items-start gap-x-8 gap-y-5 @2xl:grid-cols-[minmax(0,32rem)_minmax(0,1fr)]">
+          {drawing}
+          <div className="grid gap-5 font-sans @2xl:pt-8">{children}</div>
+        </div>
+      </div>
+    </Figure>
   );
 }
+
+/** The vertical axis through x = 0. `Axes` draws the line p = 0 itself. */
+export function MomentumAxis({ plot }: { plot: Plot }) {
+  const x = plot.x(0);
+  return <line x1={x} y1={plot.top} x2={x} y2={plot.bottom} stroke={COLOR.ink} strokeWidth={STROKE.line} />;
+}
+
+/** Where a horizontal dimension line runs: just under the shape, inside the frame. */
+export const under = (plot: Plot, bottom: number) => Math.min(plot.bottom - 22, bottom + 18);
+
+/**
+ * A dimension named in math, which the kit's `Dimension` cannot set. `at` is
+ * where the dimension line runs: a y below a horizontal measure, an x left of a
+ * vertical one. `beside` puts the name of a horizontal measure past its right
+ * end, for a middle that the momentum axis runs through.
+ */
+export function Measure({
+  from,
+  to,
+  at,
+  name,
+  beside = false,
+}: {
+  from: Point;
+  to: Point;
+  at: number;
+  name: string;
+  beside?: boolean;
+}) {
+  const horizontal = from[1] === to[1];
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (length < 0.5) return null;
+  const a: Point = horizontal ? [from[0], at] : [at, from[1]];
+  const b: Point = horizontal ? [to[0], at] : [at, to[1]];
+  const ux = (b[0] - a[0]) / length;
+  const uy = (b[1] - a[1]) / length;
+  const outside = (p: Point, side: number): Point => [p[0] + side * ux * 2 * ARROWHEAD.length, p[1] + side * uy * 2 * ARROWHEAD.length];
+  // Too short for two heads inside: they point in from outside.
+  const short = length < 2 * ARROWHEAD.length + 4;
+  return (
+    <g>
+      {[
+        [from, a],
+        [to, b],
+      ].map(([p, q], i) => (
+        <line
+          key={i}
+          x1={p[0]}
+          y1={p[1]}
+          x2={horizontal ? q[0] : q[0] - 6}
+          y2={horizontal ? q[1] + 6 : q[1]}
+          stroke={COLOR.ink}
+          strokeWidth={STROKE.line}
+          opacity={EXTENSION_OPACITY}
+        />
+      ))}
+      {short ? (
+        <>
+          <Arrow from={outside(a, -1)} to={a} width={STROKE.line} />
+          <Arrow from={outside(b, 1)} to={b} width={STROKE.line} />
+        </>
+      ) : (
+        <Arrow from={a} to={b} width={STROKE.line} both />
+      )}
+      <Tex
+        x={horizontal ? (beside ? b[0] + (short ? 2 * ARROWHEAD.length + 6 : 8) : (a[0] + b[0]) / 2) : at - 8}
+        // Above the middle of a vertical line, where the axis p = 0 crosses.
+        y={horizontal ? at + (beside ? 6 : 19) : (a[1] + b[1]) / 2 - 7}
+        anchor={horizontal ? (beside ? "start" : "middle") : "end"}
+        halo="ground"
+      >
+        {name}
+      </Tex>
+    </g>
+  );
+}
+
+/** "area" and its formula in the top right corner, with a leader into the region. */
+export function AreaName({ plot, formula, to }: { plot: Plot; formula: string; to: Point }) {
+  const x = plot.right - 2;
+  const y = plot.top + 18;
+  return (
+    <g>
+      <Leader points={[[x - 26, y + 28], to]} />
+      <Label x={x} y={y} anchor="end" halo="ground">
+        area
+      </Label>
+      <Tex x={x} y={y + 21} anchor="end" halo="ground">
+        {formula}
+      </Tex>
+    </g>
+  );
+}
+
+/* The label face has only ¹ ² ³, so a "10⁻²⁵" would mix two faces in HTML. */
+function raised(text: string): ReactNode {
+  return text
+    .split(/([⁰¹²³⁴-⁹⁻]+)/)
+    .map((part, i) =>
+      i % 2 ? <sup key={i}>{Array.from(part, (c) => "−0123456789"["⁻⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)])}</sup> : part,
+    );
+}
+
+/**
+ * A plot of the x, p plane with the same pixels per unit on both axes, so a
+ * circle stays a circle. `x` and `p` bound the shape; room is kept left of and
+ * below it for dimension lines.
+ */
+export function equalPlot(
+  width: number,
+  height: number,
+  names: { x: string; p: string },
+  x: readonly [number, number],
+  p: readonly [number, number],
+  /** Kept right of the shape. As much as on the left keeps the axis symmetric. */
+  right = 20,
+) {
+  const room = { left: 56, right, bottom: 46, top: 24 };
+  // 70 and 86 are what the tick labels and axis names take out of the box.
+  const scale = Math.min(
+    (width - 70 - room.left - room.right) / (x[1] - x[0]),
+    (height - 86 - room.top - room.bottom) / (p[1] - p[0]),
+  );
+  const domain = (bounds: readonly [number, number], pixels: number, before: number, after: number) => {
+    const spare = pixels - (bounds[1] - bounds[0]) * scale - before - after;
+    const low = bounds[0] - (before + spare / 2) / scale;
+    return [low, low + pixels / scale] as const;
+  };
+  const pDomain = domain(p, height - 86, room.bottom, room.top);
+  const frame = (xDomain: readonly [number, number]) =>
+    plotFrame({ width, height, x: { name: names.x, domain: xDomain }, y: { name: names.p, domain: pDomain } });
+  // The left margin depends only on the p ticks, so a first pass measures it.
+  const probe = frame(x);
+  return frame(domain(x, probe.right - probe.left, room.left, room.right));
+}
+
+/** The slider of a set of evenly spaced frames, in the units of its parameter. */
+export function ParameterSlider({
+  label,
+  values,
+  index,
+  setIndex,
+}: {
+  label: string;
+  values: number[];
+  index: number;
+  setIndex: (index: number) => void;
+}) {
+  const min = values[0];
+  const max = values[values.length - 1];
+  const step = (max - min) / (values.length - 1);
+  return (
+    <Slider
+      label={raised(label)}
+      value={values[index]}
+      min={min}
+      max={max}
+      step={step}
+      onChange={(v) => setIndex(Math.round((v - min) / step))}
+    />
+  );
+}
+
+/** The values of the current frame, one per row. */
+export function Numbers({ items }: { items: [label: ReactNode, value: ReactNode][] }) {
+  return (
+    <dl className="leading-relaxed tabular-nums">
+      {items.map(([label, value], i) => (
+        <div key={i} className="flex flex-wrap justify-between gap-x-3">
+          <dt className="text-ink-2">{label}</dt>
+          <dd className="ml-auto font-semibold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+type Common = {
+  sliderLabel: string;
+  ariaLabel: string;
+  /** Axis names, with their units. */
+  xName: string;
+  pName: string;
+};
 
 function PhaseSpaceEllipsePanel({
   frames,
   energy,
   mass,
   springK,
-  sliderLabel = "",
+  sliderLabel,
   ariaLabel,
-}: {
-  frames: PhaseSpaceEllipseFrame[];
-  energy: number;
-  mass: number;
-  springK: number;
-  sliderLabel?: string;
-  ariaLabel: string;
-}) {
-  const { index, setIndex, frame } = useFrameIndex(frames);
+  xName,
+  pName,
+}: Common & { frames: PhaseSpaceEllipseFrame[]; energy: number; mass: number; springK: number }) {
+  const [chosen, setIndex] = useState(0);
+  const index = Math.min(chosen, frames.length - 1);
+  const frame = frames[index];
 
-  // Semi-axes of the fixed energy contour p²/2m + ½kx² = energy: p=0 gives
-  // x=±√(2E/k), x=0 gives p=±√(2mE). Drawn once — this ellipse never
-  // changes shape across frames, only the state-point marker moves.
+  // Semi-axes of the contour p²/2m + ½kx² = E.
   const a = Math.sqrt((2 * energy) / springK);
   const b = Math.sqrt(2 * mass * energy);
+  const maxX = Math.max(a, ...frames.map((f) => Math.abs(f.x)));
+  const maxP = Math.max(b, ...frames.map((f) => Math.abs(f.p)));
+  const stateEnergy = frame.p ** 2 / (2 * mass) + 0.5 * springK * frame.x ** 2;
 
-  const plotW = WIDTH - 2 * PAD;
-  const plotH = HEIGHT - 2 * PAD;
-  const maxX = Math.max(a, ...frames.map((f) => Math.abs(f.x))) * 1.3;
-  const maxP = Math.max(b, ...frames.map((f) => Math.abs(f.p))) * 1.3;
-  // Isotropic scale (one shared factor, like `VectorDiagram`/`UncertaintyEllipse`)
-  // so the ellipse's true geometric shape is never distorted.
-  const scale = Math.min(plotW / (2 * maxX), plotH / (2 * maxP));
-
-  const toSvg: ToSvg = (x, p) => ({ x: WIDTH / 2 + x * scale, y: HEIGHT / 2 - p * scale });
-  const center = toSvg(0, 0);
-  const point = toSvg(frame.x, frame.p);
-  const xFoot = toSvg(frame.x, 0);
-
-  // The state point only lies on this fixed-E contour for the one frame
-  // whose (x, p) actually has this energy — everywhere else it's off the
-  // curve, which is the point: E(x,p) is a function of the state, not a
-  // free dial.
-  const onCurve = Math.abs((frame.p ** 2) / (2 * mass) + 0.5 * springK * frame.x ** 2 - energy) < 0.05;
+  const draw = ({ width, narrow }: Frame) => {
+    const height = narrow ? 440 : 500;
+    const plot = equalPlot(width, height, { x: xName, p: pName }, [-maxX, maxX], [-maxP, maxP], 56);
+    const at = (x: number, p: number): Point => [plot.x(x), plot.y(p)];
+    const point = at(frame.x, frame.p);
+    // The point's name stands clear of the curve when the point is inside it.
+    const edge = plot.x(a * Math.sqrt(Math.max(0, 1 - (frame.p / b) ** 2)));
+    return {
+      height,
+      content: (
+        <>
+          <Axes plot={plot} />
+          <MomentumAxis plot={plot} />
+          <ellipse
+            cx={plot.x(0)}
+            cy={plot.y(0)}
+            rx={plot.x(a) - plot.x(0)}
+            ry={plot.y(0) - plot.y(b)}
+            fill="none"
+            stroke={COLOR.ink}
+            strokeWidth={STROKE.curve}
+          />
+          <Measure from={at(0, 0)} to={at(a, 0)} at={under(plot, plot.y(-b))} name={`a = ${formatValue(a, 2)}`} beside />
+          <Measure from={at(0, b)} to={at(0, 0)} at={plot.x(-a) - 18} name={`b = ${formatValue(b, 2)}`} />
+          <Tex x={plot.x(a) + 9} y={plot.y(-b * 0.45)} halo="ground">
+            {`E = ${energy}`}
+          </Tex>
+          <circle cx={point[0]} cy={point[1]} r={6} fill={COLOR.ink} />
+          <Tex x={Math.max(point[0] + 11, edge + 7)} y={point[1] - 8} halo="ground">
+            (x, p)
+          </Tex>
+        </>
+      ),
+    };
+  };
 
   return (
-    <div className="not-prose space-y-3 panel-inset p-4">
-      <div className="overflow-x-auto">
-        <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label={ariaLabel}>
-          <PhaseSpaceAxes maxX={maxX} maxP={maxP} toSvg={toSvg} />
-          <ellipse
-            cx={center.x}
-            cy={center.y}
-            rx={a * scale}
-            ry={b * scale}
-            className="fill-brand/10 stroke-brand"
-            strokeWidth={2}
-          />
-          {/* viewBox 360 rendered `w-full`. The real box is 254px, not 288px
-              (see the axis-label note above for why), so the scale is 0.706:
-              10 units painted at 7.06px and 13 gives **9.17px** effective —
-              still over the ~9px floor, so the size stands and only the
-              arithmetic is corrected. This label names the contour the whole
-              panel is about, and the one below names the moving state
-              point. */}
-          <text x={center.x + a * scale + 4} y={center.y - 4} fontSize={13} className="fill-brand font-medium">
-            E = {energy}
-          </text>
-          <line
-            x1={xFoot.x}
-            y1={xFoot.y}
-            x2={point.x}
-            y2={point.y}
-            className="stroke-muted-foreground/60"
-            strokeWidth={1}
-            strokeDasharray="3 3"
-          />
-          <circle cx={point.x} cy={point.y} r={4} className={onCurve ? "fill-accent stroke-accent" : "fill-foreground stroke-none"} />
-          <text x={point.x + 8} y={point.y - 8} fontSize={13} className="fill-foreground font-medium">
-            (x, p)
-          </text>
-        </svg>
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        {onCurve ? (
-          <span className="text-accent font-medium">On the E = {energy} contour.</span>
-        ) : (
-          <span>Off the E = {energy} contour: this state has a different energy.</span>
-        )}
-      </p>
-
-      {frames.length > 1 && (
-        <FrameSlider label={sliderLabel} valueLabel={frame.paramLabel} index={index} max={frames.length - 1} onChange={setIndex} boxed={false} />
-      )}
-    </div>
+    <PhaseInstrument drawing={<FigureCanvas label={ariaLabel} draw={draw} widths={[350, 440]} />}>
+      <ParameterSlider label={sliderLabel} values={frames.map((f) => f.p)} index={index} setIndex={setIndex} />
+      <Numbers
+        items={[
+          ["Energy of this state", formatValue(stateEnergy, 2)],
+          ["Energy on the curve", String(energy)],
+        ]}
+      />
+    </PhaseInstrument>
   );
 }
 
 function PhaseSpaceBoxPanel({
   frames,
-  sliderLabel = "",
+  sliderLabel,
   ariaLabel,
-  productSuffix = "= ħ/2 (pinned)",
-}: {
-  frames: PhaseSpaceBoxFrame[];
-  sliderLabel?: string;
-  ariaLabel: string;
-  productSuffix?: string;
-}) {
-  const { index, setIndex, frame } = useFrameIndex(frames);
+  xName,
+  pName,
+  productSuffix = "= ħ/2",
+  heightUnit = "",
+}: Common & { frames: PhaseSpaceBoxFrame[]; productSuffix?: string; heightUnit?: string }) {
+  const [chosen, setIndex] = useState(0);
+  const index = Math.min(chosen, frames.length - 1);
+  const frame = frames[index];
+  const maxDx = Math.max(...frames.map((f) => f.deltaX));
+  const maxDp = Math.max(...frames.map((f) => f.deltaP));
 
-  const plotW = WIDTH - 2 * PAD;
-  const plotH = HEIGHT - 2 * PAD;
-  const maxX = Math.max(...frames.map((f) => f.deltaX / 2)) * 1.3;
-  const maxP = Math.max(...frames.map((f) => f.deltaP / 2)) * 1.3;
-  // Independent per-axis scale (unlike the ellipse panel): Δx and Δp live
-  // in very different display units here, so forcing one shared scale
-  // would make the box unreadably thin or tall rather than showing the
-  // width/height trade-off clearly.
-  const scaleX = plotW / (2 * maxX);
-  const scaleY = plotH / (2 * maxP);
-
-  const toSvg: ToSvg = (x, p) => ({ x: WIDTH / 2 + x * scaleX, y: HEIGHT / 2 - p * scaleY });
-  const topLeft = toSvg(-frame.deltaX / 2, frame.deltaP / 2);
-  const product = frame.deltaX * frame.deltaP;
+  const draw = ({ width, narrow }: Frame) => {
+    const height = narrow ? 400 : 440;
+    // Position and momentum have different units, so each axis has its own
+    // scale. The domains leave room outside the largest box for dimensions.
+    const half = { x: (width - 62) / 2, p: (height - 86) / 2 };
+    const x = (maxDx / 2) * (half.x / (half.x - 52));
+    const p = (maxDp / 2) * (half.p / (half.p - 50));
+    const plot = plotFrame({
+      width,
+      height,
+      x: { name: xName, domain: [-x, x] },
+      y: { name: pName, domain: [-p, p] },
+    });
+    const left = plot.x(-frame.deltaX / 2);
+    const right = plot.x(frame.deltaX / 2);
+    const top = plot.y(frame.deltaP / 2);
+    const bottom = plot.y(-frame.deltaP / 2);
+    return {
+      height,
+      content: (
+        <>
+          <rect x={left} y={top} width={right - left} height={bottom - top} fill={COLOR.fill} />
+          <Axes plot={plot} />
+          <MomentumAxis plot={plot} />
+          <rect x={left} y={top} width={right - left} height={bottom - top} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.curve} />
+          <Measure from={[left, bottom]} to={[right, bottom]} at={under(plot, bottom)} name="Δx" beside />
+          <Measure from={[left, top]} to={[left, bottom]} at={left - 18} name="Δp" />
+          <AreaName plot={plot} formula="ΔxΔp" to={[plot.x(frame.deltaX * 0.25), plot.y(frame.deltaP * 0.25)]} />
+        </>
+      ),
+    };
+  };
 
   return (
-    <div className="not-prose space-y-3 panel-inset p-4">
-      <div className="overflow-x-auto">
-        <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label={ariaLabel}>
-          <PhaseSpaceAxes maxX={maxX} maxP={maxP} toSvg={toSvg} />
-          <rect
-            x={topLeft.x}
-            y={topLeft.y}
-            width={Math.max(frame.deltaX * scaleX, 1)}
-            height={Math.max(frame.deltaP * scaleY, 1)}
-            className="fill-brand/15 stroke-brand"
-            strokeWidth={2}
-          />
-        </svg>
-      </div>
-
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span>
-          Δx = <span className="font-mono text-foreground">{frame.deltaX.toFixed(2)}</span>
-        </span>
-        <span>
-          Δp = <span className="font-mono text-foreground">{frame.deltaP.toFixed(2)}</span>
-        </span>
-        <span>
-          Δx·Δp = <span className="font-mono text-foreground">{product.toFixed(2)}</span> {productSuffix}
-        </span>
-      </div>
-
-      {frames.length > 1 && (
-        <FrameSlider label={sliderLabel} valueLabel={frame.paramLabel} index={index} max={frames.length - 1} onChange={setIndex} boxed={false} />
-      )}
-    </div>
+    <PhaseInstrument drawing={<FigureCanvas label={ariaLabel} draw={draw} widths={[350, 512]} />}>
+      <ParameterSlider label={sliderLabel} values={frames.map((f) => f.deltaX)} index={index} setIndex={setIndex} />
+      <Numbers
+        items={[
+          [<>Height <span className="font-serif">Δ<i>p</i></span></>, raised(`${formatValue(frame.deltaP, 2)} ${heightUnit}`)],
+          [<>Area <span className="font-serif">Δ<i>x</i>Δ<i>p</i></span></>, raised(`${formatValue(frame.deltaX * frame.deltaP, 2)} ${productSuffix}`)],
+        ]}
+      />
+    </PhaseInstrument>
   );
 }
 
 /**
- * A lightweight (x, p) phase-space panel shared by two Classical-to-Quantum
- * lessons that both need a phase-space picture, for structurally different
- * reasons:
- *
- * - `mode="ellipse"` (Classical States and Observables): draws ONE fixed
- *   constant-energy contour p²/2m + ½kx² = energy, plus a state-point
- *   marker at (x, p) that moves as the slider scrubs frames. The point
- *   lands ON the ellipse only for the frame whose (x, p) actually has that
- *   energy — everywhere else it's visibly off the curve, reinforcing that
- *   E(x,p) is a function evaluated at a state, not a free constant.
- * - `mode="box"` (Position and Momentum): draws a rectangle of width Δx
- *   (slider-controlled) and height Δp centered at the origin. Callers pass
- *   Δp = ħ/(2Δx) (the Heisenberg minimum) as the box height per frame, so
- *   the box visibly stretches vertically as it's squeezed horizontally
- *   while Δx·Δp stays pinned at ħ/2.
- *
- * Both modes share the same axes/gridline rendering; only the plotted
- * shape differs. Every frame's numbers must come from the lesson's own
- * real data — reused from an existing frame array, never recomputed here —
- * this component only draws what it's handed.
+ * The x, p plane, in one of two pictures. `ellipse`: the constant-energy curve
+ * p²/2m + ½kx² = E and a state point that the slider moves, on the curve only
+ * where its energy is E. `box`: a Δx by Δp rectangle whose area the caller
+ * holds at the Heisenberg minimum.
  */
 export function PhaseSpacePanel(
-  props:
-    | {
-        mode: "ellipse";
-        frames: PhaseSpaceEllipseFrame[];
-        /** Fixed energy of the contour to draw (e.g. the worked example's E = 4). */
-        energy: number;
-        /** Mass m used in p²/2m. */
-        mass: number;
-        /** Spring constant k used in ½kx². */
-        springK: number;
-        sliderLabel?: string;
-        ariaLabel: string;
-      }
-    | {
-        mode: "box";
-        frames: PhaseSpaceBoxFrame[];
-        sliderLabel?: string;
-        ariaLabel: string;
-        /** Overrides the box panel's "Δx·Δp = <value> …" trailing text. Defaults to "= ħ/2 (pinned)", which is only literally true in natural units (ħ=1); callers feeding SI-scaled-but-not-nondimensionalized values (e.g. Δx in ×10⁻¹⁰ m) should pass an honest suffix instead. */
-        productSuffix?: string;
-      },
+  props: Common &
+    (
+      | { mode: "ellipse"; frames: PhaseSpaceEllipseFrame[]; energy: number; mass: number; springK: number }
+      | {
+          mode: "box";
+          frames: PhaseSpaceBoxFrame[];
+          /** Printed after the computed area: its unit, if any, and what it equals. */
+          productSuffix?: string;
+          /** Printed after the computed height, when it has a unit. */
+          heightUnit?: string;
+        }
+    ),
 ) {
-  if (props.mode === "ellipse") {
-    return (
-      <PhaseSpaceEllipsePanel
-        frames={props.frames}
-        energy={props.energy}
-        mass={props.mass}
-        springK={props.springK}
-        sliderLabel={props.sliderLabel}
-        ariaLabel={props.ariaLabel}
-      />
-    );
-  }
-  return (
-    <PhaseSpaceBoxPanel
-      frames={props.frames}
-      sliderLabel={props.sliderLabel}
-      ariaLabel={props.ariaLabel}
-      productSuffix={props.productSuffix}
-    />
-  );
+  return props.mode === "ellipse" ? <PhaseSpaceEllipsePanel {...props} /> : <PhaseSpaceBoxPanel {...props} />;
 }

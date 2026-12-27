@@ -33,19 +33,19 @@ export const observableOperatorType: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "Think about what guarantees a measurement outcome comes out real.",
   },
   hints: [
-    { text: "Postulate 3 says the possible outcomes of a measurement are the operator's eigenvalues." },
+    { text: "Postulate 2 says the possible outcomes of a measurement are the operator's eigenvalues." },
     { text: "A measured quantity is a real number, so the constraint has to be one that rules out complex eigenvalues." },
-    { text: "The Hermitian Operators lesson proves exactly one class of operator always has real eigenvalues." },
+    { text: "Hermitian operators are guaranteed real eigenvalues, and the postulate picks that class." },
   ],
   solution: {
     steps: [
-      { description: "Postulate 3 identifies measurement outcomes with the operator's eigenvalues, and a measured quantity is a real number. Hermitian operators are the class proven to have real eigenvalues, so an observable must be Hermitian." },
+      { description: "Postulate 2 identifies measurement outcomes with the operator's eigenvalues, and a measured quantity is a real number. It also needs an orthonormal eigenbasis, so that the outcome probabilities add to 1. In finite dimensions the Hermitian operators are exactly the ones with both, so an observable must be Hermitian." },
     ],
-    finalAnswer: "Hermitian, since that is the class whose eigenvalues are guaranteed real.",
+    finalAnswer: "Hermitian, the class that has real eigenvalues together with an orthonormal eigenbasis.",
   },
   explanation: {
-    correctIdea: "Postulate 2's requirement traces back to the real-eigenvalue theorem for Hermitian operators, which is why that theorem is proven before the postulates are stated.",
-    whyCorrect: "Real measurement outcomes and real eigenvalues are the same requirement, and Hermiticity is what secures it.",
+    correctIdea: "Postulate 2's requirement traces back to the real-eigenvalue theorem for Hermitian operators.",
+    whyCorrect: "Real measurement outcomes require real eigenvalues and the Born rule requires an orthonormal eigenbasis, and Hermiticity secures both.",
     whyWrong: [
       { optionId: "b", text: "Names the requirement Postulate 4 places on dynamics, which is a different postulate with a different justification." },
       { optionId: "c", text: "Gives purely imaginary eigenvalues, the opposite of what a measured value needs." },

@@ -22,7 +22,7 @@ export const tFourthPowerEqualsZ: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "The lesson notes $T^2=S$ and $S^2=Z$. Is the four-gate sequence $T\\cdot T\\cdot T\\cdot T$ (applying $T$ four times) a valid decomposition of the Pauli $Z$ gate?",
+      "Recall $T=\\text{diag}(1,e^{i\\pi/4})$. Is the four-gate sequence $T\\cdot T\\cdot T\\cdot T$ (applying $T$ four times) a valid decomposition of the Pauli $Z$ gate?",
     options: [
       { id: "a", text: "Yes; $T^4=Z$ exactly, not merely up to global phase" },
       { id: "b", text: "Yes, but only up to an unavoidable global phase factor" },
@@ -36,26 +36,26 @@ export const tFourthPowerEqualsZ: MultipleChoiceProblem = {
     optionFeedback: {
       b: "No phase tolerance is even needed here: $T=\\text{diag}(1,e^{i\\pi/4})$, so $T^4=\\text{diag}(1,e^{i\\pi})=\\text{diag}(1,-1)$, which is the Z matrix exactly, entry for entry.",
       c: "$T^2=S$ is only two applications; $T^4=(T^2)^2=S^2=Z$ needs all four.",
-      d: "T is diagonal with a rational-multiple-of-$\\pi$ phase ($\\pi/4$), so it has finite order: $T^8=I$ exactly (checked directly: $\\text{diag}(1,e^{i\\pi/4})^8=\\text{diag}(1,e^{i2\\pi})=\\text{diag}(1,1)=I$).",
+      d: "$T$ is diagonal with a rational-multiple-of-$\\pi$ phase ($\\pi/4$), so it has finite order: $T^8=I$ exactly (checked directly: $\\text{diag}(1,e^{i\\pi/4})^8=\\text{diag}(1,e^{i2\\pi})=\\text{diag}(1,1)=I$).",
     },
     defaultIncorrectFeedback:
       "Use $T=\\text{diag}(1,e^{i\\pi/4})$ directly: raising the phase entry to the 4th power gives $e^{i\\pi}=-1$, which is exactly Z's second diagonal entry.",
   },
   hints: [
-    { text: "T is diagonal: $T=\\text{diag}(1,e^{i\\pi/4})$, so $T^k=\\text{diag}(1,e^{ik\\pi/4})$ for any power $k$." },
+    { text: "$T$ is diagonal: $T=\\text{diag}(1,e^{i\\pi/4})$, so $T^k=\\text{diag}(1,e^{ik\\pi/4})$ for any power $k$." },
     { text: "At $k=4$: the phase entry becomes $e^{i4\\pi/4}=e^{i\\pi}=-1$." },
     { text: "Compare $\\text{diag}(1,-1)$ entry by entry against the Z matrix, and note whether any global-phase allowance is needed to make them agree." },
   ],
   solution: {
     steps: [
-      { description: "T is diagonal, $T=\\text{diag}(1,e^{i\\pi/4})$, so $T^k=\\text{diag}(1,e^{ik\\pi/4})$." },
+      { description: "$T$ is diagonal, $T=\\text{diag}(1,e^{i\\pi/4})$, so $T^k=\\text{diag}(1,e^{ik\\pi/4})$." },
       { description: "At $k=4$: $e^{i4\\pi/4}=e^{i\\pi}=-1$, so $T^4=\\text{diag}(1,-1)$.", latex: "T^4 = \\text{diag}(1,-1) = Z" },
-      { description: "This matches the lesson's own $T^2=S$, $S^2=Z$ chain: $T^4=(T^2)^2=S^2=Z$, and this platform's own T_GATE and PAULI_X-style matrix objects confirm $T^4$ equals Z's matrix exactly (to machine precision), not merely up to phase." },
+      { description: "This matches the lesson's own $T^2=S$, $S^2=Z$ chain: $T^4=(T^2)^2=S^2=Z$, and multiplying the matrices out confirms $T^4$ equals $Z$ exactly (to machine precision), not merely up to phase." },
     ],
     finalAnswer: "Yes: $T^4=\\text{diag}(1,-1)=Z$, matching entry for entry with no phase tolerance needed.",
   },
   explanation: {
-    correctIdea: "T's phase angle, $\\pi/4$, is a rational multiple of $\\pi$, so finite integer powers of T land on other named gates: $T^2=S$, $T^4=Z$, $T^8=I$.",
+    correctIdea: "T's phase angle, $\\pi/4$, is a rational multiple of $\\pi$, so finite integer powers of $T$ land on other named gates: $T^2=S$, $T^4=Z$, $T^8=I$.",
     whyCorrect: "Powers of a diagonal unitary just raise each phase entry to that power, and $e^{i\\pi/4}$ to the fourth is $e^{i\\pi}=-1$, which is Z's second diagonal entry.",
     whyWrong: [
       { optionId: "b", text: "Adds a phase tolerance nothing needs. The two matrices agree entry for entry." },

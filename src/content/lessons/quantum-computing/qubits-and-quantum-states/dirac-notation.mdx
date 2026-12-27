@@ -2,7 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
+import { MatrixProduct, VectorDiagramExplorer } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/qubits-and-quantum-states/dirac-notation"
@@ -10,29 +10,20 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const zeroState = new StateVector([Complex.ONE, Complex.ZERO]);
 export const oneState = new StateVector([Complex.ZERO, Complex.ONE]);
-export const plusState = new StateVector([new Complex(Math.SQRT1_2), new Complex(Math.SQRT1_2)]);
-export const plusZeroOverlap = plusState.innerProduct(zeroState).re;
-
 export const mixingAngles = [0, Math.PI / 8, Math.PI / 4, (3 * Math.PI) / 8, Math.PI / 2];
 
 export const mixingStates = mixingAngles.map(
   (theta) => new StateVector([new Complex(Math.cos(theta)), new Complex(Math.sin(theta))])
 );
 
-export const mixingFrames = mixingStates.map((psi, i) => ({
-  paramLabel: `θ = ${Math.round((mixingAngles[i] * 180) / Math.PI)}°`,
-  bars: [
-    { label: "⟨0|ψ⟩", value: zeroState.innerProduct(psi).re, caption: zeroState.innerProduct(psi).re.toFixed(2) },
-    { label: "⟨1|ψ⟩", value: oneState.innerProduct(psi).re, caption: oneState.innerProduct(psi).re.toFixed(2) },
-  ],
-}));
-
 export const mixingVectorFrames = mixingStates.map((psi, i) => ({
-  paramLabel: mixingFrames[i].paramLabel,
+  paramLabel: `θ = ${(mixingAngles[i] * 180) / Math.PI}°: ⟨0|ψ⟩ = ${zeroState.innerProduct(psi).re.toFixed(2)}, ⟨1|ψ⟩ = ${oneState.innerProduct(psi).re.toFixed(2)}`,
   vectors: [
-    { label: "|0⟩", x: 1, y: 0, color: "muted" },
-    { label: "|1⟩", x: 0, y: 1, color: "muted" },
-    { label: "|ψ⟩", x: psi.amplitudes[0].re, y: psi.amplitudes[1].re, color: "brand" },
+    { label: "|0⟩", x: 1, y: 0, role: "reference" },
+    { label: "|1⟩", x: 0, y: 1, role: "reference" },
+    { label: "|ψ⟩", x: psi.amplitudes[0].re, y: psi.amplitudes[1].re, arc: "θ" },
+    { label: "", x: psi.amplitudes[0].re, y: 0, from: { x: psi.amplitudes[0].re, y: psi.amplitudes[1].re }, role: "drop" },
+    { label: "", x: 0, y: psi.amplitudes[1].re, from: { x: psi.amplitudes[0].re, y: psi.amplitudes[1].re }, role: "drop" },
   ],
 }));
 
@@ -44,13 +35,13 @@ export const lessonMeta = {
   module: "dirac-notation",
   order: 1,
   difficulty: "foundational",
-  estimatedMinutes: 26,
+  estimatedMinutes: 36,
   prerequisites: ["quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics"],
   objectives: [
     "Explain what a bra is and how it relates to a ket",
     "Compute inner products between qubit states",
     "Use orthonormality to simplify bra-ket expressions",
-    "Apply a 2x2 matrix to a ket, read the Pauli matrices X, Y and Z off their columns, and multiply two 2x2 matrices in the right order",
+    "Apply a $2\\times2$ matrix to a ket, read the Pauli matrices X, Y and Z off their columns, and multiply two $2\\times2$ matrices in the right order",
   ],
   related: [
     {
@@ -61,44 +52,26 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Making the notation precise">
-$\langle\phi|\psi\rangle$ looks like decoration. It is a single number, and it plays the role for quantum states that the dot product plays for ordinary vectors.
+Since the opening lesson we've been writing $|0\rangle$, $|1\rangle$ and $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$ without saying what the $|\cdot\rangle$ symbol means or what rules it follows.
 </LessonHook>
 
-## A symbol used since lesson one, unexamined
-
-We've been writing $|0\rangle$, $|1\rangle$, and
-$|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$ since the first lesson
-without asking what the $|\cdot\rangle$ symbol means or what rules it
-follows. The notation is not deep, and this is a short lesson. But every
-calculation from here on is written in it, and the half-hour spent now is
-repaid in every derivation that follows.
-
-## Why physicists write vectors this way
+## What the ket symbol means
 
 $|\psi\rangle$ is called a **ket**, and it's just a name for "the vector
 $\psi$." Physicists write vectors this way instead of with an arrow
 ($\vec{\psi}$) or bold type ($\mathbf{\psi}$) mostly by convention, but the
-notation earns its keep the moment you introduce its partner, the **bra**
+notation pays off once you introduce its partner, the **bra**
 $\langle\psi|$. A bra and a ket combine to form
 $\langle\phi|\psi\rangle$: read left-to-right, it looks like a
 "bra-c-ket," which is where the names come from. That combined
 object is a single number (in general, complex), and it plays the role
 ordinary dot products play for real vectors.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/50/Paul_Dirac%2C_1933.jpg"
-  alt="Paul Dirac in 1933, framed from the chest up and facing the camera, wearing a dark suit jacket over a white dress shirt against a plain, unadorned background"
-  caption="Paul Dirac (1902–1984), who invented the bra-ket notation this lesson is built around, photographed the year he shared the Nobel Prize in Physics for his foundational work in quantum mechanics."
-  credit="Nobel Foundation / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Paul_Dirac,_1933.jpg"
-  license="Public domain"
-/>
-
 <HistoricalMoment date="1933">
-Paul Dirac, who invented the bra-ket notation this lesson is built around, shares the Nobel Prize in Physics for his foundational work in quantum mechanics.
+Paul Dirac, who invented bra-ket notation, shares the Nobel Prize in Physics for his foundational work in quantum mechanics.
 </HistoricalMoment>
 
-## Kets, bras, and the number between them
+## Kets, bras and the inner product
 
 ### From column vectors to kets
 
@@ -125,8 +98,7 @@ $$
 |\psi\rangle = \begin{pmatrix}\alpha\\\beta\end{pmatrix} \quad\Longrightarrow\quad \langle\psi| = \begin{pmatrix}\alpha^* & \beta^*\end{pmatrix}
 $$
 
-The conjugation is what makes the next step work, and it is not optional
-decoration: without it, $\langle\psi|\psi\rangle$ could come out complex,
+The conjugation is what makes the next step work: without it, $\langle\psi|\psi\rangle$ could come out complex,
 and there would be no way to read it as a length.
 
 ### The inner product
@@ -134,43 +106,45 @@ and there would be no way to read it as a length.
 A bra times a ket is ordinary matrix multiplication of a row vector by a
 column vector, which produces a single number:
 
+<EquationReveal
+  terms={[
+    { id: "bra", symbol: "$\\langle\\phi|$", gloss: "the bra of the state $\\phi$," },
+    { id: "phi", symbol: "$\\phi_0^*, \\phi_1^*$", gloss: "the complex conjugates of the two amplitudes of $\\phi$," },
+    { id: "psi", symbol: "$\\psi_0, \\psi_1$", gloss: "the two amplitudes of the state $\\psi$." },
+  ]}
+>
+
 $$
 \langle\phi|\psi\rangle = \begin{pmatrix}\phi_0^* & \phi_1^*\end{pmatrix}\begin{pmatrix}\psi_0\\\psi_1\end{pmatrix} = \phi_0^*\psi_0 + \phi_1^*\psi_1
 $$
+
+</EquationReveal>
 
 Apply this to the basis states themselves. Since $|0\rangle=(1,0)$ and
 $|1\rangle=(0,1)$:
 
 $$
-\langle0|0\rangle = 1, \quad \langle1|1\rangle = 1, \quad \langle0|1\rangle = 0, \quad \langle1|0\rangle = 0
+\begin{gathered}
+\langle0|0\rangle = 1, \quad \langle1|1\rangle = 1, \\
+\langle0|1\rangle = 0, \quad \langle1|0\rangle = 0
+\end{gathered}
 $$
 
 This is **orthonormality**: each basis state has unit overlap with itself
-and zero overlap with the other. Plotting a few real inner products side
-by side makes the pattern easy to spot: full overlap with yourself, zero
-overlap with your orthogonal partner, and something in between for a
-state that blends both.
-
-<BarChart
-  bars={[
-    { label: "⟨0|0⟩", value: 1 },
-    { label: "⟨1|1⟩", value: 1 },
-    { label: "⟨0|1⟩", value: 0 },
-    { label: "⟨+|0⟩", value: plusZeroOverlap, highlight: true }
-  ]}
-  maxValue={1}
-  ariaLabel="Inner products: basis states give 1 or 0, while a superposition state like plus gives a value in between"
-/>
-
-The highlighted bar is $\langle+|0\rangle$, worked out explicitly below:
-neither 0 nor 1, because $|+\rangle$ blends both basis states, not
-aligned with or orthogonal to either one. It's the reason
-$|0\rangle$ and $|1\rangle$ are a sensible basis in the first place, and
-it lets you compute any inner product without matrix multiplication at
-all, just distribute and cancel:
+and zero overlap with the other. A state that blends both, such as
+$|+\rangle$, gives something in between: $\langle+|0\rangle$, worked out
+below, is neither 0 nor 1, because $|+\rangle$ is neither aligned with nor
+orthogonal to either basis state. Orthonormality of
+$|0\rangle$ and $|1\rangle$ is what makes them a sensible basis, and
+it lets you compute any inner product without matrix multiplication,
+just by distributing and canceling:
 
 $$
-\langle\phi|\psi\rangle = (\phi_0^*\langle0| + \phi_1^*\langle1|)(\psi_0|0\rangle+\psi_1|1\rangle) = \phi_0^*\psi_0\langle0|0\rangle + \phi_0^*\psi_1\langle0|1\rangle + \phi_1^*\psi_0\langle1|0\rangle + \phi_1^*\psi_1\langle1|1\rangle
+\begin{aligned}
+\langle\phi|\psi\rangle &= (\phi_0^*\langle0| + \phi_1^*\langle1|)(\psi_0|0\rangle+\psi_1|1\rangle) \\
+&= \phi_0^*\psi_0\langle0|0\rangle + \phi_0^*\psi_1\langle0|1\rangle \\
+&\quad + \phi_1^*\psi_0\langle1|0\rangle + \phi_1^*\psi_1\langle1|1\rangle
+\end{aligned}
 $$
 
 The two cross terms vanish by orthonormality, leaving
@@ -179,22 +153,24 @@ derived rather than stated.
 
 ### Matrices between a bra and a ket
 
-Two lessons from now, and in nearly every lesson after that, a *matrix*
-appears wedged between a bra and a ket: $\langle\phi|A|\psi\rangle$.
-Nothing new is needed to read it, only one more piece of the same
-arithmetic, so it is worth putting on the table here.
+Starting with [The Bloch Sphere](/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere), you will also meet a *matrix*
+between a bra and a ket: $\langle\phi|A|\psi\rangle$.
+Reading it takes one more piece of the same arithmetic.
 
 A $2\times2$ matrix acting on a ket produces another ket. Each row of the
 matrix is paired off against the column vector, entry by entry, and the
 products are added:
 
 $$
-A|\psi\rangle = \begin{pmatrix}A_{00}&A_{01}\\A_{10}&A_{11}\end{pmatrix}\begin{pmatrix}\psi_0\\\psi_1\end{pmatrix} = \begin{pmatrix}A_{00}\psi_0 + A_{01}\psi_1\\A_{10}\psi_0 + A_{11}\psi_1\end{pmatrix}
+\begin{aligned}
+A|\psi\rangle &= \begin{pmatrix}A_{00}&A_{01}\\A_{10}&A_{11}\end{pmatrix}\begin{pmatrix}\psi_0\\\psi_1\end{pmatrix} \\
+&= \begin{pmatrix}A_{00}\psi_0 + A_{01}\psi_1\\A_{10}\psi_0 + A_{11}\psi_1\end{pmatrix}
+\end{aligned}
 $$
 
 Row 0 of the matrix meets the whole column to make entry 0 of the answer;
-row 1 meets the whole column to make entry 1. That is the entire rule.
-A concrete instance, with the matrix that swaps the two entries:
+row 1 meets the whole column to make entry 1. Take the matrix that swaps
+the two entries:
 
 $$
 \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}0\cdot1 + 1\cdot0\\1\cdot1 + 0\cdot0\end{pmatrix} = \begin{pmatrix}0\\1\end{pmatrix}
@@ -202,28 +178,34 @@ $$
 
 so that matrix sends $|0\rangle$ to $|1\rangle$.
 
-Now $\langle\phi|A|\psi\rangle$ is read right to left and needs no new
-rule at all: first $A|\psi\rangle$, which is a ket, then the ordinary
-bra-times-ket inner product of $\langle\phi|$ with that ket. The result
-is a single number, exactly as $\langle\phi|\psi\rangle$ was:
+To read $\langle\phi|A|\psi\rangle$, work right to left: first
+$A|\psi\rangle$, which is a ket, then the ordinary bra-times-ket inner
+product of $\langle\phi|$ with that ket. The result is a single number,
+just as $\langle\phi|\psi\rangle$ was:
 
 $$
-\langle\phi|A|\psi\rangle = \langle\phi|\,\bigl(A|\psi\rangle\bigr) = \phi_0^*(A_{00}\psi_0 + A_{01}\psi_1) + \phi_1^*(A_{10}\psi_0 + A_{11}\psi_1)
+\begin{aligned}
+\langle\phi|A|\psi\rangle &= \langle\phi|\,\bigl(A|\psi\rangle\bigr) \\
+&= \phi_0^*(A_{00}\psi_0 + A_{01}\psi_1) \\
+&\quad + \phi_1^*(A_{10}\psi_0 + A_{11}\psi_1)
+\end{aligned}
 $$
 
 In practice the fastest route is usually neither of those: expand
 $|\psi\rangle$ in the basis, apply $A$ to each basis ket separately, and
-let orthonormality kill the cross terms, exactly as in the distributed
-inner product above. That is the method the next few lessons use.
+let orthonormality kill the cross terms, as in the distributed
+inner product above.
 
-### Three matrices worth naming now
+### The Pauli matrices
 
-The swap matrix above has a name, and so do two close relatives. These three
-appear constantly from here on, and the very next lessons need nothing about
-them beyond what each does to $|0\rangle$ and $|1\rangle$:
+The swap matrix above has a name, and so do two close relatives. All three
+appear constantly from here on:
 
 $$
-X = \begin{pmatrix}0&1\\1&0\end{pmatrix}, \qquad Y = \begin{pmatrix}0&-i\\i&0\end{pmatrix}, \qquad Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\begin{gathered}
+X = \begin{pmatrix}0&1\\1&0\end{pmatrix}, \quad Y = \begin{pmatrix}0&-i\\i&0\end{pmatrix}, \\
+Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\end{gathered}
 $$
 
 They are the **Pauli matrices**. Their action on the basis states is read
@@ -231,40 +213,51 @@ straight off the columns by the rule just given, because $|0\rangle$ selects
 the first column and $|1\rangle$ selects the second:
 
 $$
-X|0\rangle = |1\rangle, \quad X|1\rangle = |0\rangle, \qquad Y|0\rangle = i|1\rangle, \quad Y|1\rangle = -i|0\rangle, \qquad Z|0\rangle = |0\rangle, \quad Z|1\rangle = -|1\rangle
+\begin{aligned}
+X|0\rangle &= |1\rangle, & X|1\rangle &= |0\rangle, \\
+Y|0\rangle &= i|1\rangle, & Y|1\rangle &= -i|0\rangle, \\
+Z|0\rangle &= |0\rangle, & Z|1\rangle &= -|1\rangle
+\end{aligned}
 $$
 
 So $X$ swaps the two basis states, $Z$ leaves $|0\rangle$ alone and flips the
-sign of $|1\rangle$, and $Y$ does both at once with a factor of $i$. That is
-the whole of what the next few lessons ask of them. *Why* these three in
-particular, and what makes a matrix a legal quantum gate at all, is the
-Quantum Gates lesson's subject; nothing between here and there depends on
-the answer.
+sign of $|1\rangle$, and $Y$ does both at once with a factor of $i$. For
+now that action is all you need. *Why* these three in particular, and what
+makes a matrix a legal quantum gate at all, comes in the Quantum Gates
+lesson.
 
 ### Multiplying two matrices
 
-One last case of the same arithmetic, needed once gates start arriving in
-sequences. Applying $A$ and then $B$ to a ket is $B\bigl(A|\psi\rangle\bigr)$,
+Once gates come in sequences, you need one more case of the same
+arithmetic. Applying $A$ and then $B$ to a ket is $B\bigl(A|\psi\rangle\bigr)$,
 and the two matrices can be combined into a single matrix $BA$ first. The
 rule is the matrix-times-ket rule run once per column: entry $(i,j)$ of $BA$
 is row $i$ of $B$ paired against column $j$ of $A$.
 
 $$
-BA = \begin{pmatrix}B_{00}&B_{01}\\B_{10}&B_{11}\end{pmatrix}\begin{pmatrix}A_{00}&A_{01}\\A_{10}&A_{11}\end{pmatrix} = \begin{pmatrix}B_{00}A_{00}+B_{01}A_{10} & B_{00}A_{01}+B_{01}A_{11}\\B_{10}A_{00}+B_{11}A_{10} & B_{10}A_{01}+B_{11}A_{11}\end{pmatrix}
+\begin{aligned}
+BA &= \begin{pmatrix}B_{00}&B_{01}\\B_{10}&B_{11}\end{pmatrix}\begin{pmatrix}A_{00}&A_{01}\\A_{10}&A_{11}\end{pmatrix} \\
+&= \begin{pmatrix}B_{00}A_{00}+B_{01}A_{10} & B_{00}A_{01}+B_{01}A_{11}\\B_{10}A_{00}+B_{11}A_{10} & B_{10}A_{01}+B_{11}A_{11}\end{pmatrix}
+\end{aligned}
 $$
 
-Order matters here exactly as it did for bras and kets. Run it on $X$ and
-$Z$ from just above:
+The order of a matrix product counts. Try it on $X$ and $Z$ from just
+above:
 
 $$
 XZ = \begin{pmatrix}0&-1\\1&0\end{pmatrix}, \qquad ZX = \begin{pmatrix}0&1\\-1&0\end{pmatrix}
 $$
 
-Same two matrices, opposite order, different answer. The rightmost matrix in
-a product is the one that acts first, which is why gate sequences get read
-right to left in the lessons that build circuits out of them.
+Check each entry below: choose it and see which row and which column it came
+from.
 
-### Norm, revisited
+<MatrixProduct />
+
+The two orders give different answers. The rightmost matrix in
+a product is the one that acts first, which is why gate sequences are read
+right to left when you build circuits out of them.
+
+### Normalization in bra-ket notation
 
 Set $\langle\phi|=\langle\psi|$ (i.e. take the inner product of
 $|\psi\rangle$ with itself):
@@ -273,65 +266,58 @@ $$
 \langle\psi|\psi\rangle = \alpha^*\alpha + \beta^*\beta = |\alpha|^2+|\beta|^2
 $$
 
-The normalization condition from Lesson 1, $|\alpha|^2+|\beta|^2=1$, is now
-just $\langle\psi|\psi\rangle=1$: one clean statement, in one notation,
-that will hold for quantum states of any size, not just single qubits.
+The normalization condition from What Is a Qubit?, $|\alpha|^2+|\beta|^2=1$, is now
+$\langle\psi|\psi\rangle=1$, and written this way it holds for quantum
+states of any size, not just single qubits.
 
-One important asymmetry: $\langle\phi|\psi\rangle$ and
-$\langle\psi|\phi\rangle$ are **not** generally equal. They're complex
+The two orders of an inner product, $\langle\phi|\psi\rangle$ and
+$\langle\psi|\phi\rangle$, are **not** generally equal. They're complex
 conjugates of each other, $\langle\psi|\phi\rangle = \langle\phi|\psi\rangle^*$.
-Order matters.
 
-## Overlap, as a complex-valued cosine
+## What the inner product measures
 
 $\langle\phi|\psi\rangle$ measures how much $|\psi\rangle$ "overlaps" with
 $|\phi\rangle$, geometrically something like a (complex-valued) cosine of
 the angle between them. When we get to measurement in a few lessons, this
 overlap will turn out to be the probability <Term id="amplitude">amplitude</Term> for finding
 a system prepared in state $|\psi\rangle$ to instead look like $|\phi\rangle$
-once measured. For now, treat orthonormality as the algebraic fact that
-makes every other calculation in this course tractable: whenever a term
-like $\langle0|1\rangle$ appears, it's zero, and whenever $\langle0|0\rangle$
-appears, it's one.
+once measured. For now the working rule is orthonormality: wherever
+$\langle0|1\rangle$ appears it's zero, and wherever $\langle0|0\rangle$
+appears it's one, which is what keeps the other calculations in this course
+manageable.
 
-## Sweep between the poles and watch the overlap
+## Overlap with |0⟩ and |1⟩ for states between them
 
-The bar chart above showed four fixed overlap values. Sweep continuously
-between $|0\rangle$ and $|1\rangle$ and watch the "something in between"
-case fill in the whole range, not just one example of it.
+So far you've seen one in-between value. To see what "cosine of the angle
+between them" means, draw $|0\rangle$ and $|1\rangle$ as fixed
+perpendicular axes and $|\psi\rangle$ as a vector between them:
+$\langle0|\psi\rangle$ and $\langle1|\psi\rangle$ are just
+$|\psi\rangle$'s projections onto those two axes.
 
-<InteractiveSection title="Sweep the overlap continuously" description="Drag the slider to sweep ψ = cos(θ)|0⟩ + sin(θ)|1⟩ from θ = 0 (exactly |0⟩) to θ = 90° (exactly |1⟩). Read ⟨0|ψ⟩ and ⟨1|ψ⟩ at both ends of the sweep and at a few places in between. Orthonormality handed you only the two endpoints; this is the continuum of overlap values lying between them.">
-  <BarChartExplorer
-    frames={mixingFrames}
-    sliderLabel="Mixing angle θ"
-    ariaLabel="Inner products of the zero and one basis states with psi equals cosine theta zero plus sine theta one, as theta sweeps from 0 to 90 degrees"
-    maxValue={1}
-  />
-</InteractiveSection>
+<PredictBeforeReveal
+  question="$\langle +|0\rangle$ is strictly between 0 and 1, but what number is it exactly? Here $|+\rangle = (|0\rangle +|1\rangle)/\sqrt{2}$."
+  options={[
+    { label: "0, the value orthogonal states give", value: "zero" },
+    { label: "1/2, half of the $\\langle 0|0\\rangle = 1$ case", value: "half" },
+    { label: "$1/\\sqrt{2}$, about 0.71", value: "invsqrt2" },
+    { label: "1, since $|+\\rangle$ contains a full $|0\\rangle$ term", value: "one" },
+  ]}
+  correctValue="invsqrt2"
+  explanation="$\langle +| = (\langle 0|+\langle 1|)/\sqrt{2}$, so $\langle +|0\rangle = (\langle 0|0\rangle  +\langle 1|0\rangle)/\sqrt{2} = (1+0)/\sqrt{2} = 1/\sqrt{2} \approx 0.71$. The tempting wrong answer is 1/2: that is the probability you get by squaring this overlap, which the Measurement lesson will need, but the overlap itself is the amplitude, one square root away."
+/>
 
-The bar heights above are what "cosine of the angle between them" means once you draw $|0\rangle$ and $|1\rangle$ as fixed perpendicular axes and $|\psi\rangle$ as a vector between them: $\langle0|\psi\rangle$ and $\langle1|\psi\rangle$ are just $|\psi\rangle$'s projections onto those two axes, the same $\theta$ at every step.
-
-<InteractiveSection title="The same sweep, drawn as a vector" description="Same θ, same five steps as the bar chart above. |0⟩ and |1⟩ sit fixed as perpendicular axes; |ψ⟩ swings between them as θ goes from 0 to 90°. Its projection onto the |0⟩ axis is ⟨0|ψ⟩ and its projection onto the |1⟩ axis is ⟨1|ψ⟩, the same numbers the bar chart plots, now visible as literal cosine and sine legs of the angle θ.">
+<InteractiveSection title="Step the overlap from one pole to the other" description="Drag the slider, or the tip of the arrow, to step $\psi = \cos(\theta)|0\rangle  +\sin(\theta)|1\rangle$ through five values, from $\theta = 0$ (exactly $|0\rangle$) to $\theta = 90^{\circ}$ (exactly $|1\rangle$). Its projections onto the two axes are $\langle 0|\psi\rangle = \cos \theta$ and $\langle 1|\psi\rangle = \sin \theta$. Orthonormality handed you only the two endpoints; these are samples of the continuum of overlap values lying between them.">
   <VectorDiagramExplorer
     frames={mixingVectorFrames}
     sliderLabel="Mixing angle θ"
+    axes={{ x: "⟨0|ψ⟩", y: "⟨1|ψ⟩" }}
+    unitCircle
+    drag="|ψ⟩"
     ariaLabel="Vector psi swinging from the zero axis to the one axis as theta sweeps from 0 to 90 degrees, with its projections onto both fixed orthogonal axes"
   />
 </InteractiveSection>
 
-<PredictBeforeReveal
-  question="The highlighted bar is strictly between 0 and 1, but what number is it exactly? Compute ⟨+|0⟩, where |+⟩ = (|0⟩+|1⟩)/√2."
-  options={[
-    { label: "0, the value orthogonal states give", value: "zero" },
-    { label: "1/2, half of the ⟨0|0⟩ = 1 case", value: "half" },
-    { label: "1/√2, about 0.71", value: "invsqrt2" },
-    { label: "1, since |+⟩ contains a full |0⟩ term", value: "one" },
-  ]}
-  correctValue="invsqrt2"
-  explanation="⟨+| = (⟨0|+⟨1|)/√2, so ⟨+|0⟩ = (⟨0|0⟩ + ⟨1|0⟩)/√2 = (1+0)/√2 = 1/√2 ≈ 0.71. The tempting wrong answer is 1/2: that is the *probability* you get by squaring this overlap, which the Measurement lesson will need, but the overlap itself is the amplitude, one square root away. The worked example below runs the same two lines in full."
-/>
-
-## One overlap, computed term by term
+## Worked example: ⟨+|0⟩
 
 **Compute $\langle+|0\rangle$, where $|+\rangle = \frac{1}{\sqrt2}(|0\rangle+|1\rangle)$.**
 
@@ -341,34 +327,34 @@ $$
 \langle+| = \frac{1}{\sqrt2}(\langle0|+\langle1|)
 $$
   </DerivationStep>
-  <DerivationStep annotation="Distribute against |0⟩ and apply orthonormality: ⟨0|0⟩=1, ⟨1|0⟩=0.">
+  <DerivationStep annotation="Distribute against $|0\rangle$ and apply orthonormality: $\langle0|0\rangle=1$, $\langle1|0\rangle=0$.">
 $$
 \langle+|0\rangle = \frac{1}{\sqrt2}(\langle0|0\rangle + \langle1|0\rangle) = \frac{1}{\sqrt2}(1 + 0) = \frac{1}{\sqrt2}
 $$
   </DerivationStep>
 </DerivationSteps>
 
-This number, $\tfrac{1}{\sqrt2}$, will resurface directly in the
-Measurement lesson: it is the probability *amplitude* for measuring
-$|+\rangle$ and finding "0," and squaring it gives the probability,
-$\tfrac12$.
+You'll see $\tfrac{1}{\sqrt2}$ again in the
+Measurement lesson: it is the probability *amplitude* for a qubit prepared
+in $|0\rangle$ to be found in $|+\rangle$, and squaring it gives the
+probability, $\tfrac12$.
 
-## The conjugation the bra requires
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting to conjugate the bra's coefficients.** If $|\phi\rangle$ has a
 complex coefficient like $i$, the bra's corresponding entry is $-i$, not
-$i$. Skipping this silently flips signs in the imaginary part of your
-answer.
+$i$. Skipping this can change the whole answer, not just a sign in it:
+practice question 2 below shows a norm of 1 turning into $-7/25$.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming $\langle\phi|\psi\rangle=\langle\psi|\phi\rangle$.** They're
 complex conjugates of each other. They're only equal when the inner
 product happens to be real.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $\langle-|1\rangle$, where $|-\rangle=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)$.
 
@@ -385,16 +371,19 @@ product happens to be real.
    Then
 
    $$
-   \langle-|1\rangle = \tfrac{1}{\sqrt2}\left(\langle0|1\rangle - \langle1|1\rangle\right) = \tfrac{1}{\sqrt2}(0 - 1) = -\tfrac{1}{\sqrt2}.
+   \begin{aligned}
+   \langle-|1\rangle &= \tfrac{1}{\sqrt2}\left(\langle0|1\rangle - \langle1|1\rangle\right) \\
+   &= \tfrac{1}{\sqrt2}(0 - 1) = -\tfrac{1}{\sqrt2}.
+   \end{aligned}
    $$
 
-   Two things worth noticing. The answer is negative, which is fine: an inner
-   product is an amplitude, not a probability. The probability of getting
+   The answer is negative, which is fine, because an inner
+   product is an amplitude and not a probability. The probability of getting
    outcome $-$ when measuring $|1\rangle$ in the X basis is
    $|{-1}/\sqrt2|^2 = \tfrac12$, and *that* is what has to be non-negative.
 
-   And the answer is not zero, which is the reflex if you are pattern-matching
-   on "different labels must be orthogonal". Orthogonality holds within one
+   It is also not zero, although "different labels must be orthogonal" is a
+   common reflex. Orthogonality holds within one
    basis: $\langle0|1\rangle = 0$ because $|0\rangle$ and $|1\rangle$ belong to
    the same orthonormal set. $|-\rangle$ and $|1\rangle$ come from different
    bases and have no reason to be orthogonal.
@@ -412,10 +401,14 @@ product happens to be real.
    orthonormality to kill the cross terms:
 
    $$
-   \langle\psi|\psi\rangle = \left(\tfrac35\right)\left(\tfrac35\right) + \left(-\tfrac{4i}{5}\right)\left(\tfrac{4i}{5}\right) = \tfrac{9}{25} - \tfrac{16i^2}{25} = \tfrac{9}{25} + \tfrac{16}{25} = 1 \checkmark
+   \begin{aligned}
+   \langle\psi|\psi\rangle &= \left(\tfrac35\right)\left(\tfrac35\right) + \left(-\tfrac{4i}{5}\right)\left(\tfrac{4i}{5}\right) \\
+   &= \tfrac{9}{25} - \tfrac{16i^2}{25} \\
+   &= \tfrac{9}{25} + \tfrac{16}{25} = 1 \checkmark
+   \end{aligned}
    $$
 
-   The conjugation in the bra is the entire reason this works. Skip it and you
+   The conjugation in the bra is what makes this work. Skip it and you
    get $\left(\tfrac35\right)^2 + \left(\tfrac{4i}{5}\right)^2 = \tfrac{9}{25} - \tfrac{16}{25} = -\tfrac{7}{25}$,
    a negative "length squared", which should be an immediate alarm: no
    sensible notion of length can come out negative. The conjugate is what turns
@@ -425,7 +418,7 @@ product happens to be real.
 
    </details>
 
-3. Show that $\langle+i|-i\rangle = 0$, where
+3. Show that $\langle{+i}|{-i}\rangle = 0$, where
    $|{+i}\rangle=\frac{1}{\sqrt2}(|0\rangle+i|1\rangle)$ and
    $|{-i}\rangle=\frac{1}{\sqrt2}(|0\rangle-i|1\rangle)$. (These two states
    are orthogonal, just like $|0\rangle$ and $|1\rangle$: there's more than
@@ -435,11 +428,15 @@ product happens to be real.
    <summary>Answer</summary>
 
    Conjugating $|{+i}\rangle$ turns $+i$ into $-i$, giving
-   $\langle+i| = \tfrac{1}{\sqrt2}(\langle0| - i\langle1|)$. Pair it against
+   $\langle{+i}| = \tfrac{1}{\sqrt2}(\langle0| - i\langle1|)$. Pair it against
    $|{-i}\rangle$ term by term:
 
    $$
-   \langle+i|-i\rangle = \tfrac12\left[(1)(1) + (-i)(-i)\right] = \tfrac12\left[1 + i^2\right] = \tfrac12[1-1] = 0 \checkmark
+   \begin{aligned}
+   \langle{+i}|{-i}\rangle &= \tfrac12\left[(1)(1) + (-i)(-i)\right] \\
+   &= \tfrac12\left[1 + i^2\right] \\
+   &= \tfrac12[1-1] = 0 \checkmark
+   \end{aligned}
    $$
 
    The $\langle0|1\rangle$ and $\langle1|0\rangle$ cross terms vanish by
@@ -448,10 +445,9 @@ product happens to be real.
    Forget to conjugate and the $|1\rangle$ terms give $(i)(-i) = -i^2 = +1$
    instead, so the total comes to $\tfrac12[1+1] = 1$: the answer says these
    are the *same* state rather than orthogonal ones, off by as much as it is
-   possible to be. Two conjugations, both wrong in the same direction, is the
-   easiest way to lose a whole basis.
+   possible to be.
 
-   Worth stepping back: $|{+i}\rangle$ and $|{-i}\rangle$ are the Y-basis, the
+   $|{+i}\rangle$ and $|{-i}\rangle$ are the Y-basis, the
    third of the three natural qubit bases alongside
    $\{|0\rangle,|1\rangle\}$ and $\{|+\rangle,|-\rangle\}$. Nothing privileges
    the computational basis mathematically; it is a choice of which question to
@@ -468,21 +464,21 @@ product happens to be real.
    \langle\psi|\phi\rangle = \langle\phi|\psi\rangle^* = 3+4i.
    $$
 
-   This is conjugate symmetry, and it is forced rather than conventional.
+   This is conjugate symmetry, and it is forced on us, not a convention.
    Setting $|\phi\rangle = |\psi\rangle$ gives
    $\langle\psi|\psi\rangle = \langle\psi|\psi\rangle^*$, so a state's own
    inner product with itself must be real, which is what lets
    $\langle\psi|\psi\rangle = 1$ be a sensible normalization condition at all.
    Without the conjugate, "length squared" could come out complex.
 
-   Two wrong answers to name. Swapping the arguments does *not* just flip the
+   There are two tempting wrong answers. Swapping the arguments does *not* just flip the
    sign of the whole thing, so $-3+4i$ is wrong: only the imaginary part
    changes sign, the real part is untouched. And it is not simply $3-4i$
    unchanged either; the inner product is symmetric only when it happens to be
    real, which is the special case that makes real vector spaces feel simpler
    than they are.
 
-   The physically important consequence: the two orderings always have the same
+   Physically, this means the two orderings always have the same
    modulus, $|\langle\phi|\psi\rangle| = |\langle\psi|\phi\rangle| = 5$ here, so
    the *probability* built from an overlap does not care which state you call
    the measurement outcome and which you call the prepared state.
@@ -508,11 +504,6 @@ product happens to be real.
 - Two matrices multiply by the same rule, one column at a time, and $BA$ is
   not $AB$: the rightmost factor acts first.
 
-## Which vectors count as physical states
-
-<NextDiscovery>
-Up next, [Quantum States and State Vectors](/lessons/quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors) uses this notation to
-state the actual postulates governing which vectors count as physical
-qubit states, and derive exactly how many real numbers it takes to
-describe one.
-</NextDiscovery>
+Next: [Quantum States and State Vectors](/lessons/quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors), which uses this notation to
+state the postulates saying which vectors count as physical qubit states,
+and derives how many real numbers it takes to describe one.

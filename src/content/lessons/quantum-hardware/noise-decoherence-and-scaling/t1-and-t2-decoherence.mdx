@@ -1,157 +1,150 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { LazyNoiseExplorer } from "@/components/simulators/noise-explorer/LazyNoiseExplorer";
-import { DecoherenceBlochDecay } from "@/components/visualizations/DecoherenceBlochDecay";
+import { CoherenceDecaySweep, CoherenceSequences, DecoherenceBlochDecay } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence"
 );
 
-export const WORKED_EXAMPLE_T1_US = 80;
-export const T2_CEILING_US = 2 * WORKED_EXAMPLE_T1_US;
-export const TIME_AXIS_MAX_US = 200;
-export const T2_SWEEP_US = [10, 20, 30, 40, 55, 70, 80, 100, 120, 140, 160];
-
-export const t1T2DecayFrames = T2_SWEEP_US.map((t2) => {
-  const ratio = t2 / WORKED_EXAMPLE_T1_US;
-  const regime = ratio >= 1.5 ? "T1-limited" : "T2-limited";
-  const curvePoints = (T) =>
-    Array.from({ length: 60 }, (_, i) => {
-      const t = (i / 59) * TIME_AXIS_MAX_US;
-      return { x: t, y: Math.exp(-t / T) };
-    });
-  return {
-    paramLabel: `T2 = ${t2}μs (T2/T1 = ${ratio.toFixed(2)}, ${regime})`,
-    series: [
-      { label: "P1(t) = e^(-t/T1)", color: "brand", points: curvePoints(WORKED_EXAMPLE_T1_US) },
-      { label: "|ρ01(t)| = e^(-t/T2)", color: "warning", points: curvePoints(t2) },
-      {
-        label: `t = T1 (${WORKED_EXAMPLE_T1_US}μs)`,
-        color: "muted",
-        points: [
-          { x: WORKED_EXAMPLE_T1_US, y: 0 },
-          { x: WORKED_EXAMPLE_T1_US, y: 1 },
-        ],
-      },
-      {
-        label: `t = T2 (${t2}μs)`,
-        color: "accent",
-        points: [
-          { x: t2, y: 0 },
-          { x: t2, y: 1 },
-        ],
-      },
-    ],
-  };
-});
-
 export const lessonMeta = {
   title: "T1 & T2 Decoherence",
   description:
-    "T1 and T2 aren't new physics. They're amplitude damping and dephasing channels, connected to continuous exponential decay via decayProbabilityForTimestep, verified exactly: stepping a discrete Kraus channel over one full T1 gives P(1)=e⁻¹ to 9 decimal places, for any step count.",
+    "The two decay times of a qubit, derived from the damping and dephasing channels.",
   course: "noise-decoherence-and-scaling",
   module: "t1-and-t2-decoherence",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-hardware/noise-decoherence-and-scaling/sources-of-noise"],
   objectives: [
-    "State the definitions of T1 (energy relaxation time) and T2 (the total coherence time, distinct from the pure-dephasing time T_phi) as continuous exponential decay constants",
-    "Connect T1/T2 to this platform's discrete Kraus-channel model via decayProbabilityForTimestep",
-    "Derive where the inequality T2 ≤ 2T1 comes from, and state the Markovian, exponential-decay hypothesis it rests on",
+    "State the definitions of $T_{1}$ (energy relaxation time) and $T_{2}$ (the total coherence time, distinct from the pure-dephasing time $T_\\varphi$) as continuous exponential decay constants",
+    "Connect $T_{1}/T_{2}$ to the discrete Kraus-channel model through the per-step damping probability $1-\\exp(-dt/T)$",
+    "Derive where the inequality $T_{2} \\le 2T_{1}$ comes from, and state the Markovian, exponential-decay hypothesis it rests on",
   ],
   related: [
     {
       slug: "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
       note: "The Kraus-operator machinery behind T1/T2 decay was built here first, in the general case.",
     },
+    {
+      slug: "quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
+      note: "The same loss of coherence treated as a general mathematical process. On hardware it is measured as T1 and T2.",
+    },
   ],
 };
 
 <LessonHook eyebrow="Beyond the spec-sheet line">
-Every hardware press release leads with T1 and T2, and it's easy to nod along without knowing what "T1 = 100 μs" commits a device to.
+A new chip is announced with "T1 = 100 μs" on its spec sheet. What has that number committed the device to?
 </LessonHook>
 
-## Beyond the Press-Release Number
+## What do T1 and T2 mean?
 
-Every time a hardware company announces a new chip, the press release
-leads with two numbers: <Term id="t1-t2-coherence-times">T1 and T2</Term>, usually in microseconds for
-superconducting devices, stretching all the way to seconds for the
-hyperfine qubits of trapped ions and neutral atoms alike. Reporters
-repeat them, and competitors get
-compared by them. Physical Qubit Platforms and Advanced
+Two of the numbers a hardware company tends to quote for a new chip are
+<Term id="t1-t2-coherence-times">T1 and T2</Term>, usually in microseconds for superconducting
+devices, stretching all the way to seconds for the hyperfine qubits of
+trapped ions and neutral atoms alike. Reporters repeat them, and
+competitors get compared by them. Physical Qubit Platforms and Advanced
 Topics in Quantum Mechanics already built everything needed to define
-both numbers precisely and compute with them directly, so this lesson
-turns them from a spec-sheet line into something you can reason about
-the moment you see it quoted.
+both numbers and compute with them.
+
+<HistoricalMoment date="1946">
+Felix Bloch defines both T1 and T2 for nuclear spin relaxation: the same time constants that give MRI scans of protons in tissue much of their contrast, and that qubit spec sheets quote for a pair of energy levels.
+</HistoricalMoment>
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f3/MRI_Scanner_Mark_One.jpg"
-  alt="The Mark One, the first MRI scanner ever used clinically, now on permanent display at Aberdeen Royal Infirmary"
-  caption="The Mark One, the first MRI scanner put to clinical use. Everything a radiologist reads off an image like its output is contrast between tissues that differ in T1, in T2, or in how many protons they hold, and the scan sequence is chosen to favour whichever of those differences is largest. A qubit datasheet quotes the same two constants, extracted the same way: prepare a state, wait, and fit the exponential."
+  src="/images/photos/mri-scanner-mark-one.webp"
+  width={720}
+  height={1077}
+  alt="A museum display of a whole-body scanner: large ring-shaped magnet coils stacked on black posts, with pipes and cables"
+  caption="The Mark One, an early whole-body MRI scanner built in Aberdeen, now on display at Aberdeen Royal Infirmary. An MRI image draws much of its contrast from tissues that differ in T₁ and T₂, here the relaxation times of nuclear spins."
+  title="MRI Scanner Mark One"
   credit="AndyGaskell / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:MRI_Scanner_Mark_One.jpg"
   license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
 />
 
-<HistoricalMoment date="1946">
-Felix Bloch defines both T1 and T2 for nuclear spin relaxation: the same time constants every MRI scan measures for protons in tissue, and every qubit spec sheet measures for energy levels.
-</HistoricalMoment>
-
-## Two Decay Constants, and the Bound Between Them
+## T1, T2 and the bound T2 ≤ 2T1
 
 ### T1: energy relaxation
 
 **T1** is the exponential time constant for a qubit prepared in
 $|1\rangle$ to decay toward $|0\rangle$: $P_1(t)=e^{-t/T_1}$. This is
-exactly `amplitudeDampingChannel`'s continuous-time limit. Connecting the
+the continuous-time limit of the amplitude-damping channel. Connecting the
 discrete channel to this continuous law uses
-`decayProbabilityForTimestep(T1,dt)`$=1-e^{-dt/T_1}$ as the per-step
+$1-e^{-dt/T_1}$ as the per-step
 damping probability $\gamma$, chosen so that $N$ repeated applications
 over total time $t=N\,dt$ give $(1-\gamma)^N=e^{-N\,dt/T_1}=e^{-t/T_1}$
-**exactly**, for any step count $N$ (not merely as a fine-stepping
-approximation; this platform's test suite confirms $N=10$, $100$, and
-$1000$ all give $P_1(T_1)=e^{-1}$ to 9 decimal places).
+**exactly**, for any step count $N$. No fine stepping is needed:
+$N=10$, $100$, and $1000$ all give $P_1(T_1)=e^{-1}$ to 9 decimal
+places.
 
 ### T2: the total coherence time
 
-**T2** is the analogous time constant for off-diagonal <Term id="coherence">coherence</Term> decay:
+**T2** is the analogous time constant for decay of the off-diagonal <Term id="coherence">coherence</Term>, the element $\rho_{01}$ of the density matrix that carries the relative phase:
 $|\rho_{01}(t)|=|\rho_{01}(0)|\,e^{-t/T_2}$. Reproducing that curve on
-its own takes one channel, `dephasingChannel` fed
-`decayProbabilityForTimestep(T2,dt)` as its per-step probability
+its own takes one channel, a dephasing channel fed
+$1-e^{-dt/T_2}$ as its per-step probability
 $\lambda$, since the channel multiplies $\rho_{01}$ by $1-\lambda$ per
 step and $(1-\lambda)^N=e^{-t/T_2}$ exactly.
 
-Read that as a phenomenological shortcut rather than a decomposition,
-because it is one. `dephasingChannel` models *pure* dephasing, whose own
-time constant is $T_\varphi$, and $T_2$ is not $T_\varphi$: the next
-section is about the difference. Feeding $T_2$ into the pure-dephasing
+That is a phenomenological shortcut for $T_2$. The dephasing channel models *pure* dephasing, whose own
+time constant is $T_\varphi$, and $T_2$ is not $T_\varphi$. Feeding $T_2$ into the pure-dephasing
 channel reproduces the observed coherence envelope only when that
-channel is acting alone. Compose it with `amplitudeDampingChannel` at
+channel is acting alone. Compose it with amplitude damping at
 $T_1$ and the relaxation contributes its own coherence loss on top, so
 the pair decays faster than $e^{-t/T_2}$. To build both mechanisms at
 once, feed $T_1$ to the damping channel and $T_\varphi$, not $T_2$, to
 the dephasing channel.
 
+### How are T1 and T2 measured?
+
+Each number on a datasheet is a fit to an experiment that prepares the qubit,
+waits a time $t$ and reads it out, over many values of $t$. For $T_1$, a
+$\pi$ pulse puts the qubit in $|1\rangle$, and the chance of still reading 1
+falls as $e^{-t/T_1}$.
+
+Coherence needs a superposition, so a $\pi/2$ pulse comes first. In a Ramsey
+experiment a second $\pi/2$ pulse turns the phase built up during the wait into
+a population. The drive is deliberately set a little off the qubit frequency, by
+$\Delta f$, so that the phase grows as $2\pi\,\Delta f\,t$ and the chance of
+reading 1 oscillates with period $1/\Delta f$. These oscillations, the Ramsey
+fringes, die away with a time called $T_2^*$. A Hahn
+echo adds a $\pi$ pulse halfway through the wait, which cancels any frequency
+offset that stayed constant during the run. Its decay time, often quoted
+simply as $T_2$, is therefore usually longer than $T_2^*$.
+
+<CoherenceSequences />
+
 ### The T2 ≤ 2T1 bound
 
-Two separate mechanisms destroy coherence, and it is worth naming them
-apart before combining them. T1 processes (energy relaxation) *also*
+Two separate mechanisms destroy coherence. T1 processes (energy relaxation) *also*
 randomize phase as a side effect: losing populational information
 necessarily disturbs coherence too. Pure dephasing, with its own time
 constant $T_\varphi$, scrambles the relative phase without any energy
 leaving the qubit at all.
 
-$T_2$ is not one of those two mechanisms. It is the rate at which the
+$T_2$ is not one of those two mechanisms. It sets how fast the
 coherence actually decays once both are acting, so the two rates add:
 
+<LabeledEquation labels={[
+  { term: "t2-total", symbol: "1/T₂", text: "rate at which coherence decays", narrow: "coherence\ndecay rate", side: "above" },
+  { term: "t2-relax", symbol: "1/2T₁", text: "the part from relaxation", narrow: "from\nrelaxation", side: "below" },
+  { term: "t2-phi", symbol: "1/Tφ", text: "the part from pure dephasing", narrow: "from pure\ndephasing", side: "above" },
+]}>
+
 $$
-\frac{1}{T_2}=\frac{1}{2T_1}+\frac{1}{T_\varphi}.
+\term{t2-total}{\frac{1}{T_2}}=\term{t2-relax}{\frac{1}{2T_1}}+\term{t2-phi}{\frac{1}{T_\varphi}}
 $$
 
-The factor of 2 on the first term is the asymmetry above, written down:
-energy relaxation costs coherence at half the rate it costs population.
-Reading the bound off that equation now takes no argument at all. The
+</LabeledEquation>
+
+The factor of 2 on the first term is there because coherence scales like
+an amplitude, the square root of a population: energy relaxation costs
+coherence at half the rate it costs population.
+The bound now drops straight out of that equation. The
 $1/T_\varphi$ term cannot be negative, so $1/T_2\geq1/(2T_1)$, which is
 $T_2\leq2T_1$. Coherence can never outlast twice the energy-relaxation
 time, and it can fall far short of it when $T_\varphi$ is small.
@@ -160,66 +153,49 @@ The two limiting cases have names. A device with $T_2$ close to $2T_1$
 is "T1-limited": $T_\varphi$ is long enough to contribute almost
 nothing, and the only way to improve coherence is to improve $T_1$. One
 with $T_2\ll2T_1$ is "T2-limited", meaning pure dephasing dominates the
-sum. Watch the wording in the literature here, because "T2 processes" is
-a common shorthand for pure dephasing and it is the same word doing two
-jobs: $T_2$ is the total, $T_\varphi$ is the one mechanism.
+sum. Watch the wording in the literature, where "T2 processes" is a
+common shorthand for pure dephasing, although $T_2$ is the total and
+$T_\varphi$ is the one mechanism.
 
 The bound holds under Markovian (Lindblad) dynamics, where both decays
 are exponential, which is the regime in which $T_1$ and $T_2$ are
-defined as rates at all. On real hardware that caveat has teeth: the
-flux noise, charge noise, and TLS defects catalogued in Sources of Noise
-are all weighted toward low frequencies, and against a bath the qubit
+defined as rates at all. The caveat is a serious one on real hardware:
+the flux noise and charge noise listed in Sources of Noise are weighted
+toward low frequencies, and against a bath the qubit
 effectively remembers, the coherence envelope bends away from a pure
 exponential toward a Gaussian. A "$T_2$" extracted from such a curve is
 a fit parameter belonging to a particular pulse sequence, not a rate,
 and setting it against $2T_1$ compares two different kinds of number.
 
-Watching both channels decay side by side, from the same starting point
-and at the same per-step strength, makes the asymmetry visible as two
-different directions of travel rather than two different formulas:
+Start both channels from the same point, at the same per-step strength,
+and the asymmetry shows up as two different directions of travel:
 
 <DecoherenceBlochDecay
-  ariaLabel="Two Bloch-circle panels comparing amplitude damping (T1) and dephasing (T2) decay from the same equatorial starting state: amplitude damping pulls the vector toward the north pole |0⟩, while dephasing shrinks it straight toward the center along z=0"
+  ariaLabel="Two Bloch spheres comparing amplitude damping (T1) and pure dephasing (Tφ) decay from the same equatorial starting state: amplitude damping pulls the vector toward the north pole |0⟩, while dephasing shrinks it straight toward the center along z=0"
 />
 
-<InteractiveSection title="Dephasing vs. amplitude damping" description="Compare the two channels directly: start from |+⟩ (equal parts |0⟩ and |1⟩, maximal initial coherence) and step through dephasing, reading x, y, and z at each step. Then run amplitude damping from the same starting state and read the same three again. Which of the components each channel is allowed to touch is the T1-vs-T2 distinction just derived above, now visible qubit by qubit.">
-  <LazyNoiseExplorer />
-</InteractiveSection>
-
-## Not Two Free Parameters
+## Why are T1 and T2 related?
 
 T1 and T2 aren't independent free parameters a device designer can set
 arbitrarily. They reflect two physically distinct (if related)
 processes: T1 requires an energy-exchanging coupling to the environment
-(the qubit must be able to release energy somewhere); T2 requires only a
+(the qubit must be able to release energy somewhere); pure dephasing requires only a
 fluctuating, energy-neutral perturbation (a randomly shifting local
-field is enough). This is why realistic devices often report $T_2<2T_1$
-substantially; dephasing processes with no direct T1 analogue are
-common (Sources of Noise's flux-noise example).
+field is enough). This is why realistic devices often report a $T_2$
+substantially below $2T_1$: dephasing processes with no direct T1
+analogue are common (Sources of Noise's flux-noise example).
 
-Bloch's definitions carry over without amendment: "T1-weighted" and
-"T2-weighted" are still the names of standard clinical scan types.
-Nothing about them changed on the way to a superconducting datasheet;
-only the system being measured did.
+Bloch's definitions are still in use without amendment. "T1-weighted"
+and "T2-weighted" name standard clinical scan types, and a
+superconducting datasheet uses the same definitions for a different
+physical system.
 
-<Callout type="note">
-**Reading a T1/T2 number in a press release.** A quoted T1 or T2 is a
-time constant, not a "the qubit is dead here" cutoff: at $t=T_1$, 37%
-($e^{-1}$) of the population is still there, not zero. Two numbers only
-mean something read together: is $T_2$ close to $2T_1$ (T1-limited,
-dephasing is well under control) or well below it (T2-limited, some
-extra dephasing source is eating coherence)? And it's worth asking how
-the number was measured: a single best qubit on the chip, or an average
-across all of them, and over what run of the device. A headline T1 from
-one cherry-picked qubit is a different claim than a chip-wide median.
-</Callout>
+## Worked example: T1 = 80 μs, T2 = 30 μs
 
-## Reading a Device From Its Two Numbers
+**A device has $T_1=80\,\mu\mathrm{s}$. What is the absolute maximum possible
+$T_2$, and what does it mean if the measured $T_2$ is only $30\,\mu\mathrm{s}$?**
 
-**A device has $T_1=80\mu s$. What is the absolute maximum possible
-$T_2$, and what does it mean if the measured $T_2$ is only $30\mu s$?**
-
-Maximum: $T_2\leq2T_1=160\mu s$. A measured $T_2=30\mu s$, far below
+Maximum: $T_2\leq2T_1=160\,\mu\mathrm{s}$. A measured $T_2=30\,\mu\mathrm{s}$, far below
 this ceiling, indicates the device is strongly **T2-limited**: some
 additional pure-dephasing process (beyond whatever contributes to T1) is
 the dominant coherence-loss mechanism, and improving T1 alone would do
@@ -227,33 +203,33 @@ very little for overall coherence. The engineering priority should be
 identifying and suppressing the extra dephasing source instead.
 
 <PredictBeforeReveal
-  question="Same device: T1 = 80 μs, T2 = 30 μs. At t = 80 μs (one full T1), which has decayed further: the population P1(t), or the coherence |ρ01(t)|?"
+  question="Suppose every source of pure dephasing on this device were removed, so that $T_2$ rose to its ceiling while $T_1$ stayed $80\,\mu\mathrm{s}$. At $t = 80\,\mu\mathrm{s}$, which would have decayed further: the population $P_1(t)$, or the coherence $|\rho_{01}(t)|$?"
   options={[
-    { label: "Coherence has decayed further (it's lower)", value: "coherence-lower" },
-    { label: "They're equal at t = 80 μs", value: "equal" },
-    { label: "Population has decayed further (it's lower)", value: "population-lower" },
+    { label: "The coherence", value: "coherence-lower" },
+    { label: "Both by the same fraction", value: "equal" },
+    { label: "The population", value: "population-lower" },
   ]}
-  correctValue="coherence-lower"
-  explanation="P1(80) = e^(-80/80) = e^-1 ≈ 0.37, but |ρ01(80)| = e^(-80/30) = e^-2.67 ≈ 0.07. Coherence has fallen much further, which is what a T2-limited device (T2 well under the 2T1 ceiling) means: it loses phase information faster than it loses energy. Drag the slider below to see both curves move together and check this at any point along the axis, not just t = 80 μs."
+  correctValue="population-lower"
+  explanation="At the ceiling $T_2 = 2T_1 = 160\,\mu\mathrm{s}$. The population is down to $e^{-80/80} \approx 0.37$, while the coherence is still at $e^{-80/160} \approx 0.61$ of where it started. The device as measured, with $T_2 = 30\,\mu\mathrm{s}$, has only $e^{-80/30} \approx 0.07$ of its coherence left, which is what being $T_{2}$-limited costs. In the figure below, $T_2$ starts at 30 μs, and you can drag it up to 160."
 />
 
-<InteractiveSection title="Drag T2 toward the 2T1 ceiling" description={`T1 is fixed at the Worked Example's ${WORKED_EXAMPLE_T1_US}μs. Drag T2 from a strongly dephasing-dominated ${T2_SWEEP_US[0]}μs up toward the ${T2_CEILING_US}μs = 2T1 ceiling and watch both real-time-axis curves, P1(t)=e^(-t/T1) (population) and |ρ01(t)|=e^(-t/T2) (coherence). The vertical markers show t=T1 and t=T2 directly; the frame label reports the live T2/T1 ratio and names the regime T1-limited or T2-limited the same way the prose above does. Set T2=30μs to see the Worked Example's own numbers.`}>
-  <ParametricCurve
-    frames={t1T2DecayFrames}
-    sliderLabel="T2"
-    xAxisLabel="time t (μs)"
-    yAxisLabel="fraction remaining"
-    referenceLines={[
-      { y: 1, label: "full population / coherence" },
-      { y: Math.exp(-1), label: "1/e ≈ 0.37 (one time constant)" },
-    ]}
-    ariaLabel={`Population decay P1(t) = e^(-t/T1) and coherence decay |ρ01(t)| = e^(-t/T2) plotted against real time in microseconds, with T1 fixed at ${WORKED_EXAMPLE_T1_US} microseconds and T2 sweeping from ${T2_SWEEP_US[0]} microseconds up to the ${T2_CEILING_US}-microsecond 2T1 ceiling, with vertical markers at t=T1 and t=T2`}
-  />
-</InteractiveSection>
+<CoherenceDecaySweep />
 
-## Treating T1 and T2 as Unrelated
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
+**Reading T1 or T2 as a cutoff.** A quoted T1 or T2 is a
+time constant, not a "the qubit is dead here" cutoff: at $t=T_1$, 37%
+($e^{-1}$) of the population is still there, not zero. Read the two
+numbers together: is $T_2$ close to $2T_1$ (T1-limited,
+dephasing is well under control) or well below it (T2-limited, some
+extra dephasing source is eating coherence)? Also ask how
+the number was measured: a single best qubit on the chip, or an average
+across all of them, and over what run of the device. A headline T1 from
+one cherry-picked qubit is a different claim than a chip-wide median.
+</Callout>
+
+<Callout type="mistake">
 **Assuming T1 and T2 are independent, unrelated numbers.** They're
 physically related via $T_2\leq2T_1$. Where both decays really are
 exponential, a reported $T_2$ above that ceiling indicates a measurement
@@ -261,19 +237,19 @@ or definition error rather than a better device; where they are not, the
 first question to ask is what was fit, and to what.
 </Callout>
 
-<Callout type="note">
-**Assuming decayProbabilityForTimestep's exact match to $e^{-t/T}$ is
+<Callout type="mistake">
+**Assuming the per-step damping probability's match to $e^{-t/T}$ is
 merely a good approximation.** It's an *exact* identity, for any step
 count. The telescoping product
 $(1-\gamma)^N=(e^{-dt/T})^N=e^{-Ndt/T}$ has no approximation error at
 all, unlike (for example) the WKB approximation from Approximation
-Methods, which is only approximate.
+Methods.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. For $T_1=100\mu s$, what per-step damping probability $\gamma$
-   corresponds to a $dt=1\mu s$ timestep? Then show that applying the
+1. For $T_1=100\,\mu\mathrm{s}$, what per-step damping probability $\gamma$
+   corresponds to a $dt=1\,\mu\mathrm{s}$ timestep? Then show that applying the
    channel with that $\gamma$ over one full $T_1$ reproduces $e^{-1}$
    exactly, rather than approximately.
 
@@ -284,12 +260,11 @@ Methods, which is only approximate.
    \gamma = 1-e^{-dt/T_1} = 1-e^{-1/100} \approx 0.00995017,
    $$
 
-   just under 1% per step. `decayProbabilityForTimestep(100, 1)` returns
-   $0.009950166250831893$.
+   just under 1% per step.
 
    Note it is *not* $dt/T_1=0.01$. That is the linearization, and it sits
-   about $5\times10^{-5}$ high. Small, and using it would break the exact
-   identity below, which is the whole reason the formula is written with
+   about $5\times10^{-5}$ high. The difference is small, but using it
+   would break the exact identity below, which is why the formula keeps
    the exponential.
 
    **The exactness.** Over one full $T_1$ the channel is applied
@@ -297,30 +272,20 @@ Methods, which is only approximate.
    100 independent survivals:
 
    $$
-   (1-\gamma)^N = \left(e^{-dt/T_1}\right)^N = e^{-N\,dt/T_1} = e^{-T_1/T_1} = e^{-1}.
+   \begin{aligned}
+   (1-\gamma)^N &= \left(e^{-dt/T_1}\right)^N \\
+   &= e^{-N\,dt/T_1} = e^{-T_1/T_1} = e^{-1}.
+   \end{aligned}
    $$
 
-   The exponentials telescope. There is no truncation, no small-$dt$
-   assumption and no error term, so the answer does not improve as you
-   step more finely because it was never wrong. Running the real Kraus
-   channel confirms it: `applyChannelRepeatedly` on $|1\rangle$ with
-   amplitude damping gives $P_1$ after one $T_1$ of
+   The exponentials telescope. There is no truncation and no small-$dt$
+   assumption, so amplitude damping applied to $|1\rangle$ leaves
+   $P_1=e^{-1}\approx0.368$ after one $T_1$ whether you take 10 steps or
+   1000.
 
-   $0.3678794411714424$ at $N=10$,
-   $0.367879441171443$ at $N=100$,
-   $0.3678794411714576$ at $N=1000$,
-
-   against $e^{-1}=0.36787944117144233$. All three agree to about nine
-   decimal places, and the residual differences are floating-point noise
-   that grows very slightly with the number of multiplications, not a
-   discretization error that shrinks with smaller steps. Notice the
-   $N=1000$ result is marginally *further* from $e^{-1}$ than $N=10$,
-   which is the signature of accumulated rounding rather than of an
-   approximation converging.
-
-   Two wrong turns. The first is treating this as the usual
-   "fine-stepping converges to the continuous limit" story, which would
-   predict the opposite trend. The second is reading $\gamma$ as a rate.
+   Two common mistakes. The first is expecting finer steps to bring the
+   answer closer to a continuous limit, when every step size already gives
+   it. The second is reading $\gamma$ as a rate.
    It is a probability per step, dimensionless and capped at 1; the rate
    is $1/T_1$, and the two coincide only to first order in $dt/T_1$.
 
@@ -349,15 +314,14 @@ Methods, which is only approximate.
    without moving energy. Setting $T_2=2T_1$ forces $1/T_\varphi=0$: the
    second channel contributes nothing.
 
-   **The engineering consequence is the reason anyone cares.** On a
+   **For an engineer,** this changes what to work on. On a
    device at the ceiling, effort spent on the usual dephasing remedies is
    wasted. Better magnetic shielding, quieter flux lines, longer
    dynamical-decoupling sequences, all of them attack $T_\varphi$, and
    $T_\varphi$ is already infinite. The only route to longer coherence is
    a longer $T_1$: better materials, fewer two-level-system defects, a
-   Purcell filter on the readout path. That is exactly the diagnosis the
-   two numbers exist to give you, and it is why the lesson insists they
-   only mean something read together.
+   Purcell filter on the readout path. The two numbers give you this
+   diagnosis only when you read them together.
 
    Three caveats, because "exactly $2T_1$" is a limit rather than a
    measurement.
@@ -366,11 +330,11 @@ Methods, which is only approximate.
    physical device has literally zero pure dephasing.
 
    A reported $T_2$ *above* $2T_1$ is not a better device. Where both
-   decays are genuinely exponential it indicates a measurement or
+   decays are really exponential it indicates a measurement or
    definition problem; where they are not, the first question is what
    was fit, and to what. Against the low-frequency-weighted flux and
-   charge noise this course catalogues, the coherence envelope bends away
-   from exponential toward Gaussian, and a "$T_2$" pulled off such a
+   charge noise listed in Sources of Noise, the coherence envelope bends
+   away from exponential toward Gaussian, and a "$T_2$" pulled off such a
    curve is a fit parameter belonging to one pulse sequence, not a rate
    that can be set against $2T_1$ at all.
 
@@ -384,7 +348,7 @@ Methods, which is only approximate.
 
    </details>
 
-3. Using the worked example's numbers, would doubling $T_1$ (to $160\mu s$)
+3. Using the worked example's numbers, would doubling $T_1$ (to $160\,\mu\mathrm{s}$)
    necessarily double the measured $T_2$? Why or why not?
 
    <details className="answer-reveal">
@@ -398,31 +362,38 @@ Methods, which is only approximate.
    the existing $160\ \mu$s ceiling. Raising the ceiling to $320\ \mu$s
    does nothing on its own, because the ceiling was not what was binding.
 
-   Working it out with the rate decomposition makes the size of the
-   effect concrete. From the original numbers:
+   The rate decomposition gives the size of the effect. From the
+   original numbers:
 
    $$
-   \frac{1}{T_\varphi} = \frac{1}{T_2}-\frac{1}{2T_1} = \frac{1}{30}-\frac{1}{160} \approx 0.027083\ \mu\text{s}^{-1}, \qquad T_\varphi \approx 36.9\ \mu\text{s}.
+   \begin{aligned}
+   \frac{1}{T_\varphi} &= \frac{1}{T_2}-\frac{1}{2T_1} \\
+   &= \frac{1}{30}-\frac{1}{160} \approx 0.027083\ \mu\text{s}^{-1}, \\
+   T_\varphi &\approx 36.9\ \mu\text{s}.
+   \end{aligned}
    $$
 
    The pure-dephasing process is untouched by whatever improved $T_1$, so
    with $T_1=160\ \mu$s:
 
    $$
-   \frac{1}{T_2'} = \frac{1}{320}+0.027083 = 0.030208 \implies T_2' \approx 33.1\ \mu\text{s},
+   \begin{aligned}
+   \frac{1}{T_2'} &= \frac{1}{320}+0.027083 = 0.030208 \\
+   \implies T_2' &\approx 33.1\ \mu\text{s},
+   \end{aligned}
    $$
 
    a gain of 10.3%.
 
-   The limiting case is the clearest statement of the situation. Push
-   $T_1$ to infinity and $T_2$ saturates at $T_\varphi\approx36.9\ \mu$s.
-   Perfect energy relaxation buys a 23% improvement in coherence on this
-   device and not one microsecond more. The bottleneck is the extra
+   Push $T_1$ to infinity and $T_2$ saturates at
+   $T_\varphi\approx36.9\ \mu$s.
+   Removing energy relaxation altogether gets you a 23% improvement in
+   coherence on this device and not one microsecond more. The bottleneck is the extra
    dephasing source, and until it is found and suppressed, $T_1$ work is
    the wrong project.
 
-   The wrong turn is reading the inequality as an equality in disguise,
-   as though $T_2$ tracked $2T_1$ and simply fell short by some fixed
+   It is a mistake to read the inequality as an equality in disguise,
+   as though $T_2$ tracked $2T_1$ and fell short by some fixed
    inefficiency. It does not track it at all. $T_1$ and $T_2$ come from
    physically different requirements: relaxation needs an
    energy-exchanging coupling to the environment, while pure dephasing
@@ -430,19 +401,19 @@ Methods, which is only approximate.
    the second to improve when the first does, and on real hardware it
    usually does not.
 
-   One hypothesis this argument leans on, and should not be dropped: the
+   This argument leans on one hypothesis that shouldn't be dropped: the
    rates add like this in the Markovian regime, where both decays are
    exponential and $T_1$ and $T_2$ are rates at all. Against a
    slow, correlated bath the arithmetic above is not the right model, and
-   the honest answer becomes "no, and the numbers cannot be combined this
+   the answer becomes "no, and the numbers cannot be combined this
    way either."
 
    </details>
 
 4. Explain physically why T1 processes necessarily disturb phase
    coherence too, while pure dephasing ($T_\varphi$) processes need not
-   involve any energy exchange. Then show how that asymmetry produces
-   the factor of 2 in $T_2\leq2T_1$ specifically.
+   involve any energy exchange. Then show where the factor of 2 in
+   $T_2\leq2T_1$ comes from, specifically.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -461,8 +432,7 @@ Methods, which is only approximate.
    process is present or not. You cannot hold a superposition of two
    things when one of them is no longer occupied.
 
-   That inequality also produces the factor of two, which is worth seeing
-   rather than memorizing. With $\rho_{11}(t)\propto e^{-t/T_1}$ and
+   The factor of two comes from the same inequality. With $\rho_{11}(t)\propto e^{-t/T_1}$ and
    $\rho_{00}\le1$,
 
    $$
@@ -471,11 +441,11 @@ Methods, which is only approximate.
 
    so the coherence envelope is capped by a decay with time constant
    $2T_1$. If the coherence really is exponential with constant $T_2$,
-   that cap says $T_2\le2T_1$ directly. The square root is the whole
-   origin of the 2.
+   that cap says $T_2\le2T_1$ directly, and the 2 comes from the square
+   root.
 
-   **Why physically, and not just algebraically.** A $T_1$ event is the
-   emission of a real energy quantum into the environment. Something out
+   **The physical picture.** A $T_1$ event is the emission of an energy
+   quantum into the environment. Something out
    there now holds a record of which branch of the superposition the
    qubit was in, and a which-path record in the environment is
    decoherence, whether or not anyone reads it. Relaxation is, in effect,
@@ -487,9 +457,8 @@ Methods, which is only approximate.
    a spin qubit, shifts the qubit's level splitting slightly up and down.
    The accumulated relative phase between $|0\rangle$ and $|1\rangle$
    becomes random. No quantum is exchanged, and the populations
-   $\rho_{00}$ and $\rho_{11}$ are untouched, which is exactly what the
-   lesson's explorer shows when dephasing leaves $z$ fixed and shrinks
-   only $x$ and $y$. Coherence can be destroyed with no energy budget at
+   $\rho_{00}$ and $\rho_{11}$ are untouched, which is why dephasing
+   leaves $z$ fixed and shrinks only $x$ and $y$. Coherence can be destroyed with no energy budget at
    all.
 
    **So the implication runs one way.** Energy relaxation implies phase
@@ -498,14 +467,14 @@ Methods, which is only approximate.
    relation is $T_2\le2T_1$ and not $T_2=2T_1$, and why $T_2$ is free to
    fall arbitrarily far below the ceiling while never rising above it.
 
-   The wrong turn is reading $T_2\le2T_1$ as a rough empirical
-   observation about typical devices, and therefore expecting $T_2$ to
+   It is a mistake to read $T_2\le2T_1$ as a rough empirical
+   observation about typical devices, and therefore to expect $T_2$ to
    sit near $2T_1$ most of the time. It is a bound, its cause is the
    positivity constraint above, and real devices are usually well under
    it because dephasing sources with no $T_1$ counterpart are common.
-   Both statements need the Markovian, exponential-decay setting to even
-   be comparable, which is the hypothesis this lesson attaches to the
-   bound and which is not optional.
+   Comparing $T_2$ with $2T_1$ at all needs the Markovian,
+   exponential-decay setting, and that hypothesis of the bound is not
+   optional.
 
    </details>
 
@@ -513,30 +482,24 @@ Methods, which is only approximate.
 
 ## Summary
 
-- T1 (energy relaxation) is the continuous-time limit of
-  `amplitudeDampingChannel`, and coherence decay is `dephasingChannel`'s,
-  connected exactly (not approximately) via
-  `decayProbabilityForTimestep`. T2 is the *total* coherence time, not a
+- T1 (energy relaxation) is the continuous-time limit of the
+  amplitude-damping channel, and pure dephasing that of the dephasing channel,
+  each connected exactly (not approximately) through the per-step damping
+  probability $1-e^{-dt/T}$. T2 is the *total* coherence time, not a
   mechanism: the mechanism with its own channel is pure dephasing, at
   $T_\varphi$.
 - The bound $T_2\leq2T_1$ reflects that energy relaxation necessarily
   disturbs phase, while pure dephasing needs no energy exchange.
 - A device's $T_2/T_1$ ratio diagnoses whether it's T1-limited or
-  T2-limited, an actionable engineering distinction.
+  T2-limited, which tells an engineer what to work on.
 - A quoted T1 or T2 is a time constant (37% remaining at $t=T$), not a
   hard cutoff, and it's only fully meaningful alongside the other number
   and a sense of how and over how many qubits it was measured.
 
-## The Noise a Single-Qubit Picture Cannot See
-
-<NextDiscovery>
-[Crosstalk](/lessons/quantum-hardware/noise-decoherence-and-scaling/crosstalk) is an inherently two-qubit noise source that this lesson's
-single-qubit T1/T2 picture doesn't capture.
-
-The $T_2\leq2T_1$ bound is *derived*, from the Lindblad generator's
-structure, in [The Lindblad Master Equation](/lessons/quantum-mastery/quantum-information-theory/the-lindblad-master-equation),
-which is where its Markovian hypothesis stops being a caveat and becomes
-a line in a proof, and which also shows this lesson's discrete Kraus-channel picture and the
-continuous-time master equation are exactly the same physics, not two
-independent models that happen to agree.
-</NextDiscovery>
+Crosstalk is a two-qubit noise source that the single-qubit T1/T2 picture can't
+capture.
+[The Lindblad Master Equation](/lessons/quantum-mastery/quantum-information-theory/the-lindblad-master-equation)
+derives the $T_2\leq2T_1$ bound from the structure of the Lindblad generator,
+where the Markovian hypothesis is one line of the proof, and shows that the
+discrete Kraus channels used here and the continuous-time master equation are
+the same physics.

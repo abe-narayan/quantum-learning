@@ -26,16 +26,16 @@ export const whichPairCommutes: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "c",
     optionFeedback: {
-      a: "X and Z are different Pauli operators along different axes, so they anticommute rather than commute (confirmed by computing [X,Z] elsewhere in this course).",
+      a: "$X$ and $Z$ are different Pauli operators along different axes, so they anticommute rather than commute (compute $[X,Z]$ to confirm: it equals -2iY, not zero).",
       b: "Y and Z are different Pauli operators along different axes, so they anticommute too.",
       d: "X and Y are different Pauli operators along different axes, with the same result: they anticommute.",
     },
-    defaultIncorrectFeedback: "The identity operator commutes with everything. That is the pair to look for.",
+    defaultIncorrectFeedback: "Check each pair by multiplying the two operators in both orders; commuting means the two products agree.",
   },
   hints: [
     { text: "Commuting means the two orderings of a product agree, so the test is one multiplication carried out both ways." },
     { text: "Two distinct Pauli operators anticommute: swapping their order flips the sign of the product. Work out how many of the listed pairs that eliminates." },
-    { text: "One of the four operators appearing in the list is not a Pauli at all. Check what multiplying by it does to the ordering of any product." },
+    { text: "For any pair that survives the elimination, confirm the commutator vanishes by multiplying in both orders." },
   ],
   solution: {
     steps: [
@@ -48,7 +48,7 @@ export const whichPairCommutes: MultipleChoiceProblem = {
     correctIdea: "The identity operator is compatible with every observable, trivially.",
     whyCorrect: "IA = AI for any A is an immediate consequence of what the identity operator does.",
     whyWrong: [
-      { optionId: "a", text: "Two distinct Paulis. XZ = −ZX, so the pair anticommutes and shares no eigenbasis." },
+      { optionId: "a", text: "Two distinct Paulis. $XZ = -ZX$, so the pair anticommutes and shares no eigenbasis." },
       { optionId: "b", text: "Two distinct Paulis again, with the same anticommuting relation." },
       { optionId: "d", text: "Also two distinct Paulis. Any two of X, Y, Z anticommute." },
     ],

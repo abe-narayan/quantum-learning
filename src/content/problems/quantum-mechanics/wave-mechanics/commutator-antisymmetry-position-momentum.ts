@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const commutatorAntisymmetryPositionMomentum: ConceptualProblem = {
   meta: {
     slug: "commutator-antisymmetry-position-momentum",
-    title: "Why [p,x] = -[x,p]",
+    title: "Swapping the Order in a Commutator",
     course: "wave-mechanics",
     lesson: "quantum-mechanics/wave-mechanics/the-position-and-momentum-operators",
     difficulty: "beginner",
@@ -15,7 +15,7 @@ export const commutatorAntisymmetryPositionMomentum: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Using the definition of a commutator, explain in one sentence why [p-hat, x-hat] must equal -[x-hat, p-hat] for any two operators, without recomputing either commutator from scratch.",
+      "Using the definition of a commutator, explain in one sentence why $[\\hat p,\\hat x]$ must equal $-[\\hat x,\\hat p]$ for any two operators, without recomputing either commutator from scratch.",
     placeholder: "Explain the general antisymmetry of the commutator...",
   },
   answer: {
@@ -35,7 +35,7 @@ export const commutatorAntisymmetryPositionMomentum: ConceptualProblem = {
           "You have said what differs between the two. Now say what that difference does to the value, as a relationship between the two brackets.",
       },
     ],
-    incorrectFeedback: "You reached for the value of the commutator instead of its shape. Nothing you know about position and momentum is doing any work here: the claim holds for any two operators at all, and it follows from the definition's single subtraction.",
+    incorrectFeedback: "The value of the commutator is not what matters here, its shape is. Nothing specific to position and momentum does any work: the claim holds for any two operators at all, and it follows from the definition's single subtraction.",
     modelAnswers: [
       "By definition the bracket is AB - BA, so the reversed one is built from the same two products with the roles swapped: which product is subtracted changes. That flips the sign, so the two brackets are negatives of each other, for any operators at all.",
       "Swapping the two arguments reverses the order of the subtraction, which multiplies the whole thing by -1. Nothing specific to position or momentum enters, so the antisymmetry is completely general.",
@@ -50,11 +50,11 @@ export const commutatorAntisymmetryPositionMomentum: ConceptualProblem = {
     steps: [
       { description: "$[\\hat p,\\hat x] = \\hat p\\hat x - \\hat x\\hat p = -(\\hat x\\hat p - \\hat p\\hat x) = -[\\hat x,\\hat p]$, by the definition alone." },
     ],
-    finalAnswer: "The definition builds [p,x] from the same two products as [x,p] but exchanges which one is subtracted, so the two brackets are negatives of each other. Nothing specific to position or momentum enters, so this holds for any pair of operators.",
+    finalAnswer: "The definition builds $[\\hat p,\\hat x]$ from the same two products as $[\\hat x,\\hat p]$ but exchanges which one is subtracted, so the two brackets are negatives of each other. Nothing specific to position or momentum enters, so this holds for any pair of operators.",
   },
   explanation: {
     correctIdea: "The commutator is antisymmetric under swapping its two arguments, as an algebraic identity.",
     whyCorrect: "AB - BA and BA - AB are negatives of each other by simple algebra, regardless of what A and B are.",
-    whyWrong: ["Believing this requires redoing the full calculus derivation of [x,p]=i*hbar misses that the antisymmetry is a general algebraic fact, true for any pair of operators."],
+    whyWrong: ["Believing this requires redoing the full calculus derivation of $[x,p]=i\\hbar$ misses that the antisymmetry is a general algebraic fact, true for any pair of operators."],
   },
 };

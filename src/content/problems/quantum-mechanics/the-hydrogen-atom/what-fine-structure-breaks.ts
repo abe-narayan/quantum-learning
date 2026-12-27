@@ -6,7 +6,7 @@ export const whatFineStructureBreaks: ConceptualProblem = {
     title: "What Specifically Does Fine Structure Break?",
     course: "the-hydrogen-atom",
     lesson: "quantum-mechanics/the-hydrogen-atom/fine-structure-introduction",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 5,
     problemType: "conceptual",
     tags: ["fine-structure", "conceptual"],
@@ -14,24 +14,24 @@ export const whatFineStructureBreaks: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Name the specific result from Hydrogen Energy Levels that fine structure modifies, and explain in one sentence why including electron spin makes this modification necessary.",
+    prompt: "Name the specific result from Hydrogen Energy Levels that the leading relativistic and spin-orbit corrections modify, and explain in one sentence what the spin-orbit term adds that makes the energy depend on a different quantum number.",
     placeholder: "Fine structure breaks the result that...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["l-independence", "independent of l", "same energy regardless of l", "doesn't depend on l"],
+        phrases: ["l-independence", "independent of l", "same energy regardless of l", "doesn't depend on l", "degeneracy in l", "l degeneracy", "same energy for all l", "same energy for every l"],
         missingFeedback:
-          "Name the specific earlier result that gets modified. It is a statement about what E_n does and does not vary with.",
+          "Name the specific earlier result that gets modified. It is a statement about what $E_n$ does and does not vary with.",
       },
       {
-        phrases: ["spin-orbit", "spin orbit", "l dot s", "spin couples", "couples the spin", "coupling of spin", "total angular momentum"],
+        phrases: ["spin-orbit", "spin orbit", "l dot s", "spin couples", "couples the spin", "coupling of spin", "total angular momentum", "quantum number j", "depends on j"],
         missingFeedback:
           "You have the result that breaks. Now say what including spin introduces, and what quantity the energy comes to depend on instead.",
       },
     ],
-    incorrectFeedback: "You named 'fine structure' as the answer, which is the question's own word. Two specific things are wanted: the earlier formula whose degeneracy is lifted, quoted precisely enough that someone could point to it, and the term in the Hamiltonian that lifts it.",
+    incorrectFeedback: "Naming 'fine structure' restates the question. Two specific things are wanted: the earlier formula whose degeneracy is lifted, quoted precisely enough that someone could point to it, and the term in the Hamiltonian that lifts it.",
     partialFeedback: "One of the two is there. Supply the other: either quote the earlier formula precisely, or name the interaction term that has to be added once the electron carries an intrinsic angular momentum of its own.",
     modelAnswers: [
       "It breaks the l-independence of E_n: in the plain Coulomb result the energy is the same regardless of l. Once you include spin, spin-orbit coupling adds a term proportional to L dot S, so the energy depends on total angular momentum rather than just n.",
@@ -45,15 +45,15 @@ export const whatFineStructureBreaks: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Fine structure breaks the exact l-independence of Eₙ established in Hydrogen Energy Levels." },
-      { description: "Including electron spin introduces a spin-orbit coupling term proportional to L·S." },
+      { description: "Fine structure breaks the exact $l$-independence of $E_{n}$ established in Hydrogen Energy Levels." },
+      { description: "Including electron spin introduces a spin-orbit coupling term proportional to $L\\cdot S$." },
       { description: "This forces the good quantum number to become total angular momentum j (from L and S combined, via Addition of Angular Momentum), and states of the same n but different j pick up slightly different energies, which breaks the pure l-independence." },
     ],
-    finalAnswer: "Fine structure breaks the exact l-independence of Eₙ, because spin-orbit coupling (∝L·S) makes the energy depend on total angular momentum j, not just n.",
+    finalAnswer: "Fine structure breaks the exact $l$-independence of $E_n$, because spin-orbit coupling $(\\propto L\\cdot S)$ makes the energy depend on total angular momentum $j$, not just $n$.",
   },
   explanation: {
     correctIdea: "This connects the lesson's abstract 'fine structure breaks something' claim to the one specific, previously-derived numerical result it actually modifies.",
-    whyCorrect: "Spin-orbit coupling introduces L·S, which is not diagonal in l and s separately but is diagonal in j. So the energy stops being a function of n alone and becomes a function of n and j, which is precisely the loss of l-independence.",
-    whyWrong: ["Vaguely stating 'fine structure changes the energy levels' without naming the specific l-independence result or the L·S mechanism misses the lesson's actual point."],
+    whyCorrect: "Spin-orbit coupling introduces $L\\cdot S$, which is not diagonal in the separate $m_l$ and $m_s$ basis but is diagonal in $j$. So the energy stops being a function of $n$ alone: it now depends on $j$. Spin-orbit coupling by itself still depends on $l$ as well, and once the relativistic kinetic and Darwin terms are added the sum is a function of $n$ and $j$. Either way the pure $l$-independence is lost.",
+    whyWrong: ["Vaguely stating 'fine structure changes the energy levels' without naming the specific $l$-independence result or the $L\\cdot S$ mechanism misses the lesson's actual point."],
   },
 };

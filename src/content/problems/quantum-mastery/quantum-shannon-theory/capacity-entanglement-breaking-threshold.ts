@@ -3,10 +3,10 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const capacityEntanglementBreakingThreshold: NumericProblem = {
   meta: {
     slug: "capacity-entanglement-breaking-threshold",
-    title: "Where the Depolarizing Channel's Quantum Capacity Provably Hits Zero",
+    title: "Where the Depolarizing Channel Becomes Entanglement-Breaking",
     course: "quantum-shannon-theory",
     lesson: "quantum-mastery/quantum-shannon-theory/capstone-what-can-be-sent-through-noise",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 7,
     problemType: "numeric",
     tags: ["quantum-capacity", "entanglement-breaking", "depolarizing-channel"],
@@ -15,18 +15,18 @@ export const capacityEntanglementBreakingThreshold: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Sending half of a maximally entangled pair through the depolarizing channel N_p(rho) = (1-p)rho + p*I/2 produces the Choi-like state (1-p)|Phi+><Phi+| + p*I_4/4. Its partial transpose (over the channel's output qubit) has eigenvalues 1/2 - p/4 (three-fold, symmetric subspace) and 3p/4 - 1/2 (the antisymmetric singlet direction). The channel becomes entanglement-breaking, and so has quantum capacity zero, exactly when the singlet eigenvalue first reaches 0. Solve 3p/4 - 1/2 = 0 for p.",
+      "Sending half of a maximally entangled pair through the depolarizing channel $N_p(\\rho) = (1-p)\\rho + p\\,I/2$ produces the Choi-like state $(1-p)|\\Phi^+\\rangle\\langle\\Phi^+| + p\\,I_4/4$. Its partial transpose (over the channel's output qubit) has eigenvalues $1/2 - p/4$ (three-fold, symmetric subspace) and $3p/4 - 1/2$ (the antisymmetric singlet direction). The channel becomes entanglement-breaking, which guarantees quantum capacity zero, exactly when the singlet eigenvalue first reaches 0. Solve 3p/4 - 1/2 = 0 for $p$.",
     inputHint: "as a decimal, 4 decimal places",
   },
   answer: {
     type: "numeric",
     value: 0.6667,
     tolerance: 0.001,
-    incorrectFeedback: "Solve 3p/4 = 1/2 for p: p = (1/2)*(4/3) = 2/3.",
+    incorrectFeedback: "Solve 3p/4 = 1/2 for $p$: $p = (1/2)(4/3) = 2/3$.",
     nearMisses: [
       { value: 2, feedback: "2 comes from setting the symmetric eigenvalue 1/2 − p/4 to zero. That root lies outside the physical range, so it never binds; only the singlet direction does." },
-      { value: 0.2524, tolerance: 0.002, feedback: "0.2524 is where the hashing lower bound stops certifying a positive capacity. That is a failure to certify, not a proof of zero capacity; the rigorous zero arrives later, at the entanglement-breaking point." },
-      { value: 0.5, feedback: "At p = 0.5 the singlet eigenvalue is still negative, so the state is still entangled and the channel still carries quantum information." },
+      { value: 0.2524, tolerance: 0.002, feedback: "0.2524 is where the hashing lower bound stops certifying a positive capacity. That is a failure to certify, not a proof of zero capacity. A rigorous zero arrives later, and the channel becomes entanglement-breaking later still." },
+      { value: 0.5, feedback: "At $p = 0.5$ the singlet eigenvalue is still negative, so the state is still entangled and the channel is not yet entanglement-breaking." },
     ],
   },
   hints: [
@@ -40,16 +40,16 @@ export const capacityEntanglementBreakingThreshold: NumericProblem = {
       { description: "The only eigenvalue that can go negative is the singlet one, $\\tfrac{3p}{4}-\\tfrac12$; setting it to $0$: $\\tfrac{3p}{4}=\\tfrac12$." },
       { description: "$p = \\tfrac12\\cdot\\tfrac43 = \\tfrac23 \\approx 0.6667$." },
     ],
-    finalAnswer: "p = 2/3 ≈ 0.6667.",
+    finalAnswer: "$p = 2/3 \\approx 0.6667$.",
   },
   explanation: {
     correctIdea:
-      "The depolarizing channel becomes entanglement-breaking (every state it helps produce via one shared half is separable) at p=2/3, and every entanglement-breaking channel has quantum capacity exactly zero, since no entanglement, and therefore no quantum information, can survive it even in principle.",
+      "The depolarizing channel becomes entanglement-breaking (every state it helps produce via one shared half is separable) at $p = 2/3$, and every entanglement-breaking channel has quantum capacity exactly zero, since no entanglement, and therefore no quantum information, can survive it even in principle.",
     whyCorrect:
-      "This matches the capstone's numerically verified computation: the singlet eigenvalue comes out negative at p=0.5 and lands at 0, to numerical precision, at p=2/3, where the closed-form solution above says it must.",
+      "This matches the capstone's numerically verified computation: the singlet eigenvalue comes out negative at $p = 0.5$ and lands at 0, to numerical precision, at $p = 2/3$, where the closed-form solution above says it must.",
     whyWrong: [
       "Solving 1/2 - p/4 = 0 instead gives p=2, outside the physical range [0,1]. That eigenvalue never causes a problem for any valid depolarizing parameter; only the singlet direction does.",
-      "This threshold (p=2/3, exact and rigorous) is a different, larger number than the hashing bound's zero-crossing (p≈0.2524, where a lower-bound certification fails rather than the true capacity provably vanishing). Confusing the two conflates a rigorous zero with a merely uncertified region.",
+      "This threshold (p=2/3, exact and rigorous) is a larger number than the hashing bound's zero-crossing (p≈0.2524, where a lower-bound certification fails rather than the true capacity provably vanishing). Confusing the two conflates a rigorous zero with a merely uncertified region. (Capacity is in fact known to vanish earlier, from p=1/3, by the no-cloning bound; entanglement-breaking is a sufficient condition, not the sharpest one.)",
     ],
   },
 };

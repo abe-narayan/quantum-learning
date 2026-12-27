@@ -15,7 +15,7 @@ export const blockEncodingSubnormalizationFactorOfAUnitaryBlock: NumericProblem 
   question: {
     type: "numeric",
     prompt:
-      "A designer wants to apply M = 2X + Z to a system qubit, and follows this lesson's LCU recipe with U₀ = X at coefficient α₀ = 2 and U₁ = Z at coefficient α₁ = 1, on one ancilla qubit (qubit 0) plus the system qubit (qubit 1). Running the resulting PREPARE, SELECT, PREPARE† circuit on all four computational basis states and reassembling the 4×4 unitary column by column, its ancilla-|0⟩ block (rows and columns 00 and 01) comes out as the matrix with entries 1/3 and 2/3 on the top row and 2/3 and -1/3 on the bottom row. That block is not M. It is M divided by some factor c. What is c?",
+      "A designer wants to apply $M = 2X + Z$ to a system qubit, and follows this lesson's LCU recipe with $U_0 = X$ at coefficient $\\alpha_0 = 2$ and $U_1 = Z$ at coefficient $\\alpha_1 = 1$, on one ancilla qubit (qubit 0) plus the system qubit (qubit 1). Running the resulting PREPARE, SELECT, PREPARE$^\\dagger$ circuit on all four computational basis states and reassembling the 4×4 unitary column by column, its ancilla-$|0\\rangle$ block (rows and columns 00 and 01) comes out as the matrix with entries 1/3 and 2/3 on the top row and 2/3 and -1/3 on the bottom row. That block is not $M$. It is $M$ divided by some factor $c$. What is $c$?",
     inputHint: "a number, to two decimal places if it is not a whole number",
   },
   answer: {
@@ -23,23 +23,23 @@ export const blockEncodingSubnormalizationFactorOfAUnitaryBlock: NumericProblem 
     value: 3,
     tolerance: 0.01,
     incorrectFeedback:
-      "Every entry of the given block is the corresponding entry of M divided by the same number, so one entrywise comparison settles it. Then check that the number you read off is the one the construction itself introduced, and not a property of M measured on its own. The lesson's derivation says where the factor comes from: PREPARE contributes one square-root weight and PREPARE† contributes a second, and the two multiply.",
+      "Every entry of the given block is the corresponding entry of M divided by the same number, so one entrywise comparison settles it. Then check that the number you read off is the one the construction itself introduced, and not a property of M measured on its own. The lesson's derivation says where the factor comes from: PREPARE contributes one square-root weight and PREPARE$^\\dagger$ contributes a second, and the two multiply.",
     nearMisses: [
       {
         value: 2.236,
         tolerance: 0.03,
         feedback:
-          "2.236 is ‖M‖, the largest singular value of 2X + Z. That number is what the admissibility condition ‖A‖ ≤ 1 is about, not what LCU divides by. Dividing M by its own norm would give a block with entries 0.447 and 0.894, which is not the block you were handed.",
+          "2.236 is $\\Vert M\\Vert$, the largest singular value of $2X + Z$. That number is what the admissibility condition $\\Vert A\\Vert \\le 1$ is about, not what LCU divides by. Dividing $M$ by its own norm would give a block with entries 0.447 and 0.894, which is not the block you were handed.",
       },
       {
         value: 2,
         feedback:
-          "2 is m, the number of unitaries in the sum and the number of ancilla basis states PREPARE spreads over. The factor the construction introduces is built from how large the coefficients are, not from how many of them there are, and here α₀ = 2 and α₁ = 1 are not the same size.",
+          "2 is $m$, the number of unitaries in the sum and the number of ancilla basis states PREPARE spreads over. The factor the construction introduces is built from how large the coefficients are, not from how many of them there are, and here $\\alpha_0 = 2$ and $\\alpha_1 = 1$ are not the same size.",
       },
       {
         value: 5,
         feedback:
-          "5 is α₀² + α₁². Squaring is one step too many: PREPARE's amplitude on |i⟩ is the square root of a normalized coefficient, and the two square roots (one from PREPARE, one from PREPARE†) multiply back to the coefficient itself, so what appears in the denominator is a sum of the coefficients rather than of their squares.",
+          "5 is $\\alpha_0^2 +\\alpha_1^2$. Squaring is one step too many: PREPARE's amplitude on $|i\\rangle$ is the square root of a normalized coefficient, and the two square roots (one from PREPARE, one from PREPARE$^\\dagger$) multiply back to the coefficient itself, so what appears in the denominator is a sum of the coefficients rather than of their squares.",
       },
       {
         value: 1,
@@ -49,9 +49,9 @@ export const blockEncodingSubnormalizationFactorOfAUnitaryBlock: NumericProblem 
     ],
   },
   hints: [
-    { text: "PREPARE does not weight the two ancilla values equally here. The coefficients α₀ = 2 and α₁ = 1 differ, and the amplitude PREPARE puts on |i⟩ is the square root of a normalized coefficient." },
-    { text: "Push |0⟩_anc|ψ⟩ through the three stages and collect what multiplies U_i on the branch that survives the ⟨0|_anc projection. Exactly two factors reach that branch: one from PREPARE, one from PREPARE†." },
-    { text: "You now have a weighted sum of X and Z that has to equal the given block. Set it against 2X + Z term by term; both terms turn out to carry the same denominator, and that denominator is c." },
+    { text: "PREPARE does not weight the two ancilla values equally here. The coefficients $\\alpha_0 = 2$ and $\\alpha_1 = 1$ differ, and the amplitude PREPARE puts on $|i\\rangle$ is the square root of a normalized coefficient." },
+    { text: "Push $|0\\rangle_{\\text{anc}}|\\psi\\rangle$ through the three stages and collect what multiplies $U_i$ on the branch that survives the $\\langle 0|_{\\text{anc}}$ projection. Exactly two factors reach that branch: one from PREPARE, one from PREPARE$^\\dagger$." },
+    { text: "You now have a weighted sum of $X$ and $Z$ that has to equal the given block. Set it against $2X + Z$ term by term; both terms turn out to carry the same denominator, and that denominator is $c$." },
   ],
   solution: {
     steps: [
@@ -65,7 +65,7 @@ export const blockEncodingSubnormalizationFactorOfAUnitaryBlock: NumericProblem 
       },
       {
         description:
-          "Built with this platform's own engine: PREPARE is the rotation $R_y(2\\arccos\\sqrt{2/3})$ on the ancilla, SELECT is an anti-controlled $X$ (a CNOT conjugated by $X$ on the ancilla) followed by a controlled-$Z$, and PREPARE$^\\dagger$ is $R_y(-2\\arccos\\sqrt{2/3})$. Running that sequence on all four basis states reconstructs the $4\\times4$ unitary; $U^\\dagger U$ differs from the identity by $5.6\\times10^{-17}$, and $3\\times$(top-left block) reproduces $2X+Z$ with maximum entrywise deviation $0$.",
+          "As a circuit: PREPARE is the rotation $R_y(2\\arccos\\sqrt{2/3})$ on the ancilla, SELECT is an anti-controlled $X$ (a CNOT conjugated by $X$ on the ancilla) followed by a controlled-$Z$, and PREPARE$^\\dagger$ is $R_y(-2\\arccos\\sqrt{2/3})$. Running that sequence on all four basis states reconstructs the $4\\times4$ unitary, and $3\\times$(top-left block) reproduces $2X+Z$ to floating-point precision.",
       },
       {
         description:
@@ -73,17 +73,17 @@ export const blockEncodingSubnormalizationFactorOfAUnitaryBlock: NumericProblem 
       },
     ],
     finalAnswer:
-      "c = 3, the ℓ₁ norm ‖α‖₁ = α₀ + α₁ = 2 + 1. The circuit block-encodes M/3, and results read off the ancilla-|0⟩ branch have to be multiplied by 3 to recover M's action.",
+      "$c = 3$, the $\\ell_1$ norm $\\Vert\\alpha\\Vert_1 = \\alpha_0 +\\alpha_1 = 2 + 1$. The circuit block-encodes M/3, and results read off the ancilla-$|0\\rangle$ branch have to be multiplied by 3 to recover M's action.",
   },
   explanation: {
     correctIdea:
-      "LCU never block-encodes the operator you asked for. It block-encodes that operator divided by the ℓ₁ norm of its coefficient vector, because PREPARE has to spread a normalized state over the menu of unitaries and PREPARE† collects a second copy of the same square-root weight.",
+      "LCU block-encodes the operator you asked for divided by the $\\ell_1$ norm of its coefficient vector, so you get the operator itself only when that norm is 1. The divisor is there because PREPARE has to spread a normalized state over the menu of unitaries and PREPARE$^\\dagger$ collects a second copy of the same square-root weight.",
     whyCorrect:
-      "Unitarity caps every entry of U at magnitude 1, so an operator carrying an entry of 2 cannot appear as a literal sub-block; something has to divide it. Which divisor appears is fixed by the construction rather than by M: the amplitude √(αᵢ/‖α‖₁) is applied twice, once on the way in and once on the way out, and the product αᵢ/‖α‖₁ is what multiplies Uᵢ on the surviving branch.",
+      "Unitarity caps every entry of $U$ at magnitude 1, so an operator carrying an entry of 2 cannot appear as a literal sub-block; something has to divide it. Which divisor appears is fixed by the construction rather than by M: the amplitude $\\sqrt{\\alpha_i/\\Vert\\alpha\\Vert_1}$ is applied twice, once on the way in and once on the way out, and the product $\\alpha_i/\\Vert\\alpha\\Vert_1$ is what multiplies $U_i$ on the surviving branch.",
     whyWrong: [
-      "Reaching for ‖M‖ because the lesson's admissibility condition is stated as ‖A‖ ≤ 1. That condition says which operators can be block-encoded at all; it does not compute the factor a particular construction pays. Here the two differ, √5 against 3, and only the second one reproduces the block.",
-      "Counting terms instead of weighting them. The number of unitaries m fixes how many ancilla basis states PREPARE has to spread over; it says nothing about how far the operator gets shrunk, which is ‖α‖₁. The two agree only when every coefficient happens to be 1, and here m = 2 against ‖α‖₁ = 3.",
-      "Treating the subnormalization as harmless. It is where the technique's cost lives: the success probability of the post-selection falls with the square of this factor, which is why reducing ‖α‖₁ for large Hamiltonians is an open research problem rather than a preprocessing detail.",
+      "Reaching for $\\Vert M\\Vert$ because the lesson's admissibility condition is stated as $\\Vert A\\Vert \\le 1$. That condition says which operators can be block-encoded at all; it does not compute the factor a particular construction pays. Here the two differ, $\\sqrt{5}$ against 3, and only the second one reproduces the block.",
+      "Counting terms instead of weighting them. The number of unitaries $m$ fixes how many ancilla basis states PREPARE has to spread over; it says nothing about how far the operator gets shrunk, which is $\\Vert\\alpha\\Vert_1$. The two agree only when every coefficient happens to be 1, and here $m = 2$ against $\\Vert\\alpha\\Vert_1 = 3$.",
+      "Treating the subnormalization as harmless. It is where the technique's cost lives: the success probability of the post-selection falls with the square of this factor, which is why reducing $\\Vert\\alpha\\Vert_1$ for large Hamiltonians is an open research problem rather than a preprocessing detail.",
     ],
   },
 };

@@ -1,14 +1,13 @@
 /**
  * ============================================================
- * Where a course card / timeline station actually goes
+ * Where a course row actually goes
  * ============================================================
  * A dedicated, statically generated `/courses/<slug>` page exists for every
  * course. This is the single place that decides the destination, so every
- * caller (`CourseList`, `CourseTimeline`) picks up any future change
- * automatically — no per-component logic to keep in sync.
+ * caller picks up any future change — no per-component logic to keep in sync.
  *
- * `COURSE_PAGES_LIVE` is `true`: `src/app/courses/[slug]/page.tsx` landed
- * during this pass — confirmed statically generated for every course
+ * `COURSE_PAGES_LIVE` is `true`: `src/app/courses/[slug]/page.tsx` is
+ * statically generated for every course
  * (`generateStaticParams` maps `COURSES`, `dynamicParams = false`, so there
  * is no "course exists but has no page" gap). If that route is ever removed
  * or gated, flip this back to `false` and every call site here falls back

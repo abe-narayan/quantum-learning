@@ -22,11 +22,11 @@ export const expectationValueFromProbabilities: NumericProblem = {
     type: "numeric",
     value: -0.28,
     tolerance: 0.01,
-    incorrectFeedback: "⟨A⟩ = Σ (eigenvalue) × (its probability). Weight each eigenvalue by its own probability, then add.",
+    incorrectFeedback: "$\\langle A\\rangle = \\sum (\\text{eigenvalue})\\times(\\text{its probability})$. Weight each eigenvalue by its own probability, then add.",
     nearMisses: [
       { value: 0, feedback: "0 is the unweighted average of the two eigenvalues. Weight each by its own probability: 0.36 against 0.64." },
       { value: 0.28, feedback: "The sign is inverted. The larger probability sits on the −1 eigenvalue, so the average comes out negative." },
-      { value: 1, feedback: "The probabilities sum to 1, but the expectation value weights the eigenvalues by them: (+1)(0.36) + (−1)(0.64)." },
+      { value: 1, feedback: "The probabilities sum to 1, but the expectation value weights the eigenvalues by them: $(+1)(0.36) +(-1)(0.64)$." },
     ],
   },
   hints: [
@@ -43,7 +43,7 @@ export const expectationValueFromProbabilities: NumericProblem = {
   },
   explanation: {
     correctIdea: "Expectation value is a probability-weighted average of the possible outcomes.",
-    whyCorrect: "0.36-0.64=-0.28 directly; this also equals ⟨ψ|A|ψ⟩ computed the other way, as the lesson derives.",
+    whyCorrect: "0.36-0.64=-0.28 directly; this also equals $\\langle\\psi|A|\\psi\\rangle$ computed the other way, as the lesson derives.",
     whyWrong: ["Averaging the two eigenvalues without weighting by their probabilities (giving 0) ignores that -1 is more likely than +1 here."],
   },
 };

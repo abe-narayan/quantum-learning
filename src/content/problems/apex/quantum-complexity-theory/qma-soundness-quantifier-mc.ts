@@ -6,7 +6,7 @@ export const qmaSoundnessQuantifierMc: MultipleChoiceProblem = {
     title: "QMA's Soundness Condition, Stated Precisely",
     course: "quantum-complexity-theory",
     lesson: "apex/quantum-complexity-theory/qma-and-quantum-verification",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 5,
     problemType: "multiple-choice",
     tags: ["qma", "definitions", "soundness", "quantifiers"],
@@ -19,15 +19,15 @@ export const qmaSoundnessQuantifierMc: MultipleChoiceProblem = {
     options: [
       {
         id: "a",
-        text: "There exists at least one poly-qubit state the verifier accepts with probability <= 1/3, and the rest need no check at all.",
+        text: "There exists at least one poly-qubit state the verifier accepts with probability ≤ 1/3, and the rest need no check at all.",
       },
       {
         id: "b",
-        text: "Every poly-qubit quantum state Merlin might send, including states entangled across all qubits, is accepted with probability <= 1/3.",
+        text: "Every poly-qubit quantum state Merlin might send, including states entangled across all qubits, is accepted with probability ≤ 1/3.",
       },
       {
         id: "c",
-        text: "The witness state that mimics a real proof most closely is accepted with probability <= 1/3, and a rational Merlin sends nothing else.",
+        text: "The witness state that mimics a real proof most closely is accepted with probability ≤ 1/3, and a rational Merlin sends nothing else.",
       },
       {
         id: "d",
@@ -53,10 +53,10 @@ export const qmaSoundnessQuantifierMc: MultipleChoiceProblem = {
   ],
   solution: {
     steps: [
-      { description: "QMA's definition requires: for x not in L, for every p(n)-qubit state |psi>, the verifier accepts with probability <= 1/3." },
+      { description: "QMA's definition requires: for x not in L, for every p(n)-qubit state $|\\psi\\rangle$, the verifier accepts with probability ≤ 1/3." },
       { description: "This is a universal quantifier over the entire space of possible witness states, not just classical basis states or one 'intended' cheating strategy." },
     ],
-    finalAnswer: "Every poly-qubit state Merlin could send, however entangled, is accepted with probability <= 1/3.",
+    finalAnswer: "Every poly-qubit state Merlin could send, however entangled, is accepted with probability ≤ 1/3.",
   },
   explanation: {
     correctIdea: "QMA soundness is a universal statement over every possible quantum witness, mirroring NP's own soundness quantifier.",

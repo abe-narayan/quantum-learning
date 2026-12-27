@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const ghzCorrelationWithoutSignaling: ConceptualProblem = {
   meta: {
     slug: "ghz-correlation-without-signaling",
-    title: "Why GHZ Correlation Isn't a Faster-Than-Light Signal",
+    title: "GHZ Correlation and Signaling",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/building-quantum-circuits",
     difficulty: "advanced",
@@ -15,7 +15,7 @@ export const ghzCorrelationWithoutSignaling: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Measuring any one qubit of the GHZ state instantly determines the definite outcome of the other two, even if they're far apart. Explain why this doesn't let the three qubit-holders send a signal to each other faster than light.",
+      "Measuring any one qubit of the GHZ state in the Z basis instantly determines the definite outcome of the other two, even if they're far apart. Explain why this doesn't let the three qubit-holders send a signal to each other faster than light.",
     placeholder: "Whoever holds one of the other qubits, on their own...",
   },
   answer: {
@@ -47,7 +47,7 @@ export const ghzCorrelationWithoutSignaling: ConceptualProblem = {
       },
     ],
     incorrectFeedback:
-      "You said the correlation is 'instant but useless', which is the conclusion. Work it out: write down what a single holder sees in their own record before anyone speaks, and then say what has to happen before the pattern across the three records becomes visible.",
+      "'Instant but useless' states the conclusion without the argument. Write down what a single holder sees in their own record before anyone speaks, and then say what has to happen before the pattern across the three records becomes visible.",
     partialFeedback: "Explain both halves: what one holder's own record looks like before anyone speaks, and what has to travel between them before the pattern can be seen.",
     modelAnswers: [
       "Whatever Alice gets, Bob's own results still look like a fair coin to him. He can only see the correlation once someone phones him with their outcome, and that phone call is stuck at the speed of light.",
@@ -71,6 +71,6 @@ export const ghzCorrelationWithoutSignaling: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "Entanglement produces correlations, not communication. The correlation becomes visible only when results are compared afterwards by ordinary means.",
-    whyCorrect: "This is the same general principle established for the Bell state two courses ago, extended here to three parties: the physics guarantees local randomness for each observer individually.",
+    whyCorrect: "This is the same general principle established for the Bell state in the Bell States and Entanglement lesson, extended here to three parties: the physics guarantees local randomness for each observer individually.",
   },
 };

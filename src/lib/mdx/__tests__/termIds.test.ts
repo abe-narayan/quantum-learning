@@ -94,7 +94,7 @@ describe("<Term> ids in MDX content", () => {
  *
  * That is a worse failure than an unknown id, because it is invisible: the
  * page renders, the build passes, and the definition is simply the wrong one.
- * It nearly happened during this sprint — a checker that grepped only
+ * It nearly happened once: a checker that grepped only
  * `glossary.ts` reported nine concept-node ids as "missing", and adding them
  * would have shadowed nine real definitions. Hence a test, not a habit.
  */

@@ -2,25 +2,19 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { radial1s, radial2p } from "@/lib/quantum/hydrogenAtom";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
-import { PotentialDiagram } from "@/components/visualizations/PotentialDiagram";
+import { EffectivePotentialPlot } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/the-hydrogen-atom/the-radial-equation"
 );
-
-export const rGridEff = Array(160).fill(0).map((_, i) => 0.05 + (i / 159) * 7.95);
-export const effectivePotential = (l) => rGridEff.map((r) => -1 / r + (l * (l + 1)) / (2 * r * r));
-export const vEffL0 = effectivePotential(0);
-export const vEffL1 = effectivePotential(1);
-export const vEffL2 = effectivePotential(2);
 
 export const rNearOrigin = Array(60).fill(0).map((_, i) => (i / 59) * 0.5);
 export const uAndRNearOriginFramesL0 = [
   {
     paramLabel: "r from 0 to 0.5, l=0",
     series: [
-      { label: "u(r), l=0", color: "brand", points: rNearOrigin.map((r) => ({ x: r, y: r * radial1s(r) })) },
-      { label: "R(r), l=0", color: "accent", points: rNearOrigin.map((r) => ({ x: r, y: radial1s(r) })) },
+      { label: "u(r), l=0", points: rNearOrigin.map((r) => ({ x: r, y: r * radial1s(r) })) },
+      { label: "R(r), l=0", points: rNearOrigin.map((r) => ({ x: r, y: radial1s(r) })) },
     ],
   },
 ];
@@ -28,8 +22,8 @@ export const uAndRNearOriginFramesL1 = [
   {
     paramLabel: "r from 0 to 0.5, l=1",
     series: [
-      { label: "u(r), l=1", color: "warning", points: rNearOrigin.map((r) => ({ x: r, y: r * radial2p(r) })) },
-      { label: "R(r), l=1", color: "muted", points: rNearOrigin.map((r) => ({ x: r, y: radial2p(r) })) },
+      { label: "u(r), l=1", points: rNearOrigin.map((r) => ({ x: r, y: r * radial2p(r) })) },
+      { label: "R(r), l=1", points: rNearOrigin.map((r) => ({ x: r, y: radial2p(r) })) },
     ],
   },
 ];
@@ -37,7 +31,7 @@ export const uAndRNearOriginFramesL1 = [
 export const lessonMeta = {
   title: "The Radial Equation",
   description:
-    "Substituting ψ=R(r)Yₗᵐ(θ,φ) into the full 3D Schrödinger equation, then u(r)=rR(r), reduces hydrogen to a single 1D-Schrödinger-equation-shaped ODE, with a centrifugal term reusing exactly the effective-potential idea from One-Dimensional Systems.",
+    "How the three-dimensional hydrogen problem reduces to a one-dimensional one with an extra centrifugal term.",
   course: "the-hydrogen-atom",
   module: "the-radial-equation",
   order: 1,
@@ -45,75 +39,64 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/the-hydrogen-atom/central-potentials"],
   objectives: [
-    "Substitute the separated ansatz ψ=R(r)Yₗᵐ into the 3D Schrödinger equation and isolate the radial ODE",
-    "Derive the centrifugal term l(l+1)ħ²/2mr² and identify it as an effective potential addition",
-    "Use the substitution u(r)=rR(r) to put the radial equation into exactly the 1D Schrödinger equation's form",
+    "Substitute the separated ansatz $\\psi=R(r)Y_l^m$ into the 3D Schrödinger equation and isolate the radial ODE",
+    "Derive the centrifugal term $l(l+1)\\hbar^2/2mr^2$ and identify it as an effective potential addition",
+    "Use the substitution $u(r)=rR(r)$ to put the radial equation into exactly the 1D Schrödinger equation's form",
   ],
 };
 
 <LessonHook eyebrow="Three variables down to one">
-Last lesson proved the angular part is already solved. This lesson cashes that in: substitute it into the full 3D Schrödinger equation and a partial differential equation in three variables collapses to one ordinary differential equation in r.
+The Schrödinger equation for hydrogen is a partial differential equation in three coordinates, $r$, $\theta$ and $\varphi$. Put in the angular functions $Y_l^m$ and it collapses to an ordinary differential equation in $r$ alone.
 </LessonHook>
 
-## The angular part was solved before we started
+## Why only the radial equation is left
 
-Two variables disappear in this lesson, and the reason they can is worth
-holding onto: the angular dependence of $\psi$ is not solved here so much
-as *already known*, fixed by the commutators of the last lesson before any
-calculation about hydrogen begins. Substituting a known $Y_l^m$ into the
-3D equation turns the entire angular part into a single number,
-$l(l+1)\hbar^2$, and what is left is an ordinary differential equation in
-$r$ alone.
+The angular dependence of $\psi$ doesn't need solving: the commutators of
+Central Potentials fixed it before any calculation about hydrogen began.
+Substituting a known $Y_l^m$ into the 3D equation turns the entire angular
+part into a single number, $l(l+1)\hbar^2$.
 
-That leftover equation is worth more than its brevity suggests. A change
-of variable puts it into the exact shape of the 1D Schrödinger equation
-from Wave Mechanics, which means the boundary-condition machinery, the
-bound-state reasoning, and the effective-potential picture already built
-for one-dimensional problems all transfer to hydrogen without
-modification. Three dimensions, solved with one-dimensional tools.
+A change of variable then gives what is left the same form as the 1D
+Schrödinger equation from Wave Mechanics, with an effective potential in place
+of $V$, so the boundary conditions and bound-state reasoning built for
+one-dimensional problems carry over to hydrogen unchanged.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/7/75/Hydrogen_maser.jpg"
-  alt="A hydrogen maser atomic clock device, a metal cylindrical chamber with attached electronics used as a precision frequency standard"
-  caption="A hydrogen maser. Its stability rests on the bound-state structure this radial equation produces, and it is steady enough to serve as a timekeeping reference in radio astronomy."
-  credit="NASA/JPL-Caltech"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Hydrogen_maser.jpg"
-  license="Attribution only, NASA/JPL-Caltech"
-/>
-
-## Substituting the ansatz and isolating r
+## Substituting the ansatz and isolating $r$
 
 ### The separated ansatz
 
 Write $\psi(r,\theta,\varphi)=R(r)Y_l^m(\theta,\varphi)$. The
 time-independent <Term id="schrodinger-equation">Schrödinger equation</Term> in spherical coordinates,
 $-\dfrac{\hbar^2}{2m}\nabla^2\psi+V(r)\psi=E\psi$, uses the spherical
-Laplacian, which separates cleanly into a radial piece and exactly
-$\vec L^{\,2}/\hbar^2r^2$ for the angular piece (a standard identity of
-spherical coordinates). Since $Y_l^m$ is already an $\vec L^{\,2}$
+Laplacian, which separates into a radial piece and an angular piece equal to
+exactly $-\vec L^{\,2}/\hbar^2r^2$ (a standard identity of spherical
+coordinates). Since $Y_l^m$ is already an $\vec L^{\,2}$
 eigenfunction with <Term id="eigenvalue-eigenvector">eigenvalue</Term> $l(l+1)\hbar^2$ (Angular Momentum & Spin),
 substituting it in makes the *entire* angular dependence collapse to a
 single number, leaving:
 
 $$
--\frac{\hbar^2}{2m}\frac1{r^2}\frac{d}{dr}\left(r^2\frac{dR}{dr}\right) + \left[V(r)+\frac{l(l+1)\hbar^2}{2mr^2}\right]R = ER
+\begin{aligned}
+&{-\frac{\hbar^2}{2m}\frac1{r^2}\frac{d}{dr}\left(r^2\frac{dR}{dr}\right)} \\
+&\quad{}+ \left[V(r)+\frac{l(l+1)\hbar^2}{2mr^2}\right]R = ER
+\end{aligned}
 $$
 
 This is one ordinary differential equation in $r$ alone, for each fixed $l$.
 
-### The centrifugal term, interpreted
+### The centrifugal term
 
 The extra piece, $\dfrac{l(l+1)\hbar^2}{2mr^2}$, is the **centrifugal
 term**: it adds to $V(r)$ the way a repulsive potential barrier near
 $r=0$ would, growing without bound as $r\to0$ for any $l>0$. Physically
 this is the same effect as classical angular momentum: an orbiting
 particle with nonzero $L$ can never reach $r=0$, since that would require
-infinite angular velocity. It is the "effective potential" concept
-One-Dimensional Systems used for scattering, arriving here not as a trick
-introduced for convenience but as a term that falls out of the angular
-momentum substitution on its own.
+infinite angular velocity. Added to $V(r)$ it makes an "effective
+potential", the potential the radial motion behaves as if it were in.
+Nobody adds the term by hand; it comes out of the angular momentum
+substitution.
 
-### Standard form via u(r) = rR(r)
+### Standard form via $u(r)=rR(r)$
 
 Substituting $u(r)=rR(r)$ and simplifying the derivative term (a
 standard, mechanical substitution that removes the awkward
@@ -123,86 +106,91 @@ $$
 -\frac{\hbar^2}{2m}\frac{d^2u}{dr^2} + \left[V(r)+\frac{l(l+1)\hbar^2}{2mr^2}\right]u = Eu
 $$
 
+<div className="eq-where">
+<p>where</p>
+<dl>
+<dt>$u(r)=rR(r)$</dt>
+<dd>is the radial function multiplied by $r$,</dd>
+<dt>$V(r)$</dt>
+<dd>is the central potential, here still arbitrary,</dd>
+<dt>$l(l+1)\hbar^2/2mr^2$</dt>
+<dd>is the centrifugal term, fixed by the angular momentum quantum number $l$,</dd>
+<dt>$E$</dt>
+<dd>is the energy.</dd>
+</dl>
+</div>
+
 Compare that to the 1D time-independent Schrödinger equation from Wave
 Mechanics and the two are the same equation, symbol for symbol, with an
 effective potential
 $V_{\text{eff}}(r)=V(r)+\dfrac{l(l+1)\hbar^2}{2mr^2}$ and the boundary
-condition $u(0)=0$. Every tool this platform built for 1D problems (the
+condition $u(0)=0$. Every tool built for 1D problems (the
 general solving strategy, boundary-condition matching) applies directly;
 only the specific $V_{\text{eff}}(r)$ for the Coulomb potential is new.
 
-That boundary condition is a statement about $u$, and it is worth being
-careful about what it does and does not say about $R$.
+Notice that the condition is on $u$.
 
 <PredictBeforeReveal
-  question="The boundary condition above is stated as u(0)=0, not R(0)=0. For the l=0 (1s) state specifically, does R(r)=u(r)/r also vanish at r=0?"
+  question="The boundary condition above is stated as $u(0)=0$, not $R(0)=0$. For the $l=0$ ($1s$) state specifically, does $R(r)=u(r)/r$ also vanish at $r=0$?"
   options={[
-    { label: "No: R(0) can be finite and nonzero", value: "nonzero" },
-    { label: "Yes: u(0)=0 forces R(0)=0 too, for any l", value: "zero" },
-    { label: "R(0) diverges to infinity", value: "diverge" },
+    { label: "No: $R(0)$ can be finite and nonzero", value: "nonzero" },
+    { label: "Yes: $u(0)=0$ forces $R(0)=0$ too, for any $l$", value: "zero" },
+    { label: "$R(0)$ diverges to infinity", value: "diverge" },
   ]}
   correctValue="nonzero"
-  explanation="No. u(r)=rR(r) can vanish at the origin simply because of the factor of r, while R(r) itself stays finite. The plot later in this lesson confirms it for the real 1s wavefunction: u(r) heads to 0 linearly as r→0, but R(r) approaches R(0)=2, not zero. That is why s-states have nonzero probability density right at the nucleus, which in turn is why s-states are the ones that feel the nucleus at all, and the reason hyperfine structure exists."
+  explanation="No. $u(r)=rR(r)$ can vanish at the origin simply because of the factor of $r$, while $R(r)$ itself stays finite. The plot later in this lesson confirms it for the real $1s$ wavefunction: $u(r)$ heads to 0 linearly as $r\to0$, but $R(r)$ approaches $R(0)=2$, not zero. So $s$ states can have nonzero probability density right at the nucleus, and the $l>0$ states cannot (shown below). That nonzero density is what gives the ground state its hyperfine splitting, the source of the 21 cm line."
 />
 
-## The payoff of last lesson's commutators
+## Which steps work for any central potential
 
-Turning a 3D problem into a 1D one is not a convenience specific to
-hydrogen. It is the payoff of Lesson 1's $[H,\vec L^{\,2}]=[H,L_z]=0$
-result, applied mechanically. Every central potential reduces this way,
-and hydrogen's Coulomb $V(r)=-e^2/4\pi\epsilon_0r$ is the one effective
-potential the next lesson solves.
+Every central potential reduces from 3D to 1D this way, because of the
+$[H,\vec L^{\,2}]=[H,L_z]=0$ result from
+[Central Potentials](/lessons/quantum-mechanics/the-hydrogen-atom/central-potentials).
+Hydrogen's Coulomb $V(r)=-e^2/4\pi\epsilon_0r$ is the particular case that
+[Hydrogen Energy Levels](/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels) solves.
 
 Because this equation is exactly solvable, hydrogen's emission lines can
-be predicted to many decimal places, which is what makes them usable as a
+be predicted to four or five significant figures before fine structure enters, once the electron mass is replaced
+by the electron-proton reduced mass, which is what makes them usable as a
 cosmic ruler. The Lyman-alpha line, whose energy the bound states of this
 effective potential fix, identifies hydrogen gas in galaxies billions of
 light-years away, and how far the observed wavelength has slid from the
-predicted one gives that galaxy's redshift directly. The same solvability
-underlies the hydrogen maser pictured above. Both applications rest on the
-$u(0)=0$ boundary-value problem set up here.
+predicted one gives that galaxy's redshift directly.
 
-## The effective potential at l = 1
+## The effective potential at $l=1$
 
-**Write out $V_{\text{eff}}(r)$ explicitly for hydrogen's $l=1$ states.**
+For hydrogen's $l=1$ states the effective potential is
 
 $$
 V_{\text{eff}}(r) = -\frac{e^2}{4\pi\epsilon_0r} + \frac{2\hbar^2}{2mr^2} = -\frac{e^2}{4\pi\epsilon_0r} + \frac{\hbar^2}{mr^2}
 $$
 
-using $l(l+1)=1(2)=2$. Near $r=0$, the $1/r^2$ centrifugal term
+since $l(l+1)=1(2)=2$. Near $r=0$, the $1/r^2$ centrifugal term
 dominates (grows faster than the $1/r$ Coulomb attraction), creating an
 effective repulsive barrier, consistent with $l=1$ states (unlike $l=0$)
-having zero probability density at the nucleus itself. The next lesson's
-explicit radial wavefunctions confirm it.
+having zero probability density at the nucleus itself. The explicit radial
+wavefunctions in [Orbitals & Quantum Numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers) confirm it.
 
-Plotting $V_\text{eff}(r)$ for each $l$ makes the growing barrier
-directly visible (atomic units, $V(r)=-1/r$):
+Plotted for $l=0$, $1$ and $2$ in atomic units, where $V(r)=-1/r$, the
+effective potential shows the barrier directly:
 
-<PotentialDiagram xValues={rGridEff} potential={vEffL0} ariaLabel="Effective potential for l=0, plotted for r from 0.05 to 8. The curve is negative everywhere and rises steadily toward zero as r grows, from -20 at r=0.05 to -0.125 at r=8. It never turns back up and has no minimum: this is the bare -1/r Coulomb well, falling without limit as the origin is approached." />
+<EffectivePotentialPlot />
 
-$l=0$: no centrifugal term at all, so $V_\text{eff}=V(r)$ falls straight
-into the origin, unbounded below. This is the bare Coulomb attraction and
-nothing else.
+At $l=0$ there is no centrifugal term, so $V_\text{eff}=V(r)$ falls straight
+into the origin, unbounded below. That is the bare Coulomb attraction. For
+$l=1$ and $l=2$ the curve turns sharply *upward* near $r=0$ instead, and the
+upturn reaches farther out as $l$ grows. It is the repulsive barrier that keeps
+higher-$l$ electrons away from the nucleus.
 
-<PotentialDiagram xValues={rGridEff} potential={vEffL1} ariaLabel="Effective potential for l=1, same r range. Near the origin the curve is high and positive, about 380 at r=0.05, and it plunges downward, crossing zero at r=1 into a shallow well whose minimum is -0.25 at r=2, then rises slowly back toward zero. The whole shape is a repulsive wall on the left of a bound-state well." />
+## $u(r)$ and $R(r)$ near the origin
 
-<PotentialDiagram xValues={rGridEff} potential={vEffL2} ariaLabel="Effective potential for l=2, same r range and the same shape as l=1 but pushed further out and further up. It starts near 1180 at r=0.05, crosses zero at r=3 rather than r=1, and its minimum is shallower and further from the origin: -0.083 at r=6. Raising l steepens the wall and pushes the well outward together." />
-
-$l=1$ and $l=2$: the curve turns sharply *upward* near $r=0$ instead of
-falling to $-\infty$, and the turn gets steeper as $l$ grows. That upturn
-is the repulsive barrier keeping higher-$l$ electrons away from the
-nucleus.
-
-## The centrifugal term does not vanish for l > 0
-
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the centrifugal term for l>0 states.** Only $l=0$ ($s$
 states) have $V_{\text{eff}}=V(r)$ exactly; every $l>0$ state solves a
 *different* effective 1D problem, with its own centrifugal barrier.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing $R(r)$ and $u(r)=rR(r)$.** The boundary condition $u(0)=0$
 does *not* mean $R(0)=0$: for $l=0$, $R(0)$ can be (and is) nonzero,
 since $R(r)=u(r)/r$ can stay finite as $r\to0$ if $u(r)\to0$
@@ -210,14 +198,16 @@ proportionally to $r$, which is how the $l=0$ radial wavefunction
 behaves.
 </Callout>
 
-The actual $1s$ ($l=0$) and $2p$ ($l=1$) radial wavefunctions make this
-concrete right at the origin (atomic units, $r$ from 0 to 0.5). $l=0$
+The $1s$ ($l=0$) and $2p$ ($l=1$) radial wavefunctions show this
+right at the origin (atomic units, $r$ from 0 to 0.5). $l=0$
 and $l=1$ get separate plots below, since $R(r)$ near the origin is
 over an order of magnitude larger for $l=0$ than for $l=1$; on one shared
 axis the $l=1$ curves would flatten into an invisible line.
 
 <ParametricCurve
   frames={uAndRNearOriginFramesL0}
+  xAxisLabel="r (Bohr radii)"
+  yAxisLabel="u(r) and R(r), l = 0, atomic units"
   ariaLabel="Two curves against r from 0 to 0.5 for the l=0 1s state. R(r) starts at 2.00 at the origin and sags gently to 1.21 by r=0.5, staying well clear of the axis throughout. u(r) starts at exactly 0 and climbs in a straight line at first, reaching 0.61 at r=0.5, exactly half of R there because u is r times R. u stays below R across the whole range, and only u touches the axis."
 />
 
@@ -227,15 +217,34 @@ nonzero probability density at the nucleus coexist without conflict.
 
 <ParametricCurve
   frames={uAndRNearOriginFramesL1}
+  xAxisLabel="r (Bohr radii)"
+  yAxisLabel="u(r) and R(r), l = 1, atomic units"
   ariaLabel="Two curves against r from 0 to 0.5 for the l=1 2p state. Both start at exactly 0 at the origin, unlike the l=0 case where only u did. R(r) rises almost as a straight line to 0.080 at r=0.5; u(r) rises as a curve that is flat at first and steepens, reaching 0.040. Both values are more than an order of magnitude below the l=0 plot's, which is why the two states get separate axes."
 />
 
 For $l=1$, $u(r)\to0$ even faster (quadratically, since the centrifugal
 barrier forces $R(r)\propto r^l=r$ itself), so $R(r)$ vanishes at the
-origin too. Same boundary condition on $u$, opposite conclusion about
-$R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
+origin too. So the same condition on $u$ leaves $R$ nonzero ($R(0)=2$) for
+$l=0$ and zero for $l=1$.
 
-## Practice Questions
+The density that the $1s$ state has at the nucleus is what gives the ground
+state its hyperfine splitting, the 21 cm line that a hydrogen maser runs on.
+
+<ExternalFigure
+  src="/images/photos/hydrogen-maser.webp"
+  width={500}
+  height={655}
+  alt="A glass bulb glowing pink, held between thick metal plates inside a clear cylinder"
+  caption="Part of a hydrogen maser, an atomic clock that runs on the 1.42 GHz (21 cm) transition of hydrogen. That line is a hyperfine splitting of the ground state, and it is as large as it is because an s state has density at the nucleus."
+  title="Hydrogen maser"
+  credit="Courtesy NASA/JPL-Caltech"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Hydrogen_maser.jpg"
+  license="JPL image use policy"
+  licenseUrl="https://www.jpl.nasa.gov/jpl-image-use-policy"
+  changes="resized"
+/>
+
+## Practice questions
 
 1. Write $V_{\text{eff}}(r)$ explicitly for hydrogen's $l=0$ states, and
    confirm it equals the bare Coulomb potential (no centrifugal term).
@@ -252,20 +261,19 @@ $R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
 
    $s$ states are the only ones that solve the bare Coulomb problem. Every
    $l>0$ state solves a different one-dimensional problem with its own
-   barrier, which is the first plot in the sequence above: monotonically
-   rising toward zero, with no upturn near the origin and no minimum.
+   barrier. The $l=0$ curve in the plot above rises toward zero all the way,
+   with no upturn near the origin and no minimum.
 
-   The worry that ought to surface here is worth answering. With no
-   barrier, $V_{\text{eff}}\to-\infty$ as $r\to0$, so what stops the
-   electron collapsing onto the proton and releasing unbounded energy?
+   With no barrier, $V_{\text{eff}}\to-\infty$ as $r\to0$, so what stops
+   the electron collapsing onto the proton and releasing unbounded energy?
    Nothing in the potential does. The kinetic term does. Confining the
    electron to a region of size $r$ costs kinetic energy growing like
    $\hbar^2/2mr^2$, by the uncertainty principle, and that beats the
    potential's $-1/r$ gain in the limit. The competition between a
    $-1/r$ attraction and a $+1/r^2$ confinement cost settles at a finite
-   radius, and that radius is the Bohr radius. The centrifugal term the
-   $l=0$ state lacks has exactly the $1/r^2$ form of the cost that saves
-   it anyway.
+   radius, and that radius is the Bohr radius. The $l=0$ state has no
+   centrifugal term, but this kinetic cost has the same $1/r^2$ form and
+   protects it anyway.
 
    </details>
 
@@ -276,7 +284,7 @@ $R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
    <summary>Answer</summary>
 
    Because $u(0)=0$ is the true condition and $R(0)=0$ is a stronger claim
-   that is false for exactly the states chemistry cares about most.
+   that is false for the states chemistry cares about most.
 
    The physical requirement is that $R(r)$ stay *finite* at the origin: a
    radial function blowing up like $1/r$ is not an acceptable solution of
@@ -286,22 +294,20 @@ $R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
    can be satisfied by the factor of $r$ alone, with $R$ perfectly happy
    and nonzero at the origin.
 
-   The $1s$ state is the case in point, and it is the case that matters.
-   Its $u(r)$ leaves the origin linearly, so $R(0)=u'(0)$ is finite and
+   The $1s$ state shows it. Its $u(r)$ leaves the origin linearly, so $R(0)=u'(0)$ is finite and
    nonzero, $R(0)=2$ in atomic units. Impose $R(0)=0$ instead and you
    delete the ground state of hydrogen. You also delete every consequence
-   of $s$ electrons having density at the nucleus: hyperfine structure,
-   the 21 cm line radio astronomers map galaxies with, the Fermi contact
-   term in NMR chemical shifts. The distinction between the two boundary
-   conditions is the difference between a correct atom and no atom.
+   of $s$ electrons having density at the nucleus: the Fermi contact
+   interaction behind hydrogen's 21 cm line, which radio astronomers map
+   galaxies with, and behind NMR J-couplings.
 
-   There is a second reason the condition is written on $u$, and it is the
-   reason the whole substitution was made. In the $u$ equation the problem
+   The second reason to write the condition on $u$ is why the substitution
+   was made at all. In the $u$ equation the problem
    reads as a one-dimensional Schrödinger equation on the half-line
    $r\ge0$, and $u(0)=0$ is the same boundary condition an infinite wall
-   imposes in the infinite square well from Wave Mechanics. Written that
-   way, every technique built there transfers without translation. Written
-   as a condition on $R$, it would not even be true.
+   imposes in the infinite square well from Wave Mechanics. Stated that
+   way, every technique from there carries over directly. As a condition on
+   $R$ it wouldn't even be true.
 
    </details>
 
@@ -329,35 +335,33 @@ $R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
    $$
 
    whose solutions are $u\propto r^{l+1}$ and $u\propto r^{-l}$. The
-   second is discarded as singular, leaving $u\propto r^{l+1}$ and
-   therefore
+   second is discarded because it does not vanish at the origin, leaving
+   $u\propto r^{l+1}$ and therefore
 
    $$
    R(r) \propto r^{\,l} \quad\text{as } r\to0
    $$
 
    So each extra unit of $l$ adds another power of $r$ suppressing the
-   wavefunction near the nucleus. At $l=0$, $R$ is flat and finite there;
+   wavefunction near the nucleus. At $l=0$, $R$ is finite and nonzero there;
    at $l=1$ it vanishes linearly; at $l=2$ quadratically. The three
    states $3s$, $3p$, $3d$ all sit at the same hydrogen energy $E_3$ and
    are nevertheless completely different in how close they get to the
    proton.
 
-   That difference is not a curiosity, and it is where this question pays
-   off. In any atom past hydrogen, the inner electrons screen the nuclear
+   In any atom past hydrogen, the inner electrons screen the nuclear
    charge, so an outer electron that *penetrates* the core sees more of
    the bare nucleus and is bound more tightly. Low $l$ penetrates, high
    $l$ does not, so the $l$-degeneracy of hydrogen breaks with $s$ below
    $p$ below $d$. That ordering is why $4s$ fills before $3d$ and why the
-   periodic table has the shape it has. It follows from the $r^{\,l}$
-   behaviour derived in three lines above.
+   periodic table has the shape it has. All of that follows from the
+   $r^{\,l}$ behavior derived above.
 
    </details>
 
-4. This lesson's reduction assumed a general central $V(r)$, then
-   specialized to Coulomb only in the worked example. What is the ONE
-   piece of the derivation that's specific to hydrogen, versus what
-   applies to any central potential?
+4. The reduction above assumed a general central $V(r)$ and specialized to
+   Coulomb only afterwards. Which one piece of the derivation is specific to
+   hydrogen, and what applies to any central potential?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -365,8 +369,8 @@ $R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
    One substitution: writing $V(r)=-e^2/4\pi\epsilon_0r$. Everything else
    holds for every central potential there is.
 
-   Worth listing what "everything else" covers, because several of these
-   feel hydrogen-flavoured and are not:
+   Several things in "everything else" feel specific to hydrogen and
+   aren't:
 
    The separation $\psi=R(r)Y_l^m$ itself, which came from
    $[H,\vec L^{\,2}]=[H,L_z]=0$ and used nothing about the radial shape.
@@ -381,19 +385,16 @@ $R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
    The substitution $u=rR$, the resulting one-dimensional form, and the
    boundary condition $u(0)=0$.
 
-   The $R\propto r^{\,l}$ behaviour near the origin, since that came from
+   The $R\propto r^{\,l}$ behavior near the origin, since that came from
    the centrifugal term dominating, which happens for any $V$ less
    singular than $1/r^2$.
 
-   So the entire machinery of this lesson is on loan, and hydrogen
-   supplies one function. What hydrogen then buys with that function
-   belongs to the next lesson: the Coulomb potential is one of only two
-   central potentials whose bound-state energies come out independent of
-   $l$, and that extra degeneracy is genuinely special rather than
-   general.
+   So hydrogen contributes a single function to all of this. What follows
+   from that function is the subject of Hydrogen Energy Levels: the Coulomb
+   potential's bound-state energies come out independent of $l$, and that
+   extra degeneracy is special to it.
 
-   One refinement, in the interest of precision rather than correction:
-   the mass in these equations is properly the electron-proton reduced
+   One refinement: the mass in these equations is properly the electron-proton reduced
    mass $\mu=m_em_p/(m_e+m_p)$, which differs from $m_e$ by about one part
    in two thousand and is measurable in the spectrum, most visibly in the
    isotope shift between hydrogen and deuterium. That replacement is also
@@ -415,10 +416,3 @@ $R$: nonzero ($R(0)=2$) for $l=0$, zero for $l=1$.
 - $u(r)=rR(r)$ puts the radial equation into exactly the 1D Schrödinger
   equation's form, with $V_{\text{eff}}(r)=V(r)+l(l+1)\hbar^2/2mr^2$ and
   boundary condition $u(0)=0$.
-
-## Solving it for the Coulomb case
-
-<NextDiscovery>
-[Hydrogen Energy Levels](/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels) solves this radial equation for
-the Coulomb potential specifically, deriving $E_n=-13.6\text{ eV}/n^2$.
-</NextDiscovery>

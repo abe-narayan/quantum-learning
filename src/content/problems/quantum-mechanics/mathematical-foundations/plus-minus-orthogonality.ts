@@ -3,7 +3,7 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const plusMinusOrthogonality: NumericProblem = {
   meta: {
     slug: "plus-minus-orthogonality",
-    title: "Are |+⟩ and |−⟩ Orthogonal?",
+    title: "The Overlap of |+⟩ and |−⟩",
     course: "mathematical-foundations",
     lesson: "quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality",
     difficulty: "beginner",
@@ -24,8 +24,8 @@ export const plusMinusOrthogonality: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Expand both states in the computational basis and use orthonormality. The most common slip is dropping the minus sign in the second state's expansion; keep it and watch what happens to the surviving terms.",
     nearMisses: [
-      { value: 1, feedback: "1 is what you get by dropping the minus sign in |−⟩, which turns the calculation into ⟨+|+⟩. With the sign kept, the two surviving terms cancel." },
-      { value: 0.5, feedback: "0.5 keeps only one of the two surviving terms. Both ⟨0|0⟩ and ⟨1|1⟩ contribute, with opposite signs." },
+      { value: 1, feedback: "1 is what you get by dropping the minus sign in $|-\\rangle$, which turns the calculation into $\\langle +|+\\rangle$. With the sign kept, the two surviving terms cancel." },
+      { value: 0.5, feedback: "0.5 keeps only one of the two surviving terms. Both $\\langle 0|0\\rangle$ and $\\langle 1|1\\rangle$ contribute, with opposite signs." },
     ],
   },
   hints: [
@@ -44,8 +44,8 @@ export const plusMinusOrthogonality: NumericProblem = {
     finalAnswer: "$\\langle+|-\\rangle = 0$",
   },
   explanation: {
-    correctIdea: "|+⟩ and |−⟩ form a different orthonormal basis of the same space as |0⟩, |1⟩.",
-    whyCorrect: "The cross terms ⟨0|1⟩ and ⟨1|0⟩ vanish, and the remaining ⟨0|0⟩=1, ⟨1|1⟩=1 terms cancel with opposite signs.",
-    whyWrong: ["Forgetting the minus sign in |−⟩'s expansion would incorrectly give 1 instead of 0."],
+    correctIdea: "$|+\\rangle$ and $|-\\rangle$ form a different orthonormal basis of the same space as $|0\\rangle$, $|1\\rangle$.",
+    whyCorrect: "The cross terms $\\langle 0|1\\rangle$ and $\\langle 1|0\\rangle$ vanish, and the remaining $\\langle 0|0\\rangle = 1$, $\\langle 1|1\\rangle = 1$ terms cancel with opposite signs.",
+    whyWrong: ["Forgetting the minus sign in $|-\\rangle$'s expansion would incorrectly give 1 instead of 0."],
   },
 };

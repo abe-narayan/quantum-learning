@@ -1,7 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
+import { ComplexPlanePoint, VectorDiagramExplorer } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { Complex } from "@/lib/quantum/complex";
 
 export const practiceProblems = getProblemMetaForLesson(
@@ -18,9 +19,9 @@ export const productFrames = productSweepPhases.map((theta2) => {
   return {
     paramLabel: `θ₂ = ${Math.round((theta2 * 180) / Math.PI)}°, |z₁z₂| = ${product.magnitude().toFixed(2)}`,
     vectors: [
-      { label: "z₁", x: productZ1.re, y: productZ1.im, color: "muted", dashed: true },
-      { label: "z₂", x: z2.re, y: z2.im, color: "accent" },
-      { label: "z₁z₂", x: product.re, y: product.im, color: "brand" },
+      { label: "z₁", x: productZ1.re, y: productZ1.im },
+      { label: "z₂", x: z2.re, y: z2.im },
+      { label: "z₁z₂", x: product.re, y: product.im },
     ],
   };
 });
@@ -33,7 +34,7 @@ export const lessonMeta = {
   module: "complex-numbers-for-quantum-mechanics",
   order: 1,
   difficulty: "foundational",
-  estimatedMinutes: 25,
+  estimatedMinutes: 28,
   prerequisites: ["quantum-computing/qubits-and-quantum-states/what-is-a-qubit"],
   objectives: [
     "Add, multiply, and conjugate complex numbers confidently",
@@ -49,53 +50,36 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="The language of amplitudes">
-The Bloch sphere's phase factor $e^{i\varphi}$, the difference between a Z gate and an S gate, and the reason quantum interference exists at all: each comes down to amplitudes that are complex in the full sense, not real numbers wearing a plus or minus sign.
+In [What Is a Qubit?](/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit), $\alpha$ and $\beta$ were "complex numbers", but the examples mostly used real values like $\tfrac{1}{\sqrt2}$. From here the amplitudes are complex, and you need complex arithmetic for the Bloch sphere's phase factor $e^{i\varphi}$, the difference between a Z gate and an S gate, and interference.
 </LessonHook>
 
-<Callout type="note">
-Already completed [Complex Numbers for Physics](/lessons/quantum-mechanics/mathematical-foundations/complex-numbers-for-physics)
-in the Quantum Mechanics track? You have this entire toolkit (and more:
-that lesson goes on to De Moivre and roots of unity). Skim the polar-form
-and Euler's-formula sections below to reconnect the notation to qubit
-amplitudes, then continue straight to
+You need algebra, plus trigonometry in radians ($\sin$, $\cos$ and the unit
+circle). You don't need calculus. Euler's formula comes from three power
+series, which you can check with arithmetic, and nothing in this course
+needs a derivative or an integral.
+
+If you've done [Complex Numbers for Physics](/lessons/quantum-mechanics/mathematical-foundations/complex-numbers-for-physics)
+in the Quantum Mechanics track, you already have this toolkit and more,
+since that lesson goes on to De Moivre and roots of unity. Skim the polar
+form and Euler's formula sections below to reconnect the notation to qubit
+amplitudes, then continue to
 [Dirac Notation](/lessons/quantum-computing/qubits-and-quantum-states/dirac-notation).
-</Callout>
+If you've met complex numbers somewhere else, treat this as a quick
+refresher and give your time to polar form and Euler's formula, which you
+will use most later on.
 
-<Callout type="note">
-**What this lesson assumes.** Algebra, plus trigonometry in radians:
-$\sin$, $\cos$, and the unit circle. That is the first point in this course
-where school algebra alone is not enough, and it is the same bar the
-Quantum Mechanics track's Complex Numbers for Physics states for itself. No
-calculus: the three power series Euler's formula is derived from are
-written out and checked numerically here before the derivation uses them,
-and nothing in this course needs a derivative or an integral.
-</Callout>
-
-## The gentle part is about to end
-
-In the last lesson, $\alpha$ and $\beta$ showed up as "complex numbers" and
-we mostly left it at that: every example used real values like
-$\tfrac{1}{\sqrt2}$. That was deliberately gentle. It's about to stop being
-gentle.
-
-So before going further we need the toolkit: how to add, multiply, and
-geometrically picture complex numbers. If you've seen this before, treat
-the lesson as a fast, quantum-flavored refresher. The polar form and
-Euler's formula sections are the parts that matter most going forward.
-
-## A line, and then a plane
+## The complex plane
 
 A real number lives on a line. A complex number lives on a **plane**: one
-axis for its real part, one for its imaginary part. That's really it. A
+axis for its real part, one for its imaginary part. A
 complex number is just an ordered pair $(a, b)$, written $a + bi$, plotted
 as a point (or an arrow from the origin) in this plane.
 
-The "imaginary" unit $i$ is defined by one property: $i^2 = -1$. That's the
-entire rulebook. Everything else, every identity in this lesson, follows
+The "imaginary" unit $i$ is defined by one property: $i^2 = -1$. Everything else follows
 from treating $i$ like any other algebraic symbol, except that whenever
 $i^2$ shows up, you replace it with $-1$.
 
-## Rectangular, polar, and what multiplication does
+## Rectangular form, polar form and multiplication
 
 ### Rectangular form: addition and multiplication
 
@@ -112,7 +96,10 @@ $$
 Multiplication follows from distributing and applying $i^2 = -1$:
 
 $$
-(a+bi)(c+di) = ac + adi + bci + bdi^2 = (ac - bd) + (ad + bc)i
+\begin{aligned}
+(a+bi)(c+di) &= ac + adi + bci + bdi^2 \\
+&= (ac - bd) + (ad + bc)i
+\end{aligned}
 $$
 
 ### Conjugate and modulus
@@ -122,7 +109,11 @@ part: $z^* = a - bi$. Multiplying a number by its own conjugate always
 produces a non-negative real number:
 
 $$
-z z^* = (a+bi)(a-bi) = a^2 - abi + abi - b^2i^2 = a^2 + b^2
+\begin{aligned}
+z z^* &= (a+bi)(a-bi) \\
+&= a^2 - abi + abi - b^2i^2 \\
+&= a^2 + b^2
+\end{aligned}
 $$
 
 That quantity, always real, always $\geq 0$, defines the **modulus**
@@ -132,7 +123,7 @@ $$
 |z| = \sqrt{z z^*} = \sqrt{a^2+b^2}
 $$
 
-This is why $|\alpha|^2$ and $|\beta|^2$ from the last lesson
+This is why $|\alpha|^2$ and $|\beta|^2$ from What Is a Qubit?
 are guaranteed to be real, non-negative numbers suitable for probabilities,
 no matter how complex $\alpha$ and $\beta$ get: $|\alpha|^2 = \alpha\alpha^*$
 by construction.
@@ -148,23 +139,37 @@ $$
 z = a + bi = r(\cos\theta + i \sin\theta)
 $$
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/f/f9/Leonhard_Euler_-_Jakob_Emanuel_Handmann_%28Kunstmuseum_Basel%29.jpg"
-  alt="1753 pastel portrait of Leonhard Euler by Jakob Emanuel Handmann"
-  caption="Leonhard Euler (1707–1783), whose identity e^(iθ) = cos θ + i sin θ, derived below, is the single most-used piece of mathematics in this entire course."
-  credit="Jakob Emanuel Handmann, Kunstmuseum Basel / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Leonhard_Euler_-_Jakob_Emanuel_Handmann_(Kunstmuseum_Basel).jpg"
-  license="Public domain"
-/>
+The picture below shows all of these at once for $z = 0.6 + 0.8i$, together
+with its conjugate.
 
-That combination, $\cos\theta + i\sin\theta$, can also be written as a
-single exponential, $e^{i\theta}$. This is **Euler's formula**, and the
-derivation is short enough to walk through rather than take on faith,
-provided one borrowed tool is put on the table first.
+<ComplexPlanePoint />
 
-#### The three power series the derivation borrows
+That combination, $\cos\theta + i\sin\theta$, is the point at angle
+$\theta$ on the unit circle, and it can be written as a single exponential,
+$e^{i\theta}$. This is **Euler's formula**, named after Leonhard Euler
+(1707–1783):
 
-A **power series** is a polynomial with infinitely many terms. Some
+$$
+e^{i\theta} = \cos\theta + i\sin\theta
+$$
+
+So every complex number can be written in polar form:
+
+<LabeledEquation labels={[
+  { term: "t-r", symbol: "r", text: "modulus: the distance from 0", narrow: "modulus", side: "below" },
+  { term: "t-theta", symbol: "θ", text: "phase: the angle from the real axis", narrow: "phase", side: "above" },
+]}>
+
+$$
+z = \term{t-r}{r}\, e^{i\term{t-theta}{\theta}}
+$$
+
+</LabeledEquation>
+
+<details className="answer-reveal">
+<summary>Why Euler's formula is true</summary>
+
+It rests on three power series. A **power series** is a polynomial with infinitely many terms. Some
 functions can be written as one, and where they can, the infinite
 polynomial doesn't approximate the function: it equals it. Three such
 expansions are all the derivation uses, with $\theta$ in radians and
@@ -182,12 +187,12 @@ $$
 \sin\theta = \theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots
 $$
 
-Where these three come from is calculus: a
+These three come from calculus: a
 <Term id="taylor-series">power series of this kind</Term> is built from a
 function's derivatives at a single point, and proving that the infinite
-sum reproduces the function is a theorem. This lesson does not prove it,
-and does not need you to have seen the proof. What arithmetic alone can
-do is *check* it. Put $x=1$ into the first series and add the first seven
+sum reproduces the function is a theorem. We won't prove it here, and you
+don't need to have seen the proof. Arithmetic alone can still *check* it.
+Put $x=1$ into the first series and add the first seven
 terms:
 
 $$
@@ -199,26 +204,25 @@ every further term shrinks the gap. The same works for cosine. Take
 $\theta = 0.5$ and keep three terms: $1 - 0.125 + 0.0026041\ldots =
 0.8776041\ldots$, against $\cos 0.5 = 0.8775825\ldots$, agreeing to four
 decimal places; adding the next term, $-\theta^6/6!$, closes the gap to
-under $10^{-7}$.
+under $10^{-7}$. Sine behaves the same way: three terms at $\theta = 0.5$
+give $0.4794270\ldots$ against $\sin 0.5 = 0.4794255\ldots$.
 
-The derivation below takes one step past anything those checks cover: it
+The derivation goes one step past what those checks cover: it
 substitutes a *complex* number, $i\theta$, into the series for $e^x$.
 That the series still converges for complex inputs, and that its terms
 may be regrouped into two separate real series without changing the sum,
-are results from complex analysis, used here on citation rather than
-proved. Everything after the substitution is ordinary algebra with
-$i^2=-1$.
+are results from complex analysis that we use without proving. Everything
+after the substitution is ordinary algebra with $i^2=-1$.
 
 <Callout type="note">
-**If power series are new to you.** One fact carries the whole
-derivation: the three expansions above are exact, not approximations.
-Nothing in the next few lines differentiates, integrates, or takes a
-limit. It substitutes, applies $i^2=-1$, and sorts the terms into two
-groups. The machinery behind the three series (Taylor's theorem,
-convergence, radius of convergence) belongs to a first calculus course,
-and the [glossary entry on Taylor series](/glossary#taylor-series) is the
-short version. You can come back for it later without losing anything
-here.
+**If power series are new to you.** All you need is that the three
+expansions above are exact, not approximations. Nothing in the next few
+lines differentiates, integrates, or takes a limit: you substitute, apply
+$i^2=-1$, and sort the terms into two groups. The theory behind the three
+series (Taylor's theorem, convergence, radius of convergence) belongs to a
+first calculus course, and the
+[glossary entry on Taylor series](/glossary#taylor-series) is the short
+version. You can come back to it later.
 </Callout>
 
 With those three in hand, substitute $x = i\theta$ into the series for
@@ -233,22 +237,22 @@ terms, each group turns out to be one of the two series written out
 above, term for term:
 
 $$
-e^{i\theta} = \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\cos\theta} \; + \; i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\sin\theta}
+\begin{aligned}
+e^{i\theta} &= \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\cos\theta} \\
+&\quad + i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\sin\theta}
+\end{aligned}
 $$
 
-which is $\cos\theta + i\sin\theta$. So:
+which is $\cos\theta + i\sin\theta$.
 
-$$
-e^{i\theta} = \cos\theta + i\sin\theta \qquad \Longrightarrow \qquad z = re^{i\theta}
-$$
+</details>
 
 A number written this way has modulus $r$ and **phase** (or **argument**)
 $\theta$. Every complex number has both a rectangular form and a polar
-form: they're the same information, viewed two ways. It's easier to feel
-that equivalence by moving a number between the two forms yourself than
-by reading it in equations alone:
+form, and they hold the same information. You can see that by moving a
+number between them yourself:
 
-<InteractiveSection title="Trace a circle at fixed modulus" description="Set a complex number to 0.6+0.8i using the rectangular sliders. Read off its modulus and phase in the polar readout. Then sweep the phase slider through a full turn (0 to 2π), watching the point's path and the modulus readout together. What that path turns out to be is what 'multiplying by e^(iθ) rotates the point' means.">
+<InteractiveSection title="Trace a circle at fixed modulus" description="Set a complex number to 0.6+0.8i using the a and $b$ sliders. Read its modulus in the magnitude readout and its phase on the $\theta$ slider. Then sweep that slider through a full turn (−180° to 180°), watching the point's path and the magnitude readout together. What that path turns out to be is what 'multiplying by $\exp(i\theta)$ rotates the point' means.">
   <LazyComplexAmplitudeExplorer />
 </InteractiveSection>
 
@@ -260,10 +264,10 @@ by reading it in equations alone:
     { label: "It depends on the phases involved", value: "depends" },
   ]}
   correctValue="stays"
-  explanation="Moduli multiply: |z1 z2| = |z1||z2| = 1 × 1 = 1, regardless of the phases. Only the phase moves, to θ1+θ2; the point stays on the unit circle no matter how far you rotate it there. This is why a phase gate, which only ever multiplies an amplitude by some e^iθ, never by itself changes a probability."
+  explanation="Moduli multiply: |$z_{1}$ $z_{2}$| = $|z_{1}||z_{2}| = 1\times  1 = 1$, regardless of the phases. Only the phase moves, to $\theta_{1}+\theta_{2}$; the point stays on the unit circle no matter how far you rotate it there. This is why a phase gate, which only ever multiplies an amplitude by some $\exp(i\theta)$, never by itself changes the probability of reading 0 or 1. (It can change what a measurement in a different basis reports, which the Measurement and Probability lesson takes up.)"
 />
 
-### Why polar form matters: multiplication adds phases
+### Multiplication adds phases
 
 Multiply two numbers in polar form, $z_1 = r_1 e^{i\theta_1}$ and
 $z_2 = r_2e^{i\theta_2}$, using ordinary exponent rules:
@@ -272,23 +276,24 @@ $$
 z_1 z_2 = r_1 e^{i\theta_1} \cdot r_2 e^{i\theta_2} = r_1 r_2\, e^{i(\theta_1+\theta_2)}
 $$
 
-**Magnitudes multiply; phases add.** This one fact is the entire reason
-quantum computing cares about phase at all: applying a phase gate to a
+**Magnitudes multiply; phases add.** This is the main reason
+quantum computing keeps track of phase: applying a phase gate to a
 qubit multiplies an amplitude by $e^{i\theta}$ for some $\theta$, and this
-identity is what tells you the *new* phase is the old phase plus
-$\theta$, with nothing about the probability (which depends on $r$)
-changing.
+identity tells you the *new* phase is the old phase plus
+$\theta$, while that amplitude's probability (which depends
+on $r$) doesn't change.
 
-The claim is easier to believe once you watch it. Below, $z_1$ is pinned
+Below, $z_1$ is pinned
 at modulus $1.2$ and phase $30°$, while $z_2$ keeps modulus $0.8$ and
-sweeps its phase through a full turn. Every arrow is one `Complex.mul`
-call, so the product is computed, not drawn by hand.
+sweeps its phase through a full turn.
 
-<InteractiveSection title="Watch the product's arrow" description="z₁ is fixed (dashed). Drag the slider to swing z₂'s phase from 0° to 360° and watch the product z₁z₂ swing with it. Measure the angle between z₁z₂ and z₂ at two or three points in the sweep, and read the product's length off the frame label while you are there. z₁ has a phase of 30° and a length of 1.2 of its own; both should turn up somewhere in what you measure.">
+<InteractiveSection title="Watch the product's arrow" description="$z_1$ is fixed. Turn $z_2$'s arrow, or drag the slider, to swing its phase from 0° to 360° and watch the product $z_1z_2$ swing with it. Measure the angle between $z_1z_2$ and $z_2$ at two or three points in the sweep, and read the product's length under its dial while you are there. $z_1$ has a phase of 30° and a length of 1.2 of its own; both should turn up somewhere in what you measure.">
   <VectorDiagramExplorer
     frames={productFrames}
     sliderLabel="Phase of z₂"
-    ariaLabel="Three arrows in the complex plane: a fixed z₁ at phase 30 degrees and modulus 1.2, a sweeping z₂ at modulus 0.8, and their product, which stays at constant length 0.96 while its angle tracks 30 degrees ahead of z₂ through a full turn."
+    dials
+    drag="z₂"
+    ariaLabel="Three dials showing complex numbers as arrows: a fixed z₁ at phase 30 degrees and modulus 1.2, a sweeping z₂ at modulus 0.8, and their product, which stays at constant length 0.96 while its angle tracks 30 degrees ahead of z₂ through a full turn."
   />
 </InteractiveSection>
 
@@ -296,23 +301,26 @@ Conjugation is simple in polar form too: $z^* = re^{-i\theta}$, same
 modulus, negated phase. You can check this matches
 $\cos(-\theta)+i\sin(-\theta) = \cos\theta - i\sin\theta$.
 
-## Modulus sets probability; phase sets interference
+## What modulus and phase mean for an amplitude
 
 In quantum mechanics, an amplitude's **modulus** will always turn out to
-control a probability (through $|\alpha|^2$), while its **phase** carries
+control a probability (through $|\alpha|^2$). Its **phase** carries
 information that never shows up in a probability by itself, only in how
-one amplitude compares to another. That split, "how much" versus "in what
-phase," is $r$ and $\theta$ in $z = re^{i\theta}$. You'll see this written
-out when we reach the Bloch sphere: the
-$e^{i\varphi}$ you'll write there is not a decoration; it is this
-lesson's polar form, unchanged.
+one amplitude compares to another. So $r$ in $z = re^{i\theta}$ says how
+much and $\theta$ says in what phase, and the $e^{i\varphi}$ you'll meet in
+[The Bloch Sphere](/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere)
+is the same polar form.
 
-## One product, and its modulus
+## Worked example: a product and its modulus
 
 **Multiply $(3+4i)(1-2i)$ directly, and find its modulus.**
 
 $$
-(3+4i)(1-2i) = 3(1) + 3(-2i) + 4i(1) + 4i(-2i) = 3 - 6i + 4i - 8i^2
+\begin{aligned}
+(3+4i)(1-2i) &= 3(1) + 3(-2i) \\
+&\quad + 4i(1) + 4i(-2i) \\
+&= 3 - 6i + 4i - 8i^2
+\end{aligned}
 $$
 
 Since $i^2 = -1$, the last term is $+8$:
@@ -333,30 +341,30 @@ $$
 e^{i\pi/2} = \cos\!\left(\frac{\pi}{2}\right) + i\sin\!\left(\frac{\pi}{2}\right) = 0 + i(1) = i
 $$
 
-So $e^{i\pi/2} = i$, a fact you'll meet again the moment we define
+So $e^{i\pi/2} = i$, which you'll meet again when we define
 the $S$ gate.
 
-## i squared, and two things the modulus is not
+## Common slips
 
-<Callout type="warning">
-**Writing $i^2 = +1$.** This is the single most common slip, and it
-silently breaks every calculation downstream. $i^2 = -1$, always.
+<Callout type="mistake">
+**Writing $i^2 = +1$.** This is the most common slip, and it
+breaks every calculation downstream. $i^2 = -1$, always.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing $|z|$ with $z$ itself.** $|z|$ is always a non-negative real
 number, a distance. It has thrown away the phase entirely. Two very
 different complex numbers can have the same modulus (e.g. $1$ and $i$ both
 have modulus $1$), so knowing $|z|$ alone never tells you $z$.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming $(a+bi)^* = a + bi$.** Conjugation *only* flips the sign of the
 imaginary part, not the real part: $(a+bi)^* = a - bi$, not $-a - bi$ or
 $-a+bi$.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $(2-i) + (-3+5i)$ and $(2-i)(-3+5i)$.
 
@@ -366,19 +374,25 @@ $-a+bi$.
    Addition works componentwise, real with real and imaginary with imaginary:
 
    $$
-   (2-i) + (-3+5i) = (2-3) + (-1+5)i = -1 + 4i.
+   \begin{aligned}
+   (2-i) + (-3+5i) &= (2-3) + (-1+5)i \\
+   &= -1 + 4i.
+   \end{aligned}
    $$
 
    Multiplication is ordinary expansion, with $i^2 = -1$ applied at the end:
 
    $$
-   (2-i)(-3+5i) = -6 + 10i + 3i - 5i^2 = -6 + 13i + 5 = -1 + 13i.
+   \begin{aligned}
+   (2-i)(-3+5i) &= -6 + 10i + 3i - 5i^2 \\
+   &= -6 + 13i + 5 \\
+   &= -1 + 13i.
+   \end{aligned}
    $$
 
    The step that goes wrong most often is the last one. $-5i^2$ becomes $+5$,
    not $-5$: the minus sign in front and the minus sign hiding in $i^2$ cancel.
-   Dropping that gives $-11 + 13i$, and it is the single most common arithmetic
-   slip in this whole lesson.
+   Dropping that gives $-11 + 13i$.
 
    </details>
 
@@ -388,7 +402,10 @@ $-a+bi$.
    <summary>Answer</summary>
 
    $$
-   |z| = \sqrt{(-1)^2 + 1^2} = \sqrt2 \approx 1.414, \qquad \theta = \frac{3\pi}{4} \approx 2.356.
+   \begin{gathered}
+   |z| = \sqrt{(-1)^2 + 1^2} = \sqrt2 \approx 1.414, \\
+   \theta = \frac{3\pi}{4} \approx 2.356.
+   \end{gathered}
    $$
 
    The modulus is just Pythagoras on the rectangular components. The phase
@@ -418,11 +435,11 @@ $-a+bi$.
    e^{i\pi} = \cos\pi + i\sin\pi = -1 + i(0) = -1.
    $$
 
-   Nothing deeper is required; the identity is one substitution. What makes it
-   worth doing is the picture. $e^{i\theta}$ is the point on the unit circle at
+   It takes one substitution. The picture is what makes it useful:
+   $e^{i\theta}$ is the point on the unit circle at
    angle $\theta$, so $e^{i\pi}$ is the point half a turn from $1$, which is
    $-1$. Multiplying a state by $e^{i\pi}$ therefore means "rotate every
-   amplitude by 180 degrees", and that is exactly the operation you will meet
+   amplitude by 180 degrees", and you will meet that operation
    again as a global phase flip.
 
    Radians, not degrees. $\cos(\pi)$ here means $\cos(180°) = -1$, and a
@@ -444,7 +461,7 @@ $-a+bi$.
    $$
 
    In polar form $z_1 z_2 = (r_1 e^{i\pi/6})(r_2 e^{i\pi/3}) = r_1 r_2 e^{i\pi/2}$:
-   moduli multiply, phases add, which is the entire reason polar form is worth
+   moduli multiply, phases add, which is why polar form is worth
    the trouble.
 
    Conjugating negates the phase, so $z_1^*$ has phase $-\pi/6$ and
@@ -453,8 +470,8 @@ $-a+bi$.
    z_1 z_1^* = r_1 e^{i\pi/6} \cdot r_1 e^{-i\pi/6} = r_1^2 e^{0} = |z_1|^2,
    $$
 
-   phase zero: a non-negative real number. This is not a coincidence you can
-   afford to forget, because it *is* the Born rule. Every probability in
+   phase zero: a non-negative real number. Remember this one, because it
+   *is* the Born rule. Every probability in
    quantum mechanics is an amplitude times its own conjugate, which is why
    probabilities come out real and non-negative no matter how complex the
    amplitudes were.
@@ -478,18 +495,19 @@ $-a+bi$.
    a^2 + b^2 = 1.
    $$
 
-   That is the equation of a circle of radius 1 centred at the origin, and it
+   That is the equation of a circle of radius 1 centered at the origin, and it
    means a modulus-1 complex number carries exactly one piece of information,
    the angle $\theta$ around that circle. Every such number can be written
    $z = e^{i\theta} = \cos\theta + i\sin\theta$, so $(a,b) = (\cos\theta,\sin\theta)$.
 
-   This is the shape every phase factor in the rest of the course lives on.
+   Every phase factor in the rest of the course lies on this circle.
    When a later lesson says a gate "multiplies an amplitude by a phase", it
-   means it moves that amplitude around this circle without changing its
-   length, which is why phases can never alter a probability on their own.
+   means it turns that amplitude about the origin without changing its
+   length, which is why such a phase can never, by itself, change that
+   amplitude's probability $|\alpha|^2$.
 
-   The wrong reading is $a + b = 1$, a straight line rather than a circle.
-   Modulus is a distance, and distances are Pythagorean.
+   A common wrong answer is $a + b = 1$, which is a straight line.
+   Modulus is a distance, so it follows Pythagoras.
 
    </details>
 
@@ -506,11 +524,5 @@ $-a+bi$.
 - Multiplying complex numbers multiplies their magnitudes and **adds**
   their phases, the reason phase gates compose the way they do.
 
-## Packaging vectors into an algebra
-
-<NextDiscovery>
-[Dirac Notation](/lessons/quantum-computing/qubits-and-quantum-states/dirac-notation) packages complex-valued vectors like
-$\alpha|0\rangle+\beta|1\rangle$ into a compact algebra with its own
-built-in notion of "multiplication," the inner product, built directly
-on the conjugate you just learned.
-</NextDiscovery>
+Next: [Dirac Notation](/lessons/quantum-computing/qubits-and-quantum-states/dirac-notation), which writes vectors like
+$\alpha|0\rangle+\beta|1\rangle$ compactly and defines the inner product using the conjugate you just learned.

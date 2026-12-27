@@ -1,27 +1,16 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { RotatedBasis, SpanPairs } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/vector-spaces"
 );
 
-export const rotatedBasisFrame = (thetaDeg) => ({
-  paramLabel: `θ = ${thetaDeg}°`,
-  vectors: [
-    { label: "e₁", x: 1, y: 0, color: "muted", dashed: true },
-    { label: "e₂", x: 0, y: 1, color: "muted", dashed: true },
-    { label: "v", x: 1.4, y: 0.6, color: "foreground" },
-    { label: "e₁′", x: Math.cos((thetaDeg * Math.PI) / 180), y: Math.sin((thetaDeg * Math.PI) / 180), color: "brand" },
-    { label: "e₂′", x: -Math.sin((thetaDeg * Math.PI) / 180), y: Math.cos((thetaDeg * Math.PI) / 180), color: "accent" }
-  ]
-});
-
 export const lessonMeta = {
   title: "Vector Spaces",
   description:
-    "Vectors as anything you can add and scale: axioms, span, linear independence, basis, dimension, change of basis, and the complex vector spaces quantum mechanics is built on.",
+    "Things you can add and scale: span, linear independence, basis, dimension and change of basis.",
   course: "mathematical-foundations",
   module: "vector-spaces",
   order: 1,
@@ -36,56 +25,48 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Two operations, one job description">
-  A list of stock prices, a musical chord, and a quantum state share
-  almost nothing. But you can add two of them and scale one by a number,
-  and that is the whole job description of a vector.
+  Add two arrows tip to tail, or stretch one to twice its length, and you get
+  another arrow. The same two moves, adding and scaling by a number, work on a
+  list of stock prices, a musical chord and a
+  <Term id="quantum-state">quantum state</Term>, so all of those are vectors too.
 </LessonHook>
 
-## Stock prices, chords, and quantum states
+## What counts as a vector?
 
-An arrow in 3D space is a vector. So is a list of stock prices, a
-polynomial, a musical chord, and, the case this course cares about, a
-<Term id="quantum-state">quantum state</Term>. These don't look alike, but they share the two
-operations that matter: you can add two of them, and you can scale one by
-a number. **<Term id="vector-space">Vector space</Term>** is the name for any set equipped with those two
-operations, obeying a short list of sensible rules. Once you accept that
+**<Term id="vector-space">Vector space</Term>** is the name for any set equipped with addition
+and scaling by numbers, obeying a short list of sensible rules (addition doesn't care about
+order, scaling by $1$ does nothing, and so on). Polynomials form one, and
+so do arrows and the quantum states this course is about. Once you accept that
 definition, every theorem proved about "vectors" in the abstract applies
-equally to arrows, polynomials, and quantum states: you never have to
-re-derive linear algebra separately for each new kind of object physics
-throws at you.
+equally to all of them, and you never have to re-derive linear algebra
+separately for each new kind of object physics throws at you.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Giuseppe_Peano.jpg"
+  src="/images/photos/giuseppe-peano.webp"
+  width={500}
+  height={633}
   alt="Formal portrait photograph of the Italian mathematician Giuseppe Peano"
-  caption="Giuseppe Peano, whose 1888 Calcolo Geometrico gave the first clean axiomatic definition of a vector space: the same eight-axiom checklist this lesson opens with, applied there to arrows and here to anything that adds and scales."
+  caption="Giuseppe Peano, whose 1888 Calcolo Geometrico gave the first clean axiomatic definition of a vector space: a checklist like the axioms below. He already applied it beyond arrows, to polynomials for instance."
+  title="Giuseppe Peano"
   credit="MacTutor History of Mathematics Archive, University of St Andrews / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Giuseppe_Peano.jpg"
   license="Public domain"
+  changes="resized"
+  className="max-w-72"
 />
 
-## Forget arrows; keep the two operations
-
-Forget arrows for a moment. The only things you ever *do* with a
-vector are: add two of them to get a third, and stretch/shrink one by a
-number. If a collection of objects supports those two operations and they
-behave the way you'd expect (addition doesn't care about order, scaling by
-$1$ does nothing, and so on), it's a vector space, full stop, regardless
-of whether "vector" conjures an arrow in your head or not.
-
-## Eight axioms, then span, basis, and dimension
+## Axioms, span, basis and dimension
 
 ### The axioms
 
 A **vector space** over a **field** of scalars $F$ is a set $V$ with an
 addition $+$ and a scalar multiplication, satisfying, for all
-$u,v,w\in V$ and $a,b\in F$, the eight axioms below. "Field" here is a
-piece of algebraic vocabulary that this course never needs in its general
-form: it means a number system in which you can add, subtract, multiply
-and divide by anything except zero, with the usual rules. For every
-purpose in this curriculum $F$ is either $\mathbb{R}$ (the real numbers)
-or $\mathbb{C}$ (the complex numbers), and reading "$F$" as "$\mathbb{R}$
-or $\mathbb{C}$, whichever the context calls for" loses nothing at all.
-The axioms:
+$u,v,w\in V$ and $a,b\in F$, the eight axioms below. A field is a number
+system in which you can add, subtract, multiply and divide by anything
+except zero, with the usual rules. Everywhere in this curriculum $F$ is
+either $\mathbb{R}$ (the real numbers) or $\mathbb{C}$ (the complex
+numbers), so you can read "$F$" as "$\mathbb{R}$ or $\mathbb{C}$,
+whichever the context calls for" and lose nothing. The axioms:
 
 1. **Closure**: $u+v\in V$ and $av \in V$.
 2. **Commutativity**: $u+v=v+u$.
@@ -96,9 +77,9 @@ The axioms:
 7. **Distributivity**: $a(u+v)=au+av$ and $(a+b)v=av+bv$.
 8. **Associativity of scaling**: $a(bv)=(ab)v$.
 
-This is a checklist, not a proof burden: to show something *is* a vector
-space, verify the operations satisfy all eight; to show it *isn't*, find
-one axiom that fails. $\mathbb{R}^n$ and $\mathbb{C}^n$ (tuples of $n$
+To show that something *is* a vector space, check that its operations
+satisfy all eight; to show that it *isn't*, find one axiom that fails.
+$\mathbb{R}^n$ and $\mathbb{C}^n$ (tuples of $n$
 real or complex numbers, added and scaled entrywise) are the working
 examples this course uses, but the definition doesn't care that the
 "vectors" are tuples: the set of all polynomials of degree $\le 3$, or the
@@ -118,7 +99,10 @@ A set $\{v_1,\ldots,v_k\}$ is **<Term id="linear-independence">linearly independ
 combination equal to the zero vector is the trivial one:
 
 $$
-a_1v_1+\cdots+a_kv_k = 0 \quad\Longrightarrow\quad a_1=\cdots=a_k=0
+\begin{aligned}
+& a_1v_1+\cdots+a_kv_k = 0 \\
+& \quad\Longrightarrow\quad a_1=\cdots=a_k=0
+\end{aligned}
 $$
 
 Equivalently: no vector in the set is a combination of the others; each
@@ -128,12 +112,20 @@ $\mathbb{C}$, the vectors $(1,0)$ and $(i,0)$ are **dependent**,
 since $(i,0)=i\cdot(1,0)$, even though they look like "different" vectors:
 a complex scalar is all it takes to turn one into the other.
 
+In the plane the difference can be seen. A dependent pair lies on one line, so
+its combinations never leave that line. An independent pair reaches every
+point, and each point in exactly one way.
+
+<InteractiveSection title="Two pairs, one target" description="Move the target point in either plane, by dragging it or with the arrow keys. The dependent pair spans only the dashed line; the independent pair reaches the target tip to tail. Targets move in steps of one half, and only real coefficients are drawn.">
+  <SpanPairs />
+</InteractiveSection>
+
 ### Basis and dimension
 
 A **<Term id="basis">basis</Term>** is a linearly independent set that spans $V$. Two facts (both
-real theorems, stated here rather than proved in full): every vector space
+theorems, stated here without full proof): every vector space
 with a finite spanning set has a basis (discard redundant vectors from the
-spanning set until none is left), and every basis of a given $V$ has the
+spanning set until no redundant one remains), and every basis of a given $V$ has the
 same number of vectors. That number is the **dimension**, $\dim V$.
 
 ### Coordinates
@@ -160,9 +152,9 @@ $x e_1+y e_2 = x'e_1'+y'e_2'$ for $x',y'$, which works out to:
 
 <EquationReveal
   terms={[
-    { id: "prime", symbol: "(x′, y′)", gloss: "The same vector's coordinates in the rotated basis {e1′, e2′}: a description, not a new vector." },
-    { id: "matrix", symbol: "rotation matrix", gloss: "Built entirely from θ, the angle between the two bases. The whole change of description comes from that one number." },
-    { id: "xy", symbol: "(x, y)", gloss: "The vector's coordinates in the original standard basis {e1, e2}." },
+    { id: "prime", symbol: "$(x', y')$", gloss: "the same vector's coordinates in the rotated basis $\\{e_1', e_2'\\}$: a description, not a new vector," },
+    { id: "matrix", symbol: "rotation matrix", gloss: "built entirely from $\\theta$, the angle between the two bases. The whole change of description comes from that one number." },
+    { id: "xy", symbol: "$(x, y)$", gloss: "the vector's coordinates in the original standard basis $\\{e_1, e_2\\}$." },
   ]}
 >
 $$
@@ -172,56 +164,49 @@ $$
 
 The vector itself hasn't moved. Only its *description* changed, because
 you changed the ruler you're measuring it against. This distinction,
-physical object versus its coordinates in a chosen basis, matters a great
-deal once operators enter the picture: a matrix representation always
+physical object versus its coordinates in a chosen basis, comes back once
+operators enter the picture: a matrix representation always
 depends on a choice of basis, even though the underlying operator doesn't.
 
-<InteractiveSection title="Rotate the basis, not the vector" description="Drag the slider to rotate the basis {e1', e2'} (solid) away from the standard basis {e1, e2} (dashed). Keep your eye on v itself and on the components printed beside it, and decide which of the two the rotation is really changing.">
-  <VectorDiagramExplorer
-    frames={Array.from({ length: 19 }, (_, i) => rotatedBasisFrame(i * 5))}
-    sliderLabel="Basis rotation angle θ"
-    ariaLabel="A fixed vector v shown against a rotating basis e1-prime, e2-prime, which sweeps away from the standard basis as theta increases"
-  />
+<InteractiveSection title="Rotate the basis, not the vector" description="Turn the basis {$e_1'$, $e_2'$} away from the standard basis {$e_1$, $e_2$} (dashed), by dragging the tip of $e_1'$ or with the slider. The dashed perpendiculars from $v$ mark $x'$ and $y'$ on the turned axes. Decide which the rotation is changing: the vector, or its description.">
+  <RotatedBasis />
 </InteractiveSection>
 
-### Complex vector spaces, and a subtlety about dimension
+### Complex dimension and real dimension
 
 Everything above works verbatim with $F=\mathbb{C}$: $\mathbb{C}^n$ is a
 vector space over $\mathbb{C}$, of complex dimension $n$ (the standard
-basis $\{(1,0,\ldots),(0,1,0,\ldots),\ldots\}$ has $n$ vectors). Here is
-the subtlety: you can also view $\mathbb{C}^n$ as a vector space over
-$\mathbb{R}$, restricting scalars to real numbers only, and by that
-measure its dimension **doubles**, because each complex coordinate needs
-two independent real numbers (its real and imaginary parts) to pin down.
-So $\dim_{\mathbb{C}}(\mathbb{C}^n) = n$ but
-$\dim_{\mathbb{R}}(\mathbb{C}^n) = 2n$. This is not pedantry. It is why a
-single qubit's state space $\mathbb{C}^2$ is called
-"2-dimensional" in quantum computing (complex dimension) while its
-geometric picture, the Bloch sphere, an ordinary 2-dimensional *surface*
-sitting in 3 real dimensions, comes from a different counting entirely
-(4 real dimensions in $\mathbb{C}^2$, minus 1 for the normalization
-constraint, minus 1 more because overall phase carries no physical
-information, leaves 2). If you've seen the Bloch sphere in the Quantum
-Computing track, this is the dimension-counting behind why it's a
-2-dimensional surface rather than some higher-dimensional object.
+basis $\{(1,0,\ldots),(0,1,0,\ldots),\ldots\}$ has $n$ vectors). You can
+also view $\mathbb{C}^n$ as a vector space over $\mathbb{R}$, restricting
+scalars to real numbers only, and by that measure its dimension
+**doubles**, because each complex coordinate needs two independent real
+numbers (its real and imaginary parts) to pin down. So
+$\dim_{\mathbb{C}}(\mathbb{C}^n) = n$ but
+$\dim_{\mathbb{R}}(\mathbb{C}^n) = 2n$.
 
-## One algebra, many things to call a vector
+The difference shows up with a single qubit. Quantum computing calls its
+state space $\mathbb{C}^2$ "2-dimensional", meaning complex dimension. Its
+geometric picture, the Bloch sphere, is also a 2-dimensional *surface*,
+sitting in 3 real dimensions, but that 2 comes from a different count: the
+4 real dimensions of $\mathbb{C}^2$, minus 1 for the normalization
+constraint, minus 1 more because overall phase carries no physical
+information, leaves 2.
+
+## Vectors in quantum mechanics
 
 Physics gets to choose, for each system, what plays the role of "vector."
 For a qubit it's a pair of complex amplitudes; for a particle's spatial
-wavefunction it's an entire complex-valued function. The payoff of the
-abstract axioms is that *the same linear algebra*, span, independence,
-basis, and everything built on top of it later in this course, applies
-to both without modification.
+wavefunction it's an entire complex-valued function. Because both satisfy
+the axioms, *the same linear algebra*, span, independence, basis, and
+what this course builds on them, applies to both. One change is needed for
+wavefunctions: their space is infinite-dimensional, so expanding one in a
+basis generally takes an infinite sum, and a result proved for finite
+dimension has to be checked again there.
 
 ## Do these three vectors form a basis?
 
-**Is $\{(1,1,0), (0,1,1), (1,0,1)\}$ a basis for $\mathbb{C}^3$?**
-
-Before running the elimination, commit to a guess.
-
 <PredictBeforeReveal
-  question="Is {(1,1,0), (0,1,1), (1,0,1)} a basis for ℂ³?"
+  question="Is {(1,1,0), (0,1,1), (1,0,1)} a basis for $\mathbb{C}^3$?"
   options={[
     { label: "Yes, it's a basis", value: "yes" },
     { label: "No, they're linearly dependent", value: "no" },
@@ -229,35 +214,39 @@ Before running the elimination, commit to a guess.
     { label: "Can't tell without more work", value: "unsure" },
   ]}
   correctValue="yes"
-  explanation="Setting a(1,1,0)+b(0,1,1)+c(1,0,1)=(0,0,0) and solving forces a=b=c=0, so the three vectors are independent. With exactly 3 = dim ℂ³ of them, independence alone is enough to guarantee they also span, so the set is a basis. The elimination below is exactly that check, worked out line by line."
+  explanation="Setting $a(1,1,0)+b(0,1,1)+c(1,0,1) = (0,0,0)$ and solving forces $a = b = c = 0$, so the three vectors are independent. With exactly 3 = dim $\mathbb{C}^3$ of them, independence alone is enough to guarantee they also span, so the set is a basis."
 />
 
-Three vectors in a 3-dimensional space form a basis exactly when they're
-linearly independent (independence plus the right count automatically
-gives spanning). Set $a(1,1,0)+b(0,1,1)+c(1,0,1)=(0,0,0)$:
+  <details className="answer-reveal">
+  <summary>Answer</summary>
 
-$$
-a+c=0, \qquad a+b=0, \qquad b+c=0
-$$
+  Three vectors in a 3-dimensional space form a basis exactly when they're
+  linearly independent (independence plus the right count automatically
+  gives spanning). Set $a(1,1,0)+b(0,1,1)+c(1,0,1)=(0,0,0)$:
 
-From the first two, $c=-a$ and $b=-a$. Substituting into the third:
-$-a+(-a)=0 \Rightarrow -2a=0 \Rightarrow a=0$, forcing $b=c=0$ too. Only
-the trivial combination gives zero, so the set is independent, and with
-exactly $3=\dim\mathbb{C}^3$ vectors, it's a basis.
+  $$
+  a+c=0, \qquad a+b=0, \qquad b+c=0
+  $$
 
-## Spanning, and the field you check over
+  From the first two, $c=-a$ and $b=-a$. Substituting into the third:
+  $-a+(-a)=0 \Rightarrow -2a=0 \Rightarrow a=0$, forcing $b=c=0$ too. Only
+  the trivial combination gives zero, so the set is independent, and with
+  exactly $3=\dim\mathbb{C}^3$ vectors, it's a basis.
 
-<Callout type="note">
+  </details>
+
+## Common mistakes
+
+<Callout type="mistake">
 **Confusing "spans the space" with "is a basis."** A spanning set can have
 *extra*, redundant vectors; a basis is the special case where there's no
 redundancy left to remove.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Checking independence over the wrong field.** $(1,0)$ and $(i,0)$ are
-dependent over $\mathbb{C}$ but would be treated as unrelated if you
-carelessly reasoned about them the way you would two real vectors that
-merely "look different."
+dependent over $\mathbb{C}$, although they look unrelated if you treat them
+like two real vectors.
 </Callout>
 
 <Callout type="warning">
@@ -266,7 +255,7 @@ $\dim_{\mathbb{R}}(\mathbb{C}^n)=2n$, not $n$. Always know which one a
 problem is asking for.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Is $\{(1,2),(2,4)\}$ linearly independent in $\mathbb{C}^2$? Justify
    your answer.
@@ -281,15 +270,15 @@ problem is asking for.
    2\,(1,2) + (-1)\,(2,4) = (0,0).
    $$
 
-   That is exactly what linear dependence means, and exhibiting one such
-   combination is a complete proof. The set spans only the one-dimensional
+   That is what linear dependence means, and one such combination is a
+   complete proof. The set spans only the one-dimensional
    subspace $\{c(1,2) : c \in \mathbb{C}\}$, a line through the origin, not the
    whole plane, so it cannot be a basis for $\mathbb{C}^2$.
 
-   The check worth internalizing: two vectors in any space are dependent
-   precisely when one is a scalar multiple of the other, so scan the ratios
-   componentwise. Here $2/1 = 2$ and $4/2 = 2$ agree, which is the dependence.
-   Had they disagreed, the pair would have been independent.
+   A quick test: two vectors in any space are dependent precisely when one is
+   a scalar multiple of the other, so scan the ratios componentwise. Here
+   $2/1 = 2$ and $4/2 = 2$ agree, so the pair is dependent. Had they
+   disagreed, it would have been independent.
 
    For $2\times2$ matrices the determinant says the same thing:
    $\det\begin{pmatrix}1&2\\2&4\end{pmatrix} = 4-4 = 0$, and a vanishing
@@ -316,14 +305,13 @@ problem is asking for.
    Adding gives $2a = 8$, so $a = 4$; subtracting gives $2b = -2$, so $b = -1$.
    Check: $4(1,1) - (1,-1) = (4-1,\ 4+1) = (3,5) \checkmark$.
 
-   The point of the exercise is that "the coordinates of $v$" is not a property
-   of $v$ alone. The same vector is $(3,5)$ in the standard basis and $(4,-1)$
-   in this one; the arrow has not moved, only the two rulers being used to
-   describe it. Every later appearance of a change of basis, and every claim
-   that some quantum result is "basis independent", is a claim about which of
-   these two kinds of object is being talked about.
+   So "the coordinates of $v$" is not a property of $v$ alone. The same vector
+   is $(3,5)$ in the standard basis and $(4,-1)$ in this one; the arrow has not
+   moved, only the two rulers being used to describe it. A change of basis, or
+   a claim that some quantum result is "basis independent", always turns on
+   this difference between the vector and its coordinates.
 
-   The one shortcut available here is worth flagging as a shortcut. Because
+   One shortcut is available here. Because
    $e_1'$ and $e_2'$ happen to be orthogonal, the coefficients can also be got
    by projection, $a = \langle e_1', v\rangle / \|e_1'\|^2 = 8/2 = 4$. That
    works only for an orthogonal basis; for a general basis, solving the linear
@@ -351,10 +339,9 @@ problem is asking for.
 
    Dimension is a property of the pair (space, field of scalars), never of the
    set alone. The same $\mathbb{C}^4$ has dimension 4 or 8 depending on what
-   you are allowed to multiply by, which is why the subscript on $\dim$ is not
-   decoration.
+   you are allowed to multiply by, which is why $\dim$ carries a subscript.
 
-   This is the counting a single qubit already uses. A qubit state lives in
+   A single qubit uses the same count. A qubit state lives in
    $\mathbb{C}^2$: two complex amplitudes, so four real parameters, from which
    normalization removes one and global phase another, leaving the two that
    place a point on the Bloch sphere.
@@ -370,16 +357,19 @@ problem is asking for.
 
    Yes, and $\dim_{\mathbb{C}} = 4$.
 
-   All eight axioms hold, and each for an unremarkable reason: matrices add
-   entrywise, so commutativity and associativity of addition are inherited from
-   $\mathbb{C}$ one entry at a time; the zero matrix is the zero vector;
+   All eight axioms hold because matrices add entrywise. Commutativity and
+   associativity of addition are inherited from $\mathbb{C}$ one entry at a
+   time; the zero matrix is the zero vector;
    $-A$ is the additive inverse; and the two distributive laws and
    $1 \cdot A = A$ are again entrywise facts.
 
    A basis is the four matrix units:
 
    $$
-   E_{11} = \begin{pmatrix}1&0\\0&0\end{pmatrix},\quad E_{12} = \begin{pmatrix}0&1\\0&0\end{pmatrix},\quad E_{21} = \begin{pmatrix}0&0\\1&0\end{pmatrix},\quad E_{22} = \begin{pmatrix}0&0\\0&1\end{pmatrix}.
+   \begin{aligned}
+   E_{11} &= \begin{pmatrix}1&0\\0&0\end{pmatrix}, & E_{12} &= \begin{pmatrix}0&1\\0&0\end{pmatrix}, \\
+   E_{21} &= \begin{pmatrix}0&0\\1&0\end{pmatrix}, & E_{22} &= \begin{pmatrix}0&0\\0&1\end{pmatrix}.
+   \end{aligned}
    $$
 
    They span, since $\begin{pmatrix}a&b\\c&d\end{pmatrix} = aE_{11}+bE_{12}+cE_{21}+dE_{22}$,
@@ -387,13 +377,11 @@ problem is asking for.
    when $a=b=c=d=0$. So the space is $\mathbb{C}^4$ with the entries written in
    a square instead of a column.
 
-   The trap in the question is matrix multiplication. Matrices come with a
-   product, and the product is *not* part of what makes this a vector space;
-   the definition asks only for addition and scaling. Nothing here needs to be
-   checked about $AB$, and in particular the fact that $AB \ne BA$ is
-   irrelevant to the answer. (A vector space that also carries a compatible
-   product has a longer name, an algebra, and that extra structure is what the
-   Linear Operators lesson goes on to use.)
+   Matrices also come with a product, but the definition of a vector space
+   asks only for addition and scaling. Nothing here needs to be checked about
+   $AB$, and the fact that $AB \ne BA$ is irrelevant to the answer. (A vector
+   space that also carries a compatible product is called an algebra, and the
+   Linear Operators lesson goes on to use that extra structure.)
 
    The Pauli matrices with the identity, $\{I, X, Y, Z\}$, form another basis
    of this same space, which is the fact behind writing any single-qubit
@@ -415,19 +403,13 @@ problem is asking for.
   $\dim_{\mathbb{R}}(\mathbb{C}^n)=2n$, a distinction that directly
   explains the Bloch sphere's dimension count.
 
-## Counting the Bloch sphere's dimensions
+A bare vector space has no notion of length or angle. Inner products add both,
+and every probability in quantum mechanics is computed with them.
 
-<ChallengePrompt prompt="What is dim_ℂ(ℂ³) and dim_ℝ(ℂ³)? Then, applying the same two subtractions used for the qubit/Bloch-sphere count above (normalization, then overall phase), how many real parameters does a qutrit's (3-level system) physical state space have?">
+## Counting a qutrit's real parameters
+
+<ChallengePrompt prompt="What is the dimension of ℂ³ over ℂ, and over ℝ? Then, applying the same two subtractions used for the qubit/Bloch-sphere count above (normalization, then overall phase), how many real parameters does a qutrit's (3-level system) physical state space have?">
   Same recipe as the Bloch-sphere count: start from the real dimension,
   subtract 1 for normalization, subtract 1 more for the phase that
   carries no physical information.
 </ChallengePrompt>
-
-<NextDiscovery>
-  A bare vector space has no notion of length and no notion of angle. You
-  can say that two vectors are independent, but not that they point in
-  different directions, and not how long either one is.
-  [Inner Products and Orthogonality](/lessons/quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality)
-  adds that missing geometry, and with it the machinery behind
-  every probability quantum mechanics computes.
-</NextDiscovery>

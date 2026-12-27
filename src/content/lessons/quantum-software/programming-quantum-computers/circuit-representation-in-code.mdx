@@ -1,8 +1,9 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyCircuitBuilder } from "@/components/simulators/circuit-builder/LazyCircuitBuilder";
-import { CircuitDiagramExplorer } from "@/components/visualizations/CircuitDiagramExplorer";
+import { CircuitDiagramExplorer } from "@/components/visualizations/lazy";
 import { CircuitStateStepper } from "@/components/visualizations/CircuitStateStepper";
+import { CompilerPass } from "@/components/visualizations/CompilerPass";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-software/programming-quantum-computers/circuit-representation-in-code"
@@ -11,62 +12,69 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Circuit Representation in Code",
   description:
-    "Quantum Gates & Circuits applied matrices directly, immediately. Real software instead builds a circuit as DATA first, a list of named instructions, and only executes it later, the pattern this platform's own QuantumCircuit class implements, reusing every gate from gates.ts unchanged underneath.",
+    "Why software stores a circuit as a list of instructions before it runs anything.",
   course: "programming-quantum-computers",
   module: "circuit-representation-in-code",
   order: 1,
   difficulty: "foundational",
-  estimatedMinutes: 15,
+  estimatedMinutes: 20,
   prerequisites: ["quantum-computing/quantum-gates-and-circuits/building-quantum-circuits"],
   objectives: [
-    "Explain why real quantum SDKs separate circuit CONSTRUCTION from circuit EXECUTION",
+    "Explain why real quantum SDKs separate circuit construction from circuit execution",
     "Describe a circuit as a list of gate instructions (name, targets, parameters), not a sequence of immediately-applied matrices",
-    "Build and run a simple circuit using this platform's QuantumCircuit class",
+    "Build and run a simple circuit using the QuantumCircuit class",
   ],
 };
 
 <LessonHook eyebrow="Build first, run later">
-Quantum Gates & Circuits taught the physics: apply this matrix, to this qubit, right now, and watch the state vector change immediately. Real software doesn't usually work this way.
+The line `circuit.h(0).cnot(0, 1)` looks as if it puts two qubits into a Bell state, but when it runs no quantum state changes. It only writes down two instructions, an H and a CNOT, and nothing is computed until a separate call executes them.
 </LessonHook>
 
-## Why Build a Description Instead of Running It
+## Why build a description before running it?
 
-A quantum program is typically
-built as a *description* of a circuit first (a list of instructions),
-which is only later sent off to be executed (on a simulator or real
-hardware). Why bother with the description, instead of just applying
-each gate as the line of code runs?
+In Quantum Gates & Circuits you applied a matrix to a qubit and the state
+vector changed right away. Real software usually builds a *description* of
+the circuit first (a list of instructions) and only later sends it off to be
+executed, on a simulator or on real hardware.
 
-The payoff for keeping the circuit as data shows up the moment the
-target changes. A circuit written as immediate matrix applications is
-welded to whatever machine ran it; a circuit written as an instruction
-list is not, and can be re-aimed at a different backend without a line
-of it being rewritten.
+The difference shows up as soon as the target changes. A circuit written as
+immediate matrix applications is welded to whatever machine ran it. A circuit
+written as an instruction list can be re-aimed at a different backend without
+rewriting a line of it.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Full_wafer_of_Intel_quantum_computers.jpg"
-  alt="A full silicon wafer containing dozens of Intel quantum processor chips, before dicing"
-  caption="A wafer of Intel quantum processor chips. No two of these chips have identical qubit frequencies, connectivity, or calibration, and none of them run 'H on qubit 0' natively. Keeping the circuit as data is what lets one instruction list be aimed at any of them, or at a simulator, with the translation left to a separate compilation step."
+  src="/images/photos/full-wafer-of-intel-quantum-computers.webp"
+  width={1280}
+  height={895}
+  alt="A round silicon wafer covered in a grid of identical chip patterns that reflect the light in bands of color"
+  caption="A wafer of Intel quantum processor chips before they are cut apart. Each chip will have its own qubit frequencies and calibration, so a circuit kept as a list of instructions can be translated for whichever chip runs it."
+  title="Full wafer of Intel quantum computers"
   credit="Steve Jurvetson, via Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Full_wafer_of_Intel_quantum_computers.jpg"
   license="CC BY 2.0"
+  licenseUrl="https://creativecommons.org/licenses/by/2.0/"
+  changes="resized"
 />
 
-## Build First, Run Later
+## Building a circuit and running it
 
 ### The shape every SDK shares
 
 Every major quantum SDK (Qiskit, Cirq, PennyLane, and others) follows
 the same basic shape: construct a circuit object by appending gate
 instructions to it, then pass the finished circuit to a separate
-execution step. This isn't just stylistic. It's what allows a circuit
+execution step. That is what allows a circuit
 to be inspected, optimized (Compilation & Hybrid Algorithms' own
 <Term id="quantum-compilation-transpilation">transpilation</Term> lesson), or sent to different backends (a simulator today,
 real hardware tomorrow) without rewriting the circuit itself.
 
-### This platform's QuantumCircuit
+### The QuantumCircuit class
 
-```
+The code here is TypeScript that calls a small simulator written for this
+course. It isn't a package you can install, and its `QuantumCircuit` is a
+different class from the Qiskit one of the same name.
+
+```ts
 const circuit = new QuantumCircuit(2);
 circuit.h(0).cnot(0, 1);
 const state = runCircuit(circuit);
@@ -77,9 +85,7 @@ appends two `GateInstruction` objects (plain data: `{gate:"H",
 targets:[0]}` and `{gate:"CNOT",targets:[0,1]}`) to a list.
 `runCircuit(circuit)` is the separate execution step: it starts from
 $|00\rangle$ and dispatches each instruction to the same
-`applySingleQubitGate`/`applyCNOT` functions Quantum Gates & Circuits
-already used directly. No new gate physics, only a new way of
-organizing *when* that physics runs.
+`applySingleQubitGate` and `applyCNOT` functions the gate lessons used.
 
 ### Why this separation matters
 
@@ -88,46 +94,47 @@ circuit object can be executed multiple times (Qubit Readout Techniques'
 multi-shot statistics), inspected instruction-by-instruction before
 running (useful for debugging), or, in a real SDK, transformed by an
 optimizer before ever touching real hardware. None of this is possible
-if gates are applied immediately and irreversibly as each line of code
-runs.
+if each line applies its gate at once and keeps only the resulting state.
 
-## Structure, Not Physics
+One rewrite an optimizer can make uses the identity $HZH=X$. It sees three
+instructions in a row and swaps them for one before anything runs:
 
-No new physics enters here. `SINGLE_QUBIT_MATRICES` inside
-`circuitBuilder.ts` holds the same `PAULI_X`, `HADAMARD`, and the rest,
-imported from `gates.ts`. The content here is about *software structure*
-rather than physics, which is a fair description of most quantum
-programming work day to day: less deriving new matrices, more organizing
-gate sequences correctly.
+<CompilerPass />
 
-## An Identity, Assembled From Instructions
+## Is any of this new physics?
+
+No. The circuit layer's table of single-qubit matrices holds the same Pauli X,
+Hadamard and the rest that Quantum Gates & Circuits defined. What's new is the
+*software structure*, and most day-to-day quantum programming is like that:
+less deriving new matrices, more putting gate sequences in the right order.
+
+## Building HZH = X as a circuit
 
 **Build a circuit implementing $H\,Z\,H$ on a single qubit (a known
 identity: $HZH=X$), and confirm it flips $|0\rangle$ to $|1\rangle$.**
 
 <PredictBeforeReveal
-  question="Write circuit.h(0).z(0) and runCircuit executes the list front to back: H first, then Z. Written instead as one matrix multiplied onto |0⟩, which order does that product go in?"
+  question="Write circuit.h(0).z(0) and runCircuit executes the list front to back: H first, then Z. Written instead as one matrix multiplied onto $|0\rangle$, which order does that product go in?"
   options={[
-    { label: "Z·H: the last gate applied sits leftmost", value: "reversed" },
-    { label: "H·Z: same order as the code reads", value: "same" },
+    { label: "$Z\\cdot H$: the last gate applied sits leftmost", value: "reversed" },
+    { label: "$H\\cdot Z$: same order as the code reads", value: "same" },
     { label: "Either; matrix products commute for gates", value: "commute" },
   ]}
   correctValue="reversed"
-  explanation="A matrix acts on what sits to its right, so the gate applied first has to be written closest to the state: runCircuit's H-then-Z list is the product Z·H|0⟩, read right to left. Code order and matrix order run opposite to each other, which is why the instruction list is worth keeping as a list rather than collapsing it into one product in your head. (H and Z do not commute: H·Z|0⟩ is |0⟩'s image under Z, then H, which is |+⟩, while Z·H|0⟩ is |−⟩.)"
+  explanation="A matrix acts on what sits to its right, so the gate applied first has to be written closest to the state: runCircuit's $H$-then-Z list is the product $Z\cdot H|0\rangle$, read right to left. Code order and matrix order run opposite to each other, so keep thinking of the instructions as a list and reverse them only when you write the product. ($H$ and $Z$ do not commute: $H\cdot Z|0\rangle$ applies $Z$ first and then $H$, which gives $|+\rangle$, while $Z\cdot H|0\rangle$ is $|-\rangle$.)"
 />
 
-The three-instruction list this section's worked example builds,
-`circuit.h(0).z(0).h(0)`, happens to read the same forwards and
-backwards, which is why it is safe to eyeball. Most circuits are
-not palindromes, and the instruction list is what keeps the order
-unambiguous.
+`circuit.h(0).z(0).h(0)` happens to read the same forwards and backwards, so
+you can't get its order wrong. Most circuits aren't palindromes, and the
+instruction list is what keeps their order unambiguous.
 
-Here's that instruction list growing, one appended call at a time, as
-`circuit.h(0).z(0).h(0)` builds it. It is still just data, nothing
-executed yet:
+Here's the list growing one appended call at a time. It is still only data,
+with nothing executed:
 
 <CircuitDiagramExplorer
   sliderLabel="After calling"
+  code
+  zeroed
   frames={[
     {
       paramLabel: "circuit.h(0)",
@@ -153,31 +160,19 @@ executed yet:
   ]}
 />
 
-<PipelineDiagram
-  ariaLabel="This lesson's build-then-execute pipeline: build, add gates, execute, read amplitudes"
-  steps={[
-    { label: "Build", detail: "new QuantumCircuit(1)" },
-    { label: "Add gates", detail: "h(0).z(0).h(0)" },
-    { label: "Execute", detail: "runCircuit(circuit)" },
-    { label: "Read amplitudes", detail: "state.probabilities()" },
-  ]}
-/>
-
-```
+```ts
 const circuit = new QuantumCircuit(1);
 circuit.h(0).z(0).h(0);
 const state = runCircuit(circuit);
 ```
 
-This platform's test suite confirms `state.probabilities()` gives
-exactly `[0, 1]`. The circuit-as-data representation reproduces the
-matrix identity $HZH=X$ to full precision, because underneath,
-`runCircuit` does nothing more than apply $H$, then $Z$, then $H$ in
-sequence, the same three calls Quantum Gates & Circuits made directly.
+Running it, `state.probabilities()` gives `[0, 1]`, so the qubit is found in
+$|1\rangle$ every time. That is the matrix identity $HZH=X$, because
+underneath, `runCircuit` does nothing more than apply $H$, then $Z$, then $H$
+in sequence.
 
-The instruction list above is still just data. Here's what happens once
-`runCircuit` dispatches it: the real $|{\text{amplitude}}|^2$ at
-each qubit after every gate, not an interpolated guess:
+Step through what `runCircuit` does with the list, and watch the probability of
+each outcome after every gate:
 
 <CircuitStateStepper
   numQubits={1}
@@ -186,42 +181,28 @@ each qubit after every gate, not an interpolated guess:
     { gate: "Z", targets: [0] },
     { gate: "H", targets: [0] },
   ]}
-  markedIndex={1}
   ariaLabel="Stepping through H, Z, H on qubit 0, one gate at a time, with the resulting measurement-probability bars recomputed fresh after each step, ending on |1⟩"
 />
 
-The circuit builder below is the same tool Quantum Gates & Circuits
-used, so it works in terms of qubit wires rather than a bare
-`QuantumCircuit(1)` and always keeps at least two of them on the
-canvas. Build the same three-instruction list ($H$, $Z$, $H$) on
-qubit 0 and leave qubit 1 untouched: since gates act only on the wires
-they're applied to, an idle second qubit has no effect on qubit 0's
-evolution, so stepping through it reproduces the circuit above. Watch
-the state land on $|1\rangle$ after the final $H$, and you never have to
-take it on trust from someone else's code:
+You can build the same list yourself. The circuit builder has at least two
+wires, so put $H$, $Z$, $H$ on q0 and leave q1 alone; an idle second qubit has
+no effect on what happens to the first.
 
-<InteractiveSection title="Build HZH and confirm it matches X" description="Build H, Z, H on qubit 0 yourself, leaving qubit 1 idle. Step through each gate. Confirm q0 lands on |1⟩, exactly matching X|0⟩.">
+<InteractiveSection title="Build $HZH$ and confirm it matches X" description="The builder opens with a Bell pair loaded, so press Clear circuit first. Then place H, Z and H on q0, and step through them to see q0 end on $|1\rangle$, the same as $X|0\rangle$.">
   <LazyCircuitBuilder />
 </InteractiveSection>
 
-## Expecting a State Before You Run
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming `circuit.h(0)` immediately changes some quantum state.** It
 only appends an instruction to a list. No quantum state exists at all
 until `runCircuit` is called.
 </Callout>
 
-<Callout type="note">
-**Thinking this is a different kind of quantum computing.** It is the
-same physics: every instruction dispatches to Quantum Gates & Circuits'
-own functions. Only the software organization has changed:
-data-then-execute in place of immediate-execute.
-</Callout>
+## Practice questions
 
-## Practice Questions
-
-1. After calling `circuit.h(0).cnot(0,1)` but BEFORE calling
+1. After calling `circuit.h(0).cnot(0,1)` but before calling
    `runCircuit`, what (if anything) has happened to any quantum state?
    Then name two things that fact makes possible.
 
@@ -241,24 +222,24 @@ data-then-execute in place of immediate-execute.
    `runCircuit`, when execution begins, and it does not exist before
    that.
 
-   The wrong turn is a reading habit rather than a misunderstanding of
-   physics. Chained method calls that look like commands read as though
-   they are doing something to an object's state, and in most code they
-   would be. Here the object being mutated is the *instruction list*,
-   which is a description of a program, and a description of an H gate is
-   no more a quantum state than a recipe is a meal.
+   Chained calls like these look as though they change the state of
+   something, and in most code they would. Here the object being changed
+   is the *instruction list*, which is a description of a program, and a
+   description of an H gate is no more a quantum state than a recipe is a
+   meal.
 
-   The signature settles it. `runCircuit(circuit)` takes the circuit as
-   an argument and *returns* a `StateVector`. If the circuit were already
-   carrying a state, there would be nothing for that function to return
-   and no reason for it to accept the circuit as input.
+   You can also see it in the signature. `runCircuit(circuit)` takes the
+   circuit as an argument and *returns* a `StateVector`. If the circuit
+   were already carrying a state, there would be nothing for that function
+   to return and no reason for it to accept the circuit as input.
 
-   Two consequences follow directly, and they are the payoff of the whole
-   arrangement.
+   This has two consequences.
 
    The circuit is not consumed. Call `runCircuit` on the same object
-   twice and you get two independent state vectors, which is precisely
-   how multi-shot statistics are collected without rebuilding anything.
+   twice and you get two separate, identical state vectors. Hardware
+   leans on the same property, re-running one circuit once per shot to
+   collect statistics without rebuilding anything; in this simulator,
+   `sampleMeasurements` draws all the shots from a single state vector.
 
    And the circuit can be read. Print the list, inspect it
    instruction by instruction, or hand it to an optimizer, all before a
@@ -310,12 +291,11 @@ data-then-execute in place of immediate-execute.
    different one tomorrow. Immediate execution has already committed to
    one interpretation.
 
-   The single sentence version: immediate execution is a destructive
-   fold, collapsing the program into its effect, while the instruction
-   list keeps the program itself, and a compiler is a function from
-   programs to programs.
+   In short, immediate execution collapses the program into its effect,
+   while the instruction list keeps the program itself, and a compiler is
+   a function from programs to programs.
 
-   Two wrong turns.
+   Two mistakes are common.
 
    The first is "you could optimize by reading ahead in the source code
    instead." That is not an alternative to this design, it *is* this
@@ -350,11 +330,11 @@ data-then-execute in place of immediate-execute.
    a CNOT instruction, gate name `"CNOT"`, whose targets list holds two
    entries in a fixed order: the control, 0, first, then the target, 1.
 
-   Verbatim from the engine, `circuit.instructions` is
+   Printed out, `circuit.instructions` is
 
    `[{"gate":"X","targets":[0]},{"gate":"H","targets":[1]},{"gate":"CNOT","targets":[0,1]}]`.
 
-   Three details in that structure are worth noticing.
+   Three details in that structure matter.
 
    **Order matters and is preserved.** The list is the program, and
    `runCircuit` walks it front to back. Nothing sorts or reorders it.
@@ -365,11 +345,10 @@ data-then-execute in place of immediate-execute.
    object.
 
    **`targets` is positional, not a set.** `[0,1]` means control 0,
-   target 1. Swapping them to `[1,0]` is a genuinely different gate, so
+   target 1. Swapping them to `[1,0]` is a different gate, so
    the ordering carries meaning that a set would lose.
 
-   Now the part worth more than the transcription. Run this circuit and
-   the probabilities come back as $[0,\ 0,\ 0.5,\ 0.5]$: the outcomes
+   Now run it. The probabilities come back as $[0,\ 0,\ 0.5,\ 0.5]$: the outcomes
    $|10\rangle$ and $|11\rangle$, equally likely. **That is a product
    state, not an entangled one, despite the circuit containing a CNOT.**
 
@@ -382,15 +361,14 @@ data-then-execute in place of immediate-execute.
 
    A CNOT only entangles when its control is itself in superposition,
    which is why the Bell circuit puts the H on the *control* and this one
-   puts it on the target. Being able to see that from the instruction
-   list, before running anything, is exactly the kind of reasoning
-   keeping the circuit as data is for.
+   puts it on the target. You can see this from the instruction list
+   before running anything, which is one good use for keeping the circuit
+   as data.
 
    </details>
 
 4. Explain why `runCircuit`'s implementation needs no new gate-physics
-   code beyond what Quantum Gates & Circuits' `gates.ts` already
-   provides.
+   code beyond the gate functions the gate lessons used.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -403,47 +381,42 @@ data-then-execute in place of immediate-execute.
    function to call. A single-qubit instruction looks its matrix up in
    `SINGLE_QUBIT_MATRICES`, a table whose entries are literally
    `PAULI_X`, `PAULI_Y`, `PAULI_Z`, `HADAMARD`, `S_GATE` and `T_GATE`
-   imported from `gates.ts`, and hands it to `applySingleQubitGate`. A
+   imported from the gate library, and hands it to `applySingleQubitGate`. A
    parametrized instruction calls `rotationX`, `rotationY`, `rotationZ`
    or `phaseGate` to build its matrix and then the same applier. A
    two-qubit instruction calls `applyCNOT`, `applyCZ` or `applySwap`.
-   Every one of those was written and tested before this lesson existed.
+   All of those were already written and tested in the gate library.
 
-   The reason this is possible at all is that the circuit-as-data layer
-   changes *when* gate application happens and *how it is described*, not
-   *what it is*. Those are orthogonal concerns, and the separation is the
-   lesson's actual content: physics in `gates.ts`, software structure in
-   `circuitBuilder.ts`.
+   This works because the circuit-as-data layer changes *when* gate
+   application happens and *how it is described*, not *what it is*. The
+   physics stays in the gate library and the software structure lives in
+   the circuit builder.
 
-   The evidence is in the numbers. Building $H$, $Z$, $H$ as an
-   instruction list and running it returns probabilities
-   $[0,\ 1.0000000000000004]$, which is the identity $HZH=X$ reproduced
-   to floating-point precision, and is bit-for-bit what applying the same
-   three matrices by hand gives. If the new layer had reimplemented
-   anything, there would be some possibility of it disagreeing. There
-   isn't, because there is nothing to disagree with.
+   So building $H$, $Z$, $H$ as an instruction list and running it gives
+   $[0,\ 1]$, the same as applying the three matrices by hand. The list
+   has no second copy of a gate that could disagree with the first.
 
    Two practical consequences.
 
-   A bug fixed in `gates.ts` is fixed for every circuit ever built,
-   because there is only one implementation of each gate in the codebase.
+   A bug fixed in a gate's matrix is fixed for every circuit ever built, because there is only one implementation of each gate.
 
-   And a bug in the circuit layer cannot silently produce wrong physics.
-   It can dispatch to the wrong gate, target the wrong qubit, or lose an
-   instruction, and all of those are loud, structural failures. It cannot
-   quietly return an almost-right amplitude, because it never computes an
-   amplitude.
+   And the circuit layer has no gate arithmetic of its own to get wrong,
+   because it never computes a gate's action itself. It can still dispatch
+   to the wrong gate, target the wrong qubit, or lose an instruction, and
+   none of those has to raise an error: each can quietly return the
+   correct state for a different circuit. Those are the bugs to test for,
+   by comparing runs against states worked out by hand.
 
-   One instruction is the exception, and it is instructive. `MEASURE`
+   `MEASURE` is the exception. It
    does not touch the state vector at all: it is a diagram and notation
    marker recording "read this wire here." It is the one entry in the
    instruction vocabulary with no gate physics behind it, precisely
-   because it is not a gate.
+   because it is not a gate. A real measurement partway through a circuit
+   does change the state, collapsing it according to the outcome. This
+   simulator skips that step, so it is only faithful when every
+   measurement comes at the end.
 
-   The wrong turn is expecting a new abstraction layer to bring its own
-   approximations, so that a "circuit simulator" is a distinct and
-   presumably less exact thing than applying matrices directly. Here it
-   is the same code path with a list in front of it.
+   You might expect a "circuit simulator" to be a separate and less exact thing than applying matrices directly. Here it is the same code path with a list in front of it.
 
    </details>
 
@@ -454,17 +427,5 @@ data-then-execute in place of immediate-execute.
 - Real quantum SDKs build a circuit as data (a list of gate
   instructions) before executing it, a "build first, run later"
   pattern.
-- This platform's `QuantumCircuit`/`runCircuit` implement this
-  pattern, dispatching every instruction to the same gate functions
-  Quantum Gates & Circuits already built and tested.
-- This is a software-structure lesson, not new physics: the same
-  content as this platform's matrix-heavy courses, organized
-  differently.
-
-## How Real SDKs Do the Same Thing
-
-<NextDiscovery>
-[Quantum SDKs Overview](/lessons/quantum-software/programming-quantum-computers/quantum-sdks-overview) surveys how real-world SDKs
-extend this basic pattern with additional structure: registers,
-backends, transpilation.
-</NextDiscovery>
+- The `QuantumCircuit` and `runCircuit` pair implements this pattern, dispatching every instruction to the same gate functions
+  the gate lessons used.

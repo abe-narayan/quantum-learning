@@ -20,7 +20,7 @@ export const amplitudeDampingTraceCheck: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For the amplitude damping channel with γ=0.4, K₀†K₀ has (1,1) entry (1-γ) and K₁†K₁ has (1,1) entry γ. What is their sum?",
+    prompt: "For the amplitude damping channel with $\\gamma = 0.4$, $K_{0}^{\\dagger} K_{0}$ has (1,1) entry $(1-\\gamma)$ and $K_{1}^{\\dagger} K_{1}$ has (1,1) entry $\\gamma$. What is their sum?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -28,24 +28,24 @@ export const amplitudeDampingTraceCheck: NumericProblem = {
     value,
     tolerance: 0.001,
     nearMisses: [
-      { value: 0.4, tolerance: 0.005, feedback: "0.4 is γ on its own, the second term only. The completeness condition sums the contributions of both Kraus operators." },
-      { value: 0.6, tolerance: 0.005, feedback: "0.6 is 1−γ on its own, the first term only. The second Kraus operator still contributes to the same entry." },
+      { value: 0.4, tolerance: 0.005, feedback: "0.4 is $\\gamma$ on its own, the second term only. The completeness condition sums the contributions of both Kraus operators." },
+      { value: 0.6, tolerance: 0.005, feedback: "0.6 is $1-\\gamma$ on its own, the first term only. The second Kraus operator still contributes to the same entry." },
       { value: 0, tolerance: 0.005, feedback: "0 would come from subtracting the two terms. Completeness is a sum over Kraus operators, and it has to land on the identity for the channel to preserve trace." },
     ],
-    incorrectFeedback: "If your sum depends on γ, revisit the algebra: the γ pieces cancel when the two entries are added. That cancellation is the trace-preservation property itself, and it holds for every γ.",
+    incorrectFeedback: "If your sum depends on $\\gamma$, revisit the algebra: the $\\gamma$ pieces cancel when the two entries are added. That cancellation is the trace-preservation property itself, and it holds for every $\\gamma$.",
   },
   hints: [
-    { text: "Before plugging in γ, look at the two entries you are adding as algebra. Trace preservation constrains what their sum can be, for any value of γ." },
-    { text: "The two entries are one-minus-γ and γ itself. Add them and watch the γ terms cancel." },
-    { text: "After the cancellation nothing γ-dependent survives. Evaluate what remains; plugging γ=0.4 into each piece first gives the same total." },
+    { text: "Before plugging in $\\gamma$, look at the two entries you are adding as algebra. Trace preservation constrains what their sum can be, for any value of $\\gamma$." },
+    { text: "The two entries are one-minus-$\\gamma$ and $\\gamma$ itself. Add them and watch the $\\gamma$ terms cancel." },
+    { text: "After the cancellation nothing $\\gamma$-dependent survives. Evaluate what remains; plugging $\\gamma = 0.4$ into each piece first gives the same total." },
   ],
   solution: {
     steps: [{ description: "(1-0.4)+0.4 = 0.6+0.4 = 1.0, confirming the (1,1) entry of the trace-preservation identity." }],
     finalAnswer: "1.0",
   },
   explanation: {
-    correctIdea: "This is one entry of the full trace-preservation check isTracePreserving performs across the whole matrix, computed here by hand for a specific entry.",
-    whyCorrect: "(1-γ)+γ=1 algebraically for any γ, confirmed here for γ=0.4 specifically.",
+    correctIdea: "This is one entry of the full trace-preservation check, which has to hold across the whole matrix, computed here by hand for a specific entry.",
+    whyCorrect: "$(1-\\gamma)+\\gamma = 1$ algebraically for any $\\gamma$, confirmed here for $\\gamma = 0.4$ specifically.",
     whyWrong: ["A result other than 1.0 would indicate the channel is not trace-preserving at this entry, contradicting the lesson's worked example."],
   },
 };

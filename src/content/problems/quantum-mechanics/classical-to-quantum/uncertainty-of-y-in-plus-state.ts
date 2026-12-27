@@ -22,16 +22,16 @@ export const uncertaintyOfYInPlusState: NumericProblem = {
     type: "numeric",
     value: 1,
     tolerance: 0.01,
-    incorrectFeedback: "Find ⟨Y⟩ and ⟨Y²⟩ separately, recalling that every Pauli operator squares to the identity. If you answered zero, you treated |+⟩ as an eigenstate of Y; it is an eigenstate of X, which is a different operator.",
+    incorrectFeedback: "Find $\\langle Y\\rangle$ and $\\langle Y^{2}\\rangle$ separately, recalling that every Pauli operator squares to the identity. If you answered zero, you treated $|+\\rangle$ as an eigenstate of $Y$; it is an eigenstate of X, which is a different operator.",
     nearMisses: [
-      { value: 0, feedback: "Zero uncertainty means the state is an eigenstate of Y. |+⟩ is an eigenstate of X; measuring Y on it gives ±1 with equal probability." },
-      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "Check the variance: ⟨Y²⟩ = 1 because Y² = I, and ⟨Y⟩ = 0, so the variance is 1 and its square root is 1 too." },
+      { value: 0, feedback: "Zero uncertainty means the state is an eigenstate of Y. $|+\\rangle$ is an eigenstate of X; measuring Y on it gives ±1 with equal probability." },
+      { value: Math.SQRT1_2, tolerance: 0.01, feedback: "$1/\\sqrt{2}$ would need a variance of 1/2. Here $\\langle Y^{2}\\rangle = 1$ because $Y^{2} = I$, and $\\langle Y\\rangle = 0$, so the variance is 1 and $\\Delta Y = 1$." },
     ],
   },
   hints: [
-    { text: "Uncertainty needs two ingredients, ⟨Y⟩ and ⟨Y²⟩, and one of them comes free: every Pauli operator squares to the identity. Start there." },
-    { text: "Since Y² = I, its expectation is fixed regardless of the state. The real work is ⟨Y⟩ = ⟨+|Y|+⟩: write out Y|+⟩ and watch the imaginary terms cancel." },
-    { text: "With ⟨Y⟩ vanishing, the variance is just ⟨Y²⟩. Take the square root to get ΔY." },
+    { text: "Uncertainty needs two ingredients, $\\langle Y\\rangle$ and $\\langle Y^{2}\\rangle$, and one of them comes free: every Pauli operator squares to the identity. Start there." },
+    { text: "Since $Y^{2} = I$, its expectation is fixed regardless of the state. The real work is $\\langle Y\\rangle = \\langle +|Y|+\\rangle$: write out $Y|+\\rangle$ and watch the imaginary terms cancel." },
+    { text: "With $\\langle Y\\rangle$ vanishing, the variance is just $\\langle Y^{2}\\rangle$. Take the square root to get $\\Delta Y$." },
   ],
   solution: {
     steps: [
@@ -42,8 +42,8 @@ export const uncertaintyOfYInPlusState: NumericProblem = {
     finalAnswer: "$\\Delta Y = 1$",
   },
   explanation: {
-    correctIdea: "|+⟩ is an eigenstate of X, not Y or Z, so both Y and Z have maximal uncertainty (1) in this state.",
-    whyCorrect: "⟨Y⟩=0 and ⟨Y²⟩=1 give Var(Y)=1 directly.",
-    whyWrong: ["Assuming ΔY=0 confuses |+⟩ (an eigenstate of X) with an eigenstate of Y, which it isn't."],
+    correctIdea: "$|+\\rangle$ is an eigenstate of X, not Y or Z, so both Y and Z have maximal uncertainty (1) in this state.",
+    whyCorrect: "$\\langle Y\\rangle = 0$ and $\\langle Y^{2}\\rangle = 1$ give $\\operatorname{Var}(Y) = 1$ directly.",
+    whyWrong: ["Assuming $\\Delta Y = 0$ confuses $|+\\rangle$ (an eigenstate of X) with an eigenstate of $Y$, which it isn't."],
   },
 };

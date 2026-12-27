@@ -3,6 +3,9 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-amplitude-explorer/LazyComplexAmplitudeExplorer";
 import { Complex } from "@/lib/quantum/complex";
 import { classicalSumProbability, interferenceProbability } from "@/lib/quantum/amplitude";
+import { Figure } from "@/components/figure/Figure";
+import { AmplitudeSums } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors"
@@ -14,8 +17,8 @@ export const amp2 = new Complex(-Math.SQRT1_2, 0);
 export const interferenceBars = [
   { label: "|α₁|²", value: amp1.magnitudeSquared() },
   { label: "|α₂|²", value: amp2.magnitudeSquared() },
-  { label: "sum of separate P's", value: classicalSumProbability(amp1, amp2) },
-  { label: "|α₁+α₂|² (actual)", value: interferenceProbability(amp1, amp2), highlight: true },
+  { label: "|α₁|² + |α₂|²", value: classicalSumProbability(amp1, amp2) },
+  { label: "|α₁ + α₂|²", value: interferenceProbability(amp1, amp2), highlight: true },
 ];
 
 export const lessonMeta = {
@@ -42,31 +45,23 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="A set has no addition">
-A qubit's state lives in ℂ². That is not a convenience of notation: the choice of mathematical object is the whole reason superposition can exist, and nothing like it is available to a classical bit.
+Take two amplitudes, $\alpha_1=\frac{1}{\sqrt2}$ and $\alpha_2=-\frac{1}{\sqrt2}$. On its own, each would give probability $\frac12$. Add them before squaring and you get $0$. Amplitudes can cancel like this because a qubit's state is a vector in $\mathbb{C}^2$, and vectors add.
 </LessonHook>
 
-## Why a vector, and not something else
+## Why is a qubit state a vector?
 
-Everything so far has treated $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$
-almost like a definition handed down from nowhere. It's time to ask a
-sharper question: *why* is a qubit's state a vector at all, and what
-physical fact is encoded in that choice? The answer is also the reason
-superposition is possible in the first place, and it has no classical
-counterpart.
-
-## The state space a classical bit does not have
-
-A classical bit's state space is the *set* $\{0, 1\}$. Sets don't come
-with addition: "0 + 1" isn't a classical bit state, it's meaningless. A
-qubit's state space, by contrast, is a <Term id="vector-space">vector space</Term>: $\mathbb{C}^2$,
+So far $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$ may have looked like a
+definition handed down from nowhere. Writing it that way says the state is a
+*vector*. A classical bit's state space is only the *set* $\{0, 1\}$, and sets
+don't come with addition: "0 + 1" isn't a classical bit state, it's
+meaningless. A qubit's state space is a <Term id="vector-space">vector space</Term>, $\mathbb{C}^2$,
 the set of pairs of complex numbers, which *does* come with addition and
-scalar multiplication built in. That structural difference, set versus
-vector space, is the entire reason a qubit can be "part $|0\rangle$, part
-$|1\rangle$" while a classical bit cannot be "part 0, part 1." Superposition
-isn't a strange add-on; it's a direct consequence of which kind of
-mathematical object we chose to represent the state.
+scalar multiplication built in. That difference is what lets a qubit be
+"part $|0\rangle$, part $|1\rangle$" while a classical bit cannot be "part 0,
+part 1." Superposition follows directly from which kind of mathematical
+object represents the state.
 
-## The postulate, and counting what is left
+## The state-space postulate and parameter counting
 
 ### The state-space postulate
 
@@ -93,15 +88,13 @@ parameters:
 - Normalization, $a_1^2+a_2^2+b_1^2+b_2^2=1$, is **one** real equation,
   removing one degree of freedom: **3** remain.
 - Multiplying the *entire* state by $e^{i\gamma}$ for any real $\gamma$
-  changes none of its physical predictions. The next lesson uses that fact
-  to build the sphere, and Global Phase vs. Relative Phase later in this
-  course proves it. That's **one more** real parameter ($\gamma$) that
+  changes none of its physical predictions. [The Bloch Sphere](/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere) uses that fact
+  to build the sphere, and [Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) proves it. That's **one more** real parameter ($\gamma$) that
   carries no physical information: **2** remain.
 
-Two real numbers. That's not a coincidence: it's exactly the count you
-need to specify a point on the surface of a sphere (two angles, like
-latitude and longitude on Earth). That sphere is the subject of the next
-lesson.
+Two real numbers is what you need to specify a point on the surface of a
+sphere (two angles, like latitude and longitude on Earth), and that is no
+coincidence.
 
 ### Superposition and interference
 
@@ -111,7 +104,7 @@ probability cannot do. Compare two ways of "not knowing" a bit:
 
 **Classical mixture.** A bit that's 0 with probability $p$ and 1 with
 probability $1-p$: the probabilities themselves add,
-$P(\text{0 or 1}) = p + (1-p) = 1$, and that's the whole story.
+$P(\text{0 or 1}) = p + (1-p) = 1$, and that is all there is to it.
 
 **Quantum superposition.** A qubit $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$:
 the *amplitudes* add (when combined with other amplitudes later, e.g.
@@ -121,48 +114,85 @@ $|\alpha+\beta|^2 \neq |\alpha|^2+|\beta|^2$ in general, quantum
 combinations can produce probabilities that are *larger* than either part
 alone (constructive interference) or *exactly zero* even when both parts
 are individually nonzero (destructive interference). This gap between
-"add probabilities" and "add amplitudes" is where every advantage quantum
-algorithms will eventually exploit comes from.
+"add probabilities" and "add amplitudes" is where the interference that quantum
+algorithms exploit comes from.
 
-A concrete case makes the gap impossible to miss: two amplitudes,
-$\alpha_1=\frac{1}{\sqrt2}$ and $\alpha_2=-\frac{1}{\sqrt2}$, each on
-their own would give probability $\frac12$.
+For two amplitudes, the square of the sum is the sum of the squares plus one
+more term:
+
+<LabeledEquation labels={[
+  { term: "t-amp-squares", symbol: "|α₁|² + |α₂|²", text: "all that adding probabilities gives", narrow: "probabilities added", side: "above" },
+  { term: "t-amp-cross", symbol: "2 Re(α₁*α₂)", text: "the interference term", narrow: "interference", side: "below" },
+]}>
+
+$$
+\begin{aligned}
+|\alpha_1+\alpha_2|^2 = {} & \term{t-amp-squares}{|\alpha_1|^2+|\alpha_2|^2} \\
+& {}+ \term{t-amp-cross}{2\operatorname{Re}(\alpha_1^*\alpha_2)}
+\end{aligned}
+$$
+
+</LabeledEquation>
+
+Go back to $\alpha_1=\frac{1}{\sqrt2}$ and $\alpha_2=-\frac{1}{\sqrt2}$,
+each of which would give probability $\frac12$, or 50%, on its own.
+
+<Figure caption="The two amplitudes on their own, the two probabilities added, and the two amplitudes added before squaring, which leaves nothing.">
+  <BarChart
+    xName="amplitudes, squared and added"
+    yName="probability"
+    percent
+    bars={interferenceBars}
+    maxValue={1}
+    ariaLabel="Four bars. Each amplitude on its own carries probability 50%, and adding those two probabilities the classical way gives 100%. Adding the amplitudes first and squaring afterwards, the way quantum mechanics requires, gives 0%: the fourth bar has no height at all."
+  />
+</Figure>
+
+Adding the probabilities the classical way predicts 1, or 100%. Quantum mechanics
+adds the *amplitudes* first, $\alpha_1+\alpha_2=0$, and squares afterwards,
+which gives 0: complete destructive interference. Classical probability has
+no analogue of this.
+
+One caveat: $|\alpha_1+\alpha_2|^2$ is not yet a probability. With equal
+signs it comes to $2$, and the simulator further down will show that as
+2.00. A physical operation that brings two amplitudes together also scales
+them. The Hadamard gate, for one, gives
+$(\alpha_1+\alpha_2)/\sqrt2$, so the probability you would measure there is
+half of $|\alpha_1+\alpha_2|^2$: $0$ for opposite signs, $1$ for equal
+ones.
+
+The same adding and canceling shows up in the laboratory. Akira Tonomura's
+group sent electrons one at a time past a fine charged filament, an electron
+biprism, which splits each electron's wave onto two paths as two slits would.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Double-slit_experiment_results_Tonomura_2.jpg"
+  src="/images/photos/double-slit-experiment-results-tonomura-2.webp"
+  width={500}
+  height={1450}
   alt="Five panels showing an interference pattern building up from individual electron detections: 11, 200, 6000, 40000, then 140000 electrons"
-  caption="Real data, not a simulation: single electrons fired one at a time in Akira Tonomura's double-slit experiment land as individual dots, yet after enough of them accumulate, they build up the same interference fringes this lesson derives from adding amplitudes before squaring."
+  caption="Tonomura's two-path electron experiment, with 11, 200, 6000, 40&nbsp;000 and 140&nbsp;000 electrons from top to bottom. Each electron lands as one dot, and together the dots build up interference fringes, the pattern that adding amplitudes before squaring predicts."
+  title="Double-slit experiment results"
   credit="Dr. Akira Tonomura, via Wikimedia Commons user Belsazar"
   creditUrl="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tonomura_2.jpg"
   license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
 />
 
-<BarChart
-  bars={interferenceBars}
-  maxValue={1}
-  ariaLabel="Four bars. Each amplitude on its own carries probability 0.5, and adding those two probabilities the classical way gives 1. Adding the amplitudes first and squaring afterwards, the way quantum mechanics requires, gives 0: the fourth bar has no height at all."
-/>
+## What the vector-space description predicts
 
-Classical probability-addition would predict a combined probability of 1.
-The actual quantum answer, squaring the *summed amplitude*
-$\alpha_1+\alpha_2=0$ first, is exactly 0: complete destructive
-interference. Nothing like this has a classical-probability analogue.
-
-## What choosing this state space commits you to
-
-Treating $\mathbb{C}^2$ as the state space is a physical claim, not just a
-notational convenience. It says nature allows combinations a classical
+Treating $\mathbb{C}^2$ as the state space is a physical claim. It says nature allows combinations a classical
 description cannot represent, and it predicts measurable interference
 effects. Every one of those predictions has survived experimental test,
 which is the only reason to keep the formalism.
 
-## A phase somewhere between the two extremes
+## Interference at a 90° relative phase
 
-The bar chart above computed one specific case, a 180° relative phase,
-where interference is total. What about a phase in between?
+The bar chart above is the 180° case, where the two amplitudes cancel
+completely. What about a phase in between?
 
 <PredictBeforeReveal
-  question="Same two amplitude sizes, |α₁| = |α₂| = 1/√2, but now give α₂ a relative phase of 90° instead of 180°: α₁ = 1/√2 and α₂ = i/√2. What is |α₁+α₂|²?"
+  question="Same two amplitude sizes, $|\alpha_1| = |\alpha_2| = 1/\sqrt2$, but now give $\alpha_2$ a relative phase of $90°$ instead of $180°$: $\alpha_1 = 1/\sqrt2$ and $\alpha_2 = i/\sqrt2$. What is $|\alpha_1+\alpha_2|^2$?"
   options={[
     { label: "0 (still fully destructive)", value: "0" },
     { label: "0.5", value: "0.5" },
@@ -170,17 +200,19 @@ where interference is total. What about a phase in between?
     { label: "2", value: "2" },
   ]}
   correctValue="1"
-  explanation="α₁+α₂ = 1/√2 + i/√2, so |α₁+α₂|² = |1/√2|² + |i/√2|² + 2Re((1/√2)·conj(i/√2)) = 0.5 + 0.5 + 2Re(-i/2) = 1 + 0 = 1. The cross term 2Re(α₁*α₂) is proportional to the cosine of the relative phase, and cos 90° = 0, so it drops out completely at this one angle and the quantum answer happens to land on the classical value of 1 by coincidence. Nudge the phase away from 90° in either direction and the two answers separate again."
+  explanation="$\alpha_1+\alpha_2 = 1/\sqrt2 + i/\sqrt2$, so $|\alpha_1+\alpha_2|^2 = |1/\sqrt2|^2 + |i/\sqrt2|^2 + 2\operatorname{Re}\big((1/\sqrt2)^*(i/\sqrt2)\big) = 0.5 + 0.5 + 2\operatorname{Re}(i/2) = 1 + 0 = 1$. The cross term $2\operatorname{Re}(\alpha_1^*\alpha_2)$ is proportional to the cosine of the relative phase, and $\cos 90° = 0$, so it drops out completely at this one angle and the quantum answer happens to land on the classical value of 1 by coincidence. Nudge the phase away from $90°$ in either direction and the two answers separate again."
 />
 
-Reproduce both cases yourself, live, instead of only reading precomputed
-numbers.
-
-<InteractiveSection title="Make interference happen yourself" description="Switch to Two Amplitudes (α, β) mode. Set α's magnitude to about 0.71 (≈√½) so both amplitudes start out equal-sized, then drag the relative-phase slider to 180°. Read the Quantum |α+β|² bar and the Classical |α|²+|β|² bar there, the same two bars compared above, now produced live from sliders instead of only computed once. Then drag the slider back to 90° and see whether the two bars meet where you expected them to.">
+<InteractiveSection title="Make interference happen yourself" description="Choose Two. Set $\alpha$'s magnitude to about 0.71 $( \approx \sqrt{\tfrac12})$ so both amplitudes start out equal-sized, then drag the relative-phase slider to 180°. Read the Quantum $|\alpha +\beta|^2$ bar and the Classical $|\alpha|^2+|\beta|^2$ bar there, the same two quantities compared above. Then drag the slider back to 90° and see whether the two bars meet where you expected them to.">
   <LazyComplexAmplitudeExplorer />
 </InteractiveSection>
 
-## Testing one candidate state
+Drawn as arrows, the two amplitudes add tip to tail, and the answer depends on
+the angle between them.
+
+<AmplitudeSums />
+
+## Example: checking normalization
 
 **Is $|\psi\rangle = \frac{1}{2}|0\rangle + \frac{\sqrt3}{2}i\,|1\rangle$ a valid quantum state?**
 
@@ -197,7 +229,11 @@ the *moduli squared* need to sum to 1.
 and $\beta$ is known to be a positive real number. Find $\beta$.
 
 $$
-\left(\frac35\right)^2 + \beta^2 = 1 \;\Longrightarrow\; \beta^2 = 1-\frac{9}{25}=\frac{16}{25} \;\Longrightarrow\; \beta = \frac45
+\begin{gathered}
+\left(\frac35\right)^2 + \beta^2 = 1 \\
+\Longrightarrow\; \beta^2 = 1-\frac{9}{25}=\frac{16}{25} \\
+\Longrightarrow\; \beta = \frac45
+\end{gathered}
 $$
 
 (We took the positive root because we were told $\beta>0$; in general,
@@ -209,19 +245,19 @@ normalization alone only pins down $|\beta|$, not $\beta$'s phase.)
 **Thinking superposition means "randomly 0 or 1, we just don't know
 which."** That describes a classical mixture, which behaves differently in
 a way you can test: it can never produce interference. A qubit in
-superposition has no definite pre-existing value, which is a physical
-claim rather than an admission of ignorance (Lesson 1's callout makes the
+superposition has no definite pre-existing value on the standard reading,
+which is a physical claim rather than an admission of ignorance (the coin analogy in What Is a Qubit? makes the
 same distinction).
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting normalization after combining states.** If you add two
 already-normalized states, $|\psi\rangle+|\phi\rangle$ is almost never
 itself normalized. You generally need to renormalize (divide by the norm
 of the sum) before treating it as a physical state.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Is $|\psi\rangle = \frac{1}{\sqrt3}|0\rangle + \frac{1}{\sqrt3}|1\rangle$ a
    valid quantum state? If not, what would fix it?
@@ -242,7 +278,10 @@ of the sum) before treating it as a physical state.
    $\sqrt{2/3}$, so
 
    $$
-   |\psi'\rangle = \frac{1}{\sqrt{2/3}}\left(\tfrac{1}{\sqrt3}|0\rangle + \tfrac{1}{\sqrt3}|1\rangle\right) = \tfrac{1}{\sqrt2}|0\rangle + \tfrac{1}{\sqrt2}|1\rangle = |+\rangle.
+   \begin{aligned}
+   |\psi'\rangle &= \frac{1}{\sqrt{2/3}}\left(\tfrac{1}{\sqrt3}|0\rangle + \tfrac{1}{\sqrt3}|1\rangle\right) \\
+   &= \tfrac{1}{\sqrt2}|0\rangle + \tfrac{1}{\sqrt2}|1\rangle = |+\rangle.
+   \end{aligned}
    $$
 
    Rescaling is always available, and it never changes which *direction* the
@@ -279,44 +318,32 @@ of the sum) before treating it as a physical state.
    The wrong move is reading $|\alpha| = |\beta|$ as $\alpha = \beta$. The
    bars are moduli, and a modulus throws away the sign and the phase, so the
    condition says only "the two arrows are the same length", never "the two
-   arrows point the same way". That gap is exactly what separates $|+\rangle$
+   arrows point the same way". That gap is what separates $|+\rangle$
    from $|-\rangle$: identical measurement statistics in the computational
-   basis, genuinely different states, and the next lesson is about how to tell
+   basis, different states, and [Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) is about how to tell
    them apart.
 
    </details>
 
-3. Suppose two amplitudes $\alpha_1 = \frac{1}{\sqrt2}$ and
-   $\alpha_2 = -\frac{1}{\sqrt2}$ would each individually give probability
-   $\frac12$. What is $|\alpha_1+\alpha_2|^2$? What does this illustrate?
+3. Keep $|\alpha_1| = |\alpha_2| = \frac{1}{\sqrt2}$ and make the relative
+   phase $120°$. What is $|\alpha_1+\alpha_2|^2$, and how does it compare with
+   adding the two probabilities?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Zero.
+   It is $\tfrac12$, half of what adding the probabilities gives.
+
+   The cross term is $2\operatorname{Re}(\alpha_1^*\alpha_2)$, which for these
+   sizes equals the cosine of the relative phase. So
 
    $$
-   \alpha_1 + \alpha_2 = \tfrac{1}{\sqrt2} - \tfrac{1}{\sqrt2} = 0, \qquad |\alpha_1+\alpha_2|^2 = 0.
+   |\alpha_1+\alpha_2|^2 = \tfrac12 + \tfrac12 + \cos 120° = 1 - \tfrac12 = \tfrac12,
    $$
 
-   This is total destructive interference, and the point is the contrast with
-   what classical probability would have said. Adding the two *probabilities*
-   gives $\tfrac12 + \tfrac12 = 1$: certainty. Adding the two *amplitudes*
-   first and squaring afterwards gives 0: impossibility. The same two
-   contributions, and the two rules disagree as violently as it is possible to
-   disagree.
-
-   The order of operations is the whole content. Amplitudes add, then you
-   square. $|\alpha_1+\alpha_2|^2 \neq |\alpha_1|^2 + |\alpha_2|^2$ in general,
-   because squaring a sum produces a cross term
-   $2\operatorname{Re}(\alpha_1^*\alpha_2)$ that has no classical counterpart.
-   Here that cross term is $-1$, which cancels the $\tfrac12 + \tfrac12$
-   exactly.
-
-   Notice what did *not* matter: both amplitudes have modulus
-   $\tfrac{1}{\sqrt2}$, so on their own they are indistinguishable. Only the
-   relative minus sign, invisible to either one alone, produced the
-   cancellation.
+   against $\tfrac12 + \tfrac12 = 1$ for the probabilities. This is
+   destructive interference, only partial: it becomes complete at $180°$,
+   where the cross term is $-1$.
 
    </details>
 
@@ -337,19 +364,19 @@ of the sum) before treating it as a physical state.
    is not false for a classical bit; it is not even well formed. A qubit's
    state space is $\mathbb{C}^2$, which comes with both operations built in, so
    $\alpha|0\rangle + \beta|1\rangle$ is automatically another element of the
-   same space. Superposition is not an extra postulate bolted on afterwards.
-   It is what you get for free the moment you choose a vector space.
+   same space. Superposition needs no extra postulate, because choosing a
+   vector space already gives it to you.
 
-   The objection worth answering, because it is the one most readers reach
-   for: a classical bit *can* be described by a probability distribution, "70%
-   chance of 0, 30% chance of 1", and that looks like a mixture of the two.
+   You might object that a classical bit *can* be described by a probability
+   distribution, "70% chance of 0, 30% chance of 1", and that looks like a
+   mixture of the two.
    The difference is which numbers are allowed to combine. A distribution
    combines probabilities, which are non-negative and sum to 1, so nothing can
    ever cancel; the most two contributions can do is share the total. A
    superposition combines amplitudes, which are complex, so two nonzero
-   contributions can add to exactly zero, as question 3 just did. That
-   cancellation is measurable, it has no representation as a distribution over
-   $\{0,1\}$, and it is what the vector-space structure buys.
+   contributions can add to exactly zero, as the two amplitudes at the top of
+   this lesson did. That cancellation is measurable, it has no representation as a distribution over
+   $\{0,1\}$, and it comes from the vector-space structure.
 
    </details>
 
@@ -366,11 +393,3 @@ of the sum) before treating it as a physical state.
   of freedom.
 - Amplitudes add before squaring, which is what makes quantum interference
   possible. Probabilities alone could never do this.
-
-## Turning two parameters into two angles
-
-<NextDiscovery>
-Up next, [The Bloch Sphere](/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere) turns those two real parameters into
-concrete angles $\theta$ and $\varphi$, and the abstract vector space of
-this lesson turns into an actual picture you can rotate.
-</NextDiscovery>

@@ -1,12 +1,12 @@
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
-import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { pureStateDensityMatrix } from "@/lib/quantum/densityMatrix";
+import { pureStateDensityMatrix, purity } from "@/lib/quantum/densityMatrix";
 import { reducedDensityMatrixQubit0, reducedDensityMatrixQubit1 } from "@/lib/quantum/partialTrace";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
-import { PartialTraceHighlight } from "@/components/visualizations/PartialTraceHighlight";
+import { PartialTraceHighlight } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states"
@@ -15,7 +15,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Partial Trace and Reduced States",
   description:
-    "The operation state vectors cannot express at all: deriving the partial trace from the single requirement that it must reproduce local measurement statistics correctly, then computing it for a product state and a Bell pair.",
+    "How to describe one part of a larger system, computed for a product state and a Bell pair.",
   course: "entanglement-and-measurement",
   module: "partial-trace-and-reduced-states",
   order: 1,
@@ -25,7 +25,7 @@ export const lessonMeta = {
   objectives: [
     "Derive the partial trace from the requirement that it preserve local expectation values",
     "Compute the reduced density matrix of one qubit from a 2-qubit density matrix, product and entangled",
-    "State and use this platform's qubit-ordering convention (qubit 0 = most significant bit) in a partial trace",
+    "State and use the qubit-ordering convention (qubit 0 = most significant bit) in a partial trace",
   ],
 };
 
@@ -52,63 +52,66 @@ export const psiThetaFrames = Array.from({ length: 17 }, (_, i) => {
 });
 
 export const partialTracePresets = [
-  { label: "|+0⟩ (product)", frames: [{ paramLabel: "|+0⟩", ...partialTracePanelsFor(plusZeroState) }] },
-  { label: "|Φ+⟩ (Bell)", frames: [{ paramLabel: "|Φ+⟩", ...partialTracePanelsFor(bellPhiPlusState) }] },
-  { label: "ψ(θ) = cosθ|00⟩ + sinθ|11⟩", frames: psiThetaFrames, sliderLabel: "θ" },
+  { label: "|+0⟩, product", frames: [{ paramLabel: "|+0⟩", ...partialTracePanelsFor(plusZeroState) }] },
+  { label: "|Φ+⟩, Bell", frames: [{ paramLabel: "|Φ+⟩", ...partialTracePanelsFor(bellPhiPlusState) }] },
+  { label: "cos θ|00⟩ + sin θ|11⟩", frames: psiThetaFrames, sliderLabel: "Family parameter θ" },
 ];
 
 <LessonHook eyebrow="The payoff this course was built toward">
-This is the payoff lesson for a question this course has been building toward since its very first paragraph: for a 2-qubit state, what is the state of qubit 0 alone?
+Two qubits share the state $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, and
+you only get to measure qubit 0. What do you write down for its state?
 </LessonHook>
 
-## The question a state vector cannot answer
+## What is the state of one qubit of a pair?
 
-Multi-Qubit State Vectors showed that a state vector has no answer
-whenever the qubits are <Term id="entanglement">entangled</Term>. The density matrix does, through an
-operation called the **<Term id="partial-trace">partial trace</Term>**.
+Multi-Qubit State Vectors showed that no state vector answers this when the
+qubits are <Term id="entanglement">entangled</Term>. A density matrix does, through an operation
+called the **<Term id="partial-trace">partial trace</Term>**.
 
-The formula for it is short and, presented cold, looks arbitrary: sum over
-one qubit's index while holding it matched between bra and ket. So this
-lesson does not present it cold. It states one physical requirement any
-sensible answer must meet, and then shows that requirement has exactly one
-solution, which is the formula.
+The formula is short (sum over one qubit's index while holding it matched
+between bra and ket) and looks arbitrary at first sight. It comes from one
+physical requirement that any sensible answer has to meet, and that
+requirement has exactly one solution.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/de/Ion_Trap_%286099414213%29.jpg"
-  alt="Microscope photograph of a NIST ion-trap microchip with a single trapped beryllium ion marked in red"
-  caption="A single trapped ion on a NIST microchip. Partial trace answers the question this photo poses physically: what is the state of this one ion, considered on its own, when it is entangled with others nearby?"
-  credit="NIST"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Ion_Trap_(6099414213).jpg"
-  license="Public domain (U.S. federal government work)"
-/>
+## Deriving the partial trace
 
-## One requirement, and the formula it forces
-
-### The requirement that pins down the definition
+### The defining requirement
 
 Whatever "qubit 0's reduced state" $\rho_A$ means, it has to get local
 measurements right: for any single-qubit <Term id="observable">observable</Term> $A_{\text{op}}$
 acting on qubit 0 only, measuring it on the full 2-qubit state must give
 the same answer as measuring it on $\rho_A$ alone:
 
+<LabeledEquation labels={[
+  { term: "t-req-pair", symbol: "Tr[(A ⊗ I) ρ AB]", text: "measured on the pair", narrow: "on the pair", side: "above" },
+  { term: "t-req-alone", symbol: "Tr(A ρ A)", text: "predicted by qubit 0 alone", narrow: "qubit 0 alone", side: "below" },
+]}>
+
 $$
-\text{Tr}\big[(A_{\text{op}}\otimes I)\,\rho_{AB}\big] = \text{Tr}(A_{\text{op}}\,\rho_A)
+\begin{aligned}
+&\term{t-req-pair}{\text{Tr}\big[(A_{\text{op}}\otimes I)\,\rho_{AB}\big]} \\
+&\quad= \term{t-req-alone}{\text{Tr}(A_{\text{op}}\,\rho_A)}
+\end{aligned}
 $$
 
-This is not a guess at a reasonable-sounding property. It is *the*
-defining requirement. Anything claiming to be "qubit 0's state" that gets
-it wrong for even one observable is not describing qubit 0.
+</LabeledEquation>
 
-### Deriving the formula
+This is *the* defining requirement. Anything claiming to be "qubit 0's
+state" that gets it wrong for even one observable isn't describing qubit 0.
+
+### From the requirement to a formula
 
 Write the full state's basis as $|ij\rangle$, with $i$ indexing qubit 0
-(this platform's convention: qubit 0 is the most significant bit) and
+(the convention here: qubit 0 is the most significant bit) and
 $j$ indexing qubit 1. Expand the left side using
 $(A_{\text{op}}\otimes I)_{ij,i'j'}=(A_{\text{op}})_{ii'}\delta_{jj'}$:
 
 $$
-\text{Tr}\big[(A_{\text{op}}\otimes I)\rho_{AB}\big] = \sum_{i,j,i'} (A_{\text{op}})_{ii'}\,(\rho_{AB})_{i'j,\,ij}
-= \sum_{i,i'} (A_{\text{op}})_{ii'} \left[\sum_j (\rho_{AB})_{i'j,\,ij}\right]
+\begin{aligned}
+&\text{Tr}\big[(A_{\text{op}}\otimes I)\rho_{AB}\big] \\
+&\quad= \sum_{i,j,i'} (A_{\text{op}})_{ii'}\,(\rho_{AB})_{i'j,\,ij} \\
+&\quad= \sum_{i,i'} (A_{\text{op}})_{ii'} \left[\sum_j (\rho_{AB})_{i'j,\,ij}\right]
+\end{aligned}
 $$
 
 The bracketed sum depends only on $i,i'$; call it $(\rho_A)_{i'i}$.
@@ -119,31 +122,33 @@ $$
 (\rho_A)_{i'i} = \sum_j (\rho_{AB})_{i'j,\,ij}
 $$
 
-satisfies the requirement. It is also the only matrix that does, and that
-second half takes one more line. Suppose $\sigma$ satisfied the
+satisfies the requirement, and one more line shows that it is the only
+matrix that does. Suppose $\sigma$ satisfied the
 requirement too. Then $\text{Tr}[A_{\text{op}}(\rho_A-\sigma)]=0$ for
-every $A_{\text{op}}$. Choose $A_{\text{op}}$ to be the matrix with a
+every observable $A_{\text{op}}$. Any square matrix is $H_1+iH_2$ with
+$H_1,H_2$ Hermitian and the trace is linear, so the same holds for every
+matrix. Choose $A_{\text{op}}$ to be the matrix with a
 single 1 in row $i$, column $i'$, and zeros elsewhere; the trace then
 picks out exactly the $(i',i)$ entry of $\rho_A-\sigma$, forcing it to
 vanish. Running over all $i,i'$ forces every entry to vanish, so
-$\sigma=\rho_A$. This is why the requirement has one solution rather
-than a family of them.
+$\sigma=\rho_A$. So the requirement has only one solution.
 
 The formula sums over the traced-out qubit's index, keeping it matched between bra
 and ket, while the kept qubit's indices stay free. This is the
-**partial trace**, $\rho_A=\text{Tr}_B(\rho_{AB})$. It is not one
-reasonable choice among several. It is the *unique* operation making local
-observables come out right, which is why the formula's odd-looking index
-pattern is forced rather than chosen. `partialTrace.ts` implements this
-index sum (generalized to any number of qubits via bitmask indexing, not
-hardcoded to 2), following the qubit-0-is-MSB convention `gates.ts`
-established for every other multi-qubit operation on this platform.
+**partial trace**, $\rho_A=\text{Tr}_B(\rho_{AB})$. Because it is the
+*unique* operation that makes local observables come out right, its
+odd-looking index pattern is forced. The same index sum works for any number
+of qubits, with qubit 0 as the most significant bit, as in the other
+multi-qubit operations.
 
-<InteractiveSection title="Click through the index-sum formula" description="Select a cell of the reduced matrix on the right to see which ρ_AB entries the index sum adds together: for the reduced entry at row i′ and column i, it sums the ρ_AB entries at row i′j and column ij over every value of j. Every dimmed ρ_AB entry has mismatched traced-out-qubit indices, so it is excluded from every reduced entry, not only the one you did not select. Toggle which qubit is traced out, and switch between the product state, the Bell state, and the ψ(θ) family used throughout this lesson.">
+You can check the sum entry by entry on three states, including the
+$\cos\theta|00\rangle+\sin\theta|11\rangle$ family used below:
+
+<InteractiveSection description="Select an entry of the small reduced matrix to see which $\rho_{AB}$ entries add up to it: for row $i'$ and column $i$, those at row $i'j$ and column $ij$, over every value of $j$. Struck-through $\rho_{AB}$ entries have mismatched traced-out indices and reach no reduced entry.">
   <PartialTraceHighlight presets={partialTracePresets} ariaLabel="Interactive partial trace: click a reduced-matrix cell to highlight the joint density matrix entries summed into it" />
 </InteractiveSection>
 
-### A product state: the sanity check
+### Reduced states of a product state
 
 For a product state $\rho_{AB}=\rho_A\otimes\rho_B$, the partial trace has
 to return $\rho_A$ unchanged. Tracing out an independent subsystem should
@@ -151,22 +156,19 @@ not affect the other one, and a definition that failed this test would be
 wrong for reasons having nothing to do with entanglement. Take
 $|{+}0\rangle$:
 
-<QuantumStateDisplay state={plusZeroState} label="|+0⟩" />
-
 $$
-\text{Tr}_B\big(\rho_{|{+}0\rangle}\big) = \rho_{|+\rangle} = \begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}, \qquad
-\text{Tr}_A\big(\rho_{|{+}0\rangle}\big) = \rho_{|0\rangle} = \begin{pmatrix}1&0\\0&0\end{pmatrix}
+\begin{aligned}
+\text{Tr}_B\big(\rho_{|{+}0\rangle}\big) &= \rho_{|+\rangle} = \begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix} \\
+\text{Tr}_A\big(\rho_{|{+}0\rangle}\big) &= \rho_{|0\rangle} = \begin{pmatrix}1&0\\0&0\end{pmatrix}
+\end{aligned}
 $$
 
-Exactly the individual factors, confirmed directly against
-`reducedDensityMatrixQubit0`/`reducedDensityMatrixQubit1` in this
-module's tests. And as a numeric check of the defining requirement
-itself, using $A_{\text{op}}=X$: $\langle{+}0|X\otimes I|{+}0\rangle=1$
+These are the individual factors. You can also check the defining requirement
+itself with $A_{\text{op}}=X$: $\langle{+}0|X\otimes I|{+}0\rangle=1$
 (since $|+\rangle$ is $X$'s $+1$-eigenstate), and $\text{Tr}(\rho_{|+\rangle}X)=1$
-too: both sides of the requirement agree, not just in the
-abstract derivation but for this concrete state.
+too, so both sides agree for this state.
 
-### An entangled state: something new
+### Reduced state of an entangled state
 
 Now take the partially entangled state
 $|\psi(\theta)\rangle=\cos\theta|00\rangle+\sin\theta|11\rangle$. Its
@@ -176,58 +178,60 @@ $$
 \rho_A(\theta) = \begin{pmatrix}\cos^2\theta & 0\\ 0 & \sin^2\theta\end{pmatrix}
 $$
 
+<PredictBeforeReveal
+  question="$\rho_A(\theta) = \mathrm{diag}(\cos^2\theta, \sin^2\theta)$. As $\theta$ sweeps from 0 to $\pi/2$, what does qubit 0's purity $\text{Tr}(\rho_A^2)$ do?"
+  options={[
+    { label: "It falls steadily from 1 at $\\theta = 0$ all the way down to 0 at $\\theta = \\pi/2$", value: "falls-to-zero" },
+    { label: "It stays pinned at 0.5 for every $\\theta$ in the family", value: "constant-half" },
+    { label: "It stays at 1, since $\\rho_A$ is diagonal at every $\\theta$", value: "constant-one" },
+    { label: "It dips to 0.5 at $\\theta = \\pi/4$, then climbs back to 1", value: "dips" },
+  ]}
+  correctValue="dips"
+  explanation="$\text{Tr}(\rho_A^2) = \cos^4\theta + \sin^4\theta = 1 - \tfrac12\sin^2 2\theta$. At $\theta = 0$ the state is $|00\rangle$, a product state, so qubit 0 is the pure state $|0\rangle$ and the purity is 1; at $\theta = \pi/2$ the state is $|11\rangle$ and qubit 0 is the pure state $|1\rangle$, purity 1 again. Only in between is the pair entangled, and the purity bottoms out at 0.5 at $\theta = \pi/4$, where the two diagonal entries cross. Purity 0 is not reachable at all: 0.5 is the floor for a single qubit."
+/>
+
 Check the defining requirement with $A_{\text{op}}=Z$: the global
 expectation is $\langle\psi(\theta)|Z\otimes I|\psi(\theta)\rangle
 =\cos^2\theta\,(+1)+\sin^2\theta\,(-1)=\cos2\theta$ (the $|00\rangle,|11\rangle$
 cross-terms vanish since $Z\otimes I$ maps each basis term to $\pm$
 itself, and $\langle00|11\rangle=0$). And directly from $\rho_A(\theta)$:
-$\text{Tr}(\rho_A(\theta)Z)=\cos^2\theta-\sin^2\theta=\cos2\theta$:
-identical, for every $\theta$, exactly as the derivation guarantees.
+$\text{Tr}(\rho_A(\theta)Z)=\cos^2\theta-\sin^2\theta=\cos2\theta$.
+The two are identical for every $\theta$, as the derivation guarantees.
 
-<PredictBeforeReveal
-  question="ρ_A(θ) = diag(cos²θ, sin²θ). As θ sweeps from 0 to π/2, what does qubit 0's purity Tr(ρ_A²) do?"
-  options={[
-    { label: "It falls steadily from 1 at θ=0 all the way down to 0 at θ=π/2", value: "falls-to-zero" },
-    { label: "It stays pinned at 0.5 for every θ in the family", value: "constant-half" },
-    { label: "It stays at 1, since ρ_A is diagonal at every θ", value: "constant-one" },
-    { label: "It dips to 0.5 at θ=π/4, then climbs back to 1", value: "dips" },
+The plot shows the two diagonal entries of $\rho_A$ and the purity
+$\cos^4\theta+\sin^4\theta$ they give:
+
+<ParametricCurve
+  frames={[
+    {
+      paramLabel: "",
+      series: [
+        { label: "purity", points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: purity(rhoADiagonal((i / 40) * (Math.PI / 2))) })) },
+        { label: "cos²θ", points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: rhoADiagonal((i / 40) * (Math.PI / 2)).get(0, 0).re })) },
+        { label: "sin²θ", points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: rhoADiagonal((i / 40) * (Math.PI / 2)).get(1, 1).re })) },
+        { label: "θ = π/4", role: "marker", points: [{ x: Math.PI / 4, y: 0 }] },
+      ],
+    },
   ]}
-  correctValue="dips"
-  explanation="Tr(ρ_A²) = cos⁴θ + sin⁴θ = 1 − ½sin²(2θ). At θ=0 the state is |00⟩, a product state, so qubit 0 is the pure state |0⟩ and the purity is 1; at θ=π/2 the state is |11⟩ and qubit 0 is the pure state |1⟩, purity 1 again. Only in between is the pair entangled, and the purity bottoms out at 0.5 at θ=π/4, where the two diagonal entries cross. Purity 0 is not reachable at all: 0.5 is the floor for a single qubit."
+  xAxisLabel="θ (radians)"
+  yAxisLabel="Diagonal entries and purity"
+  caption="The two entries are the chances of reading 0 and 1 on qubit 0. They cross at θ = π/4, and the purity reaches its lowest value, 0.5, at the same point."
+  ariaLabel="Purity of the reduced state and its two diagonal entries, cos squared theta and sin squared theta, for theta from 0 to pi/2. The entries cross at pi/4, where the purity dips to 0.5 from 1 at both ends."
 />
-
-<InteractiveSection title="Diagonal entries crossing at θ=π/4" description="Plotted directly from the real reducedDensityMatrixQubit0 output at each θ, not from the closed-form formula.">
-  <ParametricCurve
-    frames={[
-      {
-        paramLabel: "ρ_A(θ) diagonal entries",
-        series: [
-          { label: "⟨0|ρ_A|0⟩ = cos²θ", color: "brand", points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: rhoADiagonal((i / 40) * (Math.PI / 2)).get(0, 0).re })) },
-          { label: "⟨1|ρ_A|1⟩ = sin²θ", color: "accent", points: Array.from({ length: 41 }, (_, i) => ({ x: (i / 40) * (Math.PI / 2), y: rhoADiagonal((i / 40) * (Math.PI / 2)).get(1, 1).re })) }
-        ]
-      }
-    ]}
-    xAxisLabel="theta (radians)"
-    yAxisLabel="Diagonal entry of rho_A"
-    ariaLabel="Diagonal entries of the reduced density matrix rho_A as a function of theta, showing cos squared theta and sin squared theta crossing at theta = pi/4"
-  />
-</InteractiveSection>
 
 At $\theta=\pi/4$ (a Bell state), $\rho_A=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}=I/2$.
 The reduced state of one qubit of a maximally entangled pair is *maximally
 mixed*, even though the full 2-qubit state $|\Phi^+\rangle$ is pure and
-completely specified. Knowing everything about the pair leaves you knowing
-nothing about either member. The next lesson takes that apart.
+completely specified. You know everything about the pair and nothing about
+either member, which [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) explains.
 
-## What earlier lessons could only gesture at
+## What the reduced state predicts
 
-The partial trace answers what earlier lessons could only gesture at.
 Measuring qubit 0 of an entangled pair, with qubit 1 never touched,
 behaves as if qubit 0 were described by $\rho_A=\text{Tr}_B(\rho_{AB})$,
-and it does so by construction rather than by luck: $\rho_A$ was defined
-as the unique object that makes it true.
+because $\rho_A$ was defined as the unique object that makes it so.
 
-## Reducing the other qubit, for a change
+## Example: tracing out qubit 0 of |Ψ+⟩
 
 **Compute the reduced state of qubit 1 (not qubit 0) for the Bell state
 $|\Psi^+\rangle=\frac{1}{\sqrt2}(|01\rangle+|10\rangle)$.**
@@ -248,23 +252,22 @@ off-diagonal $(\rho_B)_{jj'}$, $j\neq j'$, receiving no contribution at
 all. Result: $\rho_B=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}=I/2$,
 maximally mixed, same as $|\Phi^+\rangle$'s reduced states.
 
-## The argument names which qubit disappears
+## Which qubit gets traced out?
 
-<Callout type="warning">
-**Tracing out the wrong qubit.** `partialTrace(rho, 2, [1])` traces out
-qubit 1, leaving qubit 0's reduced state. The argument names *which
-qubit disappears*, not which one you keep. Mixing this up silently
-swaps $\rho_A$ and $\rho_B$ whenever the two aren't equal.
+<Callout type="mistake">
+**Tracing out the wrong qubit.** $\text{Tr}_B$ traces out qubit 1,
+leaving qubit 0's reduced state. The subscript names *which qubit
+disappears*, not which one you keep. Mixing this up swaps $\rho_A$ and
+$\rho_B$ whenever the two aren't equal.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Expecting the partial trace to "reveal" a hidden pure state.** For an
-entangled global state, $\rho_A$ is genuinely mixed; there is no pure
-state it's secretly hiding. The mixedness is real, not a computational
-artifact.
+entangled global state, $\rho_A$ is mixed. There is no pure state hiding
+underneath it, and the mixedness isn't an artifact of the calculation.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $\text{Tr}_B(\rho_{|01\rangle})$ and $\text{Tr}_A(\rho_{|01\rangle})$
    for the computational basis state $|01\rangle$ (a product state).
@@ -273,35 +276,35 @@ artifact.
    <summary>Answer</summary>
 
    $$
-   \text{Tr}_B(\rho_{|01\rangle}) = \begin{pmatrix}1&0\\0&0\end{pmatrix} = |0\rangle\langle0|, \qquad \text{Tr}_A(\rho_{|01\rangle}) = \begin{pmatrix}0&0\\0&1\end{pmatrix} = |1\rangle\langle1|
+   \begin{aligned}
+   \text{Tr}_B(\rho_{|01\rangle}) &= \begin{pmatrix}1&0\\0&0\end{pmatrix} = |0\rangle\langle0| \\
+   \text{Tr}_A(\rho_{|01\rangle}) &= \begin{pmatrix}0&0\\0&1\end{pmatrix} = |1\rangle\langle1|
+   \end{aligned}
    $$
-
-   The engine's `reducedDensityMatrixQubit0` and
-   `reducedDensityMatrixQubit1` return exactly these.
 
    The index sum makes it quick.
    $\rho_{|01\rangle}=|01\rangle\langle01|$ has a single nonzero entry, a
-   $1$ in the row and column labelled $01$. Tracing out qubit 1 means
+   $1$ in the row and column labeled $01$. Tracing out qubit 1 means
    summing entries $(\rho)_{i'j,\,ij}$ over $j$ with $i,i'$ free, and the
    only surviving term has $i=i'=0$ and $j=1$, giving a $1$ in the
    reduced matrix's $(0,0)$ slot and zeros elsewhere. Tracing out qubit 0
    is the mirror image and lands the $1$ in the $(1,1)$ slot.
 
-   The result is the sanity check the lesson demands of the definition.
+   This is the product-state check from above.
    $|01\rangle$ is a product state, $|0\rangle\otimes|1\rangle$, so each
    qubit has a perfectly good state of its own, and the partial trace
    returns those states unchanged. Both are pure, with purity $1$ and
    entropy $0$: no information was lost by describing the qubits
    separately, because there was none stored in the relationship. Contrast
    with a Bell state, where the same operation returns $I/2$ for both
-   qubits and every bit of the description has moved into the correlation.
+   qubits and all of the information sits in the correlation.
 
-   The wrong turn is expecting the two answers to be equal, or to be the
-   same matrix in some basis. They are different because the two qubits are
-   in different states here. What *is* general is the pair of purities:
-   for a pure global state the two reduced states always have equal purity
-   and equal entropy, and that is the theorem the next lessons rest on,
-   not an accident of this example.
+   Expecting the two answers to be equal, or to be the same matrix in
+   some basis, is a mistake. They are different because the two qubits are
+   in different states here. What does hold in general is that for a pure
+   global state the two reduced states always have equal purity and equal
+   entropy. That is a theorem, nothing special to this example, and later
+   lessons rely on it.
 
    </details>
 
@@ -314,19 +317,23 @@ artifact.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Both sides are $0$ for every $\theta$, and the engine confirms it at
-   $\theta = 0$, $0.3$ and $\pi/4$.
+   Both sides are $0$ for every $\theta$.
 
    The reduced side is immediate. $\rho_A(\theta)=\mathrm{diag}(\cos^2\theta,\sin^2\theta)$
    and $X=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, so $\rho_A X$ has zeros on
    its diagonal, giving $\text{Tr}(\rho_A X)=0$.
 
-   The global side takes one more step but says something more interesting.
+   The global side takes one more step.
    $X\otimes I$ maps $|00\rangle\mapsto|10\rangle$ and $|11\rangle\mapsto|01\rangle$,
    so
 
    $$
-   \langle\psi(\theta)|X\otimes I|\psi(\theta)\rangle = \cos\theta\sin\theta\big(\langle00|01\rangle + \langle11|10\rangle\big) + \cos^2\theta\,\langle00|10\rangle + \sin^2\theta\,\langle11|01\rangle = 0
+   \begin{aligned}
+   &\langle\psi(\theta)|X\otimes I|\psi(\theta)\rangle \\
+   &\quad= \cos\theta\sin\theta\big(\langle00|01\rangle + \langle11|10\rangle\big) \\
+   &\qquad+ \cos^2\theta\,\langle00|10\rangle + \sin^2\theta\,\langle11|01\rangle \\
+   &\quad= 0
+   \end{aligned}
    $$
 
    because every one of those four basis overlaps is zero. $X\otimes I$
@@ -334,19 +341,17 @@ artifact.
    term in qubit 0 alone: $|00\rangle$ and $|11\rangle$ differ in *both*
    labels. There is nothing for the flipped ket to overlap with.
 
-   That is the real content, and it is the same mechanism as the lesson's
-   remark about the excluded $|00\rangle\langle11|$ cross term. The
-   $\theta$-dependence of this state lives entirely in a coherence whose
-   bra and ket disagree on both qubits, and any observable acting on one
-   qubit alone is blind to it. It is why $\rho_A$ comes out diagonal, why
-   $\langle X\rangle$ and $\langle Y\rangle$ both vanish on qubit 0, and
-   ultimately why the reduced state loses track of the entanglement while
-   the global state has not lost anything at all.
+   The entanglement of this state lives entirely in the
+   $|00\rangle\langle11|$ coherence, whose bra and ket disagree on both
+   qubits, so no observable acting on one qubit alone can see it. That is why
+   $\rho_A$ comes out diagonal, why $\langle X\rangle$ and $\langle Y\rangle$
+   both vanish on qubit 0, and why the reduced state loses track of the
+   entanglement while the global state loses nothing.
 
-   The wrong turn is concluding that the answer is $0$ because the state is
-   entangled, and expecting $\langle X\otimes I\rangle$ to be nonzero for a
-   product state. It is zero for $|00\rangle$ too, which is $\theta=0$ and
-   perfectly unentangled. What makes it vanish is the absence of
+   Concluding that the answer is $0$ because the state is entangled, and
+   expecting $\langle X\otimes I\rangle$ to be nonzero for a product state,
+   is a mistake. It is zero for $|00\rangle$ too, which is $\theta=0$ and
+   unentangled. What makes it vanish is the absence of
    single-qubit-flip coherences, which this whole family lacks whether
    entangled or not. Take $|{+}0\rangle$ instead and
    $\langle X\otimes I\rangle=1$.
@@ -354,7 +359,7 @@ artifact.
    </details>
 
 3. Explain in one sentence why $\text{Tr}_B(\rho_A\otimes\rho_B)=\rho_A$
-   must hold for *any* valid $\rho_A,\rho_B$, using this lesson's
+   must hold for *any* valid $\rho_A,\rho_B$, using the
    defining requirement (not just by trusting the formula).
 
    <details className="answer-reveal">
@@ -363,38 +368,35 @@ artifact.
    For any single-qubit observable $A_{\text{op}}$,
    $\text{Tr}[(A_{\text{op}}\otimes I)(\rho_A\otimes\rho_B)] = \text{Tr}(A_{\text{op}}\rho_A)\,\text{Tr}(I\rho_B) = \text{Tr}(A_{\text{op}}\rho_A)$,
    since the trace of a tensor product factorizes and $\text{Tr}(\rho_B)=1$;
-   so $\rho_A$ satisfies the defining requirement, and the lesson's
+   so $\rho_A$ satisfies the defining requirement, and the
    uniqueness argument says it is therefore the answer.
 
-   That uniqueness half is the part worth not skipping. Showing that
+   The uniqueness half should not be skipped. Showing that
    $\rho_A$ *works* leaves open whether something else might work too, and
-   the lesson closes it by choosing $A_{\text{op}}$ to be the matrix with a
-   single $1$ in position $(i,i')$, which forces the corresponding entry of
-   any competing $\sigma$ to match $\rho_A$'s. Run over all $i,i'$ and every
-   entry is pinned. So "satisfies the requirement" upgrades to "is the
-   reduced state".
+   the proof above closes that gap by choosing $A_{\text{op}}$ to be the
+   matrix with a single $1$ in position $(i,i')$, which forces the
+   corresponding entry of any competing $\sigma$ to match $\rho_A$'s. Running
+   over all $i,i'$ fixes every entry, so a matrix that satisfies the
+   requirement is the reduced state.
 
-   Note what the argument did not need: nothing about $\rho_B$ except that
-   its trace is $1$. Qubit B could be pure, maximally mixed, or anything in
-   between, and qubit A's description is unaffected. That is exactly the
-   physical content of "independent", and a definition of partial trace
-   that failed here would be broken for reasons having nothing to do with
-   entanglement.
+   The argument needed nothing about $\rho_B$ except that its trace is $1$.
+   Qubit B could be pure, maximally mixed, or anything in between, and qubit
+   A's description is unaffected. That is what "independent" means
+   physically, and a definition of partial trace that failed here would be
+   broken for reasons having nothing to do with entanglement.
 
-   The wrong turn is verifying the claim by multiplying out the index sum
-   for a couple of specific matrices. That confirms the formula on those
+   Verifying the claim by multiplying out the index sum for a couple of
+   specific matrices is a mistake. That confirms the formula on those
    examples and gives no reason it holds in general, whereas the argument
    above uses only $\text{Tr}(\rho_B)=1$ and the factorization of the trace,
    and so covers every pair at once.
 
    </details>
 
-4. `partialTrace` throws an error if asked to trace out every qubit of a
-   system. Using the defining requirement, explain why "the reduced state
-   of zero qubits" isn't a meaningful object to compute in the first
-   place. Then say what value the formula *would* return if it were
-   allowed to run, and why a function returning that value would be worse
-   than one that throws.
+4. Suppose you traced out every qubit of a system. Use the defining
+   requirement to find what "the reduced state of zero qubits" is, then
+   explain why it carries no information about the state and is not a
+   useful object to compute.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -402,31 +404,25 @@ artifact.
    The defining requirement is a statement quantified over observables on
    the kept subsystem: $\rho_A$ is whatever matrix makes
    $\text{Tr}(A_{\text{op}}\rho_A)$ agree with the global expectation for
-   every $A_{\text{op}}$. Keep nothing, and there are no observables to
-   quantify over. The requirement that was supposed to pin the answer down
-   says nothing at all, because there is no local measurement whose
-   statistics the answer has to reproduce.
-
-   What the formula would return if allowed to run is $\text{Tr}(\rho)=1$,
-   a $1\times1$ matrix holding the number one. It is the same answer for
+   every $A_{\text{op}}$. Keep nothing, and the kept space is
+   one-dimensional, so the only observables left are plain numbers $c$. The
+   requirement then reads $c\,\text{Tr}(\rho)=c\,\rho_A$, which forces
+   $\rho_A=\text{Tr}(\rho)=1$: a $1\times1$ matrix holding the number one,
+   the full trace. It is the same answer for
    every input. A Bell state, a product state, a maximally mixed state and
    any $\rho$ you care to invent all reduce to $[1]$, because that is what
    normalization guarantees and nothing else survives.
 
-   That is why returning it would be worse than throwing. A
-   function whose output is constant cannot be doing the job its caller
-   thinks it is doing, so any call that reaches it is a bug: a wrong qubit
-   index, an off-by-one in a list, a loop that traced out one subsystem too
-   many. Returning $[1]$ lets that bug travel downstream, where it becomes
-   a purity of $1$ and an entropy of $0$ and a confident, wrong conclusion
-   that some state was pure. Throwing turns a silent wrong answer into a
-   stack trace at the point of the mistake.
+   An output that never changes can't tell you anything about the state, so
+   if you reach it you've made a mistake, such as a wrong qubit index or
+   tracing out one subsystem too many. Left unnoticed, $[1]$ turns into a
+   purity of $1$ and an entropy of $0$ further down the calculation, and then
+   into the wrong conclusion that some state was pure.
 
-   The wrong turn is reading the error as a limitation of the
-   implementation, something a more general version could support. Nothing
-   is missing. The object is well defined and carries zero information, and
-   the engine's refusal encodes the difference between "cannot be computed"
-   and "can be computed and is never what you wanted".
+   Calling the object undefined is a mistake. Nothing is missing: the
+   requirement still applies and has exactly one solution. The object is
+   well defined and carries zero information, so it can be computed and is
+   never what you wanted.
 
    </details>
 
@@ -439,17 +435,7 @@ artifact.
   for every local observable $A_{\text{op}}$, not chosen for convenience.
 - For a product state, the partial trace returns the untouched factor
   exactly, as a sanity check on the definition.
-- For an entangled state, the reduced state is genuinely mixed: for a
+- For an entangled state, the reduced state is mixed: for a
   Bell state, exactly maximally mixed ($I/2$) on either qubit.
-- This platform's `partialTrace` respects the qubit-0-is-MSB convention
-  used everywhere else, generalized to any number of qubits via bitmask
-  indexing.
-
-## Pure globally, mixed locally
-
-<NextDiscovery>
-[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) takes the fact
-from this lesson's last example, a pure global state with a mixed local
-state, and proves it is not a special property of Bell states but a
-consequence of entanglement itself, with an exact formula attached.
-</NextDiscovery>
+- The same index sum extends to any number of qubits, with the
+  qubit-0-is-most-significant-bit convention used throughout.

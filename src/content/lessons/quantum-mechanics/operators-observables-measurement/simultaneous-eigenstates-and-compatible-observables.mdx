@@ -1,10 +1,11 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { PAULI_X, PAULI_Y, PAULI_Z, applySingleQubitGate, rotationX, rotationZ } from "@/lib/quantum/gates";
-import { blochStateFromAngles, stateToBlochVector } from "@/lib/quantum/bloch";
+import { PAULI_X, PAULI_Y, PAULI_Z } from "@/lib/quantum/gates";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
-import { BlochSphereCanvas } from "@/components/simulators/bloch-sphere/BlochSphereCanvas";
+import { Bloch } from "@/components/figure/Bloch";
+import { AXES, applyTurn } from "@/components/figure/blochGeometry";
+import { Figure } from "@/components/figure/Figure";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables"
@@ -13,29 +14,27 @@ export const practiceProblems = getProblemMetaForLesson(
 export const commutatorPreset = (label, a, aLabel, b, bLabel) => ({
   label,
   panels: [
-    { label: `${aLabel}${bLabel}`, cells: matrixToCells(a.mul(b)) },
-    { label: `${bLabel}${aLabel}`, cells: matrixToCells(b.mul(a)) }
+    { label: `$${aLabel}${bLabel}$`, cells: matrixToCells(a.mul(b)) },
+    { label: `$${bLabel}${aLabel}$`, cells: matrixToCells(b.mul(a)) }
   ]
 });
 export const incompatiblePresets = [
-  commutatorPreset("X and Z", PAULI_X, "X", PAULI_Z, "Z"),
-  commutatorPreset("X and Y", PAULI_X, "X", PAULI_Y, "Y")
+  commutatorPreset("$X$ and $Z$", PAULI_X, "X", PAULI_Z, "Z"),
+  commutatorPreset("$X$ and $Y$", PAULI_X, "X", PAULI_Y, "Y")
 ];
 
-export const quarterTurnAngle = Math.PI / 2;
-export const quarterTurnStart = blochStateFromAngles({ theta: Math.PI / 2, phi: Math.PI / 2 });
-export const quarterTurnAfterZ = applySingleQubitGate(quarterTurnStart, rotationZ(quarterTurnAngle), 0);
-export const quarterTurnXZ = applySingleQubitGate(quarterTurnAfterZ, rotationX(quarterTurnAngle), 0);
-export const quarterTurnAfterX = applySingleQubitGate(quarterTurnStart, rotationX(quarterTurnAngle), 0);
-export const quarterTurnZX = applySingleQubitGate(quarterTurnAfterX, rotationZ(quarterTurnAngle), 0);
-export const quarterTurnStartBloch = stateToBlochVector(quarterTurnStart);
-export const quarterTurnXZBloch = stateToBlochVector(quarterTurnXZ);
-export const quarterTurnZXBloch = stateToBlochVector(quarterTurnZX);
+export const plusY = [0, 1, 0];
+export const turnX = { axis: AXES.x, angle: Math.PI / 2, name: "X" };
+export const turnZ = { axis: AXES.z, angle: Math.PI / 2, name: "Z" };
+export const afterX = applyTurn(plusY, turnX);
+export const xThenZ = applyTurn(afterX.state, turnZ, afterX.turns);
+export const afterZ = applyTurn(plusY, turnZ);
+export const zThenX = applyTurn(afterZ.state, turnX, afterZ.turns);
 
 export const lessonMeta = {
   title: "Simultaneous Eigenstates and Compatible Observables",
   description:
-    "Proving, both directions, that two Hermitian operators share a complete eigenbasis if and only if they commute: the deeper fact underneath the last course's zero-uncertainty-tradeoff result for commuting observables.",
+    "A proof that two Hermitian operators share a complete eigenbasis if and only if they commute.",
   course: "operators-observables-measurement",
   module: "simultaneous-eigenstates-and-compatible-observables",
   order: 1,
@@ -56,36 +55,28 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Equivalent, not merely consequent">
-  Whether two properties of a system can both be sharp at once is not a
-  question about apparatus. It is settled by multiplying two
-  <Term id="hermitian-operator">Hermitian</Term> matrices in each order and
-  seeing whether the answers agree.
+  Is there a complete set of states in which spin along $x$ and spin along
+  $z$ are both sharp? You can answer without touching any apparatus, by
+  multiplying the two <Term id="hermitian-operator">Hermitian</Term> matrices in each order and seeing
+  whether the results agree.
 </LessonHook>
 
-## A consequence, turned into a criterion
+## When are two observables compatible?
 
 From Classical to Quantum proved that commuting observables have no
 uncertainty tradeoff: $[A,B]=0$ makes the general bound $\Delta A\,\Delta
 B\ge\tfrac12|\langle[A,B]\rangle|$ vacuous ($\ge 0$, always true). That
-result was a *consequence*. This lesson proves the *reason* why.
+ran in one direction only. Underneath it is a statement about shared
+eigenbases, and that one goes both ways.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/ea/Wolfgang_Pauli.jpg"
-  alt="Portrait photograph of physicist Wolfgang Pauli, 1924"
-  caption="Wolfgang Pauli's spin matrices serve as this lesson's running example because compatibility can be checked on them by hand in two lines: X and Z fail the commutator test, while any single Pauli matrix trivially passes it against itself."
-  credit="CERN / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Wolfgang_Pauli.jpg"
-  license="CC BY 4.0"
-/>
-
-## The easy direction, and the one with content
+## What has to be proved
 
 If two operators share a common eigenbasis, applying either one to a basis
 vector only rescales it, and rescaling commutes with rescaling in any
-order. That direction is easy. The content is in the converse: commuting
-is not merely a *consequence* of sharing a basis; it is *equivalent* to
-it, so a commutator you can compute in two lines settles a question about
-what can be measured together.
+order, so that direction is easy. The converse takes work. Once it's proved,
+commuting is *equivalent* to sharing a basis, and a commutator you can
+compute in two lines settles a question about what can be measured
+together.
 
 ## Both directions of the if-and-only-if
 
@@ -96,7 +87,10 @@ $A|e_i\rangle=a_i|e_i\rangle$, $B|e_i\rangle=b_i|e_i\rangle$. Then for
 every basis vector,
 
 $$
-AB|e_i\rangle = A(b_i|e_i\rangle) = b_ia_i|e_i\rangle = a_ib_i|e_i\rangle = B(a_i|e_i\rangle) = BA|e_i\rangle
+\begin{aligned}
+AB|e_i\rangle &= A(b_i|e_i\rangle) = b_ia_i|e_i\rangle \\
+&= a_ib_i|e_i\rangle = B(a_i|e_i\rangle) = BA|e_i\rangle
+\end{aligned}
 $$
 
 So $AB$ and $BA$ agree on every vector of a basis, hence agree on every
@@ -110,7 +104,10 @@ Suppose $[A,B]=0$ and $A|a\rangle=a|a\rangle$ with $a$ a **nondegenerate**
 $|a\rangle$). Consider $A\big(B|a\rangle\big)$:
 
 $$
-A\big(B|a\rangle\big) = (AB)|a\rangle = (BA)|a\rangle = B\big(A|a\rangle\big) = B(a|a\rangle) = a\big(B|a\rangle\big)
+\begin{aligned}
+A\big(B|a\rangle\big) &= (AB)|a\rangle = (BA)|a\rangle \\
+&= B\big(A|a\rangle\big) = B(a|a\rangle) = a\big(B|a\rangle\big)
+\end{aligned}
 $$
 
 using $AB=BA$ in the middle step. So $B|a\rangle$ is *also* an
@@ -126,24 +123,27 @@ nondegenerate.
 (The degenerate case needs one more step. $B$ restricted to a degenerate
 eigenspace of $A$ is itself Hermitian on that subspace, so it has *its
 own* <Term id="orthonormal-basis">orthonormal eigenbasis</Term> *within* the eigenspace, by the spectral
-theorem applied one dimension down. That basis is simultaneously an
-eigenbasis for $A$, trivially, and the extra step makes it one for $B$
-too. Not spelled out in full here; it is the tool the Complete Sets of
-Commuting Observables lesson picks up next.)
+theorem applied one dimension down. That basis is automatically an
+eigenbasis for $A$, and by construction it's one for $B$ too. The
+computation above shows that $B$ maps each eigenspace of $A$ into itself,
+which is what makes the restriction well defined. The full proof isn't
+written out here; Complete Sets of Commuting Observables uses the result
+in a worked example.)
 
-## Where the finite-dimensional hypothesis earns its keep
+## Why the theorem needs discrete spectra
 
-"Compatible observables" and "commuting observables" are the same thing,
-now proven rather than merely named. When $[A,B]=0$, in finite dimensions
+"Compatible observables" and "commuting observables" are therefore the
+same thing. When $[A,B]=0$, in finite dimensions
 (or whenever the spectra are purely discrete), a state can be prepared
 with perfectly definite values of *both* $A$ and $B$ simultaneously.
 Measuring one doesn't disturb the other's value, because they share the
 same eigenbasis and a measurement of either just projects onto (a subspace
-of) that shared basis. That hypothesis is doing real work: operators with
-continuous spectra can commute and still have no shared eigenbasis, since
-they may have no eigenvectors in the Hilbert space at all. [Continuous
+of) that shared basis. The condition on the spectra can't be dropped:
+operators with continuous spectra can commute and still have no shared
+eigenbasis within the Hilbert space, since they may have no normalizable
+eigenvectors at all. [Continuous
 Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space)
-is where that case gets handled honestly.
+handles that case.
 
 ## Do X and Z share an eigenbasis?
 
@@ -151,99 +151,84 @@ is where that case gets handled honestly.
 $[X,Z]$ directly.**
 
 $$
-XZ = \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix} = \begin{pmatrix}0&-1\\1&0\end{pmatrix}, \qquad ZX = \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} = \begin{pmatrix}0&1\\-1&0\end{pmatrix}
+XZ = \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix} = \begin{pmatrix}0&-1\\1&0\end{pmatrix}
 $$
 
 $$
-[X,Z] = XZ-ZX = \begin{pmatrix}0&-2\\2&0\end{pmatrix} = -2i\begin{pmatrix}0&-i\\i&0\end{pmatrix} = -2i\,Y \ne 0
+ZX = \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} = \begin{pmatrix}0&1\\-1&0\end{pmatrix}
 $$
 
-Since $[X,Z]\ne0$, $X$ and $Z$ do **not** commute, so by this lesson's
-theorem they cannot share an eigenbasis, confirmed directly: $Z$'s
+$$
+\begin{aligned}
+[X,Z] &= XZ-ZX = \begin{pmatrix}0&-2\\2&0\end{pmatrix} \\
+&= -2i\begin{pmatrix}0&-i\\i&0\end{pmatrix} = -2i\,Y \ne 0
+\end{aligned}
+$$
+
+Since $[X,Z]\ne0$, $X$ and $Z$ do **not** commute, and by the theorem
+above they cannot share an eigenbasis. You can see this directly: $Z$'s
 eigenbasis is $\{|0\rangle,|1\rangle\}$, $X$'s is
 $\{|+\rangle,|-\rangle\}$, and neither $|0\rangle$ nor $|1\rangle$ is an
 eigenvector of $X$ (applying $X$ swaps them instead of rescaling either
 one).
 
+<PredictBeforeReveal
+  question="A qubit on the $+y$ axis of the Bloch sphere gets a 90° X-rotation and a 90° Z-rotation, once in each order. How do the two final states compare?"
+  options={[
+    { label: "The same point on the sphere", value: "same" },
+    { label: "Opposite points on the sphere", value: "antipodal" },
+    { label: "Points 90° apart on the sphere", value: "ninety" },
+  ]}
+  correctValue="ninety"
+  explanation="90° apart. Z then X lands on −$x$; X then Z lands on $+z$. Note that 90° on the Bloch sphere is not orthogonality in Hilbert space, which takes a full 180°. The two states overlap with probability $(1 +\cos  90^{\circ})/2 = 0.5$, so measuring the −$x$ state along the $z$ axis returns $+z$ and −$z$ equally often, and no single measurement separates the two orderings with certainty."
+/>
+
 <InteractiveSection title="Check both orderings, for two different pairs" description="Switch between the X-Z pair and the X-Y pair. In both cases the two products differ. Every distinct pair of Pauli matrices is mutually incompatible, not only the pair worked out above.">
   <MatrixGridExplorer
     presets={incompatiblePresets}
+    basis={["0", "1"]}
     ariaLabel="Choose a pair of Pauli operators to compare their product in both orders, confirming the two orders give different matrices"
   />
 </InteractiveSection>
 
-Non-commuting operators are not an algebraic curiosity: the order changes
-the outcome physically. Start at $|\psi\rangle$ (an equal superposition on
-the equator, pointing along $+y$), then apply a quarter-turn
-$X$-rotation and a quarter-turn $Z$-rotation to it, once in each order.
-Before looking, commit to where the two orderings land relative to each
-other.
+The order of non-commuting operations changes what happens physically.
+Start at $|\psi\rangle$ (an equal superposition on the equator, pointing
+along $+y$), then apply a quarter-turn $X$-rotation and a quarter-turn
+$Z$-rotation to it, once in each order.
 
-<PredictBeforeReveal
-  question="A qubit on the +y axis of the Bloch sphere gets a 90° X-rotation and a 90° Z-rotation, once in each order. How do the two final states compare?"
-  options={[
-    { label: "The same point: rotations always compose the same way", value: "same" },
-    { label: "Antipodal, so the two results are perfectly distinguishable", value: "antipodal" },
-    { label: "90° apart on the sphere", value: "ninety" },
-  ]}
-  correctValue="ninety"
-  explanation="90° apart. Z then X lands on −x; X then Z lands on +z. Note what that separation is not: 90° on the Bloch sphere is not orthogonality in Hilbert space, which takes a full 180°. The two states overlap with probability (1 + cos 90°)/2 = 0.5, so measuring the −x state along the z axis returns +z and −z equally often, and no single measurement separates the two orderings with certainty. Swapping the order of two operations produced a state that is different but not maximally different, which is the geometric content of [X,Z] being nonzero but finite."
-/>
-
-<InteractiveSection title="Same two rotations, opposite order, different landing point" description="All three spheres are draggable to inspect from any angle. The start state is identical on the left. The middle sphere applies X-rotation then Z-rotation; the right sphere applies Z-rotation then X-rotation, the same two quarter-turns, reversed. They land in different places on the sphere, the geometric picture behind [X,Z] ≠ 0: X and Z rotations don't commute, so neither do the observables that generate them.">
-  {/* `BlochSphereCanvas` authors its axis and pole labels at 17 units on a
-      400-unit viewBox and renders `w-full`, so effective type is
-      17 x box / 400 and a `max-w` cap set here is a hard ceiling on it. The
-      previous `max-w-[180px]` painted 7.65px at every viewport, measured
-      against the served DOM, under the ~9px legibility floor this project
-      works to (see src/lib/design/__tests__/figureLegibility.test.ts, whose
-      scan reads `<svg>` literals and so cannot see a cap applied at a
-      component call site like this one). Clearing 9px needs a box of at
-      least 9 x 400 / 17 = 211.8px.
-
-      `sm:grid-cols-3` was the worse half of the defect: at a 640px viewport
-      three columns measure 172.7px each, narrower than the cap, so the
-      spheres painted 7.34px there whatever the cap said. Three across is
-      gated to `lg` instead, where the columns measure 220.7px inside the
-      736px reading measure and the type lands at 9.38px. Below `lg` the
-      single column runs 254px (320px viewport) upward, and the 260px cap
-      holds the spheres at 10.8px to 11.05px rather than letting one sphere
-      swell to the full column. 260 is chosen to sit above the 211.8px floor
-      and above the widest three-across column, so the cap never binds in
-      the three-across arrangement and never limits type again. */}
-  <div className="not-prose grid grid-cols-1 gap-4 lg:grid-cols-3">
-    <div className="flex flex-col items-center gap-2">
-      <BlochSphereCanvas blochPoint={quarterTurnStartBloch} className="mx-auto w-full max-w-[260px]" />
-      <span className="text-center text-sm text-muted-foreground">Start: |ψ⟩</span>
+<Figure
+  className="not-prose"
+  caption="The same start, the faint arrow along +y, and the same two quarter turns. With the X turn first and the Z turn second the state ends on |0⟩. With the order reversed it ends on |−⟩. In each sphere the second turn leaves the arrow where it is, because the arrow already lies on that turn's axis, so the only arc is the first turn's."
+>
+  <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2">
+    <div>
+      <p className="mb-1 text-center font-sans font-semibold">X first, then Z</p>
+      <Bloch state={xThenZ.state} turns={afterX.turns} before={plusY} />
     </div>
-    <div className="flex flex-col items-center gap-2">
-      <BlochSphereCanvas blochPoint={quarterTurnZXBloch} className="mx-auto w-full max-w-[260px]" />
-      <span className="text-center text-sm text-muted-foreground">X then Z</span>
-    </div>
-    <div className="flex flex-col items-center gap-2">
-      <BlochSphereCanvas blochPoint={quarterTurnXZBloch} className="mx-auto w-full max-w-[260px]" />
-      <span className="text-center text-sm text-muted-foreground">Z then X</span>
+    <div>
+      <p className="mb-1 text-center font-sans font-semibold">Z first, then X</p>
+      <Bloch state={zThenX.state} turns={afterZ.turns} before={plusY} />
     </div>
   </div>
-</InteractiveSection>
+</Figure>
 
-## A shared eigenvector is weaker than a shared basis
+## Common mistakes about commuting operators
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming any two Hermitian operators share *some* common eigenvector.**
-That's much weaker than sharing a full eigen*basis*, and isn't guaranteed
-even then: $[A,B]\ne0$ generically means *no* nonzero vector is an
+Even that weaker property is not guaranteed, let alone a full eigen*basis*:
+for a generic pair with $[A,B]\ne0$, *no* nonzero vector is an
 eigenvector of both.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Confusing "commute" with "equal" or "similar."** $[A,B]=0$ says nothing
 about $A$ and $B$ being close to each other as operators. The identity
 $I$ commutes with *everything*, including operators wildly different from
 itself.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $[Z,X]$ (the operators in the *opposite* order from the worked
    example) and confirm it's the negative of $[X,Z]$.
@@ -252,38 +237,41 @@ itself.
    <summary>Answer</summary>
 
    $$
-   ZX = \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} = \begin{pmatrix}0&1\\-1&0\end{pmatrix}, \qquad XZ = \begin{pmatrix}0&-1\\1&0\end{pmatrix}
+   ZX = \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix} = \begin{pmatrix}0&1\\-1&0\end{pmatrix}
    $$
 
    $$
-   [Z,X] = ZX - XZ = \begin{pmatrix}0&2\\-2&0\end{pmatrix} = 2i\begin{pmatrix}0&-i\\i&0\end{pmatrix} = 2i\,Y
+   XZ = \begin{pmatrix}0&-1\\1&0\end{pmatrix}
+   $$
+
+   $$
+   \begin{aligned}
+   [Z,X] &= ZX - XZ = \begin{pmatrix}0&2\\-2&0\end{pmatrix} \\
+   &= 2i\begin{pmatrix}0&-i\\i&0\end{pmatrix} = 2i\,Y
+   \end{aligned}
    $$
 
    The worked example found $[X,Z]=-2iY$, so indeed $[Z,X]=-[X,Z]$, both
-   confirmed against the engine's `commutator(PAULI_Z, PAULI_X)`.
+   confirmed by multiplying the matrices out in each order.
 
-   Antisymmetry is not a fact about the Pauli matrices; it is immediate
-   from the definition, $[B,A]=BA-AB=-(AB-BA)=-[A,B]$, and holds for any
-   two operators whatsoever. So the arithmetic here is a check on the
-   arithmetic, not a discovery. What it is worth checking *for* is the
-   two places a sign gets lost: writing $ZX$ where $XZ$ was meant (matrix
-   products do not commute, which is the entire subject), and mishandling
-   the extraction of $2i$ from $\begin{pmatrix}0&2\\-2&0\end{pmatrix}$,
-   since $Y$ itself carries $\mp i$ off its diagonal.
+   Antisymmetry isn't special to the Pauli matrices. It follows from the
+   definition, $[B,A]=BA-AB=-(AB-BA)=-[A,B]$, for any two operators, and
+   all this calculation can do is check your arithmetic. A sign usually gets
+   lost in one of two places: writing $ZX$ where $XZ$ was meant (matrix
+   products do not commute), or mishandling the extraction of $2i$ from
+   $\begin{pmatrix}0&2\\-2&0\end{pmatrix}$, since $Y$ itself carries
+   $\mp i$ off its diagonal.
 
-   The physically important point is what the sign does *not* change. The
-   uncertainty bound is $\tfrac12|\langle[A,B]\rangle|$, with an absolute
-   value, so $X$ and $Z$ constrain each other identically whichever is
-   named first, as they must: nothing physical distinguishes the two
-   orderings of a question about compatibility. Likewise "do they share an
-   eigenbasis" is a symmetric question, and both commutators vanish or
-   neither does.
+   The sign doesn't change the uncertainty bound. That is
+   $\tfrac12|\langle[A,B]\rangle|$, with an absolute value, so $X$ and $Z$
+   constrain each other identically whichever is named first, as they must:
+   nothing physical distinguishes the two orderings of a question about
+   compatibility. Likewise "do they share an eigenbasis" is a symmetric
+   question, and both commutators vanish or neither does.
 
-   Where the sign is real is in dynamics rather than compatibility. A
-   commutator with $H$ sets the *direction* an expectation value moves,
-   through Ehrenfest's theorem, and there flipping the order reverses the
-   sense of the motion. Compatibility discards the sign; evolution does
-   not.
+   The sign does show up in dynamics. A commutator with $H$ sets the
+   *direction* an expectation value moves, through Ehrenfest's theorem, and
+   there flipping the order reverses the sense of the motion.
 
    </details>
 
@@ -310,75 +298,75 @@ itself.
    $A$'s $d$ eigenvectors, and the spectral theorem guarantees those $d$
    vectors are a basis of the whole space.
 
-   The two hypotheses are both load-bearing, and it is worth seeing what
-   each one is preventing.
+   Both hypotheses are needed.
 
    Drop commuting, and the very first step fails: $B|a\rangle$ is
    generally not an eigenvector of $A$ at all, and $A$ and $B$ typically
    share no nonzero eigenvector, as the Common Mistakes note warns.
 
-   Drop nondegeneracy, and the argument stalls where the parenthetical in
-   the lesson picks it up. $B|a\rangle$ is still an $A$-eigenvector with
-   eigenvalue $a$, but now the eigenspace has room, so $B|a\rangle$ can be
-   some *other* vector inside it and $|a\rangle$ need not be an eigenvector
+   Drop nondegeneracy, and $B|a\rangle$ is still an $A$-eigenvector with
+   eigenvalue $a$, but now the eigenspace has room. $B|a\rangle$ can be
+   some *other* vector inside it, and $|a\rangle$ need not be an eigenvector
    of $B$. The conclusion is recovered, but only after an extra step:
-   $B$ restricted to that eigenspace is Hermitian on it, so it has its own
+   $B$ restricted to that eigenspace is Hermitian on it and has its own
    orthonormal eigenbasis *within* the eigenspace, and any basis of a
    degenerate eigenspace is automatically an $A$-eigenbasis. The shared
-   basis exists either way; what nondegeneracy buys is that it is forced
-   rather than constructed, and that it is unique up to phases.
+   basis exists either way. With nondegeneracy it is forced and unique up
+   to phases; without it you have to construct it.
 
-   And one hypothesis is hiding in the background of both: finite
-   dimensions, or at least purely discrete spectra. Commuting operators
-   with continuous spectra can have no eigenvectors in the Hilbert space to
-   share, which is why the lesson keeps repeating that qualification rather
-   than stating the theorem bare.
+   Both arguments also assume finite dimensions, or at least purely
+   discrete spectra. Commuting operators with continuous spectra can have no
+   eigenvectors in the Hilbert space to share, and that is why the theorem
+   always carries this condition.
 
    </details>
 
-3. Are $X$ and $Y$ (Pauli matrices) compatible observables? Justify using
-   this lesson's criterion, not just a memorized fact.
+3. Are $X$ and $Y$ (Pauli matrices) compatible observables? Justify your
+   answer with the commutator criterion rather than a memorized fact.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    No. They are incompatible, because their commutator is nonzero.
 
-   The criterion this lesson proved is that compatibility is *equivalent*
-   to commuting, so the whole question reduces to one product computed
-   twice:
+   Compatibility is *equivalent* to commuting, so the whole question
+   reduces to one product computed twice:
 
    $$
-   XY = \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix} = \begin{pmatrix}i&0\\0&-i\end{pmatrix}, \qquad YX = \begin{pmatrix}-i&0\\0&i\end{pmatrix}
+   XY = \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix} = \begin{pmatrix}i&0\\0&-i\end{pmatrix}
    $$
 
    $$
-   [X,Y] = XY - YX = \begin{pmatrix}2i&0\\0&-2i\end{pmatrix} = 2i\,Z \ne 0
+   YX = \begin{pmatrix}-i&0\\0&i\end{pmatrix}
+   $$
+
+   $$
+   \begin{aligned}
+   [X,Y] &= XY - YX = \begin{pmatrix}2i&0\\0&-2i\end{pmatrix} \\
+   &= 2i\,Z \ne 0
+   \end{aligned}
    $$
 
    Since $[X,Y]\ne0$, the theorem's "if and only if" says no shared
-   eigenbasis exists, so no state has definite values of both $X$ and $Y$
-   at once.
+   eigenbasis exists, and on a single qubit that means no state has definite
+   values of both $X$ and $Y$ at once.
 
-   Confirm it independently, since a two-line calculation deserves a
-   second opinion. $X$'s eigenvectors are $|\pm\rangle =
+   You can check this without the commutator. $X$'s eigenvectors are $|\pm\rangle =
    (|0\rangle\pm|1\rangle)/\sqrt2$ and $Y$'s are $(|0\rangle\pm
    i|1\rangle)/\sqrt2$. Those are four different vectors, and no vector
    appears on both lists: on the Bloch sphere they are the two poles of the
    $x$ axis and the two poles of the $y$ axis, four distinct points. The
    algebraic answer and the geometric one agree.
 
-   The reason the question insists on the criterion rather than the
-   memorized fact is that memory generalizes badly here. "Different Pauli
-   matrices never commute" is true, and it stops being useful the moment
-   the operators are not Paulis. The commutator calculation transfers
-   without modification: it settles $Z\otimes I$ against $I\otimes Z$
-   (they commute, later this course), $H$ against $L^2$ in the hydrogen
-   atom, and any pair a future course puts in front of you. It is also the
-   only route that works when the eigenvectors are not already known,
-   which is the usual situation.
+   The criterion is worth using because the memorized fact doesn't travel.
+   "Different Pauli matrices never commute" is true, but it's no use once
+   the operators aren't Paulis. The commutator calculation works unchanged
+   for $Z\otimes I$ against $I\otimes Z$ (they commute, as Degeneracy in
+   Practice shows), for $H$ against $L^2$ in the hydrogen atom, and for any
+   other pair. It is also the only route that works when the eigenvectors
+   are not already known, which is the usual situation.
 
-   One caution worth attaching. $[X,Y]=2iZ$ is nonzero as an *operator*,
+   One caution. $[X,Y]=2iZ$ is nonzero as an *operator*,
    which is what settles compatibility. That is a separate question from
    whether $\langle[X,Y]\rangle$ is nonzero in some particular state, which
    is what enters the uncertainty bound and which does vanish for states on
@@ -395,18 +383,9 @@ itself.
 - Two operators share an eigenbasis if and only if they commute, in
   finite dimensions (or whenever the spectra are purely discrete), proven
   in both directions (the nondegenerate direction fully; the degenerate
-  direction sketched, completed next lesson).
+  direction sketched, and used but not proved in full in [Complete Sets of Commuting Observables](/lessons/quantum-mechanics/operators-observables-measurement/complete-sets-of-commuting-observables)).
 - "Compatible observables" is exactly synonymous with "commuting
   observables," not a separate physical assumption.
 - $X$ and $Z$ (and $X,Y$; $Y,Z$) are incompatible: $[X,Z]=-2iY\ne0$,
-  confirmed directly and consistent with their genuinely different
+  confirmed directly and consistent with their different
   eigenbases.
-
-## What the degenerate case still needs
-
-<NextDiscovery>
-[Complete Sets of Commuting Observables](/lessons/quantum-mechanics/operators-observables-measurement/complete-sets-of-commuting-observables) uses this lesson's
-degenerate-case tool to show how *multiple* compatible observables
-together can fully pin down a unique state, even when no single one of
-them can.
-</NextDiscovery>

@@ -3,15 +3,22 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { StateVector } from "@/lib/quantum/state";
 import { HADAMARD, applySingleQubitGate, applyCNOT } from "@/lib/quantum/gates";
 import { pureStateDensityMatrix, convexCombination, maximallyMixedState } from "@/lib/quantum/densityMatrix";
-import { chshValue, spinObservableInXZPlane, CHSH_CLASSICAL_BOUND, CHSH_QUANTUM_BOUND } from "@/lib/quantum/chsh";
+import { chshValue, spinObservableInXZPlane, CHSH_CLASSICAL_BOUND } from "@/lib/quantum/chsh";
 import { InteractiveSection } from "@/components/mdx/InteractiveSection";
 import { LazyCHSHBellTestExplorer } from "@/components/simulators/chsh-bell-test/LazyCHSHBellTestExplorer";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { CHSHAxes } from "@/components/visualizations/lazy";
 
 export const bellPlus = applyCNOT(applySingleQubitGate(StateVector.zero(2), HADAMARD, 0), 0, 1);
 export const bellPlusRho = pureStateDensityMatrix(bellPlus);
 export const maximallyMixedTwoQubit = maximallyMixedState(4);
-
-
+export const noisyS = (eta) =>
+  chshValue(convexCombination([{ probability: 1 - eta, density: bellPlusRho }, { probability: eta, density: maximallyMixedTwoQubit }]), {
+    a: spinObservableInXZPlane(0),
+    aPrime: spinObservableInXZPlane(Math.PI / 2),
+    b: spinObservableInXZPlane(Math.PI / 4),
+    bPrime: spinObservableInXZPlane(-Math.PI / 4),
+  });
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/the-chsh-inequality"
@@ -20,7 +27,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The CHSH Inequality and Quantum Violation",
   description:
-    "Deriving E(a,b)=cos(θₐ−θ_b) by hand for a Bell state, using it to compute S=2√2 exactly at the standard measurement angles, and watching the violation vanish as noise mixes entanglement away.",
+    "The angles at which a Bell state reaches S = 2√2, and how noise brings it back under 2.",
   course: "entanglement-and-measurement",
   module: "the-chsh-inequality",
   order: 1,
@@ -28,73 +35,76 @@ export const lessonMeta = {
   estimatedMinutes: 35,
   prerequisites: ["quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables"],
   objectives: [
-    "Derive the quantum correlation formula E(a,b)=cos(θₐ−θ_b) for a Bell state by direct calculation",
-    "Compute the CHSH value S=2√2 exactly, at a specific measurement configuration, and verify it against the engine",
+    "Derive the quantum correlation formula $E(a,b)=\\cos(\\theta_a-\\theta_b)$ for a Bell state by direct calculation",
+    "Compute the CHSH value $S = 2\\sqrt{2}$ exactly, at a specific measurement configuration, and check it against a direct numerical computation",
     "Explain, with numerical evidence, why entangled-but-noisy states produce a weaker or absent violation",
   ],
 };
 
 <LessonHook eyebrow="A number on the other side of the wall">
-The last lesson proved no local hidden-variable model can push S past 2. An entangled qubit pair, measured at the right angles, reaches 2√2. Classical correlation has no way to produce that number.
+Measure the two halves of an entangled qubit pair at the right angles,
+combine the four correlations into one number $S$, and you get
+$2\sqrt2\approx2.83$. No local hidden-variable model can push $S$ past 2.
 </LessonHook>
 
-## A hard bound to measure against
+## The classical bound |S| ≤ 2
 
-The last lesson proved $|S|\leq2$ for *every* local hidden-variable model.
-That is a wall, not an estimate, and it holds no matter how baroque the
-hidden variables are.
+[Bell's Theorem and Local Hidden Variables](/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables)
+proved $|S|\leq2$ for *every* local hidden-variable model. The bound holds
+no matter how baroque the hidden variables are.
 
-This lesson computes what quantum mechanics predicts for one specific
-entangled state at one specific set of measurement angles, using the
-density-matrix machinery this course has built. The answer lands on the
-other side of the wall, by a margin large enough to survive real
-experimental error, which is why the argument became an experiment rather
-than staying a philosophical dispute.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Alain-Aspect-ForMemRS.jpg"
-  alt="Portrait photograph of physicist Alain Aspect, a Foreign Member of the Royal Society recognized for his pioneering Bell-inequality experiments with entangled photons"
-  caption="Alain Aspect, photographed for the Royal Society on his election as a Foreign Member."
-  credit="The Royal Society"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Alain-Aspect-ForMemRS.jpg"
-  license="CC BY-SA 4.0"
-/>
+Quantum mechanics predicts a value above that bound for a particular
+entangled state at particular angles, by a margin large enough to survive
+experimental error. That is why the argument could be tested in the lab
+instead of staying a philosophical dispute.
 
 <HistoricalMoment date="1982">
-Alain Aspect's experiments are among the first real laboratory tests of this kind of inequality. Repeated many times since, with progressively more loopholes closed, the tests keep confirming the S=2√2 quantum violation this lesson derives by hand.
+Alain Aspect's group changes the measurement settings while the photons are in flight, about a decade after the first laboratory tests of this kind of inequality. The test has been repeated many times since, with progressively more loopholes closed, and the results keep violating the bounds that local hidden variables obey, as quantum mechanics predicts. Real apparatus need not reach the ideal 2√2: the 2015 Delft experiment with electron spins measured S = 2.42 ± 0.20.
 </HistoricalMoment>
 
-## The correlation formula, and the angles that maximize it
+## Quantum correlations and the optimal angles
 
 ### The quantum correlation
 
 For two single-qubit $\pm1$-valued <Term id="observable">observables</Term> $M_a,M_b$ (Hermitian,
-eigenvalues exactly $\pm1$; see `spinObservableInXZPlane`, which builds
+eigenvalues exactly $\pm1$; the example used below is
 $M(\theta)=\cos\theta\,Z+\sin\theta\,X$, a spin measurement at angle
-$\theta$ from $Z$ in the $X$-$Z$ plane, verified Hermitian with trace 0
+$\theta$ from $Z$ in the $X$-$Z$ plane, Hermitian with trace 0
 and determinant $-1$ for any $\theta$), quantum mechanics predicts the
 correlation as an expectation value of the combined observable:
 
+<LabeledEquation labels={[
+  { term: "t-chsh-rho", symbol: "ρ", text: "the shared state", side: "below" },
+  { term: "t-chsh-obs", symbol: "M(a) ⊗ M(b)", text: "Alice's ±1 result times Bob's", narrow: "the two results", side: "below" },
+]}>
+
 $$
-E(a,b) = \langle M_a\otimes M_b\rangle = \text{Tr}\big[\rho\,(M_a\otimes M_b)\big]
+\begin{aligned}
+&E(a,b) = \langle M_a\otimes M_b\rangle \\
+&\quad= \text{Tr}\big[\term{t-chsh-rho}{\rho}\,\term{t-chsh-obs}{(M_a\otimes M_b)}\big]
+\end{aligned}
 $$
 
-This is Lesson 9's generalized Born-rule expectation-value
-formula, applied to the two-outcome product observable $M_a\otimes M_b$,
+</LabeledEquation>
+
+This is the generalized Born-rule expectation-value formula from
+[Unitary Evolution and Measurement of Density Matrices](/lessons/quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices), applied to the two-outcome product observable $M_a\otimes M_b$,
 the same quantity a local hidden-variable model calls
 $E(a,b)=\int A(a,\lambda)B(b,\lambda)p(\lambda)\,d\lambda$ (both are
 "the average of the product of two $\pm1$ outcomes"), which is
 why the two theories' predictions for $S$ can be directly compared.
-`correlationExpectation` implements $\text{Tr}[\rho(M_a\otimes M_b)]$
-directly.
 
-### Deriving E(a,b) = cos(θₐ − θ_b) for |Φ+⟩
+### Deriving the correlation E(a,b) for |Φ+⟩
 
 Write $M(\theta)=\begin{pmatrix}c&s\\s&-c\end{pmatrix}$ with
 $c=\cos\theta,s=\sin\theta$. For $|\Phi^+\rangle=\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$:
 
 $$
-\langle\Phi^+|M(\theta_a)\otimes M(\theta_b)|\Phi^+\rangle = \tfrac12\Big[\langle00|M_aM_b|00\rangle+\langle00|M_aM_b|11\rangle+\langle11|M_aM_b|00\rangle+\langle11|M_aM_b|11\rangle\Big]
+\begin{aligned}
+&\langle\Phi^+|M(\theta_a)\otimes M(\theta_b)|\Phi^+\rangle \\
+&\quad= \tfrac12\Big[\langle00|M_aM_b|00\rangle+\langle00|M_aM_b|11\rangle \\
+&\qquad\quad+\langle11|M_aM_b|00\rangle+\langle11|M_aM_b|11\rangle\Big]
+\end{aligned}
 $$
 
 Each term is a product of one matrix element from $M(\theta_a)$ and one
@@ -105,68 +115,67 @@ $\langle00|\cdot|11\rangle$ and $\langle11|\cdot|00\rangle$ each use the
 $(0,1)$ and $(1,0)$ entries respectively, both equal to $s_as_b$. Summing:
 
 $$
-E(a,b) = \tfrac12\big[c_ac_b + s_as_b + s_as_b + c_ac_b\big] = c_ac_b+s_as_b = \cos\theta_a\cos\theta_b+\sin\theta_a\sin\theta_b = \cos(\theta_a-\theta_b)
+\begin{aligned}
+E(a,b) &= \tfrac12\big[c_ac_b + s_as_b + s_as_b + c_ac_b\big] \\
+&= c_ac_b+s_as_b \\
+&= \cos\theta_a\cos\theta_b+\sin\theta_a\sin\theta_b \\
+&= \cos(\theta_a-\theta_b)
+\end{aligned}
 $$
 
-using the angle-difference identity. A complete, exact derivation for
-$|\Phi^+\rangle$ specifically, with nothing fitted to data. It is additionally
-checked directly against `correlationExpectation`'s numerical output for
-several angle pairs, as a regression test.
+using the angle-difference identity. The result is exact for
+$|\Phi^+\rangle$.
 
-### The standard configuration: S = 2√2, exactly
+### The standard angles
 
 Choose $\theta_a=0$ ($A=Z$), $\theta_{a'}=\pi/2$ ($A'=X$),
 $\theta_b=\pi/4$, $\theta_{b'}=-\pi/4$, the standard optimal CHSH
-configuration. Using $E(a,b)=\cos(\theta_a-\theta_b)$ for each term:
+configuration. Drawn as directions, Bob's $b$ sits between Alice's two axes
+and $b'$ on the far side of $a$:
+
+<CHSHAxes caption="The four settings as directions on the Bloch sphere's x–z plane, with their correlations for the Bell pair. S adds the first three and subtracts the fourth. These are angles on the Bloch sphere, not necessarily angles in the laboratory." />
+
+Using $E(a,b)=\cos(\theta_a-\theta_b)$ for each term:
 
 $$
-S = \cos\!\big({-}\tfrac\pi4\big) + \cos\!\big(\tfrac\pi4\big) + \cos\!\big(\tfrac\pi4\big) - \cos\!\big(\tfrac{3\pi}4\big)
+\begin{aligned}
+S &= \cos\!\big({-}\tfrac\pi4\big) + \cos\!\big(\tfrac\pi4\big) \\
+&\quad+ \cos\!\big(\tfrac\pi4\big) - \cos\!\big(\tfrac{3\pi}4\big)
+\end{aligned}
 $$
 
 Using $\cos(-\pi/4)=\cos(\pi/4)$ and $\cos(3\pi/4)=-\cos(\pi/4)$, every
-term becomes $\cos(\pi/4)=\frac{\sqrt2}{2}$, with the last term's minus
-sign combined with $\cos(3\pi/4)$'s own minus sign flipping it positive:
+term becomes $\cos(\pi/4)=\frac{\sqrt2}{2}$. The last term's minus sign
+cancels the minus in $\cos(3\pi/4)$:
 
 $$
-S = \cos\tfrac\pi4+\cos\tfrac\pi4+\cos\tfrac\pi4+\cos\tfrac\pi4 = 4\cdot\frac{\sqrt2}{2} = 2\sqrt2 \approx 2.828
+\begin{aligned}
+S &= \cos\tfrac\pi4+\cos\tfrac\pi4+\cos\tfrac\pi4+\cos\tfrac\pi4 \\
+&= 4\cdot\frac{\sqrt2}{2} = 2\sqrt2 \approx 2.828
+\end{aligned}
 $$
 
-$2\sqrt2>2$: **the CHSH inequality is violated**, by an entangled
-quantum state, at this specific and fully specified measurement
-configuration. `chshValue` computes this and returns
-$2.8284271247461903$ for $|\Phi^+\rangle$ at these angles, matching
-$2\sqrt2$ to floating-point precision, and additionally confirmed (by a
-fine-grained numerical search over $\theta_b,\theta_{b'}$ with
-$\theta_a,\theta_{a'}$ held fixed) to be the true maximum reachable by
-*any* choice of $B,B'$ for this state, not merely a locally good guess.
+$2\sqrt2>2$, so **the CHSH inequality is violated** by an entangled quantum
+state at these angles. A fine-grained numerical search over
+$\theta_b,\theta_{b'}$ with $\theta_a,\theta_{a'}$ held fixed finds no larger
+value for any choice of $B,B'$ with this state.
 
-<InteractiveSection title="Run the experiment yourself" description="Four sliders, one live |Φ+⟩ pair, and the real chshValue engine computing S on every drag; nothing here is precomputed. It opens on a=0°, a′=90°, b=45°, b′=−45°, the configuration derived above, so the first thing to do is confirm the gauge reads S=2.8284. Then swap Bob's two angles to b=−45°, b′=45° (the same physical settings, just relabeled) and read S again before checking it against the swap walkthrough below. Finally, drag freely through the rest of the angle space and try to push the gauge past the 2√2 mark on either side; Tsirelson's bound has a prediction about how that attempt goes.">
+<InteractiveSection title="Run the experiment yourself" description="The source sends $|\Phi^{+}\rangle$ pairs, and you turn the settings on Alice's and Bob's dials. Choose Standard ($a = 0^{\circ}$, $a' = 90^{\circ}$, $b = 45^{\circ}$, $b' = -45^{\circ}$, the configuration derived above), check that the predicted S reads 2.828, and press Run to watch the counted S settle near it. Then choose $b$ ↔ $b'$ ($b = -45^{\circ}$, $b' = 45^{\circ}$, the same physical settings relabeled), read S again and compare it with the worked swap below. Finally, try to turn the dials until S passes $2\sqrt{2}$ in either direction. Tsirelson's bound says how that will go.">
   <LazyCHSHBellTestExplorer />
 </InteractiveSection>
 
 ### Tsirelson's bound
 
-$2\sqrt2$ is not a coincidence of this particular state and these
-particular angles: it is provably the maximum $|S|$ *any* quantum state
-and *any* choice of observables can ever reach (**Tsirelson's bound**,
-`CHSH_QUANTUM_BOUND`). Proving that in full generality requires operator-norm
-bounds beyond this course's scope; what this lesson establishes directly
-is that this specific, fully worked configuration reaches it exactly,
-and that it cannot be improved by retuning $B,B'$ for this state (via
-the numerical search above), strong, if not fully general, evidence for
-the bound's tightness.
-
-### Degradation with noise
-
-Mix $|\Phi^+\rangle$ with the <Term id="mixed-state">maximally mixed state</Term> (a Werner-state-style
-model, $\rho(\eta)=(1-\eta)\,\rho_{\Phi^+}+\eta\,(I/4)$) and recompute
-$S$ at the same fixed angles as $\eta$ (noise) increases. Before reading
-the numbers off, use the exact value already derived above,
-$S=2\sqrt2\approx2.828$ at $\eta=0$, to predict how much noise that
-margin over the classical bound of 2 can absorb.
+$2\sqrt2$ is the maximum $|S|$ any quantum state reaches at any choice of
+observables (**Tsirelson's bound**). Proving that in general needs
+operator-norm bounds that aren't covered here. The calculation above shows
+that the value is attained, since this configuration reaches it exactly, and
+the numerical search adds that retuning $B,B'$ does no better for this state
+and these settings of Alice's. Neither one proves that no other state or
+observables can exceed $2\sqrt2$.
 
 <PredictBeforeReveal
-  question="At η=0.3, with thirty percent of the state replaced by the maximally mixed state, does the S=2√2 violation survive, or has it already given out?"
+  question="At $\eta = 0.3$, with thirty percent of the state replaced by the maximally mixed state, does the $S = 2\sqrt{2}$ violation survive, or has it already given out?"
   options={[
     { label: "Still comfortably above 2", value: "above" },
     { label: "Still above 2, but only barely", value: "barely" },
@@ -174,8 +183,14 @@ margin over the classical bound of 2 can absorb.
     { label: "Already below 2, with no violation left", value: "below" },
   ]}
   correctValue="below"
-  explanation="S=1.980 at η=0.3, per the table below: under the classical bound, not merely close to it. The crossing happens earlier, between η=0.2 (S=2.263) and η=0.3. The 2.828 margin at η=0 looks generous but erodes fast, losing roughly a third of its excess over 2 by η=0.1 alone. This is why Bell tests are hard experiments: the signal you are hunting is fragile against exactly the noise real apparatus produces."
+  explanation="$S = 1.980$ at $\eta = 0.3$, per the table below, which is under the classical bound. The crossing happens earlier, between $\eta = 0.2$ $(S = 2.263)$ and $\eta = 0.3$. The starting value of 2.828 looks generous, but by $\eta = 0.1$ alone it has lost roughly a third of its excess over 2. That is why Bell tests are hard experiments: the signal is fragile against the kind of noise real apparatus produces."
 />
+
+### The effect of noise
+
+Mix $|\Phi^+\rangle$ with the <Term id="mixed-state">maximally mixed state</Term> (a Werner-state-style
+model, $\rho(\eta)=(1-\eta)\,\rho_{\Phi^+}+\eta\,(I/4)$) and recompute
+$S$ at the same fixed angles as $\eta$ (noise) increases.
 
 | $\eta$ | $S$ |
 |---|---|
@@ -190,78 +205,75 @@ somewhere between $\eta=0.2$ and $\eta=0.3$; past that point, this
 particular experiment can no longer rule out a local hidden-variable
 explanation, even though the state is still entangled for a wide range
 of $\eta$ beyond that point (mixing in noise reduces both <Term id="von-neumann-entropy-purity">purity</Term> and the
-*strength* of the correlation that can be extracted from it, the very
-kind of quantitative connection this course's entropy and concurrence
-lessons were building toward). All five values above are computed
-directly from `chshValue` and `convexCombination`, not estimated.
+*strength* of the correlation that can be extracted from it).
 
-The table only samples five points; the full curve, and how differently
-it behaves for the standard angles versus the worked example's swapped
-setting, is worth seeing continuously:
+Carried on to $\eta=1$, the standard angles give one straight line:
 
 <ParametricCurve
   frames={[
     {
-      paramLabel: "Standard angles",
-      series: [{ label: "S(η)", color: "brand", points: Array.from({ length: 13 }, (_, i) => ({ x: (i / 12) * 0.6, y: chshValue(convexCombination([{ probability: 1 - (i / 12) * 0.6, density: bellPlusRho }, { probability: (i / 12) * 0.6, density: maximallyMixedTwoQubit }]), { a: spinObservableInXZPlane(0), aPrime: spinObservableInXZPlane(Math.PI / 2), b: spinObservableInXZPlane(Math.PI / 4), bPrime: spinObservableInXZPlane(-Math.PI / 4) }) })) }]
+      paramLabel: "",
+      series: [
+        { label: "S(η)", points: [0, 0.25, 0.5, 0.75, 1].map((eta) => ({ x: eta, y: noisyS(eta) })) },
+        { label: "", mode: "points", points: [{ x: 1 - Math.SQRT1_2, y: noisyS(1 - Math.SQRT1_2) }] },
+        { label: "η = 0.293", role: "marker", points: [{ x: 1 - Math.SQRT1_2, y: 0 }] },
+        { label: "η = 2/3", role: "marker", points: [{ x: 2 / 3, y: 0 }] },
+      ],
     },
-    {
-      paramLabel: "Swapped Bob's angles",
-      series: [{ label: "S(η)", color: "accent", points: Array.from({ length: 13 }, (_, i) => ({ x: (i / 12) * 0.6, y: chshValue(convexCombination([{ probability: 1 - (i / 12) * 0.6, density: bellPlusRho }, { probability: (i / 12) * 0.6, density: maximallyMixedTwoQubit }]), { a: spinObservableInXZPlane(0), aPrime: spinObservableInXZPlane(Math.PI / 2), b: spinObservableInXZPlane(-Math.PI / 4), bPrime: spinObservableInXZPlane(Math.PI / 4) }) })) }]
-    }
   ]}
-  sliderLabel="Measurement configuration"
-  referenceLines={[
-    { y: CHSH_CLASSICAL_BOUND, label: "classical bound" },
-    { y: CHSH_QUANTUM_BOUND, label: "Tsirelson bound (2√2)" },
-  ]}
-  xAxisLabel="Noise fraction eta"
+  referenceLines={[{ y: CHSH_CLASSICAL_BOUND, label: "classical bound" }]}
+  xAxisLabel="noise fraction η"
   yAxisLabel="CHSH value S"
-  ariaLabel="S as a function of noise eta, for the standard and swapped-Bob measurement configurations"
+  caption="S at the standard angles for the Bell state mixed with noise. Left of the first upright line the bound of 2 is broken. Between the two lines the state is still entangled, yet at these angles it does not break the bound. Beyond η = 2/3 it is separable."
+  ariaLabel="S falls in a straight line from 2.83 at no noise to 0 at pure noise. It crosses the classical bound of 2 at a noise fraction of 0.293. The state stays entangled until a noise fraction of two thirds."
 />
 
-At the standard angles, $S$ starts at $2\sqrt2$ and decays smoothly,
-crossing the classical bound between $\eta=0.2$ and $0.3$, the same
-table above. Switch to the swapped-Bob configuration and the curve is
-flat at 0 for every $\eta$: a bad choice of angles can't be rescued by
-adding more or less noise, because it never violated the bound in the
-first place.
+Mixing is linear and $I/4$ on its own gives $S=0$, which is why the graph is
+straight. It crosses the classical bound at $\eta=1-1/\sqrt2\approx0.293$,
+while the state stays entangled up to $\eta=2/3$. At Bob's swapped setting
+(worked out below) $S=0$ for every $\eta$, so those angles never violate the
+bound, whatever the noise.
 
-## Every local model ruled out at once
+## What a violation rules out
 
-A CHSH violation, observed in a real laboratory (this has been done,
-repeatedly, closing progressively more loopholes over decades), rules
-out *every* local hidden-variable explanation at once. Not by refuting one
-particular classical model, but by exceeding a bound the last lesson
-proved holds for the whole category, including models nobody has thought
-of yet.
+A CHSH violation observed in the laboratory (this has been done repeatedly,
+closing progressively more loopholes over decades) rules out every local
+hidden-variable explanation in which the settings are chosen independently
+of the hidden variable. The proof of Bell's theorem bounds that whole
+category at once, including models nobody has thought of yet. Practice
+question 4 spells out what that independence assumption costs.
 
-This is the falsifiable, already-tested sense in which entanglement is not
-classical correlation with some extra detail hidden inside it. It is a
-stronger kind of correlation, bounded away by a measurable margin from
-anything locality permits.
+This gives a testable meaning, already checked in experiments, to the claim
+that entanglement is not an ordinary correlation with some local detail
+hidden inside it. It exceeds, by a measurable margin, anything locality
+permits.
 
-## Swapping Bob's two settings
+## Example: swapping Bob's two settings
 
 **Using $E(a,b)=\cos(\theta_a-\theta_b)$, compute $S$ if Bob's settings
 are swapped ($\theta_b=-\pi/4,\theta_{b'}=\pi/4$) instead of the standard
 choice.**
 
 $$
-S = \cos(0-(-\tfrac\pi4)) + \cos(0-\tfrac\pi4) + \cos(\tfrac\pi2-(-\tfrac\pi4)) - \cos(\tfrac\pi2-\tfrac\pi4)
-= \cos\tfrac\pi4+\cos\tfrac\pi4+\cos\tfrac{3\pi}4-\cos\tfrac\pi4
+\begin{aligned}
+S &= \cos(0-(-\tfrac\pi4)) + \cos(0-\tfrac\pi4) \\
+&\quad+ \cos(\tfrac\pi2-(-\tfrac\pi4)) - \cos(\tfrac\pi2-\tfrac\pi4) \\
+&= \cos\tfrac\pi4+\cos\tfrac\pi4+\cos\tfrac{3\pi}4-\cos\tfrac\pi4
+\end{aligned}
 $$
 
 $=\cos(\pi/4)+\cos(3\pi/4) = \frac{\sqrt2}2-\frac{\sqrt2}2=0$. Swapping
 which angle is called $b$ versus $b'$ changes which correlations get a $+$
 and which get a $-$ in $S$'s definition. The four physical measurement
-angles are the same as before; the violation is gone entirely. Which
-angle plays which role in the expression is itself part of the experiment,
-and treating it as a labelling convention throws the violation away.
+angles are the same as before, but this combination now adds and subtracts
+the four correlations so that they cancel. Putting the minus sign on a
+different term, $E(a',b)$, would score $2\sqrt2$ again. Which angle plays
+which role in the expression is part of the experiment's design, and
+treating it as a labeling convention can throw the violation away.
 
-## Entangled is not enough; the angles matter
+## Does every entangled state violate CHSH at any angles?
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming any entangled state violates CHSH at any angles.** As the
 worked example shows, even the maximally entangled $|\Phi^+\rangle$ gives
 $S=0$ at a poorly chosen (or mis-assigned) set of angles. Violation
@@ -270,14 +282,12 @@ configuration: entanglement is necessary but not sufficient for a given
 choice of angles to show a violation.
 </Callout>
 
-<Callout type="note">
-**Treating $2\sqrt2$ as an approximation.** It is an exact value,
-reachable exactly (not merely approached) by the derivation above. The
-engine's output ($2.8284271247461903$) differs from $2\sqrt2$ only by
-ordinary floating-point rounding, not by any physical approximation.
+<Callout type="mistake">
+**Treating $2\sqrt2$ as an approximation.** It is an exact value, and the
+angles above reach it. The decimal $2.828$ is $2\sqrt2$ rounded.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using $E(a,b)=\cos(\theta_a-\theta_b)$, compute $S$ for
    $\theta_a=0,\theta_{a'}=\pi/2,\theta_b=0,\theta_{b'}=\pi/2$ (i.e., Bob
@@ -297,36 +307,34 @@ ordinary floating-point rounding, not by any physical approximation.
    S = 1 + 0 + 0 - 1 = 0 .
    $$
 
-   `chshValue` returns exactly $0$ for this configuration. Not merely below
-   the classical bound: as far from a violation as it is possible to be.
+   This is not just below the classical bound. It is as far from a violation
+   as it is possible to be.
 
-   The cancellation is structural. Aligning Bob's settings with Alice's
-   makes two of the four correlations perfect, and the CHSH combination
-   enters one of them with a plus and the other with a minus, so they
-   annihilate. The two surviving terms pair settings $\pi/2$ apart, and
-   $\cos(\pi/2)=0$, so they contribute nothing. Perfect correlation, used
-   twice with opposite signs, is worth exactly as much as no correlation at
-   all.
+   The cancellation comes from the structure of $S$. Aligning Bob's settings
+   with Alice's makes two of the four correlations perfect, and the CHSH
+   combination enters one of them with a plus and the other with a minus, so
+   they cancel. The other two terms pair settings $\pi/2$ apart, and
+   $\cos(\pi/2)=0$, so they contribute nothing. Two perfect correlations with
+   opposite signs add up to nothing.
 
    To restore the maximum, move Bob to $\theta_b=\pi/4$ and
    $\theta_{b'}=-\pi/4$, leaving Alice untouched. Then all four
    correlations have magnitude $\cos(\pi/4)=\tfrac{\sqrt2}{2}$: the first
    three are $+\tfrac{\sqrt2}{2}$ and the fourth is $\cos(3\pi/4)=-\tfrac{\sqrt2}{2}$,
    whose minus sign meets the combination's own minus and flips positive.
-   Four equal positive contributions give $S = 4\cdot\tfrac{\sqrt2}{2} = 2\sqrt2$,
-   which the engine confirms as $2.8284271247461903$.
+   Four equal positive contributions give
+   $S = 4\cdot\tfrac{\sqrt2}{2} = 2\sqrt2 \approx 2.828$.
 
-   The rule the pair illustrates: the violation comes from Bob's settings
-   *bisecting* Alice's, not matching them. What CHSH rewards is four
-   moderately strong correlations with the signs arranged so nothing
-   cancels, and what it punishes is a strong correlation appearing on both
-   sides of the minus sign. Optimizing each term separately would say
-   "align everything", and that is the configuration scoring
-   zero.
+   The two configurations show that the violation comes from Bob's settings
+   *bisecting* Alice's, not matching them. CHSH rewards four moderately
+   strong correlations with the signs arranged so nothing cancels, and it
+   punishes strong correlations on both sides of the minus sign. If you
+   optimized each term separately you would align everything, and that
+   configuration scores zero.
 
-   One more trap sits nearby. Swapping the labels of Bob's optimal angles,
-   to $\theta_b=-\pi/4$ and $\theta_{b'}=\pi/4$, gives $S=0$ again, engine
-   confirmed, even though the two physical settings are identical. $S$ is
+   Watch the labels too. Swapping the labels of Bob's optimal angles, to
+   $\theta_b=-\pi/4$ and $\theta_{b'}=\pi/4$, gives $S=0$ again, even though
+   the two physical settings are the same. $S$ is
    not symmetric in $b$ and $b'$, since only one of them carries the minus
    sign, so which measurement you call $b$ is part of the configuration.
 
@@ -351,21 +359,17 @@ ordinary floating-point rounding, not by any physical approximation.
    $$
 
    Every table entry matches, and setting $S=2$ gives
-   $\eta^\ast = 1 - \tfrac{1}{\sqrt2} \approx 0.2929$. The engine returns
-   $S = 2.000000$ at that value.
+   $\eta^\ast = 1 - \tfrac{1}{\sqrt2} \approx 0.2929$.
 
-   The tie to an earlier quantity is purity, and through it the whole
-   mixedness story. `purity` on $\rho(\eta)$ falls from $1$ at $\eta=0$ to
+   The quantity from earlier is purity. The purity of $\rho(\eta)$ falls from $1$ at $\eta=0$ to
    $0.730$ at $\eta=0.2$ and $0.625$ at the crossing, so the global state
    is drifting away from the pure Bell state toward $I/4$. Each unit of
    noise replaces some of the entangled component with an uncorrelated one,
    and the uncorrelated component contributes nothing to any of the four
-   correlations. The linear falloff of $S$ is literally the linear dilution
-   of the entangled fraction.
+   correlations. The linear falloff of $S$ is the linear dilution of the
+   entangled fraction.
 
-   There is a sharper point hiding in the arithmetic, and it is the reason
-   this question is worth doing. $\rho(\eta)$ remains genuinely entangled
-   well past the crossing. The standard partial-transpose test puts the
+   $\rho(\eta)$ also remains entangled well past the crossing. The standard partial-transpose test puts the
    separability threshold for this family at $\eta = 2/3$: below that the
    state cannot be written as any mixture of product states. So for
    $0.293 < \eta < 0.667$ the state is entangled and yet violates no CHSH
@@ -373,17 +377,16 @@ ordinary floating-point rounding, not by any physical approximation.
    unentangled, and reading "$S<2$" as "not entangled" is the mistake to
    avoid.
 
-   The other wrong turn is expecting the crossing to sit at a round number
-   because the table samples round values of $\eta$. The table is five
-   samples of a straight line, and $1-\tfrac{1}{\sqrt2}$ is where it
-   actually crosses.
+   Expecting the crossing to sit at a round number because the table samples
+   round values of $\eta$ is also a mistake. The table is five samples of a
+   straight line, and the line crosses $2$ at $1-\tfrac{1}{\sqrt2}$.
 
    </details>
 
-3. Using this lesson's derivation, show that $E(a,a)=1$ always (measuring
+3. Using the derivation above, show that $E(a,a)=1$ always (measuring
    the same setting on both sides of a $|\Phi^+\rangle$ pair gives
-   perfect correlation), consistent with Bell States and Entanglement's
-   original observation.
+   perfect correlation), consistent with the observation in
+   [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement).
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -394,29 +397,25 @@ ordinary floating-point rounding, not by any physical approximation.
    E(a,a) = \cos(\theta_a - \theta_a) = \cos 0 = 1
    $$
 
-   for every $\theta_a$, with no exceptions and no dependence on the angle.
-   The engine confirms it numerically at $\theta=0.9$, returning
-   $1.0000000000000002$.
+   for every $\theta_a$, with no dependence on the angle.
 
    A correlation of $+1$ between two $\pm1$-valued outcomes means they
    agree with probability one: no run of the experiment ever produces
-   opposite results when both parties measure along the same axis. That is
-   exactly the observation Bell States and Entanglement made twice, once in
-   the $Z$ basis ($\theta=0$) and once in the $X$ basis ($\theta=\pi/2$),
-   and this derivation covers not just those two but the entire continuum
-   of axes in the $X$-$Z$ plane at once.
+   opposite results when both parties measure along the same axis. That lesson
+   saw this twice, in the $Z$ basis ($\theta=0$) and in the $X$ basis
+   ($\theta=\pi/2$), and the derivation here covers every axis in the
+   $X$-$Z$ plane at once.
 
-   Where the earlier lesson had to say that two matching bases do not yet
-   convict a hidden-variable model, the reason is now visible in the
-   formula. Perfect correlation at every shared angle is a strong
-   constraint and still a satisfiable one: a source that hands both
-   particles the same predetermined answer for every axis reproduces
-   $E(a,a)=1$ everywhere. What no such source can reproduce is the
-   correlation at *unequal* angles, $\cos(\theta_a-\theta_b)$, and the CHSH
-   combination is built entirely out of unequal-angle terms for that
-   reason.
+   That lesson also said that two matching bases don't yet rule out a
+   hidden-variable model, and the formula shows why. Perfect correlation at
+   every shared angle is a strong constraint that can still be satisfied: a
+   source that hands both particles the same predetermined answer for every axis reproduces
+   $E(a,a)=1$ everywhere. What no such source can do is reproduce
+   $\cos(\theta_a-\theta_b)$ for all four CHSH pairs of settings at once,
+   though any one pair on its own is easy to fake. That is why the CHSH
+   test combines four *unequal*-angle correlations.
 
-   The wrong turn is reading $E(a,a)=1$ as "the outcomes are both $+1$".
+   Reading $E(a,a)=1$ as "the outcomes are both $+1$" is a mistake.
    They are equally likely to be both $-1$; each party's own marginal is
    $50/50$, since $\rho_A=I/2$. The correlation says the two agree, and
    says nothing about which value they agree on, which is why
@@ -435,28 +434,33 @@ ordinary floating-point rounding, not by any physical approximation.
    <summary>Answer</summary>
 
    The bound $|S|\leq2$ was proved without using quantum mechanics
-   anywhere. It follows from two assumptions alone: that each outcome is a
+   anywhere. It follows from three assumptions: that each outcome is a
    definite function of the local setting and a shared variable
-   (definiteness), and that neither outcome depends on the distant setting
-   (locality). So measuring $|S|>2$ refutes the conjunction of those two
-   assumptions directly, as a fact about nature, and it would do so even if
+   (definiteness), that neither outcome depends on the distant setting
+   (locality), and that the distribution of the shared variable does not
+   depend on the settings (freedom of choice, taken up below). So measuring
+   $|S|>2$ refutes the conjunction of those three assumptions directly, as a fact about nature, and it would do so even if
    quantum mechanics were replaced tomorrow by something better. Confirming
    a theory is weaker: theories are confirmed by many experiments and
    eventually superseded, whereas this rules out an entire class of
    possible successors in advance.
 
-   Ruled out: every local hidden-variable theory, however elaborate the
-   variable and however it is distributed. That includes theories nobody has
+   Ruled out: every local hidden-variable theory with freely chosen
+   settings, however elaborate the variable and however it is distributed. That includes theories nobody has
    written down. Left untouched: non-local hidden-variable theories, where
    the outcome may depend on the distant setting, with Bohmian mechanics as
-   the worked example. Those survive Bell tests and pay a different price,
-   needing to explain why their non-locality can never be used to signal.
-   Also left untouched are theories that deny definiteness while staying
-   local, which is broadly where quantum mechanics itself sits.
+   the worked example. Those survive Bell tests, but they have to explain
+   why their non-locality can never be used to signal.
+   Dropping definiteness alone does not escape. Let $\lambda$ fix only the
+   probabilities of each side's outcome, independently on the two sides and
+   depending only on the local setting, and $|S|\leq2$ still holds. Quantum
+   mechanics gets past the bound because its joint probabilities do not
+   factorize in that way, even though neither side's own statistics depend
+   on the distant setting.
 
    The assumption the mathematics cannot supply is that the experiment
-   really instantiates the setup the proof assumes, and this is where the
-   loopholes live. Three matter. The *locality* loophole: the two
+   matches the setup the proof assumes, and the loopholes are the places
+   where it might not. Three matter. The *locality* loophole: the two
    measurement events must be spacelike separated, with settings chosen
    late enough that no light-speed signal could carry one setting to the
    other side, which needs fast random switching and real distance.
@@ -468,11 +472,11 @@ ordinary floating-point rounding, not by any physical approximation.
    third can be pushed back but not eliminated, since it is not
    experimentally decidable in full.
 
-   The wrong turn is reporting a violation as proof that entanglement sends
-   information faster than light. Nothing in the data does that, and the
+   Reporting a violation as proof that entanglement sends information
+   faster than light is a mistake. Nothing in the data does that, and the
    local marginals in the same experiment are the usual featureless
-   $50/50$. What the violation rules out is a picture of the world, not a
-   speed limit.
+   $50/50$. The violation rules out a picture of the world. It doesn't touch
+   the speed limit on signals.
 
    </details>
 
@@ -484,18 +488,10 @@ ordinary floating-point rounding, not by any physical approximation.
   directly comparable to a local hidden-variable model's $E(a,b)$.
 - For $|\Phi^+\rangle$ and in-plane spin observables,
   $E(a,b)=\cos(\theta_a-\theta_b)$ exactly, derived by direct
-  calculation, not fit to data.
+  calculation.
 - At the standard configuration, $S=2\sqrt2\approx2.828$, exactly,
-  violating the classical bound of 2 proven in the last lesson.
+  violating the classical bound of 2 proven in Bell's theorem.
 - Mixing noise into the state reduces $S$ monotonically, crossing back
   below the classical bound well before the state becomes fully
   unentangled, a quantitative link between mixedness and the strength
   of nonlocal correlation.
-
-## Every tool at once, on one state
-
-<NextDiscovery>
-Next, and last: **Capstone: Analyzing Quantum Correlations**, which
-brings every tool from this course (density matrices, partial trace,
-entropy, concurrence, and CHSH) to bear on a single unfamiliar state.
-</NextDiscovery>

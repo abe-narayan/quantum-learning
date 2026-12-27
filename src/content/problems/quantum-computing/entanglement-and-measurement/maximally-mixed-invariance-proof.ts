@@ -6,7 +6,7 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
     title: "Proving U(I/2)U† = I/2 for Any Unitary U",
     course: "entanglement-and-measurement",
     lesson: "quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "conceptual",
     tags: ["unitary-evolution", "proof"],
@@ -14,8 +14,8 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Prove that U(I/2)U†=I/2 for any unitary U, not just Hadamard, using only UU†=I and linearity of scalar multiplication.",
-    placeholder: "Factor the 1/2 out and simplify UU†...",
+    prompt: "Prove that $U(I/2)U^{\\dagger} = I/2$ for any unitary $U$, not just Hadamard, using only $UU^{\\dagger} = I$ and linearity of scalar multiplication.",
+    placeholder: "Write the chain of equalities from U(I/2)U† to I/2...",
   },
   answer: {
     type: "conceptual",
@@ -28,7 +28,7 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
       {
         phrases: ["1/2 out", "half out", "pull out", "pulls out", "pulled out", "pull it out", "pull the scalar", "just a number", "just a scalar", "only a scalar", "move the 1/2", "factor the 1/2 out", "take the half outside", "comes out front", "out in front", "commutes with the matrices", "scalars commute", "scalar commutes", "1/2 u", "1/2 uu", "1/2 (u", "(1/2)u"],
         missingFeedback:
-          "You applied the property U has by definition, but the plain number sitting inside the matrix product is still where it started. Say what you are allowed to do with such a number, and do that first.",
+          "Not found: what to do with the plain number inside the matrix product. Say what you are allowed to do with such a number, and do that first.",
       },
       // "= i" and "=i" are gone: both strip to the single token "i", which is a
       // substring of nearly every English sentence, so this group matched any
@@ -41,13 +41,15 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
       {
         phrases: ["defining property", "by definition of a unitary", "definition of unitarity", "what U satisfies by definition", "collapses to the identity", "collapses to I", "leaves the identity", "leaves behind the identity", "becomes the identity", "reduces to the identity", "is the identity", "gives the identity", "u u dagger", "uu dagger", "u dagger u", "unitarity", "unitary condition", "conjugate transpose", "adjoint", "inverse of u"],
         missingFeedback:
-          "You dealt with the number, then stopped. Two matrices now sit next to each other; write down the equation they satisfy for every U, not just for H, and substitute it.",
+          "The number is dealt with, but the argument stops there. Two matrices now sit next to each other; write down the equation they satisfy for every U, not just for H, and substitute it.",
       },
     ],
-    incorrectFeedback: "You checked it for the Hadamard, or asserted that the maximally mixed state stays put no matter which gate acts on it. Neither is a proof. Two moves finish it: deal with the number sitting inside the matrix product, then apply the equation U satisfies by definition to what remains.",
-    partialFeedback: "You have one of the two moves. The other is either taking the number outside the product, or applying the equation U satisfies by definition to what is left. State both.",
+    incorrectFeedback: "Checking the Hadamard alone, or asserting that the maximally mixed state stays put under every gate, is not a proof. Two moves finish the proof: deal with the number sitting inside the matrix product, then apply the equation U satisfies by definition to what remains.",
+    partialFeedback: "One of the two moves is present. The other is either taking the number outside the product, or applying the equation U satisfies by definition to what is left. State both.",
     modelAnswers: [
       "U(I/2)U^dagger = (1/2) U I U^dagger = (1/2) U U^dagger = (1/2) I = I/2.",
+      "U (I/2) U^† = ½ U I U† = ½ U U† = ½ I = I/2",
+      "\\frac{1}{2}UU^\\dagger = \\frac{1}{2}I = I/2, so U(I/2)U^\\dagger = I/2",
       "The 1/2 is only a scalar so it comes out front, leaving (1/2)UU†. UU† is the identity by unitarity, so you get (1/2)I which is I/2, and nothing in that used H.",
       "Scalars commute with matrices, so you can pull the half out. What is left is U times U dagger, and that is the identity by definition of a unitary, so the whole thing is I/2 again for any U you like.",
     ],
@@ -63,10 +65,10 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
       { description: "$UIU^\\dagger = UU^\\dagger$, since multiplying by the identity matrix changes nothing." },
       { description: "$UU^\\dagger = I$ by the defining property of a unitary matrix, so the whole expression is $\\tfrac12I=I/2$." },
     ],
-    finalAnswer: "The 1/2 is just a number, so it pulls out front: U(I/2)U† = (1/2)UU†. The remaining product is exactly what the defining property of a unitary collapses to the identity, leaving (1/2)I = I/2, for any U whatsoever.",
+    finalAnswer: "The 1/2 is just a number, so it pulls out front: $U(I/2)U^{\\dagger} = (1/2)UU^{\\dagger}$. The remaining product is exactly what the defining property of a unitary collapses to the identity, leaving $(1/2)I = I/2$, for any $U$ whatsoever.",
   },
   explanation: {
-    correctIdea: "The proof uses nothing specific to any particular gate: only that U is unitary, meaning UU†=I by definition.",
+    correctIdea: "The proof uses nothing specific to any particular gate: only that $U$ is unitary, meaning $UU^{\\dagger} = I$ by definition.",
     whyCorrect: "This shows the maximally mixed state's invariance under Hadamard (checked in the lesson) is a special case of a fully general fact.",
     whyWrong: ["Checking this only for H, X, Y, Z individually would only establish it for those specific gates, not for every unitary as the question asks."],
   },

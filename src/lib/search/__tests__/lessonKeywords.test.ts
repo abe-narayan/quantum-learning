@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { LESSON_KEYWORD_BUDGET, extractLessonKeywords } from "../lessonKeywords";
+import { LESSON_KEYWORD_BUDGET, extractLessonKeywords, wordCounts } from "../lessonKeywords";
 
 /**
  * Two halves, and both are needed.
@@ -127,6 +127,21 @@ describe("extractLessonKeywords", () => {
     // number of lessons, not with the length of one.
     const huge = `## Heading\n\n${Array.from({ length: 4000 }, (_, i) => `**distinctterm${i}**`).join(" ")}\n`;
     expect(extractLessonKeywords(huge).length).toBeLessThanOrEqual(LESSON_KEYWORD_BUDGET);
+  });
+
+  it("keeps a short term in bold before anything else, tied into one", () => {
+    // "Dynamical decoupling" and "Hahn echo" were cut from the lessons that
+    // define them, behind their headings.
+    const headings = Array.from({ length: 200 }, (_, i) => `## Heading${i} about${i}`).join("\n");
+    const kept = terms(`${headings}\n\nThis is **dynamical decoupling**, and **exactly** that.\n`);
+    expect(kept).toContain("dynamical-decoupling");
+    expect(kept).not.toContain("exactly");
+  });
+
+  it("counts the words of a caption, which stands in an attribute", () => {
+    const figure = '## Stars\n\n<ExternalFigure alt="A white dwarf" caption="The dwarf beside Sirius" />\n';
+    expect(wordCounts(figure).get("dwarf")).toBe(2);
+    expect(wordCounts(figure).get("sirius")).toBe(1);
   });
 
   it("keeps the most valuable terms when the budget bites", () => {

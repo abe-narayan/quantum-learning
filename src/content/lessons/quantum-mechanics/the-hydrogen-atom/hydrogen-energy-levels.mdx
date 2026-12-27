@@ -2,6 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { hydrogenEnergyLevel } from "@/lib/quantum/hydrogenAtom";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { TrialEnergyShooting } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels"
@@ -15,7 +16,7 @@ export const hydrogenLevels = [1, 2, 3, 4, 5, 6].map((n) => ({
 export const hydrogenDegeneracyFrames = [1, 2, 3, 4, 5, 6].map((n) => ({
   paramLabel: `n = ${n} (total n² = ${n * n})`,
   bars: Array.from({ length: n }, (_, l) => ({
-    label: `l=${l}`,
+    label: `${l}`,
     value: 2 * l + 1,
     caption: `${2 * l + 1}`,
   })),
@@ -24,7 +25,7 @@ export const hydrogenDegeneracyFrames = [1, 2, 3, 4, 5, 6].map((n) => ({
 export const lessonMeta = {
   title: "Hydrogen Energy Levels",
   description:
-    "Solving the radial equation for the Coulomb potential gives Eₙ=−13.6 eV/n², quantized by the bound-state boundary condition alone, independent of l, and reproduced exactly by the course engine's verified hydrogenEnergyLevel() function.",
+    "Where Eₙ = −13.6 eV/n² comes from, and why it doesn't depend on l.",
   course: "the-hydrogen-atom",
   module: "hydrogen-energy-levels",
   order: 1,
@@ -32,9 +33,9 @@ export const lessonMeta = {
   estimatedMinutes: 25,
   prerequisites: ["quantum-mechanics/the-hydrogen-atom/the-radial-equation"],
   objectives: [
-    "State the hydrogen energy formula Eₙ=−13.6 eV/n² and identify where the constant 13.6 eV (one Rydberg) comes from physically",
+    "State the hydrogen energy formula $E_n = -13.6$ eV/$n^2$ and identify where the constant 13.6 eV (one Rydberg) comes from physically",
     "Explain why the energy depends only on n, not on l or m, for the pure Coulomb potential specifically",
-    "Connect the n=1 ground state energy to the reference scales already used in Wave Mechanics and the Bohr model",
+    "Connect the $n = 1$ ground state energy to the reference scales already used in Wave Mechanics and the Bohr model",
   ],
   related: [
     {
@@ -45,58 +46,67 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Balmer's numerology, explained at last">
-Heat hydrogen gas and it doesn't glow across a smooth rainbow. It emits at a handful of exact, discrete wavelengths, cataloged by Balmer in 1885 as pure empirical numerology, a formula that fit the data perfectly with no physical justification behind it for decades.
+Pass an electric discharge through hydrogen and it doesn't glow across a smooth rainbow. It emits only at particular, sharp wavelengths. In 1885 Balmer found a formula that fitted the data perfectly, and for decades it had no physical justification.
 </LessonHook>
 
-## Three decades waiting for a reason
+## Balmer's formula and its explanation
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/2/21/Visible_spectrum_of_hydrogen.jpg"
-  alt="Four narrow bright lines on an otherwise black band. A red line sits alone toward one end, well separated from the rest; a cyan line, a blue-violet line and a fainter violet line follow, packed progressively closer together toward the violet end. Between the lines the band is completely dark, with no continuous colour anywhere."
-  caption="The actual photographed Balmer series: four discrete visible lines, not a continuous rainbow, the discreteness this lesson derives from Eₙ=−13.6 eV/n². The red line, Hα, is the n=3→2 transition computed in the Worked Example below."
-  credit="Wikimedia Commons / Jan Homann"
+  src="/images/photos/visible-spectrum-of-hydrogen.webp"
+  width={1280}
+  height={131}
+  alt="Six narrow bright lines on an otherwise black band. A red line sits alone toward one end, well separated from the rest; a cyan line, a blue line and three progressively fainter violet lines follow, packed closer and closer together toward the violet end. Between the lines the band is completely dark, with no continuous color anywhere."
+  caption="A photograph of the Balmer series: six separate lines, the four visible ones and two in the near ultraviolet, with no continuous rainbow between them. The red line, Hα, is the n=3→2 transition worked out below."
+  title="Visible spectrum of hydrogen"
+  credit="Jan Homann / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Visible_spectrum_of_hydrogen.jpg"
   license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
 />
 
-Balmer's numerology waited nearly three decades for an explanation. This
-lesson supplies it, deriving the number underneath those lines from
-nothing but the <Term id="schrodinger-equation">Schrödinger equation</Term> and a boundary condition: solving
-the radial equation from the previous lesson for hydrogen's specific
-Coulomb potential $V(r)=-e^2/4\pi\epsilon_0r$ (subject to the bound-state
-requirement that $u(r)\to0$ as $r\to\infty$) forces $E$ to only a
-discrete, countable set of values, the discreteness Balmer saw
-and couldn't explain. This lesson states that result and unpacks what it
-means physically; the next lesson uses the actual radial wavefunctions
-(already built and verified in this course's engine) to see the states
-themselves.
+Bohr's model explained it in 1913. The version used here is Schrödinger's,
+from 1926, which gets the number underneath those lines from the
+<Term id="schrodinger-equation">Schrödinger equation</Term>, the Coulomb
+potential and two boundary conditions. Solve the radial equation from
+[The Radial Equation](/lessons/quantum-mechanics/the-hydrogen-atom/the-radial-equation)
+for $V(r)=-e^2/4\pi\epsilon_0r$, with $u(0)=0$ and the bound-state requirement
+that $u(r)\to0$ as $r\to\infty$, and $E$ can only take a discrete, countable
+set of values. That is the discreteness Balmer saw and couldn't explain.
+[Orbitals & Quantum Numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers)
+uses the radial wavefunctions to look at the states themselves.
 
-## No walls, and the requirement is just as rigid
+## Why bound-state energies are discrete
 
 The infinite square well forced only certain wavelengths to fit between
 two walls; here, the walls are gone, but the requirement is just as
 rigid. A generic solution to the radial equation blows up as $r\to\infty$,
 which isn't <Term id="normalization">normalizable</Term> and can't describe a bound electron. Only for
 special values of $E$ does the blow-up cancel and the wavefunction decay
-to zero at infinity instead. That cancellation is a
-knife-edge condition, satisfied only at a discrete ladder of energies, not
-a continuum, for the same reason a guitar string can only vibrate
-at certain frequencies: a boundary condition that must be satisfied
-exactly, not approximately, leaves only a countable set of solutions.
+to zero at infinity instead. Those energies form a discrete ladder, for the
+same reason a guitar string can only vibrate at certain frequencies: a
+boundary condition that has to hold exactly leaves only a countable set of
+solutions.
 
-## Where quantization comes from, and why l drops out
+You can watch this happen. Choose an energy, start the radial equation at
+$u(0)=0$ and follow the solution outward. Away from an allowed energy it runs
+off; at $E=-13.6\text{ eV}$ it turns over and dies away.
+
+<TrialEnergyShooting />
+
+## Solving the radial equation for the Coulomb potential
 
 ### The quantization condition
 
 Solving $-\dfrac{\hbar^2}{2m}\dfrac{d^2u}{dr^2}+\left[-\dfrac{e^2}{4\pi\epsilon_0r}+\dfrac{l(l+1)\hbar^2}{2mr^2}\right]u=Eu$
 with $u(0)=0$ and $u(r)\to0$ as $r\to\infty$ is the same *category* of
 problem as the finite square well in Wave Mechanics, just with a
-different $V_{\text{eff}}(r)$. The full calculation is lengthy, but the
-logic that forces quantization fits in a sketch. Here is that logic,
-with the boundary conditions doing all the work:
+different $V_{\text{eff}}(r)$. The full calculation is long, but the part
+that forces quantization fits in a few lines, and the boundary conditions
+drive it:
 
 <DerivationSteps>
-  <DerivationStep annotation="Bound states have E < 0. Package the energy as a decay constant κ and switch to the dimensionless radius ρ.">
+  <DerivationStep annotation="Bound states have $E<0$. Package the energy as a decay constant $\kappa$ and switch to the dimensionless radius $\rho$.">
     $$
     \kappa = \frac{\sqrt{-2mE}}{\hbar}, \qquad \rho = \kappa r
     $$
@@ -106,82 +116,91 @@ with the boundary conditions doing all the work:
     \frac{d^2u}{d\rho^2} \approx u \quad\Rightarrow\quad u \sim e^{-\rho} \ \text{ as } \rho\to\infty
     $$
   </DerivationStep>
-  <DerivationStep annotation="Near the origin the centrifugal term dominates instead. The other solution behaves like ρ to the power −l, blows up at r = 0, and is discarded too.">
+  <DerivationStep annotation="Near the origin the centrifugal term dominates instead. The other solution behaves like $\rho^{-l}$, fails to vanish at $r=0$ as $u$ must, and is discarded too.">
     $$
     \frac{d^2u}{d\rho^2} \approx \frac{l(l+1)}{\rho^2}\,u \quad\Rightarrow\quad u \sim \rho^{\,l+1} \ \text{ as } \rho\to0
     $$
   </DerivationStep>
-  <DerivationStep annotation="Factor out both required behaviors. Whatever is left over is carried by v(ρ).">
+  <DerivationStep annotation="Factor out both required behaviors. Whatever is left over is carried by $v(\rho)$.">
     $$
     u(\rho) = \rho^{\,l+1}\,e^{-\rho}\,v(\rho)
     $$
   </DerivationStep>
-  <DerivationStep annotation="Try a power series for v. Substituting it into the radial equation turns the ODE into a recursion: each coefficient follows from the one before it.">
+  <DerivationStep annotation="Try a power series for $v$. Substituting it into the radial equation turns the ODE into a recursion: each coefficient follows from the one before it.">
     $$
     v(\rho) = \sum_{j=0}^{\infty} c_j\,\rho^j
     $$
   </DerivationStep>
-  <DerivationStep annotation="The recursion. ρ₀ packages the Coulomb strength together with the energy (through κ); everything follows from c₀.">
+  <DerivationStep annotation="The recursion. $\rho_0$ packages the Coulomb strength together with the energy (through $\kappa$); everything follows from $c_0$.">
     $$
-    c_{j+1} = \frac{2(j+l+1)-\rho_0}{(j+1)(j+2l+2)}\,c_j, \qquad \rho_0 \equiv \frac{me^2}{2\pi\epsilon_0\hbar^2\kappa}
+    \begin{gathered}
+    c_{j+1} = \frac{2(j+l+1)-\rho_0}{(j+1)(j+2l+2)}\,c_j, \\
+    \rho_0 \equiv \frac{me^2}{2\pi\epsilon_0\hbar^2\kappa}
+    \end{gathered}
     $$
   </DerivationStep>
-  <DerivationStep annotation="The generic disaster: at large j this is the coefficient ratio of the series for e raised to 2ρ. A never-ending series rebuilds the growing exponential step 2 threw out, and u is not normalizable after all.">
+  <DerivationStep annotation="For a generic energy the series never ends. At large $j$ its coefficient ratio is that of $e^{2\rho}$, which rebuilds the growing exponential step 2 threw out, and $u$ is not normalizable after all.">
     $$
     \frac{c_{j+1}}{c_j} \;\longrightarrow\; \frac{2}{j} \quad\Rightarrow\quad v(\rho) \sim e^{2\rho}
     $$
   </DerivationStep>
-  <DerivationStep annotation="The only escape: the numerator must vanish at some finite j, cutting the series off into a polynomial. That forces ρ₀ to be an even integer and defines the integer n.">
+  <DerivationStep annotation="So the series has to stop: the numerator must vanish at some finite $j$, cutting the series off into a polynomial. That forces $\rho_0$ to be an even integer and defines the integer $n$.">
     $$
-    \rho_0 = 2(j_{\max}+l+1) \equiv 2n, \qquad n = 1, 2, 3, \ldots
+    \begin{gathered}
+    \rho_0 = 2(j_{\max}+l+1) \equiv 2n, \\
+    n = 1, 2, 3, \ldots
+    \end{gathered}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Unpack ρ₀ = 2n through the definitions of ρ₀ and κ. Nothing chose n except the demand that the series terminate.">
+  <DerivationStep annotation="Unpack $\rho_0=2n$ through the definitions of $\rho_0$ and $\kappa$. Nothing chose $n$ except the demand that the series terminate.">
     $$
-    \kappa = \frac{me^2}{4\pi\epsilon_0\hbar^2\,n} \quad\Rightarrow\quad E = -\frac{\hbar^2\kappa^2}{2m} = -\frac{me^4}{32\pi^2\epsilon_0^2\hbar^2}\cdot\frac{1}{n^2}
+    \begin{gathered}
+    \kappa = \frac{me^2}{4\pi\epsilon_0\hbar^2\,n} \\
+    E = -\frac{\hbar^2\kappa^2}{2m} = -\frac{me^4}{32\pi^2\epsilon_0^2\hbar^2}\cdot\frac{1}{n^2}
+    \end{gathered}
     $$
   </DerivationStep>
 </DerivationSteps>
 
-That sketch is the complete reason the energies are discrete. What it
-defers is the rest of the solution: the terminating polynomials $v(\rho)$
-are the associated Laguerre polynomials, and assembling them into
-normalized radial wavefunctions $R_{nl}(r)$ is real work this course does
-not repeat. The next lesson imports the pre-verified
-`radial1s`/`radial2s`/`radial2p` functions instead. The result:
-normalizable solutions exist only for a specific discrete set of
-energies,
+The terminating polynomials $v(\rho)$ are the associated Laguerre polynomials,
+and assembling them into normalized radial wavefunctions $R_{nl}(r)$ takes
+more work; Orbitals & Quantum Numbers quotes the three lowest (1s, 2s and 2p).
+Normalizable solutions exist only for these energies,
 
 $$
-E_n = -\frac{m e^4}{32\pi^2\epsilon_0^2\hbar^2}\cdot\frac1{n^2} = -\frac{13.6\text{ eV}}{n^2}, \qquad n=1,2,3,\ldots
+\begin{aligned}
+E_n &= -\frac{m e^4}{32\pi^2\epsilon_0^2\hbar^2}\cdot\frac1{n^2} \\
+&= -\frac{13.6\text{ eV}}{n^2}, \qquad n=1,2,3,\ldots
+\end{aligned}
 $$
 
 where $n$ (the **principal quantum number**) is the integer the
-series-termination condition manufactured in step 8, the same kind of
+series-termination condition introduced in step 8, the same kind of
 boundary-condition counting argument the
-<Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> and finite well used. Here the messy
-combination of physical constants collapses to the clean number
-$13.6\text{ eV}$, called **one Rydberg** ($\text{Ry}$).
+<Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> and finite well used. The
+combination of physical constants comes to $13.6\text{ eV}$, called
+**one Rydberg** ($\text{Ry}$).
 
-### Why the energy doesn't depend on l or m
+### Why the energy doesn't depend on $l$ or $m$
 
-Look back at the derivation and something should be nagging. The
-parameter $l$ appeared explicitly in the effective potential, sat inside
+The parameter $l$ appeared explicitly in the effective potential, sat inside
 the recursion relation, and helped define $n = j_{\max}+l+1$. Yet the
 final energy contains no $l$ at all. States with different $l$, and
-therefore genuinely different-shaped radial wavefunctions, land on the
+therefore different-shaped radial wavefunctions, land on the
 same energy for every $n\geq2$. Nothing in the argument required that;
 it is a property of the exact $1/r$ form, traditionally called an
-"accidental" degeneracy. Combined with the $2l+1$
+"accidental" degeneracy (it does have a cause, a hidden symmetry tied to
+the classical Runge-Lenz vector). Combined with the $2l+1$
 degeneracy in $m$ from Angular Momentum & Spin, the total degeneracy of
-level $n$ is $n^2$ (summing $2l+1$ over $l=0,\ldots,n-1$, a direct
-algebra exercise, not a new physical input).
+level $n$ is $n^2$ (summing $2l+1$ over $l=0,\ldots,n-1$).
 
 <InteractiveSection
-  title="Slide n, watch the l shells stack to n²"
-  description="Slide n and watch each l shell's 2l+1 degeneracy stack up to the total n² degeneracy computed just above."
+  title="Degeneracy of level n"
+  description="Each bar is one $l$ shell, with 2l+1 values of $m$. Move $n$ and add the bars up: the total is always $n^2$."
 >
   <BarChartExplorer
+    xName="orbital quantum number l"
+    yName="degeneracy, 2l + 1"
     frames={hydrogenDegeneracyFrames}
     sliderLabel="Principal quantum number n"
     ariaLabel="A bar per allowed l value at the chosen n, each bar's height the degeneracy 2l+1. At n=1 there is a single bar of height 1. Each step of the slider adds one more bar, two taller than the last: n=2 shows 1 and 3, n=3 shows 1, 3, 5, and n=6 shows 1, 3, 5, 7, 9, 11. The bars in each frame sum to n squared, so 4, 9, 16, 25 and 36 in turn."
@@ -194,70 +213,69 @@ algebra exercise, not a new physical input).
 $E_1=-13.6\text{ eV}$ fixes the ionization energy of hydrogen, which is
 its magnitude $+13.6\text{ eV}$: the energy that must be *supplied* to
 free a ground-state electron completely, lifting it from $E_1$ up to
-$E=0$, the threshold of an unbound state. As $n\to\infty$, $E_n\to0^-$: the
-levels crowd together approaching the ionization threshold, the
-"Rydberg series" pattern seen in hydrogen's real emission spectrum.
-`hydrogenEnergyLevel(n)` in the course engine computes this
-formula and was verified against $E_1=-13.6$, $E_2=-3.4$, $E_4=-0.85$ eV.
+$E=0$, the threshold of an unbound state. The formula gives $E_1=-13.6$, $E_2=-3.4$ and $E_4=-0.85$ eV.
 
 <PredictBeforeReveal
-  question="Levels crowd together as n grows, approaching the ionization threshold. Given that, is the photon energy released falling from n=3 to n=2 bigger or smaller than the energy released falling from n=2 to n=1?"
+  question="Is the photon energy released falling from $n = 3$ to $n = 2$ bigger or smaller than the energy released falling from $n = 2$ to $n = 1$?"
   options={[
     { label: "Bigger: the 3→2 drop releases more energy", value: "bigger" },
     { label: "Smaller: the 3→2 drop releases less energy", value: "smaller" },
     { label: "The same: every consecutive-n drop releases equal energy", value: "same" },
   ]}
   correctValue="smaller"
-  explanation="Smaller. The worked example below gives E(3→2) ≈ 1.89 eV, while E(2→1) = E_2 − E_1 = −3.40 − (−13.6) = 10.2 eV, over five times larger. Levels crowd together at high n because each successive gap shrinks, which is why the visible Balmer lines (all landing on n=2) get closer together toward shorter wavelengths, while the Lyman series (landing on n=1) is spread out much further in energy."
+  explanation="Smaller. The worked example below gives $E(3\to 2) \approx 1.89$ eV, while $E(2\to 1) = E_2 - E_1 = -3.40 -(-13.6) = 10.2$ eV, over five times larger. Levels crowd together at high $n$ because each successive gap shrinks, which is why the visible Balmer lines (all landing on $n = 2$) get closer together toward shorter wavelengths, while the Lyman series (landing on $n = 1$) is spread out much further in energy."
 />
 
 ## The first line of the Balmer series
 
-**What photon energy is released when an electron falls from $n=3$ to
-$n=2$? (This is the first line of the hydrogen Balmer series.)**
+The first line of the hydrogen Balmer series is the photon released when an
+electron falls from $n=3$ to $n=2$. The two levels are at
 
 $$
-E_3 = -\frac{13.6}{9} \approx -1.51\text{ eV}, \qquad E_2 = -\frac{13.6}{4} = -3.40\text{ eV}
+\begin{gathered}
+E_3 = -\frac{13.6}{9} \approx -1.51\text{ eV}, \\
+E_2 = -\frac{13.6}{4} = -3.40\text{ eV}
+\end{gathered}
 $$
+
+and the photon carries the difference,
 
 $$
 \Delta E = E_3 - E_2 \approx -1.51 - (-3.40) = 1.89\text{ eV}
 $$
 
-confirmed directly: `hydrogenEnergyLevel(3) - hydrogenEnergyLevel(2)`
-$\approx1.89\text{ eV}$, matching the well-known Balmer-alpha transition.
+That $1.89\text{ eV}$ matches the well-known Balmer-alpha transition.
 
-The levels crowding together as $n$ grows, as described above,
-is easiest to see plotted rather than just stated:
+As $n\to\infty$, $E_n\to0^-$: the levels crowd together approaching the
+ionization threshold, the "Rydberg series" pattern seen in hydrogen's real
+emission spectrum. On an energy axis the crowding is easy to see:
 
 <EnergyLevelDiagram
   levels={hydrogenLevels}
   unit="eV"
   transition={{ fromLabel: "n = 3", toLabel: "n = 2", caption: "Balmer-α, 1.89 eV" }}
-  ariaLabel="Six horizontal levels on an energy axis, all negative, at -13.60, -3.40, -1.51, -0.85, -0.54 and -0.38 eV for n=1 through 6. The n=1 level sits far below everything else; the gap from n=1 to n=2 is 10.2 eV while the gap from n=5 to n=6 is 0.16 eV, so the upper five bunch tightly under the zero line. An arrow marks the n=3 to n=2 transition, labelled Balmer-alpha, 1.89 eV."
+  ariaLabel="Six horizontal levels on an energy axis, all negative, at -13.60, -3.40, -1.51, -0.85, -0.54 and -0.38 eV for n=1 through 6. The n=1 level sits far below everything else; the gap from n=1 to n=2 is 10.2 eV while the gap from n=5 to n=6 is 0.17 eV, so the upper five bunch tightly under the zero line. An arrow marks the n=3 to n=2 transition, labelled Balmer-alpha, 1.89 eV."
 />
 
-## Higher means less negative
+## The sign of bound-state energies
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the sign.** $E_n$ is negative for every bound state: the
 electron is bound (has less energy than a free electron at rest at
 infinity). A "higher" energy level (larger $n$) means a *less negative*
 number, not a larger positive one.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Assuming $E$ depends on $l$.** This would be true for almost any other
 central potential (a finite spherical well, for instance); the
 $l$-independence is a special feature of the *exact* $1/r$ Coulomb form,
-not a general rule this course's earlier central-potential argument
-implies.
+not a general rule the central-potential argument implies.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. Compute $E_5$ using the formula, and check it against
-   `hydrogenEnergyLevel(5)`.
+1. Compute $E_5$ using the formula.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -266,14 +284,13 @@ implies.
    E_5 = -\frac{13.6\text{ eV}}{5^2} = -\frac{13.6}{25}\text{ eV} \approx -0.544\text{ eV}
    $$
 
-   matching `hydrogenEnergyLevel(5)`.
-
    For scale: that is $25$ times shallower than the ground state, and the
    gap from $n=5$ to $n=4$ is only $0.31\text{ eV}$, well into the
    infrared. Room-temperature thermal energy is about $0.025\text{ eV}$, so
-   a hydrogen atom in $n=5$ is bound by roughly twenty times $k_BT$ and a
-   modest collision can finish the job. High Rydberg states are fragile,
-   which is why they are studied in cold, dilute traps.
+   an atom in $n=5$ is bound by roughly twenty times $k_BT$. Push to
+   $n=50$ and the binding is $13.6/2500\approx0.005\text{ eV}$, a fifth of
+   $k_BT$, so a single collision can ionize it. High Rydberg states are
+   fragile, which is why they are studied in cold, dilute traps.
 
    </details>
 
@@ -300,7 +317,8 @@ implies.
    Two qualifications on the number $4$. The $m$ degeneracy is guaranteed
    by rotational symmetry and holds for any central potential; the $l$
    degeneracy is the accident of the $1/r$ form and is the first thing to
-   break, in any atom with more than one electron or in any field. And
+   break, in any atom with more than one electron or in an electric
+   field. And
    $4$ counts orbital states only. Including the electron's spin doubles
    it to $8$, which is where the second row of the periodic table gets its
    length.
@@ -314,21 +332,22 @@ implies.
    <summary>Answer</summary>
 
    $$
-   \Delta E = E_2 - E_1 = -\frac{13.6}{4} - \left(-\frac{13.6}{1}\right) = -3.40 + 13.60 = 10.2\text{ eV}
+   \begin{aligned}
+   \Delta E = E_2 - E_1 &= -\frac{13.6}{4} - \left(-\frac{13.6}{1}\right) \\
+   &= -3.40 + 13.60 = 10.2\text{ eV}
+   \end{aligned}
    $$
 
-   The sign convention is where this goes wrong if it goes wrong. Both
-   energies are negative, and the photon's energy is the *drop*, so it is
+   The sign is the usual slip. Both energies are negative, and the photon's energy is the *drop*, so it is
    the less negative number minus the more negative one, a positive
    result. Writing $E_1-E_2$ gives $-10.2\text{ eV}$, which is the energy
    change of the electron rather than the energy carried off.
 
    Converting with $hc\approx1240\text{ eV}\cdot\text{nm}$ gives
    $\lambda\approx1240/10.2\approx122\text{ nm}$: Lyman-alpha, deep in the
-   ultraviolet and invisible to the eye. That is a piece of history worth
-   noticing. Hydrogen's strongest and most energetic transition cannot be
+   ultraviolet and invisible to the eye. Hydrogen's strongest line cannot be
    seen without a vacuum spectrograph, which is why Balmer, working in
-   1885 with visible light, catalogued the much weaker series landing on
+   1885 from visible-light measurements, catalogued the series landing on
    $n=2$ instead. The Lyman series was not observed until 1906.
 
    </details>
@@ -349,24 +368,22 @@ implies.
    and an electron held by nothing is free. The $13.6\text{ eV}$ ionization
    energy is this same statement at $n=1$.
 
-   The structural reason $E=0$ is a genuine threshold and not just a
-   round number shows up in the derivation above. The decay constant is
+   The derivation shows why $E=0$ is a threshold. The decay constant is
    $\kappa=\sqrt{-2mE}/\hbar$, real for $E<0$, giving the $e^{-\kappa r}$
    tail that makes a state normalizable and confines the electron to a
    region of size $\langle r\rangle\propto n^2a_0$. As $E\to0^-$,
    $\kappa\to0$: the tail stops decaying and the orbit swells without
    bound. For $E>0$ there is no real $\kappa$ at all, the solutions
    oscillate out to infinity instead of decaying, no termination condition
-   applies, and the spectrum turns continuous. Discrete below, continuous
-   above, and $E=0$ is the seam.
+   applies, and the spectrum turns continuous. So the spectrum is discrete
+   below $E=0$ and continuous above it.
 
-   The misconception this question is aimed at: reading $E=0$ as "no
-   energy," or as the electron sitting still at the nucleus. Neither. The
-   zero is a reference point we chose. Shift every energy by a constant
-   and no measurable transition changes, since spectra depend on
-   differences alone. What is physical about $E=0$ here is not the number
-   but its role: the boundary between a spectrum that is discrete and one
-   that is not.
+   It is tempting to read $E=0$ as "no energy," or as the electron sitting
+   still at the nucleus. It is neither, because the zero is a reference point
+   we chose. Shift every energy by a constant and no measurable transition
+   changes, since spectra depend on differences alone. What is physical about
+   $E=0$ here is its role as the boundary between a spectrum that is discrete
+   and one that is not.
 
    </details>
 
@@ -380,12 +397,3 @@ implies.
   ionization energy.
 - $E_n$ depends only on $n$ (not $l$ or $m$), a special feature of the
   exact $1/r$ potential, giving each level an $n^2$-fold degeneracy.
-
-## Assembling the orbitals themselves
-
-<NextDiscovery>
-[Orbitals & Quantum Numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers) picks up from here, combining the
-verified `radial1s`/`radial2s`/`radial2p` functions with Angular
-Momentum & Spin's $Y_l^m$ to build the actual 1s/2s/2p electron
-probability distributions.
-</NextDiscovery>

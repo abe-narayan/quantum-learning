@@ -3,7 +3,7 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const classicalOscillatorEnergy: NumericProblem = {
   meta: {
     slug: "classical-oscillator-energy",
-    title: "A Classical Observable Calculation",
+    title: "Total Energy of a Particle at x=2, p=6",
     course: "classical-to-quantum",
     lesson: "quantum-mechanics/classical-to-quantum/classical-states-and-observables",
     difficulty: "beginner",
@@ -15,36 +15,36 @@ export const classicalOscillatorEnergy: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A classical particle of mass $m=2$ has state $x=3, p=4$, moving under potential $V(x)=x^2$. Find its total energy $E(x,p) = \\frac{p^2}{2m} + V(x)$.",
+      "A classical particle of mass $m=3$ has state $x=2, p=6$, moving under potential $V(x)=x^2$. Find its total energy $E(x,p) = \\frac{p^2}{2m} + V(x)$.",
     inputHint: "a number",
   },
   answer: {
     type: "numeric",
-    value: 13,
+    value: 10,
     tolerance: 0.01,
-    incorrectFeedback: "Compute p²/(2m) and V(x) = x² separately, then add them.",
+    incorrectFeedback: "Compute $p^{2}/(2m)$ and $V(x) = x^{2}$ separately, then add them.",
     nearMisses: [
-      { value: 25, feedback: "25 is p² + x², with the kinetic term never divided by 2m. With m = 2 the kinetic energy is 16/4 = 4." },
-      { value: 17, feedback: "17 divides p² by m but not by 2m. The kinetic term is p²/(2m)." },
-      { value: 4, feedback: "4 is the kinetic energy alone. The total also includes V(x) = x²." },
+      { value: 40, feedback: "40 is $p^{2} + x^{2}$, with the kinetic term never divided by 2m. With $m = 3$ the kinetic energy is 36/6 = 6." },
+      { value: 16, feedback: "16 divides $p^{2}$ by $m$ but not by 2m. The kinetic term is $p^{2}/(2m)$." },
+      { value: 6, feedback: "6 is the kinetic energy alone. The total also includes $V(x) = x^{2}$." },
     ],
   },
   hints: [
-    { text: "Kinetic energy is p²/(2m); here p=4, m=2." },
-    { text: "Potential energy is V(x)=x²; here x=3." },
+    { text: "Kinetic energy is $p^{2}/(2m)$; here $p = 6$, $m = 3$." },
+    { text: "Potential energy is $V(x) = x^{2}$; here $x = 2$." },
     { text: "Add the two contributions." },
   ],
   solution: {
     steps: [
-      { description: "Kinetic energy.", latex: "\\frac{p^2}{2m} = \\frac{16}{4} = 4" },
-      { description: "Potential energy.", latex: "V(x) = 3^2 = 9" },
-      { description: "Total energy.", latex: "E = 4 + 9 = 13" },
+      { description: "Kinetic energy.", latex: "\\frac{p^2}{2m} = \\frac{36}{6} = 6" },
+      { description: "Potential energy.", latex: "V(x) = 2^2 = 4" },
+      { description: "Total energy.", latex: "E = 6 + 4 = 10" },
     ],
-    finalAnswer: "$E = 13$",
+    finalAnswer: "$E = 10$",
   },
   explanation: {
     correctIdea: "A classical observable is a function evaluated at the known state, with no probability involved.",
     whyCorrect: "Both terms are determined once x and p are known, so a classical observable's value carries no ambiguity.",
-    whyWrong: ["Forgetting to divide p² by 2m, or squaring x incorrectly, are the most common arithmetic slips here."],
+    whyWrong: ["Forgetting to divide $p^{2}$ by 2m, or squaring $x$ incorrectly, are the most common arithmetic slips here."],
   },
 };

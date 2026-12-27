@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const connectingBackToShorsAlgorithm: MultipleChoiceProblem = {
   meta: {
     slug: "connecting-back-to-shors-algorithm",
-    title: "Why Shor's Algorithm Specifically Needs Fault Tolerance",
+    title: "Shor's Algorithm Versus VQE Under Noise",
     course: "error-correction-and-fault-tolerance",
     lesson: "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
     difficulty: "intermediate",
@@ -16,7 +16,7 @@ export const connectingBackToShorsAlgorithm: MultipleChoiceProblem = {
     type: "multiple-choice",
     prompt: "Why does factoring a cryptographically relevant number via Shor's algorithm specifically require operating below the fault-tolerance threshold, in a way VQE does not?",
     options: [
-      { id: "a", text: "Shor's needs one long uninterrupted run, with no feedback loop to average errors away" },
+      { id: "a", text: "Shor's needs one long coherent run, with no outer classical optimizer to absorb errors between short runs" },
       { id: "b", text: "Shor's algorithm runs on classical hardware, so quantum error correction does not apply" },
       { id: "c", text: "VQE's variational structure makes it immune to physical errors by design" },
       { id: "d", text: "There is no real difference; the two need identical error-correction resources" },
@@ -35,11 +35,11 @@ export const connectingBackToShorsAlgorithm: MultipleChoiceProblem = {
   hints: [
     { text: "Shor's period-finding circuit is one long sequence that must work correctly all at once." },
     { text: "VQE reruns a short circuit many times, with a classical loop adjusting parameters between runs." },
-    { text: "Only the first structure needs the logical error rate driven arbitrarily low across one whole execution." },
+    { text: "Only the first structure needs one execution to stay coherent from start to finish." },
   ],
   solution: {
-    steps: [{ description: "Shor's algorithm's single long circuit has no built-in mechanism to tolerate or average out mid-circuit errors, unlike VQE's repeated, classically-corrected loop." }],
-    finalAnswer: "Shor's period-finding circuit must succeed in one long uninterrupted run, with no classical feedback loop to average errors out.",
+    steps: [{ description: "Shor's algorithm is one long circuit, so errors build up inside it with nothing outside to absorb them, and they must be corrected as it runs. VQE repeats short circuits and lets a classical optimizer work with the noisy averages." }],
+    finalAnswer: "Shor's period-finding circuit must succeed in one long coherent run, with no outer optimizer to absorb its errors.",
   },
   explanation: {
     correctIdea: "This is the same circuit-depth/error-tolerance distinction Quantum Algorithms II's capstone drew, now explained by the actual threshold mechanism.",

@@ -7,7 +7,7 @@ import { useDeferredMount } from "@/components/motion/useDeferredMount";
 
 const QAOAExplorer = dynamic(() => import("./QAOAExplorer").then((mod) => mod.QAOAExplorer), {
   ssr: false,
-  loading: () => <SimulatorSkeleton variant="standard" />,
+  loading: () => <SimulatorSkeleton name="qaoa-explorer" variant="standard" />,
 });
 
 /** Visibility-gated so this embed's chunk doesn't fetch until it's actually
@@ -19,7 +19,7 @@ export function LazyQAOAExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <QAOAExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <QAOAExplorer /> : <SimulatorSkeleton name="qaoa-explorer" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

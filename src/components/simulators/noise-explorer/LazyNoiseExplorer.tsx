@@ -7,7 +7,7 @@ import { useDeferredMount } from "@/components/motion/useDeferredMount";
 
 const NoiseExplorer = dynamic(() => import("./NoiseExplorer").then((mod) => mod.NoiseExplorer), {
   ssr: false,
-  loading: () => <SimulatorSkeleton variant="standard" />,
+  loading: () => <SimulatorSkeleton name="noise-explorer" variant="standard" />,
 });
 
 /** Visibility-gated so this embed's chunk doesn't fetch until it's actually
@@ -19,7 +19,7 @@ export function LazyNoiseExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <NoiseExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <NoiseExplorer /> : <SimulatorSkeleton name="noise-explorer" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

@@ -4,13 +4,13 @@ import dynamic from "next/dynamic";
 import { SimulatorErrorBoundary } from "@/components/simulators/SimulatorErrorBoundary";
 import { SimulatorSkeleton } from "@/components/simulators/SimulatorSkeleton";
 import { useDeferredMount } from "@/components/motion/useDeferredMount";
-import type { TwoAmplitudeVariant } from "./TwoAmplitudeMode";
+import type { TwoAmplitudeVariant } from "./ComplexAmplitudeExplorer";
 
 const ComplexAmplitudeExplorer = dynamic(
   () => import("./ComplexAmplitudeExplorer").then((mod) => mod.ComplexAmplitudeExplorer),
   {
     ssr: false,
-    loading: () => <SimulatorSkeleton variant="standard" />,
+    loading: () => <SimulatorSkeleton name="complex-amplitude-explorer" variant="standard" />,
   }
 );
 
@@ -31,7 +31,7 @@ export function LazyComplexAmplitudeExplorer({
         {ready ? (
           <ComplexAmplitudeExplorer twoAmplitudeVariant={twoAmplitudeVariant} />
         ) : (
-          <SimulatorSkeleton variant="standard" />
+          <SimulatorSkeleton name="complex-amplitude-explorer" variant="standard" />
         )}
       </SimulatorErrorBoundary>
     </div>

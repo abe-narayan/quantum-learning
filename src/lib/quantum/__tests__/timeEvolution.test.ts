@@ -69,6 +69,20 @@ describe("norm preservation", () => {
   });
 });
 
+describe("stepMultiple", () => {
+  // It works in buffers of its own, so it must neither drift from single steps nor write into its input.
+  it("gives the same bits as one step at a time, and leaves the input alone", () => {
+    const grid = createGrid(64, 0.25);
+    const evolver = new SplitOperatorEvolver(grid, barrierPotential(grid, 0, 1, 3), 0.05);
+    const start = Wavefunction1D.gaussianPacket(grid, { center: -3, width: 1, momentum: 2 });
+    const before = [...start.amplitudes];
+    let single = start;
+    for (let i = 0; i < 20; i++) single = evolver.step(single);
+    expect(evolver.stepMultiple(start, 20).amplitudes).toStrictEqual(single.amplitudes);
+    expect(start.amplitudes).toStrictEqual(before);
+  });
+});
+
 describe("stationary states stay stationary", () => {
   it("an infinite-well eigenstate's probability density is essentially unchanged after evolving", () => {
     const grid = createGrid(1024, 0.02);

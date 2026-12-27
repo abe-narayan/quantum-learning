@@ -1,7 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
-import { VectorDiagram } from "@/components/visualizations/VectorDiagram";
+import { BasisSplit, VectorDiagram } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/bra-ket-formalism"
@@ -16,10 +17,10 @@ export const cellSum = (a, b) => [
   [{ re: a[1][0].re + b[1][0].re, im: 0 }, { re: a[1][1].re + b[1][1].re, im: 0 }]
 ];
 export const standardBasisPreset = {
-  label: "Standard basis {|0⟩, |1⟩}",
+  label: "Standard basis $\\{|0\\rangle, |1\\rangle\\}$",
   panels: [
-    { label: "|0⟩⟨0|", cells: outerProduct([1, 0], [1, 0]) },
-    { label: "|1⟩⟨1|", cells: outerProduct([0, 1], [0, 1]) },
+    { label: "$|0\\rangle\\langle0|$", cells: outerProduct([1, 0], [1, 0]) },
+    { label: "$|1\\rangle\\langle1|$", cells: outerProduct([0, 1], [0, 1]) },
     { label: "Sum", cells: cellSum(outerProduct([1, 0], [1, 0]), outerProduct([0, 1], [0, 1])), highlightDiagonal: true }
   ]
 };
@@ -29,10 +30,10 @@ export const invSqrt2 = Math.SQRT1_2;
 export const plusKet = [invSqrt2, invSqrt2];
 export const minusKet = [invSqrt2, -invSqrt2];
 export const hadamardBasisPreset = {
-  label: "Hadamard basis {|+⟩, |−⟩}",
+  label: "Hadamard basis $\\{|{+}\\rangle, |{-}\\rangle\\}$",
   panels: [
-    { label: "|+⟩⟨+|", cells: outerProduct(plusKet, plusKet) },
-    { label: "|−⟩⟨−|", cells: outerProduct(minusKet, minusKet) },
+    { label: "$|{+}\\rangle\\langle{+}|$", cells: outerProduct(plusKet, plusKet) },
+    { label: "$|{-}\\rangle\\langle{-}|$", cells: outerProduct(minusKet, minusKet) },
     {
       label: "Sum",
       cells: cellSum(outerProduct(plusKet, plusKet), outerProduct(minusKet, minusKet)),
@@ -44,7 +45,7 @@ export const hadamardBasisPreset = {
 export const lessonMeta = {
   title: "The Bra-Ket Formalism",
   description:
-    "Dirac's notation for general vector spaces: kets, bras, outer products as operators, the completeness relation, and operator matrix elements, the notation every remaining lesson in this course is written in.",
+    "Kets, bras, outer products and the completeness relation, in any number of dimensions.",
   course: "mathematical-foundations",
   module: "bra-ket-formalism",
   order: 1,
@@ -64,55 +65,33 @@ export const lessonMeta = {
   ],
 };
 
-<Callout type="note">
-If you've completed the Quantum Computing track, you've already met kets,
-bras, and the inner product applied specifically to qubits, in that
-track's Dirac Notation lesson. This lesson develops the same notation for
-a general vector space, and goes further, into outer products and the
-completeness relation, which the rest of this course needs.
-</Callout>
-
 <LessonHook eyebrow="A number or an operator, depending on the order">
-  A ket times a bra in the wrong order is not a typo. Swap $\langle
-  u|v\rangle$ for $|u\rangle\langle v|$ and a number turns into an
+  Write a bra and then a ket, $\langle u|v\rangle$, and you get a number.
+  Write them the other way round, $|u\rangle\langle v|$, and you get an
   operator.
 </LessonHook>
 
-## Why Dirac bothered inventing a notation
+<Callout type="note">
+If you've taken the Quantum Computing track, you met kets, bras and the
+inner product for qubits in its Dirac Notation lesson. The same notation
+works for any vector space, and it extends to outer products and the
+completeness relation.
+</Callout>
 
-Every result from the last two lessons, inner products, norms,
-orthogonality, can be written in ordinary vector and matrix notation. But
-quantum mechanics almost never is written that way, because Paul Dirac
-invented a notation compact enough to make the extra structure (operators,
-in particular) far easier to write and reason about. Learning it properly
-once here saves reconstructing it piecemeal every time a later lesson
-introduces another fragment of it.
+## Why use bra-ket notation?
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/5/50/Paul_Dirac%2C_1933.jpg"
-  alt="Formal black-and-white portrait photograph of Paul Dirac, taken in 1933"
-  caption="Paul Dirac, who invented the bra-ket notation this lesson develops, photographed in 1933, the year he shared the Nobel Prize in Physics."
-  credit="Nobel Foundation / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Paul_Dirac,_1933.jpg"
-  license="Public domain"
-/>
-
-## The bracket, split down the middle
-
-A **ket** $|v\rangle$ is just a name for a vector, nothing new yet, only
-notation. The payoff comes from its partner, the **bra** $\langle v|$,
-because a bra and a ket combine into $\langle u|v\rangle$. Read
-left-to-right it looks like "bra-c-ket," which is where the names come
-from, and that combination is exactly the <Term id="inner-product">inner product</Term> from the last
-lesson.
+Inner products, norms and orthogonality can all be written in ordinary
+vector and matrix notation. Quantum mechanics is mostly written in Paul
+Dirac's notation instead, which is compact and makes operators in particular
+easier to write and reason about.
 
 ## Bras, outer products, and completeness
 
-### Ket, bra, and the inner product
+### Kets, bras and the inner product
 
-$|v\rangle$ denotes a vector, concretely, for $\mathbb{C}^n$, a column
-vector. The bra $\langle v|$ is its **conjugate transpose**: lay the
-column on its side and conjugate every entry.
+A **ket** $|v\rangle$ denotes a vector, concretely, for $\mathbb{C}^n$, a
+column vector. The **bra** $\langle v|$ is its **conjugate transpose**: lay
+the column on its side and conjugate every entry.
 
 $$
 |v\rangle = \begin{pmatrix}v_1\\\vdots\\v_n\end{pmatrix} \quad\Longrightarrow\quad \langle v| = \begin{pmatrix}v_1^* & \cdots & v_n^*\end{pmatrix}
@@ -125,10 +104,13 @@ $$
 \langle u|v\rangle = \begin{pmatrix}u_1^*&\cdots&u_n^*\end{pmatrix}\begin{pmatrix}v_1\\\vdots\\v_n\end{pmatrix} = \sum_i u_i^*v_i
 $$
 
-The conjugate-symmetry and linearity axioms from the last lesson carry
+Read left to right, $\langle u|v\rangle$ looks like "bra-c-ket," which is
+where the names come from. It is the
+<Term id="inner-product">inner product</Term> from the last lesson, and the
+conjugate-symmetry and linearity axioms from [Inner Products and Orthogonality](/lessons/quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality) carry
 over unchanged: $\langle u|v\rangle=\langle v|u\rangle^*$, and
 $\langle u|v\rangle$ is linear in $|v\rangle$, conjugate-linear in
-$\langle u|$.
+$|u\rangle$.
 
 ### More abstractly: bras as linear functionals
 
@@ -138,8 +120,8 @@ acts on kets: $\langle v|$ acts on $|w\rangle$ to produce the number
 $\langle v,w\rangle$. Every inner product space has exactly one such
 functional for each vector $|v\rangle$; the concrete conjugate-transpose
 recipe above is what that functional looks like once you write vectors as
-columns. This lesson mostly works with the concrete picture, but the more
-abstract statement is what lets <Term id="dirac-notation">bra-ket notation</Term> extend cleanly to
+columns. We'll mostly use the concrete picture, but the abstract statement
+is what lets <Term id="dirac-notation">bra-ket notation</Term> extend cleanly to
 infinite-dimensional spaces (like wavefunctions) later in the Quantum
 Mechanics track, where there's no column of numbers to transpose.
 
@@ -156,9 +138,8 @@ This **outer product** is an operator: applied to a ket $|w\rangle$, it
 gives $|u\rangle\langle v|w\rangle = \langle v|w\rangle\,|u\rangle$, the
 number $\langle v|w\rangle$ times the vector $|u\rangle$.
 
-For a concrete and important example, fix some notation that the rest of
-this course uses without further comment. The standard <Term id="basis">basis</Term> of
-$\mathbb{C}^2$ is written $|0\rangle=\begin{pmatrix}1\\0\end{pmatrix}$ and
+The standard
+<Term id="basis">basis</Term> of $\mathbb{C}^2$ is written $|0\rangle=\begin{pmatrix}1\\0\end{pmatrix}$ and
 $|1\rangle=\begin{pmatrix}0\\1\end{pmatrix}$ rather than $|e_1\rangle$ and
 $|e_2\rangle$: the label inside a ket is a *name*, free to be whatever
 identifies the state, and for a two-state system the two obvious names are
@@ -175,10 +156,11 @@ Probability and Quantum States lesson.
 
 <VectorDiagram
   vectors={[
-    { label: "v", x: projectorZeroV.x, y: projectorZeroV.y, color: "accent" },
-    { label: "|0⟩⟨0|v", x: projectorZeroPv.x, y: projectorZeroPv.y, color: "brand" },
-    { label: "", x: projectorZeroPv.x, y: projectorZeroPv.y, color: "muted", from: projectorZeroV, dashed: true }
+    { label: "v", x: projectorZeroV.x, y: projectorZeroV.y, length: true },
+    { label: "|0⟩⟨0|v", x: projectorZeroPv.x, y: projectorZeroPv.y, length: true },
+    { label: "", x: projectorZeroPv.x, y: projectorZeroPv.y, from: projectorZeroV, role: "drop" }
   ]}
+  axes={{ x: "⟨0|v⟩", y: "⟨1|v⟩" }}
   ariaLabel="A general vector v dropping straight down onto the horizontal zero-ket axis under the projector zero-ket zero-bra, landing on the point that keeps only v's zero component and discards its one component"
 />
 
@@ -197,47 +179,72 @@ Adding all $n$ of them together produces a single operator. Decide which
 one before reading on.
 
 <PredictBeforeReveal
-  question="Add up all n projectors built from an orthonormal basis, ∑ᵢ|eᵢ⟩⟨eᵢ|. What single operator does that sum come out to?"
+  question="Add up all $n$ projectors built from an orthonormal basis, $\sum_i|e_i\rangle\langle e_i|$. What single operator does that sum come out to?"
   options={[
     { label: "The zero operator", value: "zero" },
     { label: "The identity operator I", value: "identity" },
-    { label: "n times the projector onto |e₁⟩", value: "scaled" },
+    { label: "$n$ times the projector onto $|e_1\\rangle$", value: "scaled" },
     { label: "A different operator for each choice of basis", value: "basis-dependent" },
   ]}
   correctValue="identity"
-  explanation="The identity, and the same identity for every orthonormal basis rather than only the standard one. The derivation below never uses anything about {|e_i⟩} except orthonormality, and the interactive check further down confirms it numerically for the Hadamard basis {|+⟩, |−⟩} too."
+  explanation="The identity, and the same identity for every orthonormal basis rather than only the standard one. The derivation below never uses anything about {$|e_i\rangle$} except orthonormality, and the interactive check further down confirms it numerically for the Hadamard basis {$|+\rangle$, $|-\rangle$} too."
 />
 
-That sum is the **identity operator**:
-
-$$
-\sum_i |e_i\rangle\langle e_i| = I
-$$
-
-Every remaining lesson in this course leans on this identity, so it is
-worth seeing where it comes from rather than filing it away as a rule.
+To find out, let the sum act on an arbitrary vector, expanded in the same
+basis.
 
 <DerivationSteps>
-  <DerivationStep annotation="Apply the left side to an arbitrary |ψ⟩, expanded in this basis as |ψ⟩ = Σⱼ cⱼ|eⱼ⟩, and just move the sum's bra-ket around.">
+  <DerivationStep annotation="Apply the left side to an arbitrary $|\psi\rangle$, expanded in this basis as $|\psi\rangle=\sum_jc_j|e_j\rangle$, and move the number $\langle e_i|\psi\rangle$ in front of each ket.">
 $$
-\left(\sum_i|e_i\rangle\langle e_i|\right)|\psi\rangle = \sum_i|e_i\rangle\langle e_i|\psi\rangle = \sum_i \langle e_i|\psi\rangle\,|e_i\rangle
+\begin{aligned}
+\left(\sum_i|e_i\rangle\langle e_i|\right)|\psi\rangle &= \sum_i|e_i\rangle\langle e_i|\psi\rangle \\
+&= \sum_i \langle e_i|\psi\rangle\,|e_i\rangle
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Since {eᵢ} is orthonormal, ⟨eᵢ|ψ⟩ = ⟨eᵢ|Σⱼ cⱼeⱼ⟩ = Σⱼ cⱼ⟨eᵢ|eⱼ⟩ = cᵢ, because every term but j=i vanishes.">
+  <DerivationStep annotation="Since $\{e_i\}$ is orthonormal, $\langle e_i|\psi\rangle=\sum_jc_j\langle e_i|e_j\rangle=c_i$, because every term but $j=i$ vanishes.">
 $$
 \sum_i \langle e_i|\psi\rangle\,|e_i\rangle = \sum_i c_i|e_i\rangle
 $$
   </DerivationStep>
-  <DerivationStep annotation="This is |ψ⟩ again, by how it was expanded in the first place. The completeness relation acts as the identity on every vector, so it equals the identity operator.">
+  <DerivationStep annotation="This is $|\psi\rangle$ again, by how it was expanded in the first place. The sum of projectors leaves every vector as it was, so it equals the identity operator.">
 $$
 \sum_i c_i|e_i\rangle = |\psi\rangle
 $$
   </DerivationStep>
 </DerivationSteps>
 
-<InteractiveSection title="Check completeness for a second basis" description="The standard basis {|0⟩, |1⟩} is not special: switch to the Hadamard basis {|+⟩, |−⟩} and add the two projectors entry by entry. Whatever you get, ask whether the derivation above left it free to come out any other way for an orthonormal basis.">
+So the sum is the **identity operator**:
+
+<LabeledEquation labels={[
+  { term: "t-bk-p", symbol: "|eᵢ⟩⟨eᵢ|", text: "projector onto one basis state", narrow: "projector", side: "above" },
+  { term: "t-bk-i", symbol: "I", text: "identity: leaves every vector as it is", narrow: "identity", side: "below" },
+]}>
+
+$$
+\sum_i \term{t-bk-p}{|e_i\rangle\langle e_i|} = \term{t-bk-i}{I}
+$$
+
+</LabeledEquation>
+
+Take $v=(0.6,0.8)$ again and write
+$P_i=|e_i\rangle\langle e_i|$. In the Hadamard basis the two projections are
+$P_1v=(0.7,0.7)$ and $P_2v=(-0.1,0.1)$, and laid tip to tail they end exactly
+on $v$.
+
+<InteractiveSection
+  title="Turn the basis, and the two projections still rebuild v"
+  description="$e_1$ starts along $|+\rangle$ and $e_2$ is at a right angle to it. Turn $e_1$ from $|0\rangle$ to $|1\rangle$ by dragging the handle on $e_2$ or with the slider. Both pieces change, and their sum stays (0.60, 0.80). The drawing shows real vectors only.">
+  <BasisSplit
+    v={projectorZeroV}
+    ariaLabel="A vector v rebuilt tip to tail from its projection onto the basis direction e1 followed by its projection onto the perpendicular direction e2, with a right angle where the two pieces meet; turning the basis changes both pieces but they always end on v"
+  />
+</InteractiveSection>
+
+<InteractiveSection title="Check completeness for a second basis" description="The standard basis {$|0\rangle$, $|1\rangle$} is not special: switch to the Hadamard basis {$|+\rangle$, $|-\rangle$} and add the two projectors entry by entry. Whatever you get, ask whether the derivation above left it free to come out any other way for an orthonormal basis.">
   <MatrixGridExplorer
     presets={[standardBasisPreset, hadamardBasisPreset]}
+    basis={["0", "1"]}
     ariaLabel="Choose a basis to see its two rank-one projectors and their sum, which equals the identity matrix in both cases"
   />
 </InteractiveSection>
@@ -246,8 +253,9 @@ $$
 
 For an operator $A$, the number $\langle i|A|j\rangle$ (a bra, then $A$,
 then a ket, read as $\langle i|$ acting on the vector $A|j\rangle$) is
-called a **matrix element**, and it's literally the $(i,j)$ entry of $A$'s
-matrix in the basis $\{|i\rangle\}$. The Linear Operators lesson develops
+called a **matrix element**, and when $\{|i\rangle\}$ is an orthonormal basis
+it is the $(i,j)$ entry of $A$'s
+matrix in that basis. The Linear Operators lesson develops
 this fully; for a preview, take $A$ to be the Pauli-$X$ matrix
 $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ (the quantum NOT gate, if you've
 seen quantum computing): $X|1\rangle = |0\rangle$, so
@@ -263,8 +271,8 @@ matching the top-right entry of $X$'s matrix directly.
 The bra $\langle v|$ is called the **adjoint** or **dagger** of the ket
 $|v\rangle$, written $|v\rangle^\dagger=\langle v|$. The same dagger
 notation extends to matrices: for any matrix $M$, $M^\dagger$ is its
-conjugate transpose, $(M^\dagger)_{ij}=M_{ji}^*$. This single symbol will
-carry the entire Hermitian Operators lesson.
+conjugate transpose, $(M^\dagger)_{ij}=M_{ji}^*$. Hermitian operators are
+defined with this symbol.
 
 ## Completeness as an operator identity
 
@@ -281,7 +289,10 @@ $|e_i\rangle\langle e_i|$ are the mathematical objects that represent
 computing $|0\rangle\langle0|+|1\rangle\langle1|$ directly.**
 
 $$
-|0\rangle\langle0| + |1\rangle\langle1| = \begin{pmatrix}1&0\\0&0\end{pmatrix} + \begin{pmatrix}0&0\\0&1\end{pmatrix} = \begin{pmatrix}1&0\\0&1\end{pmatrix} = I
+\begin{aligned}
+|0\rangle\langle0| + |1\rangle\langle1| &= \begin{pmatrix}1&0\\0&0\end{pmatrix} + \begin{pmatrix}0&0\\0&1\end{pmatrix} \\
+&= \begin{pmatrix}1&0\\0&1\end{pmatrix} = I
+\end{aligned}
 $$
 
 The result is the identity matrix, confirming the general derivation above
@@ -289,19 +300,19 @@ in the simplest concrete case.
 
 ## Which order gives a number and which an operator
 
-<Callout type="note">
-**Confusing $|u\rangle\langle v|$ with $\langle u|v\rangle$.** The first is
+<Callout type="mistake">
+Confusing $|u\rangle\langle v|$ with $\langle u|v\rangle$. The first is
 an operator (a matrix); the second is a number. Getting the order of bra
 and ket backwards changes what kind of object you even have.
 </Callout>
 
-<Callout type="warning">
-**Forgetting the bra's conjugation when computing a matrix element.**
-$\langle i|A|j\rangle$ conjugates the entries of $\langle i|$, not $A$
-itself.
+<Callout type="mistake">
+Forgetting the bra's conjugation when computing a matrix element.
+In $\langle i|A|j\rangle$ the entries of $|i\rangle$ are conjugated to make
+the bra, and $A$ is left as it is.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the outer product $|1\rangle\langle0|$ as a $2\times2$ matrix.
 
@@ -324,11 +335,12 @@ itself.
    $\sum_i|e_i\rangle\langle e_i|$ is the identity: it asks for each component
    in turn and puts it back where it came from.
 
-   Two neighbours worth keeping distinct. Reversing the order gives a *number*,
+   Two neighbors to keep distinct. Reversing the order gives a *number*,
    $\langle0|1\rangle = 0$, not a matrix; the shape of the result is decided by
-   which of the ket and bra is on the outside. And the transpose-looking cousin
-   $|0\rangle\langle1| = \begin{pmatrix}0&1\\0&0\end{pmatrix}$ is a different
-   operator, the one that maps $|1\rangle$ to $|0\rangle$. Their sum is the
+   which of the ket and bra is on the outside. And
+   $|0\rangle\langle1| = \begin{pmatrix}0&1\\0&0\end{pmatrix}$, its transpose, is
+   a different operator, the one that maps $|1\rangle$ to
+   $|0\rangle$. Their sum is the
    Pauli-$X$ matrix, which is what "$X$ flips the two basis states" means when
    written out.
 
@@ -345,7 +357,10 @@ itself.
    Each projector is $\tfrac12$ times a matrix whose entries all have magnitude 1:
 
    $$
-   |+\rangle\langle+| = \frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}, \qquad |-\rangle\langle-| = \frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+   \begin{aligned}
+   |+\rangle\langle+| &= \frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}, \\
+   |-\rangle\langle-| &= \frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+   \end{aligned}
    $$
 
    Adding them, the off-diagonal entries cancel and the diagonal entries add:
@@ -354,21 +369,23 @@ itself.
    \frac12\begin{pmatrix}1+1&1-1\\1-1&1+1\end{pmatrix} = \begin{pmatrix}1&0\\0&1\end{pmatrix} = I \checkmark
    $$
 
-   The result is the point of the exercise, and it is not a coincidence of these
-   particular vectors. Completeness holds for *every* orthonormal basis, and the
+   This is no coincidence of these particular vectors. Completeness holds for *every* orthonormal basis, and the
    proof never mentions which one: expand an arbitrary $|\psi\rangle$ in the
    basis and $\sum_i|e_i\rangle\langle e_i|\psi\rangle$ reassembles exactly the
    state you started with. So $\{|0\rangle,|1\rangle\}$ has no special standing
-   in the mathematics. It is a choice of which question to ask, and the X basis
-   asks a different one with equal right.
+   in the mathematics. Choosing it means choosing which question to ask, and
+   the X basis asks a different one that is just as good.
 
-   Notice which parts did the work. The two off-diagonal terms cancelled because
-   the relative sign in $|-\rangle$ flips exactly one of them, which is the
-   algebraic trace of $\langle+|-\rangle = 0$; and the diagonal came to 1
+   Look at what each property did. The off-diagonal entries canceled because
+   the relative sign in $|-\rangle$ makes both off-diagonal entries of its
+   projector negative, which is how $\langle+|-\rangle = 0$ shows up in the
+   algebra; and the diagonal came to 1
    because both states are normalized. Orthogonality and normalization are
-   separately required, and dropping either breaks the identity: rescale one of
-   the two states and the sum becomes a diagonal matrix with unequal entries,
-   while dropping orthogonality leaves it not diagonal at all.
+   separately required, and dropping either breaks the identity: rescale
+   $|+\rangle$ by a factor $s$ and the diagonal entries become $(s^2+1)/2$
+   instead of 1, while $|0\rangle\langle0|+|+\rangle\langle+|$ (normalized but
+   not orthogonal) gives $\begin{pmatrix}3/2&1/2\\1/2&1/2\end{pmatrix}$, not
+   $I$.
 
    </details>
 
@@ -382,23 +399,23 @@ itself.
    Work from the inside out. $X|0\rangle = |1\rangle$, so the expression
    collapses to $\langle1|1\rangle = 1$.
 
-   Equivalently, and this is the reading worth having: a matrix element
+   You can also read it straight off the matrix, because a matrix element
    $\langle e_i|A|e_j\rangle$ *is* the $(i,j)$ entry of $A$ in that basis. With
    the standard ordering $\{|0\rangle,|1\rangle\}$ as rows and columns 1 and 2,
    $\langle1|X|0\rangle$ is the $(2,1)$ entry of
    $X = \begin{pmatrix}0&1\\1&0\end{pmatrix}$, which is 1. Nothing had to be
    multiplied out; the matrix was already a table of its own matrix elements.
 
-   That equivalence is the whole reason this notation is worth learning. A
+   This is where the notation pays off. A
    matrix is a basis-dependent list of numbers, while $\langle\phi|A|\psi\rangle$
    is defined without reference to any basis, and the two coincide when the bra
-   and ket are basis vectors.
+   and ket are vectors of an orthonormal basis.
 
    The index order to keep straight: the *bra* names the row and the *ket* names
    the column, so $\langle1|X|0\rangle$ is entry $(2,1)$ and not $(1,2)$. For
    $X$ both entries are 1 and the mix-up is invisible; for a matrix with
    different off-diagonal entries it is not, and for a Hermitian operator the
-   two are conjugates rather than equals.
+   two are complex conjugates, equal only when they are real.
 
    </details>
 
@@ -411,22 +428,14 @@ itself.
    and daggering a ket gives its bra and vice versa:
    $(|u\rangle\langle v|)^\dagger = (\langle v|)^\dagger(|u\rangle)^\dagger = |v\rangle\langle u|$.
 
-   That is the one sentence. The two ingredients are worth naming separately,
-   since they are usually learned apart. The reversal rule $(AB)^\dagger = B^\dagger A^\dagger$
-   is inherited from the transpose, and it is not optional: order reversal is
-   what makes the adjoint of a product well defined. And $(|u\rangle)^\dagger = \langle u|$
-   is the definition of the bra, conjugate transpose of the ket, which is why
-   the coefficients get conjugated when a ket is turned around.
-
-   A consistency check makes it concrete. Taking $|u\rangle = |1\rangle$ and
-   $|v\rangle = |0\rangle$, question 1 gave
+   To check it on an example, take question 1's
    $|1\rangle\langle0| = \begin{pmatrix}0&0\\1&0\end{pmatrix}$, whose conjugate
    transpose is $\begin{pmatrix}0&1\\0&0\end{pmatrix} = |0\rangle\langle1| \checkmark$.
 
-   One corollary earns its keep immediately: setting $|v\rangle = |u\rangle$
-   shows every projector $|u\rangle\langle u|$ is its own adjoint, that is,
-   Hermitian. Projectors are the operators measurement is built from, and their
-   Hermiticity is what puts real probabilities at the end of the Born rule.
+   Setting $|v\rangle = |u\rangle$ shows that every projector
+   $|u\rangle\langle u|$ is its own adjoint, that is, Hermitian.
+   Projectors are the operators measurement is built from, and their
+   Hermiticity is why the Born rule gives real probabilities.
 
    The wrong instinct is to leave the order alone and just conjugate, giving
    $|u\rangle\langle v|$ back with conjugated coefficients. That is not the
@@ -446,18 +455,12 @@ itself.
 - Completeness relation: $\sum_i|e_i\rangle\langle e_i|=I$ for any
   orthonormal basis, derived by checking it acts as the identity on an
   arbitrary vector.
-- $\langle i|A|j\rangle$ is $A$'s $(i,j)$ matrix element in the basis
-  $\{|i\rangle\}$.
+- $\langle i|A|j\rangle$ is $A$'s $(i,j)$ matrix element in the orthonormal
+  basis $\{|i\rangle\}$.
 
 ## Taking the dagger of an outer product
 
-<ChallengePrompt prompt="Compute (|0⟩⟨1|)† directly as an explicit 2×2 matrix (conjugate transpose), and confirm it equals |1⟩⟨0|.">
-  Write $|0\rangle\langle1|$ out as a matrix first (same method as the
-  worked example), then take its conjugate transpose entry by entry.
+<ChallengePrompt prompt="Compute (|+⟩⟨0|)† directly as an explicit 2×2 matrix (conjugate transpose), and confirm it equals |0⟩⟨+|.">
+  Write $|{+}\rangle\langle0|$ out as a matrix first (same method as
+  practice question 1), then take its conjugate transpose entry by entry.
 </ChallengePrompt>
-
-<NextDiscovery>
-  [Linear Operators](/lessons/quantum-mechanics/mathematical-foundations/linear-operators) develops matrix representation and
-  composition fully, including a derivation of matrix multiplication
-  *from* the completeness relation just built here.
-</NextDiscovery>

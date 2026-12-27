@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const vertexStabilizerLocality: ConceptualProblem = {
   meta: {
     slug: "vertex-stabilizer-locality",
-    title: "Why Vertex Stabilizers Stay 4-Local at Any Grid Size",
+    title: "The Locality of a Surface-Code Vertex Stabilizer",
     course: "error-correction-and-fault-tolerance",
     lesson: "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction",
     difficulty: "intermediate",
@@ -31,11 +31,11 @@ export const vertexStabilizerLocality: ConceptualProblem = {
           "You have the definition. Now state the consequence explicitly: say what happens to that count as the lattice is enlarged, and what does get bigger instead.",
       },
     ],
-    incorrectFeedback: "You answered '4 because the lattice is square', which is nearly right but skips the step that matters. Say which geometric objects at a vertex the operator is built from, then check whether their count could ever consult the lattice's overall size.",
+    incorrectFeedback: "A square lattice is part of why the count is 4, but not the step that matters. Say which geometric objects at a vertex the operator is built from, then check whether their count could ever consult the lattice's overall size.",
     partialFeedback: "Now say why that count stays put as the grid gets bigger.",
     modelAnswers: [
       "A vertex stabilizer is defined by the edges meeting at that one vertex, and four edges meet at every interior vertex of the lattice. That is a local property, so it stays 4 no matter how big the grid gets; only the number of stabilizers grows.",
-      "It only looks at its immediate neighbours, the four edges incident on that interior vertex. Nothing in that definition depends on the size of the lattice, so it stays four no matter how big the grid gets, whether 3x3 or 300x300. Boundary vertices have fewer edges, so their stabilizers are smaller, never larger.",
+      "It only looks at its immediate neighbors, the four edges incident on that interior vertex. Nothing in that definition depends on the size of the lattice, so it stays four no matter how big the grid gets, whether 3x3 or 300x300. Boundary vertices have fewer edges, so their stabilizers are smaller, never larger.",
     ],
   },
   hints: [

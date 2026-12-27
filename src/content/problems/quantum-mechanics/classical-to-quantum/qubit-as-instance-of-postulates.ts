@@ -3,10 +3,10 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const qubitAsInstanceOfPostulates: ConceptualProblem = {
   meta: {
     slug: "qubit-as-instance-of-postulates",
-    title: "Synthesis: A Qubit as an Instance of the Postulates",
+    title: "Synthesis: Does a Qubit Need Its Own Physics?",
     course: "classical-to-quantum",
     lesson: "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 7,
     problemType: "conceptual",
     tags: ["synthesis", "postulates", "quantum-computing"],
@@ -15,19 +15,19 @@ export const qubitAsInstanceOfPostulates: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "In two or three sentences, explain how a qubit is an instance of the four general postulates this course built, rather than requiring separate physics of its own.",
+      "In two or three sentences, say what a qubit is in the vocabulary of this course's four general postulates, and whether describing one qubit needs any rule beyond them.",
     placeholder: "Explain the relationship between qubits and the general postulates...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["two-dimensional", "2-dimensional", "two-level", "c^2", "dimension 2"],
+        phrases: ["two-dimensional", "2-dimensional", "two-level", "c^2", "c2", "dimension 2", "two dimensions", "2d hilbert space", "dimension two"],
         missingFeedback:
           "Say what a qubit is, as a mathematical object, in the vocabulary the postulates themselves use.",
       },
       {
-        phrases: ["same postulates", "general framework", "not new physics", "specific instance", "special case", "no new postulates"],
+        phrases: ["same postulates", "general framework", "not new physics", "specific instance", "special case", "no new postulates", "same four postulates", "no new rules", "nothing new", "no extra rules", "specialization", "no separate rules"],
         missingFeedback:
           "You have said what the object is. Now say what the postulates have to be given for it, and answer the question directly: is anything added?",
       },
@@ -55,7 +55,7 @@ export const qubitAsInstanceOfPostulates: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "Quantum computing does not introduce new physical postulates; it specializes existing ones to the smallest useful Hilbert space.",
-    whyCorrect: "This is the entire content of this lesson's recap table, restated in the student's own words.",
+    whyCorrect: "The lesson's table shows the same thing: each qubit rule is one postulate specialized to dimension 2.",
     whyWrong: ["Describing qubits as needing 'their own quantum computing rules' misses that every such rule (superposition, measurement, gates) is a direct instance of a postulate already derived in this course."],
   },
 };

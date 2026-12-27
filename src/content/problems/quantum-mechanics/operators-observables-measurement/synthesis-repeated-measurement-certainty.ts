@@ -14,14 +14,14 @@ export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "An observable A (with a possibly-degenerate eigenvalue a_i) is measured on a state, giving outcome a_i. It is then measured again immediately. What is the probability of getting a_i again?",
+    prompt: "$N = \\mathrm{diag}(1,1,2)$ is measured on $|\\psi\\rangle = (1/\\sqrt{3})(|0\\rangle + |1\\rangle + |2\\rangle)$ and gives outcome 1. $N$ is then measured again immediately, with no time evolution in between. What is the probability of getting outcome 1 again?",
     inputHint: "a decimal between 0 and 1",
   },
   answer: {
     type: "numeric",
     value: 1,
     tolerance: 0.001,
-    incorrectFeedback: "The post-measurement state already lies entirely within the a_i eigenspace. Use idempotence (P_i^2 = P_i) to see what a second measurement of P_i must give.",
+    incorrectFeedback: "The post-measurement state already lies entirely within the $a_i$ eigenspace. Use idempotence ($P_i^2 = P_i$) to see what a second measurement of $P_i$ must give.",
     nearMisses: [
       { value: 0.5, feedback: "A half would describe a measurement of an incompatible observable. Repeating the same measurement projects a state that is already inside the eigenspace, so nothing changes." },
     ],
@@ -29,7 +29,6 @@ export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
   hints: [
     { text: "The question is about the state the first measurement left behind, not the state that went into it." },
     { text: "Write down that post-measurement state and ask where it sits relative to the eigenspace of the observed outcome." },
-    { text: "Now apply the projector to a state that already lies entirely inside its own range. What a projector does to something already projected is the whole of the answer." },
   ],
   solution: {
     steps: [
@@ -40,7 +39,7 @@ export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
   },
   explanation: {
     correctIdea: "Repeated immediate measurement of the same observable never disturbs its own outcome, degenerate or not.",
-    whyCorrect: "A direct consequence of projector idempotence, established in the first lesson of this course.",
-    whyWrong: ["Assuming degeneracy somehow makes the second measurement's outcome uncertain confuses degeneracy (multiple states sharing an eigenvalue) with incompatibility (a different observable disturbing this one). Repeating the *same* measurement is always certain."],
+    whyCorrect: "A direct consequence of projector idempotence, established in Spectral Decomposition and Degeneracy.",
+    whyWrong: ["Assuming degeneracy somehow makes the second measurement's outcome uncertain confuses degeneracy (multiple states sharing an eigenvalue) with incompatibility (a different observable disturbing this one). Repeating the same measurement is always certain."],
   },
 };

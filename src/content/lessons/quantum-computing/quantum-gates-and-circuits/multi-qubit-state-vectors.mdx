@@ -2,6 +2,7 @@ import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
 import { Complex } from "@/lib/quantum/complex";
 import { StateVector } from "@/lib/quantum/state";
 import { LazyTwoQubitExplorer } from "@/components/simulators/two-qubit-explorer/LazyTwoQubitExplorer";
+import { ProductGrid } from "@/components/visualizations/lazy";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 
@@ -27,7 +28,7 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-software/simulating-quantum-systems/state-vector-simulation",
-      note: "This lesson's 2^n-amplitude state vector, examined explicitly as the exact technique every simulation you've run on the site has used since day one.",
+      note: "How a computer stores these $2^n$ amplitudes and applies gates to them.",
     },
   ],
 };
@@ -39,52 +40,47 @@ export const bellNumerator = new StateVector([
   new Complex(Math.SQRT1_2),
 ]);
 
-export const productExample = StateVector.zero(1).tensor(
-  new StateVector([new Complex(Math.SQRT1_2), new Complex(Math.SQRT1_2)])
-);
-
 <LessonHook eyebrow="The states that refuse to factor">
-The last lesson built multi-qubit states out of single-qubit ones, via ⊗. Does every valid multi-qubit state arise that way? The answer is no, and the states that don't are the ones this track is really about.
+Give one qubit the state $|0\rangle$ and a second the state $|+\rangle$, and together they are in $|0\rangle\otimes|+\rangle$, the kind of state [Tensor Products](/lessons/quantum-computing/quantum-gates-and-circuits/tensor-products) built. Can every two-qubit state be written that way, as one state for each qubit joined by ⊗?
 </LessonHook>
 
-## If every state factored, none of this would matter
+## Can every two-qubit state be factored?
 
-Suppose every two-qubit state could be built as $|a\rangle\otimes|b\rangle$
-from two single-qubit states. Then two qubits would be two separate qubits
-in bigger notation, and nothing would be possible that a pair of
-independent single-qubit systems could not already do. There would be no
-quantum computing worth the name.
+If every two-qubit state could be built as $|a\rangle\otimes|b\rangle$,
+two qubits would be two separate qubits in bigger notation, and nothing
+would be possible that a pair of independent single-qubit systems could not
+already do. Counting real parameters shows that it can't. Product states
+are a thin slice of the whole state space, and everything outside that
+slice, which is most of it, is entangled.
 
-The counting argument below settles it in half a page, and the answer is
-that product states are a thin slice of the whole state space. Everything
-outside that slice, which is most of it, is entangled.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/dd/Quantum_Physics%3B_Paired_Atoms%3B_Untrapped_Atom_Pairs_%285941065432%29.jpg"
-  alt="Laboratory image showing ultracold molecules splitting into entangled pairs of atoms flying apart in opposite directions, with a laser beam producing shadow images of the resulting cloud"
-  caption="An actual JILA/NIST measurement of ultracold molecules splitting into entangled atom pairs flying apart. A state like this has no separate description for 'this atom alone': the kind of state this lesson shows can't be written as any single-particle product |a⟩⊗|b⟩."
-  credit="Markus Greiner / JILA; NIST"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Quantum_Physics;_Paired_Atoms;_Untrapped_Atom_Pairs_(5941065432).jpg"
-  license="Public domain (U.S. federal government work)"
-/>
-
-## Two counts that ought to agree, and don't
+## Product states and general states
 
 Compare two ways of specifying a 2-qubit state. A **product state**
-$|a\rangle\otimes|b\rangle$ is fully determined by two points on two
-<Term id="bloch-sphere-term">Bloch spheres</Term>: that's it, nothing more to specify. A **general** 2-qubit
-state is specified by 4 independent complex amplitudes. If those two
-counts don't match, there must be states of the second kind that no choice
-of the first kind can reach. They don't match, and the gap between them is
-what <Term id="entanglement">entanglement</Term> means.
+$|a\rangle\otimes|b\rangle$ is fixed once you pick two points on two
+<Term id="bloch-sphere-term">Bloch spheres</Term>. A **general** 2-qubit
+state needs 4 independent complex amplitudes. If those two counts don't
+match, there must be general states that no choice of $|a\rangle$ and
+$|b\rangle$ can reach. They don't match, and the states left over are the
+ones with <Term id="entanglement">entanglement</Term>.
 
 ## Counting the parameters on each side
 
 ### The general 2-qubit state
 
+<EquationReveal terms={[
+  { id: "c", symbol: "$c_{00},\\ldots,c_{11}$", gloss: "the amplitudes, one complex number for each basis state;" },
+  { id: "ij", symbol: "$i, j$", gloss: "the bit of qubit 0 and the bit of qubit 1 in the basis state that the amplitude belongs to." },
+]}>
+
 $$
-|\psi\rangle = c_{00}|00\rangle + c_{01}|01\rangle + c_{10}|10\rangle + c_{11}|11\rangle, \qquad \sum_{ij}|c_{ij}|^2=1
+\begin{aligned}
+|\psi\rangle &= c_{00}|00\rangle + c_{01}|01\rangle \\
+&\quad {}+ c_{10}|10\rangle + c_{11}|11\rangle, \\
+\sum_{ij}|c_{ij}|^2 &= 1
+\end{aligned}
 $$
+
+</EquationReveal>
 
 Four independent complex numbers, one real normalization constraint. This
 generalizes directly: an $n$-qubit state is a normalized linear
@@ -103,28 +99,27 @@ Normalization removes 1. Overall <Term id="global-relative-phase">global phase</
 2-qubit state by $e^{i\gamma}$, unobservable for the same reason as
 before) removes 1 more: $8-1-1=6$ real parameters.
 
-$6 > 4$. The general state space is strictly larger than the set of
-product states can reach. There is a full two-real-parameter's worth
-of states that no tensor product of single-qubit states can produce.
-Those are the **entangled** states.
+$6 > 4$. The general state space is strictly larger than what product
+states can reach. Product states fill only a 4-parameter surface inside
+this 6-parameter space, and every state off that surface, which is almost
+every state, is **entangled**.
 
-### A state that isn't a product
+### Testing one candidate
 
 The parameter count says entangled states have to exist. It does not say
-which states those are, so pick a candidate and test it:
-$\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, a state you will meet again in
-two lessons under a famous name. Commit to an answer before doing the
-algebra.
+which states those are, so pick a candidate and test it. Try
+$\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, and commit to an answer before doing
+the algebra.
 
 <PredictBeforeReveal
-  question="Does (|00⟩+|11⟩)/√2 factor as some |a⟩⊗|b⟩?"
+  question="Does $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ factor as some $|a\rangle\otimes|b\rangle$?"
   options={[
-    { label: "No: no choice of |a⟩, |b⟩ works", value: "no" },
-    { label: "Yes, it's just |+⟩⊗|+⟩ written differently", value: "yes-plus" },
-    { label: "Yes, for some other choice of |a⟩ and |b⟩", value: "yes-other" },
+    { label: "No: no choice of $|a\\rangle$, $|b\\rangle$ works", value: "no" },
+    { label: "Yes, it's just $|{+}\\rangle\\otimes|{+}\\rangle$ written differently", value: "yes-plus" },
+    { label: "Yes, for some other choice of $|a\\rangle$ and $|b\\rangle$", value: "yes-other" },
   ]}
   correctValue="no"
-  explanation="Matching coefficients against a0b0=1/√2, a0b1=0, a1b0=0, a1b1=1/√2 forces a contradiction no matter what you try: a0b1=0 needs a0=0 or b1=0, and either choice zeroes out one of the two nonzero terms. No product state reproduces this amplitude pattern. It is one of the states the parameter-counting argument above predicted had to exist. (|+⟩⊗|+⟩ is a genuine near-miss worth checking by hand: it expands to (|00⟩+|01⟩+|10⟩+|11⟩)/2, with all four terms present, not two.)"
+  explanation="Matching coefficients against $a_0b_0=\tfrac{1}{\sqrt2}$, $a_0b_1=0$, $a_1b_0=0$, $a_1b_1=\tfrac{1}{\sqrt2}$ forces a contradiction no matter what you try: $a_0b_1=0$ needs $a_0=0$ or $b_1=0$, and either choice zeroes out one of the two nonzero terms. No product state reproduces this amplitude pattern. It is one of the states the parameter-counting argument above predicted had to exist. ($|{+}\rangle\otimes|{+}\rangle$ looks close, so check it by hand. It expands to $\tfrac12(|00\rangle+|01\rangle+|10\rangle+|11\rangle)$, with all four terms present where this state has two.)"
 />
 
 Here is the algebra. Suppose the state *were* a product
@@ -132,79 +127,88 @@ $|a\rangle\otimes|b\rangle = a_0b_0|00\rangle+a_0b_1|01\rangle+a_1b_0|10\rangle+
 Matching coefficients:
 
 $$
-a_0b_0=\frac{1}{\sqrt2}, \quad a_0b_1=0, \quad a_1b_0=0, \quad a_1b_1=\frac{1}{\sqrt2}
+\begin{aligned}
+a_0b_0 &= \frac{1}{\sqrt2}, & a_0b_1 &= 0, \\
+a_1b_0 &= 0, & a_1b_1 &= \frac{1}{\sqrt2}
+\end{aligned}
 $$
 
 From $a_0b_1=0$: either $a_0=0$ or $b_1=0$. If $a_0=0$, then
 $a_0b_0=0\neq\frac{1}{\sqrt2}$, a contradiction. If $b_1=0$, then
 $a_1b_1=0\neq\frac{1}{\sqrt2}$, also a contradiction. Either way, no choice
-of $a_0,a_1,b_0,b_1$ works. The state cannot be factored, and the argument
-covers every possible attempt at once rather than ruling out one guess at a
-time. A fully worked version of this proof, for this state, is the
-centerpiece of the next lesson.
+of $a_0,a_1,b_0,b_1$ works. The state cannot be factored, and this covers
+every possible choice at once, with no need to rule out guesses one by
+one. [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) works through the proof again for this same state.
 
-<QuantumStateDisplay state={bellNumerator} label="Cannot be factored as |a⟩ ⊗ |b⟩" />
+<QuantumStateDisplay state={bellNumerator} label="Cannot be factored as $|a\rangle\otimes|b\rangle$" />
 
-Compare with a state that *does* factor, to make sure you can tell the
-difference:
-
-<QuantumStateDisplay state={productExample} label="|0⟩ ⊗ |+⟩: an ordinary product state" />
-
-## A description you could hand to someone else
-
-A product state means the two qubits are physically independent: you
-could describe qubit A's state completely on its own, hand it to someone
-else, and lose no information. An entangled state has no such
-description: asking "what is qubit A's state, by itself?" has no good
-answer, and only the pair together has a well-defined state. This is not a
-limitation of the notation. It shows up as a difference in how the system
-behaves, starting next lesson with what happens when you measure one of
-the two qubits and leave the other alone.
-
-## Run the separability check both ways
-
-The factorability check above, matching coefficients and hunting for a
-contradiction, is what the simulator's real separability check
-computes for any 2-qubit state. Confirm both directions: a state that
-factors, and one that provably doesn't.
-
-<InteractiveSection title="Check factorability by computation, not just algebra" description="Initialize |++⟩ and read the state panel's Product state / Entangled indicator: Product state, since |+⟩⊗|+⟩ factors by construction. Then run the Create a Bell state guided walkthrough (H on qubit 0, then CNOT) and check the same indicator: Entangled, confirming by direct computation what the coefficient-matching proof above showed algebraically for this state.">
-  <LazyTwoQubitExplorer />
-</InteractiveSection>
-
-## One candidate, factored successfully
+### A state that does factor
 
 **Does $\frac{1}{\sqrt2}(|00\rangle + |01\rangle)$ factor as a product
 state?**
 
 Try $|a\rangle\otimes|b\rangle$ with $a_0b_0=\frac{1}{\sqrt2}$,
-$a_0b_1=\frac{1}{\sqrt2}$, $a_1b_0=0$, $a_1b_1=0$. Since
-$a_0b_0\neq0$, $a_0\neq0$; then $a_1b_0=0$ forces $a_1=0$ or $b_0=0$. Try
-$a_1=0$ (consistent with $a_1b_1=0$ automatically). Then
-$|a\rangle=|0\rangle$, and $b_0=1,b_1=1$ up to normalization gives
-$|b\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)=|+\rangle$. Check:
-$|0\rangle\otimes|+\rangle = \frac{1}{\sqrt2}(|00\rangle+|01\rangle)$, yes,
-it factors. This state, unlike the Bell numerator above, is *not*
-entangled: qubit 0 is definitely $|0\rangle$, qubit 1 is independently
-$|+\rangle$.
+$a_0b_1=\frac{1}{\sqrt2}$, $a_1b_0=0$, $a_1b_1=0$. Since $a_0b_0\neq0$,
+both $a_0$ and $b_0$ are nonzero, so $a_1b_0=0$ forces $a_1=0$, and then
+$a_1b_1=0$ holds too. That leaves $|a\rangle=|0\rangle$, and $b_0=1,b_1=1$
+up to normalization gives
+$|b\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)=|{+}\rangle$. Check:
 
-## The gap only widens with more qubits
+$$
+|0\rangle\otimes|{+}\rangle = \frac{1}{\sqrt2}(|00\rangle+|01\rangle)
+$$
 
-<Callout type="warning">
+It factors. Unlike $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ above, this state
+is *not* entangled: qubit 0 is definitely $|0\rangle$, and qubit 1 is
+independently $|{+}\rangle$.
+
+The difference shows when you set the four amplitudes out as a $2\times2$
+grid, with $c_{ij}$ in row $i$ and column $j$. A product state has
+$c_{ij}=a_ib_j$, so row 1 is $a_1/a_0$ times row 0 whenever $a_0$ is not zero,
+and the determinant $c_{00}c_{11}-c_{01}c_{10}$ comes out zero. Change the two
+qubits below and try to make the product state's determinant anything else.
+The Bell state beside it has determinant $\tfrac12$.
+
+<ProductGrid />
+
+## What a product state says about each qubit
+
+In a product state the two qubits are physically independent. You could
+describe qubit A's state completely on its own, hand it to someone else,
+and lose no information. An entangled state has no such description.
+Asking "what is qubit A's state, by itself?" has no good answer, and only
+the pair together has a well-defined state. This is not a limitation of
+the notation. You can see the difference in how the system behaves,
+starting in [Multi-Qubit Measurement](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-measurement), when you measure one of the two qubits and leave the other alone.
+
+## Testing factorability in the simulator
+
+The simulator below asks the same question as the coefficient equations,
+for any 2-qubit state you prepare. Try one state that factors and one that
+provably doesn't.
+
+<InteractiveSection title="Product or entangled?" description="Press Reset and apply H to both qubits to make $|++\rangle$. The state reads Product, since $|+\rangle\otimes|+\rangle$ factors by construction. Then press Reset, apply H to qubit 0 and press CNOT. It now reads Entangled, which agrees with the coefficient-matching proof above.">
+  <LazyTwoQubitExplorer />
+</InteractiveSection>
+
+## Two mistakes about factoring
+
+<Callout type="mistake">
 **Assuming every multi-qubit state is "really" two separate qubits.**
-The parameter-counting argument above shows this is false for a whole
-$2$-real-parameter family of 2-qubit states, and the gap only grows for
-more qubits.
+The parameter-counting argument above shows this is false for almost every
+2-qubit state: product states use only 4 of the 6 real parameters, and the
+gap only grows for more qubits.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Trying to guess factorability instead of solving for it.** Some states
 factor in ways that aren't obvious by inspection (like the worked example
 above). When in doubt, set up the four coefficient equations and solve,
-or look for a contradiction the way the Bell-numerator proof does.
+or look for a contradiction the way the proof for
+$\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ does.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. How many real parameters does a general normalized 3-qubit state have
    (after removing normalization and global phase)? How many does a
@@ -214,7 +218,7 @@ or look for a contradiction the way the Bell-numerator proof does.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Run the lesson's count with $n=3$. A general 3-qubit state has
+   Repeat the count with $n=3$. A general 3-qubit state has
    $2^3 = 8$ complex amplitudes, so $16$ real numbers. Normalization is one
    real constraint and global phase is one unobservable real direction, so
 
@@ -229,25 +233,25 @@ or look for a contradiction the way the Bell-numerator proof does.
    3 \times 2 = 6 \text{ real parameters.}
    $$
 
-   The gap is $14 - 6 = 8$. In the 2-qubit case it was $6 - 4 = 2$, so the
-   gap is four times larger, and it is growing far faster than the counts
-   themselves. The general formula makes the trend explicit: an $n$-qubit
+   The gap is $14 - 6 = 8$. In the 2-qubit case it was $6 - 4 = 2$, so one
+   more qubit made the gap four times larger, while the product count only
+   went from 4 to 6. The general formula makes the trend explicit: an $n$-qubit
    state has $2^{n+1} - 2$ parameters against a product state's $2n$, so
-   the gap is $2^{n+1} - 2n - 2$. At $n = 10$ that is $2026$ against $20$.
+   the gap is $2^{n+1} - 2n - 2$. At $n = 10$ that is $2046$ against $20$, a
+   gap of $2026$.
 
-   The lesson to draw is stronger than "entangled states exist". Product
-   states are a $2n$-dimensional surface sitting inside an exponentially
-   large space, so as qubit count rises they become a vanishingly thin
-   sliver of it. Entanglement is not an exotic special case you have to go
-   looking for. It is the generic condition, and an unentangled multi-qubit
-   state is the rarity.
+   This says more than "entangled states exist". Product states are a
+   $2n$-dimensional surface sitting inside an exponentially large space, so
+   as the qubit count rises they become a vanishingly thin sliver of it.
+   You don't have to go looking for entanglement. It's the generic case,
+   and an unentangled multi-qubit state is the rare one.
 
-   The miscount to avoid is subtracting a global phase from every factor
-   separately, getting $3\times 2 = 6$ for the product side but $16 - 1 - 3 = 12$
-   for the general side. There is only one global phase for the whole
-   system, not one per qubit. The relative phases *between* the factors are
-   exactly the physically meaningful information you must not throw away,
-   and discarding three phases would quietly delete two of them.
+   The miscount to avoid is subtracting one global phase per qubit from the
+   general state, getting $16 - 1 - 3 = 12$. A general state has only one
+   global phase, that of the whole vector, however many qubits it describes,
+   and the phase differences between its amplitudes are physical. In a
+   product state the phases of the three factors multiply into that single
+   overall phase, which is why each factor contributes only 2 parameters.
 
    </details>
 
@@ -271,18 +275,17 @@ or look for a contradiction the way the Bell-numerator proof does.
    |+\rangle\otimes|+\rangle = \tfrac12\left(|00\rangle+|01\rangle+|10\rangle+|11\rangle\right) \checkmark
    $$
 
-   There is a faster test worth carrying forward. Arrange the amplitudes as
+   The grid test from the lesson is faster. Arrange the amplitudes as
    a $2\times2$ array with rows indexed by qubit 0 and columns by qubit 1.
    A product state's array is an outer product $a_ib_j$, whose rows are all
    proportional to each other, so its determinant $c_{00}c_{11} - c_{01}c_{10}$
-   must vanish. Here $\tfrac12\cdot\tfrac12 - \tfrac12\cdot\tfrac12 = 0$, and
-   the platform's separability routine returns exactly this: separable, with
-   determinant magnitude $0$. That single number decides factorability for
-   any two-qubit state, and question 3 is the case where it does not vanish.
+   must vanish. Here $\tfrac12\cdot\tfrac12 - \tfrac12\cdot\tfrac12 = 0$, so
+   the state is separable. That single number decides factorability for
+   any two-qubit state, and question 3 is a case where it does not vanish.
 
-   The wrong turn is pattern-matching on "all four basis states are
-   present, so the qubits must be correlated". Presence of all four terms is
-   the *signature of independence* here, not of entanglement, because two
+   The mistake is to pattern-match on "all four basis states are present, so
+   the qubits must be correlated". Here the presence of all four terms is
+   the *signature of independence*, not of entanglement, because two
    independent coin flips also produce all four outcomes. What entanglement
    requires is that the four amplitudes fail to factor as row times column,
    and these do factor.
@@ -290,7 +293,8 @@ or look for a contradiction the way the Bell-numerator proof does.
    </details>
 
 3. Does $\frac{1}{\sqrt2}(|00\rangle - |11\rangle)$ factor? (Use the same
-   coefficient-matching method as the Bell-numerator proof.)
+   coefficient-matching method as in the proof for
+$\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -300,7 +304,10 @@ or look for a contradiction the way the Bell-numerator proof does.
    Matching coefficients requires
 
    $$
-   a_0b_0=\frac{1}{\sqrt2}, \quad a_0b_1=0, \quad a_1b_0=0, \quad a_1b_1=-\frac{1}{\sqrt2}.
+   \begin{aligned}
+   a_0b_0 &= \frac{1}{\sqrt2}, & a_0b_1 &= 0, \\
+   a_1b_0 &= 0, & a_1b_1 &= -\frac{1}{\sqrt2}.
+   \end{aligned}
    $$
 
    From $a_0b_1 = 0$, either $a_0 = 0$ or $b_1 = 0$. If $a_0 = 0$ then
@@ -308,23 +315,21 @@ or look for a contradiction the way the Bell-numerator proof does.
    $a_1b_1 = 0 \neq -\tfrac{1}{\sqrt2}$. Both branches contradict, so no
    $|a\rangle, |b\rangle$ exists. The determinant test agrees:
    $c_{00}c_{11} - c_{01}c_{10} = \left(\tfrac{1}{\sqrt2}\right)\left(-\tfrac{1}{\sqrt2}\right) - 0 = -\tfrac12$,
-   magnitude $\tfrac12$, and the engine's separability check reports exactly
-   that value with `separable: false`. Its entanglement entropy is $1$ bit,
-   the maximum a two-qubit state can carry.
+   magnitude $\tfrac12$, so the state is not separable. Its entanglement
+   entropy is $1$ bit, the maximum a two-qubit state can carry.
 
-   The structural point is that the *zeros* do the work, not the signs.
-   Whenever a two-qubit state has two vanishing amplitudes sitting diagonally
-   opposite each other and two nonvanishing ones on the other diagonal, the
-   same two-branch contradiction fires. Sign, and more generally phase, never
-   enters the argument.
+   The contradiction comes from the *zeros*. Whenever a two-qubit state has
+   two vanishing amplitudes sitting diagonally opposite each other and two
+   nonvanishing ones on the other diagonal, the same two-branch contradiction
+   fires. The signs, and phases more generally, never enter the argument.
 
-   That is what makes the seductive answer seductive. A student who has just
+   This is where the tempting wrong answer comes from. A student who has just
    seen the proof for $\tfrac{1}{\sqrt2}(|00\rangle+|11\rangle)$ often reads
    the minus as "a different, less symmetric state, so maybe this one does
    factor", or tries to absorb the sign into $|b\rangle$ by taking
-   $b_1 \to -b_1$. Absorbing the sign is legitimate and completely useless:
-   it moves the minus around but leaves the two off-diagonal zeros exactly
-   where they were. A cleaner way to see it in one line is that this state is
+   $b_1 \to -b_1$. Absorbing the sign is allowed, but it doesn't help,
+   because it moves the minus around and leaves the two off-diagonal zeros
+   where they were. A one-line way to see the answer is that this state is
    $(I \otimes Z)$ applied to $\tfrac{1}{\sqrt2}(|00\rangle+|11\rangle)$, and
    a gate acting on one qubit alone cannot create or destroy entanglement, so
    the two states must be equally entangled.
@@ -338,21 +343,13 @@ or look for a contradiction the way the Bell-numerator proof does.
    <details className="answer-reveal">
    <summary>A defensible answer</summary>
 
-   This one is marked on the defence rather than on a unique wording, so
-   what follows is one full version, then the alternatives that earn the
-   same credit and the ones that do not.
+   Entanglement says whether the joint state vector factors as
+   $|a\rangle\otimes|b\rangle$, and the same two qubits carry whatever state
+   was last prepared on them. Starting from $|00\rangle$, $H$ on qubit 0 and
+   then $\text{CNOT}(0,1)$ entangles them, and applying $\text{CNOT}(0,1)$
+   and $H$ again returns them to the product state $|00\rangle$.
 
-   A worked version: entanglement is a statement about the amplitude
-   pattern of the joint state vector, namely whether it factors as
-   $|a\rangle\otimes|b\rangle$, and the same pair of physical qubits carries
-   whatever state you last prepared on them. Two qubits sitting in
-   $|00\rangle$ are a product state; apply $H$ to qubit 0 and then
-   $\text{CNOT}(0,1)$ and the very same two qubits are in
-   $\tfrac{1}{\sqrt2}(|00\rangle+|11\rangle)$, which provably does not
-   factor. Nothing about the hardware changed, only the vector describing
-   it, and one more $\text{CNOT}$ and $H$ would take them back.
-
-   Equally defensible routes to the same point. You can argue from the
+   You can reach the same point other ways. You can argue from the
    parameter count: the set of product states is a measure-zero surface
    inside the full state space, and preparation moves a system around inside
    that space, so "entangled" labels a region, not a device. You can argue
@@ -362,16 +359,14 @@ or look for a contradiction the way the Bell-numerator proof does.
    is always relative to a chosen split of the system into parts, so it
    cannot be an intrinsic property of any one qubit.
 
-   What a bad answer looks like: "the qubits become entangled particles",
-   or anything that treats entanglement as a substance deposited on the
-   hardware, a connection or channel that now exists between the two chips.
-   That picture predicts things that are false, most obviously that you
+   A bad answer says "the qubits become entangled particles", or treats
+   entanglement as a substance deposited on the hardware, a connection or
+   channel that now exists between the two qubits. That picture predicts
+   things that are false, most obviously that you
    could use the connection to signal. It also has no room for the fact
    that a single $\text{CNOT}$ removes the entanglement completely, which
    is easy to check and hard to explain if entanglement is a physical
-   attachment rather than a description of the state. Also insufficient:
-   restating the definition without addressing the "same two qubits, either
-   way" claim the question actually asks about.
+   attachment rather than a description of the state.
 
    </details>
 
@@ -386,13 +381,4 @@ or look for a contradiction the way the Bell-numerator proof does.
   entangled.
 - $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ provably cannot be written as
   any $|a\rangle\otimes|b\rangle$.
-- A state's own two qubits, considered separately, may have no
-  well-defined individual state at all.
-
-## Drawing all of this instead of writing it
-
-<NextDiscovery>
-Up next, [Quantum Circuit Notation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-circuit-notation) covers the diagrams used to describe
-multi-qubit operations, then [Controlled Gates and CNOT](/lessons/quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot), the specific
-gate that turns product states into entangled ones on purpose.
-</NextDiscovery>
+- The two qubits of an entangled state have no state of their own.

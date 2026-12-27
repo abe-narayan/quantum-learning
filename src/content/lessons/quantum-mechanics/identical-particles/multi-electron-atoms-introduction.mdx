@@ -1,8 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
-import { EnergyLevelDiagram } from "@/components/visualizations/EnergyLevelDiagram";
-import { ToggleView } from "@/components/mdx/ToggleView";
+import { BarChartExplorer, PeriodicRows, ScreeningShift } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/identical-particles/multi-electron-atoms-introduction"
@@ -19,7 +18,7 @@ export const shellFillCounts = (electronCount) =>
     { remaining: electronCount, filled: [] }
   ).filled;
 export const shellFillFrame = (electronCount) => ({
-  paramLabel: `${electronCount} electrons`,
+  paramLabel: electronCount === 1 ? "1 electron" : `${electronCount} electrons`,
   bars: shellLabels.map((label, i) => ({
     label,
     value: shellFillCounts(electronCount)[i] / shellCapacities[i],
@@ -38,14 +37,14 @@ export const hydrogenLikeLevels = [
 export const realAtomLevels = [
   { label: "3s", energy: -0.3 },
   { label: "3p", energy: -0.2 },
-  { label: "4s", energy: -0.12, highlight: true },
-  { label: "3d", energy: -0.08, highlight: true },
+  { label: "4s", energy: -0.14, highlight: true },
+  { label: "3d", energy: -0.12, highlight: true },
 ];
 
 export const lessonMeta = {
   title: "Multi-Electron Atoms (Introduction)",
   description:
-    "Combining hydrogen's already-derived n² orbital degeneracy with exclusion's 2-electrons-per-orbital (spin up/down) limit gives each shell a maximum capacity of 2n² electrons, explaining, without any new machinery, why the periodic table's shells fill the way they do.",
+    "Why the shells of an atom hold 2, 8 and 18 electrons, and why they fill in a different order.",
   course: "identical-particles",
   module: "multi-electron-atoms-introduction",
   order: 1,
@@ -53,58 +52,62 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/identical-particles/the-pauli-exclusion-principle"],
   objectives: [
-    "Derive the 2n² maximum shell capacity by combining hydrogen's n² orbital count with exclusion's spin-up/spin-down limit per orbital",
+    "Derive the $2n^2$ maximum shell capacity by combining hydrogen's $n^2$ orbital count with exclusion's spin-up/spin-down limit per orbital",
     "State why exact hydrogen-like orbitals are only an approximation for multi-electron atoms, and name the missing physics (electron-electron repulsion)",
     "Read off a simple electron configuration (e.g. for carbon or neon) using the shell-filling picture",
   ],
 };
 
 <LessonHook eyebrow="Two, eight, eight, eighteen">
-Why does the periodic table have the shape it does: two elements in the first row, eight in each of the next two, then a jump to eighteen? Those numbers are already sitting in results this track has derived. No new physics is needed to read them off.
+Why does the periodic table have the shape it does: two elements in the first row, eight in each of the next two, then a jump to eighteen? The numbers 2, 8 and 18 come out of hydrogen's orbital count and the exclusion principle. The order in which the rows use them takes one more piece of physics.
 </LessonHook>
 
-## Two earlier results, about to be multiplied
+## Orbital counting and the exclusion principle
 
-Two results from earlier in this track are about to be multiplied
-together. Hydrogen Energy Levels counted $n^2$ degenerate spatial
-orbitals in shell $n$. The previous lesson showed that each complete
-single-particle state, spatial orbital *and* spin together, admits at
-most one electron.
+Hydrogen Energy Levels counted $n^2$ degenerate spatial orbitals in shell
+$n$, and [The Pauli Exclusion Principle](/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle) showed that each complete
+single-particle state, spatial orbital *and* spin together, admits at most
+one electron. Neither result mentions chemistry. Their product is $2n^2$,
+which gives $2, 8, 18, 32$: every row length the periodic table uses,
+obtained from a degeneracy count and a sign flip under exchange.
 
-Neither result mentions chemistry. Their product is $2n^2$, which gives
-$2, 8, 18, 32$: every row length the periodic table uses, obtained from a
-degeneracy count and a sign flip under exchange.
-
-*Every length it uses*, note, not the order it uses them in. The table's
-rows actually run $2, 8, 8, 18, 18, 32, 32$, with each of the larger
-numbers arriving a row later than a shell count alone would put it. So
-this lesson does the multiplication carefully, then is equally careful
-about what it does not deliver. Capacities come out exactly right;
-filling *order* does not, and the reason why is more interesting than the
-formula.
+The capacities come out exactly right, but the product does not give the
+order the table uses them in. The rows actually run
+$2, 8, 8, 18, 18, 32, 32$, with the larger numbers arriving late: $18$ one
+row later than a shell count alone would put it, and $32$ two rows later.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/c/ce/Glowing_noble_gases.jpg"
+  src="/images/photos/glowing-noble-gases.webp"
+  width={1280}
+  height={256}
   alt="Five glass discharge tubes glowing with the characteristic colors of ionized helium, neon, argon, krypton, and xenon"
-  caption="Helium, neon, argon, krypton and xenon, left to right, each glowing its own colour in a discharge tube. Every one has its outermost occupied subshell completely full, which leaves no partly-filled orbital to bond through and is why the group is chemically inert. Neon, the subject of practice question 2, is second from the left."
+  caption="Helium, neon, argon, krypton and xenon, left to right, each glowing its own color in a discharge tube. Every one has its outer s and p orbitals completely full (for helium, the whole first shell), with the next empty orbital far above in energy, which is why the group is so unreactive. Neon is second from the left."
+  title="Glowing noble gases"
   credit="Alchemist-hp (composite); individual gas photographs by Jurii"
   creditUrl="https://commons.wikimedia.org/wiki/File:Glowing_noble_gases.jpg"
   license="CC BY 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by/3.0/"
+  changes="resized"
 />
 
-## Where 2n-squared comes from
-
-### Shell capacity: 2n²
+## Where 2n² comes from
 
 Shell $n$ has $n^2$ distinct spatial orbitals (Hydrogen Energy Levels'
 degeneracy count: $\sum_{l=0}^{n-1}(2l+1)=n^2$). Each spatial orbital,
 by <Term id="pauli-exclusion-principle">exclusion</Term>, can hold at most 2 electrons, one spin-up, one spin-down
-(these count as different complete single-particle states, as the
-previous lesson established). So shell $n$ holds at most:
+(these count as different complete single-particle states, as The Pauli
+Exclusion Principle established). So shell $n$ holds at most:
+
+<LabeledEquation labels={[
+  { term: "t-ip-spin", symbol: "2", text: "spin up and spin down", narrow: "two spins", side: "above" },
+  { term: "t-ip-orb", symbol: "n²", text: "orbitals in shell n", narrow: "orbitals", side: "below" },
+]}>
 
 $$
-2n^2 \text{ electrons}
+\term{t-ip-spin}{2}\,\term{t-ip-orb}{n^2} \text{ electrons}
 $$
+
+</LabeledEquation>
 
 Within a shell, chemists split the $n^2$ orbitals by $l$ into
 **subshells** labeled s, p, d ($l=0,1,2$), each holding $2(2l+1)$
@@ -115,63 +118,63 @@ starts to depart from shell order in real atoms, for reasons taken up
 below.
 
 Finite capacity is most of chemistry's answer to why noble gases exist.
-An atom whose outermost occupied subshell is completely full, helium at
-$2$, neon at $10$, has no partly-occupied orbital through which to share
-or accept an electron, so it sits inertly at the end of its row. Carbon,
-with 2p only two-sixths full, has four vacancies and bonds in four
-directions.
+Helium ($1s^2$) has a full first shell, and neon ($2s^2\,2p^6$) and the
+noble gases after it have full outer $s$ and $p$ orbitals, with a large
+energy gap to the next empty one. Giving up, accepting or sharing an
+electron costs a lot, so these atoms react very little and each ends its
+row. A full subshell is not enough on its own: beryllium ($1s^2\,2s^2$)
+has one and is a reactive metal, because the empty $2p$ lies close above.
 
 It is also why reactivity is *periodic* rather than a separate fact about
 each element. The pattern of "one short of closing" and "one past
 closing" repeats every time a set of slots fills up, so elements at the
 same position in successive rows behave alike. Mendeleev arranged the
-table by that repetition sixty years before anyone could explain it, and
-the explanation, when it came, was the two lines of this section.
+table by that repetition more than fifty years before anyone could explain it, and
+the explanation, when it came, was this counting of orbitals and spins.
 
-### What's hydrogen-like here, and what isn't
+### Which hydrogen results still hold
 
-The orbital *shapes* and *degeneracy counts* used above come directly
-from Hydrogen Energy Levels and Orbitals & Quantum Numbers, carried over
-wholesale, not re-derived. What's *not* reused: hydrogen's exact
-$l$-independence of energy (Hydrogen Energy Levels' special result for
-the pure $1/r$ potential) breaks down in a multi-electron atom, because
-each electron now also feels the other electrons' repulsion on top of
-the nucleus's attraction. This repulsion is not spherically symmetric
-in the same simple $1/r$ way, and, critically, it does depend on $l$
-(a $2s$ electron, closer to the nucleus, feels the nuclear attraction
-more directly than a $2p$ electron of the same $n$, which is
-"screened" more by inner electrons). This is why the real
-filling order is 1s, 2s, 2p, 3s, 3p, 4s, 3d, ... rather than simply
-increasing $n$.
-
-## Helium is already past exact solution
-
-This course does not solve the true multi-electron Hamiltonian, and
-neither does anyone else in closed form. Helium, with two electrons, is
-already beyond exact solution, and estimating ground-state energies for
-larger atoms remains active research; it is one of the main targets
-quantum computing hopes to address.
-
-What this introduction supplies is the structure: shell capacities, and
-the logic of filling, with hydrogen's orbitals borrowed as an approximate
-single-particle <Term id="basis">basis</Term>. That borrowing is the standard first move in
-atomic physics, and it is worth being clear that it is an approximation
-and stops short of a derivation, because the next section is about exactly where
-it starts to fail.
-
-Which is exactly where the shell count and the periodic table come apart,
-and it is worth committing to a number before reading on.
+The orbital *shapes* and *degeneracy counts* used above carry over directly
+from Hydrogen Energy Levels and Orbitals & Quantum Numbers. Hydrogen's
+exact $l$-independence of energy, the special result for the pure $1/r$
+potential, does not. It breaks down in a multi-electron atom, because each
+electron now also feels the other electrons' repulsion on top of the
+nucleus's attraction. This repulsion moves the effective potential away from
+a pure $1/r$ form and makes it depend on $l$ (a $2s$ electron penetrates closer to the nucleus than a $2p$
+electron of the same $n$, so it feels the nuclear attraction more
+directly, while the $2p$ is "screened" more by inner electrons).
 
 <PredictBeforeReveal
-  question="Shell capacities are 2n²: 2, 8 and 18 for n = 1, 2, 3. The table's first two rows hold 2 and 8 elements accordingly. How many elements does the third row hold?"
+  question="Shell 3 holds $2\cdot 3^2 = 18$ electrons, but the third row of the table, sodium to argon, has 8 elements. Why does the row stop there?"
   options={[
-    { label: "8, the same as the second row", value: "eight" },
-    { label: "10, the eight s and p slots plus two d electrons", value: "ten" },
-    { label: "18, matching the n=3 shell capacity of 2·3²", value: "eighteen" },
+    { label: "Real atoms have no room for electrons in 3d", value: "no-d" },
+    { label: "After 3p is full, the next electron goes into 4s, which starts a new row", value: "four-s" },
+    { label: "Screening cuts the capacity of shell 3 down to 8", value: "capacity" },
   ]}
-  correctValue="eight"
-  explanation="Eight, sodium through argon. The n=3 shell really does hold 18, but the row ends before the shell does: once 3p closes at argon the next electron goes into 4s rather than 3d, so a new row starts with ten of shell 3's slots still empty. Those ten arrive one row later as the first transition metals, which is why row four is 18 long. Capacity and row length are the same number only when the shell happens to finish before the filling order moves on, and from n = 3 onward it never does."
+  correctValue="four-s"
+  explanation="Once 3p closes at argon, the next electron goes into 4s rather than 3d, so a new row starts with ten of shell 3's slots still empty. Screening changes the order the subshells fill in, and each still holds 2(2l+1). Those ten arrive one row later as the first transition metals, which is why row four is 18 long. Capacity and row length are the same number only when the shell happens to finish before the filling order moves on, and from $n = 3$ onward it never does."
 />
+
+## Why multi-electron atoms have no closed-form solution
+
+Nobody solves the true multi-electron Hamiltonian in closed form. Helium,
+with two electrons, is already beyond exact solution, and estimating
+ground-state energies for larger atoms remains active research; it is one of
+the main targets quantum computing hopes to address.
+
+What we can get is the structure, meaning shell capacities and the logic of
+filling, by borrowing hydrogen's orbitals as an approximate single-particle
+<Term id="basis">basis</Term>. That borrowing is the standard first move in atomic physics.
+It is an approximation and stops short of a derivation. So where do the
+shell count and the periodic table come apart?
+
+Cut the first four rows into subshells and the mismatch is easy to see. Each
+new row starts when an s subshell starts to fill.
+
+<PeriodicRows ariaLabel="The first four rows of the periodic table, hydrogen to krypton, split into subshells. Row 1 is 1s, with 2 elements. Row 2 is 2s and 2p, with 8. Row 3 is 3s and 3p, with 8, although shell 3 holds 18. Row 4 is 4s, then the ten elements of the 3d block, shaded, then 4p, with 18, although shell 4 holds 32." />
+
+Screening is why the real filling order is 1s, 2s, 2p, 3s, 3p, 4s, 3d, ...
+rather than simply increasing $n$.
 
 ## Filling six electrons into carbon
 
@@ -189,12 +192,14 @@ $$
 1s^2\,2s^2\,2p^2
 $$
 
-which is carbon's, arrived at from the orbital count and the factor of
-two for spin, with no periodic table consulted. Note that the subshell
-capacities $2, 2, 6$ sum to the shell capacities the section above
-derived: $2$ for $n=1$ and $2+6=8$ for $n=2$.
+That is carbon's configuration, and it took only the orbital count and the
+factor of two for spin, with no periodic table consulted. The subshell
+capacities $2, 2, 6$ also add up to the shell capacities above: $2$ for
+$n=1$ and $2+6=8$ for $n=2$.
 
 <BarChart
+  xName="subshell"
+  yName="fraction filled"
   bars={[
     { label: "1s", value: 2 / 2, caption: "2/2" },
     { label: "2s", value: 2 / 2, caption: "2/2" },
@@ -205,12 +210,15 @@ derived: $2$ for $n=1$ and $2+6=8$ for $n=2$.
 />
 
 1s and 2s are filled to capacity. 2p, with capacity 6 from three orbitals
-times two spins, holds 2. Those four vacancies are why carbon forms four
+times two spins, holds 2. Counting $2s$ and $2p$ together, carbon has four
+electrons in a shell that holds eight, which is why it usually forms four
 bonds rather than sitting inert, and why the chemistry of every living
 thing is built on it.
 
-<InteractiveSection title="Fill the shells for any element" description="Slide through electron counts and watch the shells fill in order. Land on 10 to check this lesson's own practice question 2 (neon), and notice 3s only starts filling once 2p is completely full at 10. Keep sliding past 18 (argon) to 20 (calcium) and 21 (scandium): 4s fills completely before 3d gets a single electron, the anomaly named in Common Mistakes below, happening live rather than just being asserted.">
+<InteractiveSection title="Fill the shells one electron at a time" description="Slide through electron counts and watch the shells fill in order. At 10 you have neon, and 3s starts filling only after 2p is completely full. Keep sliding past 18 (argon) to 20 (calcium) and 21 (scandium), and 4s fills completely before 3d gets a single electron.">
   <BarChartExplorer
+    xName="subshell"
+    yName="fraction filled"
     frames={Array.from({ length: 21 }, (_, i) => shellFillFrame(i + 1))}
     sliderLabel="Electron count"
     ariaLabel="Electron shell filling recomputed live as the electron count increases, showing each subshell filling to capacity before the next begins, including the 4s-before-3d crossover past argon"
@@ -218,56 +226,43 @@ thing is built on it.
   />
 </InteractiveSection>
 
-### Why 4s slips under 3d
+## Why 4s fills before 3d
 
-The bar chart above shows *that* 4s fills before 3d; this diagram shows
-*why*, using the same screening argument set out two sections above.
 In a pure $1/r$ potential, energy depends only on $n$, so 3s, 3p and 3d
-are degenerate and 4s sits above all three. Toggle to "Real
-multi-electron atom" and screening splits that degeneracy: a 3s electron
+are degenerate and 4s sits above all three. In a real multi-electron atom
+screening splits that degeneracy: a 3s electron
 spends more time near the nucleus, sees less shielding from the inner
-electrons, and drops; 3d, which is held away from the nucleus by its own
-angular momentum barrier, is shielded most and drops least. The ordering
-rearranges far enough that 4s ends up below 3d and fills first, despite
-the larger $n$.
+electrons, and drops below the hydrogen value; 3d, which is held away from
+the nucleus by its own angular momentum barrier, is shielded most and drops
+least. The ordering rearranges far enough that 4s ends up below 3d and fills
+first, despite the larger $n$. In the diagram below, follow the 4s line down
+as it crosses 3d.
 
-<ToggleView
-  options={["Hydrogen-like (l-degenerate)", "Real multi-electron atom"]}
-  ariaLabel="Choose which n=3 and n=4 energy-level picture to display"
->
-  <EnergyLevelDiagram
-    levels={hydrogenLikeLevels}
-    unit="arb. units"
-    ariaLabel="Hydrogen-like n=3 and n=4 levels: 3s, 3p, and 3d exactly degenerate, with 4s strictly above all three"
-  />
-  <EnergyLevelDiagram
-    levels={realAtomLevels}
-    unit="arb. units"
-    ariaLabel="Real multi-electron atom: 3s below 3p below 4s below 3d, screening having pushed 4s under 3d, both 4s and 3d highlighted"
-  />
-</ToggleView>
+<ScreeningShift
+  before={hydrogenLikeLevels}
+  after={realAtomLevels}
+  ariaLabel="Energy levels for n = 3 and 4 in two columns joined by lines. On the left, hydrogen, with nuclear charge plus 1: 3s, 3p and 3d share one height and 4s is above them. On the right, an outer electron of a many-electron atom: every level is lower, 3s the most and 3d the least, and from the bottom the order is 3s, 3p, 4s, 3d. The lines for 4s and 3d cross."
+/>
 
-## Real atoms do not fill strictly by n
+## Limits of the shell picture
 
 <Callout type="mistake">
 **Assuming multi-electron atoms fill strictly by increasing n.** Real
 atoms deviate starting around $n=3$ (4s fills before 3d, for instance),
 a direct consequence of electron-electron screening breaking hydrogen's
-exact $l$-independence, as the level diagram above shows directly. This
-course's $2n^2$ formula is exactly right for
-*capacity*, but filling *order* needs the screening correction this
-introduction only names, not derives.
+exact $l$-independence, as the level diagram above shows. The $2n^2$
+formula is exactly right for *capacity*, but filling *order* needs the
+screening correction, which is named here and not derived.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking multi-electron atoms are "solved" the same way hydrogen was.**
 Hydrogen's Schrödinger equation has an exact closed-form solution;
-multi-electron atoms, even helium, do not. This course uses hydrogen's
-orbitals only as an approximate starting basis, an honest scope
-limitation stated explicitly instead of glossed over.
+multi-electron atoms, even helium, do not. Hydrogen's orbitals serve here
+only as an approximate starting basis.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute the shell capacity for $n=3$ using $2n^2$, and explain what
    each factor of the formula represents physically.
@@ -277,8 +272,8 @@ limitation stated explicitly instead of glossed over.
 
    $2n^2=2(3)^2=18$ electrons.
 
-   The formula is a product of three separate results, and each factor
-   came from a different course.
+   The formula is a product of three separate results, and each factor has
+   its own origin.
 
    The $2l+1$ inside the sum is the number of $m$ values at a given $l$,
    which came from the angular momentum ladder running from $-l$ to $+l$
@@ -295,7 +290,7 @@ limitation stated explicitly instead of glossed over.
    are two orthogonal spin states, and exclusion allows one electron per
    complete state. Two per orbital, and no more.
 
-   $9\times2=18$. Worth noticing that the $18$ is a capacity and not a row
+   $9\times2=18$. The $18$ is a capacity and not a row
    length: the third row of the periodic table holds eight elements, not
    eighteen, because filling moves on to $4s$ before the $n=3$ shell has
    finished. Capacity is exact; the order things fill in is not something
@@ -320,12 +315,12 @@ limitation stated explicitly instead of glossed over.
 
    The shell arithmetic closes exactly here: $2$ for $n=1$ plus $8$ for
    $n=2$ is $10$, so neon completes both shells with no electrons left
-   over and none missing. That is why it sits at the end of its row,
-   glowing inertly in the discharge tube photographed above. With no
-   partly filled orbital there is nothing to share, donate, or accept, and
-   the next electron would have to start a new shell much further out.
+   over and none missing. That is why it sits at the end of its row (it is
+   the second tube from the left in the photograph above). The electrons
+   it has are held too tightly to share or give up easily, and an extra one
+   would have to start a new shell much further out.
 
-   Neon is also the last element for which the tidy story holds without
+   Neon is also the last element for which the simple counting holds without
    qualification. Its row length and its shell capacity agree because the
    $n=2$ shell happens to finish before filling moves on. From $n=3$
    onward they part company permanently.
@@ -346,11 +341,14 @@ limitation stated explicitly instead of glossed over.
    The term is the mutual repulsion:
 
    $$
-   H = \sum_i\left(-\frac{\hbar^2}{2m}\nabla_i^2 - \frac{Ze^2}{4\pi\epsilon_0 r_i}\right) + \sum_{i<j}\frac{e^2}{4\pi\epsilon_0|\vec r_i - \vec r_j|}
+   \begin{aligned}
+   H = {} & \sum_i\left(-\frac{\hbar^2}{2m}\nabla_i^2 - \frac{Ze^2}{4\pi\epsilon_0 r_i}\right) \\
+   & + \sum_{i<j}\frac{e^2}{4\pi\epsilon_0|\vec r_i - \vec r_j|}
+   \end{aligned}
    $$
 
    Everything in the first sum is a sum of independent single-particle
-   Hamiltonians, and for that piece alone the eigenstates really are
+   Hamiltonians, and for that piece alone the eigenstates are
    antisymmetrized products of hydrogen-like orbitals, with energies that
    add. The second sum is what spoils it: it depends on two positions at
    once, so it cannot be split among the electrons, $H$ does not separate,
@@ -360,20 +358,20 @@ limitation stated explicitly instead of glossed over.
    a name, the correlation energy.
 
    The shell picture handles the repulsion only as an averaged screening,
-   which is a real approximation and not a bookkeeping convenience. The
+   and that averaging is an approximation with physical consequences. The
    configuration labels survive as names for the dominant term in an
    expansion; the exact state is a superposition of several
    configurations.
 
-   The distinction to hold onto is which conclusions of this lesson are
-   which. The capacities $2n^2$ are exact, because they rest on dimension
+   It helps to separate the two kinds of conclusion. The capacities $2n^2$ are exact, because they rest on dimension
    counting and antisymmetry, neither of which the repulsion term touches.
    The energies are approximate, because they rest on the independent
    orbital picture, which the repulsion term breaks. Helium, with two
    electrons, is already past exact solution, and getting ground-state
-   energies for larger molecules to chemical accuracy is an open problem
-   that variational methods, the ones two lessons back, are still the main
-   tool for.
+   energies for larger molecules to chemical accuracy is still hard.
+   The work is done by approximate methods, some variational (see
+   [The Variational Method](/lessons/quantum-mechanics/approximation-methods/the-variational-method)) and some not, such as
+   density functional theory and coupled cluster theory.
 
    </details>
 
@@ -387,32 +385,37 @@ limitation stated explicitly instead of glossed over.
    how much shielding an outer electron feels depends on $l$, so the
    energy stops depending on $n$ alone.
 
-   The $l$-dependence is the working part, and it traces back to the
-   radial equation. A low-$l$ orbital has no centrifugal barrier keeping
-   it away from the nucleus, so it penetrates inside the inner shells,
+   The $l$-dependence traces back to the radial equation. A low-$l$ orbital has little centrifugal barrier keeping
+   it away from the nucleus (none at all for $l=0$), so it penetrates inside
+   the inner shells,
    sees a nuclear charge closer to the bare $Z$, and is bound more
    tightly. A $3d$ orbital, held out by $l(l+1)\hbar^2/2mr^2$ with
    $l=2$, stays outside the core, sees a well-screened nucleus, and is
    bound most weakly of the $n=3$ set. The ordering shifts far enough that
-   $4s$ ends up below $3d$ despite the larger $n$, which is the toggle in
+   $4s$ ends up below $3d$ despite the larger $n$, which is the crossing in
    the diagram above.
 
-   Note that this is not a new force. It is the same Coulomb interaction
+   Screening is not a new force. It is the same Coulomb interaction
    the Hamiltonian always had, now acting between electrons rather than
    only between each electron and the nucleus, and it is the effect the
    previous question identified as making the problem unsolvable in closed
-   form. What was fatal there is exactly what is explanatory here.
+   form.
 
-   Two things it is not. It is not relativity or spin-orbit coupling:
-   those are fine-structure effects, smaller by roughly $\alpha^2$, and
-   nowhere near large enough to reorder subshells. And it is not exclusion,
-   which sets capacities and never energies.
+   It also isn't relativity or spin-orbit coupling: those are
+   fine-structure effects, smaller by roughly $\alpha^2$, and nowhere near
+   large enough to reorder subshells. Nor is it exclusion on its own: exclusion limits how many electrons each orbital takes, but
+   without the repulsion between electrons 3s, 3p and 3d would stay exactly
+   degenerate.
 
-   One refinement, because the $4s$ story is often told too firmly. The
+   The $4s$ story is often told too firmly, though. The
    $4s$ and $3d$ levels sit very close together, and which is lower
-   depends on how many electrons are present. In neutral scandium $4s$
-   fills first; in transition-metal cations the $3d$ orbitals lie below
-   $4s$ and it is the $4s$ electrons that leave first, which is why
+   depends on the nuclear charge and on how many electrons are present. In
+   potassium and calcium $4s$ is lower. From scandium on, $3d$ is generally
+   taken to lie lower, yet neutral scandium is still
+   $[\text{Ar}]3d^14s^2$: electrons crowded into the compact $3d$ orbitals
+   repel each other strongly, so the lowest total energy keeps two in $4s$.
+   In transition-metal cations it is the $4s$ electrons that leave first,
+   which is why
    $\text{Fe}^{2+}$ is $[\text{Ar}]3d^6$ rather than
    $[\text{Ar}]3d^44s^2$. The ordering is a property of the whole atom in
    a particular charge state, not a fixed ranking of the orbitals.
@@ -432,12 +435,3 @@ limitation stated explicitly instead of glossed over.
 - Electron-electron repulsion (screening) breaks hydrogen's exact
   $l$-independence of energy, which is why real filling order departs
   from strict increasing-$n$ starting around $n=3$.
-
-## Where this track goes next
-
-<NextDiscovery>
-This closes **Identical Particles & Many-Body Systems**. The next
-course, **Advanced Topics in Quantum Mechanics**, builds on density
-matrices and entanglement with new material, going past the
-already-completed Entanglement, Mixed States & Bell Tests course.
-</NextDiscovery>

@@ -24,28 +24,28 @@ export const dynamicalEqualsGeometricPhaseDuration: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Using ω₀=1 and the θ=60° example (fixed geometric phase magnitude π/2), find the loop duration T at which the dynamical phase magnitude ω₀T/2 first equals the geometric phase magnitude π/2.",
+      "For the $\\theta = 60^{\\circ}$ example, the adiabatic formulas give a geometric phase of magnitude $\\pi/2$ for every loop duration $T$, and a dynamical phase of magnitude $\\omega_0T/2$. Taking $\\omega_0 = 1$ so that $T$ is measured in units of $1/\\omega_0$, find the $T$ at which the two expressions are equal. (At that $T$ the loop is too fast to be adiabatic, so this compares the formulas, not the phases of a real loop.)",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value: T,
     tolerance: 0.02,
-    incorrectFeedback: "Set ω₀T/2 = π/2 and solve for T (with ω₀=1).",
+    incorrectFeedback: "Set $\\omega_0T/2 = \\pi/2$ and solve for $T$ (with $\\omega_0 = 1$).",
     nearMisses: [
-      { value: Math.PI / 2, tolerance: 0.02, feedback: "π/2 is the geometric phase magnitude itself. The dynamical phase is ω₀T/2, so solving for T undoes the factor of a half." },
-      { value: 2 * Math.PI, tolerance: 0.02, feedback: "2π doubles rather than halves. From ω₀T/2 = π/2 with ω₀ = 1, T comes out at π." },
+      { value: Math.PI / 2, tolerance: 0.02, feedback: "$\\pi/2$ is the geometric phase magnitude itself. The dynamical phase is $\\omega_0T/2$, so solving for $T$ undoes the factor of a half." },
+      { value: 2 * Math.PI, tolerance: 0.02, feedback: "$2\\pi$ doubles rather than halves. From $\\omega_0T/2 = \\pi/2$ with $\\omega_0 = 1$, $T$ comes out at $\\pi$." },
     ],
   },
   hints: [
-    { text: "The geometric phase magnitude at θ=60° is π(1−cos60°)=π/2 (the lesson's own worked value)." },
-    { text: "Set ω₀T/2 = π/2, i.e. T = π/ω₀." },
+    { text: "The geometric phase magnitude at $\\theta = 60^{\\circ}$ is $\\pi(1-\\cos 60^{\\circ}) = \\pi/2$." },
+    { text: "Over one loop of duration $T$ the dynamical phase magnitude is $\\omega_0T/2$. Set that equal to $\\pi/2$ and solve for $T$." },
   ],
   solution: {
-    steps: [{ description: "T = π/ω₀ = π ≈ 3.1416, with ω₀=1." }],
-    finalAnswer: "≈3.1416 (T=π)",
+    steps: [{ description: "$T = \\pi/\\omega_0 = \\pi \\approx 3.1416$, with $\\omega_0 = 1$." }],
+    finalAnswer: "≈3.1416 $(T = \\pi)$",
   },
   explanation: {
-    correctIdea: "Past this duration, the dynamical phase keeps growing without bound as the loop is traversed ever more slowly, while the geometric phase stays fixed at π/2. That is the capstone's central contrast, made concrete at this crossing point.",
+    correctIdea: "The dynamical phase keeps growing without bound as the loop is traversed ever more slowly, while the adiabatic geometric phase stays at magnitude $\\pi/2$. The crossing itself sits at a sweep rate of $2\\omega_0$, far outside the adiabatic regime, so this contrast describes real loops only when they are much longer than this.",
   },
 };

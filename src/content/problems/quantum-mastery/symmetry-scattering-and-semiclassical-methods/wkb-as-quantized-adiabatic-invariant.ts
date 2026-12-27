@@ -54,14 +54,14 @@ export const wkbAsQuantizedAdiabaticInvariant: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Classically, I=(1/2π)∮p dx can take any real value, and adiabatic invariance says whatever value it starts with, it keeps as the Hamiltonian is slowly varied." },
-      { description: "WKB's condition, ∫p dx=(n+½)πħ, i.e. I=(n+½)ħ, additionally restricts which values of I are physically realizable at all: only a discrete, ħ-spaced ladder, not the full classical continuum." },
-      { description: "So ħ enters specifically as the quantization scale of an otherwise purely classical conserved quantity: new physics (quantization) added on top of a classical fact (conservation)." },
+      { description: "Classically, $I = (1/2\\pi)$∮$p$ dx can take any real value, and adiabatic invariance says whatever value it starts with, it keeps as the Hamiltonian is slowly varied." },
+      { description: "WKB's condition, ∫$p$ $dx = (n+\\tfrac12)\\pi\\hbar$, i.e. $I = (n+\\tfrac12)\\hbar$, additionally restricts which values of I are physically realizable at all: only a discrete, $\\hbar$-spaced ladder, not the full classical continuum." },
+      { description: "So $\\hbar$ enters specifically as the quantization scale of an otherwise purely classical conserved quantity: new physics (quantization) added on top of a classical fact (conservation)." },
     ],
     finalAnswer:
-      "The classical theorem gives conservation of I under slow variation, for any value of I. WKB adds that only the discrete values I=(n+½)ħ are allowed at all, and that is exactly where Planck's constant and the quantum number n first appear.",
+      "The classical theorem gives conservation of I under slow variation, for any value of I. WKB adds that only the discrete values $I = (n+\\tfrac12)\\hbar$ are allowed at all, and that is exactly where Planck's constant and the quantum number $n$ first appear.",
   },
   explanation: {
-    correctIdea: "This is the capstone's central synthesis point: WKB is not an unrelated new idea bolted onto quantum mechanics. It is the natural quantization of an already-existing classical structure, adiabatic invariance, with Planck's constant entering only as a quantization scale.",
+    correctIdea: "WKB quantizes a structure classical mechanics already had, adiabatic invariance, and Planck's constant enters only as the quantization scale.",
   },
 };

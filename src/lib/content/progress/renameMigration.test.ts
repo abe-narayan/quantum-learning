@@ -153,7 +153,7 @@ describe("problem progress survives the StudyQuantum rename", () => {
 
   it("reads a problem attempted before the rename", async () => {
     const legacy = JSON.stringify({
-      attempts: [{ correct: true, at: 5 }],
+      attempts: [{ timestamp: 5, submitted: "", status: "correct" }],
       hintsRevealed: 2,
       solutionRevealed: true,
     });

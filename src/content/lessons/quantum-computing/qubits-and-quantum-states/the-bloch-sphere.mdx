@@ -2,6 +2,11 @@ import { LazyBlochSphereExplorer } from "@/components/simulators/bloch-sphere/La
 import { LazyCompareStatesExplorer } from "@/components/simulators/compare-states/LazyCompareStatesExplorer";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { Bloch } from "@/components/figure/Bloch";
+import { fromAngles } from "@/components/figure/blochGeometry";
+import { Figure } from "@/components/figure/Figure";
+import { Sym } from "@/components/figure/Symbols";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/qubits-and-quantum-states/the-bloch-sphere"
@@ -16,10 +21,11 @@ export const lessonMeta = {
   order: 1,
   difficulty: "intermediate",
   estimatedMinutes: 30,
+  symbols: ["up", "down"],
   prerequisites: ["quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors"],
   objectives: [
-    "Derive the canonical form |ψ⟩ = cos(θ/2)|0⟩ + e^(iφ) sin(θ/2)|1⟩",
-    "Convert between amplitudes (α, β) and Bloch coordinates (θ, φ) and (x, y, z)",
+    "Derive the canonical form $|\\psi\\rangle = \\cos(\\theta/2)|0\\rangle + e^{i\\varphi}\\sin(\\theta/2)|1\\rangle$",
+    "Convert between amplitudes $(\\alpha,\\beta)$ and Bloch coordinates $(\\theta,\\varphi)$ and ($x$, $y$, $z$)",
     "Read the geometric meaning of a state directly off its position on the sphere",
   ],
   related: [
@@ -31,41 +37,55 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Two numbers, one sphere">
-A qubit's physical state has exactly two real degrees of freedom, and two real numbers are what it takes to locate a point on a sphere.
+$|0\rangle$ sits at the north pole <Sym name="up" /> of a sphere and $|1\rangle$ at the south pole <Sym name="down" />. Every other state $\alpha|0\rangle+\beta|1\rangle$ is a point somewhere on the surface, picked out by two angles, like a latitude and a longitude.
 </LessonHook>
 
-## Counting to two, then building the sphere
+## Why a sphere?
 
-The last lesson counted the parameters and stopped there. Counting to two
-is not the same as producing the sphere, though, and the derivation below
-does the second thing: it starts from $\alpha|0\rangle+\beta|1\rangle$ and
-arrives at a latitude and a longitude, with nothing left over. The payoff
-is that from here on you can often answer a question by looking at a
-picture instead of multiplying matrices.
+A qubit's physical state has two real degrees of freedom, as
+[Quantum States and State Vectors](/lessons/quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors) counted, and two real numbers are what it
+takes to locate a point on a sphere. Starting from
+$\alpha|0\rangle+\beta|1\rangle$, we'll turn those two numbers into the angles,
+with nothing left over. After that you can often answer a question by looking
+at a picture instead of multiplying matrices.
+
+<HistoricalMoment date="1946" place="Stanford University">
+Felix Bloch publishes the theory of nuclear induction: how nuclear spins tip and precess in a magnetic field. His equations track a magnetization vector that tips, precesses and relaxes. With relaxation neglected it moves on a sphere, and the qubit's geometric picture inherits that mathematics and his name.
+</HistoricalMoment>
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Felix_Bloch%2C_Stanford_University.jpg"
+  src="/images/photos/felix-bloch-stanford-university.webp"
+  width={200}
+  height={250}
   alt="Black-and-white formal portrait of the physicist Felix Bloch, made by Stanford University's photographic department in 1961"
   caption="Felix Bloch (1905–1983), photographed at Stanford in 1961."
+  title="Felix Bloch, Stanford University"
   credit="Stanford University / Courtesy Stanford News Service / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Felix_Bloch,_Stanford_University.jpg"
   license="CC BY 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by/3.0/"
 />
 
-<HistoricalMoment date="1946" place="Stanford University">
-Felix Bloch publishes the theory of nuclear induction: how nuclear spins tip and precess in a magnetic field. His equations track a magnetization vector moving on a sphere, and the geometric picture this lesson derives for a qubit inherits both the mathematics and his name.
-</HistoricalMoment>
-
-## Latitude and longitude, reused
+## Latitude and longitude on a qubit
 
 Picture a globe. Latitude tells you how far from the equator you are;
 longitude tells you which way you're facing around the vertical axis. The
-Bloch sphere reuses this idea: the "latitude" angle $\theta$ will
-turn out to control *how much* $|0\rangle$ versus $|1\rangle$, i.e. the
-measurement probabilities, while the "longitude" angle $\varphi$ carries
+Bloch sphere reuses this idea: the "latitude" angle $\theta$, counted down
+from the north pole where a map counts from the equator, will turn out to
+control *how much* $|0\rangle$ versus $|1\rangle$, i.e. the probabilities of
+measuring 0 and 1, while the "longitude" angle $\varphi$ carries
 the <Term id="global-relative-phase">relative phase</Term>, information invisible to a measurement in the
-computational basis but very much physically real, as you'll see in a
-later lesson.
+computational basis but physically real all the same. The figure shows both
+angles for one state, drawn as an arrow from the center.
+
+<Figure caption="A state with θ = 45° and φ = 60°. θ is measured down from |0⟩, and φ around the equator from |+⟩ toward |+i⟩. The far side of the sphere is drawn lighter.">
+  <Bloch
+    state={fromAngles(Math.PI / 4, Math.PI / 3)}
+    angles
+    tipLabel="|ψ⟩"
+    label="Bloch sphere with |0⟩ at the north pole, |1⟩ at the south pole and |+⟩, |+i⟩, |−⟩ and |−i⟩ on the equator. An arrow marked ψ points 45 degrees down from |0⟩ and 60 degrees around the vertical axis."
+  />
+</Figure>
 
 ## From two amplitudes to two angles
 
@@ -82,10 +102,10 @@ e^{-i\gamma}|\psi\rangle = |\alpha|\,|0\rangle + \beta e^{-i\gamma}|1\rangle
 $$
 
 The new coefficient of $|0\rangle$, $|\alpha|$, is now real and
-non-negative. (We're allowed to do this because multiplying a state by an
-overall phase changes nothing physical: a fact borrowed here, flagged as
-borrowed in the last lesson's parameter count, and proved in Global Phase
-vs. Relative Phase later in this course.) Relabel the new coefficients
+non-negative. (Multiplying a state by an overall phase changes nothing
+physical. We're taking that on trust here, as the parameter count in Quantum
+States and State Vectors did, and Global Phase vs. Relative Phase proves it.)
+Relabel the new coefficients
 $\alpha' = |\alpha| \geq 0$ and $\beta' = \beta e^{-i\gamma}$, so
 $|\psi\rangle$'s *physics* is fully captured by $\alpha'|0\rangle+\beta'|1\rangle$
 with $\alpha'$ real.
@@ -99,28 +119,30 @@ $|\beta'| = \sin(\theta/2)$ automatically, since
 $\cos^2(\theta/2)+\sin^2(\theta/2)=1$ is guaranteed regardless of $\theta$.
 Writing $\beta'$'s remaining phase as $\varphi$:
 
-<EquationReveal
-  terms={[
-    { id: "theta", symbol: "θ", gloss: "The latitude angle. Controls how much |0⟩ versus |1⟩, i.e. the measurement probabilities." },
-    { id: "phi", symbol: "φ", gloss: "The longitude angle. Carries the relative phase: invisible to a computational-basis measurement, but physically real." },
-    { id: "zero", symbol: "|0⟩", gloss: "The north pole of the sphere." },
-    { id: "one", symbol: "|1⟩", gloss: "The south pole of the sphere." },
-  ]}
->
+<LabeledEquation labels={[
+  { term: "t-bloch-theta", symbol: "cos(θ/2)|0⟩", text: "θ sets the chance of reading 0 or 1", narrow: "θ: the odds", side: "above" },
+  { term: "t-bloch-phi", symbol: "exp(iφ)", text: "φ is the relative phase", narrow: "φ: phase", side: "below" },
+]}>
+
 $$
-\boxed{|\psi\rangle = \cos\!\left(\frac{\theta}{2}\right)|0\rangle + e^{i\varphi}\sin\!\left(\frac{\theta}{2}\right)|1\rangle}
+\begin{aligned}
+|\psi\rangle = {} & \zero{\term{t-bloch-theta}{\cos\!\left(\frac{\theta}{2}\right)}|0\rangle} \\
+& {}+ \one{\term{t-bloch-phi}{e^{i\varphi}}\sin\!\left(\frac{\theta}{2}\right)|1\rangle}
+\end{aligned}
 $$
-</EquationReveal>
+
+</LabeledEquation>
 
 This is the **canonical Bloch form**. Every normalized single-qubit state
 (up to the global phase we removed in Step 1) corresponds to exactly one
-pair $(\theta,\varphi)$ with $\theta\in[0,\pi]$, $\varphi\in[0,2\pi)$, and
-every such pair corresponds to exactly one physical state. That's the
-"two real parameters" from the previous lesson, made concrete.
+pair $(\theta,\varphi)$ with $\theta\in[0,\pi]$, $\varphi\in[0,2\pi)$ (except
+at the two poles, where $\varphi$ is meaningless), and every such pair
+corresponds to exactly one physical state. These are the two real
+parameters counted in Quantum States and State Vectors.
 
 <Callout type="warning">
-The **halved** angle $\theta/2$ inside the amplitudes is the single most
-common source of factor-of-two errors in this entire subject. The state
+The **halved** angle $\theta/2$ inside the amplitudes is the most
+common source of factor-of-two errors in this subject. The state
 rotates through angle $\theta$ on the *Bloch sphere*, but the amplitude
 formula uses $\theta/2$. Keep the two angles, the sphere's $\theta$ and
 the amplitude's $\theta/2$, mentally separate.
@@ -131,40 +153,47 @@ the amplitude's $\theta/2$, mentally separate.
 The pair $(\theta,\varphi)$ are spherical coordinates for a point
 $(x,y,z)$ on a unit sphere, via the standard conversion
 $x=\sin\theta\cos\varphi$, $y=\sin\theta\sin\varphi$, $z=\cos\theta$. The
-inner-product machinery from two lessons ago confirms this falls
-directly out of the amplitudes themselves. Define:
+inner products from [Dirac Notation](/lessons/quantum-computing/qubits-and-quantum-states/dirac-notation) show that these coordinates come
+straight out of the amplitudes. Define:
 
 $$
-x = \langle\psi|X|\psi\rangle, \quad y = \langle\psi|Y|\psi\rangle, \quad z = \langle\psi|Z|\psi\rangle
+\begin{aligned}
+x &= \langle\psi|X|\psi\rangle \\
+y &= \langle\psi|Y|\psi\rangle \\
+z &= \langle\psi|Z|\psi\rangle
+\end{aligned}
 $$
 
-Both halves of that are already on the table. A matrix wedged between a
-bra and a ket is the $\langle\phi|A|\psi\rangle$ form from Dirac Notation:
-apply the matrix to the ket first, then take the ordinary inner product of
-the bra with the result, and a single number comes out. The three matrices
+A matrix between a bra and a ket is the $\langle\phi|A|\psi\rangle$ form from
+Dirac Notation: apply the matrix to the ket first, then take the ordinary
+inner product of the bra with the result, and a single number comes out. The three matrices
 are the <Term id="pauli-matrices">Pauli matrices</Term> $X$, $Y$ and $Z$,
 written out and read off their columns in that same lesson:
 
 $$
-X = \begin{pmatrix}0&1\\1&0\end{pmatrix}, \qquad Y = \begin{pmatrix}0&-i\\i&0\end{pmatrix}, \qquad Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\begin{gathered}
+X = \begin{pmatrix}0&1\\1&0\end{pmatrix}, \qquad Y = \begin{pmatrix}0&-i\\i&0\end{pmatrix} \\[6pt]
+Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\end{gathered}
 $$
 
-Nothing here needs more of them than their action on the two basis states,
-which Dirac Notation lists in full; the Quantum Gates lesson takes up the
-separate question of what makes these three legal gates.
+All we need is their action on the two basis states, listed in full in Dirac
+Notation.
 
 Working out $z$ for $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$: from
 $Z|0\rangle=|0\rangle$ and $Z|1\rangle=-|1\rangle$,
 
 $$
-\langle\psi|Z|\psi\rangle = \alpha^*\alpha\langle0|0\rangle - \beta^*\beta\langle1|1\rangle = |\alpha|^2 - |\beta|^2
+\begin{aligned}
+\langle\psi|Z|\psi\rangle &= \alpha^*\alpha\langle0|0\rangle - \beta^*\beta\langle1|1\rangle \\
+&= |\alpha|^2 - |\beta|^2
+\end{aligned}
 $$
 
-Two standard trigonometric identities finish each of the three
-calculations, so they are worth having in front of you:
-$\cos^2 A - \sin^2 A = \cos 2A$ and $2\sin A\cos A = \sin 2A$. Both are
-read here with $A = \theta/2$, which is where the sphere's full angle
-$\theta$ comes back out of the half-angles in the amplitudes.
+Two standard trigonometric identities finish all three calculations:
+$\cos^2 A - \sin^2 A = \cos 2A$ and $2\sin A\cos A = \sin 2A$. Use both with
+$A = \theta/2$. That is how the sphere's full angle $\theta$ comes back out of
+the half-angles in the amplitudes.
 
 Substituting the canonical form and using the first of those,
 $|\alpha|^2-|\beta|^2 = \cos^2(\theta/2) - \sin^2(\theta/2) = \cos\theta$,
@@ -175,25 +204,33 @@ and $X|1\rangle=|0\rangle$ (read off $X$'s columns above the same way),
 which swap $\alpha$ and $\beta$'s roles instead of leaving them alone:
 
 $$
-\langle\psi|X|\psi\rangle = \alpha^*\beta\langle0|0\rangle + \beta^*\alpha\langle1|1\rangle = \alpha^*\beta + \beta^*\alpha = 2\operatorname{Re}(\alpha^*\beta)
+\begin{aligned}
+\langle\psi|X|\psi\rangle &= \alpha^*\beta\langle0|0\rangle + \beta^*\alpha\langle1|1\rangle \\
+&= \alpha^*\beta + \beta^*\alpha \\
+&= 2\operatorname{Re}(\alpha^*\beta)
+\end{aligned}
 $$
 
 Substituting the canonical form, $\alpha=\cos(\theta/2)$ real and
 $\beta=e^{i\varphi}\sin(\theta/2)$, gives
 $2\operatorname{Re}(\alpha^*\beta) = 2\cos(\theta/2)\sin(\theta/2)\cos\varphi = \sin\theta\cos\varphi$
-by the second identity, matching $x$ below. $y$ follows
-identically using $Y|0\rangle=i|1\rangle$, $Y|1\rangle=-i|0\rangle$, giving
+by the second identity, which is the $x$ we wanted. $y$ follows the same way
+using $Y|0\rangle=i|1\rangle$, $Y|1\rangle=-i|0\rangle$, giving
 $2\operatorname{Im}(\alpha^*\beta) = \sin\theta\sin\varphi$. All three:
 
 $$
-x = 2\operatorname{Re}(\alpha^*\beta), \qquad y = 2\operatorname{Im}(\alpha^*\beta), \qquad z = |\alpha|^2-|\beta|^2
+\begin{aligned}
+x &= 2\operatorname{Re}(\alpha^*\beta) \\
+y &= 2\operatorname{Im}(\alpha^*\beta) \\
+z &= |\alpha|^2-|\beta|^2
+\end{aligned}
 $$
 
 work directly from *any* $\alpha,\beta$. You never need to remove the
 global phase by hand first, because (as you can check) these three
 formulas don't change if you multiply $\alpha,\beta$ by a common phase.
-That cancellation is the content of Global Phase vs. Relative Phase,
-later in this course, not a coincidence.
+That cancellation is no coincidence, and Global Phase vs. Relative Phase is
+about why.
 
 ### Reading the sphere
 
@@ -209,61 +246,68 @@ later in this course, not a coincidence.
 
 ## What each angle controls
 
-$\theta$ alone determines the measurement statistics
-($P(0)=\cos^2(\theta/2)$, $P(1)=\sin^2(\theta/2)$, you'll derive this
-properly next lesson). $\varphi$ determines *nothing* about a
-computational-basis measurement by itself, yet it is not discardable
-information: it is what makes $|+\rangle$ and $|-\rangle$, same $\theta$
-and different $\varphi$, behave differently once gates get involved.
+$\theta$ alone determines the computational-basis statistics
+($P(0)=\cos^2(\theta/2)$ and $P(1)=\sin^2(\theta/2)$, derived in
+[Measurement and Probability](/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability)). $\varphi$ determines *nothing* about a
+computational-basis measurement by itself, but you can't throw it away.
+$|+\rangle$ and $|-\rangle$ have the same $\theta$ and different $\varphi$,
+and they behave differently once gates get involved.
 Geometrically, latitude is "how much," longitude is "in what phase."
 
 ## Drag to any point and read the amplitudes
 
 <PredictBeforeReveal
-  question="Apply a π rotation about the z-axis (the Z gate) to |+⟩, sitting at θ=π/2, φ=0 on the equator. Where does it end up?"
+  question="Apply a $\pi$ rotation about the $z$-axis (the $Z$ gate) to $|{+}\rangle$, sitting at $\theta=\pi/2$, $\varphi=0$ on the equator. Where does it end up?"
   options={[
-    { label: "The same point: Z leaves it fixed", value: "same" },
-    { label: "The south pole, θ=π", value: "south" },
-    { label: "θ=π/2, φ=π, the point labeled |−⟩", value: "minus" },
-    { label: "θ=π/2, φ=π/2, the point labeled |+i⟩", value: "plusi" },
+    { label: "The same point: $Z$ leaves it fixed", value: "same" },
+    { label: "The south pole, $\\theta=\\pi$", value: "south" },
+    { label: "$\\theta=\\pi/2$, $\\varphi=\\pi$, the point labeled $|{-}\\rangle$", value: "minus" },
+    { label: "$\\theta=\\pi/2$, $\\varphi=\\pi/2$, the point labeled $|{+i}\\rangle$", value: "plusi" },
   ]}
   correctValue="minus"
-  explanation="Z|0⟩=|0⟩ and Z|1⟩=−|1⟩ (the same relations used above to compute z=|α|²−|β|²) send |+⟩=1/√2(|0⟩+|1⟩) to 1/√2(|0⟩−|1⟩)=|−⟩, the equatorial point at φ=π listed in 'Reading the sphere' above, at the same θ=π/2. That matches the geometry too: a π rotation about the vertical (Z) axis should swing an equatorial point halfway around to the opposite longitude, leaving latitude untouched: x=sinθcosφ flips from +1 to −1 while z=cosθ stays at 0. Try it below: load the |+⟩ preset and apply the Z gate."
+  explanation="$Z|0\rangle=|0\rangle$ and $Z|1\rangle=-|1\rangle$ (the same relations used above to compute $z=|\alpha|^2-|\beta|^2$) send $|{+}\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$ to $\frac{1}{\sqrt2}(|0\rangle-|1\rangle)=|{-}\rangle$, the equatorial point at $\varphi=\pi$ listed in 'Reading the sphere' above, at the same $\theta=\pi/2$. That matches the geometry too: a $\pi$ rotation about the vertical ($z$) axis should swing an equatorial point halfway around to the opposite longitude, leaving latitude untouched: $x=\sin\theta\cos\varphi$ flips from $+1$ to $-1$ while $z=\cos\theta$ stays at $0$. Try it below: load the $|{+}\rangle$ preset and apply the $Z$ gate."
 />
 
-<InteractiveSection title="Three checks against the sphere" description={`Try each of these directly in the simulator below, and check the numbers against what you just derived. Click through the six presets and read off θ and φ for each. Confirm they match the values listed in "Reading the sphere" above. Drag the θ slider from 0 to π with φ fixed at 0. Watch P(0) and P(1) trade off smoothly, and notice the vector stays in a single vertical half-plane the whole time. Now fix θ at 90° and sweep φ through a full turn. Notice P(0) and P(1) never change. The vector just sweeps around the equator at constant latitude, just as the formulas predict.`}>
+<InteractiveSection title="Three checks against the sphere" description={`Try each of these directly in the simulator below, and check the numbers against what you just derived. The labeled points on the sphere can be pressed, so press $|0\\rangle$, $|+\\rangle$ and $|{+i}\\rangle$ and read off $\\theta$ and $\\varphi$ for each. Confirm they match the values listed in "Reading the sphere" above. Drag the $\\theta$ slider from 0° to 180° with $\\varphi$ fixed at 0°. Before you do, predict how $P(0)$ and $P(1)$ change and what path the vector takes. Then fix $\\theta$ at 90° and sweep $\\varphi$ through a full turn, and predict whether $P(0)$ changes. Check each prediction.`}>
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
-This same explorer, at full size with its own page, is the platform's
-flagship [Bloch Sphere Explorer](/simulators#bloch-sphere). Once the three
-checks above feel routine, it's worth going there directly: drag to any
-$(\theta,\varphi)$ you like, apply gates from the next lesson, and read
-off $\alpha$, $\beta$, and the measurement probabilities just as this
-lesson defines them.
+You should find that $P(0)$ and $P(1)$ trade off smoothly as $\theta$ grows, and that the vector stays in one vertical half-plane. With $\theta$ fixed at $90°$, sweeping $\varphi$ leaves $P(0)$ and $P(1)$ unchanged while the vector sweeps around the equator at constant latitude, as the formulas predict.
 
-<InteractiveSection title="Three pictures, one state" description={`One last check before the worked example: the same state drawn three ways at once, as amplitudes, as a Bloch point, and as measurement probabilities. Before touching anything, predict: if you drag only the phase φ, which of the three panels will change? Then try it. Two of the three move; the probability bars hold perfectly still, which is the whole content of the phrase "relative phase is invisible to a single measurement in the computational basis."`}>
+On the full [Bloch sphere simulator](/simulators/bloch-sphere) you can drag to
+any $(\theta,\varphi)$, apply gates from [Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) and read off
+$\alpha$, $\beta$ and the measurement probabilities.
+
+<InteractiveSection title="One state, drawn three ways" description={`Here is the same state as amplitudes, as a Bloch point and as measurement probabilities. Before touching anything, predict: if you drag only the phase $\\varphi$, which of the three views will change? Then try it.`}>
   <LazyCompareStatesExplorer />
 </InteractiveSection>
 
-## The state at one specific latitude and longitude
+Two of the three views move, and the probability bars hold still. That is what "relative phase is invisible to a measurement in the computational basis" means, however many times you repeat the measurement.
+
+## Example: $\theta = \pi/3$, $\varphi = \pi/2$
 
 **Find the state and Bloch point for $\theta=\pi/3$, $\varphi=\pi/2$.**
 
 <DerivationSteps>
-  <DerivationStep annotation="Plug θ=π/3, φ=π/2 directly into the canonical Bloch form.">
+  <DerivationStep annotation="Plug $\theta=\pi/3$, $\varphi=\pi/2$ directly into the canonical Bloch form.">
 $$
-\alpha = \cos\!\left(\frac{\pi}{6}\right) = \frac{\sqrt3}{2}, \qquad \beta = e^{i\pi/2}\sin\!\left(\frac{\pi}{6}\right) = i\cdot\frac12 = \frac{i}{2}
+\begin{aligned}
+\alpha &= \cos\!\left(\frac{\pi}{6}\right) = \frac{\sqrt3}{2} \\
+\beta &= e^{i\pi/2}\sin\!\left(\frac{\pi}{6}\right) = i\cdot\frac12 = \frac{i}{2}
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="Use x = sinθ cosφ from the amplitude-to-coordinate conversion above.">
+  <DerivationStep annotation="Use $x=\sin\theta\cos\varphi$ from the amplitude-to-coordinate conversion above.">
 $$
 x = \sin\!\left(\frac{\pi}{3}\right)\cos\!\left(\frac{\pi}{2}\right) = \frac{\sqrt3}{2}\cdot0 = 0
 $$
   </DerivationStep>
-  <DerivationStep annotation="Use y = sinθ sinφ and z = cosθ from the same conversion.">
+  <DerivationStep annotation="Use $y=\sin\theta\sin\varphi$ and $z=\cos\theta$ from the same conversion.">
 $$
-y = \sin\!\left(\frac{\pi}{3}\right)\sin\!\left(\frac{\pi}{2}\right) = \frac{\sqrt3}{2}\cdot1 = \frac{\sqrt3}{2}, \qquad z = \cos\!\left(\frac{\pi}{3}\right) = \frac12
+\begin{aligned}
+y &= \sin\!\left(\frac{\pi}{3}\right)\sin\!\left(\frac{\pi}{2}\right) = \frac{\sqrt3}{2}\cdot1 = \frac{\sqrt3}{2} \\
+z &= \cos\!\left(\frac{\pi}{3}\right) = \frac12
+\end{aligned}
 $$
   </DerivationStep>
 </DerivationSteps>
@@ -273,23 +317,23 @@ degrees: $\theta=60°$, $\varphi=90°$) and confirm $\alpha \approx 0.87$,
 $\beta \approx 0.50i$, matching $\frac{\sqrt3}{2}\approx0.87$ and
 $\frac12=0.50$.
 
-## Theta is a probability, not a phase
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Confusing the Bloch angle $\theta$ with a phase.** $\theta$ is a
 *probability* parameter (latitude), not a phase. Only $\varphi$ is a
 phase (longitude). Mixing these up is easy since both are angles measured
 in radians or degrees.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Expecting $\varphi$ to mean something at the poles.** At $\theta=0$ or
 $\theta=\pi$, the state is $|0\rangle$ or $|1\rangle$ exactly, and
 $\varphi$ has no effect: there's no second component for it to be a
 phase *relative to*.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Find $(\theta,\varphi)$ for the state $|\psi\rangle = \frac{1}{2}|0\rangle + \frac{\sqrt3}{2}|1\rangle$
    (assume both coefficients are real and positive).
@@ -309,16 +353,15 @@ phase *relative to*.
    positive, so $e^{i\varphi} = 1$ and $\varphi = 0$: the state sits in the
    $x$-$z$ plane, on the front of the sphere.
 
-   The half-angle is where this goes wrong. Reading $\cos\theta = \tfrac12$
-   instead of $\cos(\theta/2) = \tfrac12$ gives $\theta = \pi/3 = 60°$, exactly
-   half the right latitude, and it will then disagree with every probability
-   you compute from it. The factor of two is not decoration: amplitudes live on
-   a sphere of half-angles precisely so that two *orthogonal* states, which are
-   $90°$ apart in amplitude space, land at antipodal points $180°$ apart on the
+   It's easy to slip on the half-angle. Reading $\cos\theta = \tfrac12$
+   instead of $\cos(\theta/2) = \tfrac12$ gives $\theta = \pi/3 = 60°$, half
+   the right latitude, and it will then disagree with every probability you
+   compute from it. The factor of two puts two *orthogonal* states, which are
+   $90°$ apart in amplitude space, at antipodal points $180°$ apart on the
    Bloch sphere. Without it, $|0\rangle$ and $|1\rangle$ would not be opposite
    poles.
 
-   Sanity check with the Born rule: $P(0) = \cos^2(\theta/2) = \tfrac14$ and
+   Check with the Born rule: $P(0) = \cos^2(\theta/2) = \tfrac14$ and
    $P(1) = \sin^2(\theta/2) = \tfrac34$, which is what the amplitudes say
    directly.
 
@@ -335,17 +378,16 @@ phase *relative to*.
    vector $(x, y, z)$, the other has $(-x, -y, z)$. The $z$-coordinate is set
    by $\theta$ alone and does not move.
 
-   The tempting wrong answer is "antipodal", and it is worth being precise
-   about why not. Antipodal means $(-x,-y,-z)$, which needs $\theta \to \pi-\theta$
+   The tempting wrong answer is "antipodal", but it fails. Antipodal means $(-x,-y,-z)$, which needs $\theta \to \pi-\theta$
    as well; here the latitude is held fixed. So these two are antipodal only in
    the one case where $z=0$ already, the equator, $\theta = \pi/2$. That case is
    familiar: $\varphi = 0$ gives $|+\rangle$ and $\varphi = \pi$ gives
-   $|-\rangle$, genuinely opposite points, and genuinely orthogonal.
+   $|-\rangle$, opposite points, and orthogonal.
 
    Off the equator they are *not* orthogonal. Take $\theta = \pi/3$: the two
    states are $\tfrac{\sqrt3}{2}|0\rangle \pm \tfrac12|1\rangle$, and their
-   overlap is $\tfrac34 - \tfrac14 = \tfrac12$, not 0. This is the payoff of
-   the half-angle again. Orthogonality on the Bloch sphere means antipodal, and
+   overlap is $\tfrac34 - \tfrac14 = \tfrac12$, not 0. This is the half-angle
+   again. Orthogonality on the Bloch sphere means antipodal, and
    a longitude flip alone is not antipodal.
 
    </details>
@@ -362,17 +404,19 @@ phase *relative to*.
    Substituting into the canonical form:
 
    $$
-   |\psi\rangle = \cos\!\left(\tfrac{\pi}{2}\right)|0\rangle + e^{i\varphi}\sin\!\left(\tfrac{\pi}{2}\right)|1\rangle = 0\cdot|0\rangle + e^{i\varphi}|1\rangle.
+   \begin{aligned}
+   |\psi\rangle &= \cos\!\left(\tfrac{\pi}{2}\right)|0\rangle + e^{i\varphi}\sin\!\left(\tfrac{\pi}{2}\right)|1\rangle \\
+   &= 0\cdot|0\rangle + e^{i\varphi}|1\rangle.
+   \end{aligned}
    $$
 
    The $|0\rangle$ amplitude vanishes, so the only surviving coefficient is
    $e^{i\varphi}$ on $|1\rangle$, and a phase multiplying the *whole* state is a
    global phase with no physical content. Drop it and the state is $|1\rangle$.
 
-   That is also the answer to "which $\varphi$?": none of them, and all of
-   them. At the pole, longitude is undefined, exactly as it is at the Earth's
-   North Pole, where every meridian meets. Question 4 is this same fact stated
-   as a general principle.
+   As for which $\varphi$: any value gives the same state. At the pole,
+   longitude is undefined, as it is at the Earth's North Pole, where every
+   meridian meets.
 
    The mistake to avoid is reading $z=-1$ as "probability $-1$" or as needing a
    negative amplitude. $z$ is $\langle Z\rangle$, the *expectation value* of the
@@ -395,23 +439,21 @@ phase *relative to*.
 
    $e^{i\varphi}$ sits on exactly one of the two terms. That makes it a
    *relative* phase, and a relative phase is physical, so long as there really
-   are two terms to be relative between. It stops being physical in precisely
-   the two cases where one of the coefficients is zero.
+   are two terms to be relative between. It stops being physical in just the
+   two cases where one of the coefficients is zero.
 
    At the north pole, $\theta = 0$, so $\sin(\theta/2) = 0$. The $e^{i\varphi}$
    multiplies zero, and the state is $|0\rangle$ whatever $\varphi$ is.
 
    At the south pole, $\theta = \pi$, so $\cos(\theta/2) = 0$. Now
    $e^{i\varphi}$ is the only coefficient left, so it multiplies the entire
-   state: it has been promoted from a relative phase to a global one, and
-   global phases are unobservable.
+   state. It has become a global phase, and global phases are unobservable.
 
    Anywhere else, $0 < \theta < \pi$, both $\cos(\theta/2)$ and $\sin(\theta/2)$
-   are strictly nonzero, so $e^{i\varphi}$ is genuinely relative and moving
-   $\varphi$ moves the state to a different point. That is the "only": the two
-   escape routes are "the phase multiplies nothing" and "the phase multiplies
-   everything", and each needs one coefficient to vanish, which happens at one
-   pole each.
+   are strictly nonzero, so $e^{i\varphi}$ is relative and moving
+   $\varphi$ moves the state to a different point. That is why the poles are the
+   only exceptions. The phase has to multiply either nothing or everything,
+   and each needs one coefficient to vanish, which happens at one pole each.
 
    The count agrees with the geometry. A sphere needs two coordinates, and the
    poles are the two points where the second one degenerates, the same
@@ -429,16 +471,7 @@ phase *relative to*.
   $x=\sin\theta\cos\varphi$, $y=\sin\theta\sin\varphi$, $z=\cos\theta$,
   equivalently $x=2\operatorname{Re}(\alpha^*\beta)$,
   $y=2\operatorname{Im}(\alpha^*\beta)$, $z=|\alpha|^2-|\beta|^2$.
-- $\theta$ (latitude) controls measurement probability; $\varphi$
+- $\theta$ (latitude) controls the computational-basis probabilities; $\varphi$
   (longitude) is the relative phase.
 - The poles are $|0\rangle$ and $|1\rangle$; the equator is the set of
   equal-probability superpositions, distinguished only by phase.
-
-## Deriving the probabilities properly
-
-<NextDiscovery>
-[Measurement and Probability](/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability) derives $P(0)=\cos^2(\theta/2)$ and
-$P(1)=\sin^2(\theta/2)$ properly from the measurement postulate, and
-shows that measuring in a basis *other* than $\{|0\rangle,|1\rangle\}$
-is just as natural.
-</NextDiscovery>

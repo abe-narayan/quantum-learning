@@ -14,7 +14,7 @@ export const variationalPrincipleEqualityCase: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Using the eigenbasis expansion ⟨ψ|H|ψ⟩=Σᵢ|cᵢ|²Eᵢ, prove that equality (⟨ψ|H|ψ⟩=E₀ exactly) holds if and only if |ψ⟩=|φ₀⟩ (assuming no degeneracy at E₀).",
+    prompt: "Using the eigenbasis expansion $\\langle\\psi|H|\\psi\\rangle=\\sum_i|c_i|^2E_i$, prove that equality ($\\langle\\psi|H|\\psi\\rangle=E_0$ exactly) holds if and only if $|\\psi\\rangle$ is $|\\phi_0\\rangle$ up to a global phase (assuming no degeneracy at $E_0$).",
     placeholder: "Consider what happens to the sum if any cᵢ for i≠0 is nonzero...",
   },
   answer: {
@@ -23,7 +23,7 @@ export const variationalPrincipleEqualityCase: ConceptualProblem = {
       {
         phrases: ["strictly greater", "e_i > e_0", "any nonzero", "increases the sum", "raises the sum", "pushes the sum", "strictly above", "strictly larger"],
         missingFeedback:
-          "Suppose some coefficient other than c_0 is not zero. Say what that particular term contributes to the weighted sum, compared with what the ground term contributes.",
+          "Suppose some coefficient other than $c_0$ is not zero. Say what that particular term contributes to the weighted sum, compared with what the ground term contributes.",
       },
       {
         phrases: ["only when", "only if", "if and only if", "all weight on", "all the weight", "c_0=1", "c0=1", "pure ground state", "entirely the ground", "exactly the ground", "is the ground state", "equals the ground state", "no weight on", "every other coefficient"],
@@ -31,10 +31,10 @@ export const variationalPrincipleEqualityCase: ConceptualProblem = {
           "You have shown that excited weight pushes the value up. Now state the equality case itself: what must be true of every coefficient for the two sides to agree exactly?",
       },
     ],
-    incorrectFeedback: "You proved the inequality again rather than its equality case. Take a state with some weight somewhere other than the lowest level and show the sum cannot land on E₀; then check the converse direction separately.",
+    incorrectFeedback: "Proving the inequality again does not establish its equality case. Take a state with some weight somewhere other than the lowest level and show the sum cannot land on $E_0$; then check the converse direction separately.",
     partialFeedback: "You have one direction. Supply the other: show that putting weight anywhere but the lowest level pushes the average up, which leaves equality no room.",
     modelAnswers: [
-      "Write the expectation as a weighted average of the eigenvalues. Every E_i above the ground level is strictly greater than E_0, so any nonzero c_i raises the sum strictly above E_0. Equality therefore holds only when all the weight sits on the ground state, that is c_0=1 and every other coefficient zero.",
+      "Write the expectation as a weighted average of the eigenvalues. Every E_i above the ground level is strictly greater than E_0, so any nonzero c_i raises the sum strictly above E_0. Equality therefore holds only when all the weight sits on the ground state, that is |c_0|=1 and every other coefficient zero.",
       "Since the excited levels are strictly larger than E_0, putting any weight there pushes the sum up. So you get E_0 exactly if and only if the state is entirely the ground eigenstate, with no weight on anything else.",
     ],
   },
@@ -45,11 +45,11 @@ export const variationalPrincipleEqualityCase: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "If |ψ⟩=|φ₀⟩ exactly, c₀=1 and every other cᵢ=0, giving ⟨ψ|H|ψ⟩=E₀ directly." },
-      { description: "If any cᵢ≠0 for i≠0 (with Eᵢ>E₀ strictly, no degeneracy), that term contributes |cᵢ|²Eᵢ, strictly more than |cᵢ|²E₀ would." },
-      { description: "Summing, the total is then strictly greater than E₀·(Σ|cᵢ|²)=E₀·1=E₀." },
+      { description: "If $|\\psi\\rangle$ is $|\\varphi_0\\rangle$ up to a global phase, $|c_0| = 1$ and every other $c_i = 0$, giving $\\langle\\psi|H|\\psi\\rangle = E_0$ directly." },
+      { description: "If any $c_i \\ne 0$ for $i \\ne 0$ (with $E_i > E_0$ strictly, no degeneracy), that term contributes $|c_i|^2E_i$, strictly more than $|c_i|^2E_0$ would." },
+      { description: "Summing, the total is then strictly greater than $E_0\\cdot(\\sum_i|c_i|^2) = E_0\\cdot 1 = E_0$." },
     ],
-    finalAnswer: "Equality holds when all the weight sits on |φ₀⟩ (c₀=1, every other cᵢ=0). Any nonzero weight elsewhere raises the expectation value strictly above E₀.",
+    finalAnswer: "Equality holds when all the weight sits on $|\\varphi_0\\rangle$ ($|c_0| = 1$, every other $c_i = 0$), that is, when $|\\psi\\rangle$ is $|\\varphi_0\\rangle$ up to a global phase. Any nonzero weight elsewhere raises the expectation value strictly above $E_0$.",
   },
   explanation: {
     correctIdea: "The inequality in the variational principle's proof is strict unless the state is entirely the ground eigenstate.",

@@ -1,154 +1,286 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Readouts, Segmented, Slider } from "@/components/figure/controls";
 import { classicalOrder, periodFindingMeasurementDistribution } from "@/lib/quantum/shor";
-import { BarChart } from "@/components/visualizations/BarChart";
-import { KatexMath } from "@/components/ui/KatexMath";
-import { PeriodFindingControls, coprimeBases } from "./PeriodFindingControls";
-import { Readout } from "@/components/ui/Typography";
-import { SimulatorInstrument } from "../shared/SimulatorInstrument";
-import { SimulatorFraming } from "../shared/Framing";
+import { SimulatorFrame } from "../shared/SimulatorFrame";
+import { useSimulatorLink, useUrlParams } from "../shared/useSimulatorLink";
+import { ContinuedFraction } from "./ContinuedFraction";
+import { PeriodPicture } from "./PeriodPicture";
+import {
+  N_CHOICES,
+  T_RANGE,
+  coprimeBases,
+  gcd,
+  percent,
+  readPeriod,
+  sampleOutcome,
+  spacing,
+  successChance,
+  whyNoPeriod,
+} from "./period";
 
-/**
- * A freely-explorable version of the period-finding circuit only ever shown
- * at one fixed (a=7, N=15) pair inside the Shor's-algorithm lessons: pick
- * any small composite N, any base a coprime to it, and any counting-qubit
- * count t, and see the real `periodFindingMeasurementDistribution(a, N, t)`
- * peak pattern, the real `classicalOrder(a, N)`, and how the two relate
- * (peaks at multiples of 2^t / r) for every combination, not just the one
- * lesson preset.
- */
-const DEFAULT_N = 15;
-const DEFAULT_A = 7;
-const DEFAULT_X_BITS = 6;
+/* Two whose peak spacing 2^t / r is a whole number, two whose is not. */
+const SETUPS = [
+  { N: 15, a: 7 },
+  { N: 35, a: 8 },
+  { N: 21, a: 2 },
+  { N: 35, a: 2 },
+];
+
+const START = { N: 21, a: 2, t: 6 };
+
+/** `?key=` as a number the controls can show, else `fallback`. */
+function offered(raw: string | null, allowed: (value: number) => boolean, fallback: number): number {
+  const value = Number(raw ?? NaN);
+  return allowed(value) ? value : fallback;
+}
+
+const V = ({ children }: { children: ReactNode }) => <i className="font-serif">{children}</i>;
 
 export function PeriodFindingExplorer() {
-  const [N, setN] = useState(DEFAULT_N);
-  const [a, setA] = useState(DEFAULT_A);
-  const [xBits, setXBits] = useState(DEFAULT_X_BITS);
+  const params = useUrlParams();
+  const [circuit, setCircuit] = useState(() => {
+    const N = offered(params.get("pf_n"), (n) => (N_CHOICES as readonly number[]).includes(n), START.N);
+    const bases = coprimeBases(N);
+    return {
+      N,
+      a: offered(params.get("pf_a"), (a) => bases.includes(a), bases[0]),
+      t: offered(params.get("pf_t"), (t) => Number.isInteger(t) && t >= T_RANGE[0] && t <= T_RANGE[1], START.t),
+    };
+  });
+  // The outcome the reader measured or dragged to. Null before either.
+  const [chosen, setChosen] = useState<number | null>(() => {
+    const k = offered(params.get("pf_k"), (v) => Number.isInteger(v) && v >= 0 && v < 2 ** circuit.t, -1);
+    return k < 0 ? null : k;
+  });
+  // Runs of the circuit so far, and whether the outcome on show is the last one.
+  const [runs, setRuns] = useState({ count: 0, shown: false });
+  const { N, a, t } = circuit;
 
-  function handleReset() {
-    setN(DEFAULT_N);
-    setA(DEFAULT_A);
-    setXBits(DEFAULT_X_BITS);
+  const link = useSimulatorLink("period-finding-explorer", {
+    pf_n: String(N),
+    pf_a: String(a),
+    pf_t: String(t),
+    pf_k: chosen === null ? null : String(chosen),
+  });
+
+  const probabilities = useMemo(() => periodFindingMeasurementDistribution(a, N, t), [a, N, t]);
+  const r = useMemo(() => classicalOrder(a, N), [a, N]);
+  const oneRun = useMemo(() => successChance(probabilities, a, N, r), [probabilities, a, N, r]);
+  const Q = 2 ** t;
+  // Until the reader chooses, the outcome nearest the first peak above zero.
+  const k = chosen ?? Math.round(Q / r);
+  const reading = readPeriod(k, Q, a, N);
+  const bases = coprimeBases(N);
+  const { found } = reading;
+  const { relation, value: gap } = spacing(Q, r);
+
+  /* A new circuit has not been run yet. */
+  function change(next: Partial<typeof circuit>) {
+    const merged = { ...circuit, ...next };
+    if (!coprimeBases(merged.N).includes(merged.a)) merged.a = coprimeBases(merged.N)[0];
+    setCircuit(merged);
+    setChosen(null);
+    setRuns({ count: 0, shown: false });
   }
 
-  const validBases = useMemo(() => coprimeBases(N), [N]);
-  const effectiveA = validBases.includes(a) ? a : validBases[0];
-
-  function handleNChange(newN: number) {
-    setN(newN);
-    const newBases = coprimeBases(newN);
-    setA((current) => (newBases.includes(current) ? current : newBases[0]));
+  function choose(next: number) {
+    setChosen(next);
+    setRuns((before) => ({ ...before, shown: false }));
   }
 
-  const order = useMemo(() => classicalOrder(effectiveA, N), [effectiveA, N]);
-  const distribution = useMemo(
-    () => periodFindingMeasurementDistribution(effectiveA, N, xBits),
-    [effectiveA, N, xBits]
+  function measure() {
+    setChosen(sampleOutcome(probabilities, Math.random()));
+    setRuns((before) => ({ count: before.count + 1, shown: true }));
+  }
+
+  const miss = whyNoPeriod(k, Q, r);
+  const K = (
+    <span className="whitespace-nowrap">
+      <V>k</V> = {k}
+    </span>
+  );
+  const power = (q: number) => (
+    <span className="whitespace-nowrap">
+      {a}
+      {/* The sentence is read out as plain text, where 2 and a raised 6 run into 26. */}
+      <span className="sr-only"> to the power </span>
+      <sup>{q}</sup> mod {N} = 1
+    </span>
   );
 
-  const dimension = 2 ** xBits;
-  const spacing = dimension / order;
-  const spacingIsExact = Number.isInteger(spacing);
-  const peakCount = distribution.filter((p) => p > 1e-9).length;
+  let verdict: ReactNode;
+  if (found === r) {
+    verdict = (
+      <>
+        The fraction leads to <V>q</V> = {found}, and {power(found)}. That is the period in the upper plot.
+      </>
+    );
+  } else if (found !== null) {
+    verdict = (
+      <>
+        The fraction leads to <V>q</V> = {found}, and {power(found)}. That is a multiple of the period, {r}, in the
+        upper plot.
+      </>
+    );
+  } else if (miss.kind === "zero") {
+    verdict = (
+      <>
+        The fraction is 0, which says nothing about <V>r</V>.
+      </>
+    );
+  } else if (miss.kind === "shared") {
+    const common = gcd(miss.s, r);
+    verdict = (
+      <>
+        This is the outcome nearest {miss.s} × {Q}/{r}. The fraction {miss.s}/{r} cancels to{" "}
+        {`${miss.s / common}/${r / common}`}, which loses the denominator {r}, and no denominator in the table passes.
+      </>
+    );
+  } else if (miss.kind === "between") {
+    verdict = (
+      <>
+        This is not the nearest outcome to any multiple of {Q}/{r}, and no denominator below {N} passes.
+      </>
+    );
+  } else {
+    verdict = (
+      <>
+        With only {Q} outcomes the fraction is too coarse, and no denominator below {N} passes.
+      </>
+    );
+  }
 
-  const bars = distribution.map((value, k) => ({
-    label: String(k),
-    value,
-    highlight: value > 1e-9,
-    caption: value > 1e-9 ? value.toFixed(3) : undefined,
-  }));
+  const tryThis =
+    runs.count === 0
+      ? "Press Measure to run the circuit."
+      : found === null
+        ? "Measure again."
+        : relation === "≈" && t < T_RANGE[1]
+        ? "Add counting qubits and watch the chance that one run finds the period."
+        : "Measure a few more times and find an outcome that fails.";
 
   return (
-    <SimulatorInstrument
-      label="Period finding: Shor&rsquo;s subroutine"
-      readout={<Readout label="r" hint="how often the pattern repeats" value={order} />}
-      footnote="Next: this distribution is what Shor's algorithm classically post-processes (continued fractions) to recover r; see that step worked through in the lesson."
-      // Up to 2^7 = 128 bars at the highest counting-qubit count; splitting
-      // against a 320px rail leaves each bar too thin to read even when the
-      // container query says there's technically room. Full-width stage.
-      layout="stacked"
-      stageClassName="space-y-6"
-      stage={
+    <SimulatorFrame
+      label="Period finding"
+      picture={
         <>
-          {/* Trimmed: the Shor's-algorithm framing now lives once, in
-              `SimulatorFraming`'s "What this shows" below and the footnote,
-              instead of three times across this paragraph, that block and the
-              footnote. What only this paragraph defines, and keeps, is r
-              itself, which the readout above names but does not define. */}
-          <p className="text-sm text-muted-foreground">
-            Factoring a big number is hard, but finding how often a repeating pattern repeats is not, and the
-            two turn out to be the same problem. Multiply a by itself, always keeping the remainder mod N,
-            and the answers eventually loop: how long that loop is, is r.
-          </p>
-
-          <div
-            aria-live="polite"
-            className="rounded-panel border border-pillar/25 bg-pillar/5 px-4 py-3 text-sm text-foreground"
-          >
-            With a = {effectiveA} and N = {N}, the pattern repeats every r = {order} steps
-            {spacingIsExact
-              ? `, so the ${peakCount} peaks below land exactly on multiples of 2^${xBits}/${order} = ${spacing}.`
-              : `. 2^${xBits}/${order} = ${spacing.toFixed(2)} isn't a whole number, so the peaks below smear across roughly 2r nearby outcomes instead of landing exactly on r sharp ones.`}
+          <div className="px-5 pt-4 pb-2 @min-[560px]:px-7">
+            <PeriodPicture a={a} N={N} r={r} t={t} probabilities={probabilities} k={k} onOutcome={choose} />
           </div>
-
-          <div>
-            <p className="mb-2 text-xs font-medium text-muted-foreground">
-              What you&rsquo;d actually measure: one bar per possible readout, its height the chance of
-              getting it. The spacing between the tall bars is what encodes r.
-            </p>
-            <BarChart
-              bars={bars}
-              ariaLabel={`Measurement probability distribution over the ${dimension} counting-register outcomes for a=${effectiveA}, N=${N}, t=${xBits} counting qubits`}
-              maxValue={Math.max(0.05, ...distribution)}
-              height={220}
-            />
-          </div>
+          <ContinuedFraction k={k} t={t} a={a} N={N} reading={reading} />
         </>
       }
-      stageAfter={
+      setups={
+        <Segmented
+          label="Base and number"
+          value={`${a},${N}`}
+          options={SETUPS.map((setup) => ({
+            value: `${setup.a},${setup.N}`,
+            label: (
+              <span>
+                <V>a</V> = {setup.a}, <V>N</V> = {setup.N}
+              </span>
+            ),
+          }))}
+          onChange={(next) => {
+            const [nextA, nextN] = next.split(",").map(Number);
+            change({ a: nextA, N: nextN });
+          }}
+        />
+      }
+      sliders={
         <>
-          {/* No `overflow-x-auto` here: the only child is a block-level
-              `.katex-display`, which fills this content box and carries its own
-              horizontal scroll (globals.css §6), so this box never had anything to
-              scroll, and `overflow-x: auto` with `overflow-y: visible` computes the
-              y axis to `auto` too, which would silently clip a tall equation. The tab
-              stop the slab needs now lives on `.katex-display` itself; see
-              `focusableDisplayHtml` in src/components/ui/KatexMath.tsx. */}
-          <div className="rounded-panel border border-border bg-surface-muted/60 px-4 py-3">
-            <KatexMath
-              tex={`r = ${order}, \\quad \\frac{2^{${xBits}}}{r} = ${Number.isInteger(spacing) ? spacing : spacing.toFixed(2)}`}
-              display
-            />
-          </div>
-
-          <SimulatorFraming
-            shows="This is the actual quantum subroutine behind Shor's algorithm: measuring reveals a distribution whose peak spacing exposes the hidden period r, without ever computing r directly."
-            watchFor="Nothing here ever computes r and then draws peaks around it. The peaks come out of the circuit; r is what you read back off their spacing. That inversion is the entire trick."
-            tryThis={
-              <ul>
-                <li>
-                  Fix N=21, a=2 (see the smearing demo in the main lesson) and increase counting qubits from 4 to
-                  7, and watch the smeared peaks sharpen as 2^t/r gets closer to an integer.
-                </li>
-                <li>Try N=21 with a few different coprime bases and compare how many distinct peaks appear each time.</li>
-              </ul>
+          <Slider
+            label={
+              <>
+                Base <V>a</V>
+              </>
             }
+            value={bases.indexOf(a)}
+            min={0}
+            max={bases.length - 1}
+            step={1}
+            format={(i) => String(bases[i])}
+            onChange={(i) => change({ a: bases[i] })}
+          />
+          <Slider
+            label={
+              <>
+                Counting qubits <V>t</V>
+              </>
+            }
+            value={t}
+            min={T_RANGE[0]}
+            max={T_RANGE[1]}
+            step={1}
+            onChange={(next) => change({ t: next })}
+          />
+          <Slider
+            label={
+              <>
+                Outcome <V>k</V>
+              </>
+            }
+            value={k}
+            min={0}
+            max={Q - 1}
+            step={1}
+            onChange={choose}
           />
         </>
       }
-      controls={
-        <PeriodFindingControls
-          N={N}
-          onNChange={handleNChange}
-          a={effectiveA}
-          onAChange={setA}
-          validBases={validBases}
-          xBits={xBits}
-          onXBitsChange={setXBits}
-          onReset={handleReset}
+      readouts={
+        <Readouts
+          items={[
+            { label: "One run finds the period", value: percent(oneRun) },
+            {
+              label: (
+                <>
+                  Peak spacing 2<sup>{t}</sup>/<V>r</V>
+                </>
+              ),
+              value: relation === "=" ? gap : `≈ ${gap}`,
+            },
+          ]}
         />
+      }
+      action={{ label: "Measure", onClick: measure }}
+      onReset={() => {
+        setCircuit(START);
+        setChosen(null);
+        setRuns({ count: 0, shown: false });
+      }}
+      link={link}
+      sentence={
+        <>
+          {runs.shown ? (
+            <>
+              Run {runs.count} read {K}.
+            </>
+          ) : probabilities[k] < 1e-9 ? (
+            <>A run never reads {K}, because its chance is zero.</>
+          ) : (
+            <>Suppose a run reads {K}.</>
+          )}{" "}
+          {verdict}
+        </>
+      }
+      tryThis={tryThis}
+      units={
+        <>
+          <V>x</V>, <V>k</V> and <V>r</V> are whole numbers with no units. The <V>t</V> counting qubits read <V>k</V>{" "}
+          from 0 to 2
+          <sup>
+            <V>t</V>
+          </sup>{" "}
+          − 1. The thin upright lines in the lower plot mark the multiples of 2
+          <sup>
+            <V>t</V>
+          </sup>
+          /<V>r</V>.
+        </>
       }
     />
   );

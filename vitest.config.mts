@@ -4,7 +4,9 @@ import { compile } from "@mdx-js/mdx";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeSlug from "rehype-slug";
-import rehypeKatexHtml from "./src/lib/mdx/rehypeKatexHtml.mjs";
+import rehypeMath from "./src/lib/mdx/rehypeMath.mjs";
+import rehypeAnswers from "./src/lib/mdx/rehypeAnswers.mjs";
+import remarkCurlyQuotes from "./src/lib/mdx/remarkCurlyQuotes.mjs";
 
 // Vite/Vitest has no built-in .mdx loader (that's Next's @next/mdx +
 // @mdx-js/loader, which is webpack-only). This plugin recompiles .mdx files
@@ -21,13 +23,12 @@ function mdx(): Plugin {
         { value: code, path: id },
         {
           jsx: false,
-          remarkPlugins: [remarkGfm, remarkMath],
+          remarkPlugins: [remarkGfm, remarkMath, remarkCurlyQuotes],
           // Kept in step with next.config.ts (including rehype-slug, so
           // heading ids exist in test renders) so `lessonRender.test.ts`
           // exercises the real output rather than a pipeline the site never
-          // runs. `rehypeKatexHtml` renders math to single `<KatexHtml/>`
-          // string nodes — see that plugin's header.
-          rehypePlugins: [rehypeSlug, [rehypeKatexHtml, { strict: false }]],
+          // runs.
+          rehypePlugins: [rehypeSlug, rehypeMath, rehypeAnswers],
         }
       );
       return { code: String(compiled), map: null };
@@ -43,6 +44,10 @@ export default defineConfig({
       // imports as application code (needed once problem content files
       // started importing each other and the engine via "@/...").
       "@": path.resolve(import.meta.dirname, "./src"),
+      // What Next uses for the App Router. The plain specifier is the Pages
+      // Router version, which draws nothing on the server, so lesson figures
+      // would be missing from every test without any test failing.
+      "next/dynamic": "next/dist/shared/lib/app-dynamic",
     },
   },
   test: {
@@ -57,5 +62,8 @@ export default defineConfig({
     // modules (each of which imports its own visualizations/quantum-engine
     // code); give it real headroom instead of the 5s default.
     testTimeout: 60_000,
+    // Keeps transformed modules on disk between runs. The corpus tests load
+    // hundreds of lessons and problems, and most runs change none of them.
+    experimental: { fsModuleCache: true },
   },
 });

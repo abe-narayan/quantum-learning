@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const bb84MismatchEqualsEveProbability: ConceptualProblem = {
   meta: {
     slug: "bb84-mismatch-equals-eve-probability",
-    title: "Why Bob's Mismatch Probability Equals Eve's",
+    title: "Bob's Mismatch Probability and Eve's",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
     difficulty: "advanced",
@@ -52,7 +52,7 @@ export const bb84MismatchEqualsEveProbability: ConceptualProblem = {
       },
     ],
     incorrectFeedback:
-      "You explained where 0.5 comes from without comparing the two situations. Write the two out side by side, step for step, and then ask what, if anything, the Born-rule calculation is allowed to depend on.",
+      "Explaining where 0.5 comes from in one case is not yet a comparison of the two. Write the two out side by side, step for step, and then ask what, if anything, the Born-rule calculation is allowed to depend on.",
     partialFeedback:
       "Now say why it is not a coincidence: name what the Born rule's inputs actually are, and check whether any of them records the identity of the person operating the device.",
     modelAnswers: [

@@ -2,34 +2,16 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyGroverExplorer } from "@/components/simulators/grover-explorer/LazyGroverExplorer";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
-import { GroverAmplitudeSweep } from "@/components/visualizations/GroverAmplitudeSweep";
+import { GroverProbabilityCurve, TwoReflections } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification"
 );
 
-export const groverRotationFrame = (k) => {
-  const n = 4;
-  const N = 2 ** n;
-  const theta = Math.asin(1 / Math.sqrt(N));
-  const angle = (2 * k + 1) * theta;
-  const probability = Math.sin(angle) ** 2;
-  return {
-    paramLabel: `k = ${k}  (P = ${(probability * 100).toFixed(1)}%)`,
-    vectors: [
-      { label: "|α⟩", x: 1, y: 0, color: "muted", dashed: true },
-      { label: "|β⟩", x: 0, y: 1, color: "muted", dashed: true },
-      { label: "|s⟩", x: Math.cos(theta), y: Math.sin(theta), color: "accent", dashed: true },
-      { label: `k=${k}`, x: Math.cos(angle), y: Math.sin(angle), color: "brand" },
-    ],
-  };
-};
-
 export const lessonMeta = {
   title: "Grover's Algorithm: Amplitude Amplification",
   description:
-    "Each Grover iteration is a rotation by a fixed angle in a 2D subspace, derived exactly, giving the closed-form success probability sin²((2k+1)θ) and the O(√N) optimal iteration count, both checked against the engine's exact numbers.",
+    "Each round of Grover's algorithm is a rotation by a fixed angle, which tells you when to stop.",
   course: "quantum-algorithms-i",
   module: "grovers-algorithm-amplitude-amplification",
   order: 1,
@@ -37,34 +19,21 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-computing/quantum-algorithms-i/grovers-algorithm-oracle-and-diffusion"],
   objectives: [
-    "Derive that a Grover iteration is a rotation by angle 2θ in the 2D span of marked/unmarked superpositions",
-    "Derive the exact closed-form success probability sin²((2k+1)θ) after k iterations",
-    "Derive the O(√N) optimal iteration count from that closed form",
+    "Derive that a Grover iteration is a rotation by angle $2\\theta$ in the 2D span of marked/unmarked superpositions",
+    "Derive the exact closed-form success probability $\\sin^2((2k+1)\\theta)$ after $k$ iterations",
+    "Derive the $O(\\sqrt{N})$ optimal iteration count from that closed form",
   ],
 };
 
 <LessonHook eyebrow="A rotation you can count">
-Two reflections compose into a rotation by a fixed angle. Pin that angle down and Grover's whole behaviour becomes trigonometry: how many queries it needs, how confident you can be when you stop, and what running longer does to your odds.
+Search 16 items for the one marked item, and three Grover iterations find it with probability about $96\%$. Run a fourth and the odds drop to about $58\%$. The reason is geometry: Grover's [oracle and diffusion operator](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-oracle-and-diffusion) are both reflections, and two reflections compose into a rotation by a fixed angle. Once you know that angle, trigonometry tells you how many queries you need, how confident you can be when you stop, and what running longer does to your odds.
 </LessonHook>
 
-## Making the rotation exact
-
-The last lesson showed that both Grover building blocks are reflections,
-and that composing two reflections is a rotation. This lesson makes the
-rotation exact.
-
-That is worth more than a tidier description. Once you know the rotation
-angle, the success probability after $k$ iterations is a closed-form
-trigonometric expression, and every practical question about the algorithm
-becomes arithmetic: how many iterations to run, how confident you can be
-when you stop, and what happens if you run too many. The last of those has
-an answer most people guess wrong.
-
 <ResearchConnection title="A Fast Quantum Mechanical Algorithm for Database Search" source="L. K. Grover, STOC '96 (1996), arXiv:quant-ph/9605043" url="https://arxiv.org/abs/quant-ph/9605043">
-The original paper. A quadratic speedup over classical unstructured search, from a fixed rotation angle applied once per query.
+The original paper, with a quadratic speedup over classical search of an unsorted database.
 </ResearchConnection>
 
-## A 2D subspace, a closed form, and an optimum
+## The success probability after k iterations
 
 ### The 2D subspace
 
@@ -76,7 +45,16 @@ $|s\rangle=\frac{1}{\sqrt N}\sum_x|x\rangle$ has <Term id="amplitude">amplitude<
 N}$ on every state including the marked one:
 
 $$
-|s\rangle = \sqrt{\frac{N-1}{N}}|\alpha\rangle + \frac{1}{\sqrt N}|\beta\rangle = \cos\theta\,|\alpha\rangle+\sin\theta\,|\beta\rangle, \qquad \sin\theta=\frac{1}{\sqrt N}
+\begin{aligned}
+|s\rangle &= \sqrt{\frac{N-1}{N}}\,|\alpha\rangle + \frac{1}{\sqrt N}\,|\beta\rangle \\
+&= \cos\theta\,|\alpha\rangle+\sin\theta\,|\beta\rangle,
+\end{aligned}
+$$
+
+where
+
+$$
+\sin\theta=\frac{1}{\sqrt N}
 $$
 
 Both the oracle and diffusion operator act *entirely within* this 2D <Term id="span">span</Term>
@@ -88,37 +66,41 @@ a vector at angle $\psi$ about a line at angle $\phi$ sends
 $\psi\mapsto2\phi-\psi$, so reflecting first about $|\alpha\rangle$ (angle
 $0$: $\psi\mapsto-\psi$) and then about $|s\rangle$ (angle $\theta$:
 $-\psi\mapsto2\theta-(-\psi)=\psi+2\theta$) advances every angle by exactly
-$2\theta$, a standard fact of plane geometry, applying here because both
-operators are literally reflections within this specific 2D subspace.
+$2\theta$. This is a standard fact of plane geometry, and it applies here
+because both operators are reflections within this 2D subspace.
+
+<TwoReflections theta={Math.asin(1 / Math.sqrt(16))} />
 
 ### The closed form
 
 Starting at $|s\rangle=\cos\theta|\alpha\rangle+\sin\theta|\beta\rangle$
-and rotating by $2\theta$ per iteration, after $k$ iterations the state is
-at angle $(2k+1)\theta$ from $|\alpha\rangle$:
+and rotating by $2\theta$ per iteration, after $k$ iterations the state
+$|\psi_k\rangle$ is at angle $(2k+1)\theta$ from $|\alpha\rangle$:
 
 <EquationReveal
   terms={[
-    { id: "k", symbol: "k", gloss: "The number of Grover iterations run so far." },
-    { id: "theta", symbol: "θ", gloss: "arcsin(1/√N). Each iteration rotates the state by 2θ." },
-    { id: "alpha", symbol: "|α⟩", gloss: "The renormalized uniform superposition over all unmarked items." },
-    { id: "beta", symbol: "|β⟩", gloss: "The marked item being searched for." },
+    { id: "k", symbol: "$k$", gloss: "the number of Grover iterations run so far," },
+    { id: "theta", symbol: "$\\theta$", gloss: "the angle $\\arcsin(1/\\sqrt N)$, half of what one iteration rotates the state by," },
+    { id: "alpha", symbol: "$|\\alpha\\rangle$", gloss: "the renormalized uniform superposition over all unmarked items," },
+    { id: "beta", symbol: "$|\\beta\\rangle$", gloss: "the marked item being searched for." },
   ]}
 >
 $$
-\boxed{\text{state after }k\text{ iterations} = \cos\big((2k+1)\theta\big)|\alpha\rangle + \sin\big((2k+1)\theta\big)|\beta\rangle}
+\boxed{\begin{aligned}
+|\psi_k\rangle = {} &\cos\big((2k+1)\theta\big)\,|\alpha\rangle \\
+&+\;\sin\big((2k+1)\theta\big)\,|\beta\rangle
+\end{aligned}}
 $$
 </EquationReveal>
 
-so the probability of measuring the marked item is exactly
+The probability of measuring the marked item is therefore exactly
 
 $$
-P(\text{marked}) = \sin^2\big((2k+1)\theta\big), \qquad \theta=\arcsin\frac{1}{\sqrt N}
+\begin{aligned}
+P(\text{marked}) &= \sin^2\big((2k+1)\theta\big), \\
+\theta &= \arcsin\frac{1}{\sqrt N}
+\end{aligned}
 $$
-
-Checked directly against the engine across $k=0,1,2,5,8$ for $N=16$: the
-formula and `runGrover`'s actual output agree to 6 decimal places at every
-one of those iteration counts, and at every count away from the optimum too.
 
 ### The optimal iteration count
 
@@ -127,25 +109,17 @@ $k=\frac{\pi}{4\theta}-\frac12$. Since $\theta=\arcsin(1/\sqrt N)\approx
 1/\sqrt N$ for large $N$, this gives
 $k_{\text{opt}}\approx\frac{\pi}{4}\sqrt N-\frac12$, the source of
 Grover's famous $O(\sqrt N)$ query count. Because $k$ must be an integer,
-`optimalGroverIterations` rounds this to the nearest whole number, and the
-resulting success probability is generally close to but not always exactly
-$1$ (exactly $1$ only when $\frac{\pi}{4\theta}-\frac12$ happens to already
-be an integer, e.g. $N=4,M=1$: $\theta=\pi/6$, giving
-$\frac{\pi}{4(\pi/6)}-\frac12=\frac32-\frac12=1$ exactly, matching the
-engine's $P=1.0$ at $k=1$ noted below. Most $N$ aren't this lucky: rounding
-to the nearest integer iteration count generally leaves a small gap below
-certainty, confirmed directly by the engine's success rates from
-$94.5\%$ at $N=8$ to $99.9\%$ at $N=32$, none of them the "exactly 100%"
-a purely asymptotic formula might suggest).
-
-### What the closed form says about running longer
-
-The closed form settles what happens past the optimum without any further
-argument, so read $\sin^2((2k+1)\theta)$ as a function of $k$ and commit
-to an answer before the paragraph after this one gives it.
+we round this to the nearest whole number, and the resulting success
+probability is generally close to $1$ but not always exactly $1$. It is
+exactly $1$ only when $\frac{\pi}{4\theta}-\frac12$ happens to be an integer
+already. $N=4$ is such a case: $\theta=\pi/6$, giving
+$\frac{\pi}{4(\pi/6)}-\frac12=\frac32-\frac12=1$ exactly, which is the $P=1$
+at $k=1$ noted below. Most $N$ aren't this lucky, and rounding generally
+leaves a small gap below certainty. With the rounded count, success is
+$94.5\%$ at $N=8$ and $99.9\%$ at $N=32$.
 
 <PredictBeforeReveal
-  question="You run Grover well past the k that maximizes P(marked), and keep going. What does P(marked) do over the long run?"
+  question="You run Grover well past the $k$ that maximizes $P(\text{marked})$, and keep going. What does $P(\text{marked})$ do over the long run?"
   options={[
     { label: "It falls, then climbs back to the peak, over and over forever", value: "oscillate" },
     { label: "It plateaus at its peak value", value: "plateau" },
@@ -153,79 +127,64 @@ to an answer before the paragraph after this one gives it.
     { label: "It falls to 0 and stays there", value: "zero" },
   ]}
   correctValue="oscillate"
-  explanation="It oscillates, forever, and never settles. (2k+1)θ is an angle that grows without bound as k grows, and sin² of a growing angle cycles between 0 and 1 endlessly. So a run continued long enough passes back through the peak again and again, and also passes through near-zero success probability again and again. Two consequences worth separating: the probability does not decay to nothing, and it also never stabilizes anywhere, so 'run it longer to be safe' is not a strategy that converges on anything. It is also why Grover needs N in advance: without N there is no θ, and without θ there is no way to know which part of the cycle you are in."
+  explanation="It oscillates forever and never settles. As $k$ grows, the angle $(2k+1)\theta$ grows without bound, and sin² of a growing angle keeps cycling between 0 and 1. A run continued long enough passes back through the peak again and again, and through near-zero success probability too. The probability doesn't decay to nothing and it never stabilizes anywhere, so 'run it longer to be safe' isn't a strategy that converges on anything. It's also why Grover needs N in advance: without N there's no $\theta$, and without $\theta$ you can't know which part of the cycle you're in."
 />
 
-Because $P(\text{marked})=\sin^2((2k+1)\theta)$ is periodic in $k$,
-running *past* the optimal count doesn't keep improving the odds: it
-oscillates back down and later back up, like an ordinary rotation
-overshooting a target angle and coming back around. Grover's algorithm
-needs the *right* number of iterations, not "more."
+### What the closed form says about running longer
 
-<InteractiveSection title="Watch the rotation itself, not just the bars" description="This is the geometry the derivation above is about: the plane spanned by |α⟩ (x-axis) and |β⟩ (y-axis). The dashed vector is the fixed starting state |s⟩ at angle θ. The solid vector is the state after k iterations, at angle (2k+1)θ, computed from the exact θ=arcsin(1/√N) for N=16 (matching the three-iteration walkthrough below). At k=0 those two are the same vector, since (2·0+1)θ is θ, so the opening frame draws them on top of each other with overlapping labels; step to k=1 and they separate. Drag the slider through k and watch how far the solid vector moves per step, then follow it well past the optimal k rather than stopping there: the same behaviour the closed form describes, seen as a rotation rather than a bar height.">
-  <VectorDiagramExplorer
-    frames={Array.from({ length: 13 }, (_, k) => groverRotationFrame(k))}
-    sliderLabel="Iterations k"
-    ariaLabel="A 2D plane with axes ket alpha and ket beta, showing the dashed starting vector ket s at angle theta and the solid current-state vector at angle two k plus one theta, sweeping by a constant angle each Grover iteration, overshooting past ket beta and swinging back as k increases"
-  />
-</InteractiveSection>
+The closed form already tells you what happens past the optimum.
+Because $P(\text{marked})=\sin^2((2k+1)\theta)$ oscillates with $k$,
+running *past* the optimal count doesn't keep improving the odds. They fall
+and later rise again, like a rotation that overshoots its target angle and
+comes back around. For $N=16$ the first peak is at three iterations, and the
+curve keeps swinging after it:
 
-<InteractiveSection title="Predict the peak, then overshoot it" description="Set N and the marked item below, then predict how many steps it will take to reach maximum probability before you click. Then keep stepping well past that point and watch what P(marked) does next. The closed form above has already committed to an answer; this is where you find out whether your intuition agreed with it.">
+<GroverProbabilityCurve theta={Math.asin(1 / Math.sqrt(16))} />
+
+<InteractiveSection title="Find the best number of iterations" description="Set the number of items N and the marked item, and predict how many iterations reach the maximum probability before you click. Then keep stepping well past that point and watch what the chance of finding it does.">
   <LazyGroverExplorer />
 </InteractiveSection>
 
-The rotation-plane view above and the full explorer both show the same
-overshoot; here is the third view, every basis state's own probability
-bar, swept past the optimal iteration count on purpose so the marked
-bar's rise and its fall are both visible in the same control:
+## Why is the speedup quadratic?
 
-<InteractiveSection title="Watch the marked bar rise, peak, and fall" description="Step through real Grover iterations, several past the optimal count. The marked state's bar climbs toward its peak, then swings back down: the same sin²((2k+1)θ) periodicity as the closed form, read off a probability bar rather than a rotation angle.">
-  <GroverAmplitudeSweep n={4} markedIndices={[5]} ariaLabel="Grover amplitude amplification over iterations for N=16, showing the marked state's probability rise past its peak then fall back down as iterations continue past the optimum." />
-</InteractiveSection>
+Each iteration rotates by a fixed $2\theta\approx2/\sqrt N$, so reaching the
+neighborhood of the marked state (angle $\approx\pi/2$) takes $O(\sqrt N)$
+steps of one oracle query each. That is quadratically fewer than the
+$\Theta(N)$ a classical search needs.
 
-## Geometry, and nothing else
-
-Grover's speedup comes from geometry and nothing else. Each iteration
-rotates by a fixed $2\theta\approx2/\sqrt N$, so reaching the marked
-state's neighbourhood (angle $\approx\pi/2$) takes $O(\sqrt N)$ steps at
-one oracle query apiece: quadratically fewer than the $O(N)$ a classical
-search needs.
-
-Note what the algorithm never does. It never looks inside the oracle, and
-it never exploits structure in the search space, because there is none to
-exploit. The speedup is what remains available when a problem offers no
-handholds at all, which is also why it is only quadratic.
+The algorithm never looks inside the oracle or exploits structure in the
+search space, because there is none to exploit. The speedup is what's still
+available when a problem offers no structure at all, and that's also why it
+is only quadratic.
 
 ## Success probability at three iterations
 
-**For $N=16$ ($n=4$), one marked item, compute $\theta$ and the exact
-success probability at $k=3$ iterations.**
+For $N=16$ ($n=4$), one marked item, compute $\theta$ and the exact
+success probability at $k=3$ iterations.
 
 $\theta=\arcsin(1/4)\approx0.2527$ rad. At $k=3$:
 $(2(3)+1)\theta=7\theta\approx1.769$ rad, so
-$P=\sin^2(1.769)\approx\sin^2(101.3°)\approx0.961$. This matches
-`runGrover(4, [marked], 3)`'s actual output exactly (to floating-point
-precision): $96.1\%$, not $100\%$, since $k=3$ is close to but not
-exactly the continuous optimum for $N=16$.
+$P=\sin^2(1.769)\approx\sin^2(101.3°)\approx0.961$. The result is $96.1\%$,
+short of $100\%$ because $k=3$ is close to the continuous optimum for $N=16$
+without being exactly on it.
 
-## When the optimum lands between two integers
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming Grover's algorithm always finds the marked item with
-certainty.** Only when the continuous optimum happens to land on an
-integer iteration count. In general there's a rounding gap, typically
-leaving success probability in the mid-90s to high-90s percent rather than
-exactly 100%, still overwhelmingly likely, not guaranteed.
+certainty.** With plain iterations it is certain only when the continuous
+optimum lands on an integer. In general there's a rounding gap, which for
+small $N$ can leave success in the high 80s (for $N=7$ it is $87\%$).
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Running extra iterations "to be safe."** Past the optimum, success
-probability *decreases* (the rotation overshoots), not saturates: running
-significantly more iterations than optimal can make the algorithm
-substantially worse, not better.
+probability *decreases* because the rotation overshoots. It doesn't level
+off, and running significantly more iterations than optimal can make the
+algorithm substantially worse.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Compute $\theta=\arcsin(1/\sqrt N)$ for $N=64$, and find the optimal
    (real-valued) iteration count $\frac{\pi}{4\theta}-\frac12$.
@@ -237,14 +196,17 @@ substantially worse, not better.
    $\theta = \arcsin(0.125) = 0.1253278$ radians, about $7.18°$. Then
 
    $$
-   \frac{\pi}{4\theta} - \frac12 = \frac{0.7853982}{0.1253278} - 0.5 = 6.26675 - 0.5 = 5.76675 .
+   \begin{aligned}
+   \frac{\pi}{4\theta} - \frac12 &= \frac{0.7853982}{0.1253278} - 0.5 \\
+   &= 6.26675 - 0.5 \\
+   &= 5.76675 .
+   \end{aligned}
    $$
 
-   Iterations have to be whole numbers, so `optimalGroverIterations(6)`
-   rounds to $6$, and the closed form gives
-   $P = \sin^2(13\theta) = 0.996586$ there. The engine's `runGrover` agrees
-   to eight decimals, and confirms $0.963515$ at $k=5$: rounding down would
-   also work but is a little worse.
+   Iterations have to be whole numbers, so rounding
+   gives $6$, and the closed form gives
+   $P = \sin^2(13\theta) = 0.996586$ there. Rounding down to $k=5$ would
+   also work but is a little worse, at $0.963515$.
 
    Two checks on the number. The asymptotic shorthand
    $k_{\text{opt}}\approx\frac{\pi}{4}\sqrt N - \frac12$ gives
@@ -254,12 +216,12 @@ substantially worse, not better.
    miniature: about six queries against an average of thirty-two.
 
    The reason $\theta$ is defined by $\sin\theta = 1/\sqrt N$ rather than
-   $1/N$ is worth keeping straight. $|s\rangle$ has *amplitude*
+   $1/N$ is that $|s\rangle$ has *amplitude*
    $1/\sqrt N$ on the marked item, and $\theta$ is the angle whose sine is
    that amplitude, so the initial success probability is
    $\sin^2\theta = 1/N$. Using $1/N$ for the sine gives an angle roughly
    $\sqrt N$ times too small and an iteration count of order $N$, which
-   silently reproduces the classical cost.
+   reproduces the classical cost.
 
    </details>
 
@@ -277,32 +239,27 @@ substantially worse, not better.
    $$
 
    by the definition $\sin\theta = 1/\sqrt N$. For $N=64$ that is
-   $0.015625$, and the engine's `runGrover` with zero iterations returns
-   exactly $0.01562500$. For $N=16$ it is $0.0625$.
+   $1/64 = 0.015625$, and for $N=16$ it is $0.0625$.
 
-   This is the sanity check the closed form has to pass, and it is worth
-   seeing why it is not trivial. Zero iterations means measuring
+   The closed form has to pass this check. Zero iterations means measuring
    $|s\rangle$ itself, the uniform superposition, which gives every one of
    the $N$ items probability $1/N$: the same odds as picking an item at
    random with no quantum computer at all. A formula that gave anything
    else at $k=0$ would be wrong before it started.
 
-   The other endpoint is worth checking at the same time. At the optimum
-   $(2k+1)\theta$ reaches $\pi/2$ and $P\to1$, so the algorithm interpolates
-   between "no better than guessing" and "certain", and the whole content
-   of the $O(\sqrt N)$ claim is how many iterations that trip takes.
+   The other end checks out too. At the optimum
+   $(2k+1)\theta$ reaches $\pi/2$ and $P\to1$, so the algorithm goes from
+   "no better than guessing" to "certain", and the $O(\sqrt N)$ claim is
+   about how many iterations that trip takes.
 
-   The wrong turn is reading $P(0)=1/N$ as a defect, or expecting the first
-   iteration to be worth $1/\sqrt N$ rather than a modest bump. At $N=64$
-   the first iteration takes $P$ from $0.0156$ to $0.1348$, an
-   eightfold-ish gain, and the gains keep coming at a fixed angular rate
-   rather than a fixed probability rate. Amplitude, not probability, is
-   what grows linearly.
+   The first iteration at $N=64$ takes $P$ from $0.0156$ to $0.1348$, nearly
+   ninefold. While the angle is still small the amplitude grows roughly
+   linearly in $k$, so the probability grows roughly as its square.
 
    </details>
 
-3. For $N=4$, $M=1$, show the closed form gives *exactly* $P=1$ at
-   $k=1$, the one case where Grover's algorithm succeeds with total
+3. For $N=4$ with one marked item, show the closed form gives *exactly*
+   $P=1$ at $k=1$, a case where Grover's algorithm succeeds with total
    certainty.
 
    <details className="answer-reveal">
@@ -315,10 +272,6 @@ substantially worse, not better.
    P(1) = \sin^2\left(\frac{\pi}{2}\right) = 1
    $$
 
-   exactly, not approximately. The engine's `runGrover(2, [2], 1)` returns
-   probability $1.0000000000000004$ on the marked item, which is $1$ to
-   floating-point precision.
-
    What makes this case exact is that $\frac{\pi}{4\theta}-\frac12$ lands
    on a whole number: $\frac{\pi}{4(\pi/6)} - \frac12 = \frac32 - \frac12 = 1$.
    For every other $N$ the optimum falls between integers and the rounded
@@ -327,17 +280,19 @@ substantially worse, not better.
    physically; it is an arithmetic coincidence that $\arcsin(1/2)$ is a
    rational multiple of $\pi$ with the right denominator.
 
-   The single iteration is also the whole search: two items' worth of
-   information from one query, on a set of four. A classical algorithm
+   The single iteration is also the whole search: two bits of
+   information (which of four items) from one query. A classical algorithm
    needs up to three queries to be certain, or $2.25$ on average, so even
-   this smallest nontrivial case shows a real gap.
+   this smallest nontrivial case shows a gap.
 
-   The wrong turn is reading "exactly $1$" as the general promise. Grover's
-   algorithm is usually a high-probability algorithm rather than a certain
-   one, and the honest statement is that $P$ can be pushed as close to $1$
-   as you like by choosing $N$ conveniently or by adding a final partial
-   rotation, and is exactly $1$ only when the optimum happens to be an
-   integer.
+   Don't read "exactly $1$" as a general promise. With plain
+   iterations Grover's algorithm is usually a high-probability algorithm
+   rather than a certain one, and $P$ is exactly $1$ at the chosen $k$ only
+   when the optimum happens to be an integer. When $N$ and the number of
+   marked items are known, changing the phases in the last step, so that it
+   rotates by less than a full $2\theta$, makes success certain for any
+   $N$. This is called exact amplitude amplification
+   ([Brassard and coauthors](https://arxiv.org/abs/quant-ph/0005055)).
 
    </details>
 
@@ -357,20 +312,20 @@ substantially worse, not better.
    about $\pi$, which is $|\alpha\rangle$ negated, and the marked item is
    back to essentially zero probability.
 
-   The numbers are stark. For $N=64$, $k_{\text{opt}}=6$ gives
+   For $N=64$, $k_{\text{opt}}=6$ gives
    $P=0.9966$. At $k=12$ the closed form gives
-   $\sin^2(25\theta) = 0.0000705$, and the engine returns the identical
-   value: worse than the $0.0156$ you started with, and about fourteen
-   thousand times worse than stopping on time. Doubling the work turned a
-   near-certain answer into a near-impossible one.
+   $\sin^2(25\theta) = 0.0000705$, which is worse than the $0.0156$ you
+   started with and about fourteen thousand times worse than stopping on
+   time. Doubling the work turned a near-certain answer into a
+   near-impossible one.
 
-   The behaviour is periodic, not monotonic, and that is the fact to carry
-   away. $P(k)=\sin^2\big((2k+1)\theta\big)$ oscillates forever, coming
-   back up to near $1$ at around $3k_{\text{opt}}$ and falling again. The
-   engine shows the climb back: $P=0.0656$ at $k=11$ and $0.0576$ at
-   $k=13$, either side of the trough. So "run it longer to be safer",
-   which is sound advice for essentially every classical randomized
-   algorithm, is actively harmful here.
+   The behavior is periodic.
+   $P(k)=\sin^2\big((2k+1)\theta\big)$ oscillates forever, coming
+   back up to near $1$ at around $3k_{\text{opt}}$ and falling again. On
+   either side of the trough the closed form gives $P=0.0656$ at $k=11$ and
+   $0.0576$ at $k=13$, and by $k=18$ it has climbed back to $0.9943$. So
+   "run it longer to be safer", which is sound advice for essentially every
+   classical randomized algorithm, does harm here.
 
    The practical consequence is that Grover's algorithm needs $N$, or at
    least the number of marked items, known in advance to set $k$. When it
@@ -378,10 +333,10 @@ substantially worse, not better.
    exponentially increasing iteration counts with randomization, which
    preserves the $O(\sqrt N)$ scaling at the cost of a constant factor.
 
-   The wrong turn is reasoning that more iterations must at worst waste
-   time, by analogy with repeating a coin flip. Grover's iterations are not
-   independent trials whose successes accumulate; they are one continuous
-   rotation, and where you stop is the answer.
+   It's tempting to reason, by analogy with flipping a coin again, that extra
+   iterations can at worst waste time. But Grover's iterations aren't
+   independent trials whose successes accumulate. They're one continuous
+   rotation, and where you stop decides what you measure.
 
    </details>
 
@@ -393,25 +348,16 @@ substantially worse, not better.
   superpositions, composing into a rotation by $2\theta$,
   $\theta=\arcsin(1/\sqrt N)$.
 - Success probability after $k$ iterations is exactly
-  $\sin^2((2k+1)\theta)$, a closed form checked directly against the
-  engine as well as derived on paper.
+  $\sin^2((2k+1)\theta)$.
 - The optimal iteration count $\approx\frac\pi4\sqrt N$ is where this
   probability peaks, the source of Grover's $O(\sqrt N)$ <Term id="query-complexity-black-box-model">query complexity</Term>.
 - Because $k$ must be an integer and the probability is periodic, success
   is generally high but not exactly certain, and more iterations isn't
   always better.
 
-## Two speedups, placed side by side
-
-<NextDiscovery>
-Next, the capstone: [Comparing Quantum Advantage](/lessons/quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage), which places
-Deutsch-Jozsa's exponential separation and Grover's quadratic one side by
-side, with an honest look at what each does and doesn't prove.
-
-Later, in the Quantum Mastery track, [BQP and Oracle
-Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity)
-proves what this lesson's optimal iteration count establishes
-(and doesn't establish): the BBBV lower bound that makes Grover's
-algorithm provably optimal for unstructured black-box search
-specifically. Quantum search in general carries no such blanket claim.
-</NextDiscovery>
+The iteration count you derived here is only an upper bound. The BBBV lower
+bound, which makes Grover's algorithm provably optimal for unstructured
+black-box search (a search with structure can do better), is stated
+and sketched in
+[BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity),
+later in the Quantum Mastery track.

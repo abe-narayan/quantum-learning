@@ -27,18 +27,18 @@ export const identifyingNisqFriendlyAlgorithms: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "Width is not the axis that separates them. A QAOA instance wants one qubit per graph vertex and can be as wide as you like; what makes it NISQ-friendly is that each individual circuit is shallow, so no single run has to stay coherent for long.",
-      c: "The depth-1 ratio of about 0.6924 on 3-regular graphs is a statement about the ideal circuit. It bounds the ideal answer's distance from optimal, and says nothing about what noise does to the sampled one.",
+      c: "The depth-1 ratio of about 0.6924 on 3-regular graphs (Farhi, Goldstone and Gutmann, 2014) is a statement about the ideal circuit. It bounds the ideal answer's distance from optimal, and says nothing about what noise does to the sampled one.",
       d: "Scoring a returned cut is indeed cheap, but noise does not hand you obviously-spoiled runs to throw away: it tilts the distribution you are sampling, so the optimizer is steered by the tilted landscape rather than fed junk it can filter.",
     },
     defaultIncorrectFeedback: "Recall the capstone's circuit-depth and error-tolerance comparison between the two algorithm families.",
   },
   hints: [
     { text: "Compare circuit depth: how long is each algorithm's circuit, and how many times is it run?" },
-    { text: "Shor's period-finding circuit must succeed in one long shot." },
+    { text: "Each Shor attempt must run one long circuit end to end, with no mid-circuit fix." },
     { text: "QAOA's shallow circuit is run and re-optimized many times." },
   ],
   solution: {
-    steps: [{ description: "QAOA's shallow, repeated circuit structure with classical feedback tolerates imperfection better than Shor's single long, must-succeed circuit." }],
+    steps: [{ description: "QAOA's shallow, repeated circuit structure with classical feedback tolerates imperfection better than Shor's single long circuit, which must run end to end." }],
     finalAnswer: "QAOA's shallow circuit is repeated under a classical optimization loop; Shor's needs one long, precise circuit to succeed.",
   },
   explanation: {

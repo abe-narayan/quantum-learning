@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 /* Components are constructed with `createElement` rather than JSX, for the
    reason `src/components/mdx/__tests__/Term.test.ts` documents: vitest's
@@ -10,13 +12,11 @@ import { DerivationStep, DerivationSteps } from "@/components/narrative/Derivati
 import { HistoricalMoment } from "@/components/narrative/HistoricalMoment";
 import { InsightBlock } from "@/components/narrative/InsightBlock";
 import { LessonHook } from "@/components/narrative/LessonHook";
-import { NextDiscovery } from "@/components/narrative/NextDiscovery";
 import { Question } from "@/components/narrative/Question";
 import { ResearchConnection } from "@/components/narrative/ResearchConnection";
 import { Callout } from "@/components/mdx/Callout";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
 import { TheoremBox } from "@/components/mdx/TheoremBox";
-import { ScrollableFigure } from "@/components/mdx/ScrollableFigure";
 
 /**
  * ============================================================
@@ -47,46 +47,47 @@ const FIVE_PARAGRAPHS: ReactNode = [
 
 const render = (node: ReactNode) => renderToStaticMarkup(node as never);
 
-describe("multi-paragraph children get vertical separation", () => {
+describe("multi-paragraph children keep their paragraph spacing", () => {
   /**
-   * `not-prose` takes these subtrees out of the typography plugin's
-   * selectors, and Tailwind's preflight has already zeroed every `p` margin,
-   * so a component whose children wrapper carries no `space-y-*` renders two
-   * MDX paragraphs flush against each other with no gap at all. It reads as
-   * one run-on paragraph. `NextDiscovery` was the one still missing it.
+   * Preflight zeroes every `p` margin and `.prose` restores it, except inside
+   * `not-prose`. A component that opted its MDX children out would render two
+   * paragraphs as one run-on block.
    */
   const cases: [string, ReactNode][] = [
     ["LessonHook", h(LessonHook, { children: FIVE_PARAGRAPHS })],
-    ["Question", h(Question, { children: FIVE_PARAGRAPHS })],
     ["InsightBlock", h(InsightBlock, { children: FIVE_PARAGRAPHS })],
-    ["NextDiscovery", h(NextDiscovery, { children: FIVE_PARAGRAPHS })],
     ["HistoricalMoment", h(HistoricalMoment, { date: "1935", children: FIVE_PARAGRAPHS })],
     [
       "ResearchConnection",
       h(ResearchConnection, { title: "T", source: "S", children: FIVE_PARAGRAPHS }),
     ],
-    [
-      "ChallengePrompt",
-      h(ChallengePrompt, { prompt: "Try it.", children: FIVE_PARAGRAPHS }),
-    ],
   ];
 
   for (const [name, node] of cases) {
-    it(`${name} separates stacked paragraphs`, () => {
+    it(`${name} leaves its paragraphs to the prose styles`, () => {
       const markup = render(node);
-      // The wrapper that directly holds the paragraphs carries a `space-y-*`.
-      expect(markup).toMatch(/class="[^"]*\bspace-y-\d/);
-      // And all five survived.
+      expect(markup).not.toContain("not-prose");
       expect(markup).toContain("Five, the last one.");
+    });
+  }
+
+  const own: [string, ReactNode][] = [
+    ["Question", h(Question, { children: FIVE_PARAGRAPHS })],
+    ["ChallengePrompt", h(ChallengePrompt, { prompt: "Try it.", children: FIVE_PARAGRAPHS })],
+  ];
+
+  for (const [name, node] of own) {
+    it(`${name} keeps all five paragraphs`, () => {
+      expect(render(node)).toContain("Five, the last one.");
     });
   }
 });
 
 describe("one line of content still reads as the component it is", () => {
-  it("LessonHook without an eyebrow keeps the display treatment", () => {
+  it("LessonHook renders its statement as a lede, with no eyebrow", () => {
     const markup = render(h(LessonHook, { children: "A single photon goes through both slits." }));
     expect(markup).toContain("A single photon goes through both slits.");
-    expect(markup).toContain("font-display");
+    expect(markup).not.toContain("font-display");
   });
 
   it("ChallengePrompt with no children renders the prompt and no empty hint box", () => {
@@ -129,21 +130,30 @@ describe("DerivationSteps numbering", () => {
   const step = (key: string, body: string) =>
     h(DerivationStep, { key, annotation: `Why ${key}.`, children: body });
 
-  it("numbers steps from position, 1..n", () => {
+  // The numbers are drawn by a CSS counter, so that they run through the whole
+  // lesson. The markup says which lines take one.
+  const numbers = (markup: string) => markup.match(/class="dv-n"/g)?.length ?? 0;
+
+  it("gives every step a number", () => {
     const markup = render(
       h(DerivationSteps, {
         children: [step("a", "line one"), step("b", "line two"), step("c", "line three")],
       })
     );
-    expect(markup).toContain(">1<");
-    expect(markup).toContain(">2<");
-    expect(markup).toContain(">3<");
-    expect(markup).not.toContain(">4<");
+    expect(numbers(markup)).toBe(3);
   });
 
-  it("a single step is still step 1, not an unnumbered slab", () => {
+  it("counts through the lesson, not from 1 in each derivation", () => {
+    const css = readFileSync(path.resolve(import.meta.dirname, "../../../app/globals.css"), "utf8");
+    expect(css).toMatch(/\.prose:has\(\.dv\)::before \{[^}]*counter-reset: dv-step;/);
+    expect(css).toMatch(/\.dv-n \{\s*counter-increment: dv-step;/);
+    // A size container on the list itself would restart the count in each one.
+    expect(css).not.toMatch(/\.dv \{[^}]*container-type/);
+  });
+
+  it("a single step is still numbered, not an unnumbered slab", () => {
     const markup = render(h(DerivationSteps, { children: step("only", "the whole derivation") }));
-    expect(markup).toContain(">1<");
+    expect(numbers(markup)).toBe(1);
     expect(markup).toContain("the whole derivation");
   });
 
@@ -154,23 +164,31 @@ describe("DerivationSteps numbering", () => {
 
   it("annotates each step for assistive tech", () => {
     const markup = render(h(DerivationSteps, { children: step("a", "x") }));
-    expect(markup).toContain("Why this step is legal:");
+    expect(markup).toContain("Reason: ");
+  });
+
+  it("typesets the math in a reason", () => {
+    const markup = render(
+      h(DerivationSteps, {
+        children: h(DerivationStep, { key: "a", annotation: "Apply $U_1$ to $|\\psi\\rangle$.", children: "x" }),
+      })
+    );
+    expect(markup).toContain("<math");
+    expect(markup).not.toContain("$");
   });
 
   it("a step with no annotation renders no empty gloss paragraph", () => {
     const markup = render(h(DerivationSteps, { children: h(DerivationStep, { key: "a", children: "bare" }) }));
     expect(markup).toContain("bare");
-    expect(markup).not.toContain("Why this step is legal:");
+    expect(markup).not.toContain("Reason: ");
   });
 
   /**
    * The regression this block exists for. MDX hands a stray `<p>` to this
    * component whenever an author writes a line of prose between two steps.
-   * `stepNumber` used to be cloned onto whatever element sat there, so the
-   * paragraph absorbed a number, React warned about an unrecognised DOM
-   * attribute, and the visible badges skipped: 1, then 3.
+   * A stray block must not take a number, or the count skips one.
    */
-  it("does not number, or leak stepNumber onto, a stray block between steps", () => {
+  it("does not number a stray block between steps", () => {
     const markup = render(
       h(DerivationSteps, {
         children: [
@@ -180,11 +198,7 @@ describe("DerivationSteps numbering", () => {
         ],
       })
     );
-    expect(markup).not.toMatch(/stepnumber/i);
-    // Two real steps, numbered 1 and 2 — not 1 and 3.
-    expect(markup).toContain(">1<");
-    expect(markup).toContain(">2<");
-    expect(markup).not.toContain(">3<");
+    expect(numbers(markup)).toBe(2);
     // And the stray prose is kept, in place, rather than silently dropped.
     expect(markup).toContain("An aside the author dropped in.");
     expect(markup.indexOf("first")).toBeLessThan(markup.indexOf("An aside"));
@@ -218,17 +232,5 @@ describe("mdx boxes at their empty and full extremes", () => {
         .replace(/Self-adjoint operator|Stone&#x27;s theorem|Stone's theorem/g, "")
         .replace(/Definition|Theorem/g, "");
     expect(strip(def)).not.toEqual(strip(thm));
-  });
-
-  it("ScrollableFigure is always focusable and always named", () => {
-    const markup = render(
-      h(ScrollableFigure, {
-        label: "Quantum Fourier transform circuit for three qubits",
-        children: "svg",
-      })
-    );
-    expect(markup).toContain('tabindex="0"');
-    expect(markup).toContain('role="group"');
-    expect(markup).toContain('aria-label="Quantum Fourier transform circuit for three qubits"');
   });
 });

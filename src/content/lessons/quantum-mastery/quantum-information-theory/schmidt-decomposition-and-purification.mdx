@@ -1,13 +1,13 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { QuantumStateDisplay } from "@/components/quantum/QuantumStateDisplay";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { StateVector } from "@/lib/quantum/state";
 import { pureStateDensityMatrix, eigenvaluesHermitian2x2, vonNeumannEntropy } from "@/lib/quantum/densityMatrix";
 import { reducedDensityMatrixQubit0, reducedDensityMatrixQubit1 } from "@/lib/quantum/partialTrace";
-import { VectorDiagram } from "@/components/visualizations/VectorDiagram";
+import { SchmidtBases, SchmidtBlochArrows } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification"
@@ -16,12 +16,12 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Schmidt Decomposition and Purification",
   description:
-    "The fact Entanglement Entropy for Pure Bipartite States quietly assumed, that a pure bipartite state's two reduced density matrices always share the same nonzero eigenvalues, proved from scratch via singular value decomposition, with purification following as an immediate corollary.",
+    "Why the two halves of a pure state share the same nonzero eigenvalues, proved with the singular value decomposition.",
   course: "quantum-information-theory",
   module: "schmidt-decomposition-and-purification",
   order: 1,
   difficulty: "master",
-  estimatedMinutes: 30,
+  estimatedMinutes: 40,
   prerequisites: [
     "quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states",
     "quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states",
@@ -34,7 +34,7 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mastery/quantum-information-theory/trace-distance-and-fidelity",
-      note: "That lesson is where the purifications built here start doing work: Uhlmann's theorem characterises fidelity as a maximum of overlaps over all purifications of two states, so the 'every purification differs from every other by a unitary on B' freedom proved here is precisely the set that maximisation ranges over. Without that classification the maximum would be over an unspecified collection.",
+      note: "Uhlmann's theorem there defines fidelity as a maximum of overlaps over all purifications of two states. The result proved here, that any two purifications differ by a unitary on B, says which set that maximum ranges over.",
     },
   ],
 };
@@ -104,82 +104,40 @@ export const computeSchmidtBasis = (aa, bb, cc, dd) => {
 }
 
 export const productPreset = computeSchmidtBasis(1, 0, 0, 0);
-export const bellPreset = computeSchmidtBasis(1 / Math.sqrt(2), 0, 0, 1 / Math.sqrt(2));
 export const workedPreset = { lambda1, lambda2, u1, u2, w1, w2 };
 
-export const computationalBasisVectors = [
-  { basisLabel: "|0⟩", x: 1, y: 0 },
-  { basisLabel: "|1⟩", x: 0, y: 1 },
-];
-
-export const coincidesWithBasisVector = (v) =>
-  computationalBasisVectors.find(
-    (basis) => Math.abs(v[0] - basis.x) < 1e-6 && Math.abs(v[1] - basis.y) < 1e-6
-  );
-
-export const panelVectors = (v1, v1Label, v2, v2Label) => {
-  const v1Match = coincidesWithBasisVector(v1);
-  const v2Match = coincidesWithBasisVector(v2);
-  const referenceAxes = computationalBasisVectors
-    .filter((basis) => basis !== v1Match && basis !== v2Match)
-    .map((basis) => ({ label: basis.basisLabel, x: basis.x, y: basis.y, color: "muted", dashed: true }));
-  return [
-    ...referenceAxes,
-    {
-      label: v1Match ? `${v1Label} = ${v1Match.basisLabel}` : v1Label,
-      x: v1[0],
-      y: v1[1],
-      color: "brand",
-    },
-    {
-      label: v2Match ? `${v2Label} = ${v2Match.basisLabel}` : v2Label,
-      x: v2[0],
-      y: v2[1],
-      color: "accent",
-    },
-  ];
-};
-
-<LessonHook eyebrow="What this lesson finally proves">
-  A pure bipartite state's two reduced density matrices always share the
-  same nonzero eigenvalues, a fact the earlier course asserted without
-  proof.
-  Here it falls out, in three lines, of nothing more than the singular
-  value decomposition.
+<LessonHook>
+  Take the two-qubit state
+  $0.6|00\rangle+0.3|01\rangle+0.2|10\rangle+d|11\rangle$ with
+  $d\approx0.714$. Trace out either qubit and you get a $2\times2$ density
+  matrix. The two matrices are different, yet both have the eigenvalues
+  $0.838$ and $0.162$.
 </LessonHook>
 
-## One Theorem Under the Whole Entanglement Story
+## What is the Schmidt decomposition for?
 
-Entanglement Entropy for Pure Bipartite States built its entire theory
-on one claimed fact, stated but never proved: for a pure bipartite state
+The match is no accident. For any pure bipartite state
 $|\psi\rangle_{AB}$, the reduced states $\rho_A=\text{Tr}_B(|\psi\rangle\langle\psi|)$
-and $\rho_B=\text{Tr}_A(|\psi\rangle\langle\psi|)$ always share the same
-nonzero eigenvalues, "a standard fact of the Schmidt decomposition." This
-lesson supplies that missing proof, delivering something stronger than
-the eigenvalue-matching fact alone: a constructive theorem that writes
-*any* bipartite pure state in an exceptionally simple canonical form,
-with purification (turning any mixed state into the reduced state of a
-pure state on a bigger system) following as an almost-free corollary.
+and $\rho_B=\text{Tr}_A(|\psi\rangle\langle\psi|)$ share the same nonzero
+eigenvalues. Entanglement Entropy for Pure Bipartite States built its
+theory on this, citing it as "a standard fact of the Schmidt decomposition"
+without proof. The proof gives more than equal eigenvalues. It writes *any*
+bipartite pure state in a very simple form, and purification (turning any
+mixed state into the reduced state of a pure state on a bigger system)
+follows almost for free. The decomposition is named for Erhard Schmidt,
+whose 1907 work on integral equations contains the singular-value expansion
+of an integral kernel, the ancestor of the singular value decomposition
+used in the proof.
 
 <ResearchConnection
   title="Entangled Quantum Systems and the Schmidt Decomposition"
   source="A. Ekert and P. L. Knight, Am. J. Phys. 63(5), 415–423 (1995)"
   url="https://doi.org/10.1119/1.17904"
 >
-  A modern, physics-oriented derivation along the same lines as this
-  lesson's.
+  A modern, physics-oriented derivation along the same lines.
 </ResearchConnection>
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/1/16/Erhard_Schmidt.jpg"
-  alt="Portrait photograph of German mathematician Erhard Schmidt"
-  caption="Erhard Schmidt (1876-1959), whose 1907 work on integral equations and orthonormalization gives this lesson its name: the singular value decomposition used here to prove the Schmidt decomposition theorem traces directly back to his development of what is now called the Gram-Schmidt process."
-  credit="Konrad Jacobs / Oberwolfach Photo Collection, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Erhard_Schmidt.jpg"
-  license="CC BY-SA 2.0 DE"
-/>
-
-## The Theorem, via Singular Value Decomposition
+## The theorem, via singular value decomposition
 
 ### Setup: the amplitude matrix
 
@@ -190,12 +148,13 @@ $$
 |\psi\rangle_{AB} = \sum_{i=0}^{d_A-1}\sum_{j=0}^{d_B-1} M_{ij}\,|i\rangle_A|j\rangle_B
 $$
 
+
 for some $d_A\times d_B$ complex matrix $M$, by reading off the
-coefficient of each $|i\rangle_A|j\rangle_B$ basis term. This is nothing
-new: `testSeparability` already builds this matrix for the
-2-qubit case ($M=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ for
-$|\psi\rangle=a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$) to test
-separability via $\det M$. Normalization of $|\psi\rangle$ is exactly the
+coefficient of each $|i\rangle_A|j\rangle_B$ basis term. For two qubits, the
+determinant test for separability already builds this matrix
+($M=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ for
+$|\psi\rangle=a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$) and reads
+separability off $\det M$. Normalization of $|\psi\rangle$ is the
 statement $\sum_{ij}|M_{ij}|^2=1$, i.e. $\text{Tr}(M^\dagger M)=1$.
 
 ### Substituting the SVD into the state
@@ -208,20 +167,22 @@ elsewhere. This is a standard linear-algebra fact (proved by
 diagonalizing the Hermitian, positive-semidefinite matrix $M^\dagger M$
 to get $V$ and the $\sigma_i^2$, then defining $U$'s columns from
 $Mv_i/\sigma_i$ for $\sigma_i\neq0$, extended to a full orthonormal basis
-otherwise); it is assumed here as prior linear algebra, the same
-way this course's corpus assumes the spectral theorem for Hermitian
-matrices without re-proving it in every lesson that uses it.
+otherwise). We take it as known linear algebra, like the spectral theorem
+for Hermitian matrices.
 
 Substituting $M=U\Sigma V^\dagger$ into $|\psi\rangle_{AB}=\sum_{ij}M_{ij}|i\rangle_A|j\rangle_B$
 gives the Schmidt decomposition in two steps:
 
 <DerivationSteps>
-  <DerivationStep annotation="Expand the sum, using that Σ is diagonal (σ_k on the k-th entry, zero elsewhere) to collapse the double sum over i,j into a single sum over k.">
+  <DerivationStep annotation="Expand the sum, using that $\Sigma$ is diagonal ($\sigma_k$ on the $k$-th entry, zero elsewhere) to collapse the double sum over $i,j$ into a single sum over $k$.">
     $$
-    |\psi\rangle_{AB} = \sum_{i,j,k} U_{ik}\,\sigma_k\,\delta_{k\ell}\,\overline{V_{j\ell}}\,|i\rangle_A|j\rangle_B = \sum_k \sigma_k\left(\sum_i U_{ik}|i\rangle_A\right)\left(\sum_j \overline{V_{jk}}|j\rangle_B\right)
+    \begin{aligned}
+|\psi\rangle_{AB} &= \sum_{i,j,k} U_{ik}\,\sigma_k\,\overline{V_{jk}}\,|i\rangle_A|j\rangle_B \\
+&= \sum_k \sigma_k\left(\sum_i U_{ik}|i\rangle_A\right)\left(\sum_j \overline{V_{jk}}|j\rangle_B\right)
+\end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Define |u_k⟩_A as the k-th column of U and |w_k⟩_B as the k-th column of V, complex-conjugated. Because U and V are unitary, their columns are each orthonormal sets, so {|u_k⟩_A} and {|w_k⟩_B} are orthonormal bases in their own right (extended if d_A ≠ d_B).">
+  <DerivationStep annotation="Define $|u_k\rangle_A$ as the $k$-th column of $U$ and $|w_k\rangle_B$ as the $k$-th column of $V$, complex-conjugated. Because $U$ and $V$ are unitary, their columns are each orthonormal sets, so $\{|u_k\rangle_A\}$ and $\{|w_k\rangle_B\}$ are orthonormal bases in their own right (extended if the two dimensions differ).">
     $$
     |u_k\rangle_A \equiv \sum_i U_{ik}|i\rangle_A, \qquad |w_k\rangle_B \equiv \sum_j \overline{V_{jk}}|j\rangle_B
     $$
@@ -231,15 +192,22 @@ gives the Schmidt decomposition in two steps:
 This gives the **Schmidt decomposition**:
 
 <TheoremBox title="Schmidt decomposition" provenance="derived">
+<TheoremNote>
 
 **Hypotheses.** $|\psi\rangle_{AB}$ is a normalized **pure** state on a
 tensor product $\mathcal H_A\otimes\mathcal H_B$ of finite dimensions
 $d_A,d_B$. Nothing else: no assumption of symmetry, of equal dimensions,
 or of real amplitudes. Purity is the one hypothesis that cannot be
-relaxed, since a mixed $\rho_{AB}$ has no such two-term-per-index form.
+relaxed, since a general mixed $\rho_{AB}$ has no such single-index form.
+
+</TheoremNote>
 
 $$
-\boxed{|\psi\rangle_{AB} = \sum_{k=0}^{r-1} \sqrt{\lambda_k}\,|u_k\rangle_A\,|w_k\rangle_B}, \qquad \lambda_k \equiv \sigma_k^2 \geq 0,\quad \sum_k\lambda_k=1
+\boxed{|\psi\rangle_{AB} = \sum_{k=0}^{r-1} \sqrt{\lambda_k}\,|u_k\rangle_A\,|w_k\rangle_B}
+$$
+
+$$
+\lambda_k \equiv \sigma_k^2 \geq 0, \qquad \sum_k\lambda_k=1
 $$
 
 where $r=\text{rank}(M)\leq\min(d_A,d_B)$ is the **Schmidt rank** and
@@ -247,8 +215,7 @@ $\lambda_k$ are the **Schmidt coefficients**.
 
 </TheoremBox>
 
-The finiteness assumption is the kind that usually goes unstated, and
-here it can be lifted, though not for free. If $\mathcal H_A$ and
+The finite dimensions can be dropped, at a cost. If $\mathcal H_A$ and
 $\mathcal H_B$ are separable but infinite-dimensional (two modes of a
 field, say), normalization still forces
 $\sum_{ij}|M_{ij}|^2=\|M\|_{\text{HS}}^2=1$, so $M$ is a Hilbert–Schmidt
@@ -259,119 +226,130 @@ the SVD with a *countable* set of singular values $\sigma_0\geq\sigma_1
 allowed and the sum converging in norm. What does not survive is
 $r\leq\min(d_A,d_B)$ as a useful bound, and neither does the guarantee
 that the entanglement entropy $-\sum_k\lambda_k\log\lambda_k$ is finite:
-a $\lambda_k$ sequence can be summable while its entropy diverges.
-Infinite Schmidt rank with infinite entropy is a real possibility here,
-and it is invisible from the finite-dimensional case.
+a $\lambda_k$ sequence can be summable while its entropy diverges. So a
+state can have infinite Schmidt rank and infinite entropy, which no
+finite-dimensional example shows.
 
-This is a markedly
-different, far more restrictive statement than a generic bipartite
-expansion: an arbitrary state needs $d_Ad_B$ independent amplitudes, but
-this form needs only $r\leq\min(d_A,d_B)$ of them, because the *same*
-index $k$ appears on both sides: no cross terms $|u_j\rangle_A|w_k\rangle_B$
-with $j\neq k$ survive.
+Compare this with a generic bipartite expansion. An arbitrary state needs
+$d_Ad_B$ independent amplitudes, but this form needs only
+$r\leq\min(d_A,d_B)$ of them, because the *same* index $k$ appears on both
+sides and no cross terms $|u_j\rangle_A|w_k\rangle_B$ with $j\neq k$
+survive. The rest of the state's information sits in the choice of the two
+bases, which depend on the state.
 
 ### Why the two reduced states share eigenvalues
 
-This is now immediate, not asserted. Compute $\rho_A=\text{Tr}_B(|\psi\rangle\langle\psi|)$
-directly from the boxed form: cross terms $|u_j\rangle_A\langle u_k|\otimes\langle w_k|w_j\rangle$
+Compute $\rho_A=\text{Tr}_B(|\psi\rangle\langle\psi|)$ directly from the
+boxed form. The cross terms $|u_j\rangle_A\langle u_k|\otimes\langle w_k|w_j\rangle$
 survive the partial trace only when $j=k$ (orthonormality of $\{|w_k\rangle\}$
 kills the rest), leaving
 
 <EquationReveal
   terms={[
-    { id: "rhoA", symbol: "ρ_A", gloss: "The reduced state of subsystem A, what's left of |ψ⟩ after tracing out B." },
-    { id: "rhoB", symbol: "ρ_B", gloss: "The reduced state of subsystem B, what's left of |ψ⟩ after tracing out A." },
-    { id: "lambda", symbol: "λ_k", gloss: "The Schmidt coefficients, which are the same set for both ρ_A and ρ_B." },
-    { id: "uk", symbol: "|u_k⟩⟨u_k|", gloss: "A's Schmidt basis, in which ρ_A is automatically diagonal." },
-    { id: "wk", symbol: "|w_k⟩⟨w_k|", gloss: "B's Schmidt basis, in which ρ_B is automatically diagonal." },
+    { id: "rhoA", symbol: "$\\rho_A$", gloss: "the reduced state of subsystem A, what's left of $|\\psi\\rangle$ after tracing out $B$," },
+    { id: "rhoB", symbol: "$\\rho_B$", gloss: "the reduced state of subsystem B, what's left of $|\\psi\\rangle$ after tracing out $A$," },
+    { id: "lambda", symbol: "$\\lambda_k$", gloss: "the Schmidt coefficients, which are the same set for both $\\rho_A$ and $\\rho_B$," },
+    { id: "uk", symbol: "$|u_k\\rangle\\langle u_k|$", gloss: "A's Schmidt basis, in which $\\rho_A$ is automatically diagonal," },
+    { id: "wk", symbol: "$|w_k\\rangle\\langle w_k|$", gloss: "B's Schmidt basis, in which $\\rho_B$ is automatically diagonal." },
   ]}
 >
 
 $$
-\rho_A = \sum_k \lambda_k\,|u_k\rangle\langle u_k|_A, \qquad \rho_B = \sum_k \lambda_k\,|w_k\rangle\langle w_k|_B
+\begin{aligned}
+\rho_A &= \sum_k \lambda_k\,|u_k\rangle\langle u_k|_A \\
+\rho_B &= \sum_k \lambda_k\,|w_k\rangle\langle w_k|_B
+\end{aligned}
 $$
 
 </EquationReveal>
 
-Both are already diagonal in their own Schmidt basis, with the **identical**
-set of eigenvalues $\{\lambda_k\}$: this is the fact
-Entanglement Entropy for Pure Bipartite States needed and cited without
-proof. It's now a two-line consequence of the boxed decomposition, not a
-separate claim requiring separate machinery. In particular
-$S(\rho_A)=S(\rho_B)$ follows immediately, since von Neumann entropy
-depends only on the eigenvalue spectrum.
+Each is diagonal in its own Schmidt basis, and both have the **same**
+set of eigenvalues $\{\lambda_k\}$. That is the fact the entanglement
+entropy lesson cited. It also gives $S(\rho_A)=S(\rho_B)$, since von Neumann
+entropy depends only on the eigenvalue spectrum.
 
-### The 2-qubit case: reusing this platform's own eigensolver
+On the Bloch ball this says that the two reduced states can point in
+different directions, but their Bloch vectors have the same length, because
+for a qubit that length is $\lambda_1-\lambda_2$. Here they are for the
+two-qubit state worked out below, whose $\rho_A$ and $\rho_B$ you will
+compute:
 
-For $d_A=d_B=2$, the SVD above specializes to something this platform's
-engine already computes end to end. $M^\dagger M$ (used to build $V$ and
-the $\sigma_k^2$) is exactly $2\times2$ and Hermitian, and one checks
-directly that $\rho_A=MM^\dagger$ has the *same* eigenvalues $\lambda_k=\sigma_k^2$
+<SchmidtBlochArrows
+  a={{ x: 2 * rhoA.get(0, 1).re, z: rhoA.get(0, 0).re - rhoA.get(1, 1).re }}
+  b={{ x: 2 * rhoB.get(0, 1).re, z: rhoB.get(0, 0).re - rhoB.get(1, 1).re }}
+/>
+
+### The 2-qubit case: a closed-form eigenvalue computation
+
+For two qubits there is a closed form. $M^\dagger M$ (used to build $V$ and
+the $\sigma_k^2$) is $2\times2$ and Hermitian, and one checks directly that
+$\rho_A=MM^\dagger$ has the *same* eigenvalues $\lambda_k=\sigma_k^2$
 as $M^\dagger M$ (a standard fact about $AA^\dagger$ vs $A^\dagger A$).
-So the Schmidt coefficients for a 2-qubit state are exactly what
-`eigenvaluesHermitian2x2(reducedDensityMatrixQubit0(rho))` already
-returns; no new numerical machinery is needed at this platform's scale,
-only the proof of *why* that routine's output deserves the name "Schmidt
-coefficients."
+So the Schmidt coefficients of a 2-qubit state are the eigenvalues of the
+$2\times2$ reduced matrix $\rho_A$, which have a closed form. Nothing new has
+to be computed for two qubits; what the theorem adds is the reason those
+eigenvalues are the Schmidt coefficients.
 
-<MatrixGrid matrix={M} label="M (amplitude matrix)" ariaLabel="The 2x2 amplitude matrix M for the worked-example state" />
+<MatrixGrid matrix={M} basis={{ rows: ["$|0\\rangle$", "$|1\\rangle$"], cols: ["$|0\\rangle$", "$|1\\rangle$"] }} label="$M$ (amplitude matrix)" ariaLabel="The 2x2 amplitude matrix M for the worked-example state" />
 
-<MatrixGrid matrix={rhoA} label="rho_A = M M-dagger" compareTo={rhoB} compareLabel="rho_B = M-transpose M-conjugate" ariaLabel="Reduced density matrices rho_A and rho_B for the worked-example state, computed via partial trace. Read entry by entry the two matrices are different: rho_A has diagonal 0.45 and 0.55 with off-diagonal 0.334243, while rho_B has diagonal 0.4 and 0.6 with off-diagonal 0.322829. They nonetheless share a trace of 1 and a determinant of 0.135782, hence the identical eigenvalue pair the theorem predicts" />
+<MatrixGrid matrix={rhoA} basis={["0", "1"]} label="$\rho_A = MM^\dagger$" compareTo={rhoB} compareLabel="$\rho_B = M^T M^*$" ariaLabel="Reduced density matrices ρᴬ and ρᴮ for the worked-example state, computed via partial trace. Read entry by entry the two matrices are different: ρᴬ has diagonal 0.45 and 0.55 with off-diagonal 0.334243, while ρᴮ has diagonal 0.4 and 0.6 with off-diagonal 0.322829. They nonetheless share a trace of 1 and a determinant of 0.135782, hence the identical eigenvalue pair the theorem predicts" />
 
-The pair above is the theorem's claim in visible form, and the point is
-that the two matrices are *not* equal. Entry by entry they differ:
-$\rho_A$ carries diagonal $(0.45,0.55)$ and off-diagonal $0.334243$,
-$\rho_B$ carries $(0.4,0.6)$ and $0.322829$. Both have trace $1$, and
-both have determinant $0.135782$, so both have the same characteristic
-polynomial and therefore the same eigenvalues. Sameness of spectrum
-without sameness of matrix is exactly what "share the same nonzero
-eigenvalues" asserts, and it is why $S(\rho_A)=S(\rho_B)$ can hold
-between two states that are not the same state.
+The two matrices are *not* equal. $\rho_A$ has diagonal $(0.45,0.55)$ and
+off-diagonal $0.334243$, while $\rho_B$ has $(0.4,0.6)$ and $0.322829$.
+Both have trace $1$ and both have determinant $0.135782$, so they have the
+same characteristic polynomial and therefore the same eigenvalues. Same
+spectrum with different matrices is what "share the same nonzero
+eigenvalues" means, and it is why $S(\rho_A)=S(\rho_B)$ can hold between
+two states that are not the same state.
 
-## A Two-Qubit State, Decomposed and Purified
+## Worked example: decomposing a two-qubit state
 
-**Take $|\psi\rangle=0.6|00\rangle+0.3|01\rangle+0.2|10\rangle+d|11\rangle$
-with $d=\sqrt{1-0.6^2-0.3^2-0.2^2}\approx0.714143$ (chosen to normalize).
-Find its Schmidt decomposition explicitly.**
+Return to $|\psi\rangle=0.6|00\rangle+0.3|01\rangle+0.2|10\rangle+d|11\rangle$,
+where $d=\sqrt{1-0.6^2-0.3^2-0.2^2}\approx0.714143$ normalizes it.
 
-<QuantumStateDisplay state={psi} label="The worked-example state |ψ⟩" />
+<QuantumStateDisplay state={psi} label="The worked-example state" />
 
-$\rho_A=MM^\dagger$, computed by `reducedDensityMatrixQubit0`, comes out
+$\rho_A=MM^\dagger$ comes out
 to $\begin{pmatrix}0.45&0.334243\\0.334243&0.55\end{pmatrix}$ (shown
-above). Its eigenvalues, via `eigenvaluesHermitian2x2` (the platform's
-own closed-form $2\times2$ solver, the same tool
-"Entanglement Entropy for Pure Bipartite States" already trusted for the
-same matrix, now justified as actually computing Schmidt coefficients):
+above). Its eigenvalues are the Schmidt coefficients, from the closed-form
+$2\times2$ formula that Entanglement Entropy for Pure Bipartite States used
+on the same matrix:
 
 $$
-\lambda_1 \approx 0.837962, \qquad \lambda_2 \approx 0.162038, \qquad \lambda_1+\lambda_2=1
+\begin{gathered}
+\lambda_1 \approx 0.837962, \qquad \lambda_2 \approx 0.162038 \\
+\lambda_1+\lambda_2=1
+\end{gathered}
 $$
 
 The corresponding (real, in this example) eigenvectors are
 $|u_1\rangle_A\approx(0.652708,\ 0.757610)$ and
 $|u_2\rangle_A\approx(0.757610,\ -0.652708)$. The $B$-side vectors come
 from $M^\top u_k=\sqrt{\lambda_k}\,w_k$ (not $Mu_k$, a common
-sign/transpose slip, flagged below), giving
+sign or transpose slip), giving
 $|w_1\rangle_B\approx(0.593342,\ 0.804951)$ and
 $|w_2\rangle_B\approx(0.804951,\ -0.593342)$. Direct substitution back
 into $\sqrt{\lambda_1}|u_1\rangle|w_1\rangle+\sqrt{\lambda_2}|u_2\rangle|w_2\rangle$
 reproduces $(a,b,c,d)=(0.6,0.3,0.2,0.714143)$ to all six digits shown.
 The entanglement entropy is
 $S(\rho_A)=-\lambda_1\log_2\lambda_1-\lambda_2\log_2\lambda_2\approx0.639163$
-bits, matching `vonNeumannEntropy(rhoA)` exactly, and consistent with the
-earlier lesson's formula for the special case $b=c=0$ (there, $M$ is
-already diagonal, so $u_k,w_k$ are trivially the computational basis
-vectors and $\lambda_k=\cos^2\theta,\sin^2\theta$).
+bits, the von Neumann entropy of $\rho_A$. In the special case $b=c=0$,
+$M$ is already diagonal, $u_k,w_k$ are the computational basis vectors and
+$\lambda_k=\cos^2\theta,\sin^2\theta$, which is the formula in Entanglement
+Entropy for Pure Bipartite States.
 
 ### Purification: the direct corollary
 
 <TheoremBox title="Purification" provenance="derived">
+<TheoremNote>
 
 **Hypotheses.** $\rho_A$ is a density operator on $\mathcal H_A$:
 positive semidefinite with $\text{Tr}\,\rho_A=1$. The auxiliary system
 must satisfy $\dim\mathcal H_B\geq\text{rank}\,\rho_A$, and that bound is
 tight, since the construction below needs one orthonormal $|w_k\rangle_B$
 per nonzero eigenvalue. A qubit cannot purify a full-rank qutrit state.
+
+</TheoremNote>
 
 Every such $\rho_A$ is the reduced state
 of some pure state $|\psi\rangle_{AB}$ on the larger system $AB$, a
@@ -382,12 +360,12 @@ of some pure state $|\psi\rangle_{AB}$ on the larger system $AB$, a
 **Proof.**
 
 <DerivationSteps>
-  <DerivationStep annotation="Diagonalize ρ_A via the spectral theorem, already used throughout this platform.">
+  <DerivationStep annotation="Diagonalize $\rho_A$ via the spectral theorem, used throughout the course.">
     $$
     \rho_A=\sum_k\lambda_k|u_k\rangle\langle u_k|_A
     $$
   </DerivationStep>
-  <DerivationStep annotation="Introduce an auxiliary system B of dimension at least as large as the number of nonzero λ_k, pick any orthonormal set {|w_k⟩_B} in it, and define |ψ⟩_AB from the same coefficients and A-side vectors.">
+  <DerivationStep annotation="Introduce an auxiliary system $B$ of dimension at least as large as the number of nonzero $\lambda_k$, pick any orthonormal set $\{|w_k\rangle_B\}$ in it, and define $|\psi\rangle_{AB}$ from the same coefficients and $A$-side vectors.">
     $$
     |\psi\rangle_{AB} \equiv \sum_k \sqrt{\lambda_k}\,|u_k\rangle_A|w_k\rangle_B
     $$
@@ -401,173 +379,88 @@ of some pure state $|\psi\rangle_{AB}$ on the larger system $AB$, a
 
 $\blacksquare$
 
-The worked example above **already demonstrated this**, just read in
-reverse: $\rho_A=\begin{pmatrix}0.45&0.334243\\0.334243&0.55\end{pmatrix}$
+You have already seen one, read in reverse. The worked
+$\rho_A=\begin{pmatrix}0.45&0.334243\\0.334243&0.55\end{pmatrix}$
 is a strictly mixed single-qubit state (purity $<1$, since neither
-eigenvalue is $0$ or $1$), and $|\psi\rangle_{AB}$ is a concrete,
-explicitly-verified pure state on two qubits whose partial trace over
-$B$ reproduces it exactly. Nothing further needs to be built:
-purification is not new machinery; it is the Schmidt decomposition
-theorem run in the direction "start from the eigenvalues, build the
-state" instead of "start from the state, find the eigenvalues."
+eigenvalue is $0$ or $1$), and $|\psi\rangle_{AB}$ is a pure state on two
+qubits whose partial trace over $B$ reproduces it. Purification is the
+Schmidt decomposition theorem run the other way: you start from the
+eigenvalues and build the state.
 
 **Purification is never unique.** Any orthonormal choice
 $\{|w_k\rangle_B\}$ works: replacing $|w_k\rangle_B$ with
 $W|w_k\rangle_B$ for *any* unitary $W$ acting only on $B$ leaves
 $\rho_A=\text{Tr}_B(|\psi\rangle\langle\psi|)$ completely unchanged (a
 unitary acting only on the traced-out system cannot affect what survives
-the trace). This freedom, every purification of $\rho_A$ differs from
-any other only by a unitary on the purifying system, is exactly the
-degree of freedom the next lesson's proof of Uhlmann's fidelity theorem
-optimizes over.
+the trace).
 
-## Schmidt Rank as the Honest Complexity Measure
+Conversely, take any purification $|\phi\rangle_{AB}$
+of $\rho_A$ on the same $B$ and group it by the eigenvectors of $\rho_A$,
+$|\phi\rangle=\sum_k|u_k\rangle_A|\beta_k\rangle_B$. Its partial trace is
+$\sum_{jk}\langle\beta_k|\beta_j\rangle\,|u_j\rangle\langle u_k|$, and
+matching that to $\rho_A$ forces
+$\langle\beta_k|\beta_j\rangle=\lambda_k\delta_{jk}$. So
+$|\beta_k\rangle=\sqrt{\lambda_k}\,|w'_k\rangle$ with the $|w'_k\rangle$
+orthonormal, and a unitary $W$ on $B$ carrying each $|w_k\rangle$ to
+$|w'_k\rangle$ gives $|\phi\rangle=(\mathbb 1\otimes W)|\psi\rangle$. So
+every purification of $\rho_A$ on $B$ differs from any other only by a
+unitary on $B$, and the proof of Uhlmann's fidelity theorem in
+[Trace Distance and Fidelity](/lessons/quantum-mastery/quantum-information-theory/trace-distance-and-fidelity) optimizes over that freedom.
+
+## Schmidt rank as a measure of complexity
 
 <InsightBlock>
-  The Schmidt rank is the honest measure of how complicated a bipartite
-  pure state is. A state with $d_Ad_B$ amplitudes and Schmidt rank 1 is a
-  product state wearing a disguise, and no amount of algebra on those
-  amplitudes will show that as clearly as one rotation does.
+  The Schmidt rank measures how complicated a bipartite pure state is. A
+  state of Schmidt rank 1 is a product state, however many of its $d_Ad_B$
+  amplitudes are nonzero, and one change of basis shows it more clearly than
+  any algebra on the amplitudes.
 </InsightBlock>
 
-The Schmidt decomposition says a bipartite pure state, however
-complicated its $d_Ad_B$ raw amplitudes look, is secretly built from at
-most $\min(d_A,d_B)$ perfectly correlated pairs of basis vectors: measure
-$A$ in the $\{|u_k\rangle\}$ basis, and $B$'s state collapses to the
-*matching* $|w_k\rangle$ with certainty, for every $k$. Purification says
-the reverse move is always available: any uncertainty a mixed state
-$\rho_A$ carries can always be reinterpreted as entanglement with some
-larger, currently-inaccessible system $B$; mixedness is never
-fundamentally different from "the rest of a pure state I can't see,"
-which is the physical content behind statements like "decoherence
-entangles a system with its environment" from Advanced Topics in Quantum
-Mechanics.
+So a bipartite pure state, however complicated its $d_Ad_B$ raw amplitudes
+look, is built from at most $\min(d_A,d_B)$ perfectly correlated pairs of
+basis vectors. Measure $A$ in the $\{|u_k\rangle\}$ basis, and $B$'s state
+collapses to the *matching* $|w_k\rangle$ with certainty, for every $k$.
+Purification says you can always go the other way: any uncertainty a mixed
+state $\rho_A$ carries can be reinterpreted as entanglement with some
+larger, currently inaccessible system $B$. Mixedness is never fundamentally
+different from "the rest of a pure state I can't see," which is what lies
+behind statements like "decoherence entangles a system with its
+environment" from Advanced Topics in Quantum Mechanics.
 
-The claim above is a statement about a *rotated* basis, not the
-computational one, so it is easy to nod along without seeing what the
-rotation looks like. The explorer below draws both reduced
-subsystems side by side: the fixed computational axes $\{|0\rangle,|1\rangle\}$
-in light gray, and the Schmidt vectors $|u_k\rangle_A$, $|w_k\rangle_B$
-as colored arrows, $u_1$/$w_1$ in one color and $u_2$/$w_2$ in the other,
-so the pairing this section claims (measure $A$ along $u_k$, $B$ collapses
-to the matching $w_k$) is something to look at, not just read.
+The pairing lives in a *rotated* basis, which is easy to nod along to
+without picturing. In the worked example the Schmidt vectors sit well away
+from $|0\rangle$ and $|1\rangle$, so "measure $A$ along $u_k$" is not the
+same instruction as "measure $A$ in the computational basis." A product state
+$|00\rangle$ needs no rotation at all. Before you look at the Bell pair:
 
 <PredictBeforeReveal
-  question="The Bell state's two Schmidt coefficients come out exactly equal (lambda1 = lambda2 = 0.5). Given that, are its Schmidt vectors u1, u2 pinned to one specific basis, the same way the worked example's unequal coefficients pin down a specific rotation?"
+  question="The Bell state's two Schmidt coefficients come out exactly equal ($\lambda_1=\lambda_2=0.5$). Given that, are its Schmidt vectors $u_1$, $u_2$ pinned to one specific basis, the same way the worked example's unequal coefficients pin down a specific rotation?"
   options={[
-    { label: "Yes, every pure state has one and only one Schmidt basis", value: "unique" },
-    { label: "No, since with equal coefficients any orthonormal basis works equally well", value: "not-unique" },
+    { label: "Yes, they are fixed to one basis", value: "unique" },
+    { label: "No, other bases work just as well", value: "not-unique" },
   ]}
   correctValue="not-unique"
-  explanation="Equal Schmidt coefficients mean rho_A is proportional to the identity, and every orthonormal basis diagonalizes the identity equally well. There is no preferred direction to find. This is the ordinary non-uniqueness of degenerate eigenvectors, and it is why the Bell-state panel below looks unrotated: the computational basis is just as valid a Schmidt basis as any other for this particular state, not because the state is somehow less entangled."
+  explanation="Equal Schmidt coefficients mean $\rho_{A}$ is proportional to the identity, and every orthonormal basis diagonalizes the identity equally well. There is no preferred direction to find. This is the ordinary non-uniqueness of degenerate eigenvectors, and it is why you can turn the Bell pair's Schmidt vectors to any angle in the figure below, as long as $A$ and B turn together. The state is not any less entangled for it."
 />
 
-<div className="not-prose space-y-6 rounded-panel border border-border bg-surface-muted/40 p-4">
+<SchmidtBases product={productPreset} worked={workedPreset} />
 
-<div>
-<div className="mb-3 text-sm text-muted-foreground">
-Product state |0⟩|0⟩, Schmidt rank 1: $\lambda_1$ = {productPreset.lambda1.toFixed(3)}, $\lambda_2$ = {productPreset.lambda2.toFixed(3)}.
-A product state carries no entanglement to rotate the bases away from
-the computational one, so $u_1,u_2$ and $w_1,w_2$ land exactly on
-$|0\rangle,|1\rangle$: no rotation at all.
-</div>
-<div className="flex flex-wrap gap-4">
-<div>
-<p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subsystem A</p>
-<VectorDiagram
-  vectors={panelVectors(productPreset.u1, "u1", productPreset.u2, "u2")}
-  ariaLabel="Subsystem A's Schmidt vectors u1 and u2 for the product state with both qubits in state zero, landing exactly on the computational basis vectors, state zero and state one, with no rotation"
-  showGrid={false}
-/>
-</div>
-<div>
-<p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subsystem B</p>
-<VectorDiagram
-  vectors={panelVectors(productPreset.w1, "w1", productPreset.w2, "w2")}
-  ariaLabel="Subsystem B's Schmidt vectors w1 and w2 for the product state with both qubits in state zero, landing exactly on the computational basis vectors, state zero and state one, with no rotation"
-  showGrid={false}
-/>
-</div>
-</div>
-</div>
+## Common mistakes
 
-<div>
-<div className="mb-3 text-sm text-muted-foreground">
-Maximally entangled: $\lambda_1$ = {bellPreset.lambda1.toFixed(3)},
-$\lambda_2$ = {bellPreset.lambda2.toFixed(3)}, exactly equal. Because the two
-Schmidt coefficients are degenerate, $\rho_A$ is proportional to the
-identity and *any* orthonormal basis is a valid Schmidt basis (see
-the cautions below). The computational basis shown here works as
-well as any other, so this panel looks axis-aligned even though the
-state is more entangled than the worked example.
-</div>
-<div className="flex flex-wrap gap-4">
-<div>
-<p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subsystem A</p>
-<VectorDiagram
-  vectors={panelVectors(bellPreset.u1, "u1", bellPreset.u2, "u2")}
-  ariaLabel="Subsystem A's Schmidt vectors u1 and u2 for the Bell state, coinciding with the computational basis because the Schmidt coefficients are exactly degenerate"
-  showGrid={false}
-/>
-</div>
-<div>
-<p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subsystem B</p>
-<VectorDiagram
-  vectors={panelVectors(bellPreset.w1, "w1", bellPreset.w2, "w2")}
-  ariaLabel="Subsystem B's Schmidt vectors w1 and w2 for the Bell state, coinciding with the computational basis because the Schmidt coefficients are exactly degenerate"
-  showGrid={false}
-/>
-</div>
-</div>
-</div>
-
-<div>
-<div className="mb-3 text-sm text-muted-foreground">
-The lesson's own worked example: $\lambda_1$ = {workedPreset.lambda1.toFixed(3)},
-$\lambda_2$ = {workedPreset.lambda2.toFixed(3)}, clearly unequal. Here
-$u_1,u_2$ (A) and $w_1,w_2$ (B) are rotated well away from
-$|0\rangle,|1\rangle$. This is what "measure $A$ along $u_k$"
-means geometrically, and why it is not the same instruction as
-"measure $A$ in the computational basis."
-</div>
-<div className="flex flex-wrap gap-4">
-<div>
-<p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subsystem A</p>
-<VectorDiagram
-  vectors={panelVectors(workedPreset.u1, "u1", workedPreset.u2, "u2")}
-  ariaLabel="Subsystem A's Schmidt vectors u1 and u2 for the worked-example state, clearly rotated away from the computational basis states zero and one"
-  showGrid={false}
-/>
-</div>
-<div>
-<p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subsystem B</p>
-<VectorDiagram
-  vectors={panelVectors(workedPreset.w1, "w1", workedPreset.w2, "w2")}
-  ariaLabel="Subsystem B's Schmidt vectors w1 and w2 for the worked-example state, clearly rotated away from the computational basis states zero and one, paired index-for-index with subsystem A's u1 and u2"
-  showGrid={false}
-/>
-</div>
-</div>
-</div>
-
-</div>
-
-## Getting the SVD Correspondence Backwards
-
-<Callout type="warning">
+<Callout type="mistake">
 **Using $Mu_k$ instead of $M^\top u_k$ to find the $B$-side Schmidt
 vector.** The correct relation from $M=U\Sigma V^\dagger$ is
 $M^\top \overline{u_k}=\sqrt{\lambda_k}\,w_k$ (equivalently
 $w_k=\big(M^\dagger u_k\big)^{*}/\sqrt{\lambda_k}$ in the fully complex
 case; for the real-amplitude worked example above, $\overline{u_k}=u_k$,
 so this is exactly the $M^\top u_k=\sqrt{\lambda_k}\,w_k$ used there);
-using $M$ directly instead of its transpose silently swaps which
+using $M$ directly instead of its transpose swaps which
 amplitude goes with which basis label, and the reconstructed state comes
 out wrong (a different state outright, not just a relabeling) even
 though every individual number involved looks plausible on its own.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming the Schmidt basis is unique.** When two Schmidt coefficients
 are equal ($\lambda_j=\lambda_k$), any unitary rotation within that
 degenerate eigenspace produces an equally valid Schmidt basis, the
@@ -578,7 +471,7 @@ content; the individual vectors $|u_k\rangle,|w_k\rangle$ are not unique
 whenever a degeneracy occurs.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Show that the Bell state $|\Phi^+\rangle=\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$
    is already in Schmidt form, and identify $\lambda_1,\lambda_2,|u_k\rangle,|w_k\rangle$
@@ -590,18 +483,16 @@ whenever a degeneracy occurs.
    It is in Schmidt form with $\lambda_1=\lambda_2=\tfrac12$,
    $|u_1\rangle=|w_1\rangle=|0\rangle$ and $|u_2\rangle=|w_2\rangle=|1\rangle$.
 
-   "Showing" it means checking the three things the boxed form demands, one
-   at a time, rather than pattern matching on the shape.
+   "Showing" it means checking the three things the boxed form demands.
 
    The same index appears on both sides of every term. Write the state as
    $\sum_{k=0}^{1}c_k|k\rangle_A|k\rangle_B$: there are no cross terms
-   $|0\rangle_A|1\rangle_B$ or $|1\rangle_A|0\rangle_B$. That is the whole
-   structural content of the decomposition, and it is the condition a
-   generic state fails.
+   $|0\rangle_A|1\rangle_B$ or $|1\rangle_A|0\rangle_B$. This is the
+   structure of the decomposition, and a generic state doesn't have it.
 
    Each side's vectors are orthonormal. $\{|0\rangle,|1\rangle\}$ is the
    computational basis, so this is free here, but it is a real requirement:
-   $\frac1{\sqrt2}(|00\rangle+|0{+}\rangle)$ has matching indices in the
+   $\frac1{\sqrt2}(|00\rangle+|1{+}\rangle)$ has matching indices in the
    same loose sense and is not in Schmidt form.
 
    The coefficients are non-negative reals summing in square to one.
@@ -614,10 +505,10 @@ whenever a degeneracy occurs.
    rank with equal coefficients is what "maximally entangled" means, and
    both facts are visible without computing an eigenvalue.
 
-   The equal coefficients cost something, though, and it is the point the
-   prediction above was making. Because $\rho_A\propto\mathbb 1$, every
-   orthonormal basis diagonalizes it, so the Schmidt vectors are not
-   determined at all. Concretely, for *any* single-qubit unitary $U$,
+   The equal coefficients have a consequence, which the prediction above was
+   about. Because $\rho_A\propto\mathbb 1$, every orthonormal basis
+   diagonalizes it, so the Schmidt vectors are not determined at all. For
+   *any* single-qubit unitary $U$,
 
    $$
    |\Phi^+\rangle=\frac{1}{\sqrt2}\sum_k U|k\rangle_A\otimes \overline U|k\rangle_B,
@@ -649,8 +540,7 @@ whenever a degeneracy occurs.
 
    Schmidt rank $r=1$, and therefore entanglement entropy exactly zero.
 
-   The chain is short enough to be airtight. The theorem defines
-   $r=\mathrm{rank}(M)$, and $M=xy^\top$ has rank $1$ (its column space is
+   The theorem defines $r=\mathrm{rank}(M)$, and $M=xy^\top$ has rank $1$ (its column space is
    spanned by the single vector $x$, and $x\neq0$ because $|\psi\rangle$ is
    normalized). So the Schmidt sum has exactly one term. But the
    coefficients satisfy $\sum_k\lambda_k=1$, so a single term forces
@@ -660,11 +550,10 @@ whenever a degeneracy occurs.
    S(\rho_A)=-\sum_k\lambda_k\log_2\lambda_k=-1\cdot\log_2 1=0.
    $$
 
-   No eigenvalue was computed, no partial trace was taken. Counting the
-   rank of a matrix settled it.
+   No eigenvalue or partial trace was needed, only the rank of a matrix.
 
-   This runs in both directions, which is what makes Schmidt rank a
-   genuinely useful invariant rather than a curiosity. $r=1$ means
+   It also runs the other way, which is why Schmidt rank is a useful
+   invariant. $r=1$ means
    $|\psi\rangle=\sqrt{\lambda_1}|u_1\rangle_A|w_1\rangle_B$, manifestly a
    product state. So
 
@@ -673,22 +562,20 @@ whenever a degeneracy occurs.
    $$
 
    and each equivalence is a one-liner given the theorem. This is why the
-   `testSeparability` routine mentioned earlier can decide separability for
+   determinant test mentioned earlier can decide separability for
    two qubits from $\det M$ alone: for a $2\times2$ matrix, $\det M=0$ is
    exactly the statement $\mathrm{rank}(M)\leq1$.
 
-   Worth naming what the Schmidt vectors are, since the outer product hands
-   them over directly: $|u_1\rangle=|x\rangle$ and $|w_1\rangle=|y\rangle$,
-   with $\lambda_1=1$. The "canonical form" the theorem promises is, for a
-   product state, the state you already wrote down.
+   The Schmidt vectors come straight from the outer product: $|u_1\rangle=|x\rangle$ and $|w_1\rangle=|y\rangle$,
+   with $\lambda_1=1$. For a product state, the canonical form is the state
+   you already wrote down.
 
-   One caution. Rank $1$ is a statement about $M$, not about how many
-   nonzero amplitudes $|\psi\rangle$ has. The state
+   Rank $1$ is a statement about $M$, not about how many nonzero amplitudes
+   $|\psi\rangle$ has. The state
    $\tfrac12(|00\rangle+|01\rangle+|10\rangle+|11\rangle)$ has four nonzero
-   amplitudes and Schmidt rank $1$; it is $|{+}\rangle|{+}\rangle$ wearing
-   a disguise. Counting nonzero amplitudes tells you nothing about
-   entanglement, which is the practical reason the rank is the right thing
-   to look at.
+   amplitudes and Schmidt rank $1$, because it is $|{+}\rangle|{+}\rangle$.
+   Having many nonzero amplitudes does not show entanglement, and that is
+   why you look at the rank.
 
    </details>
 
@@ -700,8 +587,10 @@ whenever a degeneracy occurs.
    <summary>Answer</summary>
 
    $$
-   |\psi\rangle_{AB}=\sqrt{0.9}\,|0\rangle_A|0\rangle_B+\sqrt{0.1}\,|1\rangle_A|1\rangle_B
-   \approx 0.9486833\,|00\rangle+0.3162278\,|11\rangle.
+   \begin{aligned}
+   |\psi\rangle_{AB}&=\sqrt{0.9}\,|0\rangle_A|0\rangle_B+\sqrt{0.1}\,|1\rangle_A|1\rangle_B \\
+   &\approx 0.9486833\,|00\rangle+0.3162278\,|11\rangle.
+   \end{aligned}
    $$
 
    The construction asked for is mechanical once $\rho_A$ is diagonalized,
@@ -714,7 +603,10 @@ whenever a degeneracy occurs.
    Verifying by partial trace, write out the projector first:
 
    $$
-   |\psi\rangle\langle\psi|=0.9\,|00\rangle\langle00|+0.3\,|00\rangle\langle11|+0.3\,|11\rangle\langle00|+0.1\,|11\rangle\langle11|,
+   \begin{aligned}
+   |\psi\rangle\langle\psi|={}&0.9\,|00\rangle\langle00|+0.3\,|00\rangle\langle11| \\
+   &+0.3\,|11\rangle\langle00|+0.1\,|11\rangle\langle11|,
+   \end{aligned}
    $$
 
    using $\sqrt{0.9}\sqrt{0.1}=\sqrt{0.09}=0.3$ for the cross terms. Now
@@ -725,22 +617,24 @@ whenever a degeneracy occurs.
    and its conjugate the same. So
 
    $$
-   \mathrm{Tr}_B|\psi\rangle\langle\psi|=0.9|0\rangle\langle0|+0.1|1\rangle\langle1|=\mathrm{diag}(0.9,0.1)=\rho_A.
+   \begin{aligned}
+   \mathrm{Tr}_B|\psi\rangle\langle\psi|&=0.9|0\rangle\langle0|+0.1|1\rangle\langle1| \\
+   &=\mathrm{diag}(0.9,0.1)=\rho_A.
+   \end{aligned}
    $$
 
-   The cross terms dying is where the orthonormality of $\{|w_k\rangle_B\}$
-   earns its place in the hypotheses. Had we lazily used
-   $|w_0\rangle=|w_1\rangle=|0\rangle_B$, the state would collapse to the
+   The cross terms vanish because the $|w_k\rangle_B$ are orthonormal. With
+   $|w_0\rangle=|w_1\rangle=|0\rangle_B$ instead, the state would be the
    product $(\sqrt{0.9}|0\rangle+\sqrt{0.1}|1\rangle)_A|0\rangle_B$, whose
-   reduced state is a pure state, not $\rho_A$ at all. The purifying
-   system's job is precisely to keep records that are perfectly
-   distinguishable, and non-orthogonal $|w_k\rangle$ fail at it.
+   reduced state is pure, not $\rho_A$ at all. The purifying system has to
+   keep records that are perfectly distinguishable, and non-orthogonal
+   $|w_k\rangle$ don't.
 
-   Sanity checks worth doing on any purification: the coefficients squared
+   Sanity checks for any purification: the coefficients squared
    sum to $0.9+0.1=1$, so $|\psi\rangle$ is normalized; and $\rho_A$ has
    purity $0.9^2+0.1^2=0.82<1$, correctly mixed, while
    $|\psi\rangle\langle\psi|$ has purity $1$. Mixedness on $A$ has become
-   entanglement across $AB$, which is the whole content of the theorem.
+   entanglement across $AB$, which is what the theorem says.
 
    </details>
 
@@ -756,7 +650,10 @@ whenever a degeneracy occurs.
    Take $W_B=X$, the bit flip. Then
 
    $$
-   |\phi\rangle_{AB}=(\mathbb 1_A\otimes X)|\psi\rangle_{AB}=\sqrt{0.9}\,|0\rangle_A|1\rangle_B+\sqrt{0.1}\,|1\rangle_A|0\rangle_B,
+   \begin{aligned}
+   |\phi\rangle_{AB}&=(\mathbb 1_A\otimes X)|\psi\rangle_{AB} \\
+   &=\sqrt{0.9}\,|0\rangle_A|1\rangle_B+\sqrt{0.1}\,|1\rangle_A|0\rangle_B,
+   \end{aligned}
    $$
 
    that is $\sqrt{0.9}|01\rangle+\sqrt{0.1}|10\rangle$.
@@ -764,23 +661,18 @@ whenever a degeneracy occurs.
    It purifies the same $\rho_A$, by the same partial trace as before: the
    diagonal terms give $0.9|0\rangle\langle0|+0.1|1\rangle\langle1|$, and
    the cross terms carry $\mathrm{Tr}(|1\rangle\langle0|_B)=\langle0|1\rangle=0$.
-   The $B$-side labels moved; the $A$-side bookkeeping did not notice,
-   because a unitary on $B$ permutes an orthonormal set into another
-   orthonormal set and the trace only ever saw orthonormality.
+   The $B$-side labels moved and nothing on the $A$ side changed, because a
+   unitary on $B$ takes an orthonormal set to another orthonormal set and
+   the trace only depends on orthonormality.
 
-   It is genuinely distinct, not a rephrasing. $\langle\psi|\phi\rangle=0$:
-   the two purifications are orthogonal states of $AB$, about as different
-   as two states can be, and yet no measurement on $A$ alone can tell them
-   apart.
+   The two purifications really are different states:
+   $\langle\psi|\phi\rangle=0$, so they are orthogonal states of $AB$, and
+   yet no measurement on $A$ alone can tell them apart.
 
-   Other valid choices, to show the freedom is a whole group and not one
-   trick: $W_B=Z$ gives $\sqrt{0.9}|00\rangle-\sqrt{0.1}|11\rangle$, and
+   $X$ is one choice from a whole group: $W_B=Z$ gives $\sqrt{0.9}|00\rangle-\sqrt{0.1}|11\rangle$, and
    $W_B=H$ gives $\sqrt{0.9}|0\rangle|{+}\rangle+\sqrt{0.1}|1\rangle|{-}\rangle$.
    Every $2\times2$ unitary produces one, so the purifications of this
    $\rho_A$ on a single purifying qubit form a $U(2)$ orbit.
-
-   Two points of precision that the question's phrasing invites you to
-   skate past.
 
    $W_B$ is unique here, but not in general. Uniqueness holds because
    $\rho_A$ has full rank $2$ and $\dim\mathcal H_B=2$, so the relation
@@ -793,9 +685,9 @@ whenever a degeneracy occurs.
    The unitary has to act on $B$. Applying $U_A\otimes\mathbb 1$ instead
    sends $\rho_A\mapsto U_A\rho_AU_A^\dagger$, which is a purification of a
    *different* state unless $U_A$ happens to commute with $\rho_A$. That
-   asymmetry is the entire reason the freedom is useful: it lets you
+   asymmetry is what makes the freedom useful: it lets you
    optimize over purifications while holding the physical state of $A$
-   fixed, which is exactly what Uhlmann's theorem does in the next lesson.
+   fixed, which is exactly what Uhlmann's theorem does in [Trace Distance and Fidelity](/lessons/quantum-mastery/quantum-information-theory/trace-distance-and-fidelity).
 
    </details>
 
@@ -808,20 +700,12 @@ whenever a degeneracy occurs.
   proved via the SVD of its amplitude matrix $M$.
 - Both reduced states are automatically diagonal with the identical
   eigenvalue set $\{\lambda_k\}$, the fact
-  "Entanglement Entropy for Pure Bipartite States" used without proof,
-  now a direct consequence, not a separately-asserted claim.
-- At this platform's 2-qubit scale, the Schmidt coefficients are exactly
-  what `eigenvaluesHermitian2x2` already returns for $\rho_A$; no new
-  numerical machinery was needed, only the justification.
+  "Entanglement Entropy for Pure Bipartite States" used without proof.
+  It now follows directly from the theorem.
+- For two qubits, the Schmidt coefficients are exactly the eigenvalues
+  of the $2\times2$ matrix $\rho_A$, which have a closed form.
 - **Purification**, every mixed state is the reduced state of some pure
   state on a larger system, is the same theorem run in reverse, and is
   never unique: any unitary acting only on the purifying system leaves
   the reduced state unchanged.
 
-## Purification's Non-Uniqueness, Put to Work
-
-<NextDiscovery>
-  [Trace Distance and Fidelity](/lessons/quantum-mastery/quantum-information-theory/trace-distance-and-fidelity) uses the non-uniqueness of purification
-  proved here as the key technical step in Uhlmann's theorem, the standard
-  way to define fidelity between two *mixed* states.
-</NextDiscovery>

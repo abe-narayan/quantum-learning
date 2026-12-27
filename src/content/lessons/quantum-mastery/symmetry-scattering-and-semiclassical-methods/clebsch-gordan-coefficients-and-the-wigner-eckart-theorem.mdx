@@ -1,7 +1,8 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
+import { CouplingGrid } from "@/components/visualizations/lazy";
 import { angularMomentumX, angularMomentumY, angularMomentumZ } from "@/lib/quantum/angularMomentum";
 import { Matrix } from "@/lib/quantum/matrix";
 import { Complex } from "@/lib/quantum/complex";
@@ -65,7 +66,7 @@ export const cgBarFrames = Object.entries(coupledStates).map(([label, vec]) => (
 export const lessonMeta = {
   title: "Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem",
   description:
-    "Derives the general j₁⊗j₂ Clebsch-Gordan recursion, verifies it explicitly for l=1⊗s=1/2, the exact table a later lesson borrows, then proves the Wigner-Eckart theorem and reads off selection rules from symmetry alone, no integral needed.",
+    "Combining any two angular momenta, and reading selection rules from symmetry alone.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "clebsch-gordan-coefficients-and-the-wigner-eckart-theorem",
   order: 1,
@@ -77,55 +78,46 @@ export const lessonMeta = {
     "quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics",
   ],
   objectives: [
-    "Derive the general Clebsch-Gordan recursion relation for j₁⊗j₂ from the ladder operators alone, and explain the 'peel off the orthogonal state' step that generates each new j multiplet",
-    "Work the l=1⊗s=1/2 example explicitly, producing a full numeric CG table verified as exact J² and Jz eigenstates",
-    "State and justify the Wigner-Eckart theorem, and derive selection rules (Δm=q, the triangle rule) directly from Clebsch-Gordan vanishing conditions, without evaluating any integral",
+    "Derive the general Clebsch-Gordan recursion relation for $j_1\\otimes j_2$ from the ladder operators alone, and explain the 'peel off the orthogonal state' step that generates each new $j$ multiplet",
+    "Work the $l=1 \\otimes s=1/2$ example explicitly, producing a full numeric CG table verified as exact $J^2$ and $J_z$ eigenstates",
+    "State and justify the Wigner-Eckart theorem, and derive selection rules ($\\Delta m = q$, the triangle rule) directly from Clebsch-Gordan vanishing conditions, without evaluating any integral",
   ],
   related: [
     {
       slug: "quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure",
-      note: "That lesson used this exact l=1⊗s=1/2 coupled basis to diagonalize hydrogen's spin-orbit operator, borrowing the coefficients this lesson now actually derives.",
+      note: "It uses this l=1⊗s=1/2 coupled basis to diagonalize hydrogen's spin-orbit operator.",
     },
   ],
 };
 
 <LessonHook eyebrow="From inspection to a theorem">
-  Whether a transition can happen at all, with no integral computed,
-  turns out to be a question symmetry alone can answer, once the recursion
-  behind Clebsch-Gordan coefficients is generalized into the
-  Wigner-Eckart theorem.
+  A hydrogen atom in an $m=2$ state can't reach an $m=0$ state by emitting
+  one electric dipole photon, and you can say so without computing a single
+  integral. The reason lies in how angular momenta add.
 </LessonHook>
 
-## Beyond Two Spin-Halves
+## Coupling any two angular momenta
 
 Addition of Angular Momentum combined two spin-$\tfrac12$ particles by
 direct inspection: four candidate states, checked by hand against $\vec
-J^{\,2}$ and $J_z$. That approach doesn't scale. Real problems need $l=1$
-electrons coupled to spin, two different orbital angular momenta coupled
-to each other, arbitrary $j_1,j_2$. This lesson derives the **general**
-machinery: a recursion relation that generates every Clebsch-Gordan
-coefficient for any $j_1\otimes j_2$, then <Term id="clebsch-gordan-wigner-eckart">a theorem, Wigner-Eckart, that</Term>
-turns "does this transition happen at all" into a question answerable
-from symmetry alone.
-
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Wigner.jpg"
-  alt="Portrait photograph of physicist Eugene Wigner, taken in 1963, the year he won the Nobel Prize in Physics"
-  caption="Eugene Wigner in 1963, the year he received the Nobel Prize in Physics. The theorem derived in this lesson carries his name and Carl Eckart's."
-  credit="Nobel Foundation, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Wigner.jpg"
-  license="Public domain"
-/>
+J^{\,2}$ and $J_z$. That stops working for larger spins. Real problems have
+an $l=1$ electron coupled to its spin, or two orbital angular momenta
+coupled to each other, with any $j_1$ and $j_2$. A recursion relation
+handles all of them, generating every Clebsch-Gordan coefficient for
+$j_1\otimes j_2$. From the same recursion comes the <Term id="clebsch-gordan-wigner-eckart">Wigner-Eckart theorem</Term>,
+which shows from symmetry alone when a transition cannot happen.
 
 <HistoricalMoment date="1927">
-  Eugene Wigner proves the theorem this lesson derives: that any
-  spherical tensor operator's matrix elements between angular-momentum
+  Eugene Wigner applies group theory to atomic spectra, the root of the
+  Wigner-Eckart theorem. Carl Eckart developed it in 1930, and
+  Giulio Racah's irreducible tensor operators of the 1940s gave it the
+  general form used here: matrix elements between angular-momentum
   eigenstates factor into a Clebsch-Gordan coefficient carrying all the
   angular dependence, times a single reduced matrix element carrying all
   the operator-specific physics.
 </HistoricalMoment>
 
-## The Ladder Recursion, and What It Buys
+## The Clebsch-Gordan recursion and the Wigner-Eckart theorem
 
 ### The general recursion
 
@@ -134,49 +126,36 @@ Let $|j,m\rangle=\sum_{m_1,m_2}C^{j,m}_{j_1m_1;j_2m_2}|j_1,m_1\rangle|j_2,m_2\ra
 Apply the total lowering operator $J_-=J_{1-}+J_{2-}$ to both sides. The
 left side uses the ordinary single-$j$ ladder formula (Ladder Operators
 and the Angular Momentum Spectrum); the right side distributes over the
-product states, each factor lowering independently:
-
-<DerivationSteps>
-  <DerivationStep annotation="Apply J₋ = J₁₋ + J₂₋ to both sides of the coupling expansion. The left side reduces to the ordinary single-j ladder formula acting on the coupled state |j,m⟩, giving the coefficient one step down in m.">
+product states, each factor lowering independently. Matching the
+coefficient of $|j_1,m_1\rangle|j_2,m_2\rangle$ on the two sides gives
 
 $$
-\sqrt{j(j+1)-m(m-1)}\;C^{j,m-1}_{j_1m_1;j_2m_2}
+\begin{aligned}
+&\sqrt{j(j+1)-m(m-1)}\,C^{j,m-1}_{j_1m_1;j_2m_2}= \\
+&\sqrt{j_1(j_1+1)-m_1(m_1+1)}\,C^{j,m}_{j_1,m_1+1;j_2m_2} \\
+&+\sqrt{j_2(j_2+1)-m_2(m_2+1)}\,C^{j,m}_{j_1m_1;j_2,m_2+1}
+\end{aligned}
 $$
 
-  </DerivationStep>
-  <DerivationStep annotation="On the right, J₁₋ lowers only the j1 factor of the product state. This term is the coupled-state coefficient before lowering, with j1's magnetic number one higher.">
-
-$$
-{}=\sqrt{j_1(j_1+1)-m_1(m_1+1)}\;C^{j,m}_{j_1,m_1+1;j_2m_2}
-$$
-
-  </DerivationStep>
-  <DerivationStep annotation="J₂₋ lowers only the j2 factor, producing the second right-hand term, with j2's magnetic number one higher, obtained by matching the coefficient of |j1,m1⟩|j2,m2⟩ on both sides after the ladder action.">
-
-$$
-{}+\sqrt{j_2(j_2+1)-m_2(m_2+1)}\;C^{j,m}_{j_1m_1;j_2,m_2+1}
-$$
-
-  </DerivationStep>
-</DerivationSteps>
-
-This single relation, applied
-repeatedly, generates every coefficient within a fixed $j$ multiplet from
-one known starting point.
+On the left is the coefficient one step down in $m$. The first term on the
+right comes from $J_{1-}$, which lowers only the $j_1$ factor, so the
+coefficient before lowering has $m_1$ one higher. The second comes from
+$J_{2-}$ in the same way. Applied repeatedly, this single relation generates
+every coefficient within a fixed $j$ multiplet from one known starting point.
 
 ### Where each multiplet starts
 
 The **top state** of the top multiplet is unique: $m=j_1+j_2$ has only one
 product state with that total, $|j_1,j_1\rangle|j_2,j_2\rangle$, so
-$|j_1+j_2,\,j_1+j_2\rangle=|j_1,j_1\rangle|j_2,j_2\rangle$ exactly, no
+$|j_1+j_2,\,j_1+j_2\rangle=|j_1,j_1\rangle|j_2,j_2\rangle$, with no
 recursion needed. Lowering it via the recursion above generates the
 entire $j=j_1+j_2$ multiplet. At the next value of $m$ down from the top,
 exactly **two** product states share that $m$; the $j=j_1+j_2$
 combination is already fixed by the ladder result, and the state
-**orthogonal** to it (within that 2-dimensional same-$m$ subspace) is, by
-construction, annihilated by lowering into anything outside its own
-multiplet, making it the top state of the *next* multiplet,
-$j=j_1+j_2-1$. Repeating (ladder down, peel off the orthogonal
+**orthogonal** to it (within that 2-dimensional same-$m$ subspace) is
+orthogonal to the whole $j=j_1+j_2$ multiplet, so the raising operator
+$J_+$ annihilates it, which makes it the top state of the *next*
+multiplet, $j=j_1+j_2-1$. Repeating (ladder down, peel off the orthogonal
 complement, start the next $j$) generates every multiplet down to
 $j=|j_1-j_2|$ (the triangle rule's lower bound, the same bound Addition
 of Angular Momentum found by exhaustive counting for $j_1=j_2=\tfrac12$).
@@ -184,28 +163,42 @@ The one remaining freedom at each new top state (an overall phase) is
 fixed by the **Condon-Shortley convention**: the coefficient of the
 term with the largest $m_1$ is taken real and positive.
 
-### Worked example: l=1⊗s=1/2
+The whole procedure is a count. In the figure, each row collects the
+product states with one value of $m=m_1+m_2$, and a new multiplet starts
+on every row where the number of states goes up.
+
+<CouplingGrid ariaLabel="Product states arranged in rows of equal total m, next to one column of rungs for each total angular momentum j. Every row has as many product states as there are multiplets with a rung at that height." />
+
+### The table for $l=1$ and $s=1/2$
 
 Apply this by hand to $j_1=1,j_2=\tfrac12$ (an orbital electron's $l=1$
 coupled to its spin, six total states).
 
 <DerivationSteps>
-  <DerivationStep annotation="The top state is unique: only one product state has m = j1+j2, so no recursion is needed to identify it.">
+  <DerivationStep annotation="The top state is unique: only one product state has $m=j_1+j_2$, so no recursion is needed to identify it.">
     $$
     \left|\tfrac32,\tfrac32\right\rangle=\left|1,1\right\rangle\left|\tfrac12,\tfrac12\right\rangle
     $$
   </DerivationStep>
-  <DerivationStep annotation="Apply J₋ = L₋ + S₋. The left side uses the ordinary single-j ladder formula.">
+  <DerivationStep annotation="Apply $J_-=L_-+S_-$. The left side uses the ordinary single-$j$ ladder formula.">
     $$
-    \sqrt{\tfrac32\cdot\tfrac52-\tfrac32\cdot\tfrac12}=\sqrt3
+    \begin{aligned}
+    J_-\left|\tfrac32,\tfrac32\right\rangle
+    &=\sqrt{\tfrac32\cdot\tfrac52-\tfrac32\cdot\tfrac12}\,\left|\tfrac32,\tfrac12\right\rangle \\
+    &=\sqrt3\,\left|\tfrac32,\tfrac12\right\rangle
+    \end{aligned}
     $$
   </DerivationStep>
   <DerivationStep annotation="The right side distributes over the two product-state terms, each factor lowering independently.">
     $$
-    \sqrt{1\cdot2-1\cdot0}\,\left|1,0\right\rangle\left|\tfrac12,\tfrac12\right\rangle+\sqrt{\tfrac12\cdot\tfrac32-\tfrac12\cdot(-\tfrac12)}\,\left|1,1\right\rangle\left|\tfrac12,-\tfrac12\right\rangle=\sqrt2\,\left|1,0;\tfrac12,\tfrac12\right\rangle+\left|1,1;\tfrac12,-\tfrac12\right\rangle
+    \begin{aligned}
+&\sqrt{1\cdot2-1\cdot0}\,\left|1,0\right\rangle\left|\tfrac12,\tfrac12\right\rangle \\
+&\quad+\sqrt{\tfrac12\cdot\tfrac32-\tfrac12\cdot(-\tfrac12)}\,\left|1,1\right\rangle\left|\tfrac12,-\tfrac12\right\rangle \\
+&=\sqrt2\,\left|1,0\right\rangle\left|\tfrac12,\tfrac12\right\rangle+\left|1,1\right\rangle\left|\tfrac12,-\tfrac12\right\rangle
+\end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Divide both sides by √3, the left-side ladder normalization from the previous step.">
+  <DerivationStep annotation="Divide both sides by $\sqrt3$, the left-side ladder normalization from the previous step.">
     $$
     \left|\tfrac32,\tfrac12\right\rangle = \sqrt{\tfrac23}\,\left|1,0\right\rangle\left|\tfrac12,\tfrac12\right\rangle + \sqrt{\tfrac13}\,\left|1,1\right\rangle\left|\tfrac12,-\tfrac12\right\rangle
     $$
@@ -218,44 +211,44 @@ $|1,0\rangle|\tfrac12,\tfrac12\rangle$), with the largest-$m_1$ term
 ($|1,1\rangle|\tfrac12,-\tfrac12\rangle$) taken positive, starts the
 $j=\tfrac12$ multiplet: $\left|\tfrac12,\tfrac12\right\rangle=\sqrt{\tfrac23}|1,1\rangle|\tfrac12,-\tfrac12\rangle-\sqrt{\tfrac13}|1,0\rangle|\tfrac12,\tfrac12\rangle$.
 Continuing the recursion on both multiplets generates all six states.
-Building all six as explicit vectors and checking them against this
-platform's own total $\vec J^{\,2}$ and $J_z$ (built from
-`angularMomentumX/Y/Z` at $j_1=1$ and $j_2=\tfrac12$, the same
-approach Addition of Angular Momentum used, generalized to unequal
-$j_1,j_2$) confirms every coefficient, to floating-point precision:
+Acting on the six vectors with the total $\vec J^{\,2}$ and $J_z$ (built
+from the $j_1=1$ and $j_2=\tfrac12$ matrices, as in Addition of Angular
+Momentum) shows that each one is an eigenvector:
 
 | State | $\vec J^{\,2}$ eigenvalue | $J_z$ eigenvalue |
 |---|---|---|
-| $|3/2,+3/2\rangle$ | $3.75$ | $1.5$ |
-| $|3/2,+1/2\rangle$ | $3.75$ | $0.5$ |
-| $|3/2,-1/2\rangle$ | $3.75$ | $-0.5$ |
-| $|3/2,-3/2\rangle$ | $3.75$ | $-1.5$ |
-| $|1/2,+1/2\rangle$ | $0.75$ | $0.5$ |
-| $|1/2,-1/2\rangle$ | $0.75$ | $-0.5$ |
+| $\lvert 3/2,+3/2\rangle$ | $3.75$ | $1.5$ |
+| $\lvert 3/2,+1/2\rangle$ | $3.75$ | $0.5$ |
+| $\lvert 3/2,-1/2\rangle$ | $3.75$ | $-0.5$ |
+| $\lvert 3/2,-3/2\rangle$ | $3.75$ | $-1.5$ |
+| $\lvert 1/2,+1/2\rangle$ | $0.75$ | $0.5$ |
+| $\lvert 1/2,-1/2\rangle$ | $0.75$ | $-0.5$ |
 
-$3.75=\tfrac32\cdot\tfrac52$, $0.75=\tfrac12\cdot\tfrac32$: both
-$j(j+1)$, exactly, not approximately. These are the
-coefficients Degenerate Perturbation Theory used to build its coupled
-basis $U$, derived here rather than borrowed.
+The two values of $\vec J^{\,2}$, $3.75=\tfrac32\cdot\tfrac52$ and
+$0.75=\tfrac12\cdot\tfrac32$, are $j(j+1)$ for $j=\tfrac32$ and
+$j=\tfrac12$. These are the coefficients that Degenerate Perturbation
+Theory used to build its coupled basis $U$.
 
 <PredictBeforeReveal
-  question="Consider the stretched state |3/2,+3/2⟩ versus an interior state like |3/2,+1/2⟩. m₁+m₂ must equal mⱼ for any contributing product state. How many of the six uncoupled |mL,mS⟩ states can contribute to each?"
+  question="Consider the stretched state $|3/2,+3/2\rangle$ versus an interior state like $|3/2,+1/2\rangle$. $m_1+m_2$ must equal $m_j$ for any contributing product state. How many of the six uncoupled $|m_l,m_{s}\rangle$ states can contribute to each?"
   options={[
     { label: "Both have exactly one contributing product state", value: "both-one" },
-    { label: "|3/2,+3/2⟩ has exactly one; |3/2,+1/2⟩ has two", value: "one-two" },
+    { label: "$|3/2,+3/2\\rangle$ has exactly one; $|3/2,+1/2\\rangle$ has two", value: "one-two" },
     { label: "Both have exactly two contributing product states", value: "both-two" },
   ]}
   correctValue="one-two"
-  explanation="mⱼ=+3/2 with m₁∈{1,0,−1} and m₂∈{+½,−½} has only one solution, m₁=1,m₂=+½, so |3/2,+3/2⟩ is forced to equal that single product state exactly (coefficient 1, no superposition). mⱼ=+1/2 has two solutions, (m₁,m₂)=(1,−½) and (0,+½), so |3/2,+1/2⟩ is a two-term superposition, exactly the √(2/3), √(1/3) split the recursion above derives."
+  explanation="$m_j = +3/2$ with $m_1\in\{1,0,-1\}$ and $m_2\in\{+\tfrac12,-\tfrac12\}$ has only one solution, $m_1 = 1$, $m_2 = +\tfrac12$, so $|3/2,+3/2\rangle$ has to be that single product state (coefficient 1, no superposition). $m_j = +1/2$ has two solutions, $(m_1,m_2) = (1,-\tfrac12)$ and $(0,+\tfrac12)$, so $|3/2,+1/2\rangle$ is a two-term superposition, with the $\sqrt{2/3}$, $\sqrt{1/3}$ split the recursion above derives."
 />
 
 <InteractiveSection
   title="Step through each coupled state's CG decomposition"
-  description="Each frame is one |j,mj⟩ coupled state; the bars show its real, computed Clebsch-Gordan coefficients against the six uncoupled |mL,mS⟩ product states. Exactly two bars are nonzero for the interior states (a superposition); exactly one for the stretched states |3/2,±3/2⟩, matching the 'unique top state' argument above."
+  description="Each step is one coupled state $|j,m_j\rangle$, shown as its Clebsch-Gordan coefficients on the six product states $|m_l,m_{s}\rangle$. Compare the two stretched states $|3/2,\pm 3/2\rangle$ with the other four."
 >
   <BarChartExplorer
+    xName="product state"
+    yName="coefficient"
     frames={cgBarFrames}
-    sliderLabel="Coupled state |j,mj⟩"
+    sliderLabel="Coupled state |j,mⱼ⟩"
     ariaLabel="Clebsch-Gordan coefficients of each l=1 tensor s=1/2 coupled state, decomposed over the six uncoupled product basis states"
     maxValue={1}
   />
@@ -269,99 +262,132 @@ A **spherical tensor operator** of rank $k$, $T^k_q$ ($q=-k,\ldots,k$), is
 defined by transforming under rotations exactly like $|k,q\rangle$ does:
 
 $$
-[J_z,T^k_q]=q\,T^k_q, \qquad [J_\pm,T^k_q]=\sqrt{k(k+1)-q(q\pm1)}\,T^k_{q\pm1}
+\begin{aligned}
+[J_z,T^k_q]&=q\,T^k_q, \\
+[J_\pm,T^k_q]&=\sqrt{k(k+1)-q(q\pm1)}\,T^k_{q\pm1}
+\end{aligned}
 $$
 
 </DefinitionBox>
 
-These are *exactly* the same commutation relations $J_z,J_\pm$ satisfy
-with the angular-momentum basis kets $|k,q\rangle$ themselves. Sandwiching
-$T^k_q$ between angular-momentum eigenstates,
-$\langle j'm'|T^k_q|jm\rangle$, and demanding consistency with these
-commutators as $m,m',q$ vary produces the *identical* recursion relation
-in $(m,m',q)$ derived above for Clebsch-Gordan coefficients
-$\langle jm;kq|j'm'\rangle$. A linear recursion with the same structure
-and the same boundary conditions has (for fixed $j,j',k$) a
-one-dimensional solution space, so the two objects can only differ by an
-overall constant, independent of $m,m',q$:
+These are the same relations that $J_z,J_\pm$ satisfy on the
+angular-momentum basis kets $|k,q\rangle$. Write
+$X^{m'}_{mq}\equiv\langle j'm'|T^k_q|jm\rangle$ and
+$c_\pm(j,m)\equiv\sqrt{j(j+1)-m(m\pm1)}$. Three commutators show that
+these numbers are Clebsch-Gordan coefficients up to one constant.
+
+**Conservation of $J_z$.** Sandwiching $[J_z,T^k_q]=qT^k_q$ gives
+$(m'-m-q)X^{m'}_{mq}=0$, so an element vanishes unless $m'=m+q$.
+
+**The same recursion.** Sandwich $[J_+,T^k_q]=c_+(k,q)\,T^k_{q+1}$. To
+the left, $J_+$ acts on $\langle j'm'|$ as the adjoint of $J_-$ on
+$|j'm'\rangle$, giving $c_-(j',m')\langle j',m'-1|$; to the right,
+$J_+|jm\rangle=c_+(j,m)|j,m+1\rangle$. Hence
+
+$$
+\begin{aligned}
+&c_-(j',m')\,X^{m'-1}_{mq}= \\
+&\quad c_+(j,m)\,X^{m'}_{m+1,q}+c_+(k,q)\,X^{m'}_{m,q+1}
+\end{aligned}
+$$
+
+This is the recursion derived above, with $(j_1,j_2,j)$ renamed
+$(j,k,j')$. For $m'>-j'$ the factor $c_-(j',m')$ is not zero, so the top
+row, $m'=j'$, determines every row below it.
+
+**One top element fixes the rest.** Sandwich
+$[J_-,T^k_q]=c_-(k,q)\,T^k_{q-1}$ at $m'=j'$. Nothing lies above $j'$,
+so $\langle j'j'|J_-=0$, and for $m+q=j'+1$
+
+$$
+c_-(j,m)\,X^{j'}_{m-1,q}+c_-(k,q)\,X^{j'}_{m,q-1}=0 .
+$$
+
+When both elements exist, both factors are nonzero, so neighbors along
+the top row are in a fixed ratio and the single element
+$X^{j'}_{j,\,j'-j}$ fixes the whole row, and with it every row.
+
+The coefficients $\langle jm;kq|j'm'\rangle$ obey these same relations:
+they come from applying $J_z$, $J_-$ and $J_+$ to $|j'm'\rangle$ written
+in product states. Their top element is not zero, or the whole state
+would vanish. So $X$ is that set of coefficients times one constant,
+independent of $m,m',q$:
 
 <TheoremBox title="Wigner–Eckart theorem" provenance="derived">
+<TheoremNote>
 
 **Hypotheses.** $T^k_q$ is a spherical tensor operator of rank $k$ in
 the sense just defined, and $|jm\rangle,|j'm'\rangle$ are eigenstates of
-one and the same total angular momentum $\vec J$. Any further quantum
-numbers (a radial label $n$, say) ride along inside the reduced matrix
-element and are suppressed in the notation below; they change
-$\langle j'\|T^k\|j\rangle$ and nothing else. The proportionality
-argument needs $j,j',k$ to satisfy the triangle rule, and when they do
-not, both sides are zero and the statement is vacuously true. One
-convention warning: many texts carry a $1/\sqrt{2j'+1}$ on the
-right-hand side, which rescales the reduced matrix element without
-changing any physical ratio. The form below omits it.
+one and the same total angular momentum $\vec J$, with phases fixed so
+that $J_\pm$ act by the ladder formula. Any further quantum numbers (a
+radial label $n$, say) ride along inside the reduced matrix element and
+are suppressed in the notation below; they change
+$\langle j'\|T^k\|j\rangle$ and nothing else. If $j,j',k$ break the
+triangle rule, the same relations force every element to zero, and both
+sides vanish. One convention warning: many texts carry a
+$1/\sqrt{2j'+1}$ on the right-hand side, which rescales the reduced
+matrix element without changing any physical ratio. The form below omits
+it.
+
+</TheoremNote>
 
 $$
 \boxed{\;\langle j'm'|T^k_q|jm\rangle = \langle jm;kq|j'm'\rangle\,\langle j'\|T^k\|j\rangle\;}
 $$
+</TheoremBox>
 
 $\langle j'\|T^k\|j\rangle$, the **reduced matrix element**, carries all
 the operator-specific physics (radial integrals, coupling strengths); the
 Clebsch-Gordan coefficient carries *all* of the angular dependence, for
 every $m,m',q$ at once.
 
-</TheoremBox>
-
-### Selection rules for free
+### Selection rules
 
 $J_z$ conservation forces $\langle jm;kq|j'm'\rangle=0$ unless
-$m'=m+q$ (apply $J_z$ to $|jm\rangle|kq\rangle$ before coupling: it has
-eigenvalue $m+q$; the coupled $|j'm'\rangle$ has eigenvalue $m'$; these
-can only match if $m'=m+q$, a two-line argument). The triangle
-rule from the recursion's construction above forces
-$\langle jm;kq|j'm'\rangle=0$ unless $|j-k|\le j'\le j+k$. **Both
-conditions are entirely about which CG coefficient vanishes**, established
-above with no reference to any specific operator; by Wigner-Eckart, *any*
-rank-$k$ tensor operator's matrix element inherits both selection rules
-automatically, with zero additional calculation.
+$m'=m+q$: before coupling, $|jm\rangle|kq\rangle$ has $J_z$ eigenvalue
+$m+q$, the coupled $|j'm'\rangle$ has eigenvalue $m'$, and these can only
+match if $m'=m+q$. The triangle rule from the recursion's construction
+above forces $\langle jm;kq|j'm'\rangle=0$ unless $|j-k|\le j'\le j+k$.
+**Both conditions only say which CG coefficients vanish**, and no
+particular operator came into them. By Wigner-Eckart, the matrix elements
+of *any* rank-$k$ tensor operator obey both.
 
-## Selection Rules Without an Integral
+## Electric dipole selection rules
 
 <InsightBlock>
-  Whether a transition is allowed is a symmetry question, answerable from
-  Clebsch-Gordan vanishing conditions alone: no radial integral has to
-  be evaluated to know a transition is forbidden.
+  You don't need a radial integral to know that a transition is forbidden.
+  The vanishing Clebsch-Gordan coefficient already says so.
 </InsightBlock>
 
 Hydrogen's electric dipole operator $\vec r$ has three spherical
 components that transform exactly as $Y_1^q$, i.e. as a rank-$1$ ($k=1$)
-tensor. Wigner-Eckart immediately gives $\Delta m=q\in\{0,\pm1\}$ and
-$|l-1|\le l'\le l+1$, i.e. $\Delta l\in\{-1,0,+1\}$, with zero integration.
-(Ruling out $\Delta l=0$ specifically needs one more, separate ingredient:
-parity. $Y_1^q$ is odd under $\vec r\to-\vec r$, and $Y_l^m$ has parity
-$(-1)^l$, so the full matrix element's integrand has parity
-$(-1)^{l+l'+1}$; it vanishes unless $l+l'$ is odd, which combined with the
-triangle rule above leaves exactly $\Delta l=\pm1$. This parity argument
-is a separate ingredient from Wigner-Eckart itself, worth stating honestly
-rather than folding silently into "the selection rule.") This is
-the electric-dipole selection rule underlying every atomic transition
-this platform's Hydrogen Atom course used, now derived from symmetry.
+tensor. Wigner-Eckart then gives $\Delta m=q\in\{0,\pm1\}$ and
+$|l-1|\le l'\le l+1$, i.e. $\Delta l\in\{-1,0,+1\}$.
+(Ruling out $\Delta l=0$ specifically needs a separate ingredient that is
+not part of Wigner-Eckart, parity. $Y_1^q$ is odd under
+$\vec r\to-\vec r$, and $Y_l^m$ has parity $(-1)^l$, so the full matrix
+element's integrand has parity $(-1)^{l+l'+1}$; it vanishes unless $l+l'$
+is odd, which combined with the triangle rule above leaves only
+$\Delta l=\pm1$.) This is the
+selection rule behind every electric dipole transition in the Hydrogen
+Atom course.
 
-## Coupling l=1 to s=1/2, Coefficient by Coefficient
+## Worked example: one coefficient for $l=1$ and $s=1/2$
 
 **Confirm $\langle1,0;\tfrac12,-\tfrac12|\tfrac32,-\tfrac12\rangle=\sqrt{2/3}$
-directly from the $m$-conservation rule and the table above.**
+directly from the $m$-conservation rule and the bar chart above.**
 
-The table's $|3/2,-1/2\rangle$ row has nonzero coefficients only on
-$|0,-\tfrac12\rangle$ (coefficient $\sqrt{2/3}$) and
-$|{-1},\tfrac12\rangle$ (coefficient $\sqrt{1/3}$), the bar chart's
-third frame. Both satisfy $m_1+m_2=-\tfrac12$, as required. Reading off
-the $|1,0\rangle|\tfrac12,-\tfrac12\rangle$ coefficient directly:
+The chart labels each product state $|m_l,m_s\rangle$. Its third step,
+$|3/2,-1/2\rangle$, has nonzero coefficients only on $|0,-\tfrac12\rangle$ (coefficient $\sqrt{2/3}$) and
+$|{-1},\tfrac12\rangle$ (coefficient $\sqrt{1/3}$). Both satisfy
+$m_1+m_2=-\tfrac12$, as required. Reading off the
+$|1,0\rangle|\tfrac12,-\tfrac12\rangle$ coefficient gives
 $\langle1,0;\tfrac12,-\tfrac12|\tfrac32,-\tfrac12\rangle=\sqrt{2/3}\approx0.8165$,
-matching the recursion's prediction exactly (Practice Question 1 asks for
-the recursion derivation itself).
+which is what the recursion predicts (Practice Question 1 derives it).
 
-## Reading Proportionality as Equality
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming Wigner-Eckart says a matrix element equals the CG
 coefficient.** It says the matrix element is *proportional* to the CG
 coefficient, with an operator-and-$j,j'$-dependent (but
@@ -370,19 +396,19 @@ Two different rank-$1$ operators between the same $j,j'$ have matrix
 elements in the *same ratios* across $m,m',q$, not identical values.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Concluding $\Delta l=\pm1$ from Wigner-Eckart/CG alone.** The
 triangle rule alone permits $\Delta l\in\{-1,0,+1\}$ for a rank-1
 operator; excluding $\Delta l=0$ specifically requires the separate
 parity argument above, not an extra CG vanishing condition.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Apply the recursion relation to $\left|\tfrac32,\tfrac12\right\rangle$
-   (derived in the worked example above) to derive
+   (derived in the table for $l=1$ and $s=\tfrac12$) to derive
    $\left|\tfrac32,-\tfrac12\right\rangle$, and confirm your result
-   matches the table.
+   matches the bar chart.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -409,8 +435,12 @@ parity argument above, not an extra CG vanishing condition.
    already the bottom rung. Collecting the two surviving product states:
 
    $$
-   \sqrt{\tfrac23}\sqrt2\;\left|-1,\tfrac12\right\rangle+\left(\sqrt{\tfrac23}+\sqrt{\tfrac13}\sqrt2\right)\left|0,-\tfrac12\right\rangle
-   =\tfrac{2}{\sqrt3}\left|-1,\tfrac12\right\rangle+\tfrac{2\sqrt2}{\sqrt3}\left|0,-\tfrac12\right\rangle .
+   \begin{aligned}
+   &\sqrt{\tfrac23}\sqrt2\,|1,-1\rangle\left|\tfrac12,\tfrac12\right\rangle \\
+   &\quad+\left(\sqrt{\tfrac23}+\sqrt{\tfrac13}\sqrt2\right)|1,0\rangle\left|\tfrac12,-\tfrac12\right\rangle \\
+   &=\tfrac{2}{\sqrt3}\,|1,-1\rangle\left|\tfrac12,\tfrac12\right\rangle \\
+   &\quad+\tfrac{2\sqrt2}{\sqrt3}\,|1,0\rangle\left|\tfrac12,-\tfrac12\right\rangle .
+   \end{aligned}
    $$
 
    Divide by $2$:
@@ -419,30 +449,15 @@ parity argument above, not an extra CG vanishing condition.
    \left|\tfrac32,-\tfrac12\right\rangle=\sqrt{\tfrac13}\,|1,-1\rangle\left|\tfrac12,\tfrac12\right\rangle+\sqrt{\tfrac23}\,|1,0\rangle\left|\tfrac12,-\tfrac12\right\rangle .
    $$
 
-   An explicit rebuild of the lowering step returns
-   $0.577350$ and $0.816497$, which are $\sqrt{1/3}$ and $\sqrt{2/3}$, and
-   these are exactly the two entries the worked example reads off the
-   table for the $|3/2,-1/2\rangle$ row. The norm squared is
-   $\tfrac13+\tfrac23=1$ to twelve decimals.
+   Numerically the two coefficients are $0.577350$ and $0.816497$, as in
+   the chart for $|3/2,-1/2\rangle$, and their squares add to
+   $\tfrac13+\tfrac23=1$.
 
    Compare the result to $\left|\tfrac32,\tfrac12\right\rangle$ and a
    symmetry is visible: both interior $j=\tfrac32$ states put the larger
    coefficient $\sqrt{2/3}$ on the product state with $m_1=0$, and the
-   two are mirror images under $m\to-m$ with $m_S$ flipped. That is
-   forced, since the whole multiplet is generated by lowering from a
-   state symmetric under nothing in particular; the mirror symmetry comes
-   from the $m\to-m$ symmetry of the ladder coefficients themselves.
-
-   The wrong turn is dividing by the wrong ladder factor, most often
-   $\sqrt{j(j+1)-m(m+1)}=\sqrt3$, which is the *raising* normalization
-   read off by reflex. The coefficients then come out $0.666667$ and
-   $0.942809$, and the tell is immediate: their squares sum to
-   $\tfrac43$, not $1$. Checking normalization catches this every time,
-   which is why it is worth doing even when the algebra felt safe. A
-   second wrong turn is applying $J_-$ to only one factor of a product
-   state, or forgetting that $S_-$ annihilates
-   $\left|\tfrac12,-\tfrac12\right\rangle$ and manufacturing a third,
-   nonexistent term at $m_2=-\tfrac32$.
+   two are mirror images under $m\to-m$ with $m_S$ flipped. The mirror
+   symmetry comes from the $m\to-m$ symmetry of the ladder coefficients.
 
    </details>
 
@@ -453,18 +468,20 @@ parity argument above, not an extra CG vanishing condition.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The defining property of a rank-$k$ spherical tensor supplies the
-   whole proof in two lines. For $k=1$, $q=1$ the definition reads
+   The definition of a spherical tensor is enough. For $k=1$, $q=1$ it reads
    $[J_z,T^1_1]=1\cdot T^1_1$. Sandwich that commutator between the two
    eigenstates and let $J_z$ act on whichever side it faces:
 
    $$
-   \langle j'm'|[J_z,T^1_1]|jm\rangle=(m'-m)\,\langle j'm'|T^1_1|jm\rangle
-   =1\cdot\langle j'm'|T^1_1|jm\rangle ,
+   \begin{aligned}
+   \langle j'm'|[J_z,T^1_1]|jm\rangle
+   &=(m'-m)\,\langle j'm'|T^1_1|jm\rangle \\
+   &=1\cdot\langle j'm'|T^1_1|jm\rangle ,
+   \end{aligned}
    $$
 
    so $(m'-m-1)\,\langle j'm'|T^1_1|jm\rangle=0$. Either $m'=m+1$, or the
-   matrix element is zero. There is no third option.
+   matrix element is zero.
 
    Nothing in that argument mentions the dipole, a radial integral, a
    wavefunction, or even the value of $j$ and $j'$. The only input is the
@@ -474,23 +491,20 @@ parity argument above, not an extra CG vanishing condition.
    This is angular-momentum conservation written at the level of
    operators.
 
-   It is equally worth naming what the rule does not say. It gives a
+   The rule also has a limit. It gives a
    condition for the element to be *allowed*, never a guarantee that it is
    nonzero when the condition holds. Vanishing can still come from the
    triangle rule on $j,j',k$, or from the reduced matrix element
    $\langle j'\|T^1\|j\rangle$ being zero for that particular operator.
-   Selection rules exclude; they do not include.
 
-   The wrong turn is proving it for the dipole by writing the angular
+   A tempting shortcut is to prove the $m'=m+1$ rule for the dipole by writing the angular
    integral $\int Y_{l'}^{m'*}Y_1^1Y_l^m\,d\Omega$ and observing that the
    azimuthal part $\int_0^{2\pi}e^{i(m+1-m')\phi}d\phi$ vanishes unless
-   $m'=m+1$. That derivation is correct and it answers a narrower
-   question than the one asked. Worse, it does not generalize: the spin
-   operator components $S_{\pm},S_z$ form a perfectly good rank-1
-   spherical tensor and there is no spatial wavefunction to integrate
-   anywhere in sight, so no product of spherical harmonics exists to
-   write down. The commutator proof is not merely tidier, it is the only
-   one available in general.
+   $m'=m+1$. That is correct, but it answers a narrower question than the
+   one asked. It doesn't carry over to the spin operator, whose
+   components $-S_+/\sqrt2$, $S_z$ and $S_-/\sqrt2$ also form a rank-1
+   spherical tensor and have no spatial wavefunction to integrate, so the
+   commutator proof is the one that works in general.
 
    </details>
 3. For $j_1=1,j_2=1$ (two $l=1$ systems combined, e.g. two p-electrons'
@@ -507,42 +521,40 @@ parity argument above, not an extra CG vanishing condition.
    j\in\{0,\;1,\;2\} .
    $$
 
-   All three, including the lower bound $|1-1|=0$, which is attained
-   rather than approached.
+   All three are reached, including the lower bound $|1-1|=0$.
 
-   The check that makes this trustworthy rather than recalled is the
-   dimension count. The uncoupled space has
+   You can check this by counting dimensions. The uncoupled space has
    $(2j_1+1)(2j_2+1)=3\times3=9$ states, and the coupled multiplets
    contribute $2j+1$ each:
 
    $$
-   (2\cdot0+1)+(2\cdot1+1)+(2\cdot2+1)=1+3+5=9 .
+   \begin{aligned}
+   &(2\cdot0+1)+(2\cdot1+1)+(2\cdot2+1) \\
+   &\quad=1+3+5=9 .
+   \end{aligned}
    $$
 
-   Coupling is a change of basis, so the totals must agree exactly. Drop
-   $j=0$ and you have $8$ states where there were $9$, which is the
-   fastest way to notice an omission.
+   Coupling is a change of basis, so the totals must agree. Leaving out
+   $j=0$ would give $8$ states where there are $9$.
 
    In spectroscopic language these are the $S$, $P$ and $D$ terms of a
-   two-p-electron configuration. There is a further piece of structure
-   worth knowing, since the question names two p-electrons specifically:
-   for $j_1=j_2=j$ the coupled state has exchange symmetry
+   two-p-electron configuration. For two equivalent p-electrons (same $n$)
+   there is more structure: for $j_1=j_2=j$ the coupled state has exchange symmetry
    $(-1)^{2j-J}$, so here $J=2$ and $J=0$ are symmetric under swapping
    the two electrons' orbital labels while $J=1$ is antisymmetric.
    Combined with the Pauli principle, a symmetric orbital state must pair
    with the antisymmetric spin singlet and vice versa, which selects
    exactly $^1S_0$, $^3P$ and $^1D_2$ as the allowed terms of a $p^2$
-   configuration such as carbon's ground configuration. The triangle rule
-   supplies the candidates; antisymmetry prunes them.
+   configuration such as carbon's ground configuration.
 
-   The wrong turn is producing half-integer or non-integer values. Both
+   Half-integer or other non-integer values would be a mistake. Both
    $j_1$ and $j_2$ are integers here, so $j_1+j_2$ is an integer and the
    ladder steps by one, keeping every $j$ an integer; half-integers can
    only appear when an odd number of half-integer angular momenta are
-   coupled. A second wrong turn is stopping at $\{1,2\}$ on the grounds
+   coupled. A second error is stopping at $\{1,2\}$ on the grounds
    that $j=0$ means "no angular momentum" and therefore cannot arise from
-   two nonzero ones. It arises precisely when the two are antiparallel,
-   and the dimension count refuses to balance without it.
+   two nonzero ones. It arises when the two are antiparallel, and the
+   dimension count doesn't balance without it.
 
    </details>
 
@@ -569,31 +581,28 @@ parity argument above, not an extra CG vanishing condition.
    with coefficient $1$. There is no superposition to solve for, hence no
    recursion to run.
 
-   One step down the picture changes qualitatively. At $m=j_1+j_2-1$ two
+   One step down it is different. At $m=j_1+j_2-1$ two
    product states share the value, $(j_1-1,j_2)$ and $(j_1,j_2-1)$, so the
    $m$-subspace is two-dimensional and "which unit vector" becomes a real
    question with a whole circle of candidate answers. The recursion is
    what answers it, and the subspace dimension keeps growing as $m$
    descends, up to $\min(2j_1,2j_2)+1$, so the question only gets harder.
-   This is the same counting the lesson's prediction exercise makes
-   concrete for $l=1\otimes s=\tfrac12$: one contributing product state at
-   $m_j=\tfrac32$, two at $m_j=\tfrac12$.
+   For $l=1\otimes s=\tfrac12$ that is one product state at
+   $m_j=\tfrac32$ and two at $m_j=\tfrac12$.
 
-   Two honest refinements, since the contrast is slightly sharper than
-   the question's phrasing suggests. First, the top state of each *lower*
+   Two refinements. First, the top state of each *lower*
    multiplet is not produced by the recursion either; it is produced by
    orthogonality to the states already built at that $m$, with the
    Condon-Shortley convention fixing its phase. Recursion generates
    states within a multiplet, orthogonalization starts new ones. Second,
-   the *bottom* state $|j_1+j_2,-(j_1+j_2)\rangle$ is forced by exactly
-   the same uniqueness argument as the top, $m_1=-j_1$ and $m_2=-j_2$
-   being the only option, even though in practice the ladder delivers it.
+   the *bottom* state $|j_1+j_2,-(j_1+j_2)\rangle$ is forced by the same
+   uniqueness argument as the top, $m_1=-j_1$ and $m_2=-j_2$ being the
+   only option, even though in practice the ladder delivers it.
 
-   The wrong turn is explaining the top state's simplicity by saying it
-   is "the most aligned" or "the classical configuration," which sounds
-   physical but is not an argument. The reason is purely a counting fact
-   about how many pairs $(m_1,m_2)$ can sum to a given $m$, and it would
-   hold for any operator with the same additive quantum number.
+   Calling the top state "the most aligned" or "the classical
+   configuration" sounds physical but explains nothing. The reason is a
+   count of how many pairs $(m_1,m_2)$ can sum to a given $m$, and it
+   would hold for any operator with the same additive quantum number.
 
    </details>
 
@@ -602,22 +611,13 @@ parity argument above, not an extra CG vanishing condition.
 ## Summary
 
 - The general Clebsch-Gordan recursion,
-  $\sqrt{j(j+1)-m(m-1)}\,C^{j,m-1}=\sqrt{j_1(j_1+1)-m_1(m_1+1)}\,C^{j,m}_{m_1+1,m_2}+\sqrt{j_2(j_2+1)-m_2(m_2+1)}\,C^{j,m}_{m_1,m_2+1}$,
+  $\sqrt{j(j+1)-m(m-1)}\,C^{j,m-1}_{m_1,m_2}=\sqrt{j_1(j_1+1)-m_1(m_1+1)}\,C^{j,m}_{m_1+1,m_2}+\sqrt{j_2(j_2+1)-m_2(m_2+1)}\,C^{j,m}_{m_1,m_2+1}$,
   plus "peel off the orthogonal complement" to start each new multiplet,
   generates every $j_1\otimes j_2$ coupling coefficient.
-- Worked explicitly for $l=1\otimes s=\tfrac12$, verified as exact $\vec
-  J^{\,2}$/$J_z$ eigenstates against this platform's own operators, not
-  merely quoted from a table.
+- For $l=1\otimes s=\tfrac12$ the recursion gives six states, each an
+  eigenvector of $\vec J^{\,2}$ and $J_z$.
 - Wigner-Eckart, $\langle j'm'|T^k_q|jm\rangle=\langle jm;kq|j'm'\rangle\langle
   j'\|T^k\|j\rangle$, follows because tensor-operator matrix elements obey
-  the identical recursion CG coefficients do; selection rules ($\Delta
-  m=q$, the triangle rule) follow immediately, with no integral evaluated.
-
-## Symmetry as a Source of Phase
-
-<NextDiscovery>
-  [The Adiabatic Theorem and Berry Phase](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase)
-  returns to the same spin-$\tfrac12$ machinery this course has used
-  twice now, this time watching it evolve slowly in time rather than
-  combine with another angular momentum.
-</NextDiscovery>
+  the same linear relations CG coefficients do, which fix them all from one
+  top element; selection rules ($\Delta m=q$, the triangle rule) follow
+  immediately, with no integral evaluated.

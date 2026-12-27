@@ -1,6 +1,6 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { SurfaceCodePatchExplorer } from "@/components/visualizations/SurfaceCodePatchExplorer";
+import { LogicalStringDeformer, SurfacePatchMap } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "apex/fault-tolerance-frontiers/surface-codes-in-depth"
@@ -21,7 +21,6 @@ export const conventionBars = conventionDistances.flatMap((d) => [
     label: `rotated, d=${d}`,
     value: rotatedPatchQubits(d),
     caption: String(rotatedPatchQubits(d)),
-    highlight: true,
   },
   {
     label: `unrotated, d=${d}`,
@@ -38,7 +37,7 @@ export const conventionRatios = conventionDistances.map((d) => ({
 export const lessonMeta = {
   title: "Surface Codes in Depth",
   description:
-    "Surface Codes: A Conceptual Introduction described a 2D lattice of local stabilizers in the abstract. This lesson builds one explicit distance-3 patch by hand: every qubit, every stabilizer, every commutation check, and both logical operators, computed by hand.",
+    "One distance-3 patch built by hand: its qubits, its stabilizers and both logical operators.",
   course: "fault-tolerance-frontiers",
   module: "surface-codes-in-depth",
   order: 1,
@@ -53,128 +52,110 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction",
-      note: "That lesson's 3x3-vertex picture (Z on vertices, X on faces, both weight 4) is the convention this lesson makes fully explicit, with real boundaries, real qubit labels, and every commutation check carried out by hand.",
+      note: "That lesson's $3\\times3$-vertex picture (Z on vertices, X on faces, both weight 4) is the convention used here, now with boundaries, qubit labels and a commutation check done by hand.",
     },
     {
       slug: "quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism",
-      note: "The surface code is a CSS code; this lesson's X/Z commutation check is the same g.h-mod-2 rule proved there, applied here to a real 2D lattice instead of the Hamming code's abstract parity-check rows.",
+      note: "The surface code is a CSS code, and the X/Z commutation check here is the mod-2 rule on $g\\cdot h$ proved there, applied to a 2D lattice where that lesson used the Hamming code's parity-check rows.",
     },
   ],
 };
 
-<LessonHook eyebrow="Where a course called Frontiers actually goes">
-  A real distance-3 surface-code patch: 13 named data qubits, 12 named
-  stabilizer generators, every qubit membership written down explicitly,
-  and a commutation check carried out by hand on one specific pair.
+<LessonHook>
+  At distance 3 an unrotated surface-code patch has 13 data qubits and 12
+  stabilizer generators, and you can write down the qubits of every one.
 </LessonHook>
 
-## Past the Picture, Into the Lattice
+## What a distance-3 patch contains
 
-Surface Codes: A Conceptual Introduction earned its title honestly: it drew
-a $3\times3$-vertex patch, named the two stabilizer types, and stopped
-there, stating outright that a real construction was "out of scope." That
-was the right call for an introduction sitting right after syndrome
-measurement was first introduced. It is the wrong stopping point for a
-course called Fault Tolerance Frontiers.
+[Surface Codes: A Conceptual Introduction](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction)
+drew a $3\times3$-vertex patch with its two stabilizer types and called a
+full construction "out of scope." In the full construction, vertex
+stabilizers are still $Z$-type, face stabilizers are
+still $X$-type, and both are still local. With coordinates and boundaries in
+place you can also check that a chosen pair commutes and find both logical
+operators.
 
-This lesson goes where that one didn't: an actual distance-3 surface-code
-patch, with 13 named data qubits, 12 named stabilizer generators, every
-one of their qubit memberships written down explicitly, a real
-commutation check carried out on a specific pair sharing 2
-qubits (not asserted by analogy), and both logical operators identified
-by a direct verification that a picture alone cannot give. Nothing here
-contradicts the conceptual introduction's picture (vertex stabilizers
-are still $Z$-type, face stabilizers are still $X$-type, stabilizers are
-still local). It just stops leaving the picture as a picture.
+## Building the distance-3 patch
 
-## An Explicit Distance-3 Patch
-
-### Choosing a convention: the unrotated surface code
+### Rotated or unrotated?
 
 Two standard conventions build a distance-$d$ surface code. The
 **rotated** code places $d^2$ data qubits on a plain $d\times d$ grid,
 with stabilizers nestled in the gaps: more qubit-efficient, and the
-layout real hardware experiments (including the Sycamore and Willow
-chips) actually use. The **unrotated** code (the one the conceptual
+layout Google's Sycamore and Willow experiments
+use. The **unrotated** code (the one the conceptual
 introduction already gestured at, with qubits "on the edges of a 2D
 grid" and separate vertex/face stabilizers) uses
 $n=2d^2-2d+1$ data qubits for the same distance $d$: more qubits, but a
 cleaner, more directly geometric match to that earlier lesson's own
 language.
 
-**This lesson uses the unrotated convention**, specifically so that
-"vertex stabilizer = $Z$-type" and "face stabilizer = $X$-type" carry
-over unchanged from the conceptual introduction, and so every claim below
-can be checked against that lesson's own picture rather than a
-relabeled one. The usual "roughly double" undersells the trade-off, so
-here is the actual number:
+**We'll use the unrotated convention**, so that "vertex stabilizer =
+$Z$-type" and "face stabilizer = $X$-type" carry over unchanged from the
+conceptual introduction and you can check each claim below against that
+lesson's picture. It costs qubits. At distance 3 it needs 13 where the
+rotated code needs 9, and the gap widens with distance:
 
 <BarChart
+  xName="convention and distance"
+  yName="data qubits per logical qubit"
   bars={conventionBars}
   maxValue={unrotatedPatchQubits(11)}
-  ariaLabel="Physical data-qubit count per logical qubit for the two standard surface-code conventions at code distances 3, 7, and 11, all six bars drawn against a fixed scale whose full height is 221, the largest count shown. The rotated convention, highlighted, needs 9, 49, and 121 data qubits; the unrotated convention this lesson constructs needs 13, 85, and 221 for the same three distances. The gap between the two widens with distance, from about 1.4 times at distance 3 to about 1.8 times at distance 11."
+  ariaLabel="Physical data-qubit count per logical qubit for the two standard surface-code conventions at code distances 3, 7, and 11, all six bars drawn against a fixed scale whose full height is 221, the largest count shown. The rotated convention needs 9, 49, and 121 data qubits; the unrotated convention this lesson constructs needs 13, 85, and 221 for the same three distances. The gap between the two widens with distance, from about 1.4 times at distance 3 to about 1.8 times at distance 11."
 />
 
-A fixed axis is what makes the six bars comparable across distances, at
-the cost of squashing the $d=3$ pair almost flat; the ratios below, not
-the bar heights, are where to read the small-distance comparison. Both
-counts come from formulas this lesson derives: $d^2$ for the
-rotated layout, $2d^2-2d+1$ for the unrotated one built below. Their
-ratio is $2 - 2/d + 1/d^2$, so the penalty is
+The two counts are $d^2$ for the rotated layout and $2d^2-2d+1$ for the
+unrotated one. Their ratio is $2 - 2/d + 1/d^2$, so the penalty is
 {conventionRatios[0].ratio.toFixed(2)}× at $d=3$ and
 {conventionRatios[2].ratio.toFixed(2)}× at $d=11$, approaching $2$ from
-below without ever reaching it. That distinction matters at small
-distances and stops mattering at the distances a real machine would run:
-by $d=11$ the unrotated convention is costing an extra hundred physical
-qubits per logical qubit, which is why every hardware demonstration uses
-the rotated layout and every pedagogical construction, including this
-one, uses the unrotated one.
+below without ever reaching it. The shortfall from $2$ matters at small
+distances and stops mattering at the distances a real machine would run.
+By $d=11$ the unrotated convention costs an extra hundred physical
+qubits per logical qubit, which is why large superconducting
+demonstrations such as Willow use the rotated layout. The unrotated one
+still appears, in teaching (as here) and in hardware with qubits to
+spare: a 19-qubit surface-code state has been prepared in a neutral-atom
+array ([Bluvstein et al., 2022](https://arxiv.org/abs/2112.03923)).
 
-### An explicit distance-3 patch: coordinates, not just a picture
+### Data qubits and stabilizers on a 5 by 5 grid
 
 Lay out a $5\times5$ coordinate grid, $(x,y)$ for $x,y\in\{0,1,2,3,4\}$,
 a $(2d-1)\times(2d-1)$ grid at $d=3$. Every site with $x+y$ **even**
 holds a **data qubit**; every site with $x+y$ **odd** holds a
 **stabilizer**. This is the same "qubits on edges, stabilizers on
-vertices and faces" lattice the conceptual introduction drew, just given
-real coordinates, and the coarser grid that makes it one is the grid
+vertices and faces" lattice the conceptual introduction drew, now with
+coordinates, and the coarser grid that makes it one is the grid
 whose **vertices are the $Z$-stabilizer sites**: $x$ odd, $y$ even,
 spacing 2, a $2\times3$ array of vertices at $x\in\{1,3\}$,
 $y\in\{0,2,4\}$. Every midpoint of an edge of *that* grid is an even-sum
-site, so **the data qubits are the ones on edges**, exactly as the
+site, so **the data qubits are the ones on edges**, as the
 conceptual introduction said; its six vertices are the six
 $Z$-stabilizers; and its two faces have centers $(2,1)$ and $(2,3)$,
 which are the two weight-4 bulk $X$-stabilizers. The other
 four $X$-stabilizers, at $(0,1)$, $(0,3)$, $(4,1)$ and $(4,3)$, are
 *half*-faces hanging off the grid's left and right sides, which is
-exactly why they come out weight 3, and the six data qubits at
+why they have weight 3, and the six data qubits at
 $x\in\{0,4\}$ are the matching dangling half-edges. Seven interior edge
-midpoints plus those six half-edges is 13. Qubits on edges, stabilizers
-on vertices and faces, with the boundary truncations appearing as
-half-faces and half-edges rather than as exceptions to the rule.
-Counting even-sum sites in a $5\times5$ grid
-directly: 3 per even row $\times$ 3 even rows, plus 2 per odd row
+midpoints plus those six half-edges is 13.
+Counting even-sum sites in the $5\times5$ grid gives the same number,
+3 per even row $\times$ 3 even rows plus 2 per odd row
 $\times$ 2 odd rows, $=9+4=13$ data qubits, matching
-$2d^2-2d+1=2(9)-6+1=13$. That is not a coincidence: the same counting
-argument works for any $d$ (see "General $d$-dependence" below).
+$2d^2-2d+1=2(9)-6+1=13$. The same counting
+works for any $d$ (see "Counts for general $d$" below).
 
-Label the 13 data qubits $q_1,\ldots,q_{13}$ in reading order:
+Label the 13 data qubits $q_1,\ldots,q_{13}$ in reading order, left to
+right along each row and row by row, from $q_1=(0,0)$ to $q_{13}=(4,4)$.
+On the grid, with the stabilizers on their sites, the patch looks like
+this.
 
-$$
-\begin{array}{ccccc}
-q_1{=}(0,0) & & q_2{=}(2,0) & & q_3{=}(4,0)\\
-& q_4{=}(1,1) & & q_5{=}(3,1) & \\
-q_6{=}(0,2) & & q_7{=}(2,2) & & q_8{=}(4,2)\\
-& q_9{=}(1,3) & & q_{10}{=}(3,3) & \\
-q_{11}{=}(0,4) & & q_{12}{=}(2,4) & & q_{13}{=}(4,4)
-\end{array}
-$$
+<SurfacePatchMap />
 
 Each odd-sum site is a stabilizer touching the (up to 4) data qubits at
 distance 1 along the grid axes: the "4 edge-qubits around a
-vertex or face" rule the conceptual introduction stated, now applied at
-real coordinates. **Every stabilizer's qubit membership, computed
-directly from adjacency, no exceptions:**
+vertex or face" rule of the conceptual introduction, now applied at
+these coordinates. **Here is every stabilizer with its qubits, read off
+from adjacency:**
 
 | $X$-stabilizer (face) | site | qubits | weight |
 |---|---|---|---|
@@ -202,67 +183,73 @@ logic on rows, the $Z$-stabilizers' weight-3 members sit along the
 **top/bottom edges**. Call left/right the **rough** boundary (where
 face/$X$-stabilizers are the truncated ones) and top/bottom the
 **smooth** boundary (where vertex/$Z$-stabilizers are truncated).
-This is standard terminology, now tied to a coordinate fact.
+These are the standard names.
 
-### The commutation check, done on a real pair
+### Do the stabilizers commute?
 
-Objective 1 asks for this check: pick a representative $X$-stabilizer
-and $Z$-stabilizer and verify they commute. Take the two bulk generators
-$x_B$ (qubits $q_4,q_5,q_2,q_7$) and $z_C$ (qubits $q_6,q_7,q_4,q_9$).
-Their supports overlap at **exactly 2 qubits**, $q_4$ and $q_7$:
+To see one $X$-stabilizer and one $Z$-stabilizer commute, take the two
+bulk generators $x_B$ (qubits $q_4,q_5,q_2,q_7$) and $z_C$ (qubits
+$q_6,q_7,q_4,q_9$). Their supports overlap at **2 qubits**, $q_4$ and
+$q_7$:
 
 $$
 x_B = X_4X_5X_2X_7, \qquad z_C = Z_6Z_7Z_4Z_9
 $$
 
+<SurfacePatchMap view="pair" />
+
 <PredictBeforeReveal
-  question="The two stabilizers just introduced, xB and zC, share 2 qubits, q4 and q7. Using the CSS rule from the prerequisite lesson (X-type and Z-type stabilizers commute iff their supports overlap in an even number of qubits), do xB and zC commute or anticommute?"
+  question="A phase flip $Z$ hits $q_4$. Of the checks $x_B$ and $z_C$, which changes its outcome?"
   options={[
-    { label: "Commute: 2 is even", value: "commute" },
-    { label: "Anticommute: any shared qubit forces anticommuting", value: "anticommute" },
+    { label: "Only $x_B$", value: "x" },
+    { label: "Only $z_C$", value: "z" },
+    { label: "Both of them", value: "both" },
   ]}
-  correctValue="commute"
-  explanation="Checked sign flip by sign flip below: X and Z anticommute at q4 (one sign flip) and again at q7 (a second sign flip), and two sign flips cancel, so xB and zC commute overall. That's the even-overlap commutation rule confirmed concretely, not just cited."
+  correctValue="x"
+  explanation="A check flags an error that anticommutes with it. $Z_4$ anticommutes with the $X_4$ inside $x_B$ and commutes with everything in $z_C$, so of these two only $x_B$ changes its outcome ($x_A$, which also contains $q_4$, flags the error too). The two checks still commute with each other, which is what lets both be measured, because they overlap on two qubits."
 />
 
 At $q_4$: $X$ and $Z$ anticommute (one sign flip). At $q_7$: $X$ and $Z$
 anticommute again (a second sign flip). Two sign flips cancel:
-$x_Bz_C=(-1)^2z_Cx_B=z_Cx_B$. This is the CSS Codes and the General
-Stabilizer Formalism rule ($X^g,Z^h$ commute iff $g\cdot h\equiv0\bmod2$,
-i.e. an even overlap) applied concretely: $g\cdot h=2\equiv0$. It is not
-a coincidence specific to this one pair. Practice Question 2 below asks
-for the geometric reason *every* $X$/$Z$ stabilizer pair in this lattice
-shares an even number of qubits (0 or 2, never 1 or 3).
+$x_Bz_C=(-1)^2z_Cx_B=z_Cx_B$. This is the rule from CSS Codes and the
+General Stabilizer Formalism ($X^g,Z^h$ commute iff
+$g\cdot h\equiv0\bmod2$, i.e. an even overlap), here with
+$g\cdot h=2\equiv0$. *Every* $X$/$Z$ stabilizer pair in this lattice
+shares an even number of qubits (0 or 2, never 1 or 3), and Practice
+Question 2 below asks for the geometric reason.
 
 Two same-type generators always commute regardless of overlap (identical
 Pauli at every shared qubit), so checking every $X$/$Z$ pair is the only
-work needed. Doing so for all $6\times6=36$ pairs (each pair overlapping
-in 0 or 2 qubits, by the same boundary-loop argument) confirms **all 12
-generators commute**, so they generate a stabilizer group.
+work needed. All $6\times6=36$ of those pairs overlap in 0 or 2 qubits,
+for that same geometric reason, so **all 12 generators commute** and
+they generate a stabilizer group.
 
-### Logical operators, verified by direct commutation
+### The logical operators
 
 A logical operator must commute with every stabilizer while not itself
 being a product of stabilizers. Try the horizontal string across the
 **middle row** ($y=2$): $\bar X\equiv X_6X_7X_8$ (qubits $q_6,q_7,q_8$,
-weight 3). Checking against every $Z$-stabilizer directly: $z_A,z_B$
+weight 3). Against each $Z$-stabilizer in turn, $z_A,z_B$
 (top boundary) share 0 qubits with $\{q_6,q_7,q_8\}$ (commute
 trivially); $z_C$ shares $\{q_6,q_7\}$, 2 qubits (commutes); $z_D$
 shares $\{q_7,q_8\}$, 2 qubits (commutes); $z_E,z_F$ (bottom boundary)
 share 0 qubits (commute trivially). $\bar X$ commutes with every
-generator. It is also not a product of the six $X$-generators alone
-(the only way a pure-$X$ stabilizer-group element could arise): the
-product of *all six* $X$-generators works out to $\{q_1,q_2,q_3,q_{11},q_{12},q_{13}\}$
-(the top row and bottom row together, weight 6), confirming $\bar X$
-(the middle row alone) is a different, nontrivial operator,
-equivalent to top-row-alone or bottom-row-alone (each also weight 3,
-differing from the middle row by a stabilizer) but not equivalent to the
-identity.
+generator. It is also not a product of the six $X$-generators
+(the only way a pure-$X$ stabilizer-group element could arise). The test
+is the column string $Z_2Z_7Z_{12}$ identified below: it commutes with
+all six, so it commutes with every product of them, yet it anticommutes
+with $\bar X$, with which it shares the single qubit $q_7$. So $\bar X$
+is not equivalent to the identity. It does have other weight-3 forms:
+multiplying the middle row by $x_Ax_Bx_C$ gives the top row, and by
+$x_Dx_Ex_F$ the bottom row. Multiply one stabilizer at a time and watch
+the string move.
+
+<LogicalStringDeformer />
 
 $\bar X$ runs from $q_6$ (on the **left rough boundary**, $x=0$) through
 the center $q_7$ to $q_8$ (on the **right rough boundary**, $x=4$):
-a string connecting the two rough boundaries, the
-"boundary-to-boundary string" the conceptual picture promised, now an
+a string connecting the two rough boundaries. It is the
+"boundary-to-boundary string" of the conceptual picture, written as an
 explicit weight-3 operator.
 
 By the same check on the **middle column** ($x=2$): $\bar
@@ -282,19 +269,19 @@ on the Steane code's $\bar X,\bar Z$).
 
 **Distance** is the minimum weight of any logical (normalizer,
 non-stabilizer) operator. $\bar X$ and $\bar Z$ above both have weight
-3, so $d\leq3$. No weight-1 or weight-2 operator can be logical: a
-weight-1 $X$ error on any single qubit anticommutes with at least one
-$Z$-stabilizer (every data qubit touches at least one $Z$-generator,
-including the corners, e.g. $q_1$ touches $z_A$ alone), so it is
-*detected*, not an undetectable logical error; a similar check rules out
-every weight-2 combination reaching from one rough (or smooth) boundary
-to the other, since the $5\times5$ coordinate spacing forces at least 3
-qubits to bridge $x=0$ to $x=4$ (or $y=0$ to $y=4$) along the lattice.
-So $d=3$: the shortest boundary-to-boundary string *is* the
-code distance, verified here by direct construction, with no appeal to
-the general topological argument.
+3, so $d\leq3$. No weight-1 or weight-2 operator can be logical, and
+three parallel strings show why. $\bar Z$ can be drawn down any of the
+columns $x=0,2,4$ ($q_1q_6q_{11}$, $q_2q_7q_{12}$, $q_3q_8q_{13}$):
+each commutes with every $X$-stabilizer, and they differ only by
+$Z$-stabilizers. An $X$-type logical must anticommute with $\bar Z$,
+hence with all three copies, so it needs at least one qubit on each of
+three disjoint columns. The three rows $y=0,2,4$ do the same to any
+$Z$-type logical. And in a CSS code a mixed logical has an $X$ part or a
+$Z$ part that is itself logical, so no logical operator has weight below
+3. So $d=3$: the shortest boundary-to-boundary string *is* the
+code distance, and we got there without the general topological argument.
 
-### General $d$-dependence
+### Counts for general $d$
 
 The same coordinate-counting argument (even-sum sites in a
 $(2d-1)\times(2d-1)$ grid) generalizes cleanly:
@@ -309,95 +296,85 @@ $(2d-1)\times(2d-1)$ grid) generalizes cleanly:
 | Code distance | $d$ | $3$ |
 
 $13-12=1$: exactly one logical qubit, for any $d$, the same $n-(n-k)=k$
-counting Stabilizer Formalism Basics and CSS Codes and the General
-Stabilizer Formalism both used, verified again here on a real 2D
-lattice.
+counting that Stabilizer Formalism Basics and CSS Codes and the General
+Stabilizer Formalism both used, now on a 2D lattice.
 
-## Why Locality Is the Whole Point
+## Why locality matters
 
-The conceptual introduction already named the punchline: local
-stabilizers matter because real hardware has local connectivity. This
-lesson's explicit lattice shows why that isn't a vague
-gesture. Every one of the 12 stabilizers built above touches at most 4
+The conceptual introduction said that local stabilizers matter because
+hardware has local connectivity, and the coordinates let you check the
+claim. Every one of the 12 stabilizers built above touches at most 4
 data qubits, and every qubit a given stabilizer touches sits at
-grid-distance 1 from that stabilizer's own site (the part a picture
-alone doesn't prove; the coordinates do). A two-qubit gate implementing part of $x_B$'s
-measurement, say between the ancilla at $(2,1)$ and data qubit $q_4$ at
-$(1,1)$, is a gate between *physically adjacent* sites on this exact
-coordinate grid, not an abstract index pair.
+grid-distance 1 from that stabilizer's own site. A two-qubit gate
+implementing part of $x_B$'s measurement, say between the ancilla at
+$(2,1)$ and data qubit $q_4$ at $(1,1)$, is a gate between *physically
+adjacent* sites on this grid.
 
 That is the layout Quantum Hardware's Physical Qubit
 Platforms course describes for superconducting qubits: a 2D chip with
 fixed nearest-neighbor couplers, no long-range wiring between distant
 qubits. A superconducting processor's qubits are arranged, and coupled,
 the way this lattice needs its ancillas coupled to their 4 (or fewer, at
-a boundary) neighbors, which is not a coincidence: the layouts were
+a boundary) neighbors, because the layouts were
 chosen for each other. A code whose stabilizers needed qubits at arbitrary distance
-(the Shor code's 9-qubit stabilizers, or worse, would need this on a
+(the Shor code's weight-6 $X$-type stabilizers, or worse, would need this on a
 chip with no long-range coupling) could not be measured on this
 hardware without expensive, error-prone SWAP chains to first bring
 distant qubits together. The surface code's stabilizers never need
-that: this is the concrete, geometric reason (not a hand-wave about
-"scalability") that it became the dominant near-term fault-tolerance
-architecture candidate. Google's 2024 Willow demonstration (cited in the
-conceptual introduction) ran distance-3, -5, and -7 patches built from
-this same local-checking pattern on this kind of chip, though
-Willow itself uses the more qubit-efficient rotated layout described
-above, where this lesson constructs the unrotated one.
+that, and this geometric fact is why it became the dominant near-term
+fault-tolerance architecture candidate. Google's 2024 Willow
+demonstration (cited in the conceptual introduction) ran distance-3, -5,
+and -7 patches built from this same local-checking pattern on this kind of
+chip, though Willow uses the more qubit-efficient rotated layout
+described above.
 
 <ResearchConnection
   title="Where this lattice comes from, and where it became an architecture"
-  source="Kitaev, Annals of Physics 303, 2 (2003) (arXiv:quant-ph/9707021); Fowler, Mariantoni, Martinis & Cleland, Phys. Rev. A 86, 032324 (2012) (arXiv:1208.0928)"
-  url="https://arxiv.org/abs/1208.0928"
+  source="Kitaev, Ann. Phys. 303, 2 (2003)"
+  url="https://arxiv.org/abs/quant-ph/9707021"
+  more={[{ source: "Fowler, Mariantoni, Martinis & Cleland, Phys. Rev. A 86, 032324 (2012)", url: "https://arxiv.org/abs/1208.0928" }]}
 >
   Kitaev introduced the toric code, of which the planar patch built here
   is the open-boundary version, as a fault-tolerance construction in
   which the protected degrees of freedom are topological rather than
   encoded qubit-by-qubit. Fowler et al.'s review is the paper that turned
-  it into an engineering programme: the rotated layout, the
+  it into an engineering program: the planar array, the
   circuit-level noise model, the percent-level threshold estimate, and
-  the resource accounting the rest of this course reuses. Read the review
-  for its Section II if you want this lesson's construction stated once
-  more, in the convention real hardware actually uses.
+  the resource accounting the rest of this course reuses. Its
+  Sections III and VI give the same unrotated construction, with one
+  change of words: the review's "smooth"
+  boundaries are the ones called rough here. The more compact rotated
+  layout is not in the review;
+  [Horsman et al.](https://arxiv.org/abs/1111.4022) use it for planar
+  patches.
 </ResearchConnection>
 
-## Commutation, Checked Qubit by Qubit
+## Why boundary stabilizers have weight 3
 
-**Confirm the boundary-weight claim directly: show $z_A$ (the
-$Z$-stabilizer at site $(1,0)$) has weight 3, and identify which
-qubit "would" complete it to weight 4 if the lattice extended further.**
-
-$z_A$ sits at $(1,0)$. Its four candidate neighbors at grid-distance 1
+Take $z_A$, the $Z$-stabilizer at site $(1,0)$, and ask which qubit would
+complete it to weight 4 if the lattice went further. Its four candidate
+neighbors at grid-distance 1
 are $(0,0)=q_1$, $(2,0)=q_2$, $(1,-1)$, and $(1,1)=q_4$. The site
 $(1,-1)$ has $y=-1$, outside the $[0,4]$ range the $d=3$ patch occupies:
 there is no qubit there. So $z_A=Z_1Z_2Z_4$, weight 3, the
 "one fewer than 4" pattern the conceptual introduction's own picture
 allowed for ("4, or fewer at boundaries"). Extending the lattice one
 more row upward (a $d=4$-ish patch in that direction) would add a data
-qubit at $(1,-1)$ and promote $z_A$ to weight 4, concretely showing
-*why* boundary stabilizers are weight-3 here and not a fundamentally
-different kind of object: they are ordinary weight-4 vertex stabilizers
-with one neighbor simply absent because the patch ends there.
+qubit at $(1,-1)$ and promote $z_A$ to weight 4. So a boundary
+stabilizer is an ordinary weight-4 vertex stabilizer with one neighbor
+absent because the patch ends there.
 
-<InteractiveSection
-  title="The distance-3 patch: stabilizers and logical operators, worked interactively"
-  description="Every qubit, stabilizer, and logical string above, laid out on the same coordinate grid. Pick a highlight to see one specific check at a time (the two bulk generators from the worked commutation check, or either logical operator's boundary-to-boundary path) with the full 13-qubit, 12-stabilizer lattice always visible for context."
->
-  <SurfaceCodePatchExplorer ariaLabel="Interactive diagram of the distance-3 unrotated surface code patch: 13 data qubits and 12 stabilizers on a 5 by 5 coordinate grid, with a selector to highlight a bulk X-stabilizer, a bulk Z-stabilizer, their 2-qubit commutation check, or either weight-3 logical operator" />
-</InteractiveSection>
+## Common mistakes
 
-## Weight-3 Boundaries and Other Traps
-
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming all stabilizers have the same weight.** This patch's 8
-boundary generators are weight 3, not weight 4: a geometric
-consequence of the patch ending somewhere, and nothing to do with
-approximation. Only the 4 bulk generators ($x_B,x_E,z_C,z_D$) reach the
-full weight-4 the conceptual introduction's "always 4 qubits" language
-described in the interior.
+boundary generators are weight 3, not weight 4, because the patch ends
+there; no approximation is involved. Only the 4 bulk generators
+($x_B,x_E,z_C,z_D$) reach the full weight-4 the conceptual introduction's
+"always 4 qubits" language described in the interior.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Thinking the logical operator has to be the exact string drawn in one
 picture.** $\bar X=X_6X_7X_8$ (middle row) and $X_1X_2X_3$ (top row) are
 *the same logical operator*: they differ by the product of
@@ -407,18 +384,17 @@ equivalent representatives, not the weight of any single one you happen
 to draw.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing "rough" and "smooth" boundary labels with a universal
 convention.** Different papers assign these labels to opposite pairs of
 edges (and correspondingly swap which logical operator runs between
-them). This lesson fixed one explicit, internally consistent
-assignment (rough = left/right, where $X$-stabilizers truncate) and
-verified $\bar X$ actually runs between those two edges by direct
-computation. What must hold in any consistent convention is the
-computed fact, not the label.
+them). We fixed one consistent assignment (rough = left/right, where
+$X$-stabilizers truncate) and checked that $\bar X$ runs between those two
+edges. Any consistent convention has to agree with that computation,
+whatever it calls the edges.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify by hand that $x_E$ (qubits $q_9,q_{10},q_7,q_{12}$) and $z_D$
    (qubits $q_7,q_8,q_5,q_{10}$) share 2 qubits, name them, and
@@ -446,7 +422,7 @@ computed fact, not the label.
    anything. So $x_Ez_D=(-1)^2z_Dx_E=z_Dx_E$.
 
    The coordinates say why it had to be 2. $x_E$ sits at $(2,3)$ and
-   $z_D$ at $(3,2)$, so the two sites are diagonal neighbours, one step
+   $z_D$ at $(3,2)$, so the two sites are diagonal neighbors, one step
    apart in each direction. The sites at grid-distance 1 from *both* are
    then $(2,2)=q_7$ and $(3,3)=q_{10}$, and there are always exactly two
    of those for a diagonal pair. That is the same relationship $x_B$
@@ -456,7 +432,7 @@ computed fact, not the label.
 
    </details>
 
-2. The lesson's commutation check found $x_B$/$z_C$ sharing 2 qubits.
+2. The commutation check above found $x_B$/$z_C$ sharing 2 qubits.
    Using the fact that an $X$-stabilizer's qubits are the edges
    bounding one face while a $Z$-stabilizer's qubits are the
    edges meeting at one vertex, explain why *any* face and *any* vertex
@@ -484,31 +460,30 @@ computed fact, not the label.
    if the two sites are themselves at $L^1$ distance $2$ or less. Since
    both coordinate differences are odd, they cannot be $0$, and the only
    surviving case is $|a-c|=|b-e|=1$: the two sites are diagonal
-   neighbours. Every other placement puts them at $L^1$ distance $4$ or
-   more, with no common neighbour and overlap $0$.
+   neighbors. Every other placement puts them at $L^1$ distance $4$ or
+   more, with no common neighbor and overlap $0$.
 
-   When they are diagonal neighbours, the common neighbours are exactly
+   When they are diagonal neighbors, the common neighbors are exactly
    the two sites $(a,e)$ and $(c,b)$. Both have even coordinate sums
    (even $+$ even, and odd $+$ odd), so both are data-qubit sites rather
    than stabilizer sites, and there are precisely two of them. Overlap
    $2$.
 
-   **Why the boundary does not spoil it,** which is the part worth
-   checking rather than assuming. The weight-3 generators exist because
-   some candidate neighbours fall outside $[0,4]$. But look at what the
-   two common neighbours are made of: $(a,e)$ takes its $x$ from an
+   **Why the boundary does not spoil it.** The weight-3 generators exist because
+   some candidate neighbors fall outside $[0,4]$. But look at what the
+   two common neighbors are made of: $(a,e)$ takes its $x$ from an
    in-bounds face and its $y$ from an in-bounds vertex, and $(c,b)$ does
    the reverse. Both coordinates are therefore already in range. A
    truncation can only ever delete a site that no in-bounds $X$/$Z$ pair
    shares in the first place. Concretely, $x_A$ at $(0,1)$ is missing its
-   neighbour at $(-1,1)$; the only vertices that could have shared that
+   neighbor at $(-1,1)$; the only vertices that could have shared that
    qubit sit at $(-1,0)$ and $(-1,2)$, and neither is in the patch. The
    even overlap survives at the boundary because the deleted edges are
    the ones joining two deleted vertices.
 
-   **The wrong turn** is to reason from weights: "$x_B$ has weight 4 and
+   It's tempting to reason from weights: "$x_B$ has weight 4 and
    $z_C$ has weight 4, and the patch is small, so of course they overlap
-   somewhere." Overlap size has nothing to do with weight. $x_A$ and
+   somewhere." But overlap size has nothing to do with weight. $x_A$ and
    $z_A$ are both weight 3 and share 2 qubits; $x_A$ and $z_B$ are also
    both weight 3 and share 0. What decides it is entirely the relative
    position of the two sites, and the parity of the coordinates is what
@@ -538,7 +513,11 @@ computed fact, not the label.
    From the formulas:
 
    $$
-   n = 2d^2-2d+1 = 2(25)-10+1 = 41, \qquad d(d-1) = 5\cdot4 = 20 \ \text{of each type}.
+   \begin{aligned}
+   n &= 2d^2-2d+1 \\
+   &= 2(25)-10+1 = 41, \\
+   d(d-1) &= 5\cdot4 = 20 \ \text{of each type}.
+   \end{aligned}
    $$
 
    Worth re-deriving from the grid rather than trusting the formula,
@@ -558,29 +537,27 @@ computed fact, not the label.
    that no site was double-counted or dropped.
 
    So $n-k=40$ independent generators encode $k=41-40=1$ logical qubit,
-   the same single logical qubit the $d=3$ patch carries. Distance bought
-   nothing in capacity; it bought only protection. Going from $d=3$ to
+   the same single logical qubit the $d=3$ patch carries. The extra
+   distance adds protection and no capacity. Going from $d=3$ to
    $d=5$ costs $41-13=28$ extra physical qubits for the same one logical
-   qubit, which is the shape of every fault-tolerance resource estimate
-   in this course.
+   qubit, and every fault-tolerance resource estimate in this course has
+   that shape.
 
-   **The claim that needs checking, not asserting,** is that all 40
-   generators are independent. They are, and the reason is the open
-   boundary. On a torus the product of *all* $X$-stabilizers is the
+   **Are all 40 generators independent?** They are, and the reason is the
+   open boundary. On a torus the product of *all* $X$-stabilizers is the
    identity, one relation among the generators, and the same for $Z$;
    two relations means two fewer independent generators and hence $k=2$,
    the toric code's two logical qubits. Here that product is not the
-   identity. At $d=3$ the lesson computes it explicitly and gets
+   identity. At $d=3$, multiplying all six $X$-stabilizers gives
    $X$ acting on $\{q_1,q_2,q_3,q_{11},q_{12},q_{13}\}$, the top and
    bottom rows: every bulk qubit appears in exactly two $X$-generators
    and cancels, while the top and bottom row qubits appear in exactly one
    and survive. Cutting the surface open destroys the relation, and $k$
    drops from 2 to 1.
 
-   **The wrong turn** is to compute $2d(d-1)$ generators, notice it
-   equals $n-1$, and conclude that $k=1$ is a numerical coincidence of
-   this convention. It is not a coincidence and it is not about the
-   numbers. $k=1$ is a topological fact about a disc with two rough and
+   You might compute $2d(d-1)$ generators, notice that it equals $n-1$,
+   and take $k=1$ for a numerical coincidence of this convention. It is a
+   topological fact about a disc with two rough and
    two smooth boundary segments; the algebra is obliged to agree with it,
    and $2d^2-2d+1-2d(d-1)=1$ identically in $d$ is what that obligation
    looks like when written as a polynomial.
@@ -611,11 +588,11 @@ computed fact, not the label.
 
    The syndrome of $Y_1$ is therefore both $z_A$ and $x_A$ flipped, and
    it is distinct from the syndromes of the two errors taken singly:
-   $X_1$ gives $\{z_A\}$ alone and $Z_1$ gives $\{x_A\}$ alone. A corner
-   qubit is not merely detected, it is unambiguously identified.
+   $X_1$ gives $\{z_A\}$ alone and $Z_1$ gives $\{x_A\}$ alone. So the
+   syndrome of a corner qubit detects the error and also picks it out.
 
-   **The quantity that matters is not the degree, it is the type
-   coverage.** Suppose some data qubit touched two generators and both
+   **What counts is which types of generator touch the qubit, more than
+   how many.** Suppose some data qubit touched two generators and both
    were $Z$-type. Then $Z$ on that qubit would commute with every
    generator in the group, which makes it an element of the normalizer.
    Being weight 1 it cannot be a product of stabilizers, so it would be a
@@ -623,28 +600,26 @@ computed fact, not the label.
    whatever the lattice looked like. So the real requirement the lattice
    has to satisfy is that **every data qubit is touched by at least one
    $X$-generator and at least one $Z$-generator**, and the coordinate
-   grid delivers exactly that: any even-sum site has an odd-$x$ neighbour
-   (a $Z$ site) and an odd-$y$ neighbour (an $X$ site) still in bounds,
-   corners included. $q_1$ sits at the floor of that requirement with
-   nothing to spare, which is a fair thing to find uncomfortable, but the
-   floor is where the requirement is met, not where it fails.
+   grid delivers exactly that: any even-sum site has an odd-$x$ neighbor
+   (a $Z$ site) and an odd-$y$ neighbor (an $X$ site) still in bounds,
+   corners included. $q_1$ meets that requirement with
+   nothing to spare, and it does meet it.
 
-   **The wrong turn** is to read degree as a measure of protection, on
-   the analogy that more checks watching a qubit means a safer qubit.
+   More checks watching a qubit don't make it a safer qubit.
    Protection in a stabilizer code is the code distance, a global
-   property of the shortest logical operator, and the lesson's
-   construction already fixed it at 3 for every qubit at once. What a
-   qubit's degree actually controls is how *localized* its syndrome is,
+   property of the shortest logical operator, and the construction above
+   already fixed it at 3 for every qubit at once. What a
+   qubit's degree controls is how *localized* its syndrome is,
    which is a decoder's concern rather than a detection concern. A
    low-degree qubit produces a sparse syndrome, and a sparse syndrome is
    the harder one to trace back to a unique chain of errors. That is
-   why the next lesson's decoder treats the boundary as a place
+   why the decoder in [Decoding Surface Codes](/lessons/apex/fault-tolerance-frontiers/decoding-surface-codes) treats the boundary as a place
    error chains can terminate: a single fired stabilizer near an edge is
    not a paradox, it is a chain whose other end ran off the patch.
 
-   One honest caveat to carry into that lesson. Treating $Y_1$ as an
+   One caveat for [Decoding Surface Codes](/lessons/apex/fault-tolerance-frontiers/decoding-surface-codes). Treating $Y_1$ as an
    independent $X$ error and $Z$ error is exactly right for detection and
-   slightly wrong for decoding. Real hardware produces $Y$ errors as
+   slightly wrong for decoding. Hardware produces $Y$ errors as
    correlated events, so the $X$ and $Z$ syndromes are not statistically
    independent, and a decoder that solves the two matching problems
    separately is throwing away that correlation. Correlated decoders that
@@ -657,38 +632,18 @@ computed fact, not the label.
 
 ## Summary
 
-- This lesson chose the **unrotated** surface-code convention
-  ($n=2d^2-2d+1$ data qubits) specifically to extend the conceptual
-  introduction's own vertex/face language without relabeling it.
-- A distance-3 patch was built explicitly: 13 data qubits, 6
-  $X$-stabilizers (face) and 6 $Z$-stabilizers (vertex), every one's
-  qubit membership computed from real coordinates.
-- A representative bulk $X$/$Z$ pair ($x_B$, $z_C$) was verified to
-  share 2 qubits and therefore commute, the CSS commutation
-  rule applied concretely; the same even-overlap property holds for
-  every stabilizer pair in the lattice.
+- The **unrotated** surface code ($n=2d^2-2d+1$ data qubits) keeps the
+  conceptual introduction's vertex and face labels.
+- The distance-3 patch has 13 data qubits, 6 face stabilizers ($X$) and
+  6 vertex stabilizers ($Z$), with each one's qubits fixed by the
+  coordinates.
+- The bulk pair $x_B$, $z_C$ shares 2 qubits and therefore commutes, by
+  the CSS rule, and every $X$/$Z$ pair in the lattice overlaps evenly.
 - Logical $\bar X$ and $\bar Z$ are weight-3 strings running between
   opposite boundaries (rough for $\bar X$, smooth for $\bar Z$),
   sharing only the center qubit $q_7$ and anticommuting there, giving
-  code distance $d=3$, verified by direct construction.
-- Local, small-weight stabilizers on a 2D coordinate grid are directly
-  implementable on hardware with only nearest-neighbor connectivity
-  (a superconducting chip's fixed nearest-neighbor couplers, for
-  instance): the concrete engineering reason, not just a mathematical
-  one, for the surface code's dominance.
-
-## One Error at a Time Does Not Scale
-
-This lesson traced one error at a time by hand. A running device sees
-the syndromes of many simultaneous errors, all at once, every
-microsecond, with no label saying which flipped stabilizer belongs to
-which error.
-
-<NextDiscovery>
-  [Decoding Surface Codes](/lessons/apex/fault-tolerance-frontiers/decoding-surface-codes)
-  takes this lesson's 12 stabilizer generators and asks the question a
-  real device must answer every measurement cycle: given a pattern of
-  which stabilizers fired, which physical qubits most likely errored,
-  and how a decoder answers that fast enough to keep up with the
-  hardware.
-</NextDiscovery>
+  code distance $d=3$.
+- Local, small-weight stabilizers on a 2D grid can be measured on
+  hardware with only nearest-neighbor connectivity (a superconducting
+  chip's fixed couplers, for instance), and that engineering fact is
+  behind the surface code's dominance.

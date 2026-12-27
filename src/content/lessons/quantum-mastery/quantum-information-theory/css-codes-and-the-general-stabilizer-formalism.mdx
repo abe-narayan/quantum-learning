@@ -3,7 +3,8 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix, tensorAll } from "@/lib/quantum/matrix";
 import { IDENTITY, PAULI_X, PAULI_Z } from "@/lib/quantum/gates";
-import { StabilizerTable } from "@/components/visualizations/StabilizerTable";
+import { StabilizerTable } from "@/components/visualizations/lazy";
+import { SteaneLattice } from "@/components/visualizations/SteaneLattice";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism"
@@ -12,12 +13,12 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "CSS Codes and the General Stabilizer Formalism",
   description:
-    "Generalizes stabilizer syndrome measurement to arbitrary [[n,k,d]] stabilizer codes, then builds the Steane [[7,1,3]] code explicitly from a single classical Hamming code, with every stabilizer, every commutation check, and the code distance itself computed, not asserted.",
+    "Building the seven-qubit Steane code from one classical Hamming code.",
   course: "quantum-information-theory",
   module: "css-codes-and-the-general-stabilizer-formalism",
   order: 7,
   difficulty: "master",
-  estimatedMinutes: 35,
+  estimatedMinutes: 40,
   prerequisites: [
     "quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics",
     "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction",
@@ -30,7 +31,7 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction",
-      note: "Surface codes are also CSS codes, built the same way from a different (topological, not Hamming) pair of classical codes; this lesson's machinery is what is conceptually gestured at there.",
+      note: "Surface codes are also CSS codes, built the same way from a different (topological, not Hamming) pair of classical codes. The construction proved here is the one outlined there.",
     },
   ],
 };
@@ -64,6 +65,7 @@ export const toComplexMatrix = (rows) => {
 }
 export const H_matrix = toComplexMatrix(H);
 export const G_matrix = toComplexMatrix(G);
+
 
 export const HHt = H.map((row) => H.map((row2) => paritycheckDot(row, row2)));
 export const selfOrthogonal = HHt.every((row) => row.every((entry) => entry === 0));
@@ -124,33 +126,31 @@ export const syndromeRows = singleQubitErrors.map((error) => ({
 }));
 export const syndromeStrings = syndromeRows.map((row) => row.bits.join(""));
 export const distinctSyndromeCount = new Set(syndromeStrings).size;
-export const allSyndromesDistinct = distinctSyndromeCount === syndromeStrings.length;
-export const allSyndromesNonzero = syndromeStrings.every((s) => s.includes("1"));
 
 export const logicalXCommutesWithAllStabilizers = Object.values(generators).every((g) => logicalX.mul(g).equals(g.mul(logicalX), 1e-9));
 export const logicalZCommutesWithAllStabilizers = Object.values(generators).every((g) => logicalZ.mul(g).equals(g.mul(logicalZ), 1e-9));
 export const logicalXZAnticommute = logicalX.mul(logicalZ).equals(logicalZ.mul(logicalX).scale(-1), 1e-9);
 
-<LessonHook eyebrow="A code that corrects both kinds of error">
-  The 3-qubit bit-flip code corrects one bit-flip error but detects no
-  phase errors at all. The Steane code, built here from a single
-  classical error-correcting code, corrects both kinds at once.
+<LessonHook>
+  The 3-qubit bit-flip code can't see a phase error at all. With seven
+  qubits you can do much better: the Steane code corrects any single bit
+  flip, phase flip, or both, and all of its checks come from one classical
+  code.
 </LessonHook>
 
-## Two Syndromes, Then a General Construction
+## From the 3-qubit code to general stabilizer codes
 
-Stabilizer Formalism Basics renamed two syndrome measurements the
+[Stabilizer Formalism Basics](/lessons/quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics) renamed two syndrome measurements the
 3-qubit bit-flip code already had. That code has $n=3$ physical qubits,
 $1$ logical qubit, distance $1$: it corrects one bit-flip error and
 detects no phase error at all, since a repetition code offers no
-protection against $Z$. This lesson builds the general theory of
-<Term id="css-stabilizer-codes">$[[n,k,d]]$ stabilizer codes</Term>, then
-constructs the **Steane code**, $[[7,1,3]]$, which corrects
-*any* single-qubit error, $X$, $Z$, or both, entirely from a single
-classical error-correcting code most of this platform's readers have
-never needed to think about: the Hamming$[7,4,3]$ code.
+protection against $Z$. The general theory of
+<Term id="css-stabilizer-codes">$[[n,k,d]]$ stabilizer codes</Term> leads to
+the **Steane code**, $[[7,1,3]]$, which corrects *any* single-qubit error,
+$X$, $Z$, or both, using nothing but one classical error-correcting code,
+the Hamming$[7,4,3]$ code.
 
-## From Classical Hamming Codes to the Steane Code
+## From classical Hamming codes to the Steane code
 
 ### General $[[n,k,d]]$ stabilizer codes
 
@@ -197,9 +197,7 @@ $h\in C_1^\perp$ means $h\cdot c=0$ for *every* $c\in C_1$, and
 $C_2\subseteq C_1$ puts every $g$ among those $c$'s, $g\cdot h=0$
 automatically.
 
-The converse takes one more line, and it is the half saying the nesting
-condition is forced rather than merely convenient. If every pair
-commutes, then $g\cdot h=0$ for every $g\in C_2$ and every
+Conversely, the nesting condition is necessary. If every pair commutes, then $g\cdot h=0$ for every $g\in C_2$ and every
 $h\in C_1^\perp$, which says exactly $C_2\subseteq(C_1^\perp)^\perp$, and
 $(C_1^\perp)^\perp=C_1$ for any linear code over $\mathbb F_2$. So
 $C_2\subseteq C_1$. $\blacksquare$
@@ -210,104 +208,101 @@ Take $C_1=$ Hamming$[7,4,3]$, the classical code with generator matrix
 $G$ (4 rows) and parity-check matrix $H$ (3 rows, columns = the seven
 nonzero 3-bit strings):
 
-$$
-G = \begin{pmatrix}1&0&0&0&0&1&1\\0&1&0&0&1&0&1\\0&0&1&0&1&1&0\\0&0&0&1&1&1&1\end{pmatrix}, \qquad H = \begin{pmatrix}0&0&0&1&1&1&1\\0&1&1&0&0&1&1\\1&0&1&0&1&0&1\end{pmatrix}
-$$
-
-<MatrixGrid matrix={G_matrix} label="G, Hamming[7,4,3] generator matrix" compareTo={H_matrix} compareLabel="H, Hamming[7,4,3] parity-check matrix" ariaLabel="The classical Hamming[7,4,3] generator matrix G and parity-check matrix H used to build the Steane code's stabilizer generators" />
+<MatrixGrid matrix={G_matrix} label="$G$, Hamming[7,4,3] generator matrix" compareTo={H_matrix} compareLabel="$H$, Hamming[7,4,3] parity-check matrix" ariaLabel="The classical Hamming[7,4,3] generator matrix G and parity-check matrix H used to build the Steane code's stabilizer generators" />
 
 Take $C_2\equiv$ the row space of $H$ itself (dimension $3$) as the
-*second* classical code. This works, $C_2\subseteq C_1$, precisely
-because the Hamming code is **self-orthogonality-compatible**:
-computing $HH^\top\bmod2$ entry by entry (real GF(2) arithmetic, not
-symbolic hand-waving) gives the all-zero $3\times3$ matrix, meaning
+*second* classical code. This works, $C_2\subseteq C_1$, because the
+Hamming code is **dual-containing**:
+computing $HH^\top\bmod2$ entry by entry (GF(2) arithmetic) gives the all-zero $3\times3$ matrix, meaning
 every row of $H$ satisfies $C_1$'s own parity check, i.e. every row of
 $H$ **is a codeword of $C_1$**. With $k_1=4$, $k_2=3$: $k=k_1-k_2=1$
 logical qubit, $n-k=6$ stabilizer generators, exactly matching
 Stabilizer Formalism Basics' generator-counting logic scaled up.
 
 Because $C_2$'s generator matrix and $C_1$'s parity-check matrix are
-*both* just $H$ here (a structural feature of the self-dual-containing
+*both* just $H$ here (a structural feature of the dual-containing
 Hamming code, not true of CSS codes in general), the six stabilizer
 generators are:
 
 $$
-g_1{=}IIIXXXX,\ \ g_2{=}IXXIIXX,\ \ g_3{=}XIXIXIX,\ \ g_4{=}IIIZZZZ,\ \ g_5{=}IZZIIZZ,\ \ g_6{=}ZIZIZIZ
+\begin{gathered}
+g_1{=}IIIXXXX,\ \ g_2{=}IXXIIXX,\ \ g_3{=}XIXIXIX, \\
+g_4{=}IIIZZZZ,\ \ g_5{=}IZZIIZZ,\ \ g_6{=}ZIZIZIZ
+\end{gathered}
 $$
 
 (the three $X$-rows and three $Z$-rows of $H$, read as which qubits get
-a Pauli). **Verified two independent ways.** First, algebraically: the
-proof above shows commutation follows from $C_2\subseteq C_1$
-(already confirmed via $HH^\top=0$). Second, at the level of actual
-$128\times128$ quantum operators, built with this platform's own
-`tensorAll` applied to real `PAULI_X`, `PAULI_Z`, `IDENTITY` matrices,
-multiplied out in full, no shortcut: every one of the $\binom62=15$
-generator pairs commutes exactly ($AB=BA$ to numerical precision),
-confirmed directly, not merely inferred from the classical argument.
+a Pauli). They all commute: the proof above gives this from
+$C_2\subseteq C_1$, which $HH^\top=0$ confirms, and multiplying out the
+$128\times128$ operators shows $AB=BA$ for all $\binom62=15$ pairs.
 
-### Code distance: computed, not assumed
+The six generators have a picture. Put the seven qubits on a triangle split
+into three faces:
 
-A general CSS code has two independent families of logical operators,
-$X$-type and $Z$-type, so its distance is
+<SteaneLattice />
+
+Each face carries one $X$ check and one $Z$ check, so a single error lights
+up the faces that contain its qubit.
+
+### Code distance
+
+A general CSS code has two independent families of logical operators, one
+built from $X$ operators and one from $Z$ operators, so its distance is
 $d=\min\big\{\text{wt}(C_1\setminus C_2),\ \text{wt}(C_2^\perp\setminus C_1^\perp)\big\}$
-and both sets must be searched. The Steane code is the case where that
-caveat costs nothing, and it is worth seeing why rather than skipping
-it: here $C_2$ is *exactly* $C_1^\perp$ (the $HH^\top=0$ computation
-above, plus $\dim C_2=3=7-4$), so $C_2^\perp=C_1$ and $C_1^\perp=C_2$,
-which makes the second set $C_1\setminus C_2$ again. One enumeration
-settles both. Do not carry that shortcut to a CSS code where
-$C_2\subsetneq C_1^\perp$.
+and both sets must be searched. For the Steane code one search is enough,
+because $C_2$ is *exactly* $C_1^\perp$ (the $HH^\top=0$ computation above,
+plus $\dim C_2=3=7-4$). So $C_2^\perp=C_1$ and $C_1^\perp=C_2$, which makes
+the second set $C_1\setminus C_2$ again. The shortcut fails for a CSS code
+with $C_2\subsetneq C_1^\perp$.
 
 So the minimum-weight nontrivial logical operator's support is a
 minimum-weight vector of $C_1\setminus C_2$ (a codeword of $C_1$ that
 isn't already a stabilizer element of $C_2$; anything in $C_2$ acts as
 the identity on the codespace, since it's already a product of
-stabilizer generators). Enumerating all $16$ codewords of $C_1$ and all
-$8$ codewords of $C_2$ directly (brute force over $2^4$ and $2^3$
-generator combinations respectively, small enough to check exhaustively) gives $|C_1\setminus C_2|=8$, with minimum weight
-$\boxed{d=3}$, matching the classical Hamming code's own minimum
-distance exactly, confirmed by direct enumeration.
+stabilizer generators). Of the $16$ codewords of $C_1$,
+$|C_1\setminus C_2|=8$ lie outside $C_2$, and the lightest of these has
+weight $\boxed{d=3}$, matching the classical Hamming code's own minimum
+distance.
 
 ### Logical operators
 
 $\bar X\equiv X_1X_2X_3$ and $\bar Z\equiv Z_1Z_2Z_3$ (qubits $1,2,3$,
 one of the seven weight-$3$ representatives of $C_1\setminus C_2$
-found above) serve as the logical operators. Verified directly, again
-at the full $128\times128$ operator level: $\bar X$ and $\bar Z$ each
-commute with all six stabilizer generators (so neither disturbs the
-codespace, a necessary condition for being a *logical*, not physical,
-operator) and **anticommute with each other**
-($\bar X\bar Z=-\bar Z\bar X$, checked exactly), the correct symplectic
-structure for a single encoded qubit's own $X$ and $Z$.
+found above) serve as the logical operators. On the full $128\times128$
+operators, $\bar X$ and $\bar Z$ each commute with all six stabilizer
+generators (so neither disturbs the codespace, a necessary condition for
+being a *logical*, not physical, operator) and **anticommute with each
+other** ($\bar X\bar Z=-\bar Z\bar X$), the symplectic structure of a single
+encoded qubit's $X$ and $Z$.
 
-## Why Distance Is Computed, Not Chosen
+## Why the Steane code is not a bigger bit-flip code
 
-The Steane code is not a bigger, more complicated version of the
-3-qubit bit-flip code: it's a structurally different object built by
+The Steane code has a different structure from the
+3-qubit bit-flip code. It is built by
 running the *same* classical parity-check matrix in two roles at once
 ($Z$-checks from $C_1$'s parity structure, $X$-checks from $C_2$'s
 codeword structure), made possible only because the Hamming code has
-the special self-orthogonality property $HH^\top=0$. Every real,
-large-scale fault-tolerant proposal, including the surface codes
-Surface Codes: A Conceptual Introduction covered structurally, is a CSS
-code built this same way, from a different, application-suited pair of
-classical codes; the Steane code is the smallest instance where the
-whole machinery is fully visible end to end.
+the special self-orthogonality property $HH^\top=0$. Many leading
+fault-tolerant proposals, including the surface codes of Surface Codes: A
+Conceptual Introduction, are CSS codes built this same way, from a different, application-suited pair of
+classical codes (others are close variants). The Steane code is the
+smallest CSS code that corrects an arbitrary single-qubit error
+([Shaw et al., 2008](https://arxiv.org/abs/0803.1495)).
 
-## The Full Syndrome Table
+## Detecting a single-qubit error
 
-**Confirm $X_1$ (a physical bit-flip error on qubit 1 alone) is
-detected by this code, and identify which syndrome bits flip.**
+As a worked example, take $X_1$, a physical bit flip on qubit 1 alone, and
+find which syndrome bits it flips.
 
 <PredictBeforeReveal
-  question="X1 is a bit-flip error. Will it anticommute with (and so be caught by) one of the X-type generators (g1,g2,g3) or one of the Z-type generators (g4,g5,g6)?"
+  question="$X_1$ is a bit-flip error. Will it anticommute with (and so be caught by) one of the $X$-type generators ($g_1,g_2,g_3$) or one of the Z-type generators ($g_4,g_5,g_6$)?"
   options={[
-    { label: "A Z-type generator, since X and Z anticommute, so a Z-type check is what notices an X error", value: "z-type" },
-    { label: "An X-type generator, since X errors and X-type checks are the same kind of operator", value: "x-type" },
+    { label: "A Z-type generator", value: "z-type" },
+    { label: "An X-type generator", value: "x-type" },
     { label: "Both kinds equally", value: "both" },
   ]}
   correctValue="z-type"
-  explanation="Two Pauli operators anticommute only when they're different and both non-identity. An X-type generator is built entirely from X's and I's, so it commutes with X1 trivially at every qubit; it cannot see this error at all. Only a Z-type generator, built from Z's, anticommutes at the one qubit where X1 sits. This is the 3-qubit code's rule (bit-flip errors need phase-type checks) surviving unchanged at [[7,1,3]] scale."
+  explanation="Two Pauli operators anticommute only when they're different and both non-identity. An $X$-type generator is built entirely from X's and I's, so it commutes with $X_1$ trivially at every qubit; it cannot see this error at all. Only a Z-type generator, built from Z's, anticommutes at the one qubit where $X_1$ sits. This is the 3-qubit code's rule (bit-flip errors need Z-type checks) surviving unchanged at $[[7,1,3]]$ scale."
 />
 
 $X_1$ anticommutes with a $Z$-type generator exactly when that
@@ -316,36 +311,29 @@ touch qubit $1$ (support $\{4,5,6,7\}$, i.e. commutes), $g_5=IZZIIZZ$
 does not touch qubit $1$ either (support $\{2,3,6,7\}$, commutes), but
 $g_6=ZIZIZIZ$ **does** (support $\{1,3,5,7\}$, includes qubit $1$,
 anticommutes). So $X_1$ flips exactly the $g_6$ syndrome bit and no
-others, a nonzero, uniquely-identifying syndrome pattern (checked
-against $H$'s three rows directly: column $1$ of $H$ is $(0,0,1)^\top$,
-matching that only the third row, $g_6$'s row, has a $1$ there),
-the mechanism Stabilizer Formalism Basics established for the
-3-qubit code, now running on a $[[7,1,3]]$ code capable of
-also catching phase errors, which the bit-flip code could not detect at
-all.
+others, a nonzero, uniquely identifying syndrome pattern. (Column $1$ of
+$H$ is $(0,0,1)^\top$: only the third row, $g_6$'s row, has a $1$ there.)
+This is the mechanism of the 3-qubit code, now in a code that also catches
+phase errors.
 
-Try it on any of the other 13 single-qubit errors below (all 7 qubits
-times both $X$ and $Z$). The grid highlights the chosen qubit's column
-and bolds every generator row that anticommutes with that error, with
-the anticommutation computed live from each generator's own pattern,
-not looked up from a table of answers:
+You can try the other 13 single-qubit $X$ and $Z$ errors (7 qubits, two
+types) below. Pick the error type and a qubit: the error appears as a dark
+square on that qubit, and each generator that anticommutes with it reads 1.
 
 <StabilizerTable generators={generatorEntries} ariaLabel="Interactive table of the Steane code's six stabilizer generators g1 through g6 across qubits 1 through 7, with a qubit and X/Z error-type selector that highlights which generators anticommute with the chosen single-qubit error" />
 
-### The full syndrome table, and what makes the code correcting
+### Does the Steane code correct every single-qubit error?
 
 "Detected" is weaker than "corrected." Detection needs each error to
 produce *some* nonzero syndrome. Correction needs each error to produce a
 *different* one, because the decoder sees only the syndrome and must
-choose a repair from it. Both claims are checkable by enumeration, so
-here is the enumeration. Each row is the six-bit pattern
-$(g_1,\ldots,g_6)$ of which generators anticommute with that error,
-computed from the generator patterns above:
+choose a repair from it. Each row below is the six-bit pattern
+$(g_1,\ldots,g_6)$ of which generators anticommute with that error.
 
-<div role="region" aria-label="Syndrome table for all fourteen single-qubit errors on the Steane code. Each row gives the six-bit pattern of which stabilizer generators anticommute with that error. Every X error lights up only the Z-type generators g4, g5, g6, and every Z error lights up only the X-type generators g1, g2, g3. All fourteen patterns are nonzero and no two are the same." tabIndex={0} className="not-prose my-6 overflow-x-auto rounded-panel border border-border">
-  <table className="w-full border-collapse text-sm">
+<div role="region" aria-label="Syndrome table for all fourteen single-qubit X and Z errors on the Steane code. Each row gives the six-bit pattern of which stabilizer generators anticommute with that error. Every X error lights up only the Z-type generators g4, g5, g6, and every Z error lights up only the X-type generators g1, g2, g3. All fourteen patterns are nonzero and no two are the same." tabIndex={0} className="not-prose my-8 max-w-xl overflow-x-auto">
+  <table className="w-full border-collapse border-y-[1.5px] border-ink font-serif text-t2">
     <thead>
-      <tr className="border-b border-border bg-surface-muted">
+      <tr className="border-b border-ink">
         {/* `scope="col"` written by hand, and it has to be. Every other
             table in the corpus is a Markdown table, so its header cells go
             through the `th` mapping in src/mdx-components.tsx, which adds the
@@ -354,20 +342,20 @@ computed from the generator patterns above:
             to React as the intrinsic element, so that mapping cannot reach it
             and these seven cells were the last unscoped headers on the site.
             Any future literal-JSX table in a lesson has to carry its own. */}
-        <th scope="col" className="px-3 py-2 text-left font-semibold">Error</th>
+        <th scope="col" className="py-2 text-left font-sans text-t1 font-semibold">Error</th>
         {generatorEntries.map((entry) => (
-          <th scope="col" key={entry.label} className="px-3 py-2 text-center font-semibold">{entry.label}</th>
+          <th scope="col" key={entry.label} className="px-1 py-2 text-center font-semibold italic">g<sub>{entry.label.slice(1)}</sub></th>
         ))}
       </tr>
     </thead>
     <tbody>
       {syndromeRows.map((row) => (
-        <tr key={row.label} className="border-b border-border/60">
-          <td className="px-3 py-1.5 font-mono">{row.label}</td>
+        <tr key={row.label} className="border-b border-rule">
+          <td className="py-1"><i>{row.label.slice(0, 1)}</i><sub>{row.label.slice(1)}</sub></td>
           {row.bits.map((bit, i) => (
             <td
               key={generatorEntries[i].label}
-              className={bit ? "px-3 py-1.5 text-center font-mono font-semibold text-pillar-text" : "px-3 py-1.5 text-center font-mono text-muted-foreground"}
+              className={bit ? "px-1 py-1 text-center font-semibold" : "px-1 py-1 text-center text-ink-2"}
             >
               {bit}
             </td>
@@ -378,27 +366,23 @@ computed from the generator patterns above:
   </table>
 </div>
 
-All {syndromeStrings.length} syndromes are nonzero
-({allSyndromesNonzero ? "verified" : "FAILED"}) and all
-{" "}{distinctSyndromeCount} are distinct
-({allSyndromesDistinct ? "verified" : "FAILED"}), both computed by
-enumeration. That pair of facts *is* the
-distance-3 property in operational form: the decoder can invert the
-syndrome map on single-qubit errors, so every one of them is correctable,
-not merely noticeable.
+All {syndromeStrings.length} syndromes are nonzero and all
+{" "}{distinctSyndromeCount} are distinct. That is the distance-3 property in
+practice: the decoder can invert the syndrome map on single-qubit errors, so
+every one of them can be corrected. The remaining errors, $Y_q$, light both
+halves at once with column $q$ in each, so their seven syndromes are new as
+well.
 
-The table's block structure is worth reading. Every $X$ error leaves
-$g_1,g_2,g_3$ silent and every $Z$ error leaves $g_4,g_5,g_6$ silent,
-because an $X$-type check cannot see an $X$ error. The three bits an
-$X_q$ error does light up are exactly column $q$ of $H$, and the Hamming
-code's columns are the seven distinct nonzero three-bit strings. The
-classical code's distinctness property is doing the work directly; the
-quantum code inherits correctability from it rather than earning it
-separately. This is the CSS construction paying out.
+The table has block structure. Every $X$ error leaves $g_1,g_2,g_3$ silent
+and every $Z$ error leaves $g_4,g_5,g_6$ silent, because an $X$-type check
+cannot see an $X$ error. The three bits an $X_q$ error does light up are
+exactly column $q$ of $H$, and the Hamming code's columns are the seven
+distinct nonzero three-bit strings. So the quantum code gets its
+correctability straight from the classical code's distinct columns.
 
-## Where the Containment Condition Bites
+## Common mistakes
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming any pair of classical codes $C_1,C_2$ can be used in the CSS
 construction.** The generators only commute when $C_2\subseteq C_1$,
 proved above from the binary dot-product anticommutation rule. The
@@ -407,7 +391,7 @@ works only because $HH^\top=0$, a special (not automatic) property of
 that particular classical code.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing the code's minimum distance with its stabilizer generators'
 weight.** Every stabilizer generator here has weight $4$ (four qubits),
 but the code's distance is $3$: these are different quantities
@@ -416,7 +400,7 @@ that happen to be close in this small example but are not the same
 concept.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Verify by hand that $Z_1$ (a physical phase-flip error on qubit 1)
    anticommutes with exactly one $X$-type generator, and identify which
@@ -428,7 +412,7 @@ concept.
    $g_3$, and only $g_3$.
 
    $Z_1$ is the identity everywhere except qubit $1$, so it can only
-   anticommute with a generator that carries a non-$Z$ Pauli at qubit $1$.
+   anticommute with a generator that carries an $X$ (or a $Y$) at qubit $1$.
    That rules out $g_4,g_5,g_6$ immediately, since they are built from
    $Z$'s and $I$'s and commute with $Z_1$ at every site. Among the
    $X$-type generators, the test is simply whether qubit $1$ is in the
@@ -448,11 +432,10 @@ concept.
    are rows $1,2,3$ of $H$, so the syndrome $Z_1$ produces on
    $(g_1,g_2,g_3)$ is exactly that column: $(0,0,1)$, meaning $g_3$ alone.
 
-   Set this beside the worked example and the CSS structure is on display.
-   $X_1$ lit up $g_6$; $Z_1$ lights up $g_3$. Both syndromes are the same
+   Compare with the worked example. $X_1$ lit up $g_6$; $Z_1$ lights up $g_3$. Both syndromes are the same
    column of $H$, read against the other family of generators, because the
    Steane code uses one matrix $H$ in two roles. That symmetry is why the
-   full syndrome table splits so cleanly into an upper-left and lower-right
+   full syndrome table splits so cleanly into an upper-right and lower-left
    block, and it is also why the code corrects $X$ and $Z$ errors equally
    well rather than favouring one.
 
@@ -477,31 +460,20 @@ concept.
    four sign flips is an even number, so the overall sign is
    $(-1)^4=+1$.
 
-   Unpacking that sentence against $HH^\top=0$: the number of sites where
-   $g_1$ and $g_4$ both act non-trivially is $h_1\cdot h_1$, the
-   $(1,1)$ entry of $HH^\top$, which over $\mathbb F_2$ is the *parity of
-   the weight* of row $1$. Setting that entry to zero is exactly the
-   statement that $\mathrm{wt}(h_1)=4$ is even, and even overlap means
-   commutation.
+   In terms of $HH^\top=0$, the number of shared sites is $h_1\cdot h_1$,
+   the $(1,1)$ entry of $HH^\top$, which vanishes mod $2$ because row $1$ has
+   even weight. A row of weight $3$ would give anticommuting generators and
+   no codespace.
 
-   Identical support is not the danger it looks like, then. Overlap is
-   what matters, and total overlap with an even-weight row is as harmless
-   as no overlap at all. What would break the construction is an *odd*
-   weight row: a hypothetical parity-check row of weight $3$ would give
-   $X$-type and $Z$-type generators that anticommute, the stabilizer group
-   would be non-abelian, and there would be no simultaneous $+1$ eigenspace
-   to call a codespace.
-
-   This is worth separating from the off-diagonal content of $HH^\top=0$.
+   Keep this separate from the off-diagonal content of $HH^\top=0$.
    The off-diagonal entries $h_i\cdot h_j$ for $i\neq j$ are what make
    *different* rows' $X$- and $Z$-generators commute, and together with the
-   diagonal they are the statement $C_2\subseteq C_1^\perp$, that the
+   diagonal they are the statement $C_2\subseteq C_1$, that the
    Hamming code's dual is contained in the code itself. The one matrix
    equation $HH^\top=0$ therefore certifies all $9$ cross-family
-   commutations at once, the same-row cases included. The
-   $\binom62=15$ operator-level checks at $128\times128$ scale reported
-   above are the brute-force confirmation of what this one line of
-   $\mathbb F_2$ arithmetic already guarantees.
+   commutations at once, the same-row cases included. The $\binom62=15$
+   operator checks above confirm by brute force what this one line of
+   $\mathbb F_2$ arithmetic guarantees.
 
    </details>
 
@@ -514,11 +486,13 @@ concept.
    <summary>Answer</summary>
 
    $$
-   \dim(\text{codespace})=\frac{2^n}{2^{\,n-k}}=\frac{2^7}{2^6}=\frac{128}{64}=2=2^1=2^k. \checkmark
+   \begin{aligned}
+   \dim(\text{codespace})&=\frac{2^n}{2^{\,n-k}}=\frac{2^7}{2^6} \\
+   &=\frac{128}{64}=2=2^1=2^k. \checkmark
+   \end{aligned}
    $$
 
-   The halving is exact rather than approximate, and it is worth seeing
-   why. Each generator $g$ is a non-identity Pauli string, so $g^2=I$ and
+   The halving is exact. Each generator $g$ is a non-identity Pauli string, so $g^2=I$ and
    $\mathrm{Tr}\,g=0$. Eigenvalues $\pm1$ with zero trace forces the two
    eigenspaces to have equal dimension, $64$ each, so imposing $g=+1$
    halves exactly. Independence of the six generators (no one of them is a
@@ -526,25 +500,29 @@ concept.
    remaining space in half again rather than being implied by the earlier
    ones.
 
-   The same count read the other way is the more useful picture. The six
+   You can read the same count the other way. The six
    generators' joint eigenvalues take $2^6=64$ possible sign patterns, and
    these **syndrome sectors** partition the full $128$-dimensional space
    into $64$ subspaces of dimension $2$ each. They all have the same
    dimension because for any syndrome $s$ there is a Pauli operator mapping
-   the codespace onto that sector unitarily, which is precisely what error
-   correction exploits: measure the syndrome, learn which of the $64$
+   the codespace onto that sector unitarily, which is what error correction
+   uses: measure the syndrome, learn which of the $64$
    sectors you are in, apply the Pauli that maps it back.
 
    That accounting also shows how much slack the Steane code has. There
-   are $63$ nonzero syndromes available and only $14$ single-qubit errors
-   to distinguish, so the code is not tightly packed. The relevant bound
-   is the quantum Hamming bound, $1+3n\leq2^{\,n-k}$ for a nondegenerate
-   distance-$3$ code encoding one qubit: here $1+21=22\leq64$, satisfied
-   with room to spare. At $n=5$ it reads $1+15=16\leq2^4=16$, an exact
-   equality, which is why the $[[5,1,3]]$ code is the smallest possible
-   code correcting an arbitrary single-qubit error and why the Steane
-   code's extra two qubits buy structure (CSS form, transversal gates)
-   rather than efficiency.
+   are $63$ nonzero syndromes available and $21$ single-qubit errors to
+   distinguish, $X$, $Y$ and $Z$ on each of the $7$ qubits (a $Y$ error's
+   syndrome is the $X$ and $Z$ syndromes of that qubit together, lighting
+   both halves, so it is a new one), so the code is not tightly packed. The
+   relevant bound is the quantum Hamming bound, $1+3n\leq2^{\,n-k}$ for a
+   nondegenerate distance-$3$ code encoding one qubit: here
+   $1+21=22\leq64$, satisfied with room to spare. At $n=5$ it reads
+   $1+15=16\leq2^4=16$, an exact equality, so the $[[5,1,3]]$ code leaves no
+   syndrome unused. That bound does not cover degenerate codes; that no code
+   of any kind manages it on four qubits follows from the quantum Singleton
+   bound $n-k\geq2(d-1)$. So $[[5,1,3]]$ is the smallest code correcting an
+   arbitrary single-qubit error, and the Steane code's extra two qubits give
+   structure (CSS form, transversal gates), not efficiency.
 
    </details>
 
@@ -559,7 +537,7 @@ concept.
    logical bit. Without it the codespace would store a classical bit, not
    a qubit.
 
-   The argument is two lines. Suppose $|\bar0\rangle$ is the logical state
+   Suppose $|\bar0\rangle$ is the logical state
    with $\bar Z|\bar0\rangle=+|\bar0\rangle$. Then
 
    $$
@@ -592,17 +570,16 @@ concept.
    it is a separate check from "commutes with every stabilizer". Both
    $\bar X$ and $\bar Z$ commuting with all of $S$ says only that they
    preserve the codespace; it says nothing at all about their relation to
-   each other, and that is the wrong turn to avoid.
+   each other.
 
-   One detail that makes the check well-posed. Logical operators are
-   defined only up to multiplication by a stabilizer, so one might worry
-   the sign depends on which representative was picked. It does not: for
+   Is the sign well defined? Logical operators are defined only up to
+   multiplication by a stabilizer, so you might worry that the sign depends
+   on which representative was picked. It does not: for
    $s\in S$, $(\bar Xs)\bar Z=\bar X\bar Zs=-\bar Z\bar Xs=-\bar Z(\bar Xs)$,
    using that $s$ commutes with $\bar Z\in N(S)$. The anticommutation is a
-   property of the cosets, which is what allows the lesson to verify it
-   once on the representatives $X_1X_2X_3$ and $Z_1Z_2Z_3$, whose three
-   overlapping sites give $(-1)^3=-1$, and conclude it for the logical
-   operators themselves.
+   property of the cosets, so checking it once on the representatives
+   $X_1X_2X_3$ and $Z_1Z_2Z_3$, whose three overlapping sites give
+   $(-1)^3=-1$, settles it for the logical operators.
 
    </details>
 
@@ -620,21 +597,5 @@ concept.
 - The Steane $[[7,1,3]]$ code is built entirely from the classical
   Hamming$[7,4,3]$ code, using its self-orthogonality ($HH^\top=0$) to
   supply both the $X$- and $Z$-type generators from the same matrix $H$.
-- Every claim was checked twice: once via classical GF(2) linear algebra
-  (parity checks, codeword enumeration) and once via real
-  $128\times128$ quantum operators built with this platform's own
-  `tensorAll`, confirming all six generators commute, both logical
-  operators commute with every stabilizer, and $\bar X,\bar Z$
-  anticommute correctly.
-
-## Beyond the CSS Restriction
-
-<NextDiscovery>
-  This completes **Rigorous Quantum Information Theory**. The Schmidt
-  decomposition, trace distance and fidelity, the Choi–Jamiołkowski
-  isomorphism, the Lindblad master equation, mixed-state entanglement
-  measures, and channel-formalism teleportation were each stated as fact
-  somewhere in the Quantum Mechanics or Quantum Computing tracks; this
-  course supplied the proofs, and marked clearly the few places where it
-  had to cite rather than derive.
-</NextDiscovery>
+- On the $128\times128$ operators, all six generators commute, both logical
+  operators commute with every stabilizer, and $\bar X,\bar Z$ anticommute.

@@ -27,11 +27,11 @@ export const plusMinusMixtureIdentity: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "What is ρ for a qubit prepared as |+⟩ with probability 0.5 and |−⟩ with probability 0.5?",
+    prompt: "What is $\\rho$ for a qubit prepared as $|+\\rangle$ with probability 0.5 and $|-\\rangle$ with probability 0.5?",
     options: [
       { id: "a", text: "$I/2$, the maximally mixed state" },
       { id: "b", text: "$|+\\rangle\\langle+|$, a pure state" },
-      { id: "c", text: "$\\begin{pmatrix}0.5&0.5\\\\0.5&0.5\\end{pmatrix}$" },
+      { id: "c", text: "$\\begin{pmatrix}0.5&-0.5\\\\-0.5&0.5\\end{pmatrix}$" },
       { id: "d", text: "The zero matrix" },
     ],
   },
@@ -40,13 +40,13 @@ export const plusMinusMixtureIdentity: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "That would make the mixture pure. Mixing two different pure states, each with nonzero probability, gives a mixed result.",
-      c: "That is ρ for |+⟩ alone. In an equal mixture of |+⟩ and |−⟩ the off-diagonal contributions cancel.",
-      d: "ρ must have trace 1, never 0; the zero matrix is not a valid density matrix.",
+      c: "That is $\\rho$ for $|-\\rangle$ alone. In an equal mixture of $|+\\rangle$ and $|-\\rangle$ the off-diagonal contributions cancel.",
+      d: "$\\rho$ must have trace 1, never 0; the zero matrix is not a valid density matrix.",
     },
-    defaultIncorrectFeedback: "Add the two density matrices |+⟩⟨+| and |−⟩⟨−|, each weighted by 0.5, and simplify.",
+    defaultIncorrectFeedback: "Add the two density matrices $|+\\rangle\\langle +|$ and $|-\\rangle\\langle -|$, each weighted by 0.5, and simplify.",
   },
   hints: [
-    { text: "Write out |+⟩⟨+| and |−⟩⟨−| explicitly as 2×2 matrices." },
+    { text: "Write out $|+\\rangle\\langle +|$ and $|-\\rangle\\langle -|$ explicitly as 2×2 matrices." },
     { text: "Their off-diagonal entries have opposite signs (+0.5 vs −0.5)." },
     { text: "Averaging them cancels the off-diagonal terms entirely." },
   ],
@@ -54,17 +54,17 @@ export const plusMinusMixtureIdentity: MultipleChoiceProblem = {
     steps: [
       {
         description: "Average the two density matrices.",
-        latex: "\\tfrac12\\begin{pmatrix}0.5&0.5\\\\0.5&0.5\\end{pmatrix} + \\tfrac12\\begin{pmatrix}0.5&-0.5\\\\-0.5&0.5\\end{pmatrix} = \\begin{pmatrix}0.5&0\\\\0&0.5\\end{pmatrix}",
+        latex: "\\begin{gathered} \\tfrac12\\begin{pmatrix}0.5&0.5\\\\0.5&0.5\\end{pmatrix} +\\tfrac12\\begin{pmatrix}0.5&-0.5\\\\-0.5&0.5\\end{pmatrix} \\\\ = \\begin{pmatrix}0.5&0\\\\0&0.5\\end{pmatrix} \\end{gathered}",
       },
     ],
-    finalAnswer: "ρ = I/2, the maximally mixed state.",
+    finalAnswer: "$\\rho = I/2$, the maximally mixed state.",
   },
   explanation: {
-    correctIdea: "The off-diagonal terms of |+⟩⟨+| and |−⟩⟨−| are opposite in sign and cancel under averaging.",
+    correctIdea: "The off-diagonal terms of $|+\\rangle\\langle +|$ and $|-\\rangle\\langle -|$ are opposite in sign and cancel under averaging.",
     whyCorrect: "This matches Convex Combinations and Physical Mixtures' general result: any orthonormal basis, mixed 50/50, gives I/2.",
     whyWrong: [
       { optionId: "b", text: "Keeps the result pure. Mixing two distinct pure states, each with nonzero probability, gives a mixed state." },
-      { optionId: "c", text: "Is |+⟩⟨+| written out, dropping |−⟩⟨−|'s negative off-diagonal contribution, so the coherences never cancel." },
+      { optionId: "c", text: "Is $|-\\rangle\\langle -|$ written out, dropping $|+\\rangle\\langle +|$'s positive off-diagonal contribution, so the coherences never cancel." },
       { optionId: "d", text: "Has trace 0. Every density matrix has trace 1." },
     ],
   },

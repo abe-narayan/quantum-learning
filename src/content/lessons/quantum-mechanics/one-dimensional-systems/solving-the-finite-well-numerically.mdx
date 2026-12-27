@@ -1,6 +1,7 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { WellCrossings } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/one-dimensional-systems/solving-the-finite-well-numerically"
@@ -8,13 +9,15 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const wellHalfWidth = 1;
 export const tangentCap = 6;
-export const finiteWellKUpper = (v0) => Math.min(1.55, Math.sqrt(2 * v0) * 0.999);
+export const finiteWellKUpper = (v0) => Math.min(1.55, Math.sqrt(2 * v0));
 export const finiteWellKAt = (v0, i) => 0.02 + (i / 80) * (finiteWellKUpper(v0) - 0.02);
+export const tangentKAtCap = 1.34955;
+export const tangentKAt = (v0, i) => 0.02 + (i / 80) * (Math.min(finiteWellKUpper(v0), tangentKAtCap) - 0.02);
 
 export const lessonMeta = {
   title: "Solving the Finite Well Numerically",
   description:
-    "The graphical method for a transcendental equation with no closed form, made precise with bisection: a real, tested numerical root-finder, applied to a specific worked well and cross-checked against the infinite-well limit.",
+    "Finding the energies of a finite well with a graph and bisection, when no formula gives them.",
   course: "one-dimensional-systems",
   module: "solving-the-finite-well-numerically",
   order: 1,
@@ -29,66 +32,63 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mechanics/approximation-methods/the-wkb-approximation",
-      note: "The same bisection-on-energy root-finding strategy this lesson uses on k tan(ka)=κ is reused there to solve WKB's action-integral quantization condition.",
+      note: "The same bisection root-finding strategy this lesson applies to k tan(ka)=κ is reused there, run on the energy, to solve WKB's action-integral quantization condition.",
     },
   ],
 };
 
 <LessonHook eyebrow="No algebra, and still six decimal places">
-  Some equations physics hands you offer no algebraic way to isolate the
-  answer. That is not a dead end. It is the situation numerical methods
-  were built for, and the answer comes out to six decimal places.
+  Take a finite well with half-width $a=1$ and depth $V_0=5$ (natural
+  units). Its ground state has $E\approx-4.2964$. No rearrangement of
+  $k\tan(ka)=\kappa$ will give you that number, but halving an interval
+  over and over pins it down to six decimal places.
 </LessonHook>
 
-## A statement about algebra, not about physics
+## Why the equation needs a numerical method
 
-The last lesson derived a real physical result, $k\tan(ka)=\kappa$, and
-then admitted there is no algebraic way to isolate $E$ from it. That is a
-statement about algebra, not about physics. The energy is a definite
-number; the equation simply does not surrender it to symbol manipulation.
+[Setting Up the Finite Square Well](/lessons/quantum-mechanics/one-dimensional-systems/the-finite-square-well-setting-up-the-equation) derived $k\tan(ka)=\kappa$ and found
+no way to isolate $E$ from it. The energy is still a definite number.
+Algebra just has no way to write it down.
 
-Wave Mechanics already made this move once, when it evolved the
-Schrödinger equation numerically because no closed-form propagator was
-available. The same standard applies here: a numerical answer is a real
-answer when the method is provably convergent and its error is bounded.
-Bisection is both.
+Wave Mechanics met the same situation and evolved the Schrödinger
+equation numerically, for lack of a closed-form propagator. A numerical
+answer counts when the method is provably convergent and its error is
+bounded, and bisection is both.
 
-## A tangent curve crossing a quarter circle
+## The graphical solution
 
 Plot both sides of $k\tan(ka)=\kappa$ as functions of $k$ (for fixed
 well parameters). The left side is a repeating, diverging tangent
 curve; the right side, $\kappa=\sqrt{2V_0-k^2}$, is a single quarter-circle
 arc from $(0,\sqrt{2V_0})$ down to $(\sqrt{2V_0},0)$. Wherever the two
-curves cross is a valid bound-state wavenumber, the classic **graphical
-solution** every introductory course shows a picture of.
+curves cross is the wavenumber of an even-parity bound state. This is the classic
+**graphical solution**.
 
 <PredictBeforeReveal
-  question="As the well gets deeper (V0 increases, half-width a fixed), what happens to the bound-state wavenumber k where the two curves cross?"
+  question="As the well gets deeper ($V_0$ increases, half-width $a$ fixed), what happens to the bound-state wavenumber $k$ where the two curves cross?"
   options={[
-    { label: "k moves to smaller values", value: "smaller" },
-    { label: "k moves to larger values", value: "larger" },
-    { label: "The crossing stays at the same k", value: "same" },
+    { label: "$k$ moves to smaller values", value: "smaller" },
+    { label: "$k$ moves to larger values", value: "larger" },
+    { label: "The crossing stays at the same $k$", value: "same" },
     { label: "There's no longer any crossing at all", value: "none" },
   ]}
   correctValue="larger"
-  explanation="The quarter-circle κ(k)=√(2V0−k²) grows with V0 while the tangent branch k·tan(ka) stays fixed (it depends only on the width a, never on V0), pushing their crossing point to larger k. A deeper well pulls the bound state to a larger wavenumber. Drag the slider below from V0=1 up to V0=12 and watch the crossing move right."
+  explanation="The quarter-circle $\kappa(k)=\sqrt{2V_0-k^2}$ grows with $V_0$ while the tangent branch $k\tan(ka)$ stays fixed (it depends only on the width $a$, never on $V_0$), pushing their crossing point to larger $k$. A deeper well pulls the bound state to a larger wavenumber. Drag the slider below from $V_0=1$ up to $V_0=12$ and watch the crossing move right."
 />
 
 <ParametricCurve
   frames={[1, 2, 3, 5, 8, 12].map((v0) => ({
-    paramLabel: `V0 = ${v0}`,
+    paramLabel: `V₀ = ${v0}`,
     series: [
       {
-        label: "k·tan(ka)",
-        color: "brand",
+        label: "k tan(ka)",
         points: Array.from({ length: 81 }, (_, i) => ({
-          x: finiteWellKAt(v0, i),
-          y: Math.min(finiteWellKAt(v0, i) * Math.tan(finiteWellKAt(v0, i) * wellHalfWidth), tangentCap)
+          x: tangentKAt(v0, i),
+          y: Math.min(tangentKAt(v0, i) * Math.tan(tangentKAt(v0, i) * wellHalfWidth), tangentCap)
         }))
       },
       {
-        label: "κ(k) = √(2V0−k²)",
-        color: "accent",
+        label: "κ(k) = √(2V₀−k²)",
         points: Array.from({ length: 81 }, (_, i) => ({
           x: finiteWellKAt(v0, i),
           y: Math.sqrt(Math.max(0, 2 * v0 - finiteWellKAt(v0, i) ** 2))
@@ -96,27 +96,27 @@ solution** every introductory course shows a picture of.
       }
     ]
   }))}
-  sliderLabel="Well depth V0 (half-width a=1 fixed)"
-  ariaLabel="Two curves against k, with a slider for well depth V0 at fixed half-width a=1. The rising branch is k·tan(ka), identical in every frame because it does not depend on V0; it is clipped flat at a height of 6, so its true divergence past that point is not drawn. The falling arc is κ(k)=√(2V0−k²), and it lifts bodily as V0 grows, starting at 1.41 when V0=1 and at 4.90 when V0=12. The two cross exactly once per frame, and the crossing slides steadily rightward: k=0.890 at V0=1, then 1.030, 1.103, 1.186, 1.252 and 1.302 at V0=2, 3, 5, 8 and 12. Every crossing sits below the clipping height, so the clip hides none of them."
+  sliderLabel="Well depth V₀ (half-width a = 1)"
+  xAxisLabel="wavenumber k, natural units"
+  yAxisLabel="k tan(ka) and κ(k)"
+  ariaLabel="Two curves against k, with a slider for well depth V0 at fixed half-width a=1. The rising branch is k tan(ka), identical in every frame because it does not depend on V0; it is drawn only up to a height of 6 and goes on rising past that. The falling arc is κ(k)=√(2V0−k²), and it lifts bodily as V0 grows, starting at 1.41 when V0=1 and at 4.90 when V0=12. The two cross exactly once per frame, and the crossing slides steadily rightward: k=0.890 at V0=1, then 1.030, 1.103, 1.186, 1.252 and 1.302 at V0=2, 3, 5, 8 and 12. Every crossing sits below a height of 6, so none of them is hidden."
+  caption="The two sides of the even condition for half-width a = 1. The rising branch does not depend on V₀ and is drawn only up to 6; the arc κ(k) grows as the well deepens."
 />
 
-Drag the slider and watch the quarter-circle grow with $V_0$ while the
-tangent branch stays fixed (it depends only on $a$, not $V_0$): the
-crossing point moves to larger $k$, a deeper well pulling the bound
-state to a larger wavenumber. A finite well always has at least this one
+A finite well always has at least this one
 crossing, no matter how shallow: at $V_0=1$ it already sits at
 $k\approx0.890$ ($E\approx-0.604$), just further down the first branch;
-by $V_0=5$ (this lesson's own worked example below) the crossing has
-moved out to $k\approx1.186$, clearly visible. Bisection is just that same graphical idea,
-automated: repeatedly halve a bracket known to contain a sign change in
-$k\tan(ka)-\kappa$, converging on the crossing point.
+by $V_0=5$ (the worked example below) the crossing has moved out to
+$k\approx1.186$, clearly visible. Bisection automates the same graphical
+idea: halve a bracket known to contain a sign change in
+$k\tan(ka)-\kappa$, again and again, closing in on the crossing point.
 
-## Bisection, run on one concrete well
+## The bisection method on an example well
 
-### The bisection method, briefly
+### How bisection works
 
 Define $g(k)\equiv k\tan(ka)-\kappa(k)$ (natural units). Near $k=0^+$,
-$g(k)\to-\infty$ (since $\kappa(0)=\sqrt{2V_0}>0$ while $k\tan(ka)\to0$).
+$g(k)\to-\sqrt{2V_0}<0$ (since $\kappa(0)=\sqrt{2V_0}>0$ while $k\tan(ka)\to0$).
 As $k$ increases toward the first point where $\tan(ka)$ diverges (at
 $ka=\pi/2$) or where $\kappa(k)$ reaches zero (at $k=\sqrt{2V_0}$),
 whichever comes first, $g(k)$ eventually becomes positive. Since $g$ is
@@ -124,18 +124,11 @@ continuous on that interval and changes sign, the Intermediate Value
 Theorem guarantees a root. Bisection just repeatedly evaluates $g$ at
 the midpoint of a shrinking bracket and keeps the half containing the
 sign change, converging geometrically fast (each step halves the
-uncertainty). This platform's `finiteSquareWellGroundStateEnergy`
-function is that loop, tested against the quantization condition it is
-supposed to solve.
+uncertainty).
 
-The Wavefunction Explorer has no preset for this well, by design. Without
-a general numerical eigensolver, which this platform documents as a
-limitation rather than papering over, there is no closed-form
-<Term id="eigenvalue-eigenvector">eigenstate</Term> to hand the simulator the way the infinite well and harmonic
-oscillator presets do. Bisection does a narrower job: it solves one
-transcendental equation for one number rather than evolving a full
-<Term id="wavefunction">wavefunction</Term>. For that job it is the right tool, and it is the same
-tool the graphical crossing above already applied by eye.
+This well has no closed-form <Term id="eigenvalue-eigenvector">eigenvalue</Term>, and bisection doesn't need
+one. It does a narrow job, solving one transcendental equation for one
+number instead of evolving a full <Term id="wavefunction">wavefunction</Term>.
 
 ### A worked well
 
@@ -146,12 +139,11 @@ $$
 k \approx 1.1863, \qquad E \approx -4.2964
 $$
 
-**Does that satisfy the quantization condition?** Computing $k\tan(ka)$
-and $\kappa=\sqrt{-2E}$ from the *unrounded* bisection output (not the
-truncated decimals above, which accumulate rounding error in a tangent
-function this sensitive) gives agreement to better than $10^{-6}$. That
-comparison is what this platform's test suite asserts, rather than a
-by-hand check on rounded inputs.
+That pair satisfies the quantization condition to better than $10^{-6}$,
+as long as you compute $k\tan(ka)$ and $\kappa=\sqrt{-2E}$ from the
+*unrounded* bisection output. The tangent is so sensitive here that the
+rounding in the truncated decimals above would spoil a check done by
+hand.
 
 ### Comparing to the infinite well
 
@@ -170,16 +162,16 @@ because the wavefunction isn't forced to zero at the walls. It leaks
 into the classically forbidden region on both sides, effectively
 "seeing" a well slightly wider than its literal boundaries. Confinement
 that isn't perfectly rigid always costs a little less zero-point energy
-than confinement that is, a real, general trend, not specific to this
-one example.
+than rigid confinement. That is a general trend, true well beyond this
+example.
 
 ## Counting bound states off the graph
 
-**How many bound states, of either parity, does the $a=1,V_0=5$ well
-have?**
+**Example.** How many bound states, of either parity, does the
+$a=1,V_0=5$ well have?
 
 The quarter-circle $\kappa=\sqrt{10-k^2}$ spans $k\in(0,\sqrt{10}
-\approx3.1623)$, and everything happens inside that domain. The
+\approx3.1623)$, so every crossing has to happen in that range. The
 even-parity curve $k\tan(ka)$ rises from zero on each branch that starts
 at $ka=0,\pi,2\pi,\ldots$ and diverges as $ka\to\pi/2,3\pi/2,\ldots$;
 with $a=1$ those branches begin at $k=0$ and $k=\pi\approx3.1416$.
@@ -187,80 +179,68 @@ with $a=1$ those branches begin at $k=0$ and $k=\pi\approx3.1416$.
 The first branch crosses the arc in the obvious place, and the bisection
 found it: $k\approx1.1863$, $E\approx-4.2964$, the ground state.
 
-The second branch is the one worth slowing down for. It begins at
+The second branch is easy to miss. It begins at
 $k=3.1416$, only $0.02$ short of where the arc runs out at $3.1623$, so
 the two overlap on a sliver almost too narrow to see on a sketch. On that
 sliver $k\tan(ka)$ climbs from zero while $\kappa$ falls to zero, so they
 must cross, and they do, at $k\approx3.1616$ with
-$E\approx-0.0020$. That is a genuine bound state, barely.
+$E\approx-0.0020$. That is a bound state, if only barely.
 
 The odd-parity condition $-k\cot(ka)=\kappa$ has its first branch on
 $ka\in(\pi/2,\pi)$, comfortably inside the arc's domain, and contributes
 one crossing at $k\approx2.3186$, $E\approx-2.3121$.
 
+All three crossings are drawn together below, with the sliver near $k=\pi$
+enlarged.
+
+<WellCrossings />
+
 So this well holds **three** bound states, alternating even, odd, even,
 and the standard count agrees: a well of half-width $a$ and depth $V_0$
 holds $\left\lceil 2a\sqrt{2V_0}/\pi\right\rceil$ of them, here
-$\lceil2.0132\rceil=3$. The near-miss on the third is the lesson inside
-the lesson. Whether that state exists at all turns on comparing $3.1416$
-against $3.1623$, and no graphical reading settles a margin that thin.
-Finitely many bound states, yes; the exact count is arithmetic, not
-eyeballing.
+$\lceil2.0132\rceil=3$. Whether the third state exists at all turns on
+comparing $3.1416$ with $3.1623$, and a sketch can't settle a margin that
+thin. The number of bound states is always finite, and you find it by
+arithmetic.
 
-## Bisection is rigorous, not a heuristic
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating bisection as an approximation to be distrusted.** For a
 continuous function with a confirmed sign change, bisection converges to
-the *exact* root to within any desired tolerance. It's not a heuristic,
-it's a rigorous, provably-convergent method.
+the *exact* root to within any desired tolerance, and that convergence
+can be proved.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Expecting the finite well's ground state to exceed the infinite well's
-(same width).** It's always the *opposite*: a finite well's confinement
-is always "gentler," giving a lower ground energy above its own floor,
+(same width).** It's the *opposite*. A finite well's confinement is
+always "gentler", so its ground energy above its own floor is lower,
 never higher.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
-1. For $a=2,V_0=3$, this platform's engine finds the ground state at
-   $E\approx-2.7882$. Confirm this is between $-V_0$ and $0$, as any
-   bound state must be.
+1. For $a=1,V_0=2$, bisection finds the ground state at
+   $E\approx-1.4697$. Confirm that this is between $-V_0$ and $0$, as any
+   bound state must be, and that it solves the quantization condition.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $-3 < -2.7882 < 0$, so yes.
+   $-2 < -1.4697 < 0$, so the bracket is right.
 
-   The condition $-V_0<E<0$ is not a formality; each inequality rules out
-   a different kind of nonsense, and checking them is the cheapest test a
-   numerical root has to pass.
-
+   Each inequality in $-V_0<E<0$ rules out a different kind of nonsense.
    $E>-V_0$ says the energy sits above the well's floor. If it did not,
-   then $E+V_0<0$ and $k=\sqrt{2(E+V_0)}$ would be imaginary, so the
-   wavefunction would decay rather than oscillate *inside* the well. Here
-   $E+V_0\approx0.2118>0$, comfortably above, and $k\approx0.6509$ is
-   real.
+   $k=\sqrt{2(E+V_0)}$ would be imaginary and the wavefunction would not
+   oscillate *inside* the well. Here $E+V_0\approx0.5303$ and
+   $k\approx1.0299$. $E<0$ says the state is bound. If it were not,
+   $\kappa=\sqrt{-2E}$ would be imaginary and the tails would oscillate
+   instead of decaying. Here $\kappa\approx1.7145$.
 
-   $E<0$ says the state is bound. If it were not, $\kappa=\sqrt{-2E}$
-   would be imaginary and the "decaying tails" would oscillate instead,
-   making the state a scattering state with a continuous spectrum rather
-   than one of a discrete set. Here $\kappa\approx2.3614$ is real.
-
-   The quantization condition itself gives a stronger check, and it costs
-   one line: $k\tan(ka)$ with these numbers is $2.3614$, matching
-   $\kappa=2.3614$ to six figures. That is what the platform's test suite
-   asserts, and it verifies the root rather than just its bracket.
-
-   Worth noting how little of the well's depth this state uses. It sits
-   only $0.2118$ above a floor $3$ deep, so $|E|/V_0\approx93\%$: a wide
-   well ($a=2$) confines gently, the wavefunction is long and slow inside,
-   and the state settles close to the bottom. Compare the lesson's own
-   $a=1,V_0=5$ well, whose ground state sits $0.7036$ above its floor. The
-   narrower well costs far more zero-point energy, which is the
-   $E\propto1/a^2$ scaling of the infinite well showing through.
+   The condition itself gives a stronger check, and it costs one line:
+   $k\tan(ka)$ with these numbers is $1.7145$, matching $\kappa$. That
+   verifies the root as well as its bracket.
 
    </details>
 
@@ -271,14 +251,14 @@ never higher.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the sign change is the entire guarantee: the Intermediate Value
+   Because the sign change is the only guarantee: the Intermediate Value
    Theorem promises a root inside a bracket where $g$ changes sign, and
    with no sign change there is no promise at all, so the method still
    converges, to a number that need not be a root of anything.
 
-   That is the failure worth naming: bisection does not error out. It
+   Bisection raises no error on a bad bracket. It
    halves the bracket, keeps a half by the same rule as always, and
-   returns a perfectly precise answer, which is simply wrong. There is no
+   returns a perfectly precise answer, which is wrong. There is no
    diagnostic in the output to distinguish it from a correct run, which is
    why the check belongs at the start rather than the end.
 
@@ -294,8 +274,8 @@ never higher.
    that point contains a sign change and no root. Bisection will happily
    converge on the pole, reporting a "solution" at $k=\pi/(2a)$ where the
    equation is not satisfied at all. This is the standard trap for
-   tangent-based conditions and the reason the lesson's bracket stops at
-   the first divergence rather than running past it.
+   tangent-based conditions, and it is why the bracket used above stops at
+   the first divergence instead of running past it.
 
    Both are caught by the same habit: evaluate $g$ at the two endpoints,
    confirm the signs differ, and then confirm afterwards that $g$ at the
@@ -332,26 +312,25 @@ never higher.
    energy above the floor rises monotonically toward the ceiling and never
    passes it.
 
-   The platform's bisection confirms the trend at $a=1$: $V_0=5$ gives
+   Bisection confirms the trend at $a=1$: $V_0=5$ gives
    $0.7036$ above the floor, $V_0=12$ gives $0.8474$, $V_0=50$ gives
    $1.0190$, and $V_0=200$ gives $1.1189$, all approaching $1.2337$
-   without reaching it. Notice how slowly: quadrupling the depth from
+   without reaching it. The approach is slow: quadrupling the depth from
    $50$ to $200$ closes only about half the remaining gap.
 
-   Two things the answer is *not*, since the question invites both
-   confusions.
+   There are two readings of this to avoid.
 
-   It is not a claim that the state becomes less bound. The absolute
+   It doesn't mean the state becomes less bound. The absolute
    energy $E$ plunges: $-4.296$ at $V_0=5$, $-198.881$ at $V_0=200$. The
    state is far more tightly bound in absolute terms while sitting higher
    above its own, much lower, floor. "Above the floor" and "below zero"
-   are two different reference points, and the question fixes the first.
+   are two different reference points, and the question asks about the
+   first.
 
-   And it is not a violation of the Common Mistakes warning that a finite
-   well's ground state is always lower than the infinite well's. It stays
-   lower at every finite depth. The limit is approached, not crossed, which
-   is exactly what makes the infinite well the ceiling rather than a case
-   the finite well can beat.
+   It also doesn't contradict the warning above that a finite well's
+   ground state is always lower than the infinite well's. It stays lower at
+   every finite depth. The limit is approached and never crossed, so the
+   infinite well is a ceiling the finite well can't beat.
 
    </details>
 
@@ -369,24 +348,15 @@ never higher.
   qualitatively different prediction from the infinite well's endless
   ladder.
 
-## Where the divergence point moves as the well widens
+Boundary-matching problems like this one always come with real eigenvalues and
+orthogonal eigenfunctions.
+[Sturm-Liouville Theory](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory),
+in the Quantum Mastery track, proves it once for the whole class of problems.
 
-<ChallengePrompt prompt="The interactive above varies V0 at fixed width a=1. Without recomputing anything, would WIDENING the well instead (larger a, same V0=5) push the ground-state k to a larger or smaller value?">
-  Same graphical picture: the quarter-circle κ=√(2V0−k²) doesn't depend
+## What if the well gets wider?
+
+<ChallengePrompt prompt="The slider above varies V₀ at fixed half-width a=1. Without recomputing anything, would widening the well instead (larger a, same V₀=5) push the ground-state k to a larger or smaller value?">
+  Same graphical picture: the quarter-circle $\kappa=\sqrt{2V_0-k^2}$ doesn't depend
   on $a$, but the tangent branch's divergence point, at $ka=\pi/2$, does.
   Track how that point moves as $a$ grows.
 </ChallengePrompt>
-
-<NextDiscovery>
-  Up next, [Scattering Off a Step Potential](/lessons/quantum-mechanics/one-dimensional-systems/scattering-off-a-step-potential) moves from bound states to
-  *unbound* ones, and to a result with no classical counterpart: quantum
-  particles partially reflect off a step even when they carry more than
-  enough energy to sail over it.
-
-  For the general theorem behind why boundary-matching problems like this
-  one always come with guaranteed real eigenvalues and orthogonal
-  eigenfunctions, proved once for the whole class of problem rather than
-  case by case, see
-  [Sturm-Liouville Theory](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory)
-  in the Quantum Mastery track's Hilbert Space & Spectral Theory course.
-</NextDiscovery>

@@ -14,7 +14,7 @@ export const pennylaneFitsWhichStep: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Connecting to Quantum SDKs Overview, explain which specific step of the general hybrid loop PennyLane's differentiable-programming design is built to make ergonomic, and why.",
+    prompt: "The general hybrid loop has four steps: (1) propose parameters, (2) run the ansatz circuit, (3) compute the cost from the measurements and decide the next parameters, (4) repeat until convergence. Connecting to Quantum SDKs Overview, explain which of these steps PennyLane's differentiable-programming design is built to make ergonomic, and why.",
     placeholder: "PennyLane's design targets the step where...",
   },
   answer: {
@@ -26,9 +26,9 @@ export const pennylaneFitsWhichStep: ConceptualProblem = {
           "The hybrid loop has four steps. Name the one this library's design is aimed at, and say what happens in it.",
       },
       {
-        phrases: ["differentiable", "gradient computation", "ergonomic"],
+        phrases: ["gradient", "derivative"],
         missingFeedback:
-          "You have the step. Now say what the library provides that makes that step easier, and why that particular capability is what the step needs.",
+          "Say what the library provides that makes that step easier, and why that particular capability is what the step needs.",
       },
     ],
     incorrectFeedback: "Name the stage of the lesson's four-part loop that the library is aimed at, by number or by description, then say what makes it the right target. The library's selling point is a derivative, so the answer has to say whose derivative, with respect to what, and why that stage is the one that wants it.",
@@ -40,7 +40,7 @@ export const pennylaneFitsWhichStep: ConceptualProblem = {
   },
   hints: [
     { text: "The loop's third stage is: evaluate the cost function, then choose the next parameters to try." },
-    { text: "Choosing the next parameters efficiently needs the derivative of the cost with respect to each one." },
+    { text: "Choosing the next parameters efficiently needs to know how the cost changes as each one moves." },
     { text: "Ask what PennyLane's design is built around, and which stage of the loop that serves." },
   ],
   solution: {

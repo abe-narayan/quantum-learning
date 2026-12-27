@@ -7,7 +7,7 @@ import { useDeferredMount } from "@/components/motion/useDeferredMount";
 
 const GroverExplorer = dynamic(() => import("./GroverExplorer").then((mod) => mod.GroverExplorer), {
   ssr: false,
-  loading: () => <SimulatorSkeleton variant="standard" />,
+  loading: () => <SimulatorSkeleton name="grover-explorer" variant="standard" />,
 });
 
 /** Visibility-gated so this embed's chunk doesn't fetch until it's actually
@@ -19,7 +19,7 @@ export function LazyGroverExplorer() {
   return (
     <div ref={ref}>
       <SimulatorErrorBoundary>
-        {ready ? <GroverExplorer /> : <SimulatorSkeleton variant="standard" />}
+        {ready ? <GroverExplorer /> : <SimulatorSkeleton name="grover-explorer" variant="standard" />}
       </SimulatorErrorBoundary>
     </div>
   );

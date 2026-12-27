@@ -1,28 +1,11 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { createGrid } from "@/lib/quantum/wavefunction";
-import { harmonicOscillatorEigenstate } from "@/lib/quantum/potentials";
 import { ParametricCurve } from "@/components/visualizations/ParametricCurve";
+import { DomainNesting, SpikeCounterexample } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness"
 );
-
-export const decayGrid = createGrid(256, 16 / 256);
-export const groundState = harmonicOscillatorEigenstate(decayGrid, 0, 1);
-export const groundDensity = groundState.probabilityDensity();
-export const decayFrames = [
-  {
-    paramLabel: "",
-    series: [
-      {
-        label: "|ψ₀(x)|² (ground harmonic oscillator state, with ψ and ψ′ both in L²(ℝ))",
-        color: "brand",
-        points: decayGrid.x.map((x, i) => ({ x, y: groundDensity[i] })),
-      },
-    ],
-  },
-];
 
 export const halfLineXValues = Array.from({ length: 121 }, (_, i) => (i / 120) * 6);
 
@@ -49,13 +32,11 @@ export const deficiencyFrames = [
     paramLabel: "",
     series: [
       {
-        label: "log₁₀ of ∫₀ˣ|e^(−t)|²dt, the n₊ solution (flattens at log₁₀½ ≈ −0.301)",
-        color: "brand",
+        label: "exp(−t), the n₊ solution",
         points: decayMass.filter((p) => p.y > 0).map((p) => ({ x: p.x, y: Math.log10(p.y) })),
       },
       {
-        label: "log₁₀ of ∫₀ˣ|e^(+t)|²dt, the rejected n₋ candidate (climbs without bound)",
-        color: "warning",
+        label: "exp(+t), rejected for n₋",
         points: growMass.filter((p) => p.y > 0).map((p) => ({ x: p.x, y: Math.log10(p.y) })),
       },
     ],
@@ -65,78 +46,67 @@ export const deficiencyFrames = [
 export const lessonMeta = {
   title: "Hilbert Spaces and Self-Adjointness",
   description:
-    "Every earlier course checked A = A† and called it a day. Here that check splits into two distinct conditions, symmetric versus self-adjoint, distinguished only by whether the operator's domain matches its adjoint's domain, and the momentum operator on a half-line is a worked example where they come apart.",
+    "Why a symmetric operator need not be self-adjoint, shown by momentum on a half-line.",
   course: "hilbert-space-and-spectral-theory",
   module: "hilbert-spaces-and-self-adjointness",
   order: 1,
   difficulty: "master",
-  estimatedMinutes: 32,
+  estimatedMinutes: 40,
   prerequisites: [
     "quantum-mechanics/wave-mechanics/the-position-and-momentum-operators",
     "quantum-mechanics/mathematical-foundations/hermitian-operators",
   ],
   objectives: [
-    "State precisely what makes L²(ℝ) a Hilbert space (completeness, separability) and why both properties matter physically",
-    "Derive, not assert, that a function in the domain of p̂ = −iħd/dx on the whole line vanishes at ±∞",
-    "Distinguish a symmetric (formally Hermitian) operator from a fully self-adjoint one, and settle by an explicit deficiency-subspace calculation whether p̂ on a half-line admits a self-adjoint extension",
+    "State precisely what makes $L^2(\\mathbb{R})$ a Hilbert space (completeness, separability) and why both properties matter physically",
+    "Derive, not assert, that a function in the domain of $\\hat{p} = -i\\hbar d/dx$ on the whole line vanishes at $\\pm\\infty$",
+    "Distinguish a symmetric (formally Hermitian) operator from a fully self-adjoint one, and settle by an explicit deficiency-subspace calculation whether $\\hat{p}$ on a half-line admits a self-adjoint extension",
   ],
   related: [
     {
       slug: "quantum-mechanics/the-hydrogen-atom/the-radial-equation",
-      note: "The radial equation's boundary condition u(0)=0 is a domain choice of the kind this lesson makes precise. It is the physically forced condition for the radial momentum-like operator to be self-adjoint on a half-line, not an ad hoc requirement.",
+      note: "The radial equation's boundary condition u(0)=0 is a domain choice. It is a condition on the radial Hamiltonian, a second-derivative operator: for l=0 that operator has a one-parameter family of self-adjoint versions on the half-line, and u(0)=0 is the physical one. The radial momentum operator has none at all.",
     },
   ],
 };
 
-<LessonHook eyebrow="Where the finite-dimensional check quietly fails">
-  Momentum on a half-line passes the textbook Hermiticity check cleanly
-  and is still not a legitimate observable. The gap between "symmetric"
-  and "self-adjoint" is where that happens.
+<LessonHook>
+  Confine a particle to $x>0$ with a hard wall at $x=0$, and check its
+  momentum operator $\hat p=-i\,d/dx$ for Hermiticity by integrating by
+  parts. It passes. The operator still has no self-adjoint version at all,
+  not with this boundary condition and not with any other.
 </LessonHook>
 
-## Where Hermitian Stops Being Enough
+## Why is A = A† not enough in infinite dimensions?
 
 Hermitian Operators proved that $A=A^\dagger$ forces real eigenvalues and
 orthogonal eigenvectors, for a **matrix**. Every later course reused that
 same check on operators like $\hat p=-i\hbar\,d/dx$ acting on functions,
-integration by parts in place of a finite sum, and it always worked. Try
-that identical check on $\hat p=-i\,d/dx$ for a particle confined to
-$x>0$ by a hard wall, and it still goes through cleanly, yet the
-operator you get has no self-adjoint version at all, not with this
-boundary condition, not with any other. On an infinite-dimensional
-space, $A=A^\dagger$ checked by integration by parts is weaker than what
-"the eigenvalues are provably real and a complete eigenbasis provably
-exists" requires, and the half-line momentum operator is where
-that gap becomes a real obstruction rather than a footnote. This lesson
-isolates exactly what's missing, gives it its real name
-(**self-adjointness**, not mere Hermiticity), and works through that
-half-line case in full.
+with integration by parts in place of a finite sum, and it always worked.
+On an infinite-dimensional space, though, checking $A=A^\dagger$ by
+integration by parts proves less than it seems to. It shows that any
+eigenvalue with an eigenfunction in the domain is real, but not that the
+whole spectrum is real, and not that the operator has a spectral
+decomposition, the statement that replaces a complete eigenbasis. The
+missing condition is **self-adjointness**, which is stronger than
+Hermiticity, and on the half-line the gap between the two is an obstruction
+you can't work around.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/d/d6/JohnvonNeumann-LosAlamos.jpg"
-  alt="John von Neumann, Los Alamos identification photograph"
-  caption="Von Neumann built the rigorous theory of symmetric versus self-adjoint operators and the deficiency-index machinery this lesson uses to show the half-line momentum operator has no self-adjoint extension at all. The obstruction is in the operator, not in a badly chosen boundary condition."
-  credit="Los Alamos National Laboratory / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:JohnvonNeumann-LosAlamos.jpg"
-  license="Attribution (LANL)"
-/>
-
-## The Domain Is Part of the Operator
+## What is the domain of an operator?
 
 In finite dimensions, "$A$ maps vectors to vectors, and $\langle
-u|Av\rangle=\langle Au|v\rangle$ for all $u,v$" is the whole story,
+u|Av\rangle=\langle Au|v\rangle$ for all $u,v$" is all there is to check,
 because every linear operator is automatically defined on the *entire*
 space and there's only one reasonable domain to talk about. On an
 infinite-dimensional function space this stops being true: differential
 operators like $\hat p$ aren't defined on every element of $L^2(\mathbb
 R)$ (not every $L^2$ function is even differentiable), so *which
 functions the operator is allowed to act on*, its **domain** $D(A)$,
-becomes part of the operator's identity, not an afterthought.
-Self-adjointness asks a domain question finite dimensions never has to:
-does $A$'s domain match $A^\dagger$'s domain *exactly*, not just does
-the boundary-term calculation come out looking symmetric.
+becomes part of the operator's identity. Self-adjointness then asks a
+question that finite dimensions never raise: is the domain of $A$ the same
+set as the domain of $A^\dagger$? A boundary-term calculation that comes
+out symmetric doesn't answer it.
 
-## Symmetric, Self-Adjoint, and the Deficiency Indices
+## Symmetric, self-adjoint and the deficiency indices
 
 ### Why $L^2(\mathbb R)$ qualifies as a Hilbert space
 
@@ -150,13 +120,12 @@ here, not proved**, since proving completeness of $L^2$ requires the Lebesgue
 integral's convergence theorems, outside this course's scope), and it's
 **separable** (it has a countable orthonormal basis). Separability is
 concrete and checkable: the harmonic-oscillator eigenstates
-$\{\psi_n\}_{n=0}^\infty$ this platform already computes via
-`harmonicOscillatorEigenstate` are such a countable orthonormal
+$\{\psi_n\}_{n=0}^\infty$ are such a countable orthonormal
 basis (Hermite functions), so separability isn't an abstract promise:
 it's the same basis Wave Mechanics already used to expand any state as
 $\sum_nc_n\psi_n$.
 
-Both properties are load-bearing, not decoration. Completeness is what
+Both properties have physical content. Completeness is what
 guarantees a Cauchy sequence of approximate solutions (e.g. the
 numerical time-evolution steps Wave Mechanics computed)
 converges *to something in the space*, rather than to a "hole" outside
@@ -177,113 +146,102 @@ $\psi\in D(A)$, and then $A^\dagger\phi\equiv\chi$. Density of $D(A)$ is
 what makes that last step legitimate: if $D(A)$ were not dense, two
 different $\chi$ could agree against every $\psi\in D(A)$ and differ on
 the orthogonal complement, leaving $A^\dagger\phi$ undefined. Every
-operator in this lesson is densely defined, and the hypothesis is worth
-naming because it is the one silently supplied in finite dimensions. $A$ is
+operator in this lesson is densely defined, a hypothesis that finite
+dimensions supply automatically. $A$ is
 **self-adjoint** only if $D(A)=D(A^\dagger)$ *exactly*, not merely
 $D(A)\subseteq D(A^\dagger)$, which is all "symmetric" guarantees. In
 finite dimensions $D(A)=D(A^\dagger)=\mathbb C^n$ automatically for any
 matrix, so this distinction is invisible; that is why Hermitian
 Operators never needed to make it.
 
-Picture $D(A)$ and $D(A^\dagger)$ as two regions: symmetry only ever
-guarantees the smaller one sits inside the larger, $D(A)\subseteq
-D(A^\dagger)$, with no promise that there isn't room to spare.
-Self-adjointness demands the stronger claim that the two regions
-coincide exactly, no leftover room at all. The two operators this
-lesson works out land on opposite sides of that line:
+Think of $D(A)$ and $D(A^\dagger)$ as two sets of functions. Symmetry
+puts the first inside the second, $D(A)\subseteq D(A^\dagger)$, and may
+leave room to spare. Self-adjointness says there is none. For momentum on
+the whole line the two sets are the same, and on the half-line they aren't
+($H^1$ below is the set of functions whose derivative is also
+square-integrable):
 
-<div className="not-prose grid grid-cols-1 gap-4 sm:grid-cols-2">
-  <div className="flex flex-col items-center gap-2 rounded-panel border border-border bg-surface-muted/40 p-4">
-    <svg width={240} height={180} viewBox="0 0 240 180" role="img" aria-label="Self-adjoint case: D of p-hat and D of p-hat-dagger coincide exactly, drawn as one shared rectangle labeled from both the top and the bottom" className="max-w-full">
-      <rect x={40} y={45} width={160} height={90} rx={10} className="fill-brand/10 stroke-brand" strokeWidth={2.5} />
-      <rect x={44} y={49} width={152} height={82} rx={8} className="fill-none stroke-accent" strokeWidth={1.5} strokeDasharray="5 4" />
-      <text x={120} y={26} textAnchor="middle" className="fill-brand text-xs font-semibold">D(p̂)</text>
-      <text x={120} y={164} textAnchor="middle" className="fill-accent text-xs font-semibold">D(p̂†)</text>
-      <text x={120} y={94} textAnchor="middle" className="fill-muted-foreground text-xs">H¹(ℝ)</text>
-      <text x={120} y={110} textAnchor="middle" className="fill-muted-foreground text-[10px]">(same set, both sides)</text>
-    </svg>
-    <span className="text-center text-sm text-muted-foreground">
-      Whole line, derived above: $D(\hat p)=D(\hat p^\dagger)=H^1(\mathbb R)$
-      exactly: the two domains coincide, so $\hat p$ is
-      self-adjoint, not merely symmetric.
-    </span>
-  </div>
-  <div className="flex flex-col items-center gap-2 rounded-panel border border-border bg-surface-muted/40 p-4">
-    <svg width={240} height={200} viewBox="0 0 240 200" role="img" aria-label="Merely symmetric case: D of p-hat drawn as a smaller rectangle strictly inside the larger rectangle D of p-hat-dagger, with the gap between them called out as unclosable because the deficiency indices are unequal" className="max-w-full">
-      <rect x={20} y={30} width={200} height={140} rx={12} className="fill-accent/10 stroke-accent" strokeWidth={2} />
-      <rect x={68} y={70} width={104} height={62} rx={8} className="fill-brand/20 stroke-brand" strokeWidth={2.5} />
-      <text x={120} y={48} textAnchor="middle" className="fill-accent text-[11px] font-medium">D(p̂†) = H¹(0,∞)</text>
-      <text x={120} y={96} textAnchor="middle" className="fill-brand text-[11px] font-semibold">D(p̂)</text>
-      <text x={120} y={110} textAnchor="middle" className="fill-brand text-[10px]">ψ(0)=0</text>
-      <line x1={120} y1={132} x2={120} y2={165} className="stroke-warning" strokeWidth={1.25} strokeDasharray="3 3" />
-      <text x={120} y={183} textAnchor="middle" className="fill-warning text-[10px] font-medium">gap: n₊=1 ≠ n₋=0, unclosable</text>
-    </svg>
-    <span className="text-center text-sm text-muted-foreground">
-      Half line, worked out below: the Dirichlet domain
-      $D(\hat p)=\{\psi\in H^1(0,\infty):\psi(0)=0\}$ sits strictly inside
-      $D(\hat p^\dagger)=H^1(0,\infty)$. The deficiency indices come out
-      unequal ($n_+=1\ne n_-=0$), so **no** choice of domain ever closes
-      that gap.
-    </span>
-  </div>
-</div>
+<DomainNesting />
+
+On the whole line, derived below, $D(\hat p)=D(\hat p^\dagger)=H^1(\mathbb R)$,
+so $\hat p$ is self-adjoint. On the half-line, also worked out below, the
+Dirichlet domain $D(\hat p)=\{\psi\in H^1(0,\infty):\psi(0)=0\}$ sits
+strictly inside $D(\hat p^\dagger)=H^1(0,\infty)$, and the deficiency
+indices come out unequal ($n_+=1\ne n_-=0$), so **no** choice of domain ever
+closes that gap.
 
 ### Deriving that $D(\hat p)$-functions vanish at infinity
 
 The domain that makes $\hat p=-i\hbar\,d/dx$ symmetric on the whole line
 is $D(\hat p)=H^1(\mathbb R)=\{\psi\in L^2(\mathbb R): \psi'\in
 L^2(\mathbb R)\}$ (both $\psi$ and its derivative square-integrable).
-Position and Momentum Operators asserted that the boundary term in
-integration by parts "vanishes for normalizable $\psi,\phi$, which go
-to zero at $\pm\infty$", true, but that vanishing is itself a fact that
-needs deriving, since $L^2$ membership alone does **not** imply a
+Position and Momentum Operators dropped the boundary terms of its
+integration by parts because they "vanish when $\psi$ and $\phi$ go to
+zero at $\pm\infty$, as they do if each function and its derivative are
+square-integrable". That last step is itself a fact that needs
+deriving, since $L^2$ membership alone does **not** imply a
 function tends to $0$ pointwise (a function can spike arbitrarily high
 on shrinking intervals and still have finite $\int|\psi|^2$). What
 forces the vanishing is $\psi'\in L^2$ *as well*:
 
 <DerivationSteps>
-  <DerivationStep annotation="Product rule for d/dx|ψ|², valid for any ψ regardless of domain. The identity holds for real or complex ψ.">
+  <DerivationStep annotation="Product rule for $\frac{d}{dx}|\psi|^2$, valid for any $\psi$ regardless of domain. The identity holds for real or complex $\psi$.">
     $$
-    \frac{d}{dx}|\psi(x)|^2=\psi'(x)\psi^*(x)+\psi(x)\psi'^*(x)=2\,\mathrm{Re}\big(\psi'(x)\psi^*(x)\big)
+    \begin{aligned}
+    \frac{d}{dx}|\psi(x)|^2&=\psi'(x)\psi^*(x)+\psi(x)\psi'^*(x)\\
+    &=2\,\mathrm{Re}\big(\psi'(x)\psi^*(x)\big)
+    \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Cauchy–Schwarz applied to ψ, ψ′ ∈ L²(ℝ) shows the product ψ′ψ* is absolutely integrable (in L¹).">
+  <DerivationStep annotation="Cauchy–Schwarz applied to $\psi,\psi'\in L^2(\mathbb R)$ shows the product $\psi'\psi^*$ is absolutely integrable (in $L^1$).">
     $$
     \int|\psi'\psi^*|\,dx\le\|\psi'\|_{L^2}\|\psi\|_{L^2}<\infty
     $$
   </DerivationStep>
-  <DerivationStep annotation="Integrating the product rule from 0 to x expresses |ψ(x)|² − |ψ(0)|² as an integral of an absolutely-integrable function, so it converges to a finite limit as x → +∞ (and likewise x → −∞).">
+  <DerivationStep annotation="Integrating the product rule from 0 to $x$ expresses $|\psi(x)|^2-|\psi(0)|^2$ as an integral of an absolutely-integrable function, so it converges to a finite limit as $x\to+\infty$ (and likewise $x\to-\infty$).">
     $$
     |\psi(x)|^2-|\psi(0)|^2=\int_0^x2\,\mathrm{Re}\big(\psi'\psi^*\big)\,dt
     $$
   </DerivationStep>
-  <DerivationStep annotation="So |ψ(x)|² tends to some limit L ≥ 0. If L > 0, |ψ(x)|² would stay bounded away from zero for all large x, making ∫|ψ|²dx diverge, contradicting ψ ∈ L²(ℝ). So L = 0.">
+  <DerivationStep annotation="So $|\psi(x)|^2$ tends to some limit $L\geq0$. If $L>0$, $|\psi(x)|^2$ would stay bounded away from zero for all large $x$, making $\int|\psi|^2dx$ diverge, contradicting $\psi\in L^2(\mathbb R)$. So $L=0$.">
     $$
-    \psi(x)\to0 \ \text{ as } x\to\pm\infty, \qquad \text{for every } \psi\in H^1(\mathbb R)
+    \begin{gathered}
+    \psi(x)\to0 \ \text{ as } x\to\pm\infty,\\
+    \text{for every } \psi\in H^1(\mathbb R)
+    \end{gathered}
     $$
   </DerivationStep>
 </DerivationSteps>
 
-Both hypotheses were used, and neither can be dropped: $\psi\in L^2$ rules out a nonzero limit in the last step, $\psi'\in L^2$ is what makes the integral converge in the first place. The vanishing is a consequence of the domain, not a politeness assumed by calling $\psi$ "well-behaved."
+Both hypotheses were used, and neither can be dropped: $\psi\in L^2$ rules out a nonzero limit in the last step, $\psi'\in L^2$ is what makes the integral converge in the first place. So the vanishing follows from the domain. Calling $\psi$ "well-behaved" wouldn't give it to you.
+
+Drop the second hypothesis and the conclusion fails. The function below is in
+$L^2(\mathbb R)$: it has a bump of height $n$ and width $n^{-4}$ at every
+whole number $n$, so it never tends to zero.
+
+<SpikeCounterexample />
 
 With that lemma established, the boundary term vanishes outright (both
 $\phi,\psi\to0$), confirming $\hat p$ is symmetric on $H^1(\mathbb R)$:
 
 <EquationReveal
   terms={[
-    { id: "lhs", symbol: "∫φ*(−iℏψ′)dx", gloss: "The matrix element ⟨φ|p̂ψ⟩, the left side of the symmetry check." },
-    { id: "boundary", symbol: "[φ*ψ]", gloss: "The boundary term from integration by parts. It vanishes because both φ,ψ → 0 at ±∞, by the lemma just proved." },
-    { id: "rhs", symbol: "∫φ′*ψ dx", gloss: "The matrix element ⟨p̂φ|ψ⟩, the right side, once the vanished boundary term is dropped." },
+    { id: "lhs", symbol: "$\\int\\phi^*(-i\\hbar\\psi')\\,dx$", gloss: "the matrix element $\\langle\\phi|\\hat p\\psi\\rangle$, the left side of the symmetry check," },
+    { id: "boundary", symbol: "$[\\phi^*\\psi]_{-\\infty}^{\\infty}$", gloss: "the boundary term from integration by parts. It vanishes because both $\\phi,\\psi\\to0$ at $\\pm\\infty$, by the lemma just proved." },
+    { id: "rhs", symbol: "$i\\hbar\\int\\phi'^*\\psi\\,dx$", gloss: "the matrix element $\\langle\\hat p\\phi|\\psi\\rangle$, the right side, once the vanished boundary term is dropped." },
   ]}
 >
 
 $$
-\int\phi^*(-i\hbar\psi')dx=-i\hbar[\phi^*\psi]_{-\infty}^{\infty}+i\hbar\int\phi'^*\psi\,dx
+\begin{aligned}
+\int\phi^*(-i\hbar\psi')dx&=-i\hbar[\phi^*\psi]_{-\infty}^{\infty}\\
+&\quad+i\hbar\int\phi'^*\psi\,dx
+\end{aligned}
 $$
 
 </EquationReveal>
 
-### Why the full-line $\hat p$ is self-adjoint, not merely symmetric
+### Why the whole-line $\hat p$ is self-adjoint
 
 Symmetry alone leaves open whether $D(\hat p^\dagger)$ might be
 *strictly larger* than $H^1(\mathbb R)$. It isn't, and the cleanest way
@@ -293,17 +251,17 @@ to the operator "multiply by $\hbar k$" acting on $\phi(k)$. A
 multiplication-by-a-real-function operator is manifestly self-adjoint on
 its natural maximal domain $\{\phi\in L^2:\;k\phi(k)\in L^2\}$ (no
 integration by parts or boundary term is even needed: multiplication
-by a real number is its own adjoint entrywise), and that maximal domain
+by a real number is its own adjoint, point by point), and that maximal domain
 transforms back, under the same unitary Fourier transform, to exactly
 $H^1(\mathbb R)$. So $D(\hat p)=D(\hat p^\dagger)=H^1(\mathbb R)$: the
 full-line momentum operator is self-adjoint, not merely symmetric; this
-is why every calculation built on $\hat p$ so far in this platform was
+is why every calculation built on $\hat p$ so far was
 safe, even though the domain question was never raised.
 
-### Where it breaks: momentum on a half-line
+### Is momentum on a half-line self-adjoint?
 
 Consider $\hat p=-i\,d/dx$ on $L^2(0,\infty)$ (natural units,
-$\hbar=1$), the operator that would represent "momentum toward the
+$\hbar=1$), the operator that would represent "momentum normal to the
 wall" for a particle confined to $x>0$ by a hard wall at $x=0$. Try the
 symmetric domain $D(\hat p)=\{\psi\in H^1(0,\infty):\psi(0)=0\}$
 (the natural guess: a Dirichlet condition at the one boundary point,
@@ -317,7 +275,10 @@ Let $A$ be a **densely defined symmetric** operator on a Hilbert space
 $\mathcal H$, and define its **deficiency indices**
 
 $$
-n_+ = \dim\ker(A^\dagger - i), \qquad n_- = \dim\ker(A^\dagger + i).
+\begin{gathered}
+n_+ = \dim\ker(A^\dagger - i),\\
+n_- = \dim\ker(A^\dagger + i).
+\end{gathered}
 $$
 
 Then $A$ admits a self-adjoint extension **if and only if** $n_+=n_-$.
@@ -325,6 +286,7 @@ When $n_+=n_-=n\geq1$, the self-adjoint extensions are in one-to-one
 correspondence with the unitary maps $\ker(A^\dagger-i)\to\ker(A^\dagger+i)$,
 an $n^2$-real-parameter family. When $n_+=n_-=0$, $A$ is already
 essentially self-adjoint and the extension is unique.
+</TheoremBox>
 
 The hypotheses are only *densely defined* and *symmetric*. Nothing about
 boundedness, and nothing about which boundary condition was tried; a
@@ -332,66 +294,70 @@ mismatch $n_+\ne n_-$ therefore rules out every domain at once, not just
 the one in front of you. Statement and proof: von Neumann (1929);
 Reed–Simon, *Methods of Modern Mathematical Physics* II, §X.1.
 
-</TheoremBox>
-
 So the question "is there a self-adjoint momentum on the half-line?"
 reduces to counting $L^2(0,\infty)$ solutions of
 $\hat p^\dagger\psi=+i\psi$ and $\hat p^\dagger\psi=-i\psi$.
 
 <PredictBeforeReveal
-  question="The Dirichlet domain ψ(0)=0 already makes p̂ symmetric on the half-line. Before computing n₊ and n₋: does the symmetric check that already passed mean a self-adjoint extension is guaranteed to exist?"
+  question="The Dirichlet domain $\psi(0)=0$ already makes $\hat p$ symmetric on the half-line. Before computing them, what do you expect the deficiency indices $(n_+, n_-)$ to be?"
   options={[
-    { label: "Yes, symmetric always extends", value: "yes" },
-    { label: "No, symmetry alone doesn't decide it", value: "no" },
-    { label: "Only if the wall is at x=0 specifically", value: "wall" },
+    { label: "$(0, 0)$, already self-adjoint in essence", value: "zero" },
+    { label: "$(1, 1)$, a family of extensions", value: "equal" },
+    { label: "$(1, 0)$, no extension at all", value: "unequal" },
   ]}
-  correctValue="no"
-  explanation="Symmetric only guarantees D(p̂)⊆D(p̂†); von Neumann's theorem needs the deficiency indices n₊,n₋ equal, and the computation below shows n₊=1, n₋=0 for this exact operator. No boundary condition fixes that mismatch: the half-line momentum operator has no self-adjoint extension at all."
+  correctValue="unequal"
+  explanation="$\hat p^\dagger\psi=+i\psi$ is solved by $e^{-x}$, which is square-integrable on the half-line, and $\hat p^\dagger\psi=-i\psi$ by $e^{x}$, which is not, so $n_+=1$ and $n_-=0$. Von Neumann's theorem needs the two to be equal, and no boundary condition fixes the mismatch: the half-line momentum operator has no self-adjoint extension at all, even though it passed the symmetric check."
 />
 
 **Compute the deficiency indices directly.**
 
 <DerivationSteps>
-  <DerivationStep annotation="p̂†ψ = ±iψ means −iψ′ = ±iψ, i.e. ψ′ = ∓ψ, a first-order ODE with exponential solutions.">
+  <DerivationStep annotation="$\hat p^\dagger\psi=\pm i\psi$ means $-i\psi'=\pm i\psi$, i.e. $\psi'=\mp\psi$, a first-order ODE with exponential solutions.">
     $$
-    \hat p^\dagger\psi=\pm i\psi \ \Longrightarrow\ -i\psi'=\pm i\psi \ \Longrightarrow\ \psi'=\mp\psi, \qquad \psi(x)=Ce^{\mp x}
+    \begin{aligned}
+&\hat p^\dagger\psi=\pm i\psi \ \Longrightarrow\ -i\psi'=\pm i\psi \\
+&\quad\Longrightarrow\ \psi'=\mp\psi \\
+&\quad\Longrightarrow\ \psi(x)=Ce^{\mp x}
+\end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Check whether e^(−x), the eigenvalue-+i solution, lies in L²(0,∞).">
+  <DerivationStep annotation="Check whether $\exp(-x)$, the eigenvalue $+i$ solution, lies in $L^2(0,\infty)$.">
     $$
-    \int_0^\infty|e^{-x}|^2dx=\int_0^\infty e^{-2x}dx=\tfrac12<\infty \qquad(\text{normalizable})
+    \begin{gathered}
+    \int_0^\infty|e^{-x}|^2dx=\int_0^\infty e^{-2x}dx=\tfrac12<\infty\\
+    (\text{normalizable})
+    \end{gathered}
     $$
   </DerivationStep>
-  <DerivationStep annotation="Check whether e^(+x), the eigenvalue-−i solution, lies in L²(0,∞).">
+  <DerivationStep annotation="Check whether $e^{+x}$, the eigenvalue $-i$ solution, lies in $L^2(0,\infty)$.">
     $$
-    \int_0^\infty|e^{+x}|^2dx=\int_0^\infty e^{2x}dx=\infty \qquad(\text{not normalizable})
+    \begin{gathered}
+    \int_0^\infty|e^{+x}|^2dx=\int_0^\infty e^{2x}dx=\infty\\
+    (\text{not normalizable})
+    \end{gathered}
     $$
   </DerivationStep>
 </DerivationSteps>
 
-The figure plots the quantity the two integrals above are really about,
-which is the *running* squared norm $\int_0^X|\psi|^2\,dt$ as the
-half-line is exhausted, computed by trapezoidal quadrature rather than
-quoted from the closed forms, on a $\log_{10}$ vertical axis so both
-behaviors fit in one frame without clamping anything.
+The figure plots the *running* squared norm $\int_0^X|\psi|^2\,dt$ of
+each candidate as $X$ grows, on a $\log_{10}$ vertical axis.
 
 <ParametricCurve
   frames={deficiencyFrames}
   xAxisLabel="upper limit X"
-  yAxisLabel="log₁₀ of running ∫₀ˣ|·|²dt"
-  ariaLabel="Running squared norm from 0 to X of each candidate deficiency solution on a log10 vertical axis, plotted against X from 0 to 6. The e-to-the-minus-t curve rises and then goes flat at log10 of one half, about -0.301. The e-to-the-plus-t curve becomes a straight line of slope 0.869 per unit X and keeps climbing off the top of the frame"
+  yAxisLabel="log₁₀ of the squared norm up to X"
+  caption="The squared norm collected from 0 to X, on a logarithmic scale. For the decaying exponential it levels off at one half, and for the growing one it climbs without limit."
+  ariaLabel="Running squared norm from 0 to X of each candidate deficiency solution on a log10 vertical axis, plotted against X from 0 to 6. The e-to-the-minus-t curve rises and then goes flat at log10 of one half, about -0.301. The e-to-the-plus-t curve becomes a straight line of slope 0.869 per unit X and keeps climbing all the way to X = 6"
 />
 
-The two shapes are the whole argument. The $e^{-t}$ curve levels off
-into a horizontal line: by $X=3$ it has already accumulated $0.4992$ of
-its eventual $\tfrac12$, and the rest of the half-line contributes almost
-nothing, so the limit exists and the function is in $L^2(0,\infty)$. The
-$e^{+t}$ curve becomes a *straight line* on the log axis, of measured
-slope $0.869$ per unit $X$, which is $2/\ln10$: exponential growth
-without bound. It reaches $8.14\times10^4$ by $X=6$ and would run off
-any frame you drew. A horizontal asymptote versus a line of constant
-positive slope is what "normalizable" and "not normalizable" look like
-when you plot the criterion itself instead of the function.
+The $e^{-t}$ curve levels off into a horizontal line: by $X=3$ it has
+already accumulated $0.4988$ of its eventual $\tfrac12$, and the rest of
+the half-line contributes almost nothing, so the limit exists and the
+function is in $L^2(0,\infty)$. The $e^{+t}$ curve becomes a *straight
+line* on the log axis, of slope $0.869$ per unit $X$, which is $2/\ln10$:
+exponential growth without bound. It reaches $8.14\times10^4$ by $X=6$ and
+keeps going. A normalizable function gives a level line here, and one that
+isn't keeps climbing.
 
 So the $\psi'=-\psi$ equation (eigenvalue $+i$)
 has exactly one $L^2(0,\infty)$ solution ($n_+=1$), while $\psi'=+\psi$
@@ -400,63 +366,47 @@ has exactly one $L^2(0,\infty)$ solution ($n_+=1$), while $\psi'=+\psi$
 all**, not the Dirichlet choice above, not any other local boundary
 condition. Every domain choice leaves it merely symmetric at best.
 
-## Choosing a Domain Is Choosing a Boundary Condition
+## Boundary conditions and Stone's theorem
 
 <InsightBlock>
   Choosing a domain is choosing a boundary condition, and a boundary
-  condition is physics. That is why domain bookkeeping cannot be deferred:
-  an operator can pass every algebraic test you can write down and still
-  fail to describe anything, because the failure lives in a place the
-  algebra never looks.
+  condition is physics. An operator can pass every algebraic test you can
+  write down and still fail to describe anything, because none of those
+  tests looks at the domain.
 </InsightBlock>
 
 <Term id="self-adjoint-operator">Self-adjointness</Term> is the hypothesis
-Stone's theorem needs, and the theorem is worth stating rather than gesturing at:
+Stone's theorem needs. Stone's theorem says
 every strongly continuous one-parameter unitary group $U(t)$ on
 $\mathcal H$ has the form $U(t)=e^{-iAt/\hbar}$ for a unique
 **self-adjoint** $A$, and conversely every self-adjoint $A$ generates
-one. (Cited, not proved here; Reed–Simon II, §VIII.4.) Symmetry is not
+one. (Cited, not proved here; Reed–Simon I, Theorem VIII.8.) Symmetry is not
 enough for either direction. A merely symmetric operator can fail to
 generate *any* consistent unitary evolution, so probability would not be
 reliably conserved if you tried to use it as a Hamiltonian or a
 generator of translations.
 
 The half-line result therefore reads physically: **there is no
-self-adjoint "momentum toward the wall" operator for a particle
-confined to a half-line by a hard, impenetrable wall.** That is not a
-gap to work around. Momentum *is* the generator of translations, and
+self-adjoint "momentum normal to the wall" operator for a particle
+confined to a half-line by a hard, impenetrable wall.** You can't
+work around this. Momentum *is* the generator of translations, and
 translations are not a symmetry of a space with an inaccessible edge on
 one side; pushing far enough in the $-x$ direction runs the particle
 through the wall. The deficiency count $n_+\ne n_-$ is the analytic
 signature of that broken symmetry. Momentum survives on spaces with no
-one-sided edge, the whole line or a periodic interval, where both
-directions are structurally alike.
+one-sided edge, the whole line or a periodic interval, where the two
+directions look the same.
 
-## Momentum on a Half-Line, Where It Fails
-
-**Confirm the vanishing-at-infinity lemma concretely for a real domain
-member.**
+## Checking the vanishing lemma on a Gaussian
 
 The harmonic-oscillator ground state $\psi_0(x)=(1/\pi)^{1/4}e^{-x^2/2}$
 (natural units) satisfies both $\psi_0,\psi_0'\in L^2(\mathbb R)$ (a
 Gaussian and $-x\psi_0(x)$ are both manifestly square-integrable), so
-$\psi_0\in D(\hat p)=H^1(\mathbb R)$ by the actual hypotheses of the lemma, not just by inspection:
+$\psi_0\in D(\hat p)=H^1(\mathbb R)$ by the hypotheses of the lemma. Its
+density is $|\psi_0(x)|^2=e^{-x^2}/\sqrt\pi$, which goes to zero at both
+ends, as the lemma says it must.
 
-<ParametricCurve
-  frames={decayFrames}
-  xAxisLabel="position x"
-  yAxisLabel="|ψ₀(x)|²"
-  ariaLabel="Probability density of the harmonic oscillator ground state, an H-1 function, computed by the platform's engine and shown decaying to zero at both ends"
-/>
-
-$|\psi_0(x)|^2$, computed directly by this platform's
-`harmonicOscillatorEigenstate`, visibly decays to (numerically)
-indistinguishable from zero well before the grid's edge at $x=\pm8$,
-the concrete instance of the general lemma proved above, for a function
-that belongs to $\hat p$'s domain, not merely one chosen to
-look well-behaved.
-
-## Integration by Parts Mistaken for a Proof
+## Common mistakes
 
 <Callout type="mistake">
 **Treating "$A=A^\dagger$ by integration by parts" as the complete
@@ -464,11 +414,11 @@ self-adjointness check.** That calculation only ever shows $A$ is
 *symmetric* on whatever domain you assumed. Self-adjointness additionally
 requires $D(A)=D(A^\dagger)$ exactly, a domain question that's
 automatically settled (and hence invisible) in finite dimensions, but
-a real open question on a function space, as the half-line example shows: a
-domain can be symmetric and still admit no self-adjoint extension.
+has to be checked on a function space, as the half-line example shows: an
+operator can be symmetric and still admit no self-adjoint extension.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming $L^2$ membership alone implies a function vanishes at
 infinity.** It doesn't: only the *combination* $\psi,\psi'\in L^2$
 (the hypothesis of $\hat p$'s domain) forces the vanishing, via
@@ -477,7 +427,7 @@ integrable while spiking arbitrarily high on ever-narrower intervals
 without tending to any limit at all.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Redo the deficiency-index calculation for $\hat p=-i\,d/dx$ on
    $L^2(-\infty,0)$ (a half-line extending the *other* direction).
@@ -490,30 +440,32 @@ without tending to any limit at all.
 
    The eigenvalue equations do not change at all, because the deficiency
    indices are read off $\hat p^\dagger$ acting on the maximal domain, and
-   the differential expression $-i\,d/dx$ has no idea which half-line it
-   is sitting on:
+   the differential expression $-i\,d/dx$ is the same on either half-line:
 
    $$
-   \hat p^\dagger\psi=\pm i\psi \ \Longrightarrow\ \psi'=\mp\psi \ \Longrightarrow\ \psi(x)=Ce^{\mp x}.
+   \begin{gathered}
+   \hat p^\dagger\psi=\pm i\psi \ \Longrightarrow\ \psi'=\mp\psi\\
+   \Longrightarrow\ \psi(x)=Ce^{\mp x}.
+   \end{gathered}
    $$
 
-   What changes is the normalization integral, and it changes decisively,
-   because the end of the interval that runs to infinity has moved:
+   What changes is the normalization integral, because the end of the
+   interval that runs to infinity has moved:
 
    $$
-   \int_{-\infty}^{0}|e^{-x}|^2dx=\int_{-\infty}^{0}e^{-2x}dx=\infty,
-   \qquad
+   \begin{gathered}
+   \int_{-\infty}^{0}|e^{-x}|^2dx=\int_{-\infty}^{0}e^{-2x}dx=\infty,\\
    \int_{-\infty}^{0}|e^{+x}|^2dx=\int_{-\infty}^{0}e^{2x}dx=\tfrac12 .
+   \end{gathered}
    $$
 
    The growing and decaying exponentials have traded places, because
-   "decaying" was never a property of the function alone: it is a
-   statement about which end of the domain is being exhausted. The
-   eigenvalue-$(-i)$ solution $e^{+x}$ is now the normalizable one, with
-   the same norm $\tfrac12$ that `half-line-deficiency-normalization`
-   computes for $e^{-x}$ on the right half-line.
+   whether a function decays depends on which end of the domain runs to
+   infinity. The eigenvalue-$(-i)$ solution $e^{+x}$ is now the
+   normalizable one, with the same norm $\tfrac12$ that $e^{-x}$ has on
+   the right half-line.
 
-   The verdict does not trade places. Von Neumann's criterion asks only
+   The verdict stays the same. Von Neumann's criterion asks only
    whether $n_+=n_-$, and $0\ne1$ just as surely as $1\ne0$, so the left
    half-line momentum operator has no self-adjoint extension either. The
    physics reads the same way: a space with one impenetrable edge is not
@@ -525,14 +477,6 @@ without tending to any limit at all.
    $e^{+x}$ blows up at $+\infty$, so $n_+=n_-=0$: essential
    self-adjointness with a unique extension, agreeing with the
    Fourier-transform argument given above.
-
-   The wrong turn is copying the lesson's two integrals verbatim and
-   reporting $n_+=1,n_-=0$ again. It is seductive because the ODE
-   solutions really are identical and only the limits of integration
-   move, which makes the changed part look like bookkeeping. The habit
-   that protects you is refusing to call a function "decaying" without
-   naming the limit: $e^{+x}$ decays as $x\to-\infty$, and here that is
-   the only limit in play.
 
    </details>
 
@@ -554,8 +498,8 @@ without tending to any limit at all.
    factor is $+\infty$, so the inequality is vacuously true and asserts
    nothing. The product $\psi'\psi^*$ need not be integrable at all.
 
-   Trace what that costs downstream, because the damage is not where it
-   is usually looked for. Step three, the identity
+   Follow that downstream, because the damage isn't where people usually
+   look. Step three, the identity
 
    $$
    |\psi(x)|^2-|\psi(0)|^2=\int_0^x2\,\mathrm{Re}\big(\psi'\psi^*\big)\,dt,
@@ -571,42 +515,39 @@ without tending to any limit at all.
    is a non sequitur, and the conclusion $\psi(x)\to0$ is simply
    unavailable.
 
-   A concrete $L^2$ function that fails the conclusion makes the gap
-   tangible. Put a smooth spike of height $n$ and width $n^{-4}$ centred
+   Here is an $L^2$ function that fails the conclusion. Put a smooth spike
+   of height $n$ and width $n^{-4}$ centred
    at $x=n$, for every integer $n\ge1$, and zero elsewhere. Then
 
    $$
-   \int|\psi|^2dx\;\lesssim\;\sum_{n\ge1}n^2\cdot n^{-4}=\sum_{n\ge1}n^{-2}=\frac{\pi^2}{6}<\infty,
+   \begin{aligned}
+   \int|\psi|^2dx&\lesssim\sum_{n\ge1}n^2\cdot n^{-4}\\
+   &=\sum_{n\ge1}n^{-2}=\frac{\pi^2}{6}<\infty,
+   \end{aligned}
    $$
 
    so $\psi\in L^2(\mathbb R)$, yet $\psi(n)=n$, so $\psi$ does not tend to
    zero and is not even bounded. It is perfectly smooth, so nothing about
    differentiability is at issue. Its derivative runs at order
    $n/n^{-4}=n^5$ across each spike, giving $\int|\psi'|^2\sim n^{10}\cdot
-   n^{-4}=n^6$ per spike, wildly divergent, exactly as the lemma demands
-   of any counterexample.
+   n^{-4}=n^6$ per spike, which diverges, as the lemma demands of any
+   counterexample.
 
-   The wrong turn is naming step four, because that is the step where
-   $\psi\in L^2$ appears and $L^2$ feels like the hypothesis being
-   weakened. Step four is fine: it uses only the hypothesis that was kept.
-   The failure happened two steps earlier and silently, at the moment an
-   integral was declared convergent. A second wrong turn is answering that
-   without $\psi'\in L^2$ the function need not be differentiable, so step
-   one fails. The spike function above is smooth, and step one holds for
-   it. What $\psi'\in L^2$ supplies is not local regularity but *global*
-   control on how much total variation the function is allowed to spend
-   out at infinity, and that is the thing being spent when the spikes keep
-   getting taller.
+   What $\psi'\in L^2$ supplies, together with $\psi\in L^2$, is *global*
+   control on the total variation of $|\psi|^2$:
+   $\int\big|(|\psi|^2)'\big|dx\le2\|\psi\|\,\|\psi'\|$. The ever taller
+   spikes break it, since the spike at $x=n$ takes $|\psi|^2$ up to $n^2$
+   and back down.
 
    </details>
 
-3. A periodic interval $[0,L]$ with the boundary condition
-   $\psi(0)=\psi(L)$ (not $\psi(0)=\psi(L)=0$) turns out to admit a
-   one-parameter family of self-adjoint extensions of $\hat p$,
-   $\{\psi:\psi(L)=e^{i\theta}\psi(0)\}$ for each real $\theta$. Using
-   this lesson's boundary-term argument, explain in one sentence why
-   *this* boundary condition (unlike the half-line's) makes the term
-   $[\phi^*\psi]_0^L$ vanish.
+3. On a finite interval $[0,L]$, $\hat p$ with $\psi(0)=\psi(L)=0$
+   turns out to admit a one-parameter family of self-adjoint extensions,
+   with domains $\{\psi:\psi(L)=e^{i\theta}\psi(0)\}$ for each real
+   $\theta$; the periodic condition $\psi(0)=\psi(L)$ is the member
+   $\theta=0$. Using this lesson's boundary-term argument, explain in one
+   sentence why *this* boundary condition (unlike the half-line's) makes
+   the term $[\phi^*\psi]_0^L$ vanish.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -620,12 +561,16 @@ without tending to any limit at all.
    $\phi(L)=e^{i\theta}\phi(0)$, so that $\phi^*(L)=e^{-i\theta}\phi^*(0)$:
 
    $$
-   [\phi^*\psi]_0^L=\phi^*(L)\psi(L)-\phi^*(0)\psi(0)=e^{-i\theta}e^{i\theta}\phi^*(0)\psi(0)-\phi^*(0)\psi(0)=0 .
+   \begin{aligned}
+   [\phi^*\psi]_0^L&=\phi^*(L)\psi(L)-\phi^*(0)\psi(0)\\
+   &=e^{-i\theta}e^{i\theta}\phi^*(0)\psi(0)-\phi^*(0)\psi(0)\\
+   &=0 .
+   \end{aligned}
    $$
 
-   The unimodularity $|e^{i\theta}|=1$ is doing all the work. Any other
-   multiplier would rescale one endpoint relative to the other and leave a
-   residue.
+   Everything rests on $|e^{i\theta}|=1$. A
+   multiplier of any other modulus would rescale one endpoint relative to
+   the other and leave a residue.
 
    The half-line has no such partner. It has one finite endpoint, at
    $x=0$; the other end is $+\infty$, where the $H^1$ lemma already sends
@@ -636,8 +581,7 @@ without tending to any limit at all.
    which carries no boundary condition at all, and the leftover room is
    what the deficiency count measures.
 
-   The abstract count agrees, which is worth checking rather than
-   assuming. On $[0,L]$ both candidate solutions $e^{-x}$ and $e^{+x}$ are
+   The abstract count agrees. On $[0,L]$ both candidate solutions $e^{-x}$ and $e^{+x}$ are
    continuous on a bounded interval and therefore both lie in $L^2(0,L)$,
    so $n_+=n_-=1$. Von Neumann's theorem then predicts a family indexed by
    the unitary maps of a one-dimensional space, which is
@@ -645,17 +589,15 @@ without tending to any limit at all.
    family the question names, arriving from the theorem rather than from
    guessing boundary conditions.
 
-   The wrong turn is claiming the term vanishes at each endpoint
-   separately. It vanishes at neither; $\phi^*(0)\psi(0)$ is generically
-   nonzero and so is $\phi^*(L)\psi(L)$. A subtler and more instructive
-   wrong turn is letting $\phi$ and $\psi$ carry *different* twists,
+   Claiming the term vanishes at each endpoint
+   separately is wrong. It vanishes at neither; $\phi^*(0)\psi(0)$ is generically
+   nonzero and so is $\phi^*(L)\psi(L)$. A subtler error is letting $\phi$ and $\psi$ carry *different* twists,
    $\psi(L)=e^{i\theta}\psi(0)$ and $\phi(L)=e^{i\theta'}\phi(0)$. The
    leftover factor is then $e^{i(\theta-\theta')}$ and the boundary term
-   survives. That is not a technicality to wave through: it is why the
-   $\theta$ label distinct self-adjoint operators instead of one operator
-   with a free knob. Each $\theta$ is a different physical system, a
-   different magnetic flux threaded through the ring, and a domain built
-   from two different twists at once is not symmetric to begin with.
+   survives. So each value of $\theta$ labels its own self-adjoint
+   operator. Each one is a different physical system, a different magnetic
+   flux threaded through the ring, and a domain built from two different
+   twists at once is not symmetric to begin with.
 
    </details>
 
@@ -677,16 +619,5 @@ without tending to any limit at all.
 - $\hat p$ on a half-line has unequal deficiency indices ($n_+=1$,
   $n_-=0$, computed directly), so by von Neumann's theorem it has **no**
   self-adjoint extension at all, a worked case where the
-  informal "check $A=A^\dagger$" recipe would have missed a real
+  informal "check $A=A^\dagger$" recipe would have missed a
   mathematical obstruction.
-
-## From Self-Adjointness to a Spectral Measure
-
-<NextDiscovery>
-  [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)
-  shows why self-adjointness (not mere symmetry) is the
-  hypothesis a spectral decomposition needs in order to exist at all,
-  and derives how that general theorem reduces to Spectral Decomposition
-  and Degeneracy's finite-dimensional $A=\sum_i\lambda_iP_i$ in the
-  discrete-spectrum case.
-</NextDiscovery>

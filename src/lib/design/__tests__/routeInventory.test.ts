@@ -6,6 +6,7 @@ import { COURSES } from "@/lib/content/curriculum";
 import { LESSON_METAS } from "@/lib/content/lessonMeta.generated";
 import { PROBLEM_METAS } from "@/lib/problems/problemMeta.generated";
 import { PILLAR_ORDER, PILLAR_VISUALS } from "@/lib/design/pillars";
+import { SIMULATORS } from "@/lib/simulators";
 
 /**
  * Every route the responsive/accessibility audit visits must be a page that
@@ -47,6 +48,21 @@ const STATIC_ROUTES = new Set([
   "/glossary",
   "/map",
   "/current-quantum",
+  "/review",
+  "/start",
+  "/practice",
+  "/problems/weekly",
+  "/progress",
+  "/saved",
+  "/changes",
+  "/report",
+  "/account",
+  "/teachers",
+  "/credits",
+  "/licenses",
+  "/privacy",
+  "/terms",
+  "/accessibility",
 ]);
 
 describe("the audit route inventory", () => {
@@ -75,12 +91,17 @@ describe("the audit route inventory", () => {
         if (!problemSlugs.has(slug)) unresolved.push(`${route} (no problem "${slug}")`);
         continue;
       }
+      if (route.startsWith("/simulators/")) {
+        const id = route.slice("/simulators/".length);
+        if (!SIMULATORS.some((simulator) => simulator.id === id)) unresolved.push(`${route} (no simulator "${id}")`);
+        continue;
+      }
       if (route.startsWith("/courses/")) {
         const slug = route.slice("/courses/".length);
         if (!courseSlugs.has(slug)) unresolved.push(`${route} (no course "${slug}")`);
         continue;
       }
-      unresolved.push(`${route} (not a known static, pillar, lesson, problem or course route)`);
+      unresolved.push(`${route} (not a known static, pillar, lesson, problem, simulator or course route)`);
     }
 
     expect(
@@ -100,6 +121,12 @@ describe("the audit route inventory", () => {
     }
   });
 
+  it("still audits every simulator", () => {
+    for (const { id } of SIMULATORS) {
+      expect(DEFAULT_ROUTES, `no audit route covers the ${id} simulator`).toContain(`/simulators/${id}`);
+    }
+  });
+
   it("audits at least one lesson, one problem and one course detail page", () => {
     expect(DEFAULT_ROUTES.some((r) => r.startsWith("/lessons/"))).toBe(true);
     expect(DEFAULT_ROUTES.some((r) => r.startsWith("/problems/"))).toBe(true);
@@ -107,10 +134,8 @@ describe("the audit route inventory", () => {
   });
 
   /**
-   * `scripts/audit/a11y.mjs` visits a shorter list, because its checks are
-   * per-interaction rather than per-layout and cost seconds each. Rather than
-   * validate that list a second way, it is required to be a subset of the one
-   * above — so the resolution check already written stands for both, and an
+   * The accessibility audit's list is not checked a second way. It is required
+   * to be a subset of the one above — so the resolution check already written stands for both, and an
    * a11y route can never be a slug nothing verifies.
    */
   it("keeps the accessibility route list a subset of the audited routes", () => {

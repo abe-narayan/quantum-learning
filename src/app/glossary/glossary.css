@@ -1,0 +1,389 @@
+/* The glossary's rules. Entries are styled by element, so that hundreds of them
+   carry no class names. */
+
+/* Named here too, so the order holds even if this file is read first. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .gl {
+    grid-template-rows: repeat(3, auto) 1fr;
+    --term: clamp(12rem, 32%, 19.5rem);
+  }
+
+  /* ------------------------------------------------------------ find */
+
+  .gl-find {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 2rem;
+  }
+  .gl-find label {
+    font-weight: 600;
+  }
+  .gl-find .field {
+    width: auto;
+    min-height: 44px;
+    padding-block: 0;
+  }
+  .gl-find input {
+    flex: 1 1 200px;
+    max-width: 360px;
+  }
+  .gl-find input::placeholder {
+    color: transparent;
+  }
+  /* Chrome's own cross is blue, which here means outcome 0, and is tiny. */
+  .gl-find input::-webkit-search-cancel-button {
+    appearance: none;
+    width: 44px;
+    height: 42px;
+    margin-right: -12px;
+    cursor: pointer;
+    background:
+      linear-gradient(45deg, transparent calc(50% - 0.75px), var(--ink) 0 calc(50% + 0.75px), transparent 0)
+        center / 14px 14px no-repeat,
+      linear-gradient(-45deg, transparent calc(50% - 0.75px), var(--ink) 0 calc(50% + 0.75px), transparent 0)
+        center / 14px 14px no-repeat;
+  }
+  /* Chrome keeps the hidden button's room, which would clip the placeholder. */
+  .gl-find input:placeholder-shown::-webkit-search-cancel-button {
+    width: 0;
+    margin: 0;
+  }
+  @media (forced-colors: active) {
+    .gl-find input::-webkit-search-cancel-button {
+      appearance: auto;
+      background: none;
+    }
+  }
+  .gl-find [role="status"] {
+    flex-basis: 100%;
+    font-size: var(--t1);
+    color: var(--ink-2);
+  }
+  .gl-find [role="status"]:empty {
+    margin-top: -14px;
+  }
+  .gl-find p:not([role]) {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 28px;
+  }
+
+  /* ------------------------------------------------------- A to Z */
+
+  .gl > .gl-az {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+    margin-top: 2rem;
+  }
+  .gl-az > * {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    font-weight: 500;
+  }
+  .gl-az a:hover {
+    text-decoration: underline;
+  }
+  /* A letter no term starts with, or none that the filter left. */
+  .gl-az span,
+  .gl-az a:not([href]) {
+    color: var(--rule);
+  }
+
+  /* ------------------------------------------------ the first terms */
+
+  .gl-start {
+    margin-top: 2.75rem;
+  }
+  .gl-start h2 {
+    font-size: var(--t3);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .gl-start ol {
+    columns: 3 9rem;
+    column-gap: 24px;
+    margin-top: 10px;
+    list-style: decimal;
+  }
+  .gl-start li {
+    /* On each item, so that every column keeps room for its numbers. */
+    margin-left: 1.75rem;
+    break-inside: avoid;
+    line-height: 1.9;
+  }
+  .gl-start li::marker {
+    color: var(--ink-2);
+  }
+  .gl-start a,
+  .gl dd a {
+    text-decoration: underline;
+  }
+  .gl-start a:hover,
+  .gl dd a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* ----------------------------------------------------- entries */
+
+  .gl-letter {
+    margin-top: 3.75rem;
+  }
+  .gl-letter > h2 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink);
+  }
+  /* Anything a link or Tab scrolls to stays clear of the navigation. */
+  .gl-letter > h2,
+  .gl :is(details, summary, a) {
+    scroll-margin-top: 6rem;
+  }
+  .gl details {
+    position: relative;
+    border-bottom: 1px solid var(--rule);
+  }
+  .gl summary {
+    display: grid;
+    grid-template-columns: var(--term) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: baseline;
+    min-height: 48px;
+    /* No side padding: `--term` is a share of this width, open or closed. */
+    padding-block: 10px;
+    list-style: none;
+  }
+  .gl summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Plus when closed, minus when open. Borders, so that forced colors keep it. */
+  .gl summary::before,
+  .gl summary::after {
+    content: "";
+    position: absolute;
+    top: 23px;
+    right: 0;
+    width: 14px;
+    border-top: 1px solid;
+  }
+  .gl summary::before {
+    rotate: 90deg;
+  }
+  .gl details[open] > summary::before {
+    display: none;
+  }
+  .gl summary h3 {
+    font-size: var(--t2);
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: 0;
+  }
+  .gl summary:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  /* One line at full width. A narrower column wraps it and never cuts it. */
+  .gl summary > span {
+    margin-right: 38px;
+    font: 400 var(--t2) / 1.55 var(--serif);
+    text-wrap: pretty;
+  }
+  .gl details[open] {
+    display: grid;
+    grid-template-columns: var(--term) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .gl details[open] > summary {
+    display: block;
+  }
+  .gl details[open] h3 {
+    padding-left: 11px;
+    border-left: 3px solid var(--ink);
+  }
+  .gl details[open] > summary > span {
+    display: none;
+  }
+  .gl details > div {
+    max-width: calc(40rem + 38px);
+    padding: 10px 38px 24px 0;
+  }
+  .gl details p {
+    font: 400 var(--t2) / 1.55 var(--serif);
+    text-wrap: pretty;
+  }
+  /* A long formula takes its own line and scrolls by itself. */
+  .gl .gl-long {
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 4px;
+  }
+  .gl dl {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 4px 16px;
+    margin-top: 18px;
+    line-height: 1.6;
+  }
+  .gl dt {
+    color: var(--ink-2);
+  }
+  .gl .gl-also {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+  }
+
+  @media (pointer: coarse) {
+    .gl dd a {
+      display: inline-block;
+      padding-block: 9px;
+    }
+  }
+
+  /* No rail: the letters become a row above the list. */
+  @media (width < 1100px) {
+    .gl > .gl-az {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: 1.75rem;
+      /* Half a cell's spare width, so that "A" sits on the text edge. */
+      margin-left: -16px;
+    }
+    .gl-az > * {
+      width: 44px;
+    }
+  }
+
+  @media (width <= 700px) {
+    /* One line under the navigation: field and select. */
+    .gl-find {
+      position: sticky;
+      top: calc(3.75rem + 1px);
+      z-index: 2;
+      gap: 10px;
+      margin: 14px calc(-1 * var(--margin)) 0;
+      padding: 10px var(--margin);
+      border-bottom: 1px solid var(--rule);
+      background: var(--page);
+    }
+    .gl-find label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .gl-find input {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .gl-find input::placeholder {
+      color: var(--ink-2);
+    }
+    .gl-find select.field {
+      width: 8.5rem;
+    }
+    .gl-find [role="status"]:empty {
+      display: none;
+    }
+    /* No keyboard, no shortcut to name. */
+    .gl-find p:not([role]) > span {
+      display: none;
+    }
+
+    .gl > .gl-az {
+      display: grid;
+      grid-template-columns: repeat(7, 44px);
+      justify-content: space-between;
+      margin: 8px -16px 0;
+    }
+    /* A filtered list starts right under the field. */
+    .gl:has(.gl-start[hidden]) > .gl-az {
+      display: none;
+    }
+    .gl-az > * {
+      width: auto;
+      height: 44px;
+    }
+
+    .gl-start {
+      margin-top: 2rem;
+    }
+    .gl-start ol {
+      columns: 2 7rem;
+      column-gap: 16px;
+    }
+    .gl-start li {
+      line-height: 1.35;
+    }
+    .gl-start a {
+      display: block;
+      padding-block: 11px;
+    }
+
+    .gl-letter {
+      margin-top: 2.75rem;
+    }
+    /* A phone spent most of a second laying out every entry at once, so letters
+       far from the screen wait until they near it. A closed row is one height
+       here, so the stand-in is close and jumps land. Padding, given back by the
+       margins, keeps focus rings clear of the edge this clips at. */
+    .gl-letter ~ .gl-letter {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto calc(var(--rows) * 3.0625rem + 4rem);
+      margin: calc(2.75rem - 6px) -6px -6px;
+      padding: 6px;
+    }
+    /* Clear the navigation and the find line. */
+    .gl-letter > h2,
+    .gl :is(details, summary, a) {
+      scroll-margin-top: 8.5rem;
+    }
+    .gl summary {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 34px;
+    }
+    .gl summary > span {
+      display: none;
+    }
+    .gl summary h3 {
+      line-height: 1.4;
+    }
+    .gl details[open] {
+      display: block;
+    }
+    .gl details > div {
+      padding: 0 0 22px;
+    }
+    .gl dl {
+      display: block;
+    }
+    .gl dt {
+      margin-top: 12px;
+    }
+  }
+
+  /* A landscape phone has no room to spare for a pinned line. */
+  @media (width <= 700px) and (height <= 34rem) {
+    .gl-find {
+      position: static;
+    }
+  }
+}

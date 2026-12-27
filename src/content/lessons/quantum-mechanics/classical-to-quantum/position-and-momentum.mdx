@@ -1,46 +1,24 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { PhaseSpacePanel } from "@/components/visualizations/PhaseSpacePanel";
+import { GaussianSpreads, PhaseSpacePanel } from "@/components/visualizations/lazy";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/classical-to-quantum/position-and-momentum"
 );
 
 export const HBAR = 1.055e-34;
-export const ELECTRON_MASS = 9.1e-31;
 
-export const positionMomentumFrame = (dxTimes1e10) => ({
-  paramLabel: `Δx = ${dxTimes1e10.toFixed(1)}×10⁻¹⁰ m`,
-  bars: [
-    {
-      label: "Δp_min (×10⁻²⁵ kg·m/s)",
-      value: (HBAR / (2 * dxTimes1e10 * 1e-10)) * 1e25,
-      highlight: Math.abs(dxTimes1e10 - 1) < 0.05,
-    },
-    {
-      label: "Δv_min, electron (×10⁵ m/s)",
-      value: (HBAR / (2 * dxTimes1e10 * 1e-10) / ELECTRON_MASS) * 1e-5,
-    },
-  ],
+export const uncertaintyBoxFrames = Array.from({ length: 21 }, (_, i) => {
+  const deltaX = 0.5 + i * 0.1;
+  return { deltaX, deltaP: (HBAR / (2 * deltaX * 1e-10)) * 1e25 };
 });
-
-export const positionMomentumFrames = Array.from({ length: 21 }, (_, i) => positionMomentumFrame(0.5 + i * 0.1));
-
-export const positionMomentumMax = Math.max(
-  ...positionMomentumFrames.flatMap((f) => f.bars.map((b) => b.value))
-);
-
-export const uncertaintyBoxFrames = positionMomentumFrames.map((f, i) => ({
-  paramLabel: f.paramLabel,
-  deltaX: 0.5 + i * 0.1,
-  deltaP: f.bars[0].value,
-}));
 
 export const lessonMeta = {
   title: "Position and Momentum",
   description:
-    "The canonical commutation relation [x,p]=iℏ, the Heisenberg uncertainty bound it implies via the general relation already derived, and how it connects directly to the harmonic oscillator's ladder algebra.",
+    "The commutator [x, p] = iħ, the Heisenberg uncertainty bound, and the oscillator's ladder operators.",
   course: "classical-to-quantum",
   module: "position-and-momentum",
   order: 1,
@@ -48,88 +26,98 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator"],
   objectives: [
-    "State the canonical commutation relation [x,p] = iℏ",
-    "Derive the Heisenberg uncertainty bound ΔxΔp ≥ ℏ/2 from the general relation proved earlier in this course",
-    "Verify [x,p]=iℏ directly from the harmonic oscillator's ladder-operator commutator",
+    "State the canonical commutation relation $[x,p] = i\\hbar$",
+    "Derive the Heisenberg uncertainty bound $\\Delta x\\Delta p \\ge \\hbar/2$ from the general relation proved earlier in this course",
+    "Verify $[x,p] = i\\hbar$ directly from the harmonic oscillator's ladder-operator commutator",
   ],
 };
 
 <LessonHook eyebrow="Narrow the slit, and the beam fans out">
-  Squeeze a laser through a narrower slit and the light fans out wider,
-  not narrower. One substitution into a theorem this course already
-  proved turns that observation into $\Delta x\,\Delta p \ge \hbar/2$.
+  Squeeze a laser through a narrower and narrower slit. At first the beam
+  on the far side narrows with it, but past a certain width it stops
+  tightening and fans out, wider than the slit that made it.
 </LessonHook>
 
-## Past a certain width, the beam stops obeying
+## Single-slit diffraction
 
-Narrow the slit and, past a certain width, the beam stops obeying you.
-Instead of a tighter line, it fans out into the pattern below, wider than
-the slit that made it. Confining the beam's position at the slit widens
-its spread in direction of travel, which is to say its momentum.
+Confining the beam's position across the slit widens the spread of its
+sideways momentum, and you get the pattern below.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/2/21/Blue_laser_single_slit_diffraction_photo.jpg"
-  alt="Blue laser light spread into a horizontal line of bands: one wide, intense band in the middle, then progressively fainter bands on either side, each separated from its neighbour by a dark gap"
+  src="/images/photos/blue-laser-single-slit-diffraction-photo.webp"
+  width={1280}
+  height={207}
+  alt="Blue laser light spread into a horizontal line of bands: one wide, intense band in the middle, then progressively fainter bands on either side, each separated from its neighbor by a dark gap"
   caption="A blue laser through a single slit. The narrower the slit, the wider the fan: the central band's angular width is inversely proportional to the slit width, which is the position-momentum trade-off that [x,p]=iℏ turns into an exact bound for every quantum system."
+  title="Blue laser single slit diffraction photo"
   credit="Xyqorophibian / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:Blue_laser_single_slit_diffraction_photo.jpg"
   license="CC BY-SA 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  changes="resized"
 />
 
 Classical wave optics predicts this too, so on its own the photograph
-proves nothing about quantum mechanics. What quantum mechanics adds is
-that the same trade-off holds for particles with mass, holds for pairs of
-observables that have nothing to do with waves, and comes with an exact
-number attached rather than an order-of-magnitude estimate.
+proves nothing about quantum mechanics. Quantum mechanics adds that the
+same trade-off holds for particles with mass and even for pairs of
+observables that have nothing to do with waves, with an exact number
+attached rather than an order-of-magnitude estimate. For position and
+momentum it reads $\Delta x\,\Delta p \ge \hbar/2$.
 
-One thing does change. Every <Term id="observable">observable</Term> so far has lived on a
-finite-dimensional <Term id="hilbert-space">Hilbert space</Term>, where a handful of numbers pin down a
-state. Position takes a continuum of values, so the space is now
-infinite-dimensional. This lesson takes stock of what that breaks, which
-turns out to be less than expected: the full continuous machinery belongs
-to the Wave Mechanics course, and none of it is needed for the result
-below.
+Compared with the oscillator, the new thing here is a continuum. The
+harmonic oscillator already needed an infinite-dimensional
+<Term id="hilbert-space">Hilbert space</Term>, but its energy came as a
+discrete ladder of values, while position takes a continuum of values. That
+breaks less than you might expect: the full continuous machinery belongs to
+the Wave Mechanics course, and none of it is needed for the bound.
 
-## Four postulates, no amendments needed
+## Do the postulates change for position and momentum?
 
-None of the four postulates needs amending for a continuous observable.
+None of the four postulates changes in content for a continuous observable.
 States are still vectors, position and momentum are still Hermitian
 operators, measurement still runs through the <Term id="born-rule">Born rule</Term>. What changes is
 bookkeeping: the *label* on the basis states becomes a continuous
 variable $x$ rather than a discrete index $i$, so sums over outcomes turn
 into integrals and a few normalization statements need care.
 
-Because the postulates survive intact, so does every theorem proved from
-them. Heisenberg's <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term> is about to arrive as one line
-of substitution rather than as a new physical idea.
+Because the postulates carry over, so does every theorem proved from
+them, for states where the operators are defined (Wave Mechanics makes
+that precise). Heisenberg's <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term> will follow from one line of
+substitution, with no new physical idea.
 
-## One substitution into a theorem already proved
+## The canonical commutator and the uncertainty bound
 
 ### Position and momentum as operators
 
 A particle's state is a vector $|\psi\rangle$ in an infinite-dimensional
-Hilbert space; position eigenstates $|x\rangle$ exist for every real
-number $x$ (with subtleties around normalization that a fully rigorous
-treatment handles carefully, deferred to Wave Mechanics). Position and
-momentum are both Hermitian operators, $\hat x$ and $\hat p$, and satisfy
-the **canonical commutation relation**:
+Hilbert space; each real number $x$ labels a position eigenstate
+$|x\rangle$, an idealization that cannot be normalized and so does not lie
+in the Hilbert space itself (Wave Mechanics makes this precise). Position
+and momentum are both Hermitian operators, $\hat x$ and $\hat p$, and
+satisfy the **canonical commutation relation**:
+
+<LabeledEquation labels={[
+  { term: "t-pm-comm", symbol: "[x̂, p̂]", text: "the commutator", side: "above" },
+  { term: "t-pm-ihbar", symbol: "iħ", text: "a number, the same in every state", narrow: "same in\nevery state", side: "below" },
+]}>
 
 $$
-[\hat x,\hat p] = i\hbar
+\term{t-pm-comm}{[\hat x,\hat p]} = \term{t-pm-ihbar}{i\hbar}
 $$
+
+</LabeledEquation>
 
 <Callout type="note">
 This relation is the quantum version of a classical structure (the
-Poisson bracket $\{x,p\}=1$) turned into a commutator, a standard and
-motivated step, but not one this lesson derives from first principles;
-doing so rigorously needs the position-space representation ($\hat p$
-acting as $-i\hbar\,d/dx$ on wavefunctions) built in the Wave Mechanics
-course. Here, $[\hat x,\hat p]=i\hbar$ is taken as given, and its
-*consequences*, which this course already has every tool needed to
-derive, are worked out below.
+Poisson bracket $\{x,p\}=1$) turned into a commutator. The step is standard
+and well motivated, but deriving it rigorously needs the position-space
+representation ($\hat p$ acting as $-i\hbar\,d/dx$ on wavefunctions) built
+in the Wave Mechanics course. Here $[\hat x,\hat p]=i\hbar$ is taken as
+given, and working out its *consequences* needs only tools you already
+have.
 </Callout>
 
-### The Heisenberg uncertainty principle, derived
+### Deriving the Heisenberg bound
 
 The Expectation Values and Uncertainty lesson proved, for *any* two
 Hermitian observables $A,B$:
@@ -148,35 +136,47 @@ $$
 for a normalized state, so $|\langle i\hbar\rangle|=\hbar$). That is the
 **Heisenberg uncertainty principle**, $\Delta x\,\Delta p\ge\hbar/2$.
 
-Notice how little work the last step did. Unlike every other uncertainty
-bound this course has computed, the right-hand side here does not depend
-on the state at all: $[\hat x,\hat p]$ is a number times the identity, so
-$\langle[\hat x,\hat p]\rangle$ comes out the same in every state. Every
-other pair, including $X$ and $Y$ from the earlier lesson, has a bound
-that weakens or vanishes for particular states. Position and momentum
-never let up.
+Unlike every other uncertainty bound computed so far in this course, this
+right-hand side does not depend on the state: $[\hat x,\hat p]$ is a number
+times the identity, so $\langle[\hat x,\hat p]\rangle$ comes out the same
+in every state. The other pairs so far, including $X$ and $Y$ from [Expectation Values and Uncertainty](/lessons/quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty), have bounds
+that weaken or vanish for particular states, but this one stays at
+$\hbar/2$.
+
+A Gaussian wave packet reaches the bound exactly, so it shows the trade-off
+with nothing extra. Make it narrower in position and its momentum
+distribution gets wider by the same factor.
+
+<GaussianSpreads />
 
 ### Connecting to the harmonic oscillator
 
 The harmonic oscillator's position and momentum operators can be written
-directly in terms of the ladder operators from the last lesson:
+directly in terms of the ladder operators from [The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator):
 
 $$
-\hat x = \sqrt{\frac{\hbar}{2m\omega}}\,(a+a^\dagger), \qquad \hat p = i\sqrt{\frac{\hbar m\omega}{2}}\,(a^\dagger-a)
+\begin{aligned}
+\hat x &= \sqrt{\frac{\hbar}{2m\omega}}\,(a+a^\dagger) \\
+\hat p &= i\sqrt{\frac{\hbar m\omega}{2}}\,(a^\dagger-a)
+\end{aligned}
 $$
 
-This deserves checking rather than taking on faith: compute $[\hat
+To check this, compute $[\hat
 x,\hat p]$ using only $[a,a^\dagger]=1$ (the harmonic oscillator's
-defining relation from the last lesson) and bilinearity of the
+defining relation) and bilinearity of the
 commutator.
 
 <DerivationSteps>
-  <DerivationStep annotation="Substitute the ladder-operator definitions of x̂ and p̂ and expand the commutator bilinearly into its four pieces.">
+  <DerivationStep annotation="Substitute the ladder-operator definitions of $\hat x$ and $\hat p$ and expand the commutator bilinearly into its four pieces.">
 $$
-[\hat x,\hat p] = i\sqrt{\tfrac{\hbar}{2m\omega}}\sqrt{\tfrac{\hbar m\omega}{2}}\,[a+a^\dagger,\ a^\dagger-a] = i\cdot\frac{\hbar}{2}\left([a,a^\dagger]-[a,a]+[a^\dagger,a^\dagger]-[a^\dagger,a]\right)
+\begin{aligned}
+[\hat x,\hat p] &= i\sqrt{\tfrac{\hbar}{2m\omega}}\sqrt{\tfrac{\hbar m\omega}{2}}\,[a+a^\dagger,\ a^\dagger-a] \\
+&= \tfrac{i\hbar}{2}\big([a,a^\dagger]-[a,a] \\
+&\qquad +[a^\dagger,a^\dagger]-[a^\dagger,a]\big)
+\end{aligned}
 $$
   </DerivationStep>
-  <DerivationStep annotation="The middle two commutators vanish (any operator commutes with itself), leaving [a,a†]−[a†,a] = 1−(−1) = 2.">
+  <DerivationStep annotation="The middle two commutators vanish (any operator commutes with itself), leaving $[a,a^\dagger]-[a^\dagger,a]=1-(-1)=2$.">
 $$
 [\hat x,\hat p] = i\cdot\frac{\hbar}{2}\cdot2 = i\hbar \checkmark
 $$
@@ -184,14 +184,13 @@ $$
 </DerivationSteps>
 
 So $[\hat x,\hat p]=i\hbar$ and $[a,a^\dagger]=1$ are the same statement
-written in two variable sets. The ladder algebra of the last lesson was
-never an oscillator-specific trick; it was the canonical commutation
-relation in a change of coordinates, which is why ladder operators keep
-reappearing in systems that are not oscillators at all.
+written in two variable sets. The ladder algebra of the oscillator is
+the canonical commutation relation in a change of coordinates, which is why
+ladder operators keep reappearing in systems that are not oscillators.
 
-## Momentum's second job: generating translations
+## Momentum as the generator of translations
 
-Momentum has a second job beyond being an observable. Compare the
+Besides being an observable, momentum generates translations. Compare the
 Time Evolution lesson's $U(t)=e^{-i\hat Ht/\hbar}$, which shifts a state
 forward in time, with
 
@@ -205,21 +204,24 @@ shifted: energy for time, momentum for position. That pairing is the
 source of the commutation relation rather than a consequence of it, and
 Wave Mechanics develops the point properly.
 
-There is a historical footnote worth keeping. $[\hat x,\hat p]=i\hbar$
-came from Heisenberg's matrix mechanics and the Schrödinger equation came
+A historical footnote: $[\hat x,\hat p]=i\hbar$
+came from matrix mechanics (Heisenberg, Born and Jordan) and the Schrödinger equation came
 from wave mechanics; the two were built independently in 1925 and 1926,
 looked nothing alike, and were only afterwards shown to be one theory.
-This course reached both from the same four postulates, which is why the
-equivalence needed no argument here.
+In the Hilbert-space formulation used here, both are statements about
+operators on one space.
 
-## The minimum momentum spread inside an atom
+## Worked example: an electron confined to an atom
 
 **Using $\Delta x\,\Delta p\ge\hbar/2$, if a particle's position is known
 to $\Delta x = 10^{-10}$ m (roughly an atomic radius), what is the
 minimum possible $\Delta p$?**
 
 $$
-\Delta p \ge \frac{\hbar}{2\Delta x} = \frac{1.055\times10^{-34}}{2\times10^{-10}} \approx 5.3\times10^{-25}\ \text{kg·m/s}
+\begin{aligned}
+\Delta p &\ge \frac{\hbar}{2\Delta x} = \frac{1.055\times10^{-34}}{2\times10^{-10}} \\
+&\approx 5.3\times10^{-25}\ \text{kg·m/s}
+\end{aligned}
 $$
 
 Small in everyday units, but for an electron (mass $\approx
@@ -234,52 +236,50 @@ will ever resolve. The bound applies to both; only the mass in the denominator
 decides whether anyone notices.
 
 <PredictBeforeReveal
-  question="If Δx is doubled (the position is known only half as precisely), what happens to the minimum Δp?"
+  question="A proton (mass about 1836 times the electron's) is localized to the same $\Delta x = 10^{-10}$ m. What is its minimum velocity uncertainty, compared with the electron's $5.8\times 10^5$ m/s?"
   options={[
-    { label: "It's cut in half", value: "halves" },
-    { label: "It's unaffected", value: "same" },
-    { label: "It doubles too", value: "doubles" },
+    { label: "The same, about $6\\times 10^5$ m/s", value: "same" },
+    { label: "About 300 m/s", value: "small" },
+    { label: "About $10^9$ m/s", value: "large" },
   ]}
-  correctValue="halves"
-  explanation="Δp_min = ħ/(2Δx) is inversely proportional to Δx, so doubling Δx halves the minimum momentum uncertainty. The product Δx·Δp_min holds at ħ/2 wherever the slider sits, which is the entire content of the bound: it constrains the product and says nothing about either factor alone."
+  correctValue="small"
+  explanation="The bound sets $\Delta p_{\text{min}} = \hbar/(2\Delta x) = 5.3\times 10^{-25}$ kg·m/s regardless of the particle, so only the mass in $\Delta v = \Delta p/m$ changes: $5.8\times 10^5$ ÷ $1836 \approx 3\times 10^2$ m/s. The bound constrains momentum, and velocity inherits it through the mass."
 />
 
-<InteractiveSection title="Slide Δx, watch the trade-off" description="Δp_min = ℏ/(2Δx) is recomputed live as Δx varies around an atomic radius; Δx = 1.0×10⁻¹⁰ m is marked; read Δp_min there and check it against the worked example's number. The second bar converts that same Δp_min to a minimum velocity uncertainty for an electron, the same conversion the worked example makes.">
-  <BarChartExplorer
-    frames={positionMomentumFrames}
-    sliderLabel="Δx (×10⁻¹⁰ m)"
-    ariaLabel="Minimum momentum uncertainty and the corresponding minimum electron velocity uncertainty, recomputed live from the Heisenberg bound as position uncertainty Delta x varies around one atomic radius, on a fixed vertical scale so both bars are seen falling as Delta x grows"
-    maxValue={positionMomentumMax}
-  />
-</InteractiveSection>
+The same numbers make a box in the plane of position and momentum, one side
+$\Delta x$ and the other the smallest $\Delta p$ it allows. At $\Delta x =
+10^{-10}$ m it is the box of the worked example.
 
-<InteractiveSection title="The uncertainty box: squeeze one side, the other stretches" description="A box of width Δx and height Δp = ħ/(2Δx), centered at the origin of the (x, p) plane. Drag the same Δx as above and watch the box narrow horizontally while it stretches vertically, keeping the area readout in view the whole time. Since Δx is in units of ×10⁻¹⁰ m and Δp in ×10⁻²⁵ kg·m/s, that raw product carries an implied ×10⁻³⁵ kg·m²/s; restoring it is what makes the number directly comparable to ħ/2 ≈ 5.3×10⁻³⁵ kg·m²/s.">
+<InteractiveSection title="Squeeze one side and the other stretches" description="The box is $\Delta x$ wide and $\hbar/(2\Delta x)$ tall. Narrow it and it grows taller while its area stays at $\hbar/2$, about $5.3\times 10^{-35}$ $J\cdot s$. $\Delta x$ is in units of $10^{-10}$ m and $\Delta p$ in $10^{-25}$ kg·m/s, so their product carries a factor of $10^{-35}$.">
   <PhaseSpacePanel
     mode="box"
     frames={uncertaintyBoxFrames}
-    sliderLabel="Δx (×10⁻¹⁰ m)"
+    sliderLabel="Width Δx, 10⁻¹⁰ m"
+    xName="position x, 10⁻¹⁰ m"
+    pName="momentum p, 10⁻²⁵ kg·m/s"
     ariaLabel="Rectangle in the x, p plane with width Delta x and height the minimum Delta p, shrinking in width and growing in height as Delta x decreases, with area held fixed at h-bar over 2"
-    productSuffix="(constant: in these ×10⁻¹⁰ m / ×10⁻²⁵ kg·m/s units it equals ħ/2 once the implied ×10⁻³⁵ kg·m²/s is restored)"
+    productSuffix="× 10⁻³⁵ J·s = ħ/2"
+    heightUnit="× 10⁻²⁵ kg·m/s"
   />
 </InteractiveSection>
 
-## p-hat is an operator, not a number
+## Two slips to avoid
 
-<Callout type="warning">
+<Callout type="mistake">
 **Treating $\hat p$ as an ordinary number rather than an operator.** Every
 manipulation above used $[\hat x,\hat p]$ as an operator commutator, the
 same kind of object as $[X,Y]$ for the Pauli matrices. Only the dimension
 of the space changed.
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Re-deriving the uncertainty bound from scratch instead of reusing the
 general relation.** $\Delta x\Delta p\ge\hbar/2$ is a single substitution
-into the Expectation Values lesson's already-proven inequality, there's
+into the Expectation Values lesson's already-proven inequality, so there's
 no need for a separate argument specific to position and momentum.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. What is $[\hat p,\hat x]$ (note the reversed order), given
    $[\hat x,\hat p]=i\hbar$? Then show the uncertainty bound derived above
@@ -292,11 +292,14 @@ no need for a separate argument specific to position and momentum.
    $[\hat p,\hat x] = -i\hbar$, and the bound is untouched: still
    $\hbar/2$.
 
-   The first part is antisymmetry, which is not a rule to remember but a
-   one-line consequence of the definition:
+   The first part is antisymmetry, which follows from the definition in one
+   line:
 
    $$
-   [\hat p,\hat x] = \hat p\hat x - \hat x\hat p = -\left(\hat x\hat p - \hat p\hat x\right) = -[\hat x,\hat p] = -i\hbar
+   \begin{aligned}
+   [\hat p,\hat x] &= \hat p\hat x - \hat x\hat p = -\left(\hat x\hat p - \hat p\hat x\right) \\
+   &= -[\hat x,\hat p] = -i\hbar
+   \end{aligned}
    $$
 
    Now substitute the reversed pair into the general relation with
@@ -306,27 +309,24 @@ no need for a separate argument specific to position and momentum.
    \Delta p\,\Delta x \ge \tfrac12\left|\langle[\hat p,\hat x]\rangle\right| = \tfrac12\left|-i\hbar\right| = \tfrac12\hbar = \frac{\hbar}{2}
    $$
 
-   Identical to before. Two features of the statement are doing that work
-   together. The right-hand side carries an **absolute value**, which
+   The same as before, thanks to two features of the statement. The right-hand side carries an **absolute value**, which
    discards the sign the reversal introduced, since $|-i\hbar| =
    |i\hbar| = \hbar$. And the left-hand side is a **product of two real
    non-negative numbers**, so $\Delta p\,\Delta x$ and $\Delta x\,\Delta
-   p$ are the same number. Neither side can tell which operator was named
-   first.
+   p$ are the same number.
 
-   That insensitivity is not a triviality; it is a consistency check the
-   derivation had to pass. Nothing physical distinguishes "the uncertainty
+   This is also a consistency check the derivation had to pass. Nothing physical distinguishes "the uncertainty
    relation between position and momentum" from "the uncertainty relation
    between momentum and position," so a bound that changed under the
-   swap would have been evidence of an error upstream. Trace where the
-   absolute value came from and the reason appears: the derivation bounded
+   swap would have been evidence of an error upstream. You can see where the
+   absolute value came from: the derivation bounded
    $|\langle f|g\rangle|^2$, a squared magnitude, which was already
-   sign-blind before the commutator was ever named.
+   sign-blind before the commutator was named.
 
-   The slip worth flagging is dropping the minus sign and writing
+   A common slip is dropping the minus sign and writing
    $[\hat p,\hat x] = i\hbar$ on the grounds that "the bound comes out the
-   same anyway." The bound does, and the commutator does not. The sign is
-   physical elsewhere: it fixes the *direction* the Bloch vector turns in
+   same anyway." The bound does come out the same, but the commutator does
+   not, and the sign is physical elsewhere: it fixes the *direction* the Bloch vector turns in
    the two-level analogue, and it is why $e^{-i\hat pa/\hbar}$ translates
    a state by $+a$ rather than $-a$ in the translation formula above.
 
@@ -338,9 +338,9 @@ no need for a separate argument specific to position and momentum.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $\hbar$. Twice the familiar bound.
+   $\hbar$, twice the familiar bound.
 
-   Two routes reach it, and agreeing is the point.
+   There are two routes to it, and they should agree.
 
    Through the commutator: $2\hat p$ is a Hermitian operator in its own
    right, and the commutator is linear in each slot, so
@@ -364,14 +364,13 @@ no need for a separate argument specific to position and momentum.
    the inequality picked up the same factor of $2$, so the inequality
    itself did not move.
 
-   That is the trap in this question. It looks as though rescaling
-   momentum has made the trade-off twice as severe, and it has not. What
+   It looks as though rescaling momentum has made the trade-off twice as
+   severe, but it hasn't. What
    changed is the unit in which the momentum spread is reported. Measure
    momentum in half-units and every momentum uncertainty doubles as a
    number while nothing about the state changes, so the bound doubles to
-   keep pace. The physically meaningful statement is the one that survives
-   rescaling: the *product* is bounded below, and the bound scales exactly
-   as the observables do.
+   keep pace. What survives rescaling is that the *product* is bounded below,
+   with a bound that scales as the observables do.
 
    A useful way to see that nothing was gained is to ask whether the
    minimum is still reachable. It is, and by the same states: any state
@@ -399,8 +398,8 @@ no need for a separate argument specific to position and momentum.
    $\tfrac12|\langle[\hat x,\hat p]\rangle| = \hbar/2$ in every state,
    with nothing to soften it.
 
-   So no state of the theory has $\Delta p=0$. That is worth stating as a
-   fact about the operator rather than about apparatus: a state with
+   So no state of the theory has $\Delta p=0$. This is a fact about the
+   operator, and it has nothing to do with apparatus: a state with
    $\Delta p = 0$ would be an eigenvector of $\hat p$ living in the
    Hilbert space, and $\hat p$ on the line has no such eigenvector. The
    would-be candidate is the plane wave $e^{ipx/\hbar}$, which has
@@ -409,21 +408,20 @@ no need for a separate argument specific to position and momentum.
    used the way a point mass is used, and the Wave Mechanics course builds
    the wave-packet machinery that makes it rigorous.
 
-   The wrong turn to name explicitly is arguing that $\Delta p=0$ is fine
-   provided $\Delta x=\infty$, on the grounds that $0\times\infty$ can be
-   anything. That is not an argument, it is a refusal to evaluate.
+   You might argue that $\Delta p=0$ is fine provided $\Delta x=\infty$,
+   since $0\times\infty$ can be anything. That is a refusal to evaluate.
    $\Delta x$ is defined as the square root of
    $\langle x^2\rangle-\langle x\rangle^2$ computed on a normalized
    wavefunction, and $\infty$ is not a value it takes for any such
    wavefunction with $\Delta p = 0$, because there is no such wavefunction
-   to begin with. The right conclusion is not that the product is
-   indeterminate; it is that the premise has no state satisfying it.
+   to begin with. So the product isn't indeterminate; no state satisfies the
+   premise.
 
-   The physically honest version of the idea does survive. Momentum can be
+   A weaker version of the idea does survive. Momentum can be
    made as sharp as you like, at the cost of a position spread growing
    like $\hbar/(2\Delta p)$, without limit and without ever reaching the
-   endpoint. Approaching an idealization arbitrarily closely is a
-   different thing from occupying it.
+   endpoint. Getting arbitrarily close to an idealization is different from
+   reaching it.
 
    </details>
 
@@ -434,7 +432,7 @@ no need for a separate argument specific to position and momentum.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $\hat x^\dagger = \hat x$, and the check is three steps.
+   $\hat x^\dagger = \hat x$, checked in three steps.
 
    Start from the definition given above, and take the adjoint. The
    adjoint is conjugate-linear on scalars and reverses products, and here
@@ -442,24 +440,27 @@ no need for a separate argument specific to position and momentum.
    passes through unchanged:
 
    $$
-   \hat x^\dagger = \sqrt{\frac{\hbar}{2m\omega}}\left(a+a^\dagger\right)^\dagger = \sqrt{\frac{\hbar}{2m\omega}}\left(a^\dagger + a^{\dagger\dagger}\right) = \sqrt{\frac{\hbar}{2m\omega}}\left(a^\dagger + a\right) = \hat x
+   \begin{aligned}
+   \hat x^\dagger &= \sqrt{\frac{\hbar}{2m\omega}}\left(a+a^\dagger\right)^\dagger \\
+   &= \sqrt{\frac{\hbar}{2m\omega}}\left(a^\dagger + a^{\dagger\dagger}\right) \\
+   &= \sqrt{\frac{\hbar}{2m\omega}}\left(a^\dagger + a\right) = \hat x
+   \end{aligned}
    $$
 
    using $(A+B)^\dagger = A^\dagger+B^\dagger$ and $a^{\dagger\dagger}=a$,
    the fact that taking the adjoint twice returns the original operator.
    Addition commutes, so $a^\dagger + a$ is the same operator as
-   $a+a^\dagger$, and the check closes.
+   $a+a^\dagger$, and that finishes the check.
 
-   The structural point is that $a$ and $a^\dagger$ are individually *not*
-   Hermitian, which is why they can raise and lower: a Hermitian
-   operator's eigenvalues are real and it cannot shift the spectrum of $N$
-   the way these do. Hermiticity is recovered by pairing each with its own
+   Note that $a$ and $a^\dagger$ are individually *not*
+   Hermitian, so neither is an observable on its own: each is the other's
+   adjoint. Hermiticity is recovered by pairing each with its own
    adjoint. The sum $a+a^\dagger$ is Hermitian, and so is
    $i(a^\dagger-a)$, and those two combinations are the physically
    meaningful ones.
 
-   That second combination is where the instructive error lives. Run the
-   same computation on the *difference* without the $i$:
+   The second one is where people go wrong. Run the same computation on the
+   *difference* without the $i$:
 
    $$
    \left(a^\dagger - a\right)^\dagger = a - a^\dagger = -\left(a^\dagger - a\right)
@@ -472,12 +473,19 @@ no need for a separate argument specific to position and momentum.
    \left[i\left(a^\dagger-a\right)\right]^\dagger = -i\left(a-a^\dagger\right) = i\left(a^\dagger-a\right)
    $$
 
-   So the $i$ sitting in front of $\hat p$ in the definition above is not
-   a convention or a leftover from the algebra. It is what makes momentum
-   an observable at all, and dropping it produces an operator whose
-   eigenvalues are imaginary and which Postulate 2 refuses.
+   So the $i$ sitting in front of $\hat p$ in the definition above is more
+   than a convention or a leftover from the algebra. It makes momentum an
+   observable, and without it you get an operator with imaginary
+   eigenvalues, which Postulate 2 rules out.
 
    </details>
+
+<ChallengePrompt prompt="Confine a particle to a proton-sized region, Δx ≈ 10⁻¹⁵ m, five orders of magnitude tighter than the worked example's atomic 10⁻¹⁰ m. What is the minimum Δp, and how many orders of magnitude larger is it than the worked example's answer?">
+  Same formula, $\Delta p_{\min}=\hbar/(2\Delta x)$, with a different
+  $\Delta x$. Compare the exponents rather than the mantissas, then ask
+  what kinetic energy that momentum implies for an electron and whether
+  a nucleus could hold onto it.
+</ChallengePrompt>
 
 <PracticeLinks problems={practiceProblems} />
 
@@ -491,20 +499,4 @@ no need for a separate argument specific to position and momentum.
   a theorem already proven.
 - $[\hat x,\hat p]=i\hbar$ follows directly from $[a,a^\dagger]=1$ once
   $\hat x,\hat p$ are written in terms of the harmonic oscillator's ladder
-  operators: one algebra, two familiar faces.
-
-## The same estimate at nuclear scale
-
-<ChallengePrompt prompt="Confine a particle to a proton-sized region, Δx ≈ 10⁻¹⁵ m, five orders of magnitude tighter than the worked example's atomic 10⁻¹⁰ m. What is the minimum Δp, and how many orders of magnitude larger is it than the worked example's answer?">
-  Same formula, $\Delta p_{\min}=\hbar/(2\Delta x)$, with a different
-  $\Delta x$. Compare the exponents rather than the mantissas, then ask
-  what kinetic energy that momentum implies for an electron and whether
-  a nucleus could hold onto it.
-</ChallengePrompt>
-
-<NextDiscovery>
-  [Superposition, Interference, and Phase](/lessons/quantum-mechanics/classical-to-quantum/superposition-interference-and-phase) returns to the
-  amplitude-and-phase picture from earlier in this course and ties it
-  together with everything built since, operators, evolution, and
-  uncertainty, using the Complex Amplitude Explorer directly.
-</NextDiscovery>
+  operators, so it is one algebra in two sets of variables.

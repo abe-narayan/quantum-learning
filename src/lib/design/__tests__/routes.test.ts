@@ -17,9 +17,9 @@ import { COURSES } from "@/lib/content/curriculum";
  * A page missing from the sitemap is invisible to search with no symptom
  * anywhere — no broken link, no failing build, nothing in the UI. That is
  * exactly what happened to `/current-quantum`: a whole section of the site,
- * linked from the main nav, absent from the sitemap. `/mastery` had the same
- * shape of problem earlier in this sprint (it existed in the pillar table
- * before it had a page at all).
+ * linked from the main nav, absent from the sitemap. `/mastery` once had the
+ * same shape of problem (it existed in the pillar table before it had a page
+ * at all).
  *
  * ---------------------------------------------------------------
  * Why this file reads source text instead of importing the modules
@@ -35,9 +35,9 @@ import { COURSES } from "@/lib/content/curriculum";
  * on this machine, a single test that touches that corpus
  * (`src/lib/content/__tests__/lessons.test.ts`) takes **56.5s** — right up
  * against the 60s `testTimeout`, which is why a route test that imported
- * the sitemap module intermittently "timed out at 60s" (see
- * docs/A11Y_AUDIT.md, "What I could not check"). The cause was never the 32
- * `/courses/[slug]` static params; it was the lesson corpus behind them.
+ * the sitemap module intermittently "timed out at 60s". The cause was never
+ * the 32 `/courses/[slug]` static params; it was the lesson corpus behind
+ * them.
  *
  * So: everything here is either a filesystem `readdir`/`readFileSync` or an
  * import of `@/lib/nav` / `@/lib/content/curriculum` — both plain data
@@ -95,7 +95,7 @@ function routesOnDisk(): string[] {
 /**
  * Routes that deliberately stay out of the sitemap, and why.
  *
- * Currently empty, and that is the point. `/lessons` lived here on the
+ * Keep this short, and that is the point. `/lessons` lived here on the
  * grounds that it was "a permanentRedirect stub to /learn — no content of
  * its own"; it is now a full lesson index, and the entry silently kept it
  * out of the sitemap. Note the failure mode: an exemption whose reason has
@@ -103,7 +103,11 @@ function routesOnDisk(): string[] {
  * report it. Every entry added below must therefore be re-justified by hand
  * whenever the page it names changes shape.
  */
-const EXCLUDED_FROM_SITEMAP: Record<string, string> = {};
+const EXCLUDED_FROM_SITEMAP: Record<string, string> = {
+  "/account": "the reader's own sign-in and settings, noindex: nothing on it is for a search result",
+  "/saved": "the reader's own saved list, read from the browser, noindex",
+  "/search": "results for whatever the address asks, noindex; the homepage's search field leads here",
+};
 
 describe("route inventory", () => {
   it("finds the routes (guards the guard)", () => {
@@ -123,9 +127,19 @@ describe("route inventory", () => {
     ).toEqual([]);
   });
 
+  it("keeps out of the sitemap only pages that also tell search engines not to index them", () => {
+    const indexable = Object.keys(EXCLUDED_FROM_SITEMAP).filter(
+      (route) => !/robots:\s*\{\s*index:\s*false/.test(source(path.join(APP_DIR, route, "page.tsx"))),
+    );
+    expect(indexable, "an excluded page must be missing or noindex, not merely forgotten").toEqual([]);
+  });
+
   it("has a real page behind every sitemap entry", () => {
     const onDisk = new Set(routesOnDisk());
-    const dangling = sitemapRoutes().filter((route) => !onDisk.has(route));
+    // Or a static page one level down, such as /problems/weekly.
+    const dangling = sitemapRoutes().filter(
+      (route) => !onDisk.has(route) && !existsSync(path.join(APP_DIR, route, "page.tsx")),
+    );
     expect(dangling, "the sitemap advertises a route with no page").toEqual([]);
   });
 
@@ -202,6 +216,7 @@ describe("route inventory", () => {
     const forbidden = [
       "@/app/sitemap",
       "@/lib/content/lessons",
+      "@/lib/content/lessonModules",
       "@/app/courses",
       "@/lib/search/index",
     ];

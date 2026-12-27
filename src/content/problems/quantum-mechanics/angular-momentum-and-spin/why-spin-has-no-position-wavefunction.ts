@@ -14,24 +14,24 @@ export const whySpinHasNoPositionWavefunction: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain why the single-valuedness argument that restricts orbital l to integers doesn't apply to spin, allowing j=1/2 to be physically realized.",
+    prompt: "Explain why the single-valuedness argument that restricts orbital $l$ to integers doesn't apply to spin, allowing $j = 1/2$ to be physically realized.",
     placeholder: "Think about what the single-valuedness argument was actually about...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["no position", "not a function of", "not functions of", "aren't functions of", "are not functions of", "not a function of angle", "no angle dependence", "no angular coordinate", "no dependence on angle", "there is no angle", "no phi", "no spatial wavefunction", "no position-space wavefunction", "not defined on space", "no such wavefunction", "has no wavefunction", "no wavefunction at all", "no wavefunction in space", "not a wavefunction in space", "nothing to rotate through"],
+        phrases: ["no position", "not a function of", "not functions of", "aren't functions of", "are not functions of", "not a function of angle", "no angle dependence", "no angular coordinate", "no dependence on angle", "there is no angle", "no phi", "no spatial wavefunction", "no position-space wavefunction", "not defined on space", "no such wavefunction", "has no wavefunction", "no wavefunction at all", "no wavefunction in space", "not a wavefunction in space", "nothing to rotate through", "no spatial dependence", "no spatial part", "no position dependence", "does not depend on position", "does not depend on angle", "not a function on space", "internal degree of freedom"],
         missingFeedback:
           "The argument was about a particular kind of object. Say what spin states are not, in terms of the variable that argument leaned on.",
       },
       {
-        phrases: ["doesn't apply", "argument requires", "nothing to be single-valued"],
+        phrases: ["doesn't apply", "argument requires", "nothing to be single-valued", "does not hold", "not relevant", "irrelevant", "no restriction", "nothing to constrain", "nothing to check", "no constraint", "unrestricted", "not applicable", "does not constrain", "cannot be applied", "nothing to apply"],
         missingFeedback:
-          "You have said what spin states are not. Now finish the sentence about the argument itself: say what it needs in order to bite, and what follows when that thing is absent.",
+          "Next, finish the sentence about the argument itself: say what it needs in order to bite, and what follows when that thing is absent.",
       },
     ],
-    incorrectFeedback: "You answered that spin is 'intrinsic' or 'not orbital', which names the conclusion. The argument that excluded half-integers had a specific object in its hands; identify that object, then ask whether a spin state supplies one.",
+    incorrectFeedback: "'Intrinsic' and 'not orbital' name the conclusion rather than the reason. The argument that excluded half-integers had a specific object in its hands; identify that object, then ask whether a spin state supplies one.",
     partialFeedback: "Now say explicitly that spin states have no such angular function to check.",
     modelAnswers: [
       "The single-valuedness argument is about functions of the angle phi: it says the function has to come back to itself after a 2pi turn. Spin states are not functions of position or angle at all, there is no phi in them, so there is nothing for the argument to be single-valued in and it doesn't apply.",
@@ -45,14 +45,15 @@ export const whySpinHasNoPositionWavefunction: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The single-valuedness argument specifically concerns a wavefunction's dependence on the angle φ." },
+      { description: "The single-valuedness argument specifically concerns a wavefunction's dependence on the angle $\\varphi$." },
       { description: "Spin states carry no position or angle dependence whatsoever; they are abstract 2-level states, not functions on space." },
-      { description: "With no φ-dependence to check, the argument has nothing to apply to, leaving j=1/2 unrestricted for spin." },
+      { description: "With no $\\varphi$-dependence to check, the argument has nothing to apply to, leaving $j = 1/2$ unrestricted for spin." },
+      { description: "A $2\\pi$ rotation of a spin-1/2 state does flip its sign, but that is an overall phase on the whole state vector, which no measurement can detect on its own, so it is allowed. Only a function that disagrees with itself at one point is ruled out." },
     ],
-    finalAnswer: "Spin states aren't functions of angle at all, so the single-valuedness-under-2π-rotation argument (which only concerns functions of angle) doesn't apply to them.",
+    finalAnswer: "Spin states aren't functions of angle at all, so the single-valuedness-under-$2\\pi$-rotation argument (which only concerns functions of angle) doesn't apply to them.",
   },
   explanation: {
-    correctIdea: "The integer restriction was never a general angular-momentum fact; it was specific to position-space wavefunctions.",
+    correctIdea: "The integer restriction was never a general angular-momentum fact; it was specific to position-space wavefunctions. A $2\\pi$ rotation flips the sign of a spin-1/2 state, and that global phase is unobservable.",
     whyCorrect: "This is the distinction the lesson draws between orbital and spin angular momentum.",
     whyWrong: ["Saying spin is 'just different' without identifying the missing ingredient (a position- or angle-dependent wavefunction) does not explain the mechanism."],
   },

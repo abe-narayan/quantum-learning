@@ -15,7 +15,7 @@ export const quantumAdvantageWeakClassicalBaselineMc: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "A company announces 'quantum advantage' on computational task Z, reporting that their quantum device beats the classical runtime of a particular classical algorithm published several years earlier. A different classical algorithm, published more recently but before the announcement, already solves Z faster than the quantum device does. Using this lesson's checklist, what is the most precise assessment?",
+      "A company announces 'quantum advantage' on computational task Z, reporting that their quantum device beats the classical runtime of a particular classical algorithm published several years earlier. A different classical algorithm, published more recently but before the announcement, already solves Z faster than the quantum device does. Using the five-question checklist from Evaluating Quantum Advantage Claims, what is the most precise assessment?",
     options: [
       {
         id: "a",
@@ -47,7 +47,7 @@ export const quantumAdvantageWeakClassicalBaselineMc: MultipleChoiceProblem = {
       "Work through the checklist in order and find the question that asks whether the classical comparison used the actual best known classical approach, rather than merely some classical approach.",
   },
   hints: [
-    { text: "The checklist's second question is not just 'was there a classical comparison'. It asks whether that comparison used the best known classical approach at the time." },
+    { text: "The checklist's second question asks whether the classical comparison used the best known classical approach at the time, not merely whether there was one." },
     { text: "A faster, already-published classical algorithm existing at the time of the announcement is the situation question 2 is designed to catch." },
     { text: "This is a question about which classical baseline was used for comparison, not about the task's structural simulability (question 4) or the assumption behind classical hardness (question 3)." },
   ],
@@ -63,7 +63,7 @@ export const quantumAdvantageWeakClassicalBaselineMc: MultipleChoiceProblem = {
     correctIdea:
       "A quantum advantage claim is only as strong as its classical baseline, and the checklist's second question exists specifically to catch a claim benchmarked against a weaker-than-best-known classical approach.",
     whyCorrect:
-      "Naming the violated checklist question (the baseline question) and the remedy that follows from it, comparing against the best known classical algorithm before drawing any conclusion, is the whole move the checklist asks for.",
+      "Naming the violated checklist question (the baseline question) and the remedy that follows from it, comparing against the best known classical algorithm before drawing any conclusion, is the move the checklist asks for.",
     whyWrong: [
       { optionId: "b", text: "Moves the goalposts to when the runs happened. The faster algorithm was already published when the claim was made, which is the moment the checklist asks about." },
       { optionId: "c", text: "Jumps to a structural conclusion the scenario does not support. A better classical algorithm says something about the state of the art, not about the task falling into a named simulability loophole." },

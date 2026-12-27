@@ -24,23 +24,23 @@ export const tripletUpJzEigenvalue: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Compute Jz|↑↑⟩ using Jz=Sz⊗I+I⊗Sz. What is the resulting eigenvalue (in units of ħ)?",
+    prompt: "Compute $J_z|\\uparrow\\uparrow\\rangle$ using $J_z = S_z\\otimes I + I\\otimes S_z$. What is the resulting eigenvalue (in units of $\\hbar$)?",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "Sz reads off plus a half from each spin-up factor. If you answered a half, you counted only one particle's contribution; both spins contribute to the total Jz.",
+    incorrectFeedback: "$S_z$ reads off plus a half from each spin-up factor, and $J_z$ sums the contributions of both particles.",
     nearMisses: [
-      { value: 0.5, feedback: "0.5 counts one particle. Jz = Sz⊗I + I⊗Sz sums both, and both spins are up." },
-      { value: 2, feedback: "Each spin-1/2 contributes ħ/2, not ħ. Two of them sum to ħ, so the answer in units of ħ is 1." },
+      { value: 0.5, feedback: "0.5 counts one particle. $J_z = S_z\\otimes I + I\\otimes S_z$ sums both, and both spins are up." },
+      { value: 2, feedback: "2 would double-count: it adds $\\hbar$ for each spin. Each spin-1/2 contributes only $\\hbar/2$, so the sum is 1/2 + 1/2 = 1 in units of $\\hbar$." },
       { value: 0, feedback: "0 is the m value of the singlet and of the middle triplet state, where the two spins oppose. Here they align." },
     ],
   },
   hints: [
-    { text: "Jz is a sum of two operators, each acting on its own particle. Apply each piece to the state separately, then add the two contributions." },
-    { text: "Each Sz contributes plus a half (in units of ħ) when it acts on its own spin-up factor, and both spins here point up." },
+    { text: "$J_z$ is a sum of two operators, each acting on its own particle. Apply each piece to the state separately, then add the two contributions." },
+    { text: "Each $S_z$ contributes plus a half (in units of $\\hbar$) when it acts on its own spin-up factor, and both spins here point up." },
     { text: "Add the two equal contributions. The result should match the m label the triplet notation assigns this state." },
   ],
   solution: {
@@ -48,8 +48,8 @@ export const tripletUpJzEigenvalue: NumericProblem = {
     finalAnswer: "1.0",
   },
   explanation: {
-    correctIdea: "This matches the triplet's m=1 label directly: |↑↑⟩ is the |1,1⟩ state.",
-    whyCorrect: "Confirmed directly by the engine's tensor-product construction of the total Jz operator.",
-    whyWrong: ["Answering 0.5 would forget that both particles contribute to the total Jz, not just one."],
+    correctIdea: "This matches the triplet's $m = 1$ label directly: $|\\uparrow\\uparrow\\rangle$ is the $|1,1\\rangle$ state.",
+    whyCorrect: "Applying the tensor-product construction $S_z\\otimes I + I\\otimes S_z$ to $|\\uparrow\\uparrow\\rangle$ gives the same value.",
+    whyWrong: ["Answering 0.5 would forget that both particles contribute to the total $J_z$, not just one."],
   },
 };

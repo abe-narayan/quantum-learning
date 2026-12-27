@@ -28,9 +28,9 @@ export const realDimensionOfComplexSpace: NumericProblem = {
     ],
   },
   hints: [
-    { text: "dim_C(C^n) = n, but dim_R(C^n) is different." },
+    { text: "$\\dim_{\\mathbb{C}}(\\mathbb{C}^n) = n$, but $\\dim_{\\mathbb{R}}(\\mathbb{C}^n)$ is different." },
     { text: "Every complex coordinate contributes 2 real degrees of freedom, not 1." },
-    { text: "C^3 has 3 complex coordinates." },
+    { text: "$\\mathbb{C}^3$ has 3 complex coordinates." },
   ],
   solution: {
     steps: [
@@ -41,7 +41,7 @@ export const realDimensionOfComplexSpace: NumericProblem = {
   },
   explanation: {
     correctIdea: "Complex dimension and real dimension of the same space differ by a factor of 2.",
-    whyCorrect: "dim_C(C^3)=3 counts complex coordinates; dim_R(C^3)=6 counts the real numbers needed, since each complex coordinate is really a pair of real numbers.",
+    whyCorrect: "$\\dim_{\\mathbb{C}}(\\mathbb{C}^3)=3$ counts complex coordinates; $\\dim_{\\mathbb{R}}(\\mathbb{C}^3)=6$ counts the real numbers needed, since each complex coordinate is really a pair of real numbers.",
     whyWrong: ["Answering 3 confuses the complex dimension with the real dimension; they are different numbers for the same space."],
   },
 };

@@ -1,12 +1,10 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { TheoremBox } from "@/components/mdx/TheoremBox";
+import { TheoremBox, TheoremNote } from "@/components/mdx/TheoremBox";
 import { DefinitionBox } from "@/components/mdx/DefinitionBox";
-import { VectorDiagram } from "@/components/visualizations/VectorDiagram";
-import { VectorDiagramExplorer } from "@/components/visualizations/VectorDiagramExplorer";
-import { BarChartExplorer } from "@/components/visualizations/BarChartExplorer";
-import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
-import { MatrixGrid, matrixToCells } from "@/components/visualizations/MatrixGrid";
+import { Figure } from "@/components/figure/Figure";
+import { DiscriminationFigure, VectorDiagram } from "@/components/visualizations/lazy";
+import { MatrixGrid } from "@/components/visualizations/MatrixGrid";
 import { Complex } from "@/lib/quantum/complex";
 import { Matrix } from "@/lib/quantum/matrix";
 import { StateVector } from "@/lib/quantum/state";
@@ -19,23 +17,27 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "POVMs and Generalized Measurement",
   description:
-    "Prior lessons on measurement and quantum channels both stopped at orthogonal projective measurement. This lesson proves that's a special case of the strictly more general POVM formalism, the only framework rigorous enough to state the optimal state-discrimination question underlying quantum cryptography and dispersive qubit readout.",
+    "Measurements that aren't projections, and what they can do that projections can't.",
   course: "quantum-shannon-theory",
   module: "povms-and-generalized-measurement",
   order: 1,
   difficulty: "master",
-  estimatedMinutes: 28,
+  estimatedMinutes: 45,
   prerequisites: ["quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi"],
   objectives: [
-    "State the definition of a POVM and show why {E_i} summing to identity is exactly the condition needed for a valid, unbiased probability distribution",
+    "State the definition of a POVM and show why $\\{E_i\\}$ summing to identity is exactly the condition needed for a valid, unbiased probability distribution",
     "Prove (or derive) Naimark's dilation theorem: every POVM measurement on a system is a projective (von Neumann) measurement on a larger system plus a partial trace",
-    "Explain quantum instruments as the general object that specifies BOTH the measurement outcome probabilities and the post-measurement state, and why POVMs alone only give the former",
+    "Explain quantum instruments as the general object that specifies both the measurement outcome probabilities and the post-measurement state, and why POVMs alone only give the former",
     "Build the three-effect POVM that unambiguously discriminates two non-orthogonal states, and settle what a two-outcome projective measurement on the same qubit can do by comparison",
   ],
   related: [
     {
       slug: "quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi",
-      note: "Every POVM element here is built the same way that lesson's Kraus operators build a channel (E_i = K_i-dagger K_i); this lesson's Naimark dilation is the measurement-only special case of that lesson's enlarge-then-project idea, and its Choi-positivity argument is reused almost verbatim to prove the completeness relation below.",
+      note: "Every POVM element here is built the same way that lesson's Kraus operators build a channel ($E_i = K_i^\\dagger K_i$); this lesson's Naimark dilation is the measurement-only special case of that lesson's enlarge-then-project idea, and its Choi-positivity argument is reused almost verbatim to prove the completeness relation below.",
+    },
+    {
+      slug: "quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized",
+      note: "The projector form of the Born rule; this lesson drops the projector assumption and proves the optimal state-discrimination bound.",
     },
   ],
 };
@@ -66,10 +68,7 @@ export const outerProductReal = (v) =>
 
 export const E1 = outerProductReal(psi2PerpVec).scale(kappa);
 export const E2 = outerProductReal(psi1PerpVec).scale(kappa);
-export const E3FromIdentity = Matrix.identity(2).add(E1.scale(-1)).add(E2.scale(-1));
 export const E3 = outerProductReal(phiVec).scale(kappa3);
-export const povmSum = E1.add(E2).add(E3);
-
 export const helstromErrorMin = (1 - Math.sqrt(1 - s * s)) / 2;
 
 export const rowVector = (scale, v) => new Matrix([[new Complex(scale * v[0]), new Complex(scale * v[1])]]);
@@ -134,12 +133,15 @@ export const pauliX = new Matrix([
 ]);
 export const K1Luders = sqrtE1;
 export const K1Alt = pauliX.mul(sqrtE1);
-export const E1FromLuders = K1Luders.dagger().mul(K1Luders);
-export const E1FromAlt = K1Alt.dagger().mul(K1Alt);
 export const postMeasDirectionLuders = K1Luders.apply([new Complex(psi1Vec[0]), new Complex(psi1Vec[1])]);
 export const postMeasDirectionAlt = K1Alt.apply([new Complex(psi1Vec[0]), new Complex(psi1Vec[1])]);
+export const instrumentVectors = [
+  { label: "|ψ₁⟩", x: psi1Vec[0], y: psi1Vec[1], role: "reference" },
+  { label: "K|ψ₁⟩", x: postMeasDirectionLuders[0].re, y: postMeasDirectionLuders[1].re, length: true },
+  { label: "K′|ψ₁⟩", x: postMeasDirectionAlt[0].re, y: postMeasDirectionAlt[1].re, length: true },
+];
 
-export const sSamples = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+export const sSamples = Array.from({ length: 17 }, (_, i) => (i + 2) / 20);
 
 export const optimalPovmForS = (sVal) => {
   const sinAt = Math.sqrt(1 - sVal * sVal);
@@ -156,69 +158,59 @@ export const optimalPovmForS = (sVal) => {
   ];
 };
 
-export const povmFrameForS = (sVal) => {
+export const discriminationFrameForS = (sVal) => {
   const probs = optimalPovmForS(sVal).map((E) => densityMatrixExpectationValue(rho1, E).re);
+  const sinAtS = Math.sqrt(1 - sVal * sVal);
   return {
-    paramLabel: `s = ${sVal.toFixed(1)}, θ ≈ ${((Math.acos(sVal) * 180) / Math.PI).toFixed(1)}°`,
+    paramLabel: `s = ${sVal.toFixed(2)}, θ ≈ ${((Math.acos(sVal) * 180) / Math.PI).toFixed(1)}°`,
+    vectors: [
+      { label: "|ψ₁⟩", x: psi1Vec[0], y: psi1Vec[1], role: "reference" },
+      { label: "|ψ₂⟩", x: sVal, y: sinAtS },
+      { label: "|ψ₂⊥⟩", x: sinAtS, y: -sVal, role: "part" },
+    ],
     bars: [
-      { label: "E1: \"ψ1\"", value: probs[0], caption: probs[0].toFixed(3) },
-      { label: "E2: \"ψ2\"", value: probs[1], caption: probs[1].toFixed(3) },
-      { label: "E?: inconclusive", value: probs[2], caption: probs[2].toFixed(3), highlight: true },
+      { label: "E₁: ψ₁", value: probs[0] },
+      { label: "E₂: ψ₂", value: probs[1] },
+      { label: "E?: unsure", value: probs[2], highlight: true },
     ],
   };
 };
 
-export const povmOutcomeFrames = sSamples.map(povmFrameForS);
-
-export const vectorFrameForS = (sVal) => {
-  const sinAtS = Math.sqrt(1 - sVal * sVal);
-  const psi2AtS = [sVal, sinAtS];
-  const psi2PerpAtS = [sinAtS, -sVal];
-  return {
-    paramLabel: `s = ${sVal.toFixed(1)}`,
-    vectors: [
-      { label: "|ψ1⟩", x: psi1Vec[0], y: psi1Vec[1], color: "brand" },
-      { label: "|ψ2⟩", x: psi2AtS[0], y: psi2AtS[1], color: "accent" },
-      { label: "|ψ2⊥⟩", x: psi2PerpAtS[0], y: psi2PerpAtS[1], color: "muted", dashed: true },
-    ],
-  };
-}
-
-export const vectorFrames = sSamples.map(vectorFrameForS);
+export const discriminationFrames = sSamples.map(discriminationFrameForS);
 
 export const workedVectors = [
-  { label: "|ψ1⟩", x: psi1Vec[0], y: psi1Vec[1], color: "brand" },
-  { label: "|ψ2⟩", x: psi2Vec[0], y: psi2Vec[1], color: "accent" },
-  { label: "|ψ2⊥⟩ (defines E1)", x: psi2PerpVec[0], y: psi2PerpVec[1], color: "muted", dashed: true },
-  { label: "|φ⟩ (defines E?)", x: phiVec[0], y: phiVec[1], color: "foreground", dashed: true },
+  { label: "|ψ₁⟩", x: psi1Vec[0], y: psi1Vec[1] },
+  { label: "|ψ₂⟩", x: psi2Vec[0], y: psi2Vec[1] },
+  { label: "|ψ₂⊥⟩", x: psi2PerpVec[0], y: psi2PerpVec[1], role: "part" },
+  { label: "|φ⟩", x: phiVec[0], y: phiVec[1], role: "part" },
 ];
 
 <LessonHook eyebrow="Beyond orthogonal projectors">
-  An orthogonal projective measurement on a qubit can have at most 2
-  outcomes, and it can never be optimal for telling apart two
-  non-orthogonal quantum states. Both restrictions trace back to a
-  single assumption, and it is not one the measurement postulate
-  actually requires.
+  Someone hands you one qubit, prepared either in $|0\rangle$ or in
+  $0.6|0\rangle+0.8|1\rangle$. Can you say which, and never be wrong? A
+  three-outcome measurement can, if you accept that sometimes it answers
+  "I can't tell". No two-outcome projective measurement can name both
+  states without ever being wrong.
 </LessonHook>
 
-## Every Measurement So Far Was a Projector
+## What projective measurements cannot do
 
-Every measurement this platform has used so far, from The Measurement
-Postulate, Generalized through Quantum Channels: Kraus and Choi's own
-Kraus-operator formalism, has been built from **orthogonal projectors**
+Every measurement so far, from
+[The Measurement Postulate, Generalized](/lessons/quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized)
+to [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi),
+has been built from **orthogonal projectors**
 $\{P_i\}$: $P_iP_j=\delta_{ij}P_i$, $\sum_iP_i=I$, outcome probability
-$\text{Tr}(P_i\rho)$. That restriction is quietly limiting in two ways
-that turn out to matter a great deal: an orthogonal projective
-measurement on a $d$-dimensional system can have **at most $d$
-outcomes** (a qubit gets at most 2), and it can never be optimal for
-telling apart two *non-orthogonal* quantum states, a problem that shows
-up the instant a real device (or an eavesdropper) has to guess which of
-several possible signal states it was handed. The strictly more general
-object that removes both restrictions is the <Term id="povm">POVM</Term>,
-and this lesson proves rather than states why it is the right
-generalization.
+$\text{Tr}(P_i\rho)$. That limits you in two ways. An orthogonal
+projective measurement on a $d$-dimensional system can have **at most $d$
+outcomes** (a qubit gets at most 2), and it can never unambiguously
+identify both of two *non-orthogonal* quantum states (for minimum-error
+discrimination the Helstrom measurement is projective, as shown below).
+A device, or an eavesdropper, runs into this as soon as it has to
+guess which of several possible signal states it was handed. The
+<Term id="povm">POVM</Term> is the strictly more general object that
+removes both restrictions.
 
-## Completeness, Naimark, and Instruments
+## Completeness, Naimark's theorem and instruments
 
 ### The definition
 
@@ -234,8 +226,7 @@ $$
 \sum_i E_i = I
 $$
 
-The outcome probabilities are given by the same Born rule this platform
-has used throughout, just with $E_i$ (an "effect") standing in for a
+The outcome probabilities are given by the same Born rule as before, just with $E_i$ (an "effect") standing in for a
 projector: $P(i)=\text{Tr}(E_i\rho)$.
 
 </DefinitionBox>
@@ -245,40 +236,40 @@ of outcomes at the Hilbert space dimension: a qubit can have a
 3-outcome, 4-outcome, or arbitrarily-many-outcome POVM, which is the
 extra room the worked example below needs.
 
-### Why $\sum_iE_i=I$ is exactly the right condition
+### Why the effects sum to the identity
 
-This is forced, not an arbitrary normalization convention, by
-requiring $\{P(i)=\text{Tr}(E_i\rho)\}$ to be an honest probability
-distribution for *every* physical state $\rho$, in two separate pieces.
+The condition is not a normalization convention. It is forced by
+requiring $\{P(i)=\text{Tr}(E_i\rho)\}$ to be a probability
+distribution for every physical state $\rho$, in two separate pieces.
 
 **Non-negativity.** $P(i)=\text{Tr}(E_i\rho)\geq0$ must hold for every
 density matrix $\rho$. Taking $\rho=|\phi\rangle\langle\phi|$ for an
 arbitrary $|\phi\rangle$ gives $\text{Tr}(E_i\rho)=\langle\phi|E_i|\phi\rangle$,
 so this condition holding for *every* $|\phi\rangle$ is, by definition,
-exactly $E_i\geq0$.
+$E_i\geq0$.
 
 **Normalization.** $\sum_iP(i)=1$ must hold for every $\rho$, i.e.
 $\text{Tr}\big((\sum_iE_i)\rho\big)=\text{Tr}(\rho)=1$ for every density
-matrix. This is the argument Quantum Channels: Kraus and Choi used to
+matrix. This is the argument
+[Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi) used to
 pin down trace-preservation from the Choi matrix: test this identity on
 the spanning set of basis matrices $\rho=|j\rangle\langle k|$ (extending
 by linearity past just density matrices). Writing $A\equiv\sum_iE_i$,
 $\text{Tr}(A|j\rangle\langle k|)=A_{kj}$ must equal
 $\text{Tr}(|j\rangle\langle k|)=\delta_{jk}$ for every $j,k$, which
-forces $A=I$ entry by entry. So $\sum_iE_i=I$ is not merely one
-*sufficient* way to get a valid distribution. It is the unique
-*necessary* condition, by the same reasoning this course already trusted
-for a different completeness relation.
+forces $A=I$ entry by entry. So $\sum_iE_i=I$ is sufficient for a valid
+distribution, and it is also the unique *necessary* condition.
 
 ### Naimark's dilation theorem
 
-Every POVM turns out to be a projective measurement in disguise, provided
-you are willing to enlarge the system. That is
-<Term id="naimark-dilation-theorem">Naimark's theorem</Term>, and it is
-what keeps the POVM formalism from being a separate postulate: it is the
-old postulate, read on a bigger space.
+If you enlarge the system, every POVM can be carried out as a projective
+measurement. This is
+<Term id="naimark-dilation-theorem">Naimark's theorem</Term>, and because
+of it the POVM formalism needs no separate postulate. It is the old
+postulate applied on a bigger space.
 
 <TheoremBox title="Naimark's dilation theorem" provenance="derived">
+<TheoremNote>
 
 **Hypotheses.** $A$ is a $d$-dimensional Hilbert space with $d$ finite,
 and $\{E_i\}_{i=1}^n$ is a POVM on it with **finitely many** outcomes.
@@ -286,63 +277,68 @@ Nothing is assumed about the $E_i$ beyond positivity and completeness;
 in particular they need not be projectors, need not commute, and $n$ may
 exceed $d$.
 
-**Conclusion.** Adjoin an ancilla of dimension $d_{\text{anc}}$ with
-$n\leq d\cdot d_{\text{anc}}$. There is a unitary $U$ on the joint
-$(d\cdot d_{\text{anc}})$-dimensional space and a fixed orthonormal basis
-of it such that projectively measuring $U(|\psi\rangle\otimes|0\rangle)$
-in that basis reproduces $P(i)=\text{Tr}(E_i\rho)$ exactly, for every
-input state.
+</TheoremNote>
 
-Both finiteness hypotheses matter. The proof extends an isometry by
+**Conclusion.** Adjoin an ancilla of dimension $d_{\text{anc}}$ with
+$\sum_i\text{rank}(E_i)\leq d\cdot d_{\text{anc}}$. There is a unitary
+$U$ on the joint $(d\cdot d_{\text{anc}})$-dimensional space and a fixed
+orthonormal basis of it, with a separate block of $\text{rank}(E_i)$
+basis vectors assigned to each outcome $i$, such that projectively
+measuring $U(|\psi\rangle\otimes|0\rangle)$ in that basis lands in block
+$i$ with probability exactly $P(i)=\text{Tr}(E_i\rho)$, for every input
+state. For rank-1 effects each block is a single basis vector.
+</TheoremBox>
+
+Both finiteness hypotheses are needed. The proof extends an isometry by
 completing an orthonormal basis, which is a finite-dimensional move; the
 general statement for continuous-outcome POVMs on infinite-dimensional
 spaces is still true but is a theorem about operator-valued measures and
 needs different machinery. Naimark (1940); see also Paulsen,
 *Completely Bounded Maps and Operator Algebras*, ch. 4.
 
-</TheoremBox>
-
 **Proof.** Since each $E_i\geq0$, it has a positive semi-definite square
 root; more generally pick *any* $M_i$ with $M_i^\dagger M_i=E_i$ (the
-canonical choice $M_i=\sqrt{E_i}$ always works, by the spectral theorem
-already used throughout this course). If $A$ is $d$-dimensional, each
+canonical choice $M_i=\sqrt{E_i}$ always works, by the spectral
+theorem). If $A$ is $d$-dimensional, each
 $M_i$ can be taken $1\times d$ (a bra) when $E_i$ has rank 1, or more
 generally $\text{rank}(E_i)\times d$; stack all the $M_i$ row-by-row
-into a single $n\times d$ matrix $V$ (padding with extra rows of $M_i$
-in the rank-$>1$ case, or zero rows to reach a convenient total
-dimension). Then
+into a single $r\times d$ matrix $V$, where $r=\sum_i\text{rank}(E_i)$
+(so $r=n$ when every effect has rank 1). Then
 
 $$
 V^\dagger V = \sum_i M_i^\dagger M_i = \sum_i E_i = I_d
 $$
 
 so $V$ is an **isometry**: its $d$ columns are orthonormal vectors in
-$\mathbb C^n$. Any isometry extends to a full unitary $U$ on
-$\mathbb C^n$ by completing those $d$ orthonormal columns to a full
-orthonormal basis of $\mathbb C^n$ (Gram-Schmidt on the orthogonal
-complement of $V$'s range). This is the same "extend to a full basis"
-move the SVD-based Schmidt decomposition proof already used, run here on
-an isometry instead of a single vector. If $n\leq d\cdot d_{\text{anc}}$,
-embed $\mathbb C^n$ into $\mathbb C^d\otimes\mathbb C^{d_{\text{anc}}}$
-(padding with zero rows for the unused basis vectors) so $U$ is a
-unitary on system-plus-ancilla. For any state $|\psi\rangle$ of
-$A$,
+$\mathbb C^r$. If $r\leq d\cdot d_{\text{anc}}$, embed $\mathbb C^r$ into
+$\mathbb C^d\otimes\mathbb C^{d_{\text{anc}}}$ (padding with zero rows
+for the unused basis vectors). Any isometry extends to a full unitary
+$U$ on the larger space by completing those $d$ orthonormal columns to a
+full orthonormal basis (Gram-Schmidt on the orthogonal complement of
+$V$'s range). The SVD-based proof of the Schmidt decomposition extends to
+a full basis in the same way, starting from a single vector instead of an
+isometry. For any state $|\psi\rangle$ of
+$A$, summing over the rows that belong to $M_i$,
 
 $$
-P(\text{basis outcome }i) = \big|\langle e_i|U|\psi\rangle\big|^2 = \big|(V\psi)_i\big|^2 = \langle\psi|M_i^\dagger M_i|\psi\rangle = \langle\psi|E_i|\psi\rangle = \text{Tr}(E_i\rho)
+\begin{aligned}
+P(\text{block }i) &= \sum_{k\in\text{block }i}\big|\langle e_k|U|\psi\rangle\big|^2 \\
+&= \big\|M_i\psi\big\|^2 = \langle\psi|M_i^\dagger M_i|\psi\rangle \\
+&= \langle\psi|E_i|\psi\rangle = \text{Tr}(E_i\rho)
+\end{aligned}
 $$
 
 reproducing the POVM's statistics from an ordinary projective
 measurement on the enlarged space. $\blacksquare$
 
-A qubit ($d=2$) with $n=3$ outcomes needs $d\cdot d_{\text{anc}}\geq3$;
+A qubit ($d=2$) with $n=3$ rank-1 outcomes needs $d\cdot d_{\text{anc}}\geq3$;
 a trivial "ancilla" of dimension 1 gives only $2<3$, so *some* ancilla is
 required, and a single **qubit** ancilla ($d_{\text{anc}}=2$,
 joint dimension 4) is already enough room. The worked example below
-builds this $n=3$, $d=2$, $d_{\text{anc}}=2$ case explicitly, with every
-matrix multiplied out and checked.
+builds this $n=3$, $d=2$, $d_{\text{anc}}=2$ case with every matrix
+written out.
 
-### Quantum instruments: what a POVM leaves out
+### Quantum instruments and the state after measurement
 
 A POVM fixes $P(i)=\text{Tr}(E_i\rho)$, but says nothing about what
 state the system is left in *given* outcome $i$ occurred, and that
@@ -365,41 +361,40 @@ outcome statistics.
 
 A single POVM element $E_i$ is consistent with *infinitely many*
 different <Term id="quantum-instrument">instruments</Term>. Take any rank-1 $E=|v\rangle\langle v|$ (true of
-every $E_i$ in this lesson's worked example): for **any** unit vector
+every $E_i$ in the worked example below): for **any** unit vector
 $|w\rangle$, $K=|w\rangle\langle v|$ satisfies
 $K^\dagger K=|v\rangle\langle w|w\rangle\langle v|=|v\rangle\langle v|=E$,
 so *every* choice of $|w\rangle$ gives a valid Kraus operator for the
 same $E$, yet each leaves the post-measurement state deterministically
 at $|w\rangle$, a different physical state for each choice, all
-completely invisible to the POVM. A concrete version of this, with real
-numbers, appears in the worked example.
+completely invisible to the POVM. The worked example shows a case with
+numbers.
 
-## An Effect Need Not Answer a Question
+## Why can a POVM have an inconclusive outcome?
 
-A POVM element does not have to correspond to "a question the system
-can definitely answer" the way an orthogonal projector does. It only has
-to be a legitimate *piece* of a valid probability assignment. That
-relaxation is what buys the extra outcomes: a POVM can dedicate an
-entire outcome to "I don't know," provided that outcome's operator is
-still positive semi-definite and the whole set still sums to $I$, a
-concession an orthogonal projective measurement, capped at $d$ mutually
-exclusive outcomes with no slack, cannot make.
+An orthogonal projector stands for a question the system can answer for
+certain. A POVM element doesn't have to. It only has to be a legitimate
+*piece* of a valid probability assignment. So a POVM can give a whole
+outcome to "I don't know", as long as that outcome's operator is positive
+semi-definite and the set still sums to $I$. An orthogonal projective
+measurement has at most $d$ mutually exclusive outcomes and no room for
+this.
 
-## Questions That Cannot Otherwise Be Posed
+## Where POVMs are needed
 
-Without POVMs, several questions this platform will need cannot even be
-*stated* rigorously, let alone answered:
+Without POVMs, several questions in later lessons can't even be *stated*
+rigorously, let alone answered:
 
 - **Optimal state discrimination.** Quantum cryptography's whole
-  security analysis (including the eavesdropping arguments behind BB84
-  Quantum Key Distribution) hinges on exactly how well an adversary can
+  security analysis (including the eavesdropping arguments behind
+  [BB84: Quantum Key Distribution](/lessons/quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution)) hinges on how well an adversary can
   distinguish non-orthogonal signal states. "Optimal" here means
-  optimal over *all* valid measurements, and the true optimum, as the
-  worked example below shows concretely, is a POVM that no projective
-  measurement can match.
+  optimal over *all* valid measurements. For unambiguous discrimination,
+  as the worked example below shows, the optimum is a POVM that no
+  projective measurement can match.
 - **Weak and continuous measurement.** Real hardware readout is rarely a
-  single crisp projection. Circuit QED's dispersive readout (Quantum
-  Hardware's Qubit Readout Techniques) extracts partial information
+  single crisp projection. Circuit QED's dispersive readout
+  ([Qubit Readout Techniques](/lessons/quantum-hardware/control-and-readout/qubit-readout-techniques)) extracts partial information
   continuously by coupling a qubit to a resonator; the right mathematical
   object for "a measurement that only partially collapses the state, and
   can be run continuously in time," is a continuous family of POVM
@@ -407,24 +402,27 @@ Without POVMs, several questions this platform will need cannot even be
 - **QKD security proofs.** Proving a key-distribution protocol secure
   means bounding what *any* POVM an eavesdropper could build reveals
   about the key. That is a claim about *all* physically valid
-  measurements, and the POVM formalism is what makes quantifying over
-  them expressible at all.
+  measurements, and POVMs are what let you quantify over them.
 
-## Unambiguous Discrimination, Built Explicitly
+## Unambiguous discrimination of two qubit states
 
-**Two non-orthogonal qubit states $|\psi_1\rangle=|0\rangle$ and
+**Problem.** Two non-orthogonal qubit states $|\psi_1\rangle=|0\rangle$ and
 $|\psi_2\rangle=0.6|0\rangle+0.8|1\rangle$ have overlap
 $s=\langle\psi_1|\psi_2\rangle=0.6$ (relative angle
 $\theta=\arccos(0.6)\approx53.13°$). Find the 3-outcome POVM that
 unambiguously discriminates them (zero probability of ever
 *misidentifying* one as the other) with the smallest possible
 inconclusive rate, then settle what a 2-outcome projective measurement
-on this qubit can do against the same standard.**
+on this qubit can do against the same standard.
 
+<Figure caption="The two states, the state at right angles to |ψ₂⟩ (E₁ is built on it), and the bisector |φ⟩ (the inconclusive effect is built on it). All amplitudes are real, so the states are unit arrows in a plane.">
 <VectorDiagram
   vectors={workedVectors}
+  axes={{ x: "|0⟩", y: "|1⟩" }}
+  perpendicular={[["|ψ₂⟩", "|ψ₂⊥⟩"]]}
   ariaLabel="The two non-orthogonal states psi1 and psi2 at relative angle theta with cosine 0.6, together with psi2-perpendicular (which defines the E1 effect) and the bisector phi (which defines the inconclusive E-question effect)"
 />
+</Figure>
 
 ### Setting up the three effects
 
@@ -444,17 +442,17 @@ $$
 \kappa = \frac{1}{1+s} = \frac{1}{1.6} = 0.625
 $$
 
-<MatrixGrid matrix={E1} label="E1 = 0.625|ψ2⊥⟩⟨ψ2⊥|" ariaLabel="The E1 POVM effect, a 2x2 matrix" />
-<MatrixGrid matrix={E2} label="E2 = 0.625|1⟩⟨1|" ariaLabel="The E2 POVM effect, a 2x2 matrix" />
-<MatrixGrid matrix={E3} compareTo={E3FromIdentity} label="E? = kappa3 |φ⟩⟨φ|" compareLabel="E? = I - E1 - E2 (independent check)" ariaLabel="The inconclusive-outcome POVM effect, computed two independent ways and compared" />
+The three effects, in the computational basis, are
 
-Both routes to $E_?$ agree exactly, and $E_?=0.75\,|\phi\rangle\langle\phi|$
-for $|\phi\rangle\approx(0.894,\,0.447)$, the symmetric bisector direction
-$\propto|\psi_1\rangle+|\psi_2\rangle$: the inconclusive outcome points
-exactly "between" the two candidate states, which is the geometrically
-sensible place for "I can't tell" to live. Summing all three:
+<MatrixGrid matrix={E1} basis={["0", "1"]} label="$E_1 = 0.625\,|\psi_2^\perp\rangle\langle\psi_2^\perp|$" compareTo={E2} compareLabel="$E_2 = 0.625\,|1\rangle\langle1|$" digits={3} ariaLabel="The E1 and E2 effects, two 2 by 2 matrices" />
+<MatrixGrid matrix={E3} basis={["0", "1"]} label="$E_? = \kappa_3\,|\phi\rangle\langle\phi|$" digits={3} ariaLabel="The inconclusive effect, a 2 by 2 matrix" />
 
-<MatrixGrid matrix={povmSum} label="E1 + E2 + E?" compareTo={Matrix.identity(2)} compareLabel="I" ariaLabel="The sum of all three POVM effects, verified equal to the identity matrix" />
+Computing $I-E_1-E_2$ gives the third matrix,
+$E_?=0.75\,|\phi\rangle\langle\phi|$ with
+$|\phi\rangle\approx(0.894,\,0.447)$, the symmetric bisector direction
+$\propto|\psi_1\rangle+|\psi_2\rangle$. So the inconclusive outcome points
+"between" the two candidate states, which is a sensible place for "I can't
+tell". The three effects add to the identity, $E_1+E_2+E_?=I$.
 
 ### Outcome probabilities
 
@@ -468,38 +466,42 @@ $P(E_1)=$ {povmProbsPsi2[0].toFixed(3)} (exactly zero),
 $P(E_2)=$ {povmProbsPsi2[1].toFixed(3)},
 $P(E_?)=$ {povmProbsPsi2[2].toFixed(3)}. In general,
 $P(\text{correct})=1-s$ and $P(\text{inconclusive})=s$, which is the
-optimal **Ivanovic–Dieks–Peres** unambiguous-discrimination bound: for
+optimal **Ivanovic–Dieks–Peres (IDP)** unambiguous-discrimination bound: for
 two *pure* states supplied with *equal* prior probabilities, no valid
 measurement of any kind can unambiguously discriminate
 $|\psi_1\rangle,|\psi_2\rangle$ with inconclusive probability below
 $s=|\langle\psi_1|\psi_2\rangle|$.
 
-Both of those hypotheses carry weight. With unequal priors
-$\eta_1,\eta_2$ the floor drops to $2\sqrt{\eta_1\eta_2}\,s$, so an
-adversary who knows the two signals are unevenly likely does strictly
-better than this bound suggests. And for two *mixed* states whose
-supports overlap, unambiguous discrimination is impossible at any
-inconclusive rate whatsoever: no effect can annihilate one state without
-annihilating part of the other. Purity is what makes a zero-error
-guarantee available in the first place.
+Both hypotheses, pure states and equal priors, are needed. With unequal priors
+$\eta_1,\eta_2$ the floor drops to $2\sqrt{\eta_1\eta_2}\,s$, as long as
+$s^2$ is no larger than the ratio of the smaller prior to the larger.
+Beyond that the best strategy is a projective measurement that only ever
+names the likelier state, and it is inconclusive with probability
+$\eta_{\min}+\eta_{\max}s^2$. Either way, an adversary who knows the two
+signals are unevenly likely does strictly better than the figure $s$
+suggests. And for two *mixed* states with the same support, unambiguous
+discrimination is impossible at any inconclusive rate: an effect that
+annihilates one state then annihilates the other too. Supports
+that merely overlap, with neither inside the other, do not rule it out.
 
 <PredictBeforeReveal
-  question="This 3-outcome POVM tells |ψ1⟩ and |ψ2⟩ apart (overlap s=0.6) with zero chance of ever misidentifying one as the other. Can some ordinary 2-outcome projective measurement on this same qubit match that guarantee?"
+  question="This 3-outcome POVM can name either $|\psi_{1}\rangle$ or $|\psi_{2}\rangle$ (overlap $s = 0.6$) and is never wrong when it does. Can some ordinary 2-outcome projective measurement on this same qubit do the same: name either state, with zero chance of misidentification?"
   options={[
-    { label: "Yes, with the right choice of measurement basis", value: "yes" },
-    { label: "No, provably impossible for any non-orthogonal pair, no matter the basis", value: "no" },
-    { label: "Yes, but only using two qubits instead of one", value: "twoqubit" },
+    { label: "Yes, with the right choice of basis", value: "yes" },
+    { label: "No, not in any basis", value: "no" },
+    { label: "Yes, but only with a second qubit", value: "twoqubit" },
   ]}
   correctValue="no"
-  explanation="No 2-outcome projective measurement can achieve zero misidentification here at all, regardless of basis. The derivation just below shows the two required projectors P1, P2 would have to be mutually orthogonal, which forces psi1 and psi2 to have already been orthogonal to begin with. Since s=0.6 means they weren't, only the extra 'inconclusive' outcome a POVM allows can make unambiguous discrimination possible."
+  explanation="No 2-outcome projective measurement can name both states without ever being wrong, whatever the basis. The derivation just below shows the two required projectors $P_{1}$, $P_{2}$ would have to be mutually orthogonal, which forces $\psi_{1}$ and $\psi_{2}$ to have been orthogonal to begin with. A projective measurement can stay error-free only by giving up on naming one of the two states, and even then it is inconclusive more often than the POVM."
 />
 
-### Why no 2-outcome projective measurement can do this at all
+### What two projectors can do
 
-A projective measurement on a qubit has at most 2 outcomes, both of
-which must fire with certainty (there is no third "inconclusive" bucket
-to route probability into: $P_1+P_2=1$ always). For it to be
-*unambiguous*, $P_1$ would need $\langle\psi_2|P_1|\psi_2\rangle=0$
+A projective measurement on a qubit has at most 2 outcomes, so there is no
+room for a verdict for each state plus a third "inconclusive" bucket.
+Suppose both outcomes are verdicts, outcome 1 for $\psi_1$ and outcome 2
+for $\psi_2$. For neither to ever be wrong,
+$P_1$ would need $\langle\psi_2|P_1|\psi_2\rangle=0$
 (giving $P_1=|\psi_2^\perp\rangle\langle\psi_2^\perp|$, the *only* rank-1
 projector annihilating $\psi_2$) and $P_2$ would need
 $\langle\psi_1|P_2|\psi_1\rangle=0$ (giving
@@ -507,35 +509,39 @@ $P_2=|\psi_1^\perp\rangle\langle\psi_1^\perp|=|1\rangle\langle1|$). But
 $P_1+P_2=I$ requires $|\psi_2^\perp\rangle\perp|\psi_1^\perp\rangle$,
 i.e. $\langle\psi_2^\perp|\psi_1^\perp\rangle=-\cos\theta=0$, true only
 when $\theta=90°$, i.e. when $\psi_1,\psi_2$ were already orthogonal to
-begin with. For this lesson's non-orthogonal pair
-($s=0.6\neq0$), **no** 2-outcome projective measurement can achieve zero
-misidentification probability, period. The POVM above is not merely
-*better* than projective measurement here; it is doing something
-projective measurement cannot do at all. The best a forced-decision
-(2-outcome) measurement can do is *minimize error instead of eliminating
-it*: Helstrom's formula (Trace Distance and Fidelity) gives minimum error
-probability $\tfrac12(1-\sin\theta)=$ {helstromErrorMin.toFixed(3)} for
-equal priors, a nonzero error rate on every single trial, traded
-here for this POVM's zero error rate at the cost of a 60% inconclusive
-rate.
+begin with. For our non-orthogonal pair
+($s=0.6\neq0$), **no** 2-outcome projective measurement can name both
+states and never be wrong.
+
+It can still be never wrong if it gives up on one of them. Measure in the
+basis $\{|\psi_2\rangle,|\psi_2^\perp\rangle\}$: the outcome
+$\psi_2^\perp$ proves the state was $\psi_1$, and the other outcome is
+read as "inconclusive". That strategy never names $\psi_2$, and with equal
+priors it is inconclusive with probability $(1+s^2)/2=0.68$, against the
+POVM's $0.6$. A measurement that must name a state on every trial can only
+*minimize error instead of eliminating it*: Helstrom's formula
+([Trace Distance and Fidelity](/lessons/quantum-mastery/quantum-information-theory/trace-distance-and-fidelity)) gives minimum error probability
+$\tfrac12(1-\sin\theta)=$ {helstromErrorMin.toFixed(3)} for equal priors,
+traded here for this POVM's zero error rate at the cost of a 60%
+inconclusive rate.
 
 ### Naimark dilation of this POVM
 
-Since $E_1,E_2,E_3$ are each rank 1, take $M_i=\sqrt{E_i}$ in row form:
+All three effects have rank 1, so take $M_i=\sqrt{E_i}$ in row form, counting $E_?$ as $E_3$:
 $M_1=\sqrt\kappa\langle\psi_2^\perp|$,
 $M_2=\sqrt\kappa\langle\psi_1^\perp|$, $M_3=\sqrt{\kappa_3}\langle\phi|$,
-each a $1\times2$ bra with $M_i^\dagger M_i=E_i$ (verified below).
+each a $1\times2$ bra with $M_i^\dagger M_i=E_i$.
 Stacking them gives the $3\times2$ isometry $V$:
 
-<MatrixGrid matrix={isometryV} label="V (stacked M1; M2; M3)" compareTo={isometryCheck} compareLabel="V-dagger V" ariaLabel="The 3 by 2 isometry V built from the three POVM square-root operators, alongside V-dagger V verified equal to the 2x2 identity" />
+<MatrixGrid matrix={isometryV} basis={{ rows: ["$M_1$", "$M_2$", "$M_3$"], cols: ["$|0\\rangle$", "$|1\\rangle$"] }} label="$V$ (stacked $M_1, M_2, M_3$)" compareTo={isometryCheck} compareBasis={["0", "1"]} compareLabel="$V^\dagger V$" ariaLabel="The 3 by 2 isometry V built from the three POVM square-root operators, alongside V-dagger V verified equal to the 2x2 identity" />
 
-$V^\dagger V=I_2$ exactly, confirming $V$ is an isometry. This is
-the completeness relation $\sum E_i=I$, re-expressed. Padding $V$ with a
+$V^\dagger V=I_2$, so $V$ is an isometry. This is the completeness
+relation $\sum E_i=I$ written another way. Padding $V$ with a
 fourth all-zero row (the unused, never-occurring fourth outcome) and
 completing its two orthonormal columns to a full orthonormal basis of
 $\mathbb C^4$ gives an explicit unitary $U$ on system-plus-qubit-ancilla:
 
-<MatrixGrid matrix={naimarkUnitary} label="U (4x4 unitary completion of V)" compareTo={unitarityCheck} compareLabel="U-dagger U" ariaLabel="The 4 by 4 unitary completion of the padded isometry, alongside U-dagger U verified equal to the 4x4 identity" digits={3} />
+<MatrixGrid matrix={naimarkUnitary} basis={["00", "01", "10", "11"]} label="$U$ (4×4 unitary completion of $V$)" compareTo={unitarityCheck} compareLabel="$U^\dagger U$" ariaLabel="The 4 by 4 unitary completion of the padded isometry, alongside U-dagger U verified equal to the 4x4 identity" digits={3} />
 
 Applying $U$ to $|\psi\rangle\oplus(0,0)$ (the system state embedded in
 the first two of four joint coordinates) and reading off
@@ -543,106 +549,86 @@ $|(U\psi)_i|^2$ for $i=1,2,3$ reproduces
 ({naimarkProbsPsi1[0].toFixed(3)}, {naimarkProbsPsi1[1].toFixed(3)}, {naimarkProbsPsi1[2].toFixed(3)})
 for $|\psi_1\rangle$ and
 ({naimarkProbsPsi2[0].toFixed(3)}, {naimarkProbsPsi2[1].toFixed(3)}, {naimarkProbsPsi2[2].toFixed(3)})
-for $|\psi_2\rangle$, identical, to numerical precision, to the direct
-Born-rule numbers $\text{Tr}(E_i\rho)$ computed above from two completely
-independent calculations. The fourth basis outcome never fires for
+for $|\psi_2\rangle$, the same values as the Born-rule numbers
+$\text{Tr}(E_i\rho)$ above. The fourth basis outcome never fires for
 either state, consistent with this POVM needing only 3
-outcomes. **A qubit-dimensional POVM measurement is nothing more than a
-projective measurement on a system plus one extra qubit.**
+outcomes. **So this three-outcome qubit POVM is a projective measurement
+on the system plus one extra qubit.**
 
-### The instrument: one POVM, many different post-measurement states
+### Instruments for the same POVM
 
 $E_1=0.625\,|\psi_2^\perp\rangle\langle\psi_2^\perp|$ fixes
 $P(E_1)=\text{Tr}(E_1\rho)$, but not what's left of the qubit afterward.
-Two different Kraus operators both square to $E_1$:
-
-<MatrixGridExplorer
-  presets={[
-    {
-      label: "Lüders instrument: K = sqrt(E1)",
-      panels: [
-        { label: "K1_Lüders", cells: matrixToCells(K1Luders) },
-        { label: "K1_Lüders-dagger K1_Lüders", cells: matrixToCells(E1FromLuders) },
-      ],
-    },
-    {
-      label: "Alternative instrument: K = X · sqrt(E1)",
-      panels: [
-        { label: "K1_alt", cells: matrixToCells(K1Alt) },
-        { label: "K1_alt-dagger K1_alt", cells: matrixToCells(E1FromAlt) },
-      ],
-    },
-  ]}
-  ariaLabel="Two different Kraus operators, the Luders square-root choice and a Pauli-X-rotated alternative, both squaring to the identical E1 POVM effect"
-/>
-
-Both give exactly the same $E_1$ (same right column above in each
-preset), so both are completely indistinguishable from outcome
-statistics alone. Apply them to $|\psi_1\rangle$, the state on which
-outcome $1$ actually fires (applying them to $|\psi_2\rangle$ would show
+Two different Kraus operators both square to $E_1$: the Lüders choice
+$K=\sqrt{E_1}$, and $K'=X\sqrt{E_1}$, which follows it with a Pauli $X$.
+Since $X^\dagger X=I$, both give $K^\dagger K=E_1$, so outcome statistics
+alone can't tell them apart. Apply them to $|\psi_1\rangle$, the state on
+which outcome $1$ fires (applying them to $|\psi_2\rangle$ would show
 nothing, since $E_1$ was built to annihilate it, and both operators
 return the zero vector there). The (unnormalized) post-measurement
 directions are
-$K_{1,\text{Lüders}}|\psi_1\rangle\propto$ ({postMeasDirectionLuders[0].re.toFixed(3)}, {postMeasDirectionLuders[1].re.toFixed(3)})
-versus
-$K_{1,\text{alt}}|\psi_1\rangle\propto$ ({postMeasDirectionAlt[0].re.toFixed(3)}, {postMeasDirectionAlt[1].re.toFixed(3)})
-and those are different qubit states. A POVM alone cannot tell you which
-of these (or the infinitely many other valid choices)
-describes your hardware; only the full instrument does.
+$K|\psi_1\rangle=$ ({postMeasDirectionLuders[0].re.toFixed(3)}, {postMeasDirectionLuders[1].re.toFixed(3).replace("-", "−")})
+for the first and
+$K'|\psi_1\rangle=$ ({postMeasDirectionAlt[0].re.toFixed(3).replace("-", "−")}, {postMeasDirectionAlt[1].re.toFixed(3)})
+for the second, and those are different qubit states.
 
-## Interactive: the discrimination trade-off
-
-The slider below sweeps the overlap $s=\langle\psi_1|\psi_2\rangle$
-from $0.1$ to $0.9$. The vector panel shows $|\psi_2\rangle$ and
-$|\psi_2^\perp\rangle$ rotating relative to the fixed $|\psi_1\rangle$;
-the bar chart shows the optimal unambiguous-discrimination POVM's three
-outcome probabilities *given the true state is* $|\psi_1\rangle$. Set
-$s=0.6$ to reproduce the worked example above exactly.
-
-<VectorDiagramExplorer
-  frames={vectorFrames}
-  sliderLabel="Overlap s"
-  ariaLabel="How psi2 and its perpendicular state rotate relative to the fixed psi1 as the overlap s varies from 0.1 to 0.9"
+<Figure caption="The input |ψ₁⟩ = |0⟩ and the unnormalized states K|ψ₁⟩ and K′|ψ₁⟩ left by the two instruments after outcome 1. Both arrows have length √0.4, the square root of the outcome's probability, and they point in different directions.">
+<VectorDiagram
+  vectors={instrumentVectors}
+  axes={{ x: "|0⟩", y: "|1⟩" }}
+  unitCircle={true}
+  ariaLabel="The input state psi1 and the two unnormalized states after outcome 1. K psi1, from the Luders choice, is the arrow (0.506, -0.379). K prime psi1, with the extra X, is (-0.379, 0.506). Both have length 0.63 and point different ways."
 />
+</Figure>
 
-<BarChartExplorer
-  frames={povmOutcomeFrames}
-  sliderLabel="Overlap s"
-  ariaLabel="The three POVM outcome probabilities E1, E2, and inconclusive, given the true state is psi1, as the overlap s varies from 0.1 to 0.9, on a fixed 0 to 1 probability scale so the E1 bar is seen falling and the inconclusive bar rising as s grows"
-  maxValue={1}
+A POVM alone cannot tell you which of these (or the infinitely many other
+valid choices) describes your hardware; only the full instrument does.
+
+## How the inconclusive rate grows with the overlap
+
+For input $|\psi_1\rangle$ the three probabilities depend only on the
+overlap $s=\langle\psi_1|\psi_2\rangle$: $E_1$ fires with probability
+$1-s$, $E_2$ never, and the inconclusive effect with probability $s$. Turn
+$|\psi_2\rangle$ and watch the bars. The figure starts at the worked
+example's $s=0.6$.
+
+<DiscriminationFigure
+  frames={discriminationFrames}
+  start={10}
+  vectorsLabel="The fixed state psi1, the state psi2 and its perpendicular, which turn as the overlap s changes. Drag psi2 or use the slider."
+  barsLabel="The three outcome probabilities for input psi1: E1, which names psi1, then E2, which never fires, and the inconclusive outcome, which equals s."
+  caption="Drag |ψ₂⟩ or move the slider. The probability of an inconclusive answer equals the overlap s."
 />
 
 As $s\to0$ (near-orthogonal states), the inconclusive rate vanishes and
 the POVM degenerates smoothly into an ordinary 2-outcome projective
 measurement. As $s\to1$ (nearly identical states), correct identification
 becomes rare and the measurement is forced to answer "inconclusive"
-almost every time. That is the intuition that near-identical states are
-hard to tell apart, now attached to an exact formula rather than just a
-feeling.
+almost every time.
 
-## Mistaking an Effect for a Projector
+## Two common mistakes
 
 <Callout type="mistake">
 **Assuming every POVM element must be a projector.** $E_1$ above has
 eigenvalues $\{0.625,\,0\}$: it is $0.625$ times a rank-1 projector, not
 a projector itself ($E_1^2=0.625\,E_1\neq E_1$). The only requirements
 are $E_i\geq0$ and $\sum_iE_i=I$; idempotence ($E_i^2=E_i$) and mutual
-orthogonality are extra properties that happen to hold for *projective*
-measurements specifically, not for POVMs in general.
+orthogonality are extra properties of *projective* measurements that a
+general POVM need not have.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming the post-measurement state after outcome $i$ is always
 $\sqrt{E_i}\,\rho\,\sqrt{E_i}/\text{Tr}(E_i\rho)$ or similarly derived
 from $E_i$ alone.** The instrument section above builds two different, equally
-valid Kraus realizations of the identical $E_1$ that leave the qubit in
+valid Kraus realizations of the same $E_1$ that leave the qubit in
 two different states. A POVM underdetermines the post-measurement state;
 only a full instrument (a specific choice of Kraus operators per outcome)
 fixes it. The "square-root" or Lüders
 choice is a common *default*, not a fact forced by the POVM itself.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Why does $\sum_iE_i=I$ have to hold for *every* density matrix
    $\rho$ simultaneously, rather than just for one particular state of
@@ -651,49 +637,51 @@ choice is a common *default*, not a fact forced by the POVM itself.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because a measurement device is a fixed piece of apparatus and the
-   state is not its input parameter. The $E_i$ are chosen once; whatever
-   arrives at the detector has to come out with a valid probability
-   distribution.
+   Because the apparatus is fixed before the state arrives. The $E_i$ are
+   chosen once, and whatever reaches the detector has to come out with a
+   valid probability distribution.
 
-   The mathematical consequence of dropping the quantifier is severe. With
+   Without the "for every $\rho$", the condition is far too weak. With
    $A\equiv\sum_iE_i$, demanding $\mathrm{Tr}(A\rho_0)=1$ for a single
    $\rho_0$ is *one scalar equation* on a matrix with $d^2$ real degrees of
    freedom, and it is satisfied by a huge family of wrong answers. Take
    $A=I+X$ and $\rho_0=|0\rangle\langle0|$:
 
    $$
-   \mathrm{Tr}\big((I+X)|0\rangle\langle0|\big)=1+\langle0|X|0\rangle=1+0=1,
+   \begin{aligned}
+   \mathrm{Tr}\big((I+X)|0\rangle\langle0|\big)&=1+\langle0|X|0\rangle\\
+   &=1+0=1,
+   \end{aligned}
    $$
 
    which passes. Now hand the same device $|{+}\rangle$:
 
    $$
-   \mathrm{Tr}\big((I+X)|{+}\rangle\langle{+}|\big)=1+\langle{+}|X|{+}\rangle=1+1=2.
+   \begin{aligned}
+   \mathrm{Tr}\big((I+X)|{+}\rangle\langle{+}|\big)&=1+\langle{+}|X|{+}\rangle\\
+   &=1+1=2.
+   \end{aligned}
    $$
 
-   The outcome probabilities sum to two. Nothing was wrong with the
-   algebra; the calibration was simply done against one state and the
-   device was then used on another.
+   The outcome probabilities sum to two. The algebra was fine; the device
+   was calibrated against one state and then used on another.
 
-   Quantifying over every $\rho$ is what promotes that one equation to the
-   $d^2$ equations $A=I$, and the lesson's proof is exactly that
-   promotion: test on the spanning set $\rho=|j\rangle\langle k|$ and read
-   off $A_{kj}=\delta_{jk}$ entry by entry. Note that "every density
+   Quantifying over every $\rho$ turns that one equation into the $d^2$
+   equations $A=I$, as in the proof above: test on the spanning set
+   $\rho=|j\rangle\langle k|$ and read off $A_{kj}=\delta_{jk}$ entry by
+   entry. Note that "every density
    matrix" already suffices even though the argument uses non-positive
    basis matrices, because density matrices span the whole space of
    Hermitian operators and $A$ is determined by linearity from any
    spanning set.
 
-   The physical reasons the quantifier is not paranoia are worth listing,
-   since a reader can reasonably ask who would ever feed the device an
-   unexpected state. A drifting source prepares something slightly off
-   target. A channel between preparation and detector alters what arrives.
-   And most sharply: if the measured qubit is entangled with anything at
-   all, its reduced state is not the one you prepared and can be any state
-   in the ball. A completeness relation that holds only on one state is a
-   device that reports nonsense the first time it is used inside a larger
-   experiment.
+   Who would feed the device an unexpected state? A drifting source
+   prepares something slightly off target, and a channel between
+   preparation and detector alters what arrives. Above all, if the measured
+   qubit is entangled with anything, its reduced state is a mixed state
+   that can lie anywhere inside the Bloch ball. A device whose outcome
+   probabilities sum to one on only one state reports nonsense the first
+   time it is used inside a larger experiment.
 
    </details>
 
@@ -727,27 +715,25 @@ choice is a common *default*, not a fact forced by the POVM itself.
    every state: it exists on paper and never fires.
 
    What remains is two rank-1 orthogonal projectors summing to $I$, which
-   is the definition of a projective measurement. Its behaviour matches the
+   is the definition of a projective measurement. Its behavior matches the
    general formulas at $s=0$ on every count: $P(\text{correct})=1-s=1$ and
    $P(\text{inconclusive})=s=0$, so the measurement identifies the state
    with certainty and never hedges.
 
-   Three other results in this course agree at the same point, which is
-   the check worth doing. The Helstrom minimum error
+   Three other results agree at $s=0$. The Helstrom minimum error
    $\tfrac12(1-\sin\theta)$ is zero at $\theta=90°$. The trace distance
    between two orthogonal pure states is $\sqrt{1-s^2}=1$, its maximum, so
    the optimal single-shot success probability $\tfrac12(1+D)$ is $1$. And
-   the impossibility argument in the lesson, that unambiguous projective
+   the impossibility argument above, that unambiguous projective
    discrimination requires $\langle\psi_2^\perp|\psi_1^\perp\rangle=0$,
-   holds precisely at $\theta=90°$, which is this case.
+   holds at $\theta=90°$, which is this case.
 
-   The useful way to read all of that: the POVM is not a different
-   *kind* of thing from a projective measurement, it is a one-parameter
-   family that contains projective measurement as its $s=0$ member. The
-   third outcome's weight $\mathrm{Tr}(E_?)=2s/(1+s)$ grows from zero
-   exactly as the two states start to overlap. Non-orthogonality is what
-   creates the need for "I cannot tell", and the amount of it is set by
-   how much overlap there is.
+   So the POVM isn't a different *kind* of thing from a projective
+   measurement. It is a one-parameter family that contains projective
+   measurement as its $s=0$ member. The third outcome's weight
+   $\mathrm{Tr}(E_?)=2s/(1+s)$ grows from zero as the two states start to
+   overlap. Non-orthogonality is what creates the need for "I cannot tell",
+   and the overlap sets how much weight that outcome has.
 
    </details>
 
@@ -758,8 +744,8 @@ choice is a common *default*, not a fact forced by the POVM itself.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Yes, valid, and both conditions have to be checked because the second
-   one is not implied by the first.
+   Yes. Check both conditions, because completeness doesn't imply
+   positivity.
 
    **Completeness.** $E_1+E_2=E_1+(I-E_1)=I$. This holds by construction
    and is the easy half; defining the last effect as "whatever is left"
@@ -768,24 +754,25 @@ choice is a common *default*, not a fact forced by the POVM itself.
    **Positivity.** In the computational basis,
 
    $$
-   E_1=\begin{pmatrix}0.7&0\\0&0\end{pmatrix},\qquad
-   E_2=I-E_1=\begin{pmatrix}0.3&0\\0&1\end{pmatrix}.
+   \begin{aligned}
+   E_1&=\begin{pmatrix}0.7&0\\0&0\end{pmatrix},\\
+   E_2&=I-E_1=\begin{pmatrix}0.3&0\\0&1\end{pmatrix}.
+   \end{aligned}
    $$
 
    Both are diagonal, so their eigenvalues are their diagonal entries:
    $\{0.7,0\}$ and $\{0.3,1\}$. All are non-negative, so
    $E_1,E_2\geq0$ and the POVM is valid.
 
-   The reason this is a real check and not a formality is that
-   completeness alone guarantees nothing about the leftover. Replace the
-   coefficient $0.7$ with $1.3$ and completeness still holds by
-   construction, but $E_2=\mathrm{diag}(-0.3,1)$ has a negative eigenvalue,
-   so $\mathrm{Tr}(E_2\rho)<0$ for $\rho=|0\rangle\langle0|$: a negative
-   probability. That is exactly the failure mode positivity exists to
-   exclude, and it is invisible if you only sum the effects.
+   Positivity is a separate check, since completeness says nothing about
+   the leftover. Replace the coefficient $0.7$ with $1.3$ and completeness
+   still holds by construction, but $E_2=\mathrm{diag}(-0.3,1)$ has a
+   negative eigenvalue, so $\mathrm{Tr}(E_2\rho)<0$ for
+   $\rho=|0\rangle\langle0|$: a negative probability. Positivity exists to
+   rule this out, and summing the effects won't show it.
 
-   It is worth naming what this POVM *is*, since it is a clean example of
-   something projective measurement cannot express. $E_1^2=0.49|0\rangle\langle0|\neq E_1$,
+   This POVM does something no projective measurement can.
+   $E_1^2=0.49|0\rangle\langle0|\neq E_1$,
    so $E_1$ is not a projector and this is not a projective measurement in
    disguise. It models a detector that fires on $|0\rangle$ only $70\%$ of
    the time and never on $|1\rangle$: outcome $1$ means "definitely was
@@ -793,7 +780,7 @@ choice is a common *default*, not a fact forced by the POVM itself.
    probability $0.3$ on $|0\rangle$ and $1$ on $|1\rangle$. Explicitly,
    $P(1)=0.7\rho_{00}$ and $P(2)=1-0.7\rho_{00}$. An inefficient detector
    is a POVM, not a projective measurement with noise bolted on, which is
-   one of the main practical reasons the formalism is needed at all.
+   one of the main practical reasons the formalism is needed.
 
    </details>
 
@@ -812,15 +799,8 @@ choice is a common *default*, not a fact forced by the POVM itself.
    $K^\dagger W^\dagger WK=K^\dagger K$, while sending the post-measurement
    state $\mathcal I_i(\rho)$ to $W_i\mathcal I_i(\rho)W_i^\dagger$.
 
-   So the difference is real and simply not recorded in the number the
-   detector prints. The lesson's rank-1 case is the extreme version: with
-   $E=|v\rangle\langle v|$, every $K=|w\rangle\langle v|$ reproduces the
-   same $E$ while leaving the system deterministically in $|w\rangle$, so
-   two devices with identical statistics can be leaving the qubit in
-   orthogonal states.
-
-   The constructive half is the part to act on. The only way to tell them
-   apart is to *use* the post-measurement state: measure again in a basis
+   The only way to tell them apart is to *use* the post-measurement
+   state: measure again in a basis
    sensitive to $W_i$, or run the output through more circuit and look at
    what comes out. Process tomography on the instrument does exactly this,
    and it is strictly more work than tomography on the POVM, because it has
@@ -836,30 +816,16 @@ choice is a common *default*, not a fact forced by the POVM itself.
   positive semi-definite operators summing to the identity; $E_i$ need
   not be orthogonal, and there can be more outcomes than the Hilbert
   space's dimension.
-- $\sum_iE_i=I$ is not a convention. It is the exact condition forced
-  by requiring $\text{Tr}(E_i\rho)$ to be a valid probability
-  distribution for every physical state, proved the same way Quantum
-  Channels: Kraus and Choi proved trace-preservation on the Choi matrix.
+- $\sum_iE_i=I$ is forced by requiring $\text{Tr}(E_i\rho)$ to be a
+  valid probability distribution for every physical state, proved the same
+  way [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi) proved
+  trace-preservation on the Choi matrix.
 - **Naimark's theorem**: every POVM is a projective measurement on a
-  larger (system + ancilla) space, constructively proved and verified
-  numerically here for a real 3-outcome qubit POVM using only a single
-  qubit ancilla.
-- The worked unambiguous-discrimination example showed a POVM achieving
-  something a projective measurement provably cannot do at all for
-  non-orthogonal states: zero misidentification probability.
+  larger (system + ancilla) space. The proof is constructive, and for the
+  3-outcome qubit POVM here a single qubit ancilla is enough.
+- For non-orthogonal states a POVM can name either state with zero
+  misidentification probability, which a projective measurement provably
+  cannot do.
 - A **quantum instrument** (Kraus operators per outcome) is strictly
   more information than the POVM it induces; the POVM is the marginal
   that keeps outcome statistics and forgets the post-measurement state.
-
-## Enlarging the System, in General
-
-<NextDiscovery>
-  [Stinespring Dilation and Channel Purification](/lessons/quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification)
-  asks this lesson's "enlarge, then restrict" question about an entire
-  *channel* rather than a measurement: every CPTP map is a unitary on a
-  larger system followed by discarding part of it. The two dilations are
-  the same construction applied to two different objects, and the
-  isometry-extension step is line-for-line the one proved here. For the
-  Helstrom minimum-error bound used above as a point of comparison, see
-  [Trace Distance and Fidelity](/lessons/quantum-mastery/quantum-information-theory/trace-distance-and-fidelity).
-</NextDiscovery>

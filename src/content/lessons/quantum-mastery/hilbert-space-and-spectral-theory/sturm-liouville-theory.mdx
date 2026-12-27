@@ -1,8 +1,9 @@
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
-import { PotentialDiagram } from "@/components/visualizations/PotentialDiagram";
+import { BoundEigenfunctions, WellAndHydrogenLevels } from "@/components/visualizations/lazy";
 import { createGrid } from "@/lib/quantum/wavefunction";
 import { infiniteSquareWellEigenstate } from "@/lib/quantum/potentials";
+import { TheoremNote } from "@/components/mdx/TheoremBox";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory"
@@ -12,28 +13,28 @@ export const slHalfWidth = 1;
 export const slGrid = createGrid(2048, 4 / 2048);
 export const slStates = [1, 2, 3].map((n) => infiniteSquareWellEigenstate(slGrid, n, slHalfWidth));
 export const slOverlaps = [
-  { label: "\u27e8\u03c8\u2081|\u03c8\u2082\u27e9", value: slStates[0].innerProduct(slStates[1]).magnitude() },
-  { label: "\u27e8\u03c8\u2081|\u03c8\u2083\u27e9", value: slStates[0].innerProduct(slStates[2]).magnitude() },
-  { label: "\u27e8\u03c8\u2082|\u03c8\u2083\u27e9", value: slStates[1].innerProduct(slStates[2]).magnitude() },
-];
+  [0, 1],
+  [0, 2],
+  [1, 2],
+].map(([m, n]) => slStates[m].innerProduct(slStates[n]).magnitude());
 export const slNorms = slStates.map((state) => state.innerProduct(state).magnitude());
-export const slLargestOverlap = Math.max(...slOverlaps.map((entry) => entry.value));
+export const slLargestOverlap = Math.max(...slOverlaps);
 
-export const slWellGrid = Array(240).fill(0).map((_, i) => -3 + (i / 239) * 6);
-export const slWellPotential = slWellGrid.map((x) => (Math.abs(x) <= 1 ? 0 : 8));
-
-export const slHydrogenGrid = Array(240).fill(0).map((_, i) => 0.15 + (i / 239) * 9.85);
-export const slHydrogenPotential = slHydrogenGrid.map((r) => -2 / r);
+export function scientific(value) {
+  const [mantissa, exponent] = value.toExponential(1).split("e");
+  const raised = [...exponent].map((c) => (c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c] ?? "")).join("");
+  return `${mantissa}\u00a0×\u00a010${raised}`;
+}
 
 export const lessonMeta = {
   title: "Sturm-Liouville Theory",
   description:
-    "The general eigenvalue-problem theorem hiding behind every solvable potential taught so far: real eigenvalues, orthogonal eigenfunctions, and a complete eigenbasis, proved once from a single boundary-term identity, then tested against two problems that look nothing alike, the infinite well and the hydrogen radial equation.",
+    "One theorem behind the real energies and orthogonal states of the potentials you've solved.",
   course: "hilbert-space-and-spectral-theory",
   module: "sturm-liouville-theory",
   order: 5,
   difficulty: "master",
-  estimatedMinutes: 32,
+  estimatedMinutes: 35,
   prerequisites: [
     "quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness",
     "quantum-mechanics/the-hydrogen-atom/the-radial-equation",
@@ -46,46 +47,36 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mechanics/the-hydrogen-atom/the-radial-equation",
-      note: "The radial equation's u(0)=0 boundary condition and its 1D-Schrödinger-equation-shaped ODE are exactly the Sturm-Liouville data this lesson identifies explicitly (p=1, q=V_eff(r), w=1), rather than left as 'it happens to look like the infinite well's equation.'",
+      note: "The radial equation's u(0)=0 boundary condition and its equation, shaped like the 1D Schrödinger equation, are Sturm-Liouville data: p = 1, q equal to twice the effective potential, w = 1 and λ = 2E.",
     },
   ],
 };
 
-<LessonHook eyebrow="One proof, four lessons">
-  Every eigenvalue problem this platform has solved proved real energies
-  and orthogonal eigenfunctions by redoing what is very nearly the same
-  integration by parts. Prove the general theorem once, and every solved
-  potential inherits it for free.
+<LessonHook>
+  The Infinite Square Well, the Finite Square Well, the Harmonic Oscillator
+  and the Radial Equation all gave real energies and orthogonal
+  eigenfunctions. Those facts were assumed, checked numerically or borrowed
+  from the theorem for Hermitian matrices, and never proved for the
+  differential operator itself.
 </LessonHook>
 
-## One Theorem Behind Every Solved Potential
+## What is Sturm-Liouville theory?
 
-The Infinite Square Well, the Finite Square Well, the Harmonic Oscillator,
-and the Radial Equation all produced eigenvalue problems that were proved,
-separately, in each lesson, to have real energies and orthogonal
-eigenfunctions, each proof redoing what is very nearly the same
-integration by parts. **<Term id="sturm-liouville-theory">Sturm-Liouville theory</Term>** is the observation that all four proofs
-are literally the same argument, applied to the same general class of
-differential operator, differing only in three functions ($p,q,w$) and a
-boundary condition. Prove the general theorem once, and every solved
-potential in this platform's entire curriculum inherits it for free.
+**<Term id="sturm-liouville-theory">Sturm-Liouville theory</Term>** proves that energies are real and
+eigenfunctions orthogonal with one integration by parts that covers all of
+those systems. Their operators belong to the same general
+class of differential operator and differ only in three functions
+($p,q,w$) and a boundary condition. Once a potential is written in this
+form with the right $p,q,w$, it inherits orthogonality and reality, though
+singular endpoints need an extra hypothesis spelled out below.
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/7/72/Photo_of_Joseph_Liouville_1868.jpg"
-  alt="Joseph Liouville, photographed in 1868"
-  caption="Liouville, together with Jacques Charles François Sturm, developed the general eigenvalue-problem theory this lesson proves once, from a single boundary-term identity, and then shows the infinite square well and the hydrogen radial equation both instantiate as special cases."
-  credit="Marie Liouville / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Photo_of_Joseph_Liouville_1868.jpg"
-  license="Public domain"
-/>
-
-## Every 1D Schrodinger Equation in One Form
+## The Schrödinger equation as a Sturm-Liouville problem
 
 Every 1D time-independent Schrödinger equation, $-\frac{\hbar^2}{2m}
 \psi''+V(x)\psi=E\psi$, is already a special case (with $p=\hbar^2/2m$
-constant, $q=V(x)$, $w=1$) of a more general-looking eigenvalue equation
-that also happens to cover the hydrogen radial equation and dozens of
-other classical eigenvalue problems (Legendre's equation, Bessel's
+constant, $q=V(x)$, $w=1$) of a general eigenvalue equation that also
+covers the hydrogen radial equation and dozens of other classical
+eigenvalue problems (Legendre's equation, Bessel's
 equation) with different, position-dependent $p,q,w$. The
 **Sturm-Liouville operator** is the common template; Hermitian
 Operators' finite-dimensional "if $A=A^\dagger$ then real eigenvalues,
@@ -93,11 +84,11 @@ orthogonal eigenvectors" theorem is the same statement, applied here to
 an *infinite*-dimensional operator built from derivatives instead of a
 matrix.
 
-## Lagrange's Identity, and What Follows From It
+## Lagrange's identity, orthogonality and real eigenvalues
 
 ### The Sturm-Liouville form
 
-A **regular Sturm-Liouville problem** on $[a,b]$ is the eigenvalue
+A **Sturm-Liouville problem** on $[a,b]$ is the eigenvalue
 equation
 
 $$
@@ -110,9 +101,11 @@ vanish, most commonly Dirichlet ($y=0$), Neumann ($y'=0$), a mixed
 Robin condition, or (for a *singular* endpoint, where $p$ or $w$
 vanishes or the interval is unbounded) simply requiring $y$ stay finite
 or square-integrable there, the domain-choice question Hilbert
-Spaces and Self-Adjointness raised in full generality.
+Spaces and Self-Adjointness raised in full generality. The problem is
+called **regular** when the interval is finite and $p,w$ stay positive at
+both endpoints too; otherwise it is **singular**.
 
-### Lagrange's identity, derived
+### Deriving Lagrange's identity
 
 Let $y_1,y_2$ both solve the equation, with eigenvalues $\lambda_1,
 \lambda_2$: $(py_1')'-qy_1=-\lambda_1wy_1$ and $(py_2')'-qy_2=
@@ -138,7 +131,7 @@ $$
 \Big[p(y_2y_1'-y_1y_2')\Big]_a^b = (\lambda_2-\lambda_1)\int_a^bw\,y_1y_2\,dx
 $$
 
-### Orthogonality, derived
+### Orthogonality
 
 If the boundary conditions make the left side vanish (Dirichlet or
 Neumann individually kill each term at each endpoint; a singular
@@ -157,7 +150,7 @@ of Hermitian Operators' finite-dimensional orthogonality theorem, proved
 by the same "compute the same bracket two ways, subtract"
 strategy, now with a boundary term instead of a discrete difference.
 
-### Reality of eigenvalues, derived the same way
+### Real eigenvalues
 
 Apply the identical calculation to $y$ and its own complex conjugate
 $y^*$ (both solve the same real-coefficient equation if $y$ does, with
@@ -176,17 +169,20 @@ the same equation" needs $p,q,w$ real, and the step "the same boundary
 conditions kill the left side" needs the *boundary conditions* to be real
 as well. A Robin condition $y'(a)=\alpha y(a)$ with complex $\alpha$ is
 not satisfied by $y^*$, the boundary term does not vanish, and the
-operator is not self-adjoint. Real coefficients and real boundary data
-are doing work here, not decoration.
+operator is not self-adjoint. So both the coefficients and the boundary
+data have to be real.
 
-Stating both results together, with everything they assume:
+Here are both results together, with everything they assume:
 
-<TheoremBox title="Regular Sturm-Liouville theorem" provenance="derived">
+<TheoremBox title="Regular Sturm-Liouville theorem" provenance="partly">
+<TheoremNote>
 
 **Hypotheses.** A *finite* interval $[a,b]$; $p\in C^1$ and $q,w$
 continuous and real; $p(x)>0$ and $w(x)>0$ on all of $[a,b]$, endpoints
 included; real separated boundary conditions (Dirichlet, Neumann, or Robin
 with real coefficients) at each end.
+
+</TheoremNote>
 
 **Conclusions.** The eigenvalues are real, simple, and form an increasing
 sequence $\lambda_1<\lambda_2<\cdots\to+\infty$ with no finite
@@ -195,39 +191,43 @@ in the weighted inner product $\int_a^b w\,y_my_n\,dx$, and together they
 form a complete orthogonal basis of $L^2([a,b],w\,dx)$. The spectrum is
 **purely discrete**.
 
-Orthogonality and reality are derived above; completeness is cited below.
+<TheoremNote>
+
+Derived on this page: the eigenvalues are real, and eigenfunctions of
+distinct eigenvalues are orthogonal. Cited: everything else.
+
+</TheoremNote>
+</TheoremBox>
+
 Standard reference: Coddington–Levinson, *Theory of Ordinary Differential
 Equations*, ch. 7–8.
-
-</TheoremBox>
 
 ### Completeness (cited)
 
 That the eigenfunctions additionally form a *complete* basis (every
 sufficiently nice function on $[a,b]$ expands in them, the direct
 generalization of "a Hermitian matrix's eigenvectors span the whole
-space") is the **Sturm-Liouville expansion theorem**, a substantially
-harder result requiring substantial functional-analytic machinery (compact
-resolvent operators, building on Green's Functions and Resolvents'
-$(E-H)^{-1}$); **cited here, not proved**, the same way the general
-spectral theorem was cited two lessons ago. What's been fully derived
-above (orthogonality, reality) is already everything Hermitian Operators
-proved for matrices; completeness is the one truly new ingredient,
-and it's the infinite-dimensional analogue of the same existence
-statement the finite-dimensional spectral theorem also had to assume
-rather than construct from scratch.
+space") is the **Sturm-Liouville expansion theorem**, a much harder result
+that needs functional-analytic machinery (compact resolvent operators,
+building on Green's Functions and Resolvents' $(E-H)^{-1}$). It is **cited
+here, not proved**, the same way the general spectral theorem was cited in
+[The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators). Orthogonality and reality
+already match everything Hermitian Operators proved for matrices.
+Completeness is the one new ingredient, the infinite-dimensional analogue
+of the existence statement that the finite-dimensional spectral theorem
+also had to assume.
 
-### Two "different" problems, one Sturm-Liouville problem
+### The infinite well and the hydrogen radial equation
 
 <PredictBeforeReveal
-  question="The orthogonality and reality proofs above never used q(x) at all, only p, w, and the vanishing boundary term. Given that, do you expect the infinite well's flat q=0 and hydrogen's singular Coulomb-plus-centrifugal q(r) to both inherit those two conclusions, orthogonality and reality?"
+  question="The infinite well has a flat $q = 0$. Hydrogen's radial equation has a singular Coulomb-plus-centrifugal $q(r)$. Do both have real eigenvalues and orthogonal eigenfunctions by the proofs above?"
   options={[
-    { label: "No, because hydrogen's q(r) blows up at the origin, so the proofs need redoing", value: "no" },
-    { label: "Yes, since q never entered the orthogonality/reality argument", value: "yes" },
-    { label: "Only for l=0, where the centrifugal term vanishes", value: "l0-only" },
+    { label: "No, hydrogen's $q(r)$ blows up at the origin", value: "no" },
+    { label: "Yes, both of them", value: "yes" },
+    { label: "Only for hydrogen's $l = 0$ states", value: "l0-only" },
   ]}
   correctValue="yes"
-  explanation="Lagrange's identity only needs the boundary term [p(y₂y₁′−y₁y₂′)] to vanish at each endpoint, which is a fact about p and the boundary condition, not about q. The table below shows p=w=1 and a vanishing boundary term hold for both problems despite wildly different q(x), so both inherit orthogonality and reality for free, for every l. Note the question asks only about those two conclusions: the boxed theorem's other conclusions, completeness and a purely discrete spectrum, are exactly the ones hydrogen goes on to violate, as the section after the table works out."
+  explanation="Lagrange's identity only needs the boundary term [$p(y_2y_1'-y_1y_2')$] to vanish at each endpoint, which is a fact about $p$ and the boundary condition, not about $q$. The table below shows $p = w = 1$ and a vanishing boundary term hold for both problems despite wildly different $q(x)$, so both inherit orthogonality and reality for free, for every $l$. Note the question asks only about those two conclusions: the boxed theorem's other conclusions, completeness and a purely discrete spectrum, are exactly the ones hydrogen goes on to violate, as the section after the table works out."
 />
 
 **The infinite square well** ($-a<x<a$, $\hbar=m=1$): $-y''=\lambda y$
@@ -258,22 +258,12 @@ end).
 
 Same $p$, same $w$, same eigenvalue convention: only $q(x)$ (whether
 the potential is a flat zero or a Coulomb-plus-centrifugal well) and the
-interval differ. Visually, the two potentials that go into
-$q$ look nothing alike:
+interval differ. The eigenfunctions look different too, though both sets
+vanish where the boundary conditions ask:
 
-<PotentialDiagram
-  xValues={slWellGrid}
-  potential={slWellPotential}
-  ariaLabel="The infinite well's Sturm-Liouville potential contribution: flat zero inside, a tall wall outside"
-/>
+<BoundEigenfunctions />
 
-<PotentialDiagram
-  xValues={slHydrogenGrid}
-  potential={slHydrogenPotential}
-  ariaLabel="The hydrogen radial equation's (l=0) Sturm-Liouville potential contribution: an unbounded Coulomb attraction near the origin, rising toward zero at large r"
-/>
-
-yet both inherit orthogonality and reality from the two proofs above,
+Both sets inherit orthogonality and reality from the two proofs above,
 neither of which touched $q$. The finite well and the harmonic oscillator
 fit the same template ($p=1,w=1$ for both; $q(x)$ a finite-well shape or
 $m^2\omega^2x^2$, the same $q$ Practice Question 1 asks for), with
@@ -281,10 +271,10 @@ matching and decay conditions playing the
 role of the boundary condition on the whole line: a domain choice, again,
 of the kind Hilbert Spaces and Self-Adjointness made precise.
 
-### Where the regular theorem stops, and hydrogen is the example
+### Are the hydrogen bound states a complete basis?
 
 Orthogonality and reality carry over to the singular problems unchanged.
-**Completeness does not**, and the difference is not a technicality.
+**Completeness need not.**
 
 The regular theorem concluded a purely discrete spectrum. Hydrogen
 violates that conclusion. The radial problem on $(0,\infty)$ is singular
@@ -296,70 +286,67 @@ The bound states are orthogonal but *not complete*. No expansion in
 $\{u_n\}$ alone can represent a free electron. Completeness returns only
 when the scattering states are included, and the statement that then holds
 is the spectral theorem's $\int\lambda\,dE(\lambda)$ with both a staircase
-and a continuous part: the mixed spectrum sketched two lessons ago,
-appearing here in the course's own worked example.
+and a continuous part: the mixed spectrum sketched in [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators).
+
+<WellAndHydrogenLevels />
 
 Two further conclusions of the regular theorem also lapse. The
 eigenvalues accumulate at $E=0$ instead of marching to $+\infty$, and
 "increasing sequence with no finite accumulation point" fails with them.
-The reliable summary is that what this lesson *proves* (orthogonality,
-reality) is robust under singularity, while what it *cites* (completeness
-of a discrete eigenbasis) is precisely what needs the finite interval and
-the non-vanishing $p,w$ at the endpoints.
+So the two *proved* results (orthogonality and reality) survive a singular
+endpoint, while the *cited* one (completeness of a discrete eigenbasis) is
+guaranteed only with the finite interval and the non-vanishing $p,w$ at the
+endpoints. Without them a problem may keep
+it, as the harmonic oscillator does, or lose it, as hydrogen does.
 
-## Why Orthogonality Never Needed Rechecking
+## Why solvable potentials share orthogonality
 
-Every "prove the eigenfunctions are orthogonal" step scattered across
-this platform's curriculum (the infinite well's $\sin$ functions, the
-harmonic oscillator's Hermite functions, hydrogen's radial functions)
-was never a series of independent lucky facts about each specific
-potential. They're all forced by the *same* general mechanism: a
-self-adjoint boundary-value structure that makes one boundary term
-vanish, at which point orthogonality and reality follow from pure
-algebra, regardless of how complicated $q(x)$ (the potential) itself
-is. This is why an eigenvalue-problem-solving strategy that
-worked for the harmonic oscillator was always a safe bet to try again on
-hydrogen: not optimism, a theorem.
+The orthogonality met across the Quantum Mechanics courses (the infinite well's
+$\sin$ functions, the harmonic oscillator's Hermite functions, hydrogen's
+radial functions at fixed $l$) is not a separate fact about each potential.
+It all comes from the *same* mechanism: a self-adjoint boundary-value
+structure makes one boundary term vanish, and orthogonality and reality
+then follow by algebra, however complicated $q(x)$ (the potential) is. That
+is why a method that worked for the harmonic oscillator was safe to try
+again on hydrogen: there was a theorem behind it.
 
-## The Infinite Well, Read as Sturm-Liouville
+## Numerical check: orthogonality in the infinite well
 
-**Verify the infinite well's eigenfunctions are orthogonal,
-using this platform's own `infiniteSquareWellEigenstate` engine
-function, independent of the general proof above.**
+As a check that doesn't use the proof, take $a=1$, sample
+$\psi_1,\psi_2,\psi_3$ on a {slGrid.n}-point grid and sum their pairwise
+products. The cross-overlaps $\langle\psi_1|\psi_2\rangle$,
+$\langle\psi_1|\psi_3\rangle$ and $\langle\psi_2|\psi_3\rangle$ come out at{" "}
+{slOverlaps.map(scientific).join(", ")} in size, with norms{" "}
+{slNorms.map((norm) => norm.toFixed(6)).join(", ")}. The largest
+cross-overlap is {scientific(slLargestOverlap)}: roundoff around zero, not
+a small nonzero answer.
 
-For $a=1$, computing $\psi_1,\psi_2,\psi_3$ via
-`infiniteSquareWellEigenstate` on a {slGrid.n}-point grid and taking
-their pairwise `innerProduct`s at module scope, the three cross-overlaps
-come out at {slOverlaps.map((entry) => entry.label + " = " + entry.value.toExponential(2)).join(",  ")},
-with norms {slNorms.map((norm) => norm.toFixed(6)).join(", ")}. The
-largest cross-overlap is {slLargestOverlap.toExponential(2)}: roundoff
-around zero, not a small nonzero answer.
+That matches the Sturm-Liouville orthogonality prediction
+$\int_{-a}^aw(x)\psi_m\psi_n\,dx=0$ for $m\ne n$ (here $w=1$), with no
+boundary-term algebra involved.
 
-That is the Sturm-Liouville orthogonality prediction
-$\int_{-a}^aw(x)\psi_m\psi_n\,dx=0$ for $m\ne n$ (here $w=1$), reached by
-summing over grid points rather than by the boundary-term algebra above.
-Two routes, no shared step, same answer.
+## Common mistakes
 
-## Assuming Regularity on a Singular Interval
-
-<Callout type="warning">
+<Callout type="mistake">
 **Assuming the weight $w(x)$ is always $1$.** It's $1$ for every example
-in this lesson (and every potential this platform's core curriculum
-solves), but other Sturm-Liouville problems (Legendre's
-equation, Bessel's equation, both outside this course's scope) have
+in this lesson (and every potential the Quantum Mechanics courses
+solve), but other Sturm-Liouville problems (Bessel's equation on an
+interval, where $w(x)=x$, outside this course's scope) have
 nontrivial $w(x)\ne1$, and the orthogonality statement is with respect
 to *that* weight: $\int w\,y_my_n\,dx=0$, not $\int y_my_n\,dx=0$.
+(Legendre's equation, by contrast, has $w=1$ and carries its
+position-dependence in $p(x)=1-x^2$.)
 </Callout>
 
-<Callout type="note">
+<Callout type="mistake">
 **Thinking the hydrogen radial equation "happens to look similar" to
 the infinite well's equation, coincidentally.** The table above shows
-it's not a resemblance: both are literally the same Sturm-Liouville
-operator template with $p=w=1$, differing only in $q(x)$ and the
-boundary conditions their respective domains force.
+that both are the same Sturm-Liouville operator template with $p=w=1$,
+differing only in $q(x)$ and in the boundary conditions their domains
+force.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Write out $p,q,w$ explicitly for the quantum harmonic oscillator's
    equation $-y''+m^2\omega^2x^2y=2mEy$ ($\hbar=1$, with the mass $m$
@@ -372,20 +359,25 @@ boundary conditions their respective domains force.
    $(py')'$, so the first move is to multiply through by $-1$:
 
    $$
+   \begin{gathered}
    -y''+m^2\omega^2x^2y-2mEy=0
-   \quad\Longrightarrow\quad
+   \quad\Longrightarrow\\
    (1\cdot y')'-\big(m^2\omega^2x^2\big)y+(2mE)(1)\,y=0 .
+   \end{gathered}
    $$
 
    Reading off: $p(x)=1$, $q(x)=m^2\omega^2x^2$, $w(x)=1$, and
    $\lambda=2mE$.
 
-   Check it on the ground state rather than trusting the rearrangement.
+   Check it on the ground state.
    With $\hbar=1$ the ground state is $y_0\propto e^{-m\omega x^2/2}$, so
    $y_0''=\big(-m\omega+m^2\omega^2x^2\big)y_0$ and
 
    $$
-   -y_0''+m^2\omega^2x^2y_0=m\omega\,y_0=2m\left(\frac{\omega}{2}\right)y_0=2mE_0\,y_0,
+   \begin{aligned}
+   -y_0''+m^2\omega^2x^2y_0&=m\omega\,y_0\\
+   &=2m\left(\frac{\omega}{2}\right)y_0=2mE_0\,y_0,
+   \end{aligned}
    $$
 
    using $E_0=\omega/2$. The mass survives on both sides. Numerically, at
@@ -397,27 +389,15 @@ boundary conditions their respective domains force.
    increasing, evenly spaced, with no finite accumulation point, which is
    what a discrete Sturm-Liouville spectrum is supposed to look like.
 
-   One honesty note about which theorem applies. This problem has
+   Which theorem applies? This problem has
    $p=w=1>0$, but it lives on all of $\mathbb R$, so the interval is
    unbounded and the boxed *regular* theorem does not cover it. It is a
    singular problem. Orthogonality and reality still carry over, because
    those two proofs only need the boundary term to vanish and Gaussian
    decay secures that at both ends. Discreteness and completeness do hold
    here as well, but they hold as facts about this operator, not as
-   consequences of the regular theorem, exactly the distinction hydrogen
-   is used to make later in the lesson.
-
-   The wrong turn is reporting $\lambda=2E$, importing the convention
-   from the well and hydrogen. Both of those were stated with
-   $\hbar=m=1$, so their mass was already gone; here it was deliberately
-   kept, and $q=m^2\omega^2x^2$ is itself the signal that $m$ has not
-   been set to one. The second wrong turn is skipping the multiplication
-   by $-1$ and reading off $p=-1$ from $-y''$. The tell is immediate:
-   $p>0$ is a hypothesis of every theorem in this lesson, so any answer
-   with $p=-1$ has broken the framework before it starts. Multiplying
-   through also flips $q$, and a student who flips $p$ but not $q$ ends up
-   with $q=-m^2\omega^2x^2$, an inverted oscillator with no bound states
-   at all.
+   consequences of the regular theorem, which is the distinction hydrogen
+   illustrates.
 
    </details>
 
@@ -436,50 +416,51 @@ boundary conditions their respective domains force.
    times a factor going to zero, so the whole term vanishes at that
    endpoint.
 
-   The regrouping is the entire content, and it is worth saying why the
-   obvious alternative argument fails. One would like to say "$p(a)=0$
+   The regrouping is needed. You might want to say "$p(a)=0$
    multiplied by something bounded is zero," but at a singular endpoint
    $y'$ is typically *not* bounded; that is most of what makes the
    endpoint singular. The quantity under control is the combination
    $py'$, which is why the identity has to be read with $p$ distributed
    onto the derivatives rather than left outside.
 
-   What goes wrong without the proviso is best seen in Legendre's
-   equation on $[-1,1]$, where $p(x)=1-x^2$ vanishes at both ends. Take
-   $y_1=P_0=1$, so $py_1'=0$, and for $y_2$ take the *second* solution
-   $Q_0(x)=\tfrac12\ln\frac{1+x}{1-x}$. Then $Q_0'=1/(1-x^2)$, so
+   Legendre's equation shows what goes wrong without the proviso. Take it
+   on $[-1,1]$, where $p(x)=1-x^2$ vanishes at both ends. Take
+   $y_1=P_1=x$, with $\lambda_1=2$, and for $y_2$ take the *second*
+   solution at $\lambda_2=0$, $Q_0(x)=\tfrac12\ln\frac{1+x}{1-x}$. Then
+   $Q_0'=1/(1-x^2)$, so
 
    $$
    p\,Q_0'=(1-x^2)\cdot\frac{1}{1-x^2}=1
    $$
 
    identically. The boundary term is
-   $y_2(py_1')-y_1(py_2')=Q_0\cdot0-1\cdot1=-1$, and it is $-1$ at every
-   $x$, not merely in the limit: evaluated at $x=0.9$, $0.999$ and
-   $0.999999$ it returns exactly $-1$ each time. Orthogonality fails
-   outright. The repair is the boundary condition "bounded at $\pm1$,"
+   $y_2(py_1')-y_1(py_2')=(1-x^2)\,Q_0(x)-x$. Its first piece dies at
+   both ends, but the second does not, so the term tends to $-1$ at $x=1$
+   and to $+1$ at $x=-1$, and the bracket $[\ldots]_{-1}^{1}$ equals $-2$.
+   Lagrange's identity then reads
+   $-2=(\lambda_2-\lambda_1)\int_{-1}^{1}x\,Q_0\,dx$, so the integral is
+   $1$, not $0$: two solutions with different eigenvalues that are not
+   orthogonal. The repair is the boundary condition "bounded at $\pm1$,"
    which excludes $Q_0$ because $Q_0$ diverges logarithmically there, and
    that is why the Legendre *polynomials* are the physically
    admissible solutions.
 
-   Notice what that example proves about the proviso's two halves.
+   The example also shows that bounding $py'$ is not enough.
    $pQ_0'$ is perfectly bounded, in fact constant, and the term still
-   does not vanish. Boundedness of $py'$ is not the hypothesis; its
-   *vanishing* is, and $Q_0$ fails the other half by being unbounded
-   itself. Both halves are load-bearing, and the seductive error is to
-   remember only the milder one.
+   does not vanish: the hypothesis is that $py'$ *vanishes*. $Q_0$ fails
+   that, and it fails the other half of the proviso too by being
+   unbounded.
 
-   There is a further case that connects straight back to Hilbert Spaces
-   and Self-Adjointness. Consider $(\sqrt x\,y')'+\lambda y=0$ on
+   One more case connects back to [Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness). Consider $(\sqrt x\,y')'+\lambda y=0$ on
    $(0,1)$, where $p(0)=0$. Setting $v=\sqrt x\,y'$ gives
    $v'=-\lambda y$, so $v$ tends to a finite limit $v_0$ and
-   $y\approx y(0)+2v_0\sqrt x$ near the origin: *both* local behaviours
+   $y\approx y(0)+2v_0\sqrt x$ near the origin: *both* local behaviors
    are bounded, and $py'\to v_0$ need not be zero. Here "require $y$
-   bounded" fails to single out a domain at all, and a genuine boundary
+   bounded" fails to single out a domain at all, and a boundary
    condition has to be imposed by hand. That is the limit-circle case,
    and it is the same deficiency-index question von Neumann's theorem
    answered for the half-line momentum operator, arriving now through a
-   weight function instead of a wall.
+   vanishing coefficient $p$ instead of a wall.
 
    </details>
 
@@ -490,13 +471,16 @@ boundary conditions their respective domains force.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   At exactly one step: the division. The derivation ends at
+   At the division. The derivation ends at
 
    $$
-   0=\Big[p(y^*y'-yy^{*\prime})\Big]_a^b=(\lambda^*-\lambda)\int_a^bw\,|y|^2dx,
+   \begin{aligned}
+   0&=\Big[p(y^*y'-yy^{*\prime})\Big]_a^b\\
+   &=(\lambda^*-\lambda)\int_a^bw\,|y|^2dx,
+   \end{aligned}
    $$
 
-   and concluding $\lambda^*=\lambda$ requires cancelling the integral,
+   and concluding $\lambda^*=\lambda$ requires canceling the integral,
    which is legal only if $\int_a^bw|y|^2dx\ne0$. With $w>0$ throughout
    and $y\not\equiv0$, the integrand is non-negative and strictly
    positive on a set of positive measure, so the integral is strictly
@@ -505,37 +489,27 @@ boundary conditions their respective domains force.
    exactly, and for such a $y$ the identity reads $(\lambda^*-\lambda)
    \cdot0=0$, which every complex $\lambda$ satisfies.
 
-   The failure mode is worth stating precisely, because it is not that
-   the derivation gives a wrong answer. It gives *no* answer. The
-   identity remains true and simply stops constraining $\lambda$. This is
-   not hypothetical either: indefinite-weight Sturm-Liouville problems
-   genuinely admit non-real eigenvalues, always in conjugate pairs, and
+   The derivation doesn't give a wrong answer here. It gives *no* answer:
+   the identity remains true and stops constraining $\lambda$. This
+   happens. Indefinite-weight Sturm-Liouville problems
+   admit non-real eigenvalues, always in conjugate pairs, and
    an eigenfunction attached to one of them must satisfy
    $\int w|y|^2dx=0$, since $\lambda^*\ne\lambda$ leaves no alternative.
-   The vanishing integral is not a loophole in the proof, it is the
-   signature of the eigenfunctions the proof was silently excluding.
+   So the vanishing integral is the signature of the eigenfunctions the
+   proof was excluding.
 
-   The wrong turn is answering that a negative $w$ makes the integral
-   negative and so breaks the cancellation. Dividing by a negative number
-   is perfectly legal; only $0$ is forbidden. If $w<0$ on *all* of
-   $(a,b)$ nothing breaks at all: substitute $\tilde w=-w>0$ and
-   $\tilde\lambda=-\lambda$ and you have an ordinary positive-weight
-   problem, so $\tilde\lambda$ is real and therefore so is $\lambda$. The
-   danger is an *indefinite* weight, one that changes sign inside the
-   interval, not a uniformly negative one. Reading the hypothesis as
-   "positive" when what it really controls is "of one sign" is the
-   specific slip to avoid.
+   A uniformly negative $w$ breaks nothing: replace $w$ by $-w$ and
+   $\lambda$ by $-\lambda$. The danger is a weight that changes sign.
 
-   A second wrong turn is assuming orthogonality is unaffected because
-   Lagrange's identity still holds. The identity does still give
+   With a sign-changing weight, Lagrange's identity still gives
    $\int w\,y_1y_2\,dx=0$ for distinct real eigenvalues, but $w$ no
-   longer defines an inner product, only an indefinite bilinear form, so
-   the ambient space is a Krein space rather than a Hilbert space. A
-   nonzero eigenfunction can then be orthogonal to itself, which no
-   Hilbert space permits, and it cannot be normalized. Positivity of $w$
-   is doing two jobs, keeping this one denominator away from zero and
-   making $\int w\,\bar y z\,dx$ an inner product in the first place, and
-   only the first of them is visible in the line where the proof breaks.
+   longer defines an inner product, only an indefinite sesquilinear form,
+   so the ambient space is a Krein space rather than a Hilbert space. That
+   is why the eigenfunctions above can be orthogonal to themselves, which
+   no Hilbert space permits, and cannot be normalized in it. Positivity of $w$
+   does two jobs: it keeps this one denominator away from zero, and it
+   makes $\int w\,\bar y z\,dx$ an inner product. Only the first shows up in
+   the line where the proof breaks.
 
    </details>
 
@@ -543,9 +517,10 @@ boundary conditions their respective domains force.
 
 ## Summary
 
-- A regular Sturm-Liouville problem is $(py')'-qy+\lambda wy=0$ with
+- A Sturm-Liouville problem is $(py')'-qy+\lambda wy=0$ with
   $p,w>0$ and boundary conditions making a specific boundary term
-  vanish.
+  vanish. It is regular when the interval is finite and $p,w>0$ at both
+  endpoints too.
 - Lagrange's identity, $[p(y_2y_1'-y_1y_2')]_a^b=(\lambda_2-\lambda_1)
   \int w y_1y_2\,dx$, derived directly from the product rule, gives both
   orthogonality (different eigenvalues) and reality (applying the same
@@ -556,18 +531,7 @@ boundary conditions their respective domains force.
   hydrogen's scattering continuum shows.
 - The infinite well ($q=0$) and the hydrogen radial equation
   ($q=2V_{\text{eff}}(r)$) are the *same* Sturm-Liouville problem with
-  different $q$ and boundary conditions, not two separately-lucky
-  solvable systems, verified independently on the well's eigenfunctions
-  to machine precision. What they share is orthogonality and reality;
-  completeness of a purely discrete basis belongs to the regular case
-  only.
-
-## Which Shortcuts Survive Being Made Precise
-
-<NextDiscovery>
-  The [capstone](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/capstone-what-rigor-buys-you)
-  closes this course by asking which of the earlier curriculum's informal
-  shortcuts turn out to be exactly right once made precise, which were
-  leaning on a hypothesis they never stated, and why the difference
-  matters.
-</NextDiscovery>
+  different $q$ and boundary conditions, with orthogonality checked
+  independently on the well's eigenfunctions to machine precision. What they share is orthogonality and reality;
+  a complete, purely discrete basis is guaranteed only in the regular case.
+  A singular one, such as the oscillator, may still have one.

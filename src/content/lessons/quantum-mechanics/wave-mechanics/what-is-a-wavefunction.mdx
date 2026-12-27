@@ -2,7 +2,8 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
-import { DiscretizationLimit } from "@/components/visualizations/DiscretizationLimit";
+import { DiscretizationLimit, TopHatDensities } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/what-is-a-wavefunction"
@@ -11,7 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "What Is a Wavefunction?",
   description:
-    "Extending the postulates from finite-dimensional qubits to continuous position, by taking the discrete basis you already know and letting the spacing shrink to zero.",
+    "What happens to a list of amplitudes when position is continuous.",
   course: "wave-mechanics",
   module: "what-is-a-wavefunction",
   order: 1,
@@ -19,47 +20,53 @@ export const lessonMeta = {
   estimatedMinutes: 22,
   prerequisites: ["quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics"],
   objectives: [
-    "Derive the continuous wavefunction psi(x) as the continuum limit of a discrete position basis",
-    "Explain why psi(x) is an amplitude density, not an amplitude, and why that distinction is forced by the continuum limit",
-    "Identify which of the four postulates from the last course change in this limit, and which don't",
+    "Derive the continuous wavefunction $\\psi(x)$ as the continuum limit of a discrete position basis",
+    "Explain why $\\psi(x)$ is an amplitude density, not an amplitude, and why that distinction is forced by the continuum limit",
+    "Identify which of the four postulates of quantum mechanics change in this limit, and which don't",
   ],
 };
 
 <LessonHook eyebrow="When a finite list runs out">
-Ask where an electron in a hydrogen atom is, and quantum mechanics will not hand you a point. It hands you a function.
+Ask where the electron in a hydrogen atom is, and quantum mechanics answers with a function spread over space.
 </LessonHook>
 
 ## Why a list of amplitudes stops working
 
-The function quantum mechanics hands you is $\psi(x)$, the
-<Term id="wavefunction">wavefunction</Term>,
-and this lesson is about where it comes from
-and what it means. A finite list of amplitudes is enough to describe a
+That function is $\psi(x)$, the
+<Term id="wavefunction">wavefunction</Term>.
+A finite list of amplitudes is enough to describe a
 qubit, or three qubits, or any number of qubits: $\mathbb{C}^2$,
 $\mathbb{C}^8$, always some finite dimension with one number per <Term id="basis">basis</Term>
-state. Position refuses that treatment. A particle is not confined to
+state. Position can't be treated that way. A particle is not confined to
 finitely many discrete spots; it can sit at *any* real number $x$, so no
 finite list of amplitudes can label a continuum of possibilities one at a
-time. The postulates from the last course (state, <Term id="observable">observable</Term>,
-measurement, dynamics) survive this move with their content untouched.
-Only their *representation* changes, and pinning down how is this lesson's
-whole job.
+time. The four postulates (state, <Term id="observable">observable</Term>,
+measurement, dynamics) survive this move almost unchanged: the
+representation changes, and the Born rule needs one small rewrite.
+
+The rings in the photograph below, made by a beam of electrons passing
+through a thin metal foil, are the wave behavior that $\psi$ has to
+describe.
 
 <ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/7/7f/A565_G_P_Thomson_Electron_Diffraction.jpg"
+  src="/images/photos/a565-g-p-thomson-electron-diffraction.webp"
+  width={1280}
+  height={1289}
   alt="One of G. P. Thomson's original 1920s electron diffraction photographs, showing concentric rings produced by a beam of electrons passing through a thin metal foil"
-  caption="G. P. Thomson's 1920s electron diffraction experiments produced ring patterns from a beam of electrons: direct experimental evidence that matter has wave character, the physical fact psi(x) is built to describe."
+  caption="G. P. Thomson's 1920s electron diffraction experiments produced ring patterns from a beam of electrons. They are direct experimental evidence that matter has wave character, which the wavefunction is built to describe."
+  title="G. P. Thomson, electron diffraction"
   credit="Science Museum Group / G. P. Thomson"
   creditUrl="https://commons.wikimedia.org/wiki/File:A565_G_P_Thomson_Electron_Diffraction.jpg"
   license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="resized"
 />
 
-## Chop space into a grid first
+## Position on a grid
 
-Don't start from continuous $x$ directly. Start from what you already
-know. Chop space into a fine grid of positions $x_1, x_2, \ldots, x_N$
-spaced $\Delta x$ apart (the same grid this course's numerical simulator
-uses internally). A particle's state on this grid is an ordinary
+Start with something you already know. Chop space into a fine grid of
+positions $x_1, x_2, \ldots, x_N$
+spaced $\Delta x$ apart. A particle's state on this grid is an ordinary
 finite-dimensional <Term id="quantum-state">state vector</Term>, $|\psi\rangle = \sum_i c_i|x_i\rangle$,
 with $\sum_i |c_i|^2 = 1$ by the <Term id="born-rule">Born rule</Term> you already know. Then ask what
 happens to this description as $\Delta x \to 0$.
@@ -76,9 +83,16 @@ What survives the limit is the probability of being in a small *interval*
 $[x, x+\Delta x]$. For this to have a sensible, $\Delta x$-independent
 limit, the coefficients must scale as
 
+<LabeledEquation labels={[
+  { term: "t-wm2-psi", symbol: "ψ(xᵢ)", text: "amplitude density at xᵢ", narrow: "amplitude\ndensity", side: "above" },
+  { term: "t-wm2-width", symbol: "√Δx", text: "from the width of the cell", narrow: "cell width", side: "below" },
+]}>
+
 $$
-c_i = \psi(x_i)\sqrt{\Delta x}
+c_i = \term{t-wm2-psi}{\psi(x_i)}\term{t-wm2-width}{\sqrt{\Delta x}}
 $$
+
+</LabeledEquation>
 
 for some function $\psi$. The $\sqrt{\Delta x}$ is what makes
 $|c_i|^2 = |\psi(x_i)|^2 \Delta x$ stay finite and proportional to the
@@ -88,10 +102,13 @@ $c_i \propto \Delta x$ sends the whole sum to zero. The normalization condition
 becomes
 
 $$
-\sum_i |c_i|^2 = \sum_i |\psi(x_i)|^2 \Delta x \;\xrightarrow{\Delta x \to 0}\; \int |\psi(x)|^2\,dx = 1
+\begin{aligned}
+\sum_i |c_i|^2 &= \sum_i |\psi(x_i)|^2 \Delta x \\
+&\xrightarrow{\Delta x \to 0}\; \int |\psi(x)|^2\,dx = 1
+\end{aligned}
 $$
 
-a Riemann sum turning into an integral, nothing more exotic than that.
+This is a Riemann sum turning into an integral.
 The state itself, $|\psi\rangle = \sum_i c_i |x_i\rangle = \sum_i
 \psi(x_i)\sqrt{\Delta x}\,|x_i\rangle$, becomes (informally, dividing
 through the bookkeeping of the limit)
@@ -104,8 +121,7 @@ with $\langle x|x'\rangle = \delta(x-x')$ replacing the discrete
 $\langle x_i|x_j\rangle = \delta_{ij}$, the continuum's version of an
 <Term id="orthonormal-basis">orthonormal basis</Term>.
 
-Both $\delta$s are worth stopping on, because later lessons use them
-without ceremony. The **Kronecker delta** $\delta_{ij}$ is just a compact
+The **Kronecker delta** $\delta_{ij}$ is just a compact
 way of writing "orthonormal": it is $1$ when $i=j$ and $0$ otherwise, so
 $\langle x_i|x_j\rangle=\delta_{ij}$ says each grid state has norm one and
 is orthogonal to every other. The **Dirac delta** $\delta(x-x')$ is its
@@ -120,50 +136,44 @@ $$
 
 It sifts out the value of $f$ at the single point where its argument
 vanishes, collapsing an integral to one number, the same way $\delta_{ij}$
-collapses a sum $\sum_j c_j\delta_{ij}$ to the single term $c_i$. That
-sifting is the whole of it, and it is the step that turns a double
+collapses a sum $\sum_j c_j\delta_{ij}$ to the single term $c_i$. This
+sifting property turns a double
 integral into a single one in every position-space calculation from here
 on.
 
-**This platform's numerical simulator is this
-same construction, deliberately left at finite $\Delta x$**: `Grid1D`
-*is* $\{x_1,\ldots,x_N\}$, and a `Wavefunction1D`'s `amplitudes` array
-*is* $\{\psi(x_1),\ldots,\psi(x_N)\}$. The discretization this lesson
-derives as a limit is the platform's literal implementation strategy, not
-an unrelated approximation.
+A computer works on this grid too. The Wavefunction simulator keeps
+$\Delta x$ finite, and the amplitudes it stores are
+$\psi(x_1),\ldots,\psi(x_N)$.
 
-<InteractiveSection
-  title="Watch the discrete bars become the continuous curve"
-  description="Each bar's height is |psi(x_i)|^2 and its width is Delta x, so the bar's AREA is |c_i|^2, the quantity the Born rule needs to sum to 1. Drag the slider to refine the grid: the blocky bars at low N thin and fuse into the smooth |psi(x)|^2 curve. Keep the running sum beneath the plot in view while they do, since that is the quantity the Born rule actually constrains."
->
-  <DiscretizationLimit ariaLabel="Histogram of discrete cell probabilities over a Gaussian, converging to the continuous probability density as the number of grid cells N increases via a slider" />
-</InteractiveSection>
+You can watch the limit happen. Drag the slider to add cells, and the bars
+fuse into a smooth curve while their total area stays at 1.
+
+<DiscretizationLimit ariaLabel="Bars for the cells of a grid under a bell-shaped probability density. As the number of cells grows, the bars become thinner and their tops follow the smooth curve" />
 
 <PredictBeforeReveal
-  question="|c_i|^2 = |psi(x_i)|^2 * Delta x is a probability, so it can never exceed 1. Is |psi(x_i)|^2 itself also capped at 1?"
+  question="$|c_i|^2 = |\psi(x_i)|^2$ $\Delta x$ is a probability, so it can never exceed 1. Is $|\psi(x_i)|^2$ itself also capped at 1?"
   options={[
     { label: "It also stays between 0 and 1", value: "bounded" },
     { label: "It can grow arbitrarily large", value: "unbounded" },
     { label: "It has to go to zero", value: "zero" },
   ]}
   correctValue="unbounded"
-  explanation="No. |psi(x_i)|^2 = |c_i|^2 / Delta x is a probability per unit length, not a probability, and dividing by a length is exactly what removes the ceiling at 1. Squeeze a state into a region of width w and it carries probability of order 1 across that width, so its density there is of order 1/w, which grows without bound as w shrinks. That is not a pathology. It is the reason psi(x) is called an amplitude density rather than an amplitude, argued directly below."
+  explanation="No. $|\psi(x_i)|^2 = |c_i|^2/\Delta x$ is a probability per unit length, and dividing by a length removes the ceiling at 1. Squeeze a state into a region of width $w$ and it carries probability of order 1 across that width, so its density there is of order $1/w$, which grows without bound as $w$ shrinks. This is why $\psi(x)$ is called an amplitude density."
 />
 
-### Why $\psi(x)$ is a density, not an amplitude
+### Why $\psi(x)$ is an amplitude density
 
-The scaling $c_i = \psi(x_i)\sqrt{\Delta x}$ is the crux: $\psi(x)$ itself
+Because of the scaling $c_i = \psi(x_i)\sqrt{\Delta x}$, $\psi(x)$ itself
 is **not** a probability amplitude in the same sense $c_i$ was. It's an
-**amplitude density**, with units of (probability)$^{1/2}$ per unit
-length. $|\psi(x)|^2$ is a probability *density*: $|\psi(x)|^2\,dx$ is a
+**amplitude density**, with units of (probability per unit
+length)$^{1/2}$, that is, (length)$^{-1/2}$. $|\psi(x)|^2$ is a probability *density*: $|\psi(x)|^2\,dx$ is a
 probability, but $|\psi(x)|^2$ alone is not (it can be larger than 1, and
-routinely is, wherever the wavefunction is tightly localized). This is a
-direct, forced consequence of the continuum limit, not a separate
-postulate bolted on afterward.
+routinely is, wherever the wavefunction is tightly localized). All of this follows from the
+continuum limit, with no extra postulate.
 
-### What changed, and what didn't
+### Which postulates change for continuous position?
 
-Revisit the four postulates from the last course:
+Revisit the four postulates, as stated in [The Postulates of Quantum Mechanics](/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics):
 
 - **State**: still a normalized vector in a Hilbert space, just now an
   infinite-dimensional one ($L^2(\mathbb{R})$, square-integrable
@@ -176,17 +186,16 @@ Revisit the four postulates from the last course:
   space turns $H$ into a differential operator instead of a matrix (a
   later lesson).
 
-Nothing here is new physics. It's the same postulates, in a basis with a
-continuum of labels instead of finitely many.
+There's no new physics here, only a basis with a continuum of labels
+where there used to be finitely many.
 
-## A function's worth of amplitude
+## What $\psi(x)$ describes
 
-A finite-dimensional qubit's amplitudes told you how much of $|0\rangle$,
-how much of $|1\rangle$. $\psi(x)$ tells you the analogous thing for
-every possible position simultaneously: a function's worth of amplitude
-information rather than a list's. That is the reason continuous quantum
-mechanics needs calculus where finite-dimensional quantum computing needed
-only linear algebra.
+A qubit's amplitudes tell you how much of $|0\rangle$ and how much of
+$|1\rangle$ the state holds. $\psi(x)$ does the same job for every position
+at once, so it is a function where the qubit had a list. That is why
+continuous quantum mechanics needs calculus, while finite-dimensional
+quantum computing got by with linear algebra.
 
 ## Normalizing a top-hat
 
@@ -198,7 +207,12 @@ $A = 1/\sqrt{L}$ (taking $A$ real and positive, a free choice: see the
 Superposition, Interference, and Phase lesson on why an overall phase
 never matters).
 
-## Two ways to misread psi(x)
+The same formula at three widths shows the density climbing past 1 as the
+region shrinks.
+
+<TopHatDensities />
+
+## Two ways to misread $\psi(x)$
 
 <Callout type="mistake">
 **Treating $\psi(x)$ itself as a probability.** It isn't. It can be
@@ -206,20 +220,20 @@ negative, complex, or larger than 1 in magnitude. Only $|\psi(x)|^2\,dx$
 is ever a probability.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Forgetting the $dx$.** $|\psi(x)|^2$ alone has units of probability
 *per length*. Comparing it directly to a plain probability, without the
 interval width, compares two different kinds of quantities.
 </Callout>
 
 <InteractiveSection
-  title="Narrow σ, watch height rise but area hold at 1"
-  description="Try the Free Gaussian Packet preset and narrow its width σ. The curve's height changes; the area underneath it does not. The height is the density and the area is the probability, which is the distinction argued above, visible in one slider."
+  title="Height and area of a wave packet"
+  description="Choose Free packet, make the packet width $\Delta x$ small and press Play. The curve gets lower and wider while the total probability stays at 1.0000. The height is the density, and the area under the curve is the probability."
 >
   <LazyWavefunctionExplorer />
 </InteractiveSection>
 
-## Practice Questions
+## Practice questions
 
 1. Why must $c_i$ scale as $\sqrt{\Delta x}$, specifically, rather than as
    $\Delta x$ or as a constant, for the continuum limit to work?
@@ -227,21 +241,23 @@ interval width, compares two different kinds of quantities.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the Born rule constrains $\sum_i|c_i|^2$, which squares the
-   scaling, and only a square root survives that squaring as a single
-   factor of $\Delta x$: exactly what a Riemann sum needs.
+   The Born rule constrains $\sum_i|c_i|^2$, which squares whatever
+   scaling you choose. Only a square root comes out of that squaring as a
+   single factor of $\Delta x$, which is what a Riemann sum needs.
 
    Track the sum under each candidate.
 
    With $c_i = \psi(x_i)\sqrt{\Delta x}$, the normalization sum is
 
    $$
-   \sum_i |c_i|^2 = \sum_i |\psi(x_i)|^2\,\Delta x \;\xrightarrow{\Delta x\to0}\; \int|\psi(x)|^2\,dx
+   \begin{aligned}
+   \sum_i |c_i|^2 &= \sum_i |\psi(x_i)|^2\,\Delta x \\
+   &\xrightarrow{\Delta x\to0}\; \int|\psi(x)|^2\,dx
+   \end{aligned}
    $$
 
-   a textbook Riemann sum with the width $\Delta x$ sitting where a
-   Riemann sum requires it. The limit is finite and independent of how
-   finely you chopped, which is the whole requirement.
+   This is a Riemann sum with width $\Delta x$. Its limit is finite and
+   does not depend on how finely you chopped, and that is the requirement.
 
    With $c_i$ a constant $c$ instead, $\sum_i|c_i|^2 = N|c|^2$, and $N$
    grows without bound as the grid refines. Normalization would force
@@ -261,12 +277,10 @@ interval width, compares two different kinds of quantities.
    the coefficient itself scales as $\Delta x^{1/2}$. Any other power
    diverges or vanishes.
 
-   The wrong turn is to look for a physical reason for the square root, as
-   though nature had chosen it. It is bookkeeping, forced by the fact that
-   probabilities come from squared amplitudes, and it is precisely what
-   makes $\psi$ an amplitude *density* rather than an amplitude. The
-   $\sqrt{\Delta x}$ carries the units, and once it is stripped out, what
-   is left over has units of (probability)$^{1/2}$ per unit length.
+   The square root comes from bookkeeping: probabilities are squared
+   amplitudes, so the amplitude must carry half the power. It's also why
+   $\psi$ is an amplitude *density*. With the $\sqrt{\Delta x}$ stripped
+   out, what is left has units of (probability per unit length)$^{1/2}$.
 
    </details>
 
@@ -280,14 +294,16 @@ interval width, compares two different kinds of quantities.
    The wavefunction is constant on an interval of length $4$, so
 
    $$
-   \int_0^4|A|^2\,dx = |A|^2\cdot 4 = 1 \quad\Longrightarrow\quad |A| = \frac{1}{\sqrt4} = \frac12
+   \begin{aligned}
+   & \int_0^4|A|^2\,dx = |A|^2\cdot 4 = 1 \\
+   & \Longrightarrow\quad |A| = \frac{1}{\sqrt4} = \frac12
+   \end{aligned}
    $$
 
    taking $A$ real and positive, which costs nothing: an overall phase on
-   the whole wavefunction is unobservable, as the last course established.
+   the whole wavefunction is unobservable, as [The Postulates of Quantum Mechanics](/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics) established.
 
-   Two checks are worth doing every time, because they catch most errors
-   for free.
+   Two quick checks catch most errors.
 
    Units. $A$ has units of (length)$^{-1/2}$, matching $\psi$'s status as
    an amplitude density. If your answer came out dimensionless, you
@@ -343,25 +359,26 @@ interval width, compares two different kinds of quantities.
 
    Postulate 2 says an observable is a Hermitian operator whose eigenvalues
    are the possible outcomes. $\hat x$ and $\hat p$ are Hermitian
-   operators, and the sentence stands. In fairness, infinite dimensions do
-   introduce genuine technical care here that finite dimensions never
-   needed: these operators are unbounded, so they are defined only on a
-   dense subspace rather than everywhere, and the property that actually
-   matters becomes self-adjointness rather than plain symmetry. That is a
-   refinement of what "Hermitian operator" means, not a change to what the
-   postulate asserts.
+   operators, and the sentence stands, provided "eigenvalues" is read as
+   "spectrum": neither operator has a normalizable eigenvector, yet every
+   real number is a possible outcome of each. Infinite dimensions do bring
+   technical care that finite dimensions never needed: these operators are
+   unbounded, so they are defined only on a dense subspace rather than
+   everywhere, and the property that counts becomes self-adjointness rather
+   than plain symmetry. That is a refinement of what "Hermitian operator"
+   means, and the postulate asserts what it did before.
 
    Postulate 4 says evolution is unitary, equivalently
-   $i\hbar\,d|\psi\rangle/dt=H|\psi\rangle$. That equation is reproduced
-   character for character in position space; all that changes is that $H$
+   $i\hbar\,d|\psi\rangle/dt=H|\psi\rangle$. That equation is unchanged in
+   position space, except that $H$
    is a differential operator instead of a matrix.
 
-   The wrong answer to guard against is nominating Postulate 1, on the
+   It's tempting to name Postulate 1, on the
    grounds that "the state is now a function, not a vector." A function
-   *is* a vector, in exactly the sense the Vector Spaces lesson defined:
+   *is* a vector, in the sense the Vector Spaces lesson defined:
    you can add two wavefunctions and scale one by a complex number. That
-   lesson built the abstraction precisely so this step would need no new
-   postulate, and it does not.
+   lesson built the abstraction so that this step would need no new
+   postulate.
 
    </details>
 
@@ -374,15 +391,7 @@ interval width, compares two different kinds of quantities.
   normalization finite in the limit.
 - $\psi(x)$ is an amplitude *density*; $|\psi(x)|^2\,dx$, not $|\psi(x)|^2$
   alone, is a probability.
-- The four postulates from the last course are unchanged in content:
-  only their representation (functions instead of finite vectors) is new.
-- This platform's numerical `Grid1D`/`Wavefunction1D` types are this
-  lesson's discrete construction, deliberately left un-taken-to-the-limit.
-
-## Making the Born rule precise
-
-<NextDiscovery>
-The Born-rule reinterpretation above is stated informally;
-[Probability Density and Normalization](/lessons/quantum-mechanics/wave-mechanics/probability-density-and-normalization) makes it fully precise and
-puts it to work in concrete expectation-value calculations.
-</NextDiscovery>
+- The four postulates carry over with functions in place of finite vectors.
+  Only the Born rule changes wording, from a probability to a density.
+- The simulator stores $\psi(x_i)$ on a grid like this one, with
+  $\Delta x$ left finite.

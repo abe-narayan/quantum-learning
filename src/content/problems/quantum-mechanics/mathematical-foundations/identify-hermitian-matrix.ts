@@ -48,7 +48,7 @@ export const identifyHermitianMatrix: MultipleChoiceProblem = {
     finalAnswer: "$\\begin{pmatrix}1&i\\\\-i&1\\end{pmatrix}$ is Hermitian.",
   },
   explanation: {
-    correctIdea: "Hermitian means A = A†; real diagonal entries are a necessary (but not sufficient) quick check.",
+    correctIdea: "Hermitian means $A = A^{\\dagger}$; real diagonal entries are a necessary (but not sufficient) quick check.",
     whyCorrect: "Direct computation of the adjoint reproduces the original matrix exactly.",
     whyWrong: [
       { optionId: "a", text: "The classic off-by-a-sign trap: its conjugate transpose carries -i in the off-diagonal spots, so it does not equal its own adjoint." },

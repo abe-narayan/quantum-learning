@@ -27,21 +27,24 @@ export const synthesisComparisonFrames = [
     paramLabel: "Ground states",
     series: [
       {
-        label: "Infinite well psi_1(x)",
-        color: "brand",
+        label: "well ψ₁",
         points: synthesisComparisonGrid.x.map((x, i) => ({
           x,
           y: synthesisWellGroundState.amplitudes[i].re,
         })),
       },
       {
-        label: "Harmonic oscillator psi_0(x)",
-        color: "accent",
+        label: "oscillator ψ₀",
         points: synthesisComparisonGrid.x.map((x, i) => ({
           x,
           y: synthesisOscillatorGroundState.amplitudes[i].re,
         })),
       },
+      ...[-synthesisComparisonHalfWidth, synthesisComparisonHalfWidth].map((x) => ({
+        label: "",
+        role: "apparatus",
+        points: [{ x, y: 0 }],
+      })),
     ],
   },
 ];
@@ -49,7 +52,7 @@ export const synthesisComparisonFrames = [
 export const lessonMeta = {
   title: "Wave Mechanics Challenge",
   description:
-    "A synthesis capstone connecting every idea in this course (the wavefunction, momentum space, the position-space Schrödinger equation, and the solvable systems) into a single coherent picture, alongside the finite-dimensional postulates from the last course.",
+    "Problems that use the wavefunction, momentum space and the solvable potentials together.",
   course: "wave-mechanics",
   module: "wave-mechanics-challenge",
   order: 1,
@@ -57,63 +60,60 @@ export const lessonMeta = {
   estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states"],
   objectives: [
-    "Map every idea from this course onto its finite-dimensional counterpart from the last course",
+    "Map every idea from this course onto its finite-dimensional counterpart in From Classical to Quantum",
     "Solve synthesis problems that combine tools from more than one lesson in this course",
     "Identify what remains open for future courses (angular momentum, three dimensions, multi-particle systems)",
   ],
 };
 
 <LessonHook eyebrow="New machinery, no new postulate">
-This course took the postulates from "From Classical to Quantum," proven there for finite-dimensional Hilbert spaces, and carried them across to continuous position, one lesson at a time. No new physical postulate was needed anywhere, only new mathematical machinery.
+Put a particle in the infinite well in a half-and-half mix of its two lowest levels, and its probability sloshes from side to side. The postulates you learned for qubits predict this, because going from a two-level system to continuous position took new mathematics and no new physical postulate.
 </LessonHook>
 
-## Everything that crossed over, and what carried it
+## From finite dimensions to continuous position
 
-The crossing went lesson by lesson: the wavefunction as a
-continuum-limit <Term id="basis">basis</Term> expansion, momentum space as a Fourier-transform
-basis change, the Schrödinger equation as calculus substituted into
-already-proven dynamics, and three fully solved systems (the infinite
-well, the <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>, and tunneling). Only new mathematical
-machinery was needed to express the same four postulates in an
-infinite-dimensional setting.
+The wavefunction came out of a
+continuum-limit <Term id="basis">basis</Term> expansion, momentum space out of a Fourier-transform
+change of basis, and the Schrödinger equation out of calculus substituted
+into dynamics that were already proven. Then came three fully solved systems
+(the infinite
+well, the <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>, and tunneling).
 
-This is not a new observation. Dirac's transformation theory established in
-1926 that Heisenberg's matrix mechanics and Schrödinger's wave mechanics
-were the same physics written in two representations. The table below is
-that equivalence, laid out row by row for the two courses you have just
-worked through.
+Physicists met these ideas in the other order, with the matrix and wave
+pictures first. Schrödinger showed in
+1926 that Heisenberg's matrix mechanics and his own wave mechanics gave the
+same physics, and the transformation theory of Dirac and Jordan (1926 to
+1927) put both in one framework as two representations. The table below
+is a modern version of that dictionary, for From Classical to Quantum and
+this course.
 
-## Recap: Finite Dimensions to Continuous Position
+## The two courses side by side
 
-| Finite-dimensional (last course) | Continuous position (this course) |
+| Finite-dimensional (From Classical to Quantum) | Continuous position (this course) |
 |---|---|
-| State = unit vector in $\mathbb{C}^n$ | State = $\psi(x)$ with $\int|\psi|^2dx=1$ |
-| Basis $\{|i\rangle\}$, $\sum_i|c_i|^2=1$ | Position basis $\{|x\rangle\}$, $\int|\psi(x)|^2dx=1$ (What Is a Wavefunction) |
-| $\langle A\rangle=\langle\psi|A|\psi\rangle$, a finite sum | $\langle f(x)\rangle=\int f(x)|\psi(x)|^2dx$ (Expectation Values) |
+| State = unit vector in $\mathbb{C}^n$ | State = $\psi(x)$ with $\int\lvert\psi\rvert^2dx=1$ |
+| Basis $\{\lvert i\rangle\}$, $\sum_i\lvert c_i\rvert^2=1$ | Position basis $\{\lvert x\rangle\}$, $\int\lvert\psi(x)\rvert^2dx=1$ (What Is a Wavefunction) |
+| $\langle A\rangle=\langle\psi\vert A\vert\psi\rangle$, a finite sum | $\langle f(x)\rangle=\int f(x)\lvert\psi(x)\rvert^2dx$ (Expectation Values) |
 | $[\hat x,\hat p]=i\hbar$ (stated) | $[\hat x,\hat p]=i\hbar$ (derived from $\hat p=-i\hbar\,d/dx$) |
 | Change of basis via inner products | Momentum space $\phi(k)$ via the Fourier transform |
 | $i\hbar\,d\lvert\psi\rangle/dt=H\lvert\psi\rangle$, $H$ a matrix | Same equation, $H=-\tfrac{\hbar^2}{2m}\tfrac{d^2}{dx^2}+V(x)$ |
 | Harmonic oscillator via ladder operators | Same spectrum, via direct substitution of a Gaussian ansatz |
 | $U(t)=e^{-iHt/\hbar}$, exact for 2-level systems | Split-operator numerical approximation, exact only as $\Delta t\to0$ |
 
-The last row is the one substantively new feature: finite-dimensional
+Only the last row brings something new. Finite-dimensional
 evolution (a $2\times2$ or truncated matrix exponential) could often be
-computed exactly. Continuous-position evolution generally cannot, and that
-gap is why this course had to build a real numerical engine (the FFT, the
-split-operator method) rather than only proving formulas on paper.
+computed exactly. Continuous-position evolution generally cannot, which is
+why we needed a numerical method (the FFT and the
+split-operator method).
 
-## Problems that need more than one lesson
+Everything in this table is on a line. An electron bound to a nucleus moves
+in three dimensions, and the extra two bring structure that nothing here
+covers, starting with angular momentum and spin. Those come next in the
+Quantum Mechanics track, and they build directly on the position-space
+Schrödinger equation, the Fourier techniques and the bound-state intuition
+developed here.
 
-<PredictBeforeReveal
-  question="A particle sits in the infinite well's ground state, which is an energy eigenstate, and is left alone. What happens to ⟨x⟩ over time?"
-  options={[
-    { label: "It oscillates back and forth", value: "oscillates" },
-    { label: "It stays exactly constant", value: "constant" },
-    { label: "It decays toward the well's center", value: "decays" },
-  ]}
-  correctValue="constant"
-  explanation="An energy eigenstate evolves by a pure phase (Schrödinger Equation in Position Space), so |ψ(x,t)|² never changes, and neither does any expectation value built from it, including ⟨x⟩. Worked Example 1 below reaches the same conclusion from Ehrenfest's theorem instead."
-/>
+## Worked examples
 
 **1. A particle is in the infinite well's ground state. Using both this
 course's position-space energy formula and Ehrenfest's theorem, explain
@@ -129,25 +129,38 @@ then gives $d\langle x\rangle/dt=\langle p\rangle/m=0$ automatically
 (a constant $\langle x\rangle$ has zero derivative), consistent with the
 well's symmetric ground state having $\langle p\rangle=0$ by parity.
 
+<PredictBeforeReveal
+  question="Now put the particle in an equal mix of the well's two lowest levels, $n=1$ and $n=2$, and leave it alone. What happens to $\langle x\rangle$ over time?"
+  options={[
+    { label: "It stays at the middle of the well", value: "constant" },
+    { label: "It swings back and forth about the middle", value: "oscillates" },
+    { label: "It drifts to one wall and stays there", value: "decays" },
+  ]}
+  correctValue="oscillates"
+  explanation="It swings about the middle. The two levels have opposite symmetry about the center of the well, so their cross term in $|\psi|^2$ piles density on one side, and that term turns with the relative phase $(E_2 - E_1)t/\hbar$. $\langle x\rangle$ therefore oscillates at the frequency $(E_2 - E_1)/\hbar$."
+/>
+
 **2. Compare the harmonic oscillator's ground state to the infinite
 well's ground state: which has a nonzero wavefunction outside its
 "classical" region, and why?**
 
 The harmonic oscillator's Gaussian ground state (Harmonic Oscillator in
-Position Space) has smooth exponential tails extending past the classical
-turning points, a direct consequence of the *smooth*, finite potential
-allowing exponentially decaying (not zero) solutions there. This is the
+Position Space) has tails extending past the classical
+turning points, a direct consequence of the potential being *finite* there,
+which allows decaying (not zero) solutions. This is the
 Tunneling lesson's forbidden-region mechanism, applied to a bound state
-instead of a barrier. The infinite well's walls are (numerically,
-approximately) infinite, so its "forbidden region" decay constant
+instead of a barrier. The infinite well's walls are infinite, so its
+"forbidden region" decay constant
 $\kappa\to\infty$, collapsing the tail to exactly zero. The well is the
 $V_0\to\infty$ limiting case of the same underlying physics.
 
 <InteractiveSection
-  title="What each curve does past x = ±2.5"
-  description="The well's half-width and the oscillator's classical turning point are both set to x = 2.5 here, so the two curves share the same confinement scale. That isolates the one difference Example 2 describes. Look past x = ±2.5 on both curves and compare what each one is still doing out there.">
+  title="What each curve does past $x = \pm 2.5$"
+  description="The well's half-width and the oscillator's classical turning point are both set to $x = 2.5$ here, so the two curves share the same confinement scale. Look past $x = \pm 2.5$ on both curves and compare what each one is still doing out there.">
   <ParametricCurve
     frames={synthesisComparisonFrames}
+    xAxisLabel="position x (natural units)"
+    yAxisLabel="ground-state ψ(x)"
     ariaLabel="Infinite well ground state and harmonic oscillator ground state wavefunctions plotted on the same axis, both scaled to a confinement region of half-width 2.5: the well's wavefunction is clipped to exactly zero beyond x=±2.5, while the oscillator's Gaussian tail remains visibly nonzero well past the same boundary"
   />
 </InteractiveSection>
@@ -160,37 +173,37 @@ $\psi(x,t) = \tfrac{1}{\sqrt2}\left(\psi_1(x)e^{-iE_1t/\hbar} +
 \psi_2(x)e^{-iE_2t/\hbar}\right)$. Computing $|\psi(x,t)|^2$ produces
 cross terms proportional to $\cos\!\big((E_2-E_1)t/\hbar\big)$ (from
 expanding $|a+b|^2=|a|^2+|b|^2+2\,\mathrm{Re}(a^*b)$ with the two
-time-dependent phases): a beat frequency set by the energy gap alone, and
-what the Wavefunction Explorer's superposition preset animates. A single
+time-dependent phases): a beat frequency set by the energy gap alone, which
+the simulator below animates. A single
 eigenstate has no second term to beat against, so no oscillation survives.
 
 <InteractiveSection
   title="Watch two eigenstates beat against each other"
-  description="Load the superposition preset and watch the beat frequency. Does it match (E2-E1)/ħ?">
+  description="The simulator opens on a half-and-half mix of levels $n = 1$ and $m = 2$ of the well. First work out $2\pi\hbar/(E_2 - E_1)$ from $E_n = n^2\pi^2/200$. Then press Play and read $t$ when the hump is back where it started. Do the two agree?">
   <LazyWavefunctionExplorer initialPresetId="superposition" />
 </InteractiveSection>
 
-## The two misreadings worth carrying forward
+## Common mistakes
 
-<Callout type="note">
+<Callout type="mistake">
 **Treating "continuous" quantum mechanics as a different theory from the
-finite-dimensional qubit picture.** Every result in this course specialized
-the same four postulates to an infinite-dimensional Hilbert space. No new
-axiom was introduced anywhere.
+finite-dimensional qubit picture.** It applies the same four postulates to
+an infinite-dimensional Hilbert space, with no new
+axiom.
 </Callout>
 
-<Callout type="warning">
+<Callout type="mistake">
 **Confusing numerical approximation with physical approximation.** The
 split-operator method's $\Delta t$-dependent error is a *numerical*
 artifact of simulating on a computer; it has nothing to do with the
-physics itself being approximate. The underlying Schrödinger equation this
-course derived is exact.
+physics itself being approximate. The Schrödinger equation itself
+is exact.
 </Callout>
 
-## Practice Questions
+## Practice questions
 
 1. Using the recap table, identify which single derivation in this course
-   most directly reproved something the last course had only stated
+   most directly reproved something From Classical to Quantum had only stated
    (rather than deriving something new from scratch).
 
    <details className="answer-reveal">
@@ -203,32 +216,29 @@ course derived is exact.
    (stated)" on the left and "(derived from $\hat p=-i\hbar\,d/dx$)" on the
    right. It is the only row where the left-hand entry is flagged as
    something asserted rather than established, and the Position and
-   Momentum lesson of the last course said so explicitly at the time,
-   promising the justification once continuous position existed. The debt
-   was paid with two lines of the product rule.
+   Momentum lesson of From Classical to Quantum said so explicitly at the time,
+   promising the justification once continuous position existed. Two lines
+   of the product rule supplied it.
 
-   Notice how little the derivation needed. Only one physical input went
+   Only one physical input went
    in, that a plane wave $e^{ipx/\hbar}$ carries momentum $p$, and that
    fixed $\hat p$ uniquely; the commutator then followed from calculus with
-   no further physics. Everything the last course built on top of that
+   no further physics. Everything From Classical to Quantum built on top of that
    commutator, the Heisenberg bound above all, was left untouched, because
    its proof used only the commutator's *value* and never $\hat p$'s form.
 
-   The near-miss worth ruling out is the harmonic oscillator. Its spectrum
-   is derived twice in these two courses, algebraically from
-   $[a,a^\dagger]=1$ and then again by substituting a Gaussian into the
-   differential equation, and that is a genuine independent cross-check.
-   But the first derivation was a derivation, not an assertion, so the
-   second one confirms a result rather than discharging a promise. What the
-   position-space treatment *did* add there is different in kind: it
-   identified which physical potential, $\tfrac12m\omega^2x^2$, the
-   abstract $H$ had been standing in for, which the algebra alone could
-   never have told you.
+   The harmonic oscillator is the tempting wrong answer. Its spectrum was
+   already derived from $[a,a^\dagger]=1$, so substituting a Gaussian into the
+   differential equation confirms a result that was never left unproved.
+   What the position-space treatment *did* add there is different in kind: it
+   made precise the link between the abstract $H$ and the potential
+   $\tfrac12m\omega^2x^2$, which From Classical to Quantum had stated but the
+   algebra alone could not show.
 
    The other rows are translations rather than proofs of anything
    outstanding: the Born rule reinterpreted as a density, the basis change
    carried out by Fourier transform, the same evolution equation with a
-   differential $H$. None of them settles a claim the last course had left
+   differential $H$. None of them settles a claim From Classical to Quantum had left
    unsupported.
 
    </details>
@@ -241,7 +251,7 @@ course derived is exact.
    <summary>Answer</summary>
 
    No. $\langle p\rangle$ is not conserved, and Ehrenfest's second theorem
-   says exactly why.
+   says why.
 
    The theorem gives $d\langle p\rangle/dt = -\langle V'(x)\rangle$. For a
    rectangular barrier, $V$ is flat everywhere except at its two edges,
@@ -251,8 +261,7 @@ course derived is exact.
    potential is uniform, which is true before the packet arrives and after
    it has left, and false during the interaction.
 
-   The sign and size are worth working out, because they make the effect
-   concrete. A packet arriving from the left with $\langle p\rangle = +p_0$
+   For the sign and size, a packet arriving from the left with $\langle p\rangle = +p_0$
    leaves as two pieces: a transmitted part still moving right with roughly
    $+p_0$, and a reflected part moving left with roughly $-p_0$. Afterwards
 
@@ -265,26 +274,21 @@ course derived is exact.
    it, and $-\langle V'\rangle$ integrated over the interaction is the
    impulse that did so.
 
-   Two clarifications.
-
-   Energy *is* conserved throughout, exactly, because $H$ commutes with
-   itself and $V$ has no explicit time dependence. So this is a case where
-   one average is rigorously constant and another is not, and the
-   difference between them is entirely whether the corresponding operator
+   The average energy, unlike $\langle p\rangle$, is constant throughout,
+   because $H$ commutes with itself and has no explicit time dependence. So one average is
+   rigorously constant and another is not, and the only
+   difference between them is whether the corresponding operator
    commutes with $H$. Ehrenfest's theorem in its general form,
    $d\langle A\rangle/dt=(i/\hbar)\langle[\hat H,A]\rangle$, makes that the
-   whole criterion.
-
-   Nothing here is peculiar to tunnelling. The same statement holds for a
-   classical ball bouncing off a hill: momentum reverses, energy does not
-   change, and the force that reversed it acted only on the slope. What
-   tunnelling adds is that the outgoing state is a *superposition* of the
-   two outcomes rather than one or the other, so $\langle p\rangle$ lands
-   at an intermediate value that no single measurement would ever return.
+   criterion. A
+   classical ball bouncing off a hill also reverses its momentum and keeps
+   its energy. The quantum difference is that the outgoing state is a
+   *superposition* of the two outcomes, so $\langle p\rangle$ is an average
+   over both.
 
    </details>
 
-3. If a future course extended this platform to three spatial dimensions,
+3. If a future course extended this simulator to three spatial dimensions,
    which single piece of this course's machinery (the grid, the FFT, the
    split-operator method) would need the most fundamental rework, and
    which would generalize essentially unchanged?
@@ -310,36 +314,49 @@ course derived is exact.
    **The FFT extends rather than changes.** A multidimensional Fourier
    transform is separable: transform along $x$ for every $(y,z)$, then
    along $y$, then along $z$, reusing the existing one-dimensional
-   radix-2 routine each time. No new algorithm and no new mathematics, but
-   real work in indexing and in memory access patterns, since striding
-   through a three-dimensional array along its slowest axis is nothing like
-   walking a contiguous line.
+   radix-2 routine each time. The work is in indexing and memory access,
+   since striding through a three-dimensional array along its slowest axis is
+   much slower than walking a contiguous line.
 
    **The grid is where the rework is fundamental**, and for two distinct
-   reasons. Structurally, `Grid1D` and the `amplitudes` array indexed by a
+   reasons. Structurally, the grid and the amplitude array indexed by a
    single integer become a three-index object, and every routine that walks
    them, every expectation value, every probability-in-a-region sum,
    changes shape with them; the Riemann sums pick up $\Delta x\,\Delta
    y\,\Delta z$ in place of $\Delta x$. Quantitatively, the cost explodes:
-   $N$ points becomes $N^3$, so the $256$-point grid this course uses
-   becomes about $16.8$ million complex amplitudes, and refining the
+   $N$ points becomes $N^3$, so the $512$-point grid behind the simulator's
+   oscillator becomes about $134$ million complex amplitudes, and refining the
    resolution by a factor of two now costs eight times the memory rather
    than two.
 
-   That second point is the one with consequences beyond engineering. The
-   $N^3$ scaling is why real three-dimensional simulations lean on symmetry
-   rather than brute force: a central potential separates into radial and
-   angular equations, which reduces the problem back to something
-   one-dimensional in $r$ with the angular part handled analytically by
-   spherical harmonics. That is the route the hydrogen atom takes later in
-   this track, and it is chosen because the grid does not scale, not
-   because the split-operator method fails.
+   The $N^3$ cost is why three-dimensional problems use symmetry where they
+   have it. A central potential separates into angular equations, solved by
+   spherical harmonics, and one radial equation in $r$, which is how the
+   hydrogen atom is treated later in this track.
 
-   The wrong answer worth naming is the split-operator method, on the
-   intuition that a more complicated geometry must need a more complicated
-   integrator. It does not. The integrator is indifferent to how many
-   dimensions the vectors it phases have; what suffers is the cost of
-   storing and traversing them.
+   </details>
+
+4. In the infinite well on $0<x<L$, compare $\Psi_A=(\psi_1+\psi_2)/\sqrt2$
+   and $\Psi_B=(\psi_1+i\psi_2)/\sqrt2$ at $t=0$. Do they have the same
+   $\langle H\rangle$? The same $\langle x\rangle$?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   They have the same $\langle H\rangle=(E_1+E_2)/2$, at all times. Their
+   $\langle x\rangle$ differ. With $\omega=(E_2-E_1)/\hbar$ and
+   $\int_0^L\psi_1x\,\psi_2\,dx=-16L/9\pi^2$,
+
+   $$
+   \begin{aligned}
+   \langle x\rangle_A&=\frac L2-\frac{16L}{9\pi^2}\cos\omega t \\
+   \langle x\rangle_B&=\frac L2-\frac{16L}{9\pi^2}\sin\omega t
+   \end{aligned}
+   $$
+
+   At $t=0$, $A$ sits at about $0.32L$ and $B$ at the middle. The relative
+   phase leaves the energy probabilities alone and sets where the slosh is in
+   its cycle.
 
    </details>
 
@@ -347,26 +364,13 @@ course derived is exact.
 
 ## Summary
 
-- Every idea in this course (the wavefunction, momentum space, the
-  Schrödinger equation, bound states, tunneling) is the last course's
-  finite-dimensional postulates, carried across to continuous position by
-  a continuum limit, a Fourier transform, and direct calculus.
+- The wavefunction, momentum space, the Schrödinger equation, bound states
+  and tunneling all follow from the postulates of From Classical to Quantum,
+  carried to continuous position by a continuum limit, a Fourier transform
+  and calculus.
 - The one new ingredient is numerical: continuous-position time
-  evolution generally has no closed form, so this course built (and
-  honestly documented the limitations of) a real split-operator engine.
-- Bound states (well, oscillator) are stationary; superpositions of
+  evolution generally has no closed form, so we used the split-operator method, which has limits of its own.
+- Energy eigenstates (of the well and the oscillator) are stationary; superpositions of
   distinct energies beat at a frequency set exactly by the energy gap;
   barriers transmit a calculable, generally nonzero fraction of any
   incident wave packet.
-
-## Off the line, into three dimensions
-
-<NextDiscovery>
-This completes **Wave Mechanics**. Everything here lived on a line. Real
-atoms do not: an electron bound to a nucleus moves in three dimensions,
-and the extra two bring structure this course's machinery says nothing
-about, starting with angular momentum and spin. Those are the natural next
-steps deeper into the Quantum Mechanics track, and they build directly on
-the position-space Schrödinger equation, the Fourier techniques, and the
-bound-state intuition developed here.
-</NextDiscovery>

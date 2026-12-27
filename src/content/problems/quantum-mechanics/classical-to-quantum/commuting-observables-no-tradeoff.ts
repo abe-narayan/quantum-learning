@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const commutingObservablesNoTradeoff: ConceptualProblem = {
   meta: {
     slug: "commuting-observables-no-tradeoff",
-    title: "Why Commuting Observables Have No Uncertainty Trade-off",
+    title: "The Uncertainty Bound When [A,B] = 0",
     course: "classical-to-quantum",
     lesson: "quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty",
     difficulty: "intermediate",
@@ -22,18 +22,18 @@ export const commutingObservablesNoTradeoff: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["commutator is zero", "[a,b]=0", "commute", "right-hand side is zero", "bound is zero"],
+        phrases: ["commutator is zero", "[a,b]=0", "commute", "right-hand side is zero", "bound is zero", "commutator vanishes", "right-hand side vanishes", "bound vanishes", "lower bound is zero", "bound becomes zero"],
         missingFeedback:
           "The relation has a right-hand side built out of a specific object. Say what that object is for two observables like these, and what its value comes out to.",
       },
       {
-        phrases: ["no restriction", "can both be sharp", "simultaneously definite", "no trade-off", "no constraint"],
+        phrases: ["no restriction", "can both be sharp", "simultaneously definite", "no trade-off", "no constraint", "simultaneously sharp", "both arbitrarily small", "no lower bound", "nothing forbids", "does not forbid"],
         missingFeedback:
           "You have the value of the bound. Now say what a bound of that size actually forbids, and what that means for measuring both sharply.",
       },
     ],
-    incorrectFeedback: "You said commuting observables 'are compatible', which renames the conclusion. Substitute a vanishing commutator into the general relation, evaluate its right-hand side, and then say what an inequality with that right-hand side actually forbids.",
-    partialFeedback: "Now connect the vanishing commutator to what it means for ΔA and ΔB.",
+    incorrectFeedback: "Calling commuting observables 'compatible' renames the conclusion without deriving it. Substitute a vanishing commutator into the general relation, evaluate its right-hand side, and then say what an inequality with that right-hand side actually forbids.",
+    partialFeedback: "Now connect the vanishing commutator to what it means for $\\Delta A$ and $\\Delta B$.",
     modelAnswers: [
       "The general uncertainty relation bounds the product of the spreads by half the magnitude of the expectation of the commutator. If [A,B]=0 then the right-hand side is zero, so the bound is zero and there is no constraint at all: both can be sharp at once.",
       "Two observables that commute make the right-hand side of the inequality vanish, so the relation only says the product of uncertainties is at least zero, which is no restriction. They can be simultaneously definite.",
@@ -42,7 +42,7 @@ export const commutingObservablesNoTradeoff: ConceptualProblem = {
   hints: [
     { text: "Write the general relation down with its right-hand side intact, before assuming anything about A and B." },
     { text: "Now impose the hypothesis on the right-hand side alone. What number does it become?" },
-    { text: "You are left with a product of two non-negative quantities being at least that number. Ask which pairs of values that rules out, and answer honestly: which ones does it actually exclude?" },
+    { text: "You are left with a product of two non-negative quantities being at least that number. Ask which pairs of values that rules out, and answer carefully: which ones does it actually exclude?" },
   ],
   solution: {
     steps: [
@@ -55,6 +55,6 @@ export const commutingObservablesNoTradeoff: ConceptualProblem = {
   explanation: {
     correctIdea: "Uncertainty trade-offs are a consequence specifically of non-commuting observables.",
     whyCorrect: "The derivation shows the bound comes entirely from the commutator's expectation value: zero commutator, zero bound.",
-    whyWrong: ["Claiming commuting observables are 'always' simultaneously definite for every state overstates it. The relation says only that they CAN be, for instance at a shared eigenstate, not that they always are in an arbitrary state."],
+    whyWrong: ["Claiming commuting observables are 'always' simultaneously definite for every state overstates it. The relation says only that they can be, for instance at a shared eigenstate, not that they always are in an arbitrary state."],
   },
 };

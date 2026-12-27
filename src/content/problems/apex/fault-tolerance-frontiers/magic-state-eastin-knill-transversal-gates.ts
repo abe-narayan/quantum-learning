@@ -41,7 +41,7 @@ export const magicStateEastinKnillTransversalGates: MultipleChoiceProblem = {
     optionFeedback: {
       b: "The theorem is not about the surface code in particular; it constrains every code that corrects arbitrary single-qubit errors. Other families do have a transversal T, but they lose transversality of some other gate in exchange, so universality is never free.",
       c: "Transversality is about how a gate acts across a block, not about distance, and a transversal circuit leaves the code's distance untouched. The obstruction is the no-go theorem, which forbids the combination rather than the individual gate.",
-      d: "T is the one gate here that is not transversal, and that is precisely why magic-state injection and distillation exist as a separate mechanism rather than as an optimisation.",
+      d: "T is the one gate here that is not transversal, and that is precisely why magic-state injection and distillation exist as a separate mechanism rather than as an optimization.",
     },
     defaultIncorrectFeedback:
       "Name the theorem that constrains which gate sets a code can implement transversally, and state the two properties it says no code can hold at once.",
@@ -57,10 +57,10 @@ export const magicStateEastinKnillTransversalGates: MultipleChoiceProblem = {
         description: "Eastin-Knill states: no quantum error-correcting code can have both (i) a universal set of transversal logical gates, and (ii) the ability to correct arbitrary single-qubit errors.",
       },
       {
-        description: "The surface code corrects arbitrary single-qubit errors (up to its distance), so by the theorem it cannot also have a universal transversal gate set. Its transversal gates sit inside the Clifford group, and Clifford gates alone are not universal, so the gate that would complete universality, T, is the one the theorem forbids. Fault-tolerant Cliffords still exist on the surface code, but by lattice surgery, patch deformation and twist braiding rather than by qubit-by-qubit transversal circuits.",
+        description: "The surface code corrects arbitrary single-qubit errors (up to its distance), so by the theorem its transversal gates cannot form a universal set. Which gate is left out is a separate fact about this code family: on 2D topological codes, transversal and other locality-preserving logical gates stay inside the Clifford group (Bravyi and König), and Clifford gates alone are not universal, so T is out of reach of that kind of circuit. Fault-tolerant Cliffords still exist on the surface code, by lattice surgery, patch deformation and twist braiding as well as by transversal circuits.",
       },
     ],
-    finalAnswer: "Eastin-Knill makes a universal transversal gate set provably impossible on any code that corrects arbitrary single-qubit errors. On the surface code, whose transversal gates are all Clifford, that is what puts a transversal T permanently out of reach, rather than a circuit nobody has found yet.",
+    finalAnswer: "Eastin-Knill makes a universal transversal gate set provably impossible on any code that corrects arbitrary single-qubit errors, so some gate must always come by another mechanism. That on the surface code the missing gate is T is a further result about 2D topological codes. Neither is a circuit nobody has found yet.",
   },
   explanation: {
     correctIdea:

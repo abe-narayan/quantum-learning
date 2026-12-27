@@ -17,31 +17,31 @@ export const euclideanPropagatorAtOrigin: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using K_E(xf,xi;τ)=√(m/2πħτ)exp(-m(xf-xi)²/2ħτ) with xf=xi=0, τ=1, m=ħ=1, what is K_E(0,0;1)?",
+    prompt: "Using $K_E(x_f,x_i;\\tau)=\\sqrt{m/(2\\pi\\hbar\\tau)}$ $\\exp\\!\\big(-m(x_f-x_i)^2/(2\\hbar\\tau)\\big)$ with $x_f=x_i=0$, $\\tau = 1$, $m=\\hbar=1$, what is $K_E(0,0;1)$?",
     inputHint: "as a decimal, to 3 decimal places",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "With xf=xi, the exponential factor is exp(0)=1, leaving just the prefactor √(1/2π).",
+    incorrectFeedback: "With $x_f=x_i$, the exponential factor is $\\exp(0) = 1$, leaving just the prefactor $\\sqrt{1/2\\pi}$.",
     nearMisses: [
-      { value: 1 / (2 * Math.PI), tolerance: 0.002, feedback: "1/(2π) is the prefactor before the square root. The normalization carries a √ over the whole m/(2πħτ) factor." },
-      { value: 0, feedback: "The exponential is exp(0) = 1, not 0, so nothing zeroes the prefactor. Zero separation gives the propagator its largest value, not its smallest." },
+      { value: 1 / (2 * Math.PI), tolerance: 0.002, feedback: "$1/(2\\pi)$ is the prefactor before the square root. The normalization carries a square root over the whole $m/(2\\pi\\hbar\\tau)$ factor." },
+      { value: 0, feedback: "The exponential is $\\exp(0) = 1$, not 0, so nothing zeroes the prefactor. Zero separation gives the propagator its largest value, not its smallest." },
     ],
   },
   hints: [
-    { text: "xf-xi=0, so the exponential term is exp(0)=1." },
-    { text: "K_E(0,0;1) = √(1/(2π×1)) × 1." },
-    { text: "Evaluate √(1/2π) as a decimal. The exponential contributed only a factor of one, so the prefactor is the whole answer." },
+    { text: "xf-xi=0, so the exponential term is $\\exp(0) = 1$." },
+    { text: "$K_E(0,0;1) = \\sqrt{1/(2\\pi\\times 1)} \\times 1$." },
+    { text: "Evaluate $\\sqrt{1/2\\pi}$ as a decimal. The exponential contributed only a factor of one, so the prefactor is the whole answer." },
   ],
   solution: {
-    steps: [{ description: "With xf=xi=0: K_E = √(1/2π) × exp(0) = √(1/2π) ≈ 0.3989." }],
+    steps: [{ description: "With $x_f=x_i=0$: $K_E = \\sqrt{1/(2\\pi)} \\times \\exp(0) = \\sqrt{1/(2\\pi)} \\approx 0.3989$." }],
     finalAnswer: "≈0.399",
   },
   explanation: {
-    correctIdea: "This is the propagator's maximum value (over xf, at fixed xi and τ), consistent with the lesson's claim that K_E peaks at xf=xi.",
-    whyCorrect: "Direct substitution into the closed-form formula, matching euclideanFreePropagator(0,0,1,1,1).",
-    whyWrong: ["Forgetting that exp(0)=1 (not 0) would incorrectly zero out the whole expression."],
+    correctIdea: "This is the propagator's maximum value (over $x_f$, at fixed $x_i$ and $\\tau$), as the Gaussian form in the lesson shows: the exponent is never positive and vanishes at $x_f=x_i$.",
+    whyCorrect: "Direct substitution into the closed-form formula gives $\\sqrt{1/2\\pi} \\approx 0.3989$.",
+    whyWrong: ["Forgetting that $\\exp(0) = 1$ (not 0) would incorrectly zero out the whole expression."],
   },
 };

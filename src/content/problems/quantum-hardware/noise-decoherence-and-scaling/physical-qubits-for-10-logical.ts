@@ -18,7 +18,7 @@ export const physicalQubitsFor10Logical: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using the lesson's representative estimate of 1000 physical qubits per logical qubit, how many physical qubits would a 10-logical-qubit fault-tolerant algorithm need?",
+    prompt: "Using a representative estimate of 1000 physical qubits per logical qubit, how many physical qubits would a 10-logical-qubit fault-tolerant algorithm need?",
     inputHint: "as a number",
   },
   answer: {
@@ -33,15 +33,15 @@ export const physicalQubitsFor10Logical: NumericProblem = {
   },
   hints: [
     { text: "The overhead is quoted per logical qubit, so it multiplies the logical count rather than being shared across it." },
-    { text: "Multiply the two figures. Sanity check against the lesson's own example, which needed 50,000 physical qubits for 50 logical ones: yours should come out five times smaller." },
+    { text: "Multiply the two figures. Sanity check: 50 logical qubits at the same ratio would need 50,000 physical qubits, so yours should come out five times smaller." },
   ],
   solution: {
     steps: [{ description: "1000 × 10 = 10,000 physical qubits." }],
     finalAnswer: "10,000",
   },
   explanation: {
-    correctIdea: "This directly applies the lesson's own worked-example methodology (50 logical qubits → 50,000 physical) to a smaller, still substantial target.",
-    whyCorrect: "Direct multiplication, matching the lesson's stated overhead estimate.",
-    whyWrong: ["Confusing logical and physical qubit counts (answering just 10) misses the entire point of the overhead multiplier this lesson introduces."],
+    correctIdea: "A 10-logical-qubit target already needs a device far larger than most current ones.",
+    whyCorrect: "Direct multiplication: 1000 physical qubits per logical qubit times 10 logical qubits. The 1000-to-1 ratio is an illustrative figure, and real estimates depend on the code, the target logical error rate and the physical error rate.",
+    whyWrong: ["Confusing logical and physical qubit counts (answering just 10) misses the overhead multiplier."],
   },
 };

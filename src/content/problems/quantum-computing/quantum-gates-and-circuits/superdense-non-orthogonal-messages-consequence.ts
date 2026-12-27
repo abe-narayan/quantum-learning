@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const superdenseNonOrthogonalMessagesConsequence: MultipleChoiceProblem = {
   meta: {
     slug: "superdense-non-orthogonal-messages-consequence",
-    title: "Why Alice's Four Encodings Must Be Orthogonal",
+    title: "Non-Orthogonal Encodings in Superdense Coding",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/superdense-coding",
     difficulty: "intermediate",

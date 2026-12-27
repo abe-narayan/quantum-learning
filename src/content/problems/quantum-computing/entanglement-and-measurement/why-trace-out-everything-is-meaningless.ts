@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const whyTraceOutEverythingIsMeaningless: ConceptualProblem = {
   meta: {
     slug: "why-trace-out-everything-is-meaningless",
-    title: "Why You Can't Trace Out Every Qubit",
+    title: "Tracing Out Every Qubit",
     course: "entanglement-and-measurement",
     lesson: "quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states",
     difficulty: "intermediate",
@@ -15,46 +15,46 @@ export const whyTraceOutEverythingIsMeaningless: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "partialTrace throws an error if asked to trace out every qubit of a system. Using the defining requirement that the partial trace must satisfy, explain why 'the reduced state of zero qubits' isn't a meaningful object.",
-    placeholder: "Think about what local observable the defining requirement would even refer to...",
+      "Suppose you trace out every qubit of a normalized state. Using the defining requirement that the partial trace must satisfy, find what 'the reduced state of zero qubits' is, and explain why it cannot tell one input state from another.",
+    placeholder: "Think about which observables are left when no qubit is kept...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["no qubits", "nothing left", "nothing remains", "no subsystem", "no remaining", "no kept", "is empty", "empty system", "empty set", "left empty", "all qubits gone"],
+        phrases: ["equals 1", "is 1", "is just 1", "always 1", "always one", "equal to 1", "equals one", "number 1", "number one", "value 1", "value of 1", "tr(rho) = 1", "trace of rho", "full trace"],
         missingFeedback:
-          "Start with the bookkeeping: after tracing out every qubit, what is actually there?",
+          "Say what the value is. With no qubit kept, the only observables left are plain numbers, so which reduced state matches their expectation values?",
       },
       {
-        phrases: ["no observable", "no local observable", "nothing to measure", "nothing to act on", "no operator", "doesn't apply", "does not apply", "not defined", "undefined", "not well-defined", "not well defined", "no requirement", "cannot be defined", "can't be defined", "can not be defined", "nothing for the requirement to constrain"],
+        phrases: ["every state", "any state", "all states", "every input", "any input", "same answer", "same value", "same number", "same result", "same for", "no information", "independent of the state", "does not depend", "cannot distinguish", "cannot tell"],
         missingFeedback:
-          "You have said what survives. Now connect that to the defining requirement: what does that requirement range over, and what happens to it when there is nothing left to range over?",
+          "The value is covered. Now say why it is uninformative: compare what two different input states give.",
       },
     ],
-    incorrectFeedback: "You answered that the function should just return 1, or a scalar, which sidesteps the question. Go to the equation that defines what a partial trace is, and ask where the local observable in it would have to live once the kept register has size zero.",
-    partialFeedback: "You have half of it. The other half is the defining equation itself: name the space the observable A has to be an operator on, and check whether that space still exists.",
+    incorrectFeedback: "Go to the equation that defines the partial trace and ask what the operator A can be when the kept register holds no qubits.",
+    partialFeedback: "That is half of it. Give both the value of the reduced state and the reason it cannot separate one input state from another.",
     modelAnswers: [
-      "The partial trace is defined by requiring that it reproduce the predictions of local observables on the qubits you keep. Trace out everything and there are no qubits left, so there is no local observable for the requirement to talk about and nothing to define the reduced state against.",
-      "Trace out all of them and nothing remains. With an empty system there is no operator to act on, so the defining requirement has nothing to constrain and the reduced state simply is not defined.",
+      "With no qubits kept the only observables are plain numbers c, and the requirement says c Tr(rho) equals c times the reduced state, so the reduced state equals 1 by normalization. Every state gives that, so it carries no information.",
+      "It is always 1, the full trace of rho. You get the same answer whatever you started with, so it cannot distinguish one state from another.",
     ],
   },
   hints: [
     { text: "Write the defining equation of the partial trace down in full. It has an operator A in it; which register does A act on?" },
-    { text: "Set the kept register's size to zero. What is A supposed to be an operator on?" },
-    { text: "If the equation's left-hand side has nothing to say, the quantity it defines has not been given a meaning. Say which of the two is missing." },
+    { text: "A register of zero qubits has a one-dimensional state space. What are the operators on it?" },
+    { text: "Put a plain number $c$ in place of A and use the normalization of $\\rho$." },
   ],
   solution: {
     steps: [
-      { description: "The partial trace is defined by requiring Tr[(A⊗I)ρ]=Tr(Aρ_A) for every local observable A on the kept qubits." },
-      { description: "If every qubit is traced out, there is no kept subsystem, so there's no space of local observables A to define the requirement over." },
-      { description: "Without that requirement to satisfy, there's no well-defined object left to compute." },
+      { description: "The partial trace is defined by requiring $\\mathrm{Tr}[(A\\otimes I)\\rho]=\\mathrm{Tr}(A\\rho_A)$ for every local observable $A$ on the kept qubits." },
+      { description: "With no qubit kept, $A$ is a $1\\times1$ matrix, a number $c$. The requirement reads $c\\,\\mathrm{Tr}(\\rho)=c\\,\\rho_A$, so $\\rho_A=\\mathrm{Tr}(\\rho)=1$." },
+      { description: "Every normalized state gives the same value, so the result carries no information about the state." },
     ],
-    finalAnswer: "With no qubits kept, there's no local observable to define 'the reduced state' against, so the operation isn't meaningful.",
+    finalAnswer: "It is the 1×1 matrix [1], the full trace: well defined, the same for every state, and therefore uninformative.",
   },
   explanation: {
-    correctIdea: "The partial trace's meaning comes entirely from matching local observable predictions on a remaining subsystem.",
-    whyCorrect: "Tracing out everything removes the very subsystem the defining requirement is about, leaving nothing to define.",
-    whyWrong: ["Saying the result would just be 'a number' (the trace itself) misses that the defining requirement, not just some scalar output, is what's undefined."],
+    correctIdea: "Tracing out every qubit is the ordinary full trace, which normalization fixes at 1.",
+    whyCorrect: "The defining requirement still applies, with numbers as the only observables, and it forces the value 1 for every state.",
+    whyWrong: ["Calling the object undefined goes too far: the full trace is perfectly well defined, it is just constant."],
   },
 };

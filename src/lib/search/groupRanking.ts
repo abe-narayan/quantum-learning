@@ -19,10 +19,9 @@ import type { SearchEntryType } from "./types";
  * reader who wanted the lesson exactly one extra click while saving the reader
  * who wanted the definition a dead-end detour.
  *
- * `track` last: six entries a reader almost always reaches through the nav
- * instead. They earn their place in the index because typing a subject name
- * ("hardware", "mechanics") previously returned lessons *about* it and never
- * the section itself — but they should not outrank a lesson.
+ * `track` and `page` near the end: a reader usually reaches them through the
+ * nav. They are indexed so that typing a name ("hardware", "review") finds the
+ * page itself. Current Quantum entries are last (see `compareGroups`).
  */
 export const TYPE_ORDER: SearchEntryType[] = [
   "term",
@@ -31,25 +30,22 @@ export const TYPE_ORDER: SearchEntryType[] = [
   "simulator",
   "course",
   "track",
+  "page",
+  "current",
 ];
 
 const TYPE_RANK = new Map(TYPE_ORDER.map((type, index) => [type, index]));
 
-/** `relevanceBand` values, named where they are reasoned about rather than
- *  left as bare numerals. 0 = exact title, 1 = title prefix or whole
- *  initialism, 2 = every token somewhere in the title, 3 = the description
- *  contains the query as a term, 4 = the entry's body teaches that term,
- *  5 and 6 = the description / the body contain the query's words but not the
- *  term. Anything past 3 is "weaker than a description hit", which is all a
- *  group ordering needs to know. */
+/** The scores ./rank.ts gives a result, by how well it holds the query: 1 =
+ *  the query names it, 2 = its title holds the query, 3 = its description
+ *  does, 4 = less than that. */
 const SCORE_NAMED = 1;
 const SCORE_TITLE = 2;
 const SCORE_DESCRIPTION = 3;
 
 /**
- * How strongly a group's *best* result is named by the query, coarsened from
- * `matchScore`'s four bands into three. This is the primary sort key across
- * groups; `TYPE_ORDER` only breaks ties within a band.
+ * How strongly a group's *best* result is named by the query. This is the
+ * primary sort key across groups; `TYPE_ORDER` only breaks ties within a band.
  *
  * The type order alone used to decide group order outright, and that buries
  * the best answer whenever it lives in a lower-priority kind. `|0>` is the
@@ -105,14 +101,24 @@ export function groupRank(type: SearchEntryType, bestScore: number): number {
   return TYPE_RANK.get(type) ?? TYPE_ORDER.length;
 }
 
+/** Below every other score, and so ahead of its band: the one page that was
+ *  asked for by name. "Privacy" and "simulators" name pages of the site, and
+ *  "what is a qubit" is the title of a lesson word for word. */
+export const ASKED_BY_NAME = -1;
+
 /** Comparator for `Array.prototype.sort`: relevance band first, curated kind
- *  order second. Total, so the sort is deterministic for any input. */
+ *  order second. Total, so the sort is deterministic for any input. News goes
+ *  last in its band: a headline that opens with "Teleportation" must not lead
+ *  the lesson and definition of teleportation, and a headline about a clock
+ *  must lead the pages that only mention one. */
 export function compareGroups(
   a: { type: SearchEntryType; bestScore: number },
   b: { type: SearchEntryType; bestScore: number }
 ): number {
   return (
     leadBand(a.bestScore) - leadBand(b.bestScore) ||
+    Math.min(a.bestScore, 0) - Math.min(b.bestScore, 0) ||
+    Number(a.type === "current") - Number(b.type === "current") ||
     groupRank(a.type, a.bestScore) - groupRank(b.type, b.bestScore)
   );
 }

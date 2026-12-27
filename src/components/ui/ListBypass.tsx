@@ -57,8 +57,7 @@ import type { ReactNode } from "react";
  * fails silently, which is the one failure mode a control nobody can see
  * until they focus it would hide indefinitely.
  *
- * Used in three places, all wired the same way: `GlossaryFilter`,
- * `ProblemsCatalog`, `LessonIndex`.
+ * Used on `/glossary`.
  */
 
 /**
@@ -86,7 +85,7 @@ export function ListBypassLink({
   return (
     <a
       href={`#${targetId}`}
-      className="sr-only focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus:gap-2 focus:rounded-(--radius-tight) focus:border focus:border-pillar-edge focus:bg-pillar-wash focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-pillar-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-pillar focus-visible:outline-offset-2"
+      className="sr-only focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus:gap-2 focus:border focus:border-rule focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
     >
       {children}
       <span aria-hidden="true">↓</span>
@@ -127,12 +126,12 @@ export function ListBypassEnd({
     <div
       id={id}
       tabIndex={-1}
-      className="sr-only focus-within:not-sr-only focus-within:mt-10 focus-within:flex focus-within:flex-wrap focus-within:items-center focus-within:gap-x-4 focus-within:gap-y-3 focus-within:rounded-panel focus-within:border focus-within:border-border focus-within:bg-surface focus-within:px-4 focus-within:py-3 focus-within:outline-none"
+      className="sr-only focus-within:not-sr-only focus-within:mt-10 focus-within:flex focus-within:flex-wrap focus-within:items-center focus-within:gap-x-4 focus-within:gap-y-3 focus-within:border focus-within:border-rule focus-within:bg-panel focus-within:px-4 focus-within:py-3 focus-within:outline-none"
     >
-      <p className="text-sm text-muted-foreground">{children}</p>
+      <p className="text-sm text-ink-2">{children}</p>
       <a
         href={`#${backTo}`}
-        className="inline-flex min-h-11 items-center gap-2 rounded-(--radius-tight) border border-pillar-edge bg-pillar-wash px-4 py-2 text-sm font-medium text-pillar-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-pillar focus-visible:outline-offset-2"
+        className="inline-flex min-h-11 items-center gap-2 border border-rule px-4 py-2 text-sm font-medium text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
       >
         <span aria-hidden="true">↑</span>
         {backLabel}

@@ -14,8 +14,8 @@ export const oracleReversibilityProof: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain why U_f|x⟩|y⟩=|x⟩|y⊕f(x)⟩ is reversible for any function f, even ones that aren't reversible as ordinary classical functions (like AND).",
-    placeholder: "Think about applying U_f twice in a row...",
+    prompt: "Explain why $U_f|x\\rangle|y\\rangle=|x\\rangle|y\\oplus f(x)\\rangle$ is reversible for any function $f$, even ones that aren't reversible as ordinary classical functions (like AND).",
+    placeholder: "Think about what it would take to undo one application...",
   },
   answer: {
     type: "conceptual",
@@ -29,12 +29,12 @@ export const oracleReversibilityProof: ConceptualProblem = {
         },
       },
       {
-        phrases: ["same value", "returns", "original", "back to", "back where", "recover", "restores", "identity"],
+        phrases: ["same value", "returns", "original", "back to", "back where", "recover", "restores", "identity", "get back"],
         missingFeedback:
-          "You have described the operation being repeated. Now say what state you are left with at the end, compared with the one you started from.",
+          "Now say what state you are left with at the end, compared with the one you started from.",
       },
     ],
-    incorrectFeedback: "You argued that AND cannot be undone, which is true of AND alone and not of this map. Apply U_f to its own output and look at what the second register holds after the second application.",
+    incorrectFeedback: "AND on its own cannot be undone, but this map is more than AND. Apply $U_f$ to its own output and look at what the second register holds after the second application.",
     partialFeedback: "Say what the second application does to the target register, and why nothing of f survives there.",
     modelAnswers: [
       "Apply U_f twice and you get |x>|y XOR f(x) XOR f(x)> = |x>|y>, because XOR-ing the same value twice cancels. So U_f is its own inverse and you always get back to the original state, whatever f is.",
@@ -42,16 +42,16 @@ export const oracleReversibilityProof: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Apply U_f once and write down what the second register holds." },
+    { text: "Apply $U_f$ once and write down what the second register holds." },
     { text: "Now apply the very same operator to that output. Write down what the second register holds this time, without simplifying." },
     { text: "Simplify that expression using the one algebraic fact about combining a bit with itself. What is left?" },
   ],
   solution: {
     steps: [
-      { description: "Applying U_f twice gives y⊕f(x)⊕f(x)." },
-      { description: "Since f(x)⊕f(x)=0 for any value of f(x), this equals y, the original state." },
+      { description: "Applying $U_f$ twice gives $y\\oplus f(x)\\oplus f(x)$." },
+      { description: "Since $f(x)\\oplus f(x) = 0$ for any value of $f(x)$, this equals $y$, the original state." },
     ],
-    finalAnswer: "U_f applied twice always returns the original state, for any f, because XOR-ing the same value twice cancels.",
+    finalAnswer: "$U_f$ applied twice always returns the original state, for any $f$, because XOR-ing the same value twice cancels.",
   },
   explanation: {
     correctIdea: "The extra output register makes the map injective (different (x,y) pairs never collide), which is exactly what reversibility requires.",

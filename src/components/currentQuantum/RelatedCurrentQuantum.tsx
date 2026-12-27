@@ -1,58 +1,36 @@
 import Link from "next/link";
-import { Eyebrow } from "@/components/ui/Typography";
 import { getEntriesForLesson } from "@/lib/content/currentQuantum/registry";
-import { CurrentQuantumCard } from "./CurrentQuantumCard";
+import { formatEntryDate } from "./dateUtils";
+import { SOURCE_LINK } from "./EntryRow";
 
 /**
- * Reverse link from a lesson to the "Current Quantum" entries that cite it
- * (see `getEntriesForLesson`), the moment a lesson stops being a closed
- * document and becomes "here's what's happening with this, right now."
- *
- * Deliberately self-contained: this is embedded at the bottom of every
- * lesson by `LessonLayout` (owned by another agent, currently mid-redesign
- * itself), so it makes no assumptions about its surroundings beyond sitting
- * in a normal content column, it renders nothing for the lessons with no
- * matching entry, and doesn't wrap itself in `PillarScope` (that would paint
- * a second atmosphere layer inside a page that already has one from the
- * lesson's own pillar). Each entry still gets its own `data-pillar`, via
- * the shared `CurrentQuantumCard`, for the curriculum area *that entry*
- * connects to, which is usually but not always this lesson's own pillar.
- *
- * `lessonTitle` is passed as `undefined` to `CurrentQuantumCard`: every
- * entry here is, by construction, already the one connected to *this*
- * lesson, so the card's "explained in" link back to it would be a
- * redundant self-link.
+ * The entries that point at a lesson, listed under it. Renders nothing for a
+ * lesson with none. The summaries stay on `/current-quantum`.
  */
 export function RelatedCurrentQuantum({ lessonSlug }: { lessonSlug: string }) {
   const entries = getEntriesForLesson(lessonSlug);
   if (entries.length === 0) return null;
 
   return (
-    <section aria-labelledby="current-quantum-heading" className="mt-12 max-w-3xl border-t border-border pt-10">
-      <Eyebrow>Current Quantum</Eyebrow>
-      <h2
-        id="current-quantum-heading"
-        className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground"
-      >
-        Real research connected to this lesson
-      </h2>
-      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        {entries.length === 1
-          ? "One dated, sourced development that leans on exactly what this lesson explains."
-          : `${entries.length} dated, sourced developments that lean on exactly what this lesson explains.`}
-      </p>
-
-      <div className="mt-6 space-y-6">
-        {entries.map((entry) => (
-          <CurrentQuantumCard key={entry.slug} entry={entry} lessonTitle={undefined} headingLevel={3} />
-        ))}
-      </div>
-
-      <p className="mt-5">
-        <Link href="/current-quantum" className="text-sm font-medium text-pillar-text hover:underline">
-          See every development in Current Quantum &rarr;
-        </Link>
-      </p>
+    <section aria-labelledby="current-quantum-heading" className="mt-(--gap-section) max-w-measure">
+      <h2 id="current-quantum-heading">Current Quantum</h2>
+      {entries.map((entry) => (
+        <article key={entry.slug} className="border-b border-rule pt-5 pb-2 first-of-type:pt-4">
+          <h3 className="text-t3 font-semibold leading-[1.3] tracking-normal">
+            <Link href={`/current-quantum#${entry.slug}`} className="underline">{entry.title}</Link>
+          </h3>
+          <p className="small mt-1">
+            <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
+          </p>
+          <p className="mt-2 text-pretty font-serif text-t3 leading-[1.55]">{entry.whyThisMatters}</p>
+          <p className="flex items-baseline gap-1.5">
+            Source:
+            <a href={entry.source.url} target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>
+              {entry.source.name}
+            </a>
+          </p>
+        </article>
+      ))}
     </section>
   );
 }

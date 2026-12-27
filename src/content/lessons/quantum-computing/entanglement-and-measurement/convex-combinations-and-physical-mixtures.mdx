@@ -2,6 +2,8 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyDensityMatrixExplorer } from "@/components/simulators/density-matrix-explorer/LazyDensityMatrixExplorer";
 import { LazyThreeComponentMixtureExplorer } from "@/components/simulators/density-matrix-explorer/LazyThreeComponentMixtureExplorer";
+import { SameCentreFigure } from "@/components/visualizations/lazy";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures"
@@ -10,7 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Convex Combinations and Physical Mixtures",
   description:
-    "The general N-component mixture, and the sharpest fact about density matrices yet: different preparation recipes can produce the same ρ, and no experiment can tell them apart.",
+    "Why different ways of preparing a mixture can give the same density matrix, which no experiment tells apart.",
   course: "entanglement-and-measurement",
   module: "convex-combinations-and-physical-mixtures",
   order: 1,
@@ -20,171 +22,146 @@ export const lessonMeta = {
   objectives: [
     "Build a density matrix from an arbitrary N-component probabilistic ensemble",
     "Prove that two different ensembles can produce an identical density matrix",
-    "State precisely why ρ, not the preparation recipe, is the physically complete description",
+    "Say why $\\rho$, not the preparation recipe, is the physically complete description",
   ],
 };
 
 <LessonHook eyebrow="Two recipes, one indistinguishable result">
-The last lesson's worked example already produced a strange result: a 50/50 mixture of |0⟩,|1⟩ and a 50/50 mixture of |+⟩,|−⟩ gave the exact same density matrix, I/2. That wasn't a coincidence.
+A 50/50 mixture of $|0\rangle$ and $|1\rangle$ and a 50/50 mixture of $|+\rangle$ and $|-\rangle$ have the same density matrix, $I/2$.
 </LessonHook>
 
-## Not a coincidence about those four states
+## Can different preparations give the same state?
 
-The last lesson's worked example, where 50/50 mixtures of two different
-bases both produced $I/2$, was not a coincidence about those four states.
-It is the general rule, and it deserves stating on its own rather than
-being left as a curiosity: **different physical preparation procedures can
-produce states no experiment can tell apart.**
+Yes. Two laboratories can run visibly different protocols, with different
+equipment and different basis states, hand you qubits, and leave you with no
+measurement, however clever, that tells one lab's output from the other's.
+What counts is $\sum_i p_i|\psi_i\rangle\langle\psi_i|$, and two ensembles
+with the same sum are the same state: **different physical preparation
+procedures can produce states no experiment can tell apart.**
 
-Take that seriously for a moment. Two laboratories run visibly different
-protocols, using different equipment and different basis states, and hand
-you qubits. There is no measurement, however clever, that distinguishes
-one lab's output from the other's. That is a claim about what a quantum
-state is, and this lesson proves it.
+## Mixtures of many states
 
-<ExternalFigure
-  src="https://upload.wikimedia.org/wikipedia/commons/8/8b/Willard_Gibbs.jpg"
-  alt="Portrait photograph of physicist Josiah Willard Gibbs"
-  caption="Josiah Willard Gibbs, who introduced the statistical ensemble into physics: the same idea this lesson formalizes as a convex combination of pure states weighted by probabilities p_i."
-  credit="Manuscripts & Archives, Yale University Library"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Willard_Gibbs.jpg"
-  license="Public domain"
-/>
-
-## The general mixture, and when two ensembles collide
-
-### The general mixture
+### The general formula
 
 For any finite set of pure states $|\psi_1\rangle,\dots,|\psi_n\rangle$
 (not necessarily orthogonal, not necessarily related in any way) with
 probabilities $p_1,\dots,p_n\geq0$ summing to 1:
 
+<LabeledEquation labels={[
+  { term: "t-mix-p", symbol: "pᵢ", text: "how often state i is prepared", narrow: "how often", side: "above" },
+  { term: "t-mix-op", symbol: "|ψᵢ⟩⟨ψᵢ|", text: "density matrix of state i", narrow: "state i", side: "below" },
+]}>
+
 $$
-\rho = \sum_{i=1}^n p_i |\psi_i\rangle\langle\psi_i|
+\rho = \sum_{i=1}^n \term{t-mix-p}{p_i} \term{t-mix-op}{|\psi_i\rangle\langle\psi_i|}
 $$
 
-This is last lesson's two-component construction with $n$ terms instead of
-2. The engine's `convexCombination` implements it, checking both
-constraints (probabilities nonnegative, summing to 1) and rejecting a call
-that violates either. That check is not pedantry: a set of "probabilities"
-that does not sum to 1, or that includes a negative entry, corresponds to
-no physical ensemble, and the function refuses to hand back a matrix for
-it.
+</LabeledEquation>
 
-### Two different ensembles, the same ρ, proven in general
+This is the two-component construction from [Pure States and Mixed States](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states) with $n$
+terms instead of 2. Both constraints are needed (probabilities nonnegative,
+summing to 1): a set of "probabilities" that does not sum to 1, or that
+includes a negative entry, corresponds to no physical ensemble, and there
+is no density matrix to build from it.
+
+### An equal mixture of any orthonormal basis gives I/2
 
 Take the $Z$-basis ensemble $\{(\tfrac12,|0\rangle),(\tfrac12,|1\rangle)\}$
 and the $X$-basis ensemble $\{(\tfrac12,|+\rangle),(\tfrac12,|-\rangle)\}$.
-Both give $\rho=I/2$, computed in the last lesson. This generalizes: for
+Both give $\rho=I/2$, as computed in [Pure States and Mixed States](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states). This generalizes: for
 *any* <Term id="orthonormal-basis">orthonormal basis</Term> $\{|a\rangle,|b\rangle\}$ of a qubit,
 
 $$
-\tfrac12|a\rangle\langle a| + \tfrac12|b\rangle\langle b| = \tfrac12(|a\rangle\langle a|+|b\rangle\langle b|) = \tfrac12 I
+\begin{aligned}
+\tfrac12|a\rangle\langle a| + \tfrac12|b\rangle\langle b| &= \tfrac12(|a\rangle\langle a|+|b\rangle\langle b|) \\
+&= \tfrac12 I
+\end{aligned}
 $$
 
 The last equality is the **completeness relation**,
 $|a\rangle\langle a|+|b\rangle\langle b|=I$ for any orthonormal basis.
-This course has not needed it before, so here it is in one line. Any
-qubit state expands in the basis as
+To see why it holds, note that any qubit state expands in the basis as
 $|v\rangle=\langle a|v\rangle|a\rangle+\langle b|v\rangle|b\rangle$, and
 applying the left-hand side to that same $|v\rangle$ gives
 $|a\rangle\langle a|v\rangle+|b\rangle\langle b|v\rangle$, which is the
 identical expansion. An operator that returns every vector unchanged is
 the identity, so the two sides are equal as operators. (The Bra-Ket
 Formalism, in Mathematical Foundations, derives the same relation for a
-space of any dimension, if you want the general version.) So
+space of any dimension.) So
 *every* orthonormal basis, mixed 50/50, gives $I/2$: infinitely many
 different physical recipes ("flip a fair coin, prepare $|0\rangle$ or
 $|1\rangle$"; "flip a fair coin, prepare $|+\rangle$ or $|-\rangle$"; "flip
 a fair coin, prepare $|{+i}\rangle$ or $|{-i}\rangle$"; ...), all producing
 the identical <Term id="density-matrices">density matrix</Term>.
 
-### Why this matters: ρ is the complete physical description
+On the Bloch ball this is geometry. Orthogonal states sit at opposite ends
+of a diameter, and a mixture of the two is a point on that diameter, placed
+by the weights. Equal weights give the midpoint, and every diameter has the
+same one.
+
+<SameCentreFigure />
+
+### ρ is the complete physical description
 
 If two different preparation recipes yield the same $\rho$, then by
-$\langle A\rangle=\text{Tr}(\rho A)$ (Lesson 1) they give *identical*
-predictions for every <Term id="observable">observable</Term>, every measurement, every experiment,
-with no exception. No experiment reveals which recipe was used. This is
-not a limitation of current technology; it is a statement about what
-"physical state" *means* in quantum mechanics. The ensemble, the story
-about coins and preparation, is not part of the physics. Only $\rho$ is,
-and two ensembles producing the same $\rho$ are the same state.
+$\langle A\rangle=\text{Tr}(\rho A)$ (from [From State Vectors to Density Matrices](/lessons/quantum-computing/entanglement-and-measurement/from-state-vectors-to-density-matrices)) they give *identical*
+predictions for every <Term id="observable">observable</Term>, provided each
+qubit gets its own independent draw from the recipe. No experiment on the
+qubits reveals which recipe was used, and this is not a limitation of current
+technology. In the standard operational
+reading, the ensemble, the story about coins and preparation, is not part
+of the state: only $\rho$ is, and two ensembles producing the same $\rho$
+are the same state. Interpretations that add hidden structure assign extra
+variables to the ensemble, and none of them changes a prediction.
 
-Classical probability does not behave this way. A distribution keeps its
-labels: "70% heads" and "30% heads" are different distributions, and
-mixtures over distinguishable classical outcomes do not collide the way
-these do. The quantum mixture forgets its preparation recipe across a
-whole continuum of bases, and there is no classical analogue to compare
-that to.
+Classical probability does not behave this way. A distribution over
+definite outcomes (heads, tails) has exactly one decomposition into those
+outcomes, so the recipe can always be read back off. The qubit's pure
+states form a whole sphere of possible ingredients, and the same $\rho$
+can be assembled from many different choices among them.
 
-## A question about physics, or about bookkeeping
-
-Given a density matrix $\rho$, asking "but which ensemble was it *really*
-prepared from?" is not a question quantum mechanics declines to answer. It
-is a question quantum mechanics says is not about physics. $\rho$ is the
-state, and the description ends there.
-
-That reframes what a density matrix is. Not a record of an experimenter's
-uncertainty about some hidden true ket, but the complete physical
-description, on the same footing $|\psi\rangle$ holds for pure states.
-
-## One three-component ensemble, checked and computed
+## Example: a three-component mixture
 
 **Show that the ensemble $\{(0.5,|0\rangle),(0.25,|1\rangle),(0.25,|+\rangle)\}$
 is a valid mixture (i.e., that its probabilities are legitimate), and
 compute its density matrix.**
 
 Probabilities: $0.5+0.25+0.25=1$, all nonnegative: a valid ensemble
-(three components this time, not two; the formalism doesn't care).
+(three components this time, and the formula takes them in the same way).
 
 $$
-\rho = 0.5\begin{pmatrix}1&0\\0&0\end{pmatrix} + 0.25\begin{pmatrix}0&0\\0&1\end{pmatrix} + 0.25\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}
-= \begin{pmatrix}0.625&0.125\\0.125&0.375\end{pmatrix}
+\begin{aligned}
+\rho &= 0.5\begin{pmatrix}1&0\\0&0\end{pmatrix} + 0.25\begin{pmatrix}0&0\\0&1\end{pmatrix} \\
+&\quad {}+ 0.25\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix} \\
+&= \begin{pmatrix}0.625&0.125\\0.125&0.375\end{pmatrix}
+\end{aligned}
 $$
 
 Unlike the earlier examples, this one is *not* $I/2$: a nonuniform
-mixture of non-mutually-orthogonal states has no reason to collapse to
-the maximally mixed state, and it doesn't here (verified directly
-against `convexCombination`'s output).
+mixture of non-mutually-orthogonal states has no reason to be maximally
+mixed, and this one isn't.
 
-<InteractiveSection title="The worked example, live: a three-component mixture" description="p₀ and p₁ are independent sliders; p₊ is always whatever probability is left over, so ρ = p₀|0⟩⟨0| + p₁|1⟩⟨1| + p₊|+⟩⟨+| is a valid mixture at every position. Start on the 'Worked example' preset to reproduce the ρ computed above, then drag a slider and watch the Bloch point respond to all three components moving at once: not two components mixed pairwise, but the real three-term sum.">
+<InteractiveSection title="A three-component mixture" description="Two sliders set $p_0$ and $p_1$, and $p_{+}$ is whatever probability is left over, so $\rho = p_0|0\rangle\langle 0| + p_1|1\rangle\langle 1| + p_{+}|+\rangle\langle +|$ is a valid mixture at every position. Start on the 'Example' preset to reproduce the $\rho$ computed above, then drag a slider and watch the Bloch point move as all three weights change together.">
   <LazyThreeComponentMixtureExplorer />
 </InteractiveSection>
 
 <PredictBeforeReveal
-  question="Mix |0⟩ and |+⟩ with weight 1/2 each. These are two distinct pure states, exactly as |0⟩ and |1⟩ were, but they are not orthogonal. Where does this mixture's Bloch point land?"
+  question="Mix $|0\rangle$ and $|+\rangle$ with weight 1/2 each. These are two distinct pure states, exactly as $|0\rangle$ and $|1\rangle$ were, but they are not orthogonal. Where does this mixture's Bloch point land?"
   options={[
     { label: "Halfway between the two components' points, inside the ball", value: "halfway" },
-    { label: "Dead center at I/2, like the |0⟩,|1⟩ mixture", value: "center" },
+    { label: "Dead center at I/2, like the $|0\\rangle$,$|1\\rangle$ mixture", value: "center" },
     { label: "On the ball's surface, since both components are pure states", value: "surface" },
-    { label: "Nearer |+⟩, because a non-orthogonal component pulls harder than an orthogonal one", value: "nearer-plus" },
+    { label: "Nearer $|+\\rangle$, because a non-orthogonal component pulls harder than an orthogonal one", value: "nearer-plus" },
   ]}
   correctValue="halfway"
-  explanation="ρ is linear in its components and the Bloch vector is linear in ρ, so an equal-weight mixture always lands at the midpoint of its components' Bloch vectors: (0,0,1) and (1,0,0) average to (0.5, 0, 0.5), of length 1/√2 ≈ 0.71. That is off the surface but nowhere near the center, and the matrix is ρ = [[0.75, 0.25],[0.25, 0.25]] with Tr(ρ²) = 0.75. I/2 only appears when the two components sit at opposite ends of a diameter, which is what orthogonality means on the Bloch sphere: |0⟩ and |+⟩ are 90 degrees apart there, not 180."
+  explanation="$\rho$ is linear in its components and the Bloch vector is linear in $\rho$, so an equal-weight mixture always lands at the midpoint of its components' Bloch vectors: (0,0,1) and (1,0,0) average to (0.5, 0, 0.5), of length $1/\sqrt{2} \approx 0.71$. That is off the surface but nowhere near the center, and the matrix is $\rho$ = [[0.75, 0.25],[0.25, 0.25]] with $\operatorname{Tr}(\rho^2) = 0.75$. I/2 only appears when the two components sit at opposite ends of a diameter, which is what orthogonality means on the Bloch sphere: $|0\rangle$ and $|+\rangle$ are 90 degrees apart there, not 180."
 />
 
-<InteractiveSection title="Orthogonal vs. non-orthogonal mixtures, side by side" description="This explorer mixes just two components, enough to isolate the orthogonality question on its own. First load the 50/50 mix of |0⟩, |1⟩ preset and note the point sits at the center, I/2. Then set component 1 to |0⟩ and component 2 to |+⟩ with weight 0.67 on |0⟩: this pair is non-orthogonal, the point lands off-center at Bloch vector (0.33, 0, 0.67), and no reweighting of these two components ever reaches the center. That's the same reason the three-component worked example above lands away from I/2 too.">
+<InteractiveSection title="Orthogonal and non-orthogonal mixtures" description="Two components are enough to test orthogonality. Load the 50/50 $|0\rangle$, $|1\rangle$ preset and note that the point sits at the center, I/2. Then set $\psi_2$ to 90° from $|0\rangle$, which is $|+\rangle$, and the weight on $\psi_1$ to 0.67. This pair is non-orthogonal. $\rho$ has 0.835 and 0.165 on its diagonal and 0.165 off it, its point lies 0.75 of the way from the center to the rim, and no reweighting of these two components ever reaches the center. That's the same reason the three-component worked example above lands away from I/2 too.">
   <LazyDensityMatrixExplorer />
 </InteractiveSection>
 
-## Components need not be orthogonal
-
-<Callout type="note">
-**Assuming a mixture's components must be orthogonal.** They don't have
-to be: the worked example above mixes $|0\rangle$, $|1\rangle$, and
-$|+\rangle$, and $|+\rangle$ is not orthogonal to either of the other
-two. The only requirement is that the probabilities are nonnegative and
-sum to 1.
-</Callout>
-
-<Callout type="mistake">
-**Believing $\rho$ "secretly remembers" which ensemble prepared it.** It
-does not, and that is this lesson's whole point. Two ensembles giving the
-same $\rho$ are the same physical state, not two states that happen to be
-hard to tell apart.
-</Callout>
-
-## Practice Questions
+## Practice questions
 
 1. Verify the completeness relation $|{+i}\rangle\langle{+i}|+|{-i}\rangle\langle{-i}|=I$
    for the $Y$-eigenbasis $|{+i}\rangle=\frac{1}{\sqrt2}(|0\rangle+i|1\rangle)$,
@@ -198,7 +175,11 @@ hard to tell apart.
    second component $i$ becomes $-i$ in $\langle{+i}|$:
 
    $$
-   |{+i}\rangle\langle{+i}| = \frac12\begin{pmatrix}1\\i\end{pmatrix}\begin{pmatrix}1&-i\end{pmatrix} = \frac12\begin{pmatrix}1&-i\\i&1\end{pmatrix}, \qquad |{-i}\rangle\langle{-i}| = \frac12\begin{pmatrix}1&i\\-i&1\end{pmatrix}
+   \begin{aligned}
+   |{+i}\rangle\langle{+i}| &= \frac12\begin{pmatrix}1\\i\end{pmatrix}\begin{pmatrix}1&-i\end{pmatrix} \\
+   &= \frac12\begin{pmatrix}1&-i\\i&1\end{pmatrix} \\
+   |{-i}\rangle\langle{-i}| &= \frac12\begin{pmatrix}1&i\\-i&1\end{pmatrix}
+   \end{aligned}
    $$
 
    Adding them, the diagonals give $\tfrac12+\tfrac12=1$ twice and the
@@ -208,24 +189,23 @@ hard to tell apart.
    |{+i}\rangle\langle{+i}|+|{-i}\rangle\langle{-i}| = \begin{pmatrix}1&0\\0&1\end{pmatrix} = I
    $$
 
-   The engine returns exactly the identity for this sum, and the 50/50
-   mixture, which is half of it, comes back as $\mathrm{diag}(0.5,0.5)$.
-   That conclusion is one line: a mixture with equal weights is
+   The 50/50 mixture, which is half of that sum, is
+   $\mathrm{diag}(0.5,0.5)$. The conclusion is one line: a mixture with equal weights is
    $\tfrac12(|{+i}\rangle\langle{+i}|+|{-i}\rangle\langle{-i}|)=\tfrac12 I$.
 
-   Notice what actually did the work. The two off-diagonal entries are
+   Look at why it came out this way. The two off-diagonal entries are
    complex conjugates of each other with opposite signs, so they cancel,
    and the diagonals are equal, so they add to one. Nothing about the
    specific value $i$ mattered; any orthonormal pair does the same thing,
-   which is the general statement the lesson proves. This is the third
+   which is the general statement proved above. This is the third
    distinct recipe for $I/2$ after the $Z$ and $X$ bases, and there are
    infinitely many more, one for every axis through the Bloch sphere.
 
    The slip to watch for is dropping the conjugate and writing
    $\langle{+i}| = \tfrac{1}{\sqrt2}(1, i)$. That produces a matrix with
-   $+i$ in both off-diagonal slots, which is not Hermitian and therefore
-   not a projector at all, and the two "projectors" would then fail to sum
-   to $I$. The conjugate is what makes $|v\rangle\langle v|$ Hermitian for
+   $+i/2$ in both off-diagonal slots and $-1/2$ in the lower corner, which
+   is not Hermitian and therefore not a projector at all, and the two
+   "projectors" would then fail to sum to $I$. The conjugate is what makes $|v\rangle\langle v|$ Hermitian for
    complex $|v\rangle$.
 
    </details>
@@ -246,8 +226,6 @@ hard to tell apart.
    \rho = \begin{pmatrix}0.6&0\\0&0.4\end{pmatrix},
    $$
 
-   confirmed by running `convexCombination` on each list.
-
    The reason is that the defining sum $\rho=\sum_i p_i|\psi_i\rangle\langle\psi_i|$
    is linear in the weights, so two terms carrying the same state simply
    add their coefficients:
@@ -256,27 +234,26 @@ hard to tell apart.
    and matrix addition does not care how a coefficient was assembled. Both
    ensembles are valid, since $0.6+0.1+0.3=1$ with all weights nonnegative.
 
-   This is a small instance of the lesson's central result, and a useful one
-   because the two ensembles really are different procedures. Imagine the
-   second one implemented as "roll a die: on 1 through 6 of a ten-sided
-   roll prepare $|0\rangle$, on 7 prepare $|1\rangle$, on 8 through 10
+   This is a small case of the central result, and a useful one
+   because the two ensembles are different procedures. Imagine the
+   second one implemented as "roll a ten-sided die: on 1 through 6
+   prepare $|0\rangle$, on 7 prepare $|1\rangle$, on 8 through 10
    prepare $|1\rangle$ from a different machine". The lab notebooks differ,
-   the equipment differs, and the physics does not. Where the lesson's
-   $Z$-versus-$X$ example makes the point with genuinely different states,
-   this one makes it with genuinely different bookkeeping, and the
-   formalism is equally indifferent to both.
+   the equipment differs, and the physics does not. The
+   $Z$-versus-$X$ example made the point with different states, and this one
+   makes it with different bookkeeping.
 
-   The wrong turn is expecting a three-component ensemble to be somehow
-   "more mixed" than a two-component one, on the intuition that more
-   possibilities means more uncertainty. Both have purity
+   Expecting a three-component ensemble to be "more mixed" than a
+   two-component one, on the intuition that more possibilities means more
+   uncertainty, is a mistake. Both have purity
    $0.36+0.16=0.52$ and both have von Neumann entropy $0.971$ bits. The
    number of terms in the list is a property of the description, and the
    entropy is a property of $\rho$, which has forgotten the list entirely.
 
    </details>
 
-3. Why does `convexCombination` reject an ensemble with probabilities
-   $\{0.7,0.5\}$ (summing to 1.2) even though both are individually valid
+3. Why is an ensemble with probabilities $\{0.7,0.5\}$ (summing to 1.2)
+   not a valid mixture, even though both numbers are individually valid
    probabilities?
 
    <details className="answer-reveal">
@@ -286,20 +263,17 @@ hard to tell apart.
    $p_i$ are the probabilities of mutually exclusive, exhaustive
    possibilities for what the source prepared, so they must sum to exactly
    $1$. A total of $1.2$ says the machine prepares something $120\%$ of the
-   time, which is not a statement about a system. The engine refuses with
-   `convexCombination requires probabilities summing to 1, got 1.2`.
+   time, which is not a statement about a system.
 
-   The consequence in the matrix is concrete rather than philosophical. The
+   You can see the problem in the matrix. The
    trace of the result would be $\sum_i p_i = 1.2$, not $1$, so
    $\text{Tr}(\rho P)$ over a complete set of projectors would sum to
    $1.2$: measurement probabilities adding to more than one. Every formula
    downstream, expectation values, purity thresholds, entropy, is built on
-   $\text{Tr}(\rho)=1$, so a matrix that violates it silently poisons all
-   of them. Rejecting at construction is cheaper than debugging an entropy
-   of $1.15$ bits three lessons later.
+   $\text{Tr}(\rho)=1$, so a matrix that violates it corrupts all of them.
 
    The check has two halves and both are needed. Negative weights are
-   rejected as well, and they are the more insidious failure: an ensemble
+   excluded as well, and they are the more insidious failure: an ensemble
    like $\{1.5, -0.5\}$ sums to $1$ and would pass a trace test, yet it can
    produce a matrix with a negative eigenvalue, meaning a negative
    probability for some measurement outcome. Nonnegative and summing to one
@@ -307,12 +281,11 @@ hard to tell apart.
    is what guarantees the result lands inside the Bloch ball rather than
    outside it.
 
-   The wrong turn is thinking the constraint is a normalization convention
-   that could be fixed by dividing through by $1.2$. Rescaling does produce
+   Thinking the constraint is a normalization convention that could be
+   fixed by dividing through by $1.2$ is a mistake. Rescaling does produce
    a valid density matrix, $\{0.583, 0.417\}$, but it is a different
-   ensemble from the one that was asked for, and silently substituting it
-   would hide a genuine error in the caller's reasoning about their own
-   experiment.
+   ensemble from the one that was asked for, and substituting it would hide
+   an error in the experimenter's reasoning about their own experiment.
 
    </details>
 
@@ -329,8 +302,10 @@ hard to tell apart.
    makes about it is computed from $\rho$ through
    $\langle A\rangle=\text{Tr}(\rho A)$ or $\text{Tr}(\rho P)$, and both
    experimenters hand you the same $\rho$. Identical input, identical
-   output, for every observable in every basis, on any number of copies.
-   The ensemble, the coins, the equipment: none of it appears anywhere in
+   output, for every observable in every basis, on any number of copies,
+   as long as each copy gets its own independent draw. (One coin flip
+   shared by a whole batch correlates the copies, and then the two recipes
+   give different joint states.) The ensemble, the coins, the equipment: none of it appears anywhere in
    the formalism after $\rho$ is formed.
 
    What does distinguish the procedures is a record, and the record is not
@@ -343,12 +318,11 @@ hard to tell apart.
    reading note two and measuring in $Z$ gives a coin flip. The
    distinguishing information exists; it lives in a second system.
 
-   That is the honest resolution, and it says something about what a
-   reduced description is. $I/2$ is what you have when you hold the qubit
+   This is what a reduced description is. $I/2$ is what you have when you hold the qubit
    and not the record. Hand over the record too and the joint object is no
    longer $I/2$ on its own; it is a correlated two-system state, and $I/2$
-   is what you get by tracing the record away, which is the operation the
-   next lesson builds. Destroy the record and there is nothing left to
+   is what you get by tracing the record away, which is the operation
+   [Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states) builds. Destroy the record and there is nothing left to
    find, in principle and not merely in practice.
 
    The reasoning to avoid is "one of them is really $|0\rangle$ or
@@ -356,9 +330,9 @@ hard to tell apart.
    at it". Once the record is gone, the two preparations are the same state
    in the strongest sense the theory allows, and treating the ensemble as a
    hidden fact about the qubit predicts a distinguishing experiment that
-   provably does not exist. Also worth avoiding is the opposite
-   overcorrection, that nothing anywhere could ever tell them apart: the
-   record does, which is why the qubit alone does not.
+   provably does not exist. Equally, do not conclude that nothing anywhere
+   could tell the procedures apart: the record can. It is the qubit alone
+   that cannot.
 
    </details>
 
@@ -377,10 +351,5 @@ hard to tell apart.
 - $\rho$ is the complete physical description of a quantum state; the
   preparation ensemble is not independently physically meaningful.
 
-## Answering the question this course opened with
-
-<NextDiscovery>
-[Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states) is the tool that finally
-answers the question this course opened with: what *is* the state of one
-qubit of an entangled pair, on its own?
-</NextDiscovery>
+We still can't say what the state of one qubit of an entangled pair is on its
+own. That takes the partial trace.
