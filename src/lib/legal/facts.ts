@@ -128,7 +128,7 @@ export const OWNER_CONFIRMS: {
   transferClauses: boolean;
 } = {
   databaseRegion: "the United States",
-  transferClauses: false,
+  transferClauses: true,
 };
 
 /** Retention, as supabase/migrations' `cleanup_old_data` carries it out. Bug

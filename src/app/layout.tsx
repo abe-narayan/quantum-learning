@@ -169,6 +169,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           data-exclude-search="true"
           data-exclude-hash="true"
         />
+        {/* A page with a loading.tsx arrives as its loading line, with the page
+            itself hidden after the footer until React's inline script swaps the
+            two (B: and S: are React's own ids). Without JavaScript this shows the
+            page. In the first layer, because Tailwind hides [hidden] with
+            !important, and there the earliest layer wins. */}
+        <noscript>
+          <style>{'@layer theme{body>[id^="S:"]{display:block!important}template[id^="B:"]+*{display:none!important}main:has(>template[id^="B:"]){flex:none!important}footer{order:1}}'}</style>
+        </noscript>
         {/* Written here and not in `metadata.alternates`: a page that sets its
             own canonical URL replaces that whole object. */}
         <link rel="alternate" type="application/rss+xml" title="StudyQuantum changes" href="/feed.xml" />
