@@ -50,16 +50,16 @@ end. Use the production address everywhere, not a preview one.
 ## 3. Supabase
 
 1. The adult creates an account at <https://supabase.com>, then a free project.
-   Choose **East US (North Virginia)**, which is near Vercel's servers. It
-   cannot be changed later. Then set `OWNER_CONFIRMS.databaseRegion` in
-   `src/lib/legal/facts.ts` to `"the United States"`; it is `null` today, and
-   `/privacy` names no region until you do. Keep the database password in a
+   Choose a region in the eastern United States, near Vercel's servers. It
+   cannot be changed later. (Done: East US, Ohio, and
+   `OWNER_CONFIRMS.databaseRegion` in `src/lib/legal/facts.ts` says so for
+   `/privacy`.) Keep the database password in a
    password manager. The site never uses it.
 2. **SQL Editor**, new query: paste the whole of
    [`supabase/migrations/0001_accounts.sql`](../supabase/migrations/0001_accounts.sql)
    and press **Run**, once. The Table Editor should then show eight tables, each
    with Row Level Security on.
-3. **Settings, API Keys**: create a publishable key
+3. **Project Settings, API Keys**: create or copy a publishable key
    (`sb_publishable_...`) and a secret key (`sb_secret_...`). Do not use the
    old `anon` and `service_role` keys. Copy the project URL,
    `https://<ref>.supabase.co`.
@@ -67,16 +67,19 @@ end. Use the production address everywhere, not a preview one.
    - Site URL: `<site>`
    - Redirect URLs: `<site>/auth/callback**` and `<site>/account/confirm**`
      (the two stars matter: the site adds to the end of these addresses).
-5. **Authentication, Sign In / Providers, Email**: enabled, sign-ups allowed,
+5. **Authentication, Sign In / Providers**, first card: sign-ups allowed. Then
+   the **Email** row: enabled, "Enable magic links and email OTP" on if it is
+   shown (without it no code is ever sent),
    code length 6, code lifetime 3600 seconds (the email says one hour). Leave
    the minimum time between emails at 60 seconds. Minimum password length 10,
    no required characters. **Require current password when updating: off**,
    or nobody could replace a forgotten one: the site asks for an emailed code
    instead. "Secure password change" may be on or off. **Confirm email: on.**
-6. **Authentication, Hooks, Send Email**: type HTTPS, address
+6. **Authentication, Auth Hooks, Send Email hook**: type HTTPS, address
    `<site>/api/hooks/send-email`. Generate the secret and copy it
    (`v1,whsec_...`). The site, not Supabase, writes and sends the sign-in email.
-7. **Authentication, Rate Limits**: raise the number of emails sent per hour
+7. **Authentication, Rate Limits** (the email field opens only once the hook is
+   on; its two cards are saved separately): raise the number of emails sent per hour
    from 2 to 30. At 2, the third reader in an hour gets no code while the site
    still says it was sent. Then turn on **Enable IP address forwarding**. Do not
    skip either. Supabase counts sign-ins per network address (30 in 5 minutes),

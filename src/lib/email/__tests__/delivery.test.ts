@@ -323,6 +323,7 @@ describe("Resend's webhook", () => {
 
   it("leaves email on for a passing bounce, a delivery, or mail with no reader", async () => {
     await call(event("email.bounced", { bounce: { type: "Transient" } }));
+    await call(event("email.bounced", { bounce: { type: "Temporary" } }));
     await call(event("email.delivered"));
     await call(event("email.complained", { tags: { kind: "signin" } }));
     await call(event("email.complained", { tags: { reader: "eq.anything" } }));

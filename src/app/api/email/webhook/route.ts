@@ -19,6 +19,9 @@ function reader(tags: unknown): string | null {
   return typeof value === "string" && UUID.test(value) ? value : null;
 }
 
+/** A full mailbox or a slow server. Resend's own pages give this kind both names. */
+const PASSING: unknown[] = ["Transient", "Temporary"];
+
 /** Resend's webhook. A dead address or a complaint stops every list email to it. */
 export async function POST(request: Request): Promise<Response> {
   const secret = env.resendWebhookSecret();
@@ -48,7 +51,7 @@ export async function POST(request: Request): Promise<Response> {
     event?.type === "email.complained"
       ? "complaint"
       : event?.type === "email.suppressed" ||
-          (event?.type === "email.bounced" && event.data?.bounce?.type !== "Transient")
+          (event?.type === "email.bounced" && !PASSING.includes(event.data?.bounce?.type))
         ? "bounce"
         : null;
   const userId = source && reader(event.data?.tags);

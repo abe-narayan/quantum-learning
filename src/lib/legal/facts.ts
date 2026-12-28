@@ -127,7 +127,7 @@ export const OWNER_CONFIRMS: {
   /** True once dated copies of the Supabase and Resend data processing terms are kept. */
   transferClauses: boolean;
 } = {
-  databaseRegion: null,
+  databaseRegion: "the United States",
   transferClauses: false,
 };
 
