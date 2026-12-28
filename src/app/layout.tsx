@@ -156,6 +156,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               'addEventListener("click",window.sqEarly=function(e){var b=e.target.closest&&e.target.closest("header button[aria-expanded]");if(b)window.sqPressed=b},true)',
           }}
         />
+        {/* Counts visits, on the live address only. No cookie, nothing after a
+            `?` or `#`, and nobody whose browser says Do Not Track. /privacy says
+            what is sent. The script is a copy, so no other company's code runs
+            here; it sends to the one host next.config.ts allows. */}
+        <script
+          defer
+          src="/umami.js"
+          data-website-id="bf433fab-0bdb-43f9-b846-02347cd2ff81"
+          data-domains="studyquantum.org"
+          data-do-not-track="true"
+          data-exclude-search="true"
+          data-exclude-hash="true"
+        />
         {/* Written here and not in `metadata.alternates`: a page that sets its
             own canonical URL replaces that whole object. */}
         <link rel="alternate" type="application/rss+xml" title="StudyQuantum changes" href="/feed.xml" />

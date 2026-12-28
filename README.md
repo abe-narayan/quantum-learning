@@ -26,7 +26,10 @@ the rules.
 - Pages are prerendered. The only server code is the account, report and email
   routes under `src/app/api/` and `src/app/auth/callback`, which stay off until
   environment variables are set.
-- No ads, analytics, payments or requests to other sites.
+- No ads or payments. Visits are counted without cookies by Umami
+  (`public/umami.js`), on studyquantum.org only. Without accounts, nothing else
+  is sent to another site. With them, Supabase, Resend and, if offered, Google or
+  GitHub handle the data that `/privacy` lists.
 - Vitest for tests.
 
 ## Run it

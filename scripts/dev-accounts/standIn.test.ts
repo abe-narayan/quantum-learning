@@ -1,5 +1,6 @@
 // The sign-in routes, run end to end against the local stand-in. Nothing here
 // reaches a real service: every URL is on this machine.
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
@@ -15,6 +16,7 @@ import { GET as me } from "@/app/api/me/route";
 import { PATCH as profile } from "@/app/api/profile/route";
 import { POST as sync } from "@/app/api/sync/route";
 import { POST as askForCode } from "@/app/api/auth/email/route";
+import { POST as passwordSignIn } from "@/app/api/auth/password/route";
 import { POST as signOut } from "@/app/api/auth/signout/route";
 import { GET as start } from "@/app/api/auth/start/route";
 import { POST as verify } from "@/app/api/auth/verify/route";
@@ -439,6 +441,238 @@ describe("signing in by email", () => {
       code: codeFor("reader@example.com").code,
     });
     expect(await again.json()).toMatchObject({ isNew: false });
+  });
+
+  describe("with a password", () => {
+    const EMAIL = "reader@example.com";
+    const FIRST = "correct horse battery";
+    const SECOND = "a second long one";
+    const lastMail = () => readFileSync(path.join(dataDir, "outbox", outbox().sort().at(-1)!), "utf8");
+    const signIn = (who: Browser, password: unknown, email = EMAIL) => who.post(passwordSignIn, { email, password, next: "/progress" });
+
+    /** Asks for a code beside a new password, and types it in. */
+    async function setPassword(who: Browser, password: string) {
+      await who.post(askForCode, { email: EMAIL, password: true });
+      await background();
+      return who.post(verify, { email: EMAIL, code: codeFor(EMAIL).code, password });
+    }
+
+    it("makes an account, then signs in with it on another device", async () => {
+      const laptop = browser();
+      await answerAge(laptop);
+      const made = await setPassword(laptop, FIRST);
+      expect(await made.json()).toEqual({ ok: true, isNew: true, next: "/account" });
+
+      const phone = browser();
+      const back = await signIn(phone, FIRST);
+      expect(await back.json()).toEqual({ ok: true, isNew: false, next: "/progress" });
+      expect((await readSession(phone.request())).session?.email).toBe(EMAIL);
+      expect((await readSession(laptop.request())).session?.email).toBe(EMAIL);
+    });
+
+    it("mails a code and no link, because a link would lose the password", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await reader.post(askForCode, { email: EMAIL, password: true });
+      await background();
+      expect(lastMail()).toContain(codeFor(EMAIL).code);
+      expect(lastMail()).not.toContain("token_hash");
+      expect(lastMail()).not.toContain("/account/confirm");
+    });
+
+    it("stores nothing until the code is typed in, and never on a wrong one", async () => {
+      const stranger = browser();
+      await answerAge(stranger);
+      await stranger.post(askForCode, { email: EMAIL, password: true });
+      await background();
+      const { code } = codeFor(EMAIL);
+      const wrong = await stranger.post(verify, { email: EMAIL, code: code === "000000" ? "111111" : "000000", password: FIRST });
+      expect(wrong.status).toBe(400);
+      expect((await signIn(browser(), FIRST)).status).toBe(400);
+      expect(Object.values(standIn.state.users)).toMatchObject([{ email: EMAIL }]);
+    });
+
+    it("refuses a weak password before the code is used up", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await reader.post(askForCode, { email: EMAIL, password: true });
+      await background();
+      const { code } = codeFor(EMAIL);
+      for (const password of ["short", "Password123!", EMAIL, 5, null]) {
+        expect((await reader.post(verify, { email: EMAIL, code, password })).status).toBe(400);
+      }
+      expect((await reader.post(verify, { email: EMAIL, code, password: FIRST })).status).toBe(200);
+    });
+
+    it("takes no password with an emailed link", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await ask(reader, EMAIL);
+      const { hash } = codeFor(EMAIL);
+      expect((await reader.post(verify, { token_hash: hash, password: FIRST })).status).toBe(400);
+      expect((await reader.post(verify, { token_hash: hash })).status).toBe(200);
+    });
+
+    it("replaces a forgotten one, and signs the other devices out", async () => {
+      const laptop = browser();
+      await answerAge(laptop);
+      await setPassword(laptop, FIRST);
+      const phone = browser();
+      expect(await (await setPassword(phone, SECOND)).json()).toMatchObject({ isNew: false });
+      expect((await signIn(browser(), FIRST)).status).toBe(400);
+      expect((await signIn(browser(), SECOND)).status).toBe(200);
+      expect((await readSession(phone.request())).session?.email).toBe(EMAIL);
+      expect((await readSession(laptop.request())).session).toBeNull();
+    });
+
+    it("keeps this browser's choice to stay signed in when the page does not ask again", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await ask(reader, EMAIL);
+      await reader.post(verify, { email: EMAIL, code: codeFor(EMAIL).code, keep: true });
+      await setPassword(reader, FIRST);
+      expect(reader.jar.get("sq_rt")!.startsWith("1.")).toBe(true);
+      const shared = browser();
+      await setPassword(shared, SECOND);
+      expect(shared.jar.get("sq_rt")!.startsWith("0.")).toBe(true);
+    });
+
+    it("says that a code is spent when something fails after it was checked", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await ask(reader, EMAIL);
+      const { code } = codeFor(EMAIL);
+      const real = globalThis.fetch;
+      const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+      const broken = vi.spyOn(globalThis, "fetch").mockImplementation((url, init) =>
+        String(url).includes("/rest/v1/profiles") ? Promise.resolve(new Response("{}", { status: 500 })) : real(url, init),
+      );
+      const response = await reader.post(verify, { email: EMAIL, code });
+      broken.mockRestore();
+      quiet.mockRestore();
+      expect(response.status).toBe(500);
+      expect((await response.json()).error).toContain("can’t be used again");
+    });
+
+    it("leaves no half-made account when the random password can't be stored", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await ask(reader, EMAIL);
+      const { code } = codeFor(EMAIL);
+      const real = globalThis.fetch;
+      const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+      const broken = vi.spyOn(globalThis, "fetch").mockImplementation((url, init) =>
+        init?.method === "PUT" ? Promise.resolve(new Response("{}", { status: 500 })) : real(url, init),
+      );
+      expect((await reader.post(verify, { email: EMAIL, code })).status).toBe(500);
+      broken.mockRestore();
+      quiet.mockRestore();
+      expect(await adminDb().select("profiles")).toEqual([]);
+      expect(users()).toEqual([]);
+    });
+
+    it("takes the password an account already has for an answer, and still signs the others out", async () => {
+      const laptop = browser();
+      await answerAge(laptop);
+      await setPassword(laptop, FIRST);
+      const phone = browser();
+      expect(await (await setPassword(phone, FIRST)).json()).toEqual({ ok: true, isNew: false, next: "/account" });
+      expect((await readSession(phone.request())).session?.email).toBe(EMAIL);
+      expect((await readSession(laptop.request())).session).toBeNull();
+    });
+
+    it("knows an accented password from a keyboard that builds the letter in two parts", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await setPassword(reader, "caf\u00e9 au lait");
+      expect((await signIn(browser(), "cafe\u0301 au lait")).status).toBe(200);
+    });
+
+    it("makes a password planted before the reader came worthless", async () => {
+      // Someone with the site's key asks Supabase itself, before the reader ever does.
+      const planted = "planted by someone";
+      const reader = browser();
+      await answerAge(reader);
+      await ask(reader, EMAIL);
+      const user = Object.values(standIn.state.users)[0] as { id: string; password: string };
+      user.password = createHash("sha256").update(`${user.id}|${planted}`).digest("base64url");
+      expect((await reader.post(verify, { email: EMAIL, code: codeFor(EMAIL).code })).status).toBe(200);
+      expect((await signIn(browser(), planted)).status).toBe(400);
+    });
+
+    it("saves a password whose first answer was lost", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await reader.post(askForCode, { email: EMAIL, password: true });
+      await background();
+      const { code } = codeFor(EMAIL);
+      const real = globalThis.fetch;
+      let puts = 0;
+      const flaky = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+        const answer = await real(url, init);
+        if (init?.method === "PUT" && ++puts === 1) throw new Error("the connection was lost");
+        return answer;
+      });
+      const response = await reader.post(verify, { email: EMAIL, code, password: FIRST });
+      flaky.mockRestore();
+      expect(await response.json()).toEqual({ ok: true, isNew: true, next: "/account" });
+      expect((await signIn(browser(), FIRST)).status).toBe(200);
+    });
+
+    it("takes as long to refuse a stranger as a wrong password", async () => {
+      const started = Date.now();
+      expect((await signIn(browser(), FIRST, "nobody@example.com")).status).toBe(400);
+      expect(Date.now() - started).toBeGreaterThan(650);
+    });
+
+    it("answers the same for a stranger, a wrong password and an account without one", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await ask(reader, "code-only@example.com");
+      await reader.post(verify, { email: "code-only@example.com", code: codeFor("code-only@example.com").code });
+      const other = browser();
+      await answerAge(other);
+      await setPassword(other, FIRST);
+      const answers = [];
+      for (const [email, password] of [["nobody@example.com", FIRST], [EMAIL, SECOND], ["code-only@example.com", FIRST]]) {
+        const response = await signIn(browser(), password, email);
+        answers.push({ status: response.status, body: await response.json(), cookies: response.headers.getSetCookie() });
+      }
+      expect(answers[0].status).toBe(400);
+      expect(answers[1]).toEqual(answers[0]);
+      expect(answers[2]).toEqual(answers[0]);
+    });
+
+    it("stops guessing after ten tries from one caller, and leaves the reader's own", async () => {
+      const laptop = browser("203.0.113.7");
+      await answerAge(laptop);
+      await setPassword(laptop, FIRST);
+      const stranger = browser("203.0.113.9");
+      const guesses = await Promise.all(Array.from({ length: 10 }, (_, i) => signIn(stranger, `wrong guess ${i}`)));
+      expect(guesses.map((guess) => guess.status)).toEqual(Array(10).fill(400));
+      expect((await signIn(stranger, FIRST)).status).toBe(429);
+      expect((await signIn(browser("203.0.113.7"), FIRST)).status).toBe(200);
+    });
+
+    it("says so when the account exists and the password was not saved", async () => {
+      const reader = browser();
+      await answerAge(reader);
+      await reader.post(askForCode, { email: EMAIL, password: true });
+      await background();
+      const { code } = codeFor(EMAIL);
+      const real = globalThis.fetch;
+      const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+      const broken = vi.spyOn(globalThis, "fetch").mockImplementation((url, init) =>
+        init?.method === "PUT" ? Promise.resolve(new Response("{}", { status: 500 })) : real(url, init),
+      );
+      const response = await reader.post(verify, { email: EMAIL, code, password: FIRST });
+      broken.mockRestore();
+      expect(await response.json()).toEqual({ ok: true, isNew: true, next: "/account", passwordSaved: false });
+      expect((await readSession(reader.request())).session?.email).toBe(EMAIL);
+      // What is logged says nothing about the reader.
+      expect(JSON.stringify(quiet.mock.calls)).not.toMatch(/reader@|correct horse/);
+      quiet.mockRestore();
+    });
   });
 
   it("stops after five codes an hour from one caller, and leaves the reader's own", async () => {

@@ -3,15 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AGE_BLOCK_COOKIE, blockedByAge } from "@/lib/accounts/age";
-import { useLearningSnapshot } from "@/lib/learning/useLearningSnapshot";
-import { ACCOUNT_KEY, hasSession, useAccountsOn } from "./enabled";
+import { ACCOUNT_KEY, hasSession } from "./enabled";
 
-/** "no", or the lesson the line was first shown on. */
+/** "no", or when the popup was shown (popupRule.ts). */
 export const OFFER_KEY = "studyquantum:account-offer";
-
-export function offerFor(stored: string | null, slug: string): boolean {
-  return stored === null || stored === slug;
-}
 
 /** A "no" given anywhere, or a refused age answer, ends every invitation in this browser. */
 export function rememberOffer(value: string) {
@@ -70,10 +65,6 @@ export function useMayInvite(): boolean {
 
 /** What each place says. A build that can't send email doesn't promise any. */
 export const INVITE_WORDS = {
-  lesson: (emails: boolean) =>
-    `Keep this on your other devices? A free account does that${
-      emails ? ", and it can email you a weekly summary or a review reminder if you like" : ""
-    }. Or keep going without one.`,
   progress: (emails: boolean) =>
     `This is saved in this browser only. A free account keeps it on your other devices too${
       emails ? ", and it can email you a summary on Mondays if you like" : ""
@@ -124,28 +115,4 @@ export function AccountInvite({ words, next, className }: { words: string; next:
       </p>
     </div>
   );
-}
-
-/**
- * The invitation under a finished lesson. It stays on the first lesson it was
- * shown on and is never shown under another.
- */
-export function AccountOffer({ slug, emails }: { slug: string; emails: boolean }) {
-  const on = useAccountsOn();
-  const snapshot = useLearningSnapshot();
-  // The lesson end asks one thing at a time. The weekly-goal question comes
-  // first, and the offer waits for a later visit than the one that settles it.
-  // A reader who hides progress is never asked about a goal.
-  const [turn, setTurn] = useState<boolean | null>(null);
-  if (turn === null && snapshot) {
-    const settled = snapshot.prefs.goalAsked === true || snapshot.prefs.hideProgress === true;
-    setTurn(settled && mayInvite() && offerFor(window.localStorage.getItem(OFFER_KEY), slug));
-  }
-  const show = on && turn === true;
-
-  useEffect(() => {
-    if (show) rememberOffer(slug);
-  }, [show, slug]);
-
-  return show ? <AccountInvite words={INVITE_WORDS.lesson(emails)} next={`/lessons/${slug}`} className="w-full" /> : null;
 }

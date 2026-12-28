@@ -227,6 +227,13 @@ side is route handlers only, and no layout or page calls `cookies()` or
   idempotent, so devices and tabs may sync in any order. Nothing is joined when
   the browser last synced with another account, or after an emailed link, until
   the reader answers on `/account`.
+- **Passwords** (`api/auth/password`, `api/auth/verify`, `lib/accounts/password.ts`):
+  stored only after an emailed code proves the address. The page keeps the
+  password until then; `api/auth/email` is told only that there is one.
+- **Invitations** (`components/account/AccountOffer.tsx`, `AccountPopup.tsx`,
+  `popupRule.ts`): one card after a second lesson or third problem, at most
+  twice ever, and a quiet line on `/progress` and `/review`. One "No thanks"
+  ends them all.
 - **Email** (`lib/email/**`, `app/api/cron/daily`, `vercel.json`): every message
   except sign-in codes and the deletion warning needs a stored yes, and is
   claimed in `email_log` before it is sent.

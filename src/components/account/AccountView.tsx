@@ -224,7 +224,7 @@ export function AccountView({ providers, emails }: { providers: Provider[]; emai
     return view === "email" ? (
       <EmailStep under16={account.under16} onDone={leaveWelcome} />
     ) : (
-      <Settings me={account} emails={emails} counted={counted} />
+      <Settings me={account} emails={emails} passwords={providers.includes("email")} counted={counted} />
     );
   }
 

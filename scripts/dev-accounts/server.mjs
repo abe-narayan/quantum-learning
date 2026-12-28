@@ -209,6 +209,11 @@ export function createStandIn({ dataDir, siteUrl, emailIntervalMs = 60_000, log 
       state.users[user.id] = user;
     } else if (!user.app_metadata.providers.includes(provider)) {
       user.app_metadata.providers.push(provider);
+      if (!user.email_confirmed_at) {
+        // What came before the address was proved does not count.
+        user.user_metadata = metadata;
+        delete user.password;
+      }
     }
     return user;
   }
@@ -323,6 +328,17 @@ export function createStandIn({ dataDir, siteUrl, emailIntervalMs = 60_000, log 
   }
 
   function token(response, grant, body) {
+    if (grant === "password") {
+      const user = findUser(String(body.email ?? "").trim().toLowerCase());
+      // One answer for an unknown address, a wrong password and an account without one.
+      if (!user?.password || user.password !== sha256(`${user.id}|${body.password}`)) {
+        return authError(response, 400, "invalid_credentials", "Invalid login credentials");
+      }
+      if (!user.email_confirmed_at) return authError(response, 400, "email_not_confirmed", "Email not confirmed");
+      const session = startSession(user);
+      save();
+      return send(response, 200, session);
+    }
     if (grant === "pkce") {
       const flow = state.codes[body.auth_code];
       if (!flow) return authError(response, 404, "flow_state_not_found", "Invalid flow state");
@@ -387,8 +403,12 @@ export function createStandIn({ dataDir, siteUrl, emailIntervalMs = 60_000, log 
     if (Date.now() - last < emailIntervalMs) {
       return authError(response, 429, "over_email_send_rate_limit", "For security purposes, wait before asking again");
     }
-    const type = user ? "magiclink" : "signup";
-    user ??= addUser(email, "email", body.data ?? {});
+    const type = user?.email_confirmed_at ? "magiclink" : "signup";
+    if (!user) {
+      user = addUser(email, "email", body.data ?? {});
+      // One nobody knows, as the real service stores.
+      user.password = randomBytes(24).toString("base64url");
+    }
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const hash = randomBytes(28).toString("hex");
     state.otps[email] = { code, hash, userId: user.id, sentAt: Date.now(), expires: Date.now() + OTP_MS };
@@ -465,10 +485,26 @@ export function createStandIn({ dataDir, siteUrl, emailIntervalMs = 60_000, log 
       const who = bearer(request);
       if (!who) return authError(response, 403, "bad_jwt", "invalid JWT");
       if (request.method === "GET" && route === "/user") return send(response, 200, publicUser(who.user));
+      if (request.method === "PUT" && route === "/user" && typeof body.password === "string") {
+        const scrambled = sha256(`${who.user.id}|${body.password}`);
+        if ([...body.password].length < 10 || Buffer.byteLength(body.password) > 72) {
+          return authError(response, 422, "weak_password", "Password should be at least 10 characters.");
+        }
+        if (who.user.password === scrambled) {
+          return authError(response, 422, "same_password", "New password should be different from the old password.");
+        }
+        who.user.password = scrambled;
+        for (const [sessionId, session] of Object.entries(state.sessions)) {
+          if (session.userId === who.user.id && sessionId !== who.sessionId) endSession(sessionId);
+        }
+        save();
+        return send(response, 200, publicUser(who.user));
+      }
       if (request.method === "POST" && route === "/logout") {
         const scope = query.get("scope") ?? "global";
         for (const [sessionId, session] of Object.entries(state.sessions)) {
           if (session.userId !== who.user.id) continue;
+          // "local" ends this one, "others" every other one.
           if (scope === "global" || (scope === "local") === (sessionId === who.sessionId)) endSession(sessionId);
         }
         save();

@@ -43,6 +43,7 @@ const P1 = `studyquantum:problem-progress:${PROBLEM}`;
 const run = Date.now().toString(36);
 const GOOGLE_READER = `reader-g-${run}@example.com`;
 const EMAIL_READER = `reader-e-${run}@example.com`;
+const PASSWORD_READER = `reader-p-${run}@example.com`;
 
 /** A change to any file makes a development server reload every open tab, and
  *  other work may be going on in this folder. Its socket is left open; the text
@@ -303,15 +304,21 @@ async function throughGoogle(tab, email) {
   await tab.wait(`location.origin === ${JSON.stringify(SITE)} && location.pathname === "/account"`, "back on the site", 180_000);
 }
 
-/** Asks for a sign-in email and returns the new one from the outbox. */
-async function askForCode(tab, email) {
+/** Presses what asks for an email and returns the new one from the outbox. */
+async function mailAfter(tab, email, button) {
   // One email a minute for an address, as the real service has it.
   await sleep(Math.max(0, (db().otps[email]?.sentAt ?? 0) + 61_000 - Date.now()));
   const before = mailTo(email).length;
+  await tab.click(button);
+  const mail = await until(() => mailTo(email)[before], `the email to ${email}`, 180_000);
+  return { mail, code: mail.text.match(/^\s*(\d{6})\s*$/m)?.[1] };
+}
+
+/** Asks for a sign-in email without a password. */
+async function askForCode(tab, email) {
+  await tab.click("Use an emailed code instead");
   await tab.fill('input[name="email"]', email);
-  await tab.click("Email me a code");
-  const mail = await until(() => mailTo(email)[before], `the sign-in email to ${email}`, 180_000);
-  const code = mail.text.match(/^\s*(\d{6})\s*$/m)?.[1];
+  const { mail, code } = await mailAfter(tab, email, "Email me a code");
   const link = mail.text.match(/https?:\/\/\S+\/account\/confirm#token_hash=[\w-]+/)?.[0];
   ok(code && link, "the sign-in email holds a code and a link");
   return { code, link };
@@ -335,10 +342,13 @@ async function returningByEmail(tab, email) {
 const focusOnAccount = (tab) =>
   tab.wait(`document.activeElement?.id === "signed-in-as"`, "focus on the signed-in line", 30_000);
 
-async function typeCode(tab, code) {
+async function typeCode(tab, code, button = "Sign in") {
   await tab.fill('input[name="code"]', code);
-  await tab.click("Sign in");
+  await tab.click(button);
 }
+
+/** The popup, as a reader sees it. */
+const POPUP = `[...document.querySelectorAll("section")].some((s) => s.getClientRects().length && s.textContent.includes("100% free, always"))`;
 
 // ---- The checks ----
 
@@ -418,15 +428,15 @@ async function checks() {
   const laptop = await device("laptop");
   const phone = await device("phone");
 
-  await step("a visitor makes no /api request, and is offered an account once", async () => {
+  await step("a visitor makes no /api request, and finds the invitations", async () => {
     const a = await laptop.tab();
     await a.goto("/");
     await markDone(a, LESSONS[0]);
-    // The offer waits until the question about a weekly goal is answered.
+    // The first lesson asks about a weekly goal, and nothing else.
     await a.click("Not now");
-    await a.goto(`/lessons/${LESSONS[0]}`);
-    await a.sees("Keep this on your other devices?");
     await solveProblem(a);
+    await sleep(7000);
+    ok(!(await a.eval(POPUP)), "no popup after one lesson and one problem");
     for (const route of Object.keys(INVITING)) {
       await a.goto(route);
       await a.wait(INVITED, `the invitation on ${route}`, 30_000);
@@ -457,11 +467,78 @@ async function checks() {
     await tab.sees("Free, with no ads. You don’t need an account.");
     ok(!(await tab.eval(INVITED)), "no invitation on / by a link");
     await seesNoInvitation(tab, "after No thanks");
-    await tab.goto(`/lessons/${LESSONS[0]}`);
-    await tab.sees("Marked done on");
-    await sleep(500);
-    ok(!(await tab.text()).includes("Keep this on your other devices?"), "no offer under the lesson");
+    await markDone(tab, LESSONS[1]);
+    await sleep(3000);
+    ok(!(await tab.eval(POPUP)), "no popup after a second lesson either");
     ok(apiRequests(reader).length === 0, `no /api request, saw ${apiRequests(reader).map((r) => r.url)}`);
+  });
+
+  await step("the popup comes after a second lesson, does not take the focus, and stays away after Not now", async () => {
+    const reader = await device("reader with a popup");
+    const tab = await reader.tab();
+    await markDone(tab, LESSONS[0]);
+    await tab.sees("How many days a week would you like to study?");
+    await sleep(3000);
+    ok(!(await tab.eval(POPUP)), "none after the first lesson");
+    await tab.click("Not now");
+    await markDone(tab, LESSONS[1]);
+    ok(!(await tab.eval(POPUP)), "none at the very moment of finishing");
+    await tab.wait(POPUP, "the popup", 15_000);
+    await tab.sees("Your 2 finished lessons are saved in this browser only.");
+    ok(!(await tab.eval(`document.activeElement?.closest("section")?.textContent.includes("100% free") ?? false`)), "the focus stays where it was");
+    await tab.picture("popup");
+    await tab.click("Not now");
+    ok(!(await tab.eval(POPUP)), "gone after Not now");
+    ok(await tab.eval(`document.activeElement?.textContent.startsWith("OK. You can make one later")`), "the answer has the focus");
+    await markDone(tab, LESSONS[2]);
+    await sleep(3000);
+    ok(!(await tab.eval(POPUP)), "not again on the next lesson");
+    // Fifteen days and three finished things later.
+    await tab.eval(`localStorage.setItem("studyquantum:account-offer", "asked 1 " + (Date.now() - 15 * 86400000) + " 0")`);
+    await solveProblem(tab);
+    await tab.wait(POPUP, "the popup once more", 15_000);
+    const escape = (from) => tab.eval(`${from}.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+    await escape("document.body");
+    ok(await tab.eval(POPUP), "Escape meant for something else leaves it");
+    await escape(`document.querySelector('section a[href^="/account?next="]')`);
+    await tab.wait(`!(${POPUP})`, "Escape inside closes it");
+    ok((await tab.local("studyquantum:account-offer")) === "no", "a second Not now is a no");
+    ok(apiRequests(reader).length === 0, `no /api request, saw ${apiRequests(reader).map((r) => r.url)}`);
+  });
+
+  await step("the popup waits while the goal question is open, and gives way to the focus", async () => {
+    const tab = await (await device("reader who ignores questions")).tab();
+    await markDone(tab, LESSONS[0]);
+    await markDone(tab, LESSONS[1]);
+    await tab.sees("How many days a week would you like to study?");
+    await sleep(3000);
+    ok(!(await tab.eval(POPUP)), "not both at once");
+    await markDone(tab, LESSONS[2]);
+    await tab.wait(POPUP, "the popup after a third lesson", 15_000);
+    ok(!(await tab.text()).includes("How many days a week would you like to study?"), "and then no goal question");
+    await tab.eval(`document.getElementById("main-content").focus()`);
+    await sleep(300);
+    ok(await tab.eval(POPUP), "a click on plain text, which focuses the page around it, leaves it");
+    // A control right under the card, reached by keyboard.
+    await tab.eval(`(() => {
+      const card = [...document.querySelectorAll("section")].find((s) => s.textContent.includes("100% free, always")).getBoundingClientRect();
+      const b = document.createElement("button");
+      b.style.cssText = \`position:fixed;left:\${card.left + 20}px;top:\${card.top + 20}px;width:40px;height:40px\`;
+      document.body.append(b);
+      b.focus();
+    })()`);
+    await tab.wait(`!(${POPUP})`, "the card gives way");
+    ok((await tab.local("studyquantum:account-offer")).startsWith("asked 1 "), "and that is not a no");
+  });
+
+  await step("a reader who has moved on is not stopped by the popup", async () => {
+    const tab = await (await device("busy reader")).tab();
+    await markDone(tab, LESSONS[0]);
+    await tab.click("Not now");
+    await markDone(tab, LESSONS[1]);
+    await tab.eval("document.body.click()");
+    await sleep(3000);
+    ok(!(await tab.eval(POPUP)), "no popup after a click");
   });
 
   await step("under 13 is stopped and nothing reaches the server", async () => {
@@ -588,13 +665,66 @@ async function checks() {
     await c.goto("/account");
     await answerAge(c, 2000);
     const { code } = await askForCode(c, EMAIL_READER);
-    await typeCode(c, code);
+    await typeCode(c, code, "Finish");
     await c.sees("Want any emails?");
     await c.click("No thanks");
     await c.sees(`Signed in as ${EMAIL_READER}`);
     await focusOnAccount(c);
     ok(rowsOf("email_choices", EMAIL_READER).length === 0, "no thanks stores no yes");
     ok(rowsOf("profiles", EMAIL_READER).length === 1, "one profile");
+  });
+
+  await step("sign up with a password, sign in with it elsewhere, then replace a forgotten one", async () => {
+    const home = await (await device("password at home")).tab();
+    await home.goto("/account");
+    await answerAge(home, 2000);
+    await home.fill('input[name="email"]', PASSWORD_READER);
+    await home.fill('input[name="new-password"]', "short");
+    await home.click("Create account");
+    await home.sees("Use at least 10 characters.");
+    await home.picture("password-new");
+    await home.fill('input[name="new-password"]', "correct horse battery");
+    const first = await mailAfter(home, PASSWORD_READER, "Create account");
+    ok(!first.mail.text.includes("token_hash"), "no link in this email");
+    await typeCode(home, first.code, "Finish");
+    await home.sees("Want any emails?");
+    await home.click("No thanks");
+    await home.sees(`Signed in as ${PASSWORD_READER}`);
+
+    const library = await (await device("password at the library")).tab();
+    await library.goto("/account");
+    await toSignIn(library);
+    await library.fill('input[name="email"]', PASSWORD_READER);
+    await library.fill('input[name="password"]', "not the password");
+    await library.click("Sign in");
+    await library.sees("That email and password don’t match.");
+    await library.picture("password-wrong");
+    await library.fill('input[name="password"]', "correct horse battery");
+    await library.click("Sign in");
+    await library.sees(`Signed in as ${PASSWORD_READER}`);
+
+    const phoneTab = await (await device("password forgotten")).tab();
+    await phoneTab.goto("/account");
+    await toSignIn(phoneTab);
+    await phoneTab.click("Forgot your password?");
+    await phoneTab.sees("Choose a new password");
+    await phoneTab.fill('input[name="email"]', PASSWORD_READER);
+    await phoneTab.fill('input[name="new-password"]', "a second long one");
+    await phoneTab.picture("password-forgot");
+    const second = await mailAfter(phoneTab, PASSWORD_READER, "Email me a code");
+    await typeCode(phoneTab, second.code);
+    await phoneTab.sees(`Signed in as ${PASSWORD_READER}`);
+    ok(!(await signedIn(home)) && !(await signedIn(library)), "the other devices are signed out");
+
+    // And from the settings of a signed-in reader.
+    await phoneTab.click("Set or change your password");
+    await phoneTab.fill('input[name="new-password"]', "the third long one");
+    const third = await mailAfter(phoneTab, PASSWORD_READER, "Email me a code");
+    await typeCode(phoneTab, third.code, "Save password");
+    ok(!(await phoneTab.text()).includes("Keep me signed in"), "not asked again to stay signed in");
+    await phoneTab.sees("Your password is saved.");
+    ok(await signedIn(phoneTab), "still signed in here");
+    await phoneTab.picture("password-settings");
   });
 
   await step("the emailed link signs in only on its button, then waits for the address to be checked", async () => {
@@ -789,13 +919,15 @@ async function withAccountsOff() {
     ok(!(await tab.eval(`!!document.querySelector('a[href="/account"]')`)), "no account link");
     const there = { ...tab, goto: (p) => tab.goto(PLAIN + p) };
     await markDone(there, LESSONS[0]);
-    ok(!(await tab.text()).includes("Keep this on your other devices?"), "no offer");
+    await markDone(there, LESSONS[1]);
+    await sleep(3000);
+    ok(!(await tab.eval(POPUP)), "no popup");
     for (const route of ["/account", "/account/confirm"]) {
       const answer = await fetch(PLAIN + route, { signal: AbortSignal.timeout(180_000) });
       ok(answer.status === 404, `${route} answers 404, got ${answer.status}`);
     }
     await solveProblem(there);
-    await seesNoInvitation(there, "with accounts off");
+    await seesNoInvitation(there, "with accounts off", { ...INVITING, "/progress": "2 lessons completed" });
     for (const route of Object.keys(INVITING)) {
       const html = await (await fetch(PLAIN + route, { signal: AbortSignal.timeout(180_000) })).text();
       ok(!html.includes('href="/account'), `no account link in the HTML of ${route}`);

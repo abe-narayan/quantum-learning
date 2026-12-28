@@ -141,6 +141,8 @@ function subscribe(onChange: () => void): () => void {
   window.addEventListener(PREFS_EVENT, invalidate);
   document.addEventListener("visibilitychange", onVisible);
   return () => {
+    // Nobody hears of changes from here on, so the next reader starts afresh.
+    stale = true;
     clearTimeout(midnightTimer);
     unsubscribeLessons();
     unsubscribeProblems();

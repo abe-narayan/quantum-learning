@@ -42,11 +42,11 @@ const QUOTES_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/remarkCurlyQuotes
 // - `'unsafe-eval'` is added for `script-src` only in development, per the
 //   docs ("React uses eval ... to reconstruct server-side error stacks in
 //   the browser"; not needed in production).
-// - Every directive is our own origin only. Fonts are self-hosted (`next/font`
-//   downloads them at build time), lesson photographs are files under
-//   public/images/photos, and the only runtime `fetch()` asks for the
-//   same-origin search index or our own API routes. There is no analytics or
-//   tag manager, so no other company learns that a reader visited.
+// - Every directive is our own origin only, except that `connect-src` lets
+//   public/umami.js send visit counts to Umami, as /privacy says. Fonts are
+//   self-hosted (`next/font` downloads them at build time), lesson photographs
+//   are files under public/images/photos, and every other runtime `fetch()`
+//   asks for the same-origin search index or our own API routes.
 //   src/lib/legal/__tests__/noThirdParty.test.ts fails if a host is added.
 const isDev = process.env.NODE_ENV === "development";
 const cspHeader = `
@@ -55,7 +55,7 @@ const cspHeader = `
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: blob:;
   font-src 'self';
-  connect-src 'self';
+  connect-src 'self' https://gateway.umami.is;
   object-src 'none';
   base-uri 'self';
   form-action 'self';

@@ -59,7 +59,7 @@ export default function TermsPage() {
       heading: "Accounts",
       body: (
         <p>
-          Keep your sign-in codes to yourself. You can delete your account at any time in your{" "}
+          Keep your password and sign-in codes to yourself. You can delete your account at any time in your{" "}
           <Link href="/account">account settings</Link>. We may close an account that breaks these rules. What an account
           keeps is described on the <Link href="/privacy">privacy page</Link>.
         </p>

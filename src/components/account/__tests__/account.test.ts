@@ -3,8 +3,9 @@ import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AccountInvite, INVITE_SCRIPT, INVITE_WORDS, mayInvite, offerFor } from "../AccountOffer";
+import { AccountInvite, INVITE_SCRIPT, INVITE_WORDS, mayInvite } from "../AccountOffer";
 import { doneMessage } from "../AccountView";
+import { afterNotNow, asked, mayAsk, POPUP_FREE, POPUP_TITLE, popupWords } from "../popupRule";
 import { SignIn } from "../SignIn";
 import { blockedByAge } from "@/lib/accounts/age";
 import { safeNext } from "@/lib/accounts/next";
@@ -134,12 +135,44 @@ describe("the email boxes", () => {
   });
 });
 
-describe("the one offer of an account", () => {
-  it("stays on the lesson it was first shown on and nowhere else", () => {
-    expect(offerFor(null, "a")).toBe(true);
-    expect(offerFor("a", "a")).toBe(true);
-    expect(offerFor("a", "b")).toBe(false);
-    expect(offerFor("no", "a")).toBe(false);
+describe("the popup", () => {
+  const DAY = 86_400_000;
+  const start = 1_800_000_000_000;
+  const work = (lessons: number, problems = 0) => ({ lessons, problems });
+
+  it("waits until there is something to keep", () => {
+    for (const early of [work(0), work(1), work(0, 2), work(1, 2)]) expect(mayAsk(null, early, start)).toBe(false);
+    for (const enough of [work(2), work(0, 3), work(1, 3)]) expect(mayAsk(null, enough, start)).toBe(true);
+  });
+
+  it("comes back once, two weeks and three finished things later, and never again", () => {
+    const once = asked(null, work(2), start);
+    expect(mayAsk(once, work(9), start + 13 * DAY)).toBe(false);
+    expect(mayAsk(once, work(3, 1), start + 30 * DAY)).toBe(false);
+    expect(mayAsk(once, work(3, 2), start + 14 * DAY)).toBe(true);
+    const twice = asked(once, work(3, 2), start + 14 * DAY);
+    expect(mayAsk(twice, work(99, 99), start + 9999 * DAY)).toBe(false);
+  });
+
+  it("takes a second Not now for a no, and a no for good", () => {
+    const once = asked(null, work(2), start);
+    expect(afterNotNow(once)).toBe(once);
+    expect(afterNotNow(asked(once, work(5), start))).toBe("no");
+    expect(mayAsk("no", work(99, 99), start)).toBe(false);
+    expect(mayAsk("something else", work(99, 99), start)).toBe(false);
+  });
+
+  it("says what was finished, that it is free, and nothing that presses", () => {
+    expect(popupWords(work(2), false)).toContain("Your 2 finished lessons are saved in this browser only.");
+    expect(popupWords(work(0, 3), false)).toContain("Your 3 solved problems are saved");
+    expect(popupWords(work(1, 4), false)).toContain("Your 1 finished lesson and 4 solved problems are saved");
+    expect(popupWords(work(2), true)).toContain("email you");
+    expect(popupWords(work(2), false)).not.toContain("email");
+    expect(POPUP_FREE).toContain("100% free");
+    expect(POPUP_FREE).toContain("optional");
+    for (const words of [POPUP_TITLE, POPUP_FREE, popupWords(work(2, 3), true)]) {
+      expect(words).not.toMatch(/\bage\b|\b1\d\b|new lessons|streak|lose|hurry|last chance/i);
+    }
   });
 });
 
@@ -151,7 +184,7 @@ describe("who may be invited to make an account", () => {
   const READERS: [name: string, reader: Reader, invited: boolean][] = [
     ["a fresh browser", {}, true],
     ["other cookies and progress", { cookie: "a=1; xsq_in=1; sq_in=12", held: { [LESSON]: "{}" } }, true],
-    ["one shown the offer under a lesson", { held: { [OFFER]: "a/b/c" } }, true],
+    ["one shown the popup", { held: { [OFFER]: "asked 1 1800000000000 2" } }, true],
     ["signed in", { cookie: "sq_in=1" }, false],
     ["signed in, among other cookies", { cookie: "a=1; sq_in=1; b=2" }, false],
     ["the age answer refused", { cookie: "a=1; sq_age_no=1" }, false],
@@ -216,10 +249,8 @@ describe("what an invitation says", () => {
   });
 
   it("promises email only where the site can send it", () => {
-    for (const place of ["lesson", "progress"] as const) {
-      expect(INVITE_WORDS[place](true)).toContain("email you");
-      expect(INVITE_WORDS[place](false)).not.toContain("email");
-    }
+    expect(INVITE_WORDS.progress(true)).toContain("email you");
+    expect(INVITE_WORDS.progress(false)).not.toContain("email");
   });
 
   it("gives yes and no the same look", () => {

@@ -6,6 +6,7 @@ import { accountsEnabled, enabledProviders, siteOrigin } from "../config";
 import { emailAddress } from "../emailAddress";
 import { readCookie, serializeCookie, withCookies } from "../http";
 import { readJson, rejectCrossSite, safeNext } from "../origin";
+import { passwordProblem } from "../password";
 import { challengeOf, flowCookie, newFlow, parseFlow, sameState } from "../pkce";
 import { clearSessionCookies, sessionCookies } from "../session";
 
@@ -35,6 +36,38 @@ function database() {
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "fake-publishable");
   vi.stubEnv("SUPABASE_SECRET_KEY", "fake-secret");
 }
+
+describe("a new password", () => {
+  const EMAIL = "reader@example.com";
+
+  it.each(["correct horse battery", "ψ and φ are states", "Zq8!vv2#Lp", "a password-like phrase"])("takes %s", (given) => {
+    expect(passwordProblem(given, EMAIL)).toBeNull();
+  });
+
+  it.each([
+    ["short", /at least 10/],
+    ["", /at least 10/],
+    ["😀😀😀😀😀", /at least 10/],
+    ["          ", /easy to guess/],
+    ["passwordpassword", /easy to guess/],
+    ["abcdefghijkl", /easy to guess/],
+    ["aaaaaaaaaaaa", /easy to guess/],
+    ["1234567890", /easy to guess/],
+    ["12345678910", /easy to guess/],
+    ["Password123!", /easy to guess/],
+    ["qwertyuiop", /easy to guess/],
+    ["StudyQuantum1", /easy to guess/],
+    ["Reader@example.com", /easy to guess/],
+    ["x".repeat(60) + "ψ".repeat(7), /too long/],
+  ])("refuses %s", (given, why) => {
+    expect(passwordProblem(given, EMAIL)).toMatch(why);
+  });
+
+  it("refuses the name in front of the @", () => {
+    expect(passwordProblem("reader.long.name", "Reader.Long.Name@example.com")).toMatch(/easy to guess/);
+    expect(passwordProblem("reader.long.name1234", "Reader.Long.Name@example.com")).toMatch(/easy to guess/);
+  });
+});
 
 describe("config", () => {
   it("is off with no environment variables", () => {

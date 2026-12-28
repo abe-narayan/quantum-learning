@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AGE_BLOCK_COOKIE, ageGroup, blockedByAge } from "@/lib/accounts/age";
 import { FieldError } from "@/components/ui/FieldError";
+import { passwordProblem } from "@/lib/accounts/password";
 import type { Provider } from "@/lib/accounts/types";
 import { rememberOffer } from "./AccountOffer";
-import { call } from "./api";
+import { askForMail, call, codeIsWaiting } from "./api";
 import { GitHubMark, GoogleMark } from "./BrandIcons";
+import { CodeStep, KeepSignedIn, type SignedInResult } from "./CodeStep";
+import { PasswordField } from "./PasswordField";
 
 const MONTHS = [
   "January",
@@ -43,15 +46,6 @@ const PROVIDER_BUTTON =
 // Google's published colors for its button on light and dark ground.
 const GOOGLE_BUTTON =
   "border-[light-dark(#747775,#8e918f)] bg-[light-dark(#ffffff,#131314)] text-[light-dark(#1f1f1f,#e3e3e3)]";
-
-export function KeepSignedIn({ checked, onChange }: { checked: boolean; onChange: (keep: boolean) => void }) {
-  return (
-    <label className="flex min-h-11 items-center gap-3">
-      <input type="checkbox" name="keep" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      Keep me signed in on this device (uses a cookie)
-    </label>
-  );
-}
 
 /** Month and year of birth, with no default and nothing to say what passes. */
 function AgeQuestion({ onPassed, onRefused }: { onPassed: () => void; onRefused: () => void }) {
@@ -136,6 +130,7 @@ function AgeQuestion({ onPassed, onRefused }: { onPassed: () => void; onRefused:
           </label>
         </div>
       </fieldset>
+      <p className="small mt-2 text-pretty">The month and year stay in your browser. We don’t send or save them.</p>
       <FieldError id={errorId}>{error}</FieldError>
       <button type="submit" className="btn mt-4 w-full" aria-disabled={busy || undefined}>
         {busy ? "Checking…" : "Continue"}
@@ -178,128 +173,6 @@ function ProviderChoices({
   );
 }
 
-function CodeStep({
-  email,
-  returning,
-  keep,
-  next,
-  onKeep,
-  onDone,
-  onBack,
-  onNoAccount,
-}: {
-  email: string;
-  returning: boolean;
-  keep: boolean;
-  next: string;
-  onKeep: (keep: boolean) => void;
-  onDone: (result: { isNew: boolean; next: string }) => void;
-  onBack: () => void;
-  /** The age question has to be answered (again) before this can go on. */
-  onNoAccount: (why: string) => void;
-}) {
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const errorId = useId();
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    // Pasted codes arrive with spaces or a dash in them.
-    const digits = code.replace(/\D/g, "");
-    if (digits.length < 6) {
-      setError("Enter the code from the email. It is all numbers.");
-      inputRef.current?.focus();
-      return;
-    }
-    setBusy(true);
-    setError("");
-    setStatus("");
-    const result = await call<{ isNew: boolean; next: string }>("/api/auth/verify", "POST", {
-      email,
-      code: digits,
-      keep,
-      next,
-    });
-    if (result.ok) {
-      onDone(result.data);
-      return;
-    }
-    if (result.status === 403) {
-      onNoAccount(result.error);
-      return;
-    }
-    setBusy(false);
-    setError(result.error);
-    inputRef.current?.focus();
-  }
-
-  async function resend() {
-    setError("");
-    setStatus("Asking…");
-    const result = await call("/api/auth/email", "POST", { email, new: !returning });
-    if (!result.ok && result.status === 403) onNoAccount(result.error);
-    // The route answers before the mail service is called, so it cannot say
-    // that anything was sent.
-    else setStatus(result.ok ? "Asked for a new code. It can take a minute. If none arrives, wait a minute and ask again." : result.error);
-  }
-
-  return (
-    <form noValidate onSubmit={submit} className="mt-3">
-      <p className="break-words">
-        {returning ? (
-          <>
-            If <b>{email}</b> has an account, we’ve asked for an email with a code and a link to be sent to it.
-          </>
-        ) : (
-          <>
-            We’ve asked for an email with a code and a link to be sent to <b>{email}</b>.
-          </>
-        )}{" "}
-        It can take a minute. Check the spam folder too. Use the newest code.
-      </p>
-      <label className="mt-4 block">
-        <span className="font-semibold">Code from the email</span>
-        <input
-          ref={inputRef}
-          name="code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          spellCheck={false}
-          maxLength={20}
-          className="field mt-2 tabular-nums"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-        />
-      </label>
-      <FieldError id={errorId}>{error}</FieldError>
-      <div className="mt-2">
-        <KeepSignedIn checked={keep} onChange={onKeep} />
-      </div>
-      <button type="submit" className="btn mt-3 w-full" aria-disabled={busy || undefined}>
-        {busy ? "Signing in…" : "Sign in"}
-      </button>
-      <div className="mt-2 flex flex-wrap gap-x-6">
-        <button type="button" className="btn-text" onClick={resend}>
-          Send a new code
-        </button>
-        <button type="button" className="btn-text" onClick={onBack}>
-          Use a different address
-        </button>
-      </div>
-      <p role="status" className="small min-h-6">
-        {status}
-      </p>
-    </form>
-  );
-}
-
 export function SignIn({
   providers,
   next,
@@ -312,23 +185,32 @@ export function SignIn({
   problem: string | null;
   /** This browser has had an account before. */
   startReturning?: boolean;
-  onSignedIn: (result: { isNew: boolean; next: string }) => void;
+  onSignedIn: (result: SignedInResult) => void;
 }) {
   const [mode, setMode] = useState<"new" | "returning">(startReturning ? "returning" : "new");
   const [aged, setAged] = useState(false);
   const [refused, setRefused] = useState(() => blockedByAge());
   const [notice, setNotice] = useState(problem && Object.hasOwn(PROBLEMS, problem) ? PROBLEMS[problem] : "");
   const [sentTo, setSentTo] = useState<string | null>(null);
+  /** With the email form: a password, or a code each time. */
+  const [way, setWay] = useState<"password" | "code">("password");
+  const [forgot, setForgot] = useState(false);
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [sending, setSending] = useState(false);
   const [keep, setKeep] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const errorId = useId();
 
+  const withPassword = way === "password";
+  /** A password is being made up, so an emailed code has to follow. */
+  const choosing = withPassword && (mode === "new" || forgot);
   const step = refused ? "refused" : sentTo ? "code" : mode === "new" && !aged ? "age" : "choose";
-  const view = `${mode}:${step}`;
+  const view = `${mode}:${step}:${forgot}`;
 
   // Each new step is announced by moving focus to its heading, but not the first.
   const shown = useRef(view);
@@ -338,22 +220,56 @@ export function SignIn({
     headingRef.current?.focus();
   }, [view]);
 
-  async function sendCode(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (sending) return;
     const address = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
-      setEmailError("Enter an email address, such as reader@example.com.");
-      emailRef.current?.focus();
+    const badAddress = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)
+      ? ""
+      : "Enter an email address, such as reader@example.com.";
+    const badPassword = choosing
+      ? (passwordProblem(password, address) ?? "")
+      : withPassword && !password
+        ? "Enter your password."
+        : "";
+    setEmailError(badAddress);
+    setPasswordError(badPassword);
+    if (badAddress || badPassword) {
+      (badAddress ? emailRef : passwordRef).current?.focus();
       return;
     }
     setSending(true);
-    setEmailError("");
-    const result = await call("/api/auth/email", "POST", { email: address, new: mode === "new" });
+    if (withPassword && !choosing) {
+      const result = await call<SignedInResult>("/api/auth/password", "POST", { email: address, password, keep, next });
+      if (result.ok) {
+        onSignedIn(result.data);
+        return;
+      }
+      setSending(false);
+      if (result.status === 403) noAccount(result.error);
+      else {
+        setPasswordError(result.error);
+        passwordRef.current?.focus();
+      }
+      return;
+    }
+    const result = await askForMail(address, mode === "new", choosing);
     setSending(false);
-    if (result.ok) setSentTo(address);
+    // Back from the code step within the minute: that code still works.
+    if (result.ok || codeIsWaiting(address, mode === "new", choosing)) setSentTo(address);
     else if (result.status === 403) noAccount(result.error);
     else setEmailError(result.error);
+  }
+
+  /** Another way in: what was typed as a password does not go with it. */
+  function change(to: { way?: "password" | "code"; forgot?: boolean; mode?: "new" | "returning" }) {
+    setWay(to.way ?? way);
+    setForgot(to.forgot ?? false);
+    if (to.mode && to.mode !== mode) setNotice("");
+    setMode(to.mode ?? mode);
+    setPassword("");
+    setPasswordError("");
+    setEmailError("");
   }
 
   function refuse() {
@@ -370,6 +286,7 @@ export function SignIn({
       return;
     }
     setMode("new");
+    setForgot(false);
     setAged(false);
     setNotice(why);
   }
@@ -395,7 +312,23 @@ export function SignIn({
     );
   }
 
-  const title = step === "code" ? "Check your email" : mode === "new" ? "Make a free account" : "Sign in";
+  const title =
+    step === "code"
+      ? "Check your email"
+      : mode === "new"
+        ? "Make a free account"
+        : forgot
+          ? "Choose a new password"
+          : "Sign in";
+  const submitLabel = sending
+    ? withPassword && !choosing
+      ? "Signing in…"
+      : "Sending…"
+    : !withPassword || forgot
+      ? "Email me a code"
+      : mode === "new"
+        ? "Create account"
+        : "Sign in";
   return (
     <>
       <h2 ref={headingRef} tabIndex={-1} className="!m-0 !text-t4">
@@ -419,20 +352,25 @@ export function SignIn({
 
       {step === "choose" ? (
         <>
-          {/* First, because it changes what the links below it do. */}
-          <div className="mt-3">
-            <KeepSignedIn checked={keep} onChange={setKeep} />
-          </div>
-          <ProviderChoices providers={providers} next={next} keep={keep} />
+          {forgot ? null : (
+            <>
+              {/* First, because it changes what the links below it do. */}
+              <div className="mt-3">
+                <KeepSignedIn checked={keep} onChange={setKeep} />
+              </div>
+              <ProviderChoices providers={providers} next={next} keep={keep} />
+            </>
+          )}
           {providers.includes("email") ? (
-            <form noValidate onSubmit={sendCode} className="mt-5">
+            <form noValidate onSubmit={submit} className={providers.length > 1 && !forgot ? "mt-8" : "mt-5"}>
+              {forgot ? <p className="mb-4">We’ll email you a code to check that it’s you.</p> : null}
               <label className="block">
-                <span className="font-semibold">{providers.length > 1 ? "Or use your email" : "Email"}</span>
+                <span className="font-semibold">{providers.length > 1 && !forgot ? "Or use your email" : "Email"}</span>
                 <input
                   ref={emailRef}
                   type="email"
                   name="email"
-                  autoComplete="email"
+                  autoComplete={withPassword ? "username" : "email"}
                   spellCheck={false}
                   className="field mt-2"
                   value={email}
@@ -442,10 +380,43 @@ export function SignIn({
                 />
               </label>
               <FieldError id={errorId}>{emailError}</FieldError>
+              {withPassword ? (
+                <PasswordField
+                  // Another field, so that a password manager looks at it afresh.
+                  key={choosing ? "new" : "current"}
+                  label={forgot ? "New password" : "Password"}
+                  choosing={choosing}
+                  value={password}
+                  onChange={setPassword}
+                  error={passwordError}
+                  inputRef={passwordRef}
+                />
+              ) : null}
               <button type="submit" className="btn mt-3 w-full" aria-disabled={sending || undefined}>
-                {sending ? "Sending…" : "Email me a code"}
+                {submitLabel}
               </button>
-              <p className="small mt-2">No password to make up or remember.</p>
+              <div className="mt-2 flex flex-wrap gap-x-6">
+                {forgot ? (
+                  <button type="button" className="btn-text" onClick={() => change({})}>
+                    Back to sign in
+                  </button>
+                ) : (
+                  <>
+                    {withPassword && mode === "returning" ? (
+                      <button type="button" className="btn-text" onClick={() => change({ forgot: true })}>
+                        Forgot your password?
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="btn-text"
+                      onClick={() => change({ way: withPassword ? "code" : "password" })}
+                    >
+                      {withPassword ? "Use an emailed code instead" : "Use a password instead"}
+                    </button>
+                  </>
+                )}
+              </div>
             </form>
           ) : null}
         </>
@@ -454,6 +425,8 @@ export function SignIn({
       {step === "code" && sentTo ? (
         <CodeStep
           email={sentTo}
+          password={choosing ? password : undefined}
+          submitLabel={mode === "new" ? "Finish" : "Sign in"}
           returning={mode === "returning"}
           keep={keep}
           next={next}
@@ -469,7 +442,7 @@ export function SignIn({
           <button
             type="button"
             className="btn-text text-left"
-            onClick={() => setMode(mode === "new" ? "returning" : "new")}
+            onClick={() => change({ mode: mode === "new" ? "returning" : "new" })}
           >
             {mode === "new" ? "I already have an account" : "Make a new account"}
           </button>

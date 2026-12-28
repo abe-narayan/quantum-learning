@@ -118,6 +118,7 @@ describe("the privacy page", () => {
     for (const name of ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"]) vi.stubEnv(name, "");
     const off = render();
     expect(off).toContain("The site sets no cookies.");
+    expect(off).toContain("How we count visits");
     expect(off).not.toContain("Supabase");
     for (const kept of [...LOCAL_KEYS, ...SESSION_KEYS]) expect(off.includes(kept.name), kept.name).toBe(!kept.accountsOnly);
 
@@ -129,7 +130,7 @@ describe("the privacy page", () => {
     vi.stubEnv("EMAIL_FROM", "site@example.org");
     const on = render();
     expect(on).not.toContain("The site sets no cookies.");
-    for (const words of ["Supabase", "Resend", "sq_in", "We never sell or share your data", "within one month"]) {
+    for (const words of ["Supabase", "Resend", "sq_in", "How we count visits", "We never sell your data", "within one month"]) {
       expect(on).toContain(words);
     }
   });
@@ -143,7 +144,7 @@ describe("the privacy page", () => {
     vi.stubEnv("EMAIL_FROM", "");
     const noEmail = render();
     expect(noEmail).toContain("If you sign in with GitHub");
-    for (const words of ["Resend", "sign-in code", "months is deleted", "we can send"]) {
+    for (const words of ["Resend", "sign-in code", "password", "months is deleted", "we can send"]) {
       expect(noEmail).not.toContain(words);
     }
     // The companies are told apart by their privacy links: the words "Google" and
@@ -156,6 +157,7 @@ describe("the privacy page", () => {
     vi.stubEnv("EMAIL_FROM", "site@example.org");
     const emailOnly = render();
     expect(emailOnly).toContain("sign-in code");
+    expect(emailOnly).toContain("your password, if you choose one");
     expect(emailOnly).toContain("months is deleted");
     expect(emailOnly).not.toContain("If you sign in with");
     expect(emailOnly).not.toContain("sq_pkce");
@@ -171,13 +173,14 @@ describe("the privacy page", () => {
     try {
       Object.assign(OWNER_CONFIRMS, { databaseRegion: null, transferClauses: false });
       const before = render();
-      expect(before).not.toContain("standard contract clauses");
+      // Umami's are in its public agreement. These are the owner's to confirm.
+      expect(before).not.toContain("The data processing terms of Supabase");
       expect(before).not.toContain("in the United States");
 
       Object.assign(OWNER_CONFIRMS, { databaseRegion: "the United States", transferClauses: true });
       const after = render();
       expect(after).toContain(", in the United States");
-      expect(after).toContain("standard contract clauses");
+      expect(after).toMatch(/The data processing terms of Supabase\s+include the standard contract clauses/);
     } finally {
       Object.assign(OWNER_CONFIRMS, filledIn);
     }

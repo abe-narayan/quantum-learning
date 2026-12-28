@@ -12,12 +12,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 /** Each license file is read from the installed package when the page is built,
- *  so it is the text that ships. */
+ *  so it is the text that ships. Umami is one copied script, public/umami.js. */
 const SOFTWARE = [
   { name: "React, React DOM and Scheduler", file: "node_modules/react/LICENSE" },
   { name: "Next.js", file: "node_modules/next/license.md" },
   { name: "Temml", file: "node_modules/temml/LICENSE" },
   { name: "Tailwind CSS", file: "node_modules/tailwindcss/LICENSE" },
+  { name: "Umami tracker", file: "src/lib/legal/umami-LICENSE.txt" },
 ];
 
 const OFL_FILE = "src/app/fonts/STIXTwo-OFL.txt";

@@ -5,7 +5,8 @@ import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { call } from "./api";
 import { FieldError } from "@/components/ui/FieldError";
 import { CHECK_KEY } from "./enabled";
-import { KeepSignedIn, NEEDS_COOKIES } from "./SignIn";
+import { KeepSignedIn } from "./CodeStep";
+import { NEEDS_COOKIES } from "./SignIn";
 
 const onHashChange = (listener: () => void) => {
   window.addEventListener("hashchange", listener);

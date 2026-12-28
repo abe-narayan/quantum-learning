@@ -1,9 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
+import { AccountPopup } from "@/components/account/AccountPopup";
 import { getCourseHref } from "@/components/curriculum/courseHref";
 import { CopyLink } from "@/components/lessons/SectionLink";
 import { ReportLink } from "@/components/report/ReportLink";
-import { accountsEnabled } from "@/lib/accounts/config";
+import { accountsEnabled, emailEnabled } from "@/lib/accounts/config";
 import { getCourse } from "@/lib/content/curriculum";
 import { DIFFICULTY_LABEL, type LessonMetaWithSlug } from "@/lib/content/types";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
@@ -132,6 +133,7 @@ export function ProblemLayout({
 
         {children}
 
+        {accountsEnabled() ? <AccountPopup key={`account-${slug}`} page="problem" emails={emailEnabled()} /> : null}
         <ProblemPager slug={slug} previous={previous && linkTo(previous)} next={next && linkTo(next)} />
 
         <div key={slug} className="mt-3 flex flex-wrap items-center gap-x-4 print:hidden">

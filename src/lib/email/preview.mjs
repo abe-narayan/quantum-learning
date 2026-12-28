@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { inactiveEmail, lessonsEmail, reviewsEmail, signInEmail, weeklyEmail, welcomeEmail } from "./templates.ts";
+import { inactiveEmail, lessonsEmail, passwordEmail, reviewsEmail, signInEmail, weeklyEmail, welcomeEmail } from "./templates.ts";
 
 const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../.dev-accounts/email");
 const siteUrl = "https://studyquantum.org";
@@ -18,6 +18,7 @@ const next = {
 };
 
 const samples = {
+  password: passwordEmail({ code: "000000", siteUrl }),
   "sign-in": signInEmail({ code: "000000", link: `${siteUrl}/account/confirm#token_hash=sample`, siteUrl }),
   welcome: welcomeEmail({ ...links, lists: { progress: true, reviews: true, lessons: true }, next }),
   weekly: weeklyEmail({

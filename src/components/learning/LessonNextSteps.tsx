@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { reminderStart, reviewReminderIcs } from "@/lib/learning/ics";
 import { downloadFile } from "@/lib/learning/download";
-import { changeGoal } from "@/lib/learning/prefs";
+import { asksAboutGoal, changeGoal } from "@/lib/learning/prefs";
 import { count } from "@/lib/learning/streak";
 import { savePrefs, useLearningSnapshot, type LearningSnapshot } from "@/lib/learning/useLearningSnapshot";
 
@@ -68,7 +68,7 @@ function GoalQuestion({ snapshot }: { snapshot: LearningSnapshot }) {
     if (answered !== null) reply.current?.focus();
   }, [answered]);
   const { prefs, today, lessons } = snapshot;
-  if (answered === null && (prefs.goalAsked || ![...lessons.values()].some((l) => l.completed))) return null;
+  if (answered === null && !asksAboutGoal(prefs, [...lessons.values()].filter((l) => l.completed).length)) return null;
 
   return (
     <div className="basis-full">

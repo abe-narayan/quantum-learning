@@ -16,6 +16,15 @@ export async function ageAnswer(request: Request): Promise<{ under16: boolean } 
   return readAge(readCookie(request, cookieName("sq_age")), env.secretKey());
 }
 
+/** Deletes a login that may not become an account, with anything stored for it. */
+export async function removeLogin(id: string): Promise<void> {
+  const response = await authAdmin(`/admin/users/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    body: JSON.stringify({ should_soft_delete: false }),
+  });
+  if (!response.ok) console.error("could not delete a login that did not become an account:", response.status);
+}
+
 /**
  * Makes sure a signed-in user has a profile. A user without one is new, because
  * no session is ever handed out before the profile exists. A new user needs
@@ -34,11 +43,7 @@ export async function admit(request: Request, user: AuthUser): Promise<"returnin
     ? null
     : ((await ageAnswer(request)) ?? (typeof stored === "boolean" ? { under16: stored } : null));
   if (!answered) {
-    const response = await authAdmin(`/admin/users/${encodeURIComponent(user.id)}`, {
-      method: "DELETE",
-      body: JSON.stringify({ should_soft_delete: false }),
-    });
-    if (!response.ok) console.error("could not delete an account that skipped the age question:", response.status);
+    await removeLogin(user.id);
     return "refused";
   }
   await profiles.upsert("profiles", { id: user.id, under16: answered.under16 }, "id", { ignoreDuplicates: true });

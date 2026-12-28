@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Umami's own minified script.
+    "public/umami.js",
     // Local tooling, not site code.
     ".claude/**",
     "notes/**",

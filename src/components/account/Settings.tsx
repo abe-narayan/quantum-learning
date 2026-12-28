@@ -8,6 +8,7 @@ import { call } from "./api";
 import { EmailChoices } from "./EmailChoices";
 import { ACCOUNT_KEY, CHECK_KEY, DELETED_MARK } from "./enabled";
 import { FieldError } from "@/components/ui/FieldError";
+import { PasswordSettings } from "./PasswordSettings";
 import { startSync, stopSync, syncNow, syncStore } from "./sync";
 
 export type SignedIn = Extract<Me, { signedIn: true }>;
@@ -17,7 +18,7 @@ export const DELETED_MESSAGE = "studyquantum:account-deleted";
 /** The line the account page moves the focus to after a question is answered. */
 export const SIGNED_IN_ID = "signed-in-as";
 
-const PROVIDER_NAMES: Record<string, string> = { google: "Google", github: "GitHub", email: "an emailed code" };
+const PROVIDER_NAMES: Record<string, string> = { google: "Google", github: "GitHub", email: "your email" };
 
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
@@ -288,10 +289,13 @@ function SignOut() {
 export function Settings({
   me,
   emails,
+  passwords,
   counted,
 }: {
   me: SignedIn;
   emails: boolean;
+  /** Signing in by email is offered, and with it a password. */
+  passwords: boolean;
   /** The counts were read after this browser's work reached the account. */
   counted: boolean;
 }) {
@@ -311,6 +315,11 @@ export function Settings({
         </Link>
       </p>
 
+      {passwords ? (
+        <Section title="Password">
+          <PasswordSettings email={me.email} />
+        </Section>
+      ) : null}
       <Section title="Time zone">
         <TimeZone me={me} />
       </Section>

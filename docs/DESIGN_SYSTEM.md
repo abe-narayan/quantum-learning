@@ -79,7 +79,8 @@ explains: prose, captions, all math.
 - Section gap 88 (phone 60). Figure margin 44 (30). Panel padding 36 (20).
 - Radius 3 on buttons, segmented controls and slider thumbs. 0 everywhere else.
   No shadows, gradients, tints, badges or decorative icons.
-- Panels have no border and never sit inside one another. On phones they run
+- Panels have no border and never sit inside one another. The one exception is the account
+  card (`AccountPopup.tsx`), which floats over other panels and needs an edge. On phones they run
   edge to edge.
 - Lists of things are ruled rows (`.rows`): name, a few plain columns, one link
   per row, hover underlines the name. Never cards.

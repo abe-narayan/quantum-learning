@@ -31,7 +31,7 @@ export async function GET(request: Request): Promise<Response> {
       { method: "POST", body: JSON.stringify({ auth_code: code, code_verifier: flow.verifier }) },
       visitorAddress(request),
     );
-    if (!response.ok) return giveUp(response.status < 500 ? "expired" : "failed");
+    if (!response.ok) return giveUp(response.status < 500 && response.status !== 429 ? "expired" : "failed");
     const tokens = (await response.json()) as Tokens;
     if (!tokens.user) return giveUp("failed");
 

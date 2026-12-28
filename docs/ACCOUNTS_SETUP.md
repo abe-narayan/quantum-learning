@@ -69,7 +69,10 @@ end. Use the production address everywhere, not a preview one.
      (the two stars matter: the site adds to the end of these addresses).
 5. **Authentication, Sign In / Providers, Email**: enabled, sign-ups allowed,
    code length 6, code lifetime 3600 seconds (the email says one hour). Leave
-   the minimum time between emails at 60 seconds.
+   the minimum time between emails at 60 seconds. Minimum password length 10,
+   no required characters. **Require current password when updating: off**,
+   or nobody could replace a forgotten one: the site asks for an emailed code
+   instead. "Secure password change" may be on or off. **Confirm email: on.**
 6. **Authentication, Hooks, Send Email**: type HTTPS, address
    `<site>/api/hooks/send-email`. Generate the secret and copy it
    (`v1,whsec_...`). The site, not Supabase, writes and sends the sign-in email.
@@ -85,6 +88,39 @@ end. Use the production address everywhere, not a preview one.
    you use it. Then set `OWNER_CONFIRMS.transferClauses` in
    `src/lib/legal/facts.ts` to `true`; `/privacy` does not mention the contract
    clauses for readers in the EU and UK until you do.
+
+### How a password is set
+
+A password is stored only after the code sent to its address has been typed in
+(`api/auth/verify`). Making an account, changing a password and replacing a
+forgotten one are the same three steps: address and new password, emailed code,
+done. So nobody can put a password on an address that is not theirs, and
+Supabase's own sign-up address (`/signup`) is never called. Saving one signs
+every other device out. Keep the publishable key out of the page and out of
+the repository all the same: with it, a stranger could call `/signup` directly.
+(A password planted that way is overwritten when the reader's account is made.)
+
+The shortest password is 10 characters. NIST SP 800-63B-4 asks for 15 where a
+password is the only proof. This is less on purpose: the account holds study
+progress and an email address, and there are three other ways to sign in.
+
+### The popup
+
+A small card in the corner invites a reader to make an account after a second
+finished lesson or a third solved problem, once the reader has paused, and at
+most twice ever, two weeks and three finished things apart. Why it is like that
+(pages read on 2026-12-27):
+
+| Choice | Evidence | Kind |
+|---|---|---|
+| Never on arrival | [Nielsen Norman Group](https://www.nngroup.com/articles/popups/): no popup before a reader has had something from the site. A shop's [randomized trial](http://faculty.marshall.usc.edu/jinchi-lv/publications/ISR-HMSLG21.pdf) with 75,914 visitors: asking at once raised sign-ups by 58%, and 12.75% of those asked left (0.53% without) | usability research, experiment |
+| After finished work, and it can be put off | [Duolingo](https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker): moving sign-up later raised daily users by about 20% | company report |
+| Right after a finished piece of work, never during one | [Adamczyk and Bailey 2004](https://hci.rwth-aachen.de/materials/conferences/CHI2004/1p271.pdf): annoyance 56% higher at the worst moment than at the best (16 people, in a lab) | experiment |
+| A card, not a window that blocks the page | Nielsen Norman Group, and [Google Search](https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials): a small part of the screen | guidance |
+| "Not now", with no guilt in the words | [Nielsen Norman Group](https://www.nngroup.com/articles/shaming-users/) | usability research |
+
+The exact numbers (second lesson, third problem, 2 and 6 seconds, 14 days) are
+judgment. No published test of them was found.
 
 ## 4. Google sign-in (leave out if you do not want it)
 

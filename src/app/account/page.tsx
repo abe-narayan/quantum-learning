@@ -41,14 +41,16 @@ export default function AccountPage() {
 
         <AccountView providers={providers} emails={emails} />
 
-        <div className="mt-9 max-w-measure">
+        <div className="mt-9 grid max-w-measure gap-3">
           {/* Nothing here about age: it sits under the age question, which must not hint at what passes. */}
           <p>
             We store your email address, your progress, your time zone{emails ? ", your email choices" : ""} and a few
             details the privacy policy lists.
           </p>
           <p>
-            We never sell or share your data, and there is no advertising or tracking. Read the{" "}
+            No other reader, and no teacher, can see your progress. We never sell your data, and there is no advertising.
+            The companies that host the site{emails ? ", store its accounts and send its emails" : " and store its accounts"} handle
+            it only for that. Read the{" "}
             <Link href="/privacy" prefetch={false} className={LINK}>
               privacy policy
             </Link>{" "}

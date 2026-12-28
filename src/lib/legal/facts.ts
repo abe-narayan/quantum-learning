@@ -47,7 +47,8 @@ export const LOCAL_KEYS: Kept[] = [
     what: "A note that the site already asked the browser not to delete your progress",
     lasts: UNTIL_CLEARED,
   },
-  { name: "studyquantum:account-offer", what: "The lesson where you were offered an account, or that no more offers should be shown", lasts: UNTIL_CLEARED, accountsOnly: true },
+  { name: "studyquantum:account-offer", what: "When you were asked about making an account and how much you had finished then, or that you are not to be asked again", lasts: UNTIL_CLEARED, accountsOnly: true },
+  { name: "umami.disabled", what: "That your visits are not to be counted, if you turned that off on this page", lasts: UNTIL_CLEARED },
   { name: "studyquantum:synced", what: "Signed in only: a short fingerprint of what was last synced", lasts: UNTIL_CLEARED, accountsOnly: true },
   {
     name: "studyquantum:synced-account",

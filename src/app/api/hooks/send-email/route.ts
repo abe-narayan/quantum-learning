@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { env, siteOrigin } from "@/lib/accounts/config";
 import { fail, json } from "@/lib/accounts/http";
 import { sendEmail } from "@/lib/email/send";
-import { signInEmail } from "@/lib/email/templates";
+import { passwordEmail, signInEmail } from "@/lib/email/templates";
 import { verifySignature } from "@/lib/email/webhookSignature";
 
 /** Supabase's limit on what it sends a hook is 20 KB. */
@@ -13,8 +13,14 @@ const SIGN_IN = ["signup", "magiclink", "email"];
 
 type Payload = {
   user?: { email?: unknown };
-  email_data?: { token?: unknown; token_hash?: unknown; email_action_type?: unknown };
+  email_data?: { token?: unknown; token_hash?: unknown; email_action_type?: unknown; redirect_to?: unknown };
 };
+
+/** The reader chose a password and is waiting to type the code beside it. A link
+ *  would sign them in somewhere the password is not (api/auth/email). */
+function forPassword(redirectTo: unknown): boolean {
+  return typeof redirectTo === "string" && URL.canParse(redirectTo) && new URL(redirectTo).searchParams.get("for") === "password";
+}
 
 /**
  * Supabase's Send Email hook. It hands over the code, and we send it in our own
@@ -45,7 +51,7 @@ export async function POST(request: Request): Promise<Response> {
     return fail(400, "That request could not be read.");
   }
   const to = payload?.user?.email;
-  const { token, token_hash: hash, email_action_type: type } = payload?.email_data ?? {};
+  const { token, token_hash: hash, email_action_type: type, redirect_to: back } = payload?.email_data ?? {};
   if (typeof to !== "string" || typeof token !== "string" || typeof hash !== "string" || !to || !token || !hash) {
     return fail(400, "The request is missing the address or the code.");
   }
@@ -56,7 +62,9 @@ export async function POST(request: Request): Promise<Response> {
     to,
     kind: "signin",
     // After a #, which a browser never sends, so the token stays out of server logs.
-    ...signInEmail({ code: token, link: `${siteUrl}/account/confirm#token_hash=${encodeURIComponent(hash)}`, siteUrl }),
+    ...(forPassword(back)
+      ? passwordEmail({ code: token, siteUrl })
+      : signInEmail({ code: token, link: `${siteUrl}/account/confirm#token_hash=${encodeURIComponent(hash)}`, siteUrl })),
     idempotencyKey: `signin/${createHash("sha256").update(hash).digest("hex")}`,
   });
   return delivery === "sent" ? json({}) : fail(500, "The email could not be sent.");

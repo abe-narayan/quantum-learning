@@ -171,6 +171,24 @@ export function signInEmail(input: { code: string; link: string; siteUrl: string
   });
 }
 
+/** For a new account with a password, and for a new password on an old one. The
+ *  password is on the page that asked, so there is only a code and no button. */
+export function passwordEmail(input: { code: string; siteUrl: string }): Email {
+  return layout({
+    subject: "Your StudyQuantum code",
+    heading: "Finish setting your password",
+    blocks: [
+      p("Go back to the page where you chose your password and enter this code there."),
+      codePanel(input.code),
+      p("The code works for one hour. Your password isn't saved until you enter it."),
+      linkLine("If that page is gone, choose your password again on", "your account page", `${input.siteUrl}/account`),
+      p("If you didn't ask for this, you can ignore this email and nothing will change. Don't give the code to anyone."),
+    ],
+    reason: "This was sent because your address was entered with a new password on the StudyQuantum account page.",
+    footer: [["Privacy", `${input.siteUrl}/privacy`]],
+  });
+}
+
 export function welcomeEmail(
   input: FooterLinks & {
     lists: { progress: boolean; reviews: boolean; lessons: boolean };

@@ -77,12 +77,12 @@ describe("the homepage, as served", () => {
     [
       "with email",
       { RESEND_API_KEY: "r", EMAIL_FROM: "reader@example.com" },
-      "Free, with no ads. Make a free account to track your progress and get study emails, or start without one.",
+      "Free, with no ads. Make a free account to keep your progress on every device and get study emails, or start without one.",
     ],
     [
       "without email",
       { ACCOUNTS_PROVIDERS: "google", RESEND_API_KEY: "", EMAIL_FROM: "" },
-      "Free, with no ads. Make a free account to track your progress on every device, or start without one.",
+      "Free, with no ads. Make a free account to keep your progress on every device, or start without one.",
     ],
   ])("holds both last lines where there are accounts, %s", async (_, settings, invitation) => {
     const html = await withAccounts(settings);

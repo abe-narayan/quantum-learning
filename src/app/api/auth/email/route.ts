@@ -24,7 +24,7 @@ export async function POST(request: Request): Promise<Response> {
   if (rejected) return rejected;
   const body = await readJson(request, 1024);
   if (body instanceof Response) return body;
-  const given = (body ?? {}) as { email?: unknown; new?: unknown };
+  const given = (body ?? {}) as { email?: unknown; new?: unknown; password?: unknown };
   const email = emailAddress(given.email);
   if (!email) return fail(400, "Enter an email address, such as reader@example.com.");
 
@@ -35,12 +35,14 @@ export async function POST(request: Request): Promise<Response> {
 
   const caller = callerKey(request);
   const withinLimits =
-    (await allow("code-caller", caller, 20, 3600)) &&
+    // Room for a class behind one school address. Supabase's own limit on
+    // emails is 30 an hour for the whole site (docs/ACCOUNTS_SETUP.md, step 3.7).
+    (await allow("code-caller", caller, 30, 3600)) &&
     // The tight limit is per caller too, so that a stranger cannot easily use up
     // another reader's codes.
     (await allow("code-pair", `${email}|${caller}`, 5, 3600)) &&
     (await allow("code-address", email, 20, 3600));
-  if (!withinLimits) return fail(429, "We can’t send another code yet. Wait an hour, then ask again.");
+  if (!withinLimits) return fail(429, "Too many codes were asked for from your network or for this address. Wait an hour, then ask again.");
 
   // Only a request with an age answer can make an account, and so send mail to
   // any address at all. "I already have an account" never makes one, even in a
@@ -54,7 +56,10 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const visitor = visitorAddress(request);
-  const redirectTo = new URLSearchParams({ redirect_to: `${siteOrigin()}/account/confirm` });
+  // The password itself stays on the reader's page until the code is typed in.
+  // The mail only has to know that a link would lose it (api/hooks/send-email).
+  const back = `${siteOrigin()}/account/confirm${given.password === true ? "?for=password" : ""}`;
+  const redirectTo = new URLSearchParams({ redirect_to: back });
   after(async () => {
     try {
       const response = await authApi(

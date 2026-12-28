@@ -10,12 +10,13 @@ import {
   contactEmail,
   type Kept,
 } from "@/lib/legal/facts";
+import { VisitCounting } from "@/components/report/VisitCounting";
 import { Contact, KeptTable, LegalPage, type LegalSection } from "@/lib/legal/LegalPage";
 import { buildPageMetadata } from "@/lib/pageMetadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy",
-  description: "What StudyQuantum keeps about you, who else handles it and how to delete it. No ads and no tracking.",
+  description: "What StudyQuantum keeps about you, who else handles it and how to delete it. No ads, and visits are counted without cookies.",
   path: "/privacy",
 });
 
@@ -23,6 +24,8 @@ const VERCEL = "https://vercel.com/legal/privacy-notice";
 const SUPABASE = "https://supabase.com/privacy";
 const RESEND = "https://resend.com/legal/privacy-policy";
 const GOOGLE = "https://policies.google.com/privacy";
+const UMAMI = "https://umami.is/privacy";
+const UMAMI_DPA = "https://umami.is/dpa";
 const GITHUB = "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
 
 const SIGN_IN_WITH = { google: { name: "Google", policy: GOOGLE }, github: { name: "GitHub", policy: GITHUB } };
@@ -35,11 +38,18 @@ export default function PrivacyPage() {
   const providers = enabledProviders();
   const others = providers.filter((provider) => provider !== "email").map((provider) => SIGN_IN_WITH[provider]);
   const otherNames = others.map((other) => other.name).join(" or ");
-  const signIn = [providers.includes("email") && "with a code sent to your email", otherNames && `with ${otherNames}`]
+  const byEmail = providers.includes("email");
+  const signIn = [byEmail && "with your email and a password, or a code sent to your email", otherNames && `with ${otherNames}`]
     .filter(Boolean)
     .join(", or ");
   // Without it no email leaves the site, so nobody can be warned and no unused account is deleted.
   const email = emailEnabled();
+  const countsChoice = (
+    <p>
+      The visit counts are at Umami. They have no name on them, so we usually can’t tell which are yours. You can{" "}
+      <a href="#counting">keep yours from being counted</a>.
+    </p>
+  );
   const written = (rows: Kept[]) => rows.filter((row) => accounts || !row.accountsOnly);
 
   const sections: (LegalSection | false)[] = [
@@ -53,12 +63,26 @@ export default function PrivacyPage() {
             If you make an account, we keep your email address and your progress, so that they are the same on every
             device{email ? " and we can send the emails you choose" : ""}.
           </li>
-          <li>We never sell or share your data, and there is no advertising or tracking.</li>
+          <li>
+            We never sell your data, and there is no advertising. The companies listed below handle some of it, only to
+            run and improve this site.
+          </li>
+          <li>
+            We count visits with a service called Umami. It sets no cookies, we never tell it who you are, and you can{" "}
+            <a href="#counting">turn it off</a>.
+          </li>
         </ul>
       ) : (
         <ul>
           <li>This site has no accounts right now. What you do here is saved in your own browser.</li>
-          <li>We never sell or share your data, and there is no advertising or tracking.</li>
+          <li>
+            We never sell your data, and there is no advertising. The companies listed below handle some of it, only to
+            run and improve this site.
+          </li>
+          <li>
+            We count visits with a service called Umami. It sets no cookies, we never tell it who you are, and you can{" "}
+            <a href="#counting">turn it off</a>.
+          </li>
           <li>The site sets no cookies.</li>
         </ul>
       ),
@@ -114,9 +138,46 @@ export default function PrivacyPage() {
             <a href={VERCEL}>its privacy policy</a> says.
           </p>
           <p>
-            We add no analytics, tracking pixels or ads. The pictures, fonts and code all come from this site, so no other
-            company is told that you visited.
+            The pictures, fonts and code all come from this site, and there are no ads or tracking pixels.
           </p>
+        </>
+      ),
+    },
+    {
+      id: "counting",
+      heading: "How we count visits",
+      body: (
+        <>
+          <p>
+            We want to know how many people use the site, how long they stay and how many come back. A company called
+            Umami does this counting for us. When you open a page, your browser sends Umami:
+          </p>
+          <ul>
+            <li>the address and title of the page, and the page or site you came from</li>
+            <li>your screen size, your language, and the name of your browser and device</li>
+            <li>your IP address, because every request on the internet carries one.</li>
+          </ul>
+          <p>
+            Anything after a “?” or “#” in an address is cut off before it is sent, so Umami doesn’t get the words you
+            search for here.
+          </p>
+          <p>
+            Umami uses your IP address to work out roughly where you are, such as your city, and to make a code that
+            stands for your browser. The code is how a second visit is recognized, and it changes every month. Your IP
+            address is not saved with the counts, but Umami’s <a href={UMAMI}>privacy policy</a> says it may be kept in
+            the logs that run and protect the service. The counts are deleted after 6 months, though copies can stay in
+            Umami’s backups for a while after that.
+          </p>
+          <p>
+            This sets no cookie, and saves nothing in your browser unless you turn the counting off. We never see your
+            name or email address in the counts{accounts ? ", and we never connect them to your account" : ""}.
+          </p>
+          <p>
+            We count visits to learn whether the site is useful. The law in the European Union and the United Kingdom
+            calls this a legitimate interest, and you can object to it. Turn the counting off here, turn on Do Not Track
+            in your browser, or write to us.
+          </p>
+          <VisitCounting />
         </>
       ),
     },
@@ -134,12 +195,18 @@ export default function PrivacyPage() {
           <p>
             Before you can make one, we ask the month and year you were born. Your browser works out your age from them,
             and the month and year are never sent or saved. If you are under 13, you can’t make an account. We don’t save
-            your answer; your browser keeps a cookie until you close it, so that the question isn’t asked again. If you
-            are 13 to 15, we keep a note that you are under 16 and don’t offer the email about new lessons.
+            your answer; your browser keeps a cookie until you close it, so that the question isn’t asked again, and a
+            note not to invite you to make an account, which stays until you clear it. If you are 13 to 15, we keep a note that you are under 16 and don’t offer the email about new lessons.
           </p>
           <h3>What we keep</h3>
           <ul>
             <li>your email address, how you sign in, and when you last did</li>
+            {byEmail ? (
+              <li>
+                your password, if you choose one, stored in a scrambled form (a hash) that nobody can read back, us
+                included
+              </li>
+            ) : null}
             <li>your time zone, so that your study days are counted correctly</li>
             <li>
               your progress and settings from the list above: lessons, problem answers, hints, notes, your one-sentence reasons,
@@ -151,10 +218,10 @@ export default function PrivacyPage() {
             <li>a record of the emails we sent you</li>
           </ul>
           <p>
-            We never ask for your full birth date, real name, school, address, phone number, location, contacts or a
-            password. You sign in {signIn}.
+            We never ask for your full birth date, real name, school, address, phone number, location or contacts. You
+            sign in {signIn}.
           </p>
-          {providers.includes("email") ? (
+          {byEmail ? (
             // The cleanup removes only sign-ups with no profile, never an existing account.
             <p>If you ask for a code to make an account and never use it, your address is deleted {UNFINISHED}.</p>
           ) : null}
@@ -179,7 +246,8 @@ export default function PrivacyPage() {
           <h3>Emails</h3>
           {email ? (
             <p>
-              We send a sign-in code when you ask for one, and a warning before an unused account is deleted. Every other
+              We send a sign-in code when you make an account, choose a new password or ask for a code, and a warning
+              before an unused account is deleted. Every other
               email, including one welcome message, waits until you tick a box, and has a link that turns it off without
               signing in. If an email bounces or is marked as spam, we turn those emails off. There are no tracking pixels
               or tracked links, and no email ever sells anything.
@@ -196,6 +264,7 @@ export default function PrivacyPage() {
       body: (
         <ul>
           <li>To run your account and keep your progress in step across devices, because you asked for that.</li>
+          <li>To count visits, so that we know whether the site is useful.</li>
           {email ? (
             <>
               <li>To send the emails you ticked, because you agreed to them. You can change your mind at any time.</li>
@@ -203,8 +272,8 @@ export default function PrivacyPage() {
             </>
           ) : null}
           <li>
-            To stop abuse. We count how often codes and reports are asked for, using a scrambled fingerprint of your IP
-            address or email address that changes every day. Our counter never stores the address itself. When you sign in
+            To stop abuse. We count how often codes are asked for, how often someone tries to sign in and how often
+            reports are sent, using a scrambled fingerprint of your IP address or email address that changes every day. Our counter never stores the address itself. When you sign in
             or stay signed in, your IP address is also passed to Supabase, which limits attempts by it and may keep it in
             its logs.
           </li>
@@ -238,6 +307,9 @@ export default function PrivacyPage() {
           <li>
             <a href={VERCEL}>Vercel</a> hosts the site.
           </li>
+          <li>
+            <a href={UMAMI}>Umami</a> counts visits.
+          </li>
           {accounts ? (
             <>
               <li>
@@ -262,17 +334,17 @@ export default function PrivacyPage() {
           )}
           {contactEmail() ? <li>The companies that carry and store our mail, if you email us.</li> : null}
           </ul>
-          {accounts ? (
-            <p>
+          <p>
               If you live in the European Union or the United Kingdom, your data may be sent to the United States and
-              other countries where these companies work.
-              {OWNER_CONFIRMS.transferClauses
+              other countries where these companies work. Umami is an American company, and its{" "}
+              <a href={UMAMI_DPA}>data processing agreement</a> includes the standard contract clauses for this and the
+              addition the United Kingdom asks for.
+              {accounts && OWNER_CONFIRMS.transferClauses
                 ? ` The data processing terms of ${email ? "Supabase and Resend" : "Supabase"} include the standard contract clauses for this, and you can ask us for a copy.`
                 : ""}{" "}
               Vercel says in <a href={VERCEL}>its privacy notice</a> that it is certified under the EU-U.S. Data Privacy
               Framework.
-            </p>
-          ) : null}
+          </p>
         </>
       ),
     },
@@ -311,19 +383,25 @@ export default function PrivacyPage() {
         <>
           <p>
             In your <Link href="/account">account settings</Link> you can change your time zone
-            {email ? " and email choices" : ""}, download everything stored in your account, and delete your account.
-            Deleting it removes it right away.
+            {email ? " and email choices" : ""}, download everything stored in your account
+            {byEmail ? " except your scrambled password" : ""}, and delete your account. Deleting it removes it right
+            away.
           </p>
           <p>
             You can also ask us to show, correct or delete your data, to stop using it, or to give you a copy to take
             elsewhere. We answer within one month.
           </p>
+          {countsChoice}
         </>
       ) : (
-        <p>
-          What the site saves is on your own device. The <Link href="/progress">progress page</Link> downloads, restores
-          or deletes it, and clearing this site’s data in your browser removes it too.
-        </p>
+        <>
+          <p>
+            Your progress and settings are on your own device. The <Link href="/progress">progress page</Link> downloads,
+            restores or deletes them, and clearing this site’s data in your browser removes them too.
+          </p>
+          {countsChoice}
+          <p>You can ask us about your data or object to how it is used. We answer within one month.</p>
+        </>
       ),
     },
     {
@@ -331,8 +409,9 @@ export default function PrivacyPage() {
       heading: "Do Not Track and Global Privacy Control",
       body: (
         <p>
-          We don’t follow you across other sites, and no other company tracks you through this one, so these browser
-          signals don’t change anything here.
+          If your browser sends Do Not Track, your visits aren’t counted and nothing is sent to Umami. Global Privacy
+          Control asks sites not to sell your data or pass it on for advertising. We never do that, with or without the
+          signal.
         </p>
       ),
     },
@@ -361,8 +440,8 @@ export default function PrivacyPage() {
       heading: "Changes to this page",
       body: (
         <p>
-          The date at the top changes when this page does.
-          {accounts ? " If something important changes for accounts, this page says what changed and from what date." : ""} The{" "}
+          The date at the top changes when this page does. If something important changes, this page says what changed
+          and from when. In December 2026 we began to count visits with Umami. Before that, visits were not counted. The{" "}
           <Link href="/terms">terms</Link> are a separate page.
         </p>
       ),

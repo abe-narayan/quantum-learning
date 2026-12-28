@@ -27,7 +27,7 @@ export function FreeLine({ plain, emails }: { plain: string; emails: boolean }) 
         <Link href="/account?next=/" prefetch={false} className={`underline ${styles.inviteLink}`}>
           Make a free account
         </Link>{" "}
-        to track your progress {emails ? "and get study emails" : "on every device"}, or start without one.
+        to keep your progress on every device{emails ? " and get study emails" : ""}, or start without one.
       </p>
     </div>
   );

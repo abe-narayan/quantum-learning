@@ -97,6 +97,12 @@ export function goalForWeek(prefs: LearningPrefs, monday: number, firstDay: numb
   return goal;
 }
 
+/** The end of a lesson asks about a weekly goal until it is answered, or has
+ *  been left alone at two finished lessons. /progress always has it. */
+export function asksAboutGoal(prefs: LearningPrefs, lessonsDone: number): boolean {
+  return !prefs.goalAsked && !prefs.hideProgress && lessonsDone > 0 && lessonsDone < 3;
+}
+
 export function changeGoal(prefs: LearningPrefs, days: number, today: number, now = Date.now()): LearningPrefs {
   const week = dayString(weekStartOf(today));
   const history = prefs.goalHistory ?? [];

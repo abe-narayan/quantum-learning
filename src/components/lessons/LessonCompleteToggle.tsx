@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { AccountOffer } from "@/components/account/AccountOffer";
 import { ACCOUNT_KEY, CHECK_KEY, HELD_KEY, hasSession, SYNC_EVENT, useAccountsOn } from "@/components/account/enabled";
 import { useLessonProgress } from "@/lib/content/progress";
 
@@ -32,7 +31,7 @@ const HELD = {
   stuck: "The account page says why it isn’t syncing.",
 };
 
-export function LessonCompleteToggle({ slug, emails }: { slug: string; emails: boolean }) {
+export function LessonCompleteToggle({ slug }: { slug: string }) {
   const { progress, setCompleted } = useLessonProgress(slug);
   const signedIn = useAccountsOn() && hasSession();
   const account = useSyncExternalStore(subscribe, accountState, () => "not yet" as const);
@@ -85,7 +84,6 @@ export function LessonCompleteToggle({ slug, emails }: { slug: string; emails: b
           </>
         ) : null}
       </p>
-      {progress.completed ? <AccountOffer slug={slug} emails={emails} /> : null}
     </div>
   );
 }

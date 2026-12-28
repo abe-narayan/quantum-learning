@@ -185,8 +185,12 @@ const ALLOWED_BUDGET_KB: Record<string, number> = {
  * figure imports in `components/visualizations/lazy.ts`. This sum goes up and
  * what a reader downloads goes down: on two builds of the same day, a lesson
  * page fell from 530 to 244 KB of JavaScript and the home page from 518 to 228.
+ *
+ * To 130 the same day, measured at 129.2: what a password must be, which the
+ * form says before anything is sent, and when the account popup may show. The
+ * first loads on /account only, the second only on a build with accounts.
  */
-const CLIENT_DATA_TOTAL_CEILING_KB = 128;
+const CLIENT_DATA_TOTAL_CEILING_KB = 130;
 
 /**
  * The same sum, following `import()` as well: every non-component module that
@@ -210,8 +214,11 @@ const CLIENT_DATA_TOTAL_CEILING_KB = 128;
  *
  * To 150 the same day, measured at 149.1: the rule that tells a longer form of
  * a word ("factoring") from another word ("readout" for "read").
+ *
+ * To 152 the same day, measured at 151.2: the password and popup rules named
+ * above.
  */
-const CLIENT_CODE_WITH_LAZY_CEILING_KB = 150;
+const CLIENT_CODE_WITH_LAZY_CEILING_KB = 152;
 
 /**
  * The other thing this app ships to a browser, which none of the budgets above
