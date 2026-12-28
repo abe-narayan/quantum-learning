@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { AD_ADDRESSES } from "./src/lib/adAddresses";
 
 // Absolute path to this repo's own rehype plugin — see the rehypePlugins note
 // below for why it can't be project-relative. `process.cwd()` is the project
@@ -109,6 +110,9 @@ const nextConfig: NextConfig = {
     // There is no course index at /courses; the curriculum page is it. Not
     // permanent, so a real index could take the URL later.
     return [{ source: "/courses", destination: "/learn", permanent: false }];
+  },
+  async rewrites() {
+    return Object.entries(AD_ADDRESSES).map(([source, destination]) => ({ source, destination }));
   },
   async headers() {
     return [

@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { KeepHistoryState } from "@/components/layout/KeepHistoryState";
 import { accountsEnabled } from "@/lib/accounts/config";
+import { AD_ADDRESS_SCRIPT } from "@/lib/adAddresses";
 import {
   BASE_URL,
   SITE_DESCRIPTION,
@@ -156,6 +157,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               'addEventListener("click",window.sqEarly=function(e){var b=e.target.closest&&e.target.closest("header button[aria-expanded]");if(b)window.sqPressed=b},true)',
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: AD_ADDRESS_SCRIPT }} />
         {/* Counts visits, on the live address only. No cookie, nothing after a
             `?` or `#`, and nobody whose browser says Do Not Track. /privacy says
             what is sent. The script is a copy, so no other company's code runs
@@ -168,6 +170,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           data-do-not-track="true"
           data-exclude-search="true"
           data-exclude-hash="true"
+          data-before-send="sqAd"
         />
         {/* A page with a loading.tsx arrives as its loading line, with the page
             itself hidden after the footer until React's inline script swaps the

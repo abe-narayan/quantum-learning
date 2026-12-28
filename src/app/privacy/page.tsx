@@ -159,7 +159,8 @@ export default function PrivacyPage() {
           </ul>
           <p>
             Anything after a “?” or “#” in an address is cut off before it is sent, so Umami doesn’t get the words you
-            search for here.
+            search for here. An ad for this site may lead to an address of its own, such as /go/youtube, so that we can
+            count how many people it brought.
           </p>
           <p>
             Umami uses your IP address to work out roughly where you are, such as your city, and to make a code that
