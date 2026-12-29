@@ -22,7 +22,9 @@ export const AD_ADDRESSES: Readonly<Record<string, string>> = {
  * each count. Components read the address (the wavefunction simulator opens on
  * its wall only on its own page), so the real one goes in the address bar, and
  * `sqAd` puts the ad's address on the first count and its name on all of them,
- * until the page is loaded again. It drops every count of a reader who said they
+ * until the page is loaded again. A visit that names another site as where it
+ * came from is no click on the ad: robots that check ads do that, a dozen at a
+ * time. It counts as a visit to the page. `sqAd` drops every count of a reader who said they
  * are under 13.
  */
-export const AD_ADDRESS_SCRIPT = `(function(){var ad=location.pathname,page=${JSON.stringify(AD_ADDRESSES)}[ad],name=page&&ad.slice(4);if(page)history.replaceState(null,"",page+location.search+location.hash);window.sqAd=function(type,count){if(/(^|;)\\s*${AGE_BLOCK_COOKIE}=1\\s*(;|$)/.test(document.cookie))return;if(name)count.tag=name;if(name&&ad&&type==="event"&&!count.name){count.url=location.origin+ad;ad=""}return count}})()`;
+export const AD_ADDRESS_SCRIPT = `(function(){var ad=location.pathname,page=${JSON.stringify(AD_ADDRESSES)}[ad],from=document.referrer,name=page&&(!from||/[./](reddit|redd|google|youtube|doubleclick|googlesyndication)\\./.test(from.split("/",3).join("/")))&&ad.slice(4);if(page)history.replaceState(null,"",page+location.search+location.hash);window.sqAd=function(type,count){if(/(^|;)\\s*${AGE_BLOCK_COOKIE}=1\\s*(;|$)/.test(document.cookie))return;if(name)count.tag=name;if(name&&ad&&type==="event"&&!count.name){count.url=location.origin+ad;ad=""}return count}})()`;

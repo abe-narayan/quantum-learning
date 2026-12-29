@@ -1,5 +1,6 @@
 import { dayFromString, dayOf, dayString, weekStartOf } from "./days";
 import { goalForWeek, type LearningPrefs } from "./prefs";
+import { countVisit } from "../visitCounts";
 
 /**
  * Study days and the weekly streak.
@@ -75,13 +76,16 @@ export function serializeStudyDays(days: ReadonlySet<number>): string {
   return JSON.stringify([...days].sort((a, b) => a - b).map(dayString));
 }
 
-/** Called by the two progress stores when a lesson is finished or an answer is submitted. */
+/** Called by the two progress stores when a lesson is finished or an answer is submitted.
+ *  A first study on a new day, with others before it, is counted as coming back. */
 export function recordStudyDay(at: number, storage?: Storage): void {
   try {
     const target = storage ?? window.localStorage;
     const days = parseStudyDays(target.getItem(STUDY_DAYS_KEY)) ?? historyDays(target);
+    const back = days.size > 0 && !days.has(dayOf(at));
     days.add(dayOf(at));
     target.setItem(STUDY_DAYS_KEY, serializeStudyDays(days));
+    if (back && !storage) countVisit("Came back to study");
   } catch {
     // Blocked or full storage: the progress stores have the same limit.
   }

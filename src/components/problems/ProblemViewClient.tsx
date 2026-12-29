@@ -187,11 +187,13 @@ export function ProblemViewClient({
 
   function handleRevealHint() {
     hintRevealIntent.current = true;
+    countVisit("Opened a hint");
     revealHint(revealNextHint(progress.hintsRevealed, problem.hints.length));
   }
 
   function handleRevealSolution() {
     solutionRevealIntent.current = true;
+    countVisit("Opened a solution");
     revealSolution();
   }
 

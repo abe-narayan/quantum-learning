@@ -7,11 +7,11 @@ import { SIMULATORS } from "../simulators";
 
 type Count = { url: string; name?: string; tag?: string };
 
-function open(pathname: string, cookie = "") {
+function open(pathname: string, cookie = "", referrer = "") {
   const location = { pathname, search: "?gclid=1", hash: "", origin: "https://studyquantum.org" };
   const window: { sqAd?: (type: string, count: Count) => Count | undefined } = {};
   const history = { shown: null as string | null, replaceState: (_: unknown, __: string, url: string) => void (history.shown = url) };
-  new Function("location", "history", "window", "document", AD_ADDRESS_SCRIPT)(location, history, window, { cookie });
+  new Function("location", "history", "window", "document", AD_ADDRESS_SCRIPT)(location, history, window, { cookie, referrer });
   return { shown: history.shown, count: window.sqAd };
 }
 
@@ -38,6 +38,14 @@ describe("ad addresses", () => {
       expect(shown).toBeNull();
       expect(count?.("event", { url: "https://studyquantum.org/" })).toEqual({ url: "https://studyquantum.org/" });
     }
+  });
+
+  it("tells a click on the ad from a robot that checks it", () => {
+    const count = (referrer: string) => open("/go/reddit-question", "", referrer).count?.("event", { url: "https://studyquantum.org/try" });
+    const clicked = { url: "https://studyquantum.org/go/reddit-question", tag: "reddit-question" };
+    for (const from of ["", "https://www.reddit.com/", "https://out.reddit.com/x", "android-app://com.reddit.frontpage/"]) expect(count(from)).toEqual(clicked);
+    for (const from of ["https://www.golfchannel.com/", "https://dzone.com/articles/reddit.com", "https://notreddit.com/"]) expect(count(from)).toEqual({ url: "https://studyquantum.org/try" });
+    expect(open("/go/reddit-question", "", "https://www.golfchannel.com/").shown).toBe("/try?gclid=1");
   });
 
   it("counts nothing once a reader has said they are under 13", () => {

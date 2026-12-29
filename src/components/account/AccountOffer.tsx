@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AGE_BLOCK_COOKIE, blockedByAge } from "@/lib/accounts/age";
+import { countVisit } from "@/lib/visitCounts";
 import { ACCOUNT_KEY, hasSession } from "./enabled";
 
 /** "no", or when the popup was shown (popupRule.ts). */
@@ -90,6 +91,10 @@ export function AccountInvite({ words, next, className }: { words: string; next:
   const [declined, setDeclined] = useState(false);
   const reply = useRef<HTMLParagraphElement>(null);
 
+  useEffect(() => {
+    if (may) countVisit("Was offered an account");
+  }, [may]);
+
   // The pressed button is gone, so the answer takes the focus and is read out.
   useEffect(() => {
     if (declined) reply.current?.focus();
@@ -117,6 +122,7 @@ export function AccountInvite({ words, next, className }: { words: string; next:
           className="btn-text"
           onClick={() => {
             rememberOffer("no");
+            countVisit("Said no to an account");
             setDeclined(true);
           }}
         >

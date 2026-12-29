@@ -166,11 +166,16 @@ export default function PrivacyPage() {
               and that you reached the end of a lesson
             </li>
             <li>
-              that a guess was made, a simulator was used, an answer was checked or a lesson was marked as done
+              that a guess was made, a simulator was used, an answer was checked, a hint or a solution was opened, or a
+              lesson was marked as done
             </li>
             {accounts ? (
-              <li>which way of signing in was chosen, that a sign-in by email failed, and that an account was made</li>
+              <li>
+                that an account was offered or turned down, which way of signing in was chosen, that a sign-in by email
+                failed, and that an account was made
+              </li>
             ) : null}
+            <li>that you studied on another day than before</li>
             <li>that an error page was shown.</li>
           </ul>
           <p>

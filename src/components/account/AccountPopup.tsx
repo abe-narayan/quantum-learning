@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { asksAboutGoal } from "@/lib/learning/prefs";
 import { useLearningSnapshot } from "@/lib/learning/useLearningSnapshot";
 import { cn } from "@/lib/utils";
+import { countVisit } from "@/lib/visitCounts";
 import { mayInvite, OFFER_KEY, rememberOffer, useMayInvite } from "./AccountOffer";
 import { afterNotNow, asked, mayAsk, POPUP_FREE, POPUP_TITLE, popupWords, type Work } from "./popupRule";
 
@@ -91,6 +92,7 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; email
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         rememberOffer(record);
+        countVisit("Was offered an account");
         watch.disconnect();
       },
       { threshold: 0.5 },
@@ -131,6 +133,7 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; email
 
   function notNow() {
     if (shown) rememberOffer(afterNotNow(shown.record));
+    countVisit("Said no to an account");
     setDeclined(true);
     setShown(null);
   }
