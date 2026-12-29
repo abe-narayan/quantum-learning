@@ -109,6 +109,8 @@ progress and an email address, and there are three other ways to sign in.
 
 ### The popup
 
+The first solved problem and the first finished lesson carry the same offer in the page itself (`FirstWorkInvite.tsx`). The popup is for later work.
+
 A small card in the corner invites a reader to make an account after a second
 finished lesson or a third solved problem, once the reader has paused, and at
 most twice ever, two weeks and three finished things apart. Why it is like that
@@ -199,7 +201,7 @@ address and the contact address, which are public anyway.
 | `RESEND_API_KEY` | from step 6.4 |
 | `EMAIL_FROM` | `StudyQuantum <hello@mail.studyquantum.org>` |
 | `RESEND_WEBHOOK_SECRET` | `whsec_...` from step 6.5 |
-| `REPORTS_TO_EMAIL` | where bug reports are sent |
+| `REPORTS_TO_EMAIL` | where bug reports are sent, and the totals of accounts on Mondays and after a new one (`src/lib/email/owner.ts`) |
 | `UNSUBSCRIBE_SECRET` | a long random string of your own |
 | `CRON_SECRET` | another long random string |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | a project address shown on the legal pages (not a personal one). **Required**: without it a built site shows no sign-in |

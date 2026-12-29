@@ -204,9 +204,10 @@ describe("the generated search index", () => {
       .filter((file) => path.basename(file) === "page.tsx")
       .map((file) => `/${path.dirname(file).split(path.sep).join("/")}`)
       // One page for many entries, or a page that nobody looks up: the homepage,
-      // the results page itself, an address from an email, and the account page,
-      // which a site without accounts does not have.
-      .filter((route) => !/[[(]/.test(route) && !/^\/(\.|search|account.*|email.*)$/.test(route));
+      // the results page itself, an address from an email, the one question an
+      // ad opens (it is in the first lesson), and the account page, which a site
+      // without accounts does not have.
+      .filter((route) => !/[[(]/.test(route) && !/^\/(\.|search|try|account.*|email.*)$/.test(route));
     expect(routes.length).toBeGreaterThan(20);
     expect(routes.filter((route) => !hrefs.has(route))).toEqual([]);
   });

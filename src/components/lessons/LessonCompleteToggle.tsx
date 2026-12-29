@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { ACCOUNT_KEY, CHECK_KEY, HELD_KEY, hasSession, SYNC_EVENT, useAccountsOn } from "@/components/account/enabled";
 import { useLessonProgress } from "@/lib/content/progress";
+import { countVisit } from "@/lib/visitCounts";
 
 function subscribe(listener: () => void) {
   window.addEventListener(SYNC_EVENT, listener);
@@ -58,7 +59,10 @@ export function LessonCompleteToggle({ slug }: { slug: string }) {
       <button
         type="button"
         className="btn min-w-43 data-done:bg-transparent data-done:text-ink data-done:ring-2 data-done:ring-ink data-done:ring-inset max-[700px]:w-full"
-        onClick={() => setCompleted(!progress.completed)}
+        onClick={() => {
+          if (!progress.completed) countVisit("Finished a lesson");
+          setCompleted(!progress.completed);
+        }}
         data-done={progress.completed || undefined}
       >
         {progress.completed ? (

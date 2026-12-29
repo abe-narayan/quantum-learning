@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { EmailPrefs, Me, Provider } from "@/lib/accounts/types";
 import { safeNext } from "@/lib/accounts/next";
+import { countVisit } from "@/lib/visitCounts";
 import { call } from "./api";
 import { EmailChoices, NO_EMAILS } from "./EmailChoices";
 import { ACCOUNT_KEY, CHECK_KEY, DELETED_MARK, hasSession } from "./enabled";
@@ -97,6 +98,13 @@ function stored(key: string): string | null {
 
 const mustCheckAddress = () => stored(CHECK_KEY) !== null;
 
+let counted = false;
+/** Once: Back to the welcome step builds this page again. */
+function countNewAccount() {
+  if (!counted) countVisit("Made an account");
+  counted = true;
+}
+
 export function AccountView({ providers, emails }: { providers: Provider[]; emails: boolean }) {
   // Null on the server and while hydrating: what to show depends on this browser.
   const search = useSyncExternalStore(never, () => window.location.search, () => null);
@@ -181,6 +189,13 @@ export function AccountView({ providers, emails }: { providers: Provider[]; emai
     }
   }, [view]);
 
+  // A new account made on another page (Google, GitHub, a link in an email)
+  // arrives here with `welcome` in the address. A reload keeps it there.
+  useEffect(() => {
+    const [arrival] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (arrival?.type === "navigate" && new URLSearchParams(window.location.search).get("welcome") === "1") countNewAccount();
+  }, []);
+
   function signedIn(result: { isNew: boolean; next: string }) {
     try {
       // They typed their own code, so there is no address to check.
@@ -190,6 +205,7 @@ export function AccountView({ providers, emails }: { providers: Provider[]; emai
     }
     startSync();
     const to = safeNext(result.next);
+    if (result.isNew) countNewAccount();
     if (result.isNew && emails) {
       // In the address too, so that a reload in the middle keeps the step.
       window.history.replaceState(null, "", `/account?welcome=1&next=${encodeURIComponent(to)}`);

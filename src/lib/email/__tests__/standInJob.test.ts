@@ -51,7 +51,7 @@ describe("the daily job against the stand-in", () => {
       app_metadata: { providers: ["email"] },
       user_metadata: {},
     };
-    state.tables.profiles = [{ id: USER, time_zone: "UTC", under16: false }];
+    state.tables.profiles = [{ id: USER, time_zone: "UTC", under16: false, created_at: stamp }];
     state.tables.email_choices = [{ user_id: USER, list: "progress", enabled: true, changed_at: stamp }];
     state.tables.summaries = [
       { user_id: USER, data: buildDigest({ "studyquantum:study-days": [dayBefore] }, "UTC", monday), updated_at: stamp },
@@ -60,10 +60,13 @@ describe("the daily job against the stand-in", () => {
     expect(await runDaily(monday)).toEqual({ sent: 1, unsure: 0, notSent: 0 });
     expect(await runDaily(monday)).toEqual({ sent: 0, unsure: 0, notSent: 0 });
 
-    expect(state.mail.map((m) => m.subject)).toEqual([expect.stringMatching(/^Your week on StudyQuantum, /)]);
+    expect(state.mail.map((m) => m.subject)).toEqual([
+      expect.stringMatching(/^Your week on StudyQuantum, /),
+      "StudyQuantum: 1 account, 0 new this week",
+    ]);
     expect(state.tables.email_log).toEqual([expect.objectContaining({ kind: "weekly", sent_at: expect.any(String) })]);
     const outbox = path.join(dataDir, "outbox");
-    const text = readdirSync(outbox).find((file) => file.endsWith(".txt"))!;
-    expect(readFileSync(path.join(outbox, text), "utf8")).toContain("List-Unsubscribe-Post: List-Unsubscribe=One-Click");
+    const texts = readdirSync(outbox).filter((file) => file.endsWith(".txt")).map((file) => readFileSync(path.join(outbox, file), "utf8"));
+    expect(texts.find((text) => text.includes("Your week on StudyQuantum"))).toContain("List-Unsubscribe-Post: List-Unsubscribe=One-Click");
   });
 });

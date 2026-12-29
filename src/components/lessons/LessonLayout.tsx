@@ -20,6 +20,7 @@ import { ReportLink } from "@/components/report/ReportLink";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { WasThisClear } from "@/components/report/WasThisClear";
 import { AccountPopup } from "@/components/account/AccountPopup";
+import { FirstWorkInvite } from "@/components/account/FirstWorkInvite";
 import { accountsEnabled, emailEnabled } from "@/lib/accounts/config";
 import { BASE_URL } from "@/lib/structuredData";
 import { cn } from "@/lib/utils";
@@ -302,11 +303,16 @@ export function LessonLayout({
           </div>
 
           {/* Top-aligned, so a status line under the link does not move the button. */}
-          <div className="mt-11 flex max-w-measure flex-wrap items-start gap-x-6 gap-y-3 print:hidden">
+          <div data-lesson-end className="mt-11 flex max-w-measure flex-wrap items-start gap-x-6 gap-y-3 print:hidden">
             <LessonCompleteToggle slug={slug} />
             <LessonNextSteps slug={slug} title={title} reviewUrl={`${BASE_URL}/review`} />
           </div>
-          {accountsEnabled() ? <AccountPopup key={`account-${slug}`} page="lesson" emails={emailEnabled()} /> : null}
+          {accountsEnabled() ? (
+            <>
+              <FirstWorkInvite page="lesson" slug={slug} emails={emailEnabled()} />
+              <AccountPopup key={`account-${slug}`} page="lesson" emails={emailEnabled()} />
+            </>
+          ) : null}
           <SectionLinks containerId={LESSON_PROSE_ID} />
           <ReadingPlace key={`place-${slug}`} slug={slug} containerId={LESSON_PROSE_ID} />
 

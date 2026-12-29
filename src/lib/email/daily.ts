@@ -8,8 +8,9 @@ import { CHANGELOG } from "@/lib/changelog";
 import { weekStartOf } from "@/lib/learning/days";
 import { lessonMeter } from "@/lib/learning/meter";
 import { localDay, planEmail, type LogRow, type Plan } from "./due";
+import { ownerEmailIsDue, ownerTotals } from "./owner";
 import { deliver, type EmailKind, type OutgoingEmail } from "./send";
-import { inactiveEmail, lessonsEmail, reviewsEmail, weeklyEmail, welcomeEmail } from "./templates";
+import { inactiveEmail, lessonsEmail, ownerEmail, reviewsEmail, weeklyEmail, welcomeEmail } from "./templates";
 import { unsubscribeToken, type UnsubscribeList } from "./tokens";
 
 /** Resend's free plan takes 100 a day. The rest are kept for sign-in mail. */
@@ -230,6 +231,25 @@ export async function runDaily(now = Date.now(), deadline = Date.now() + 240_000
     } catch (error) {
       // One damaged record must not stop everyone else's email.
       console.error("email job skipped a reader:", error instanceof Error ? error.name : "unknown error");
+    }
+  }
+
+  // Last, and on its own, so that it can take nothing from a reader's email.
+  const owner = env.reportsToEmail();
+  if (owner && room > 0 && !full && Date.now() < deadline) {
+    try {
+      const totals = ownerTotals(
+        await every("profiles", { select: "created_at", order: "id" }),
+        await every("summaries", { select: "data", order: "user_id" }),
+        new Set(choices.map((choice) => choice.user_id)).size,
+        now,
+      );
+      if (ownerEmailIsDue(totals, now)) {
+        const delivery = await deliver({ ...ownerEmail({ siteUrl: siteOrigin(), totals }), to: owner, kind: "report", idempotencyKey: `owner/${today}` });
+        if (delivery !== "sent") console.error(`owner email: ${delivery}`);
+      }
+    } catch (error) {
+      console.error("owner email failed:", error instanceof Error ? error.name : "unknown error");
     }
   }
 

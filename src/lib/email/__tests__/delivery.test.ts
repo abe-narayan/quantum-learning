@@ -157,6 +157,33 @@ describe("the daily job", () => {
     expect(store.tables.email_log[0].sent_at).toBeTruthy();
   });
 
+  it("sends the owner totals and nothing about anyone, on Mondays and after a new account", async () => {
+    const owner = () => mail().filter(({ body }) => body.to[0] === "owner@example.com");
+    store.rpc.email_recipients = [];
+    store.tables.profiles = [{ id: uuid(1), created_at: "2026-12-01T10:00:00Z" }, { id: uuid(2), created_at: "2026-12-27T23:00:00Z" }];
+    store.tables.summaries = [{ user_id: uuid(1), data: { v: 1, studyDays: ["2026-12-01", "2026-12-26", "2026-12-28"], lessonsDone: 4, problemsSolved: 1 } }];
+    await runDaily(MONDAY);
+    expect(owner()).toHaveLength(0);
+
+    vi.stubEnv("REPORTS_TO_EMAIL", "owner@example.com");
+    await runDaily(MONDAY);
+    const [sent] = owner();
+    expect(sent.headers["Idempotency-Key"]).toBe("owner/2026-12-28");
+    expect(sent.body.subject).toBe("StudyQuantum: 2 accounts, 1 new this week");
+    expect(sent.body.text).toContain("1 account was made in the last 7 days, 1 of them yesterday.");
+    // Too few accounts for a total to be about nobody.
+    expect(sent.body.text).not.toMatch(/studied|finished|study emails/);
+    expect(sent.body.text).not.toMatch(/reader|00000000/);
+
+    await runDaily(MONDAY + 2 * 86_400_000);
+    expect(owner()).toHaveLength(1);
+    for (const n of [3, 4, 5]) store.tables.profiles.push({ id: uuid(n), created_at: "2026-12-30T18:00:00Z" });
+    await runDaily(MONDAY + 3 * 86_400_000);
+    expect(owner()).toHaveLength(2);
+    expect(owner()[1].body.text).toContain("1 person with an account studied in the last 7 days, 1 of them on two days or more.");
+    expect(owner()[1].body.text).toContain("finished 4 lessons and solved 1 problem.");
+  });
+
   it("never sends twice, on a second run or the next day", async () => {
     await runDaily(MONDAY);
     await runDaily(MONDAY);

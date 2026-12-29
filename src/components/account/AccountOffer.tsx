@@ -65,6 +65,16 @@ export function useMayInvite(): boolean {
 
 /** What each place says. A build that can't send email doesn't promise any. */
 export const INVITE_WORDS = {
+  first: (emails: boolean, page: "lesson" | "problem" = "problem", inApp = false) =>
+    `Your ${page === "lesson" ? "finished lesson" : "solved problem"} is saved in this ${
+      inApp ? "app’s browser only, and may not be there when you open the site in your usual browser" : "browser only"
+    }. A free account keeps it on your other devices too${
+      !emails
+        ? ""
+        : page === "lesson"
+          ? ", and it can email you a summary on Mondays if you like"
+          : ", and it can email you when it’s time to try it again, if you like"
+    }. Or keep going without one.`,
   progress: (emails: boolean) =>
     `This is saved in this browser only. A free account keeps it on your other devices too${
       emails ? ", and it can email you a summary on Mondays if you like" : ""

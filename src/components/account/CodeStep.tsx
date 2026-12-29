@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { FieldError } from "@/components/ui/FieldError";
+import { countVisit } from "@/lib/visitCounts";
 import { askForMail, call, codeUsed } from "./api";
 
 export function KeepSignedIn({ checked, onChange }: { checked: boolean; onChange: (keep: boolean) => void }) {
@@ -93,6 +94,7 @@ export function CodeStep({
       else onDone(result.data);
       return;
     }
+    if (!signedIn) countVisit("Sign-in failed");
     // Something failed after the code was accepted, which spent it.
     if (result.status === 403 || result.status === 500) codeUsed(email);
     if (result.status === 403) {

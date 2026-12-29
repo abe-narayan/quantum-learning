@@ -106,6 +106,7 @@ function routesOnDisk(): string[] {
 const EXCLUDED_FROM_SITEMAP: Record<string, string> = {
   "/account": "the reader's own sign-in and settings, noindex: nothing on it is for a search result",
   "/saved": "the reader's own saved list, read from the browser, noindex",
+  "/try": "one question of the first lesson, where an ad leads, noindex: the lesson is the page to find",
   "/search": "results for whatever the address asks, noindex; the homepage's search field leads here",
 };
 

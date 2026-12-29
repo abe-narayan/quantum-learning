@@ -7,6 +7,8 @@ import { FieldError } from "@/components/ui/FieldError";
 import { passwordProblem } from "@/lib/accounts/password";
 import type { Provider } from "@/lib/accounts/types";
 import { rememberOffer } from "./AccountOffer";
+import { useInApp } from "@/lib/inApp";
+import { countVisit } from "@/lib/visitCounts";
 import { askForMail, call, codeIsWaiting } from "./api";
 import { GitHubMark, GoogleMark } from "./BrandIcons";
 import { CodeStep, KeepSignedIn, type SignedInResult } from "./CodeStep";
@@ -155,7 +157,7 @@ function ProviderChoices({
     <ul className="mt-4 grid gap-3">
       {providers.includes("google") ? (
         <li>
-          <a href={href("google")} className={`${PROVIDER_BUTTON} ${GOOGLE_BUTTON}`}>
+          <a href={href("google")} onClick={() => countVisit("Chose Google")} className={`${PROVIDER_BUTTON} ${GOOGLE_BUTTON}`}>
             <GoogleMark />
             Continue with Google
           </a>
@@ -163,7 +165,7 @@ function ProviderChoices({
       ) : null}
       {providers.includes("github") ? (
         <li>
-          <a href={href("github")} className={`${PROVIDER_BUTTON} border-ink bg-panel text-ink`}>
+          <a href={href("github")} onClick={() => countVisit("Chose GitHub")} className={`${PROVIDER_BUTTON} border-ink bg-panel text-ink`}>
             <GitHubMark />
             Continue with GitHub
           </a>
@@ -206,6 +208,8 @@ export function SignIn({
   const passwordRef = useRef<HTMLInputElement>(null);
   const errorId = useId();
 
+  /** Email first where Google may refuse. */
+  const emailFirst = useInApp() && providers.includes("email");
   const withPassword = way === "password";
   /** A password is being made up, so an emailed code has to follow. */
   const choosing = withPassword && (mode === "new" || forgot);
@@ -239,6 +243,7 @@ export function SignIn({
       return;
     }
     setSending(true);
+    countVisit("Chose email");
     if (withPassword && !choosing) {
       const result = await call<SignedInResult>("/api/auth/password", "POST", { email: address, password, keep, next });
       if (result.ok) {
@@ -246,6 +251,7 @@ export function SignIn({
         return;
       }
       setSending(false);
+      countVisit("Sign-in failed");
       if (result.status === 403) noAccount(result.error);
       else {
         setPasswordError(result.error);
@@ -358,14 +364,20 @@ export function SignIn({
               <div className="mt-3">
                 <KeepSignedIn checked={keep} onChange={setKeep} />
               </div>
-              <ProviderChoices providers={providers} next={next} keep={keep} />
+              {emailFirst ? (
+                <p className="small mt-3 text-pretty">
+                  You’re in an app’s own browser, where Google may not let you sign in. Your email works here.
+                </p>
+              ) : (
+                <ProviderChoices providers={providers} next={next} keep={keep} />
+              )}
             </>
           )}
           {providers.includes("email") ? (
             <form noValidate onSubmit={submit} className={providers.length > 1 && !forgot ? "mt-8" : "mt-5"}>
               {forgot ? <p className="mb-4">We’ll email you a code to check that it’s you.</p> : null}
               <label className="block">
-                <span className="font-semibold">{providers.length > 1 && !forgot ? "Or use your email" : "Email"}</span>
+                <span className="font-semibold">{providers.length > 1 && !forgot && !emailFirst ? "Or use your email" : "Email"}</span>
                 <input
                   ref={emailRef}
                   type="email"
@@ -419,6 +431,7 @@ export function SignIn({
               </div>
             </form>
           ) : null}
+          {emailFirst && !forgot ? <ProviderChoices providers={providers} next={next} keep={keep} /> : null}
         </>
       ) : null}
 

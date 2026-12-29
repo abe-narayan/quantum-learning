@@ -50,6 +50,7 @@ const STATIC_ROUTES = new Set([
   "/current-quantum",
   "/review",
   "/start",
+  "/try",
   "/practice",
   "/problems/weekly",
   "/progress",

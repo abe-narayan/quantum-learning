@@ -237,7 +237,10 @@ describe("who may be invited to make an account", () => {
 });
 
 describe("what an invitation says", () => {
-  const all = Object.values(INVITE_WORDS).flatMap((words) => [words(true), words(false)]);
+  const all = [
+    ...Object.values(INVITE_WORDS).flatMap((words) => [words(true), words(false)]),
+    INVITE_WORDS.first(true, "lesson", true),
+  ];
 
   it.each(all)("%s", (words) => {
     expect(words).toContain("free account");

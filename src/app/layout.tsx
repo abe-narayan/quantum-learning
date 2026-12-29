@@ -3,7 +3,9 @@ import { Barlow } from "next/font/google";
 import localFont from "next/font/local";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { CountStay } from "@/components/layout/CountStay";
 import { KeepHistoryState } from "@/components/layout/KeepHistoryState";
+import { ScrollToHash } from "@/components/layout/ScrollToHash";
 import { accountsEnabled } from "@/lib/accounts/config";
 import { AD_ADDRESS_SCRIPT } from "@/lib/adAddresses";
 import {
@@ -224,6 +226,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <ScrollStops />
         <KeepHistoryState />
+        <CountStay />
+        <ScrollToHash />
       </body>
     </html>
   );

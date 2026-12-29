@@ -48,7 +48,7 @@ export default function AccountPage() {
             details the privacy policy lists.
           </p>
           <p>
-            No other reader, and no teacher, can see your progress. We never sell your data, and there is no advertising.
+            No other reader, and no teacher, can see your progress. We never sell your data, and there are no ads here.
             The companies that host the site{emails ? ", store its accounts and send its emails" : " and store its accounts"} handle
             it only for that. Read the{" "}
             <Link href="/privacy" prefetch={false} className={LINK}>

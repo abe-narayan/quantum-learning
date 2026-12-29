@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { MathRuns } from "@/components/problems/mathRuns";
 import { RenderedMathText, RenderedScrollableMathText } from "@/components/problems/RenderedMathText";
 import { renderMathRuns, spokenMath } from "@/components/problems/renderProblemMath";
@@ -32,11 +33,14 @@ export function PredictBeforeReveal({
   options,
   correctValue,
   explanation,
+  after,
 }: {
   question: string;
   options: (Omit<PredictOption, "label" | "end"> & { label: string })[];
   correctValue: string;
   explanation: string;
+  /** The way on, shown under the explanation. */
+  after?: ReactNode;
 }) {
   return (
     <PredictPanel
@@ -50,6 +54,7 @@ export function PredictBeforeReveal({
       }))}
       correctValue={correctValue}
       explanation={<RenderedScrollableMathText runs={typeset(explanation)} />}
+      after={after}
     />
   );
 }

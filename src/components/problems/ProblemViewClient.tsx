@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import type { Problem } from "@/lib/problems/types";
 import type { ProblemMath } from "./mathRuns";
@@ -10,6 +10,7 @@ import { useProblemProgress } from "@/lib/problems/progress";
 import { useListNext } from "@/lib/problems/useListNext";
 import { revealNextHint } from "@/lib/problems/hints";
 import { dayOf } from "@/lib/learning/days";
+import { countVisit } from "@/lib/visitCounts";
 import { ReviewQueueFollowUp } from "@/components/learning/ReviewQueueFollowUp";
 import { SayWhy } from "@/components/practice/SayWhy";
 import { AnswerInput } from "./AnswerInput";
@@ -48,6 +49,7 @@ export function ProblemViewClient({
   lessonTitle,
   next,
   inRound,
+  offer,
   headingLevel = 3,
 }: {
   problem: Problem;
@@ -59,6 +61,8 @@ export function ProblemViewClient({
   next?: NextProblem | null;
   /** The way on within a /practice round, offered once solved. */
   inRound?: { label: string; onClick: () => void };
+  /** Shown under the verdict once the problem is solved. */
+  offer?: ReactNode;
   /** Level of the Hints and Solution headings away from the problem's own page,
    *  where they sit under the page's h2. */
   headingLevel?: 3 | 4;
@@ -147,6 +151,7 @@ export function ProblemViewClient({
     if (!countsAsAttempt(answer, validation)) return;
     setHasAnswered(true);
     recordAttempt({ timestamp: Date.now(), submitted: answer, status: validation.status });
+    countVisit("Checked an answer");
   }
 
   const field = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -285,6 +290,7 @@ export function ProblemViewClient({
           ) : null}
         </Feedback>
         {onOwnPage ? <ReviewQueueFollowUp slug={slug} /> : null}
+        {solved ? offer : null}
       </div>
 
       <div className="mt-11 max-[700px]:mt-8">

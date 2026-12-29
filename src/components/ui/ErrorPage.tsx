@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { countVisit } from "@/lib/visitCounts";
 import { reportHref } from "./reportHref";
 
 export type ErrorBoundaryProps = {
@@ -28,6 +29,7 @@ export function ErrorPage({
   useEffect(() => {
     // No error reporting service is wired up, so the console is the record.
     console.error(error);
+    countVisit("Saw an error page");
   }, [error]);
 
   return (

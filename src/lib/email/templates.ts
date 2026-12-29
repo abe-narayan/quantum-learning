@@ -297,6 +297,42 @@ export function inactiveEmail(input: { siteUrl: string; deletedAfter: string }):
 
 export type NewItem = { title: string; summary: string; url: string };
 
+export type OwnerTotals = {
+  accounts: number;
+  newThisWeek: number;
+  newYesterday: number;
+  /** Studied on at least one, and at least two, of the last 7 days. */
+  active: number;
+  returning: number;
+  lessons: number;
+  problems: number;
+  withEmails: number;
+};
+
+/** With fewer accounts than this, a total would be about someone. /privacy says so. */
+export const TOTALS_FROM = 5;
+
+export function ownerEmail({ siteUrl, totals: t }: { siteUrl: string; totals: OwnerTotals }): Email {
+  const people = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+  return layout({
+    subject: `StudyQuantum: ${people(t.accounts, "account", "accounts")}, ${t.newThisWeek} new this week`,
+    heading: `${people(t.accounts, "person has", "people have")} an account`,
+    blocks: [
+      p(`${people(t.newThisWeek, "account was", "accounts were")} made in the last 7 days, ${t.newYesterday} of them yesterday.`),
+      ...(t.accounts < TOTALS_FROM
+        ? []
+        : [
+          p(`${people(t.active, "person", "people")} with an account studied in the last 7 days, ${t.returning} of them on two days or more.`),
+          p(`Together they have finished ${people(t.lessons, "lesson", "lessons")} and solved ${people(t.problems, "problem", "problems")}.`),
+          p(`${people(t.withEmails, "person gets", "people get")} study emails.`),
+          ]),
+      p("Visits, with or without an account, are counted in Umami."),
+    ],
+    reason: "This goes to the address that gets the problem reports, on Mondays and after someone makes an account.",
+    footer: [["Privacy", `${siteUrl}/privacy`]],
+  });
+}
+
 export function lessonsEmail(input: FooterLinks & { items: readonly NewItem[] }): Email {
   const shown = input.items.slice(0, 5);
   const rest = input.items.length - shown.length;

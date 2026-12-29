@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { accountsEnabled, emailEnabled, enabledProviders } from "@/lib/accounts/config";
+import { TOTALS_FROM } from "@/lib/email/templates";
 import {
   COOKIES,
   LOCAL_KEYS,
@@ -46,7 +47,8 @@ export default function PrivacyPage() {
   const email = emailEnabled();
   const countsChoice = (
     <p>
-      The visit counts are at Umami. They have no name on them, so we usually can’t tell which are yours. You can{" "}
+      The visit counts are at Umami. They have no name on them, so we usually can’t tell which are yours. While there are
+      few accounts, the time one was made could show which visit made it. We don’t look for that. You can{" "}
       <a href="#counting">keep yours from being counted</a>.
     </p>
   );
@@ -64,8 +66,9 @@ export default function PrivacyPage() {
             device{email ? " and we can send the emails you choose" : ""}.
           </li>
           <li>
-            We never sell your data, and there is no advertising. The companies listed below handle some of it, only to
-            run and improve this site.
+            We never sell your data, and there are no ads on this site. We pay for ads for it on other sites, and we send
+            those sites nothing about you. The companies listed below handle some of your data, only to run and improve
+            this site.
           </li>
           <li>
             We count visits with a service called Umami. It sets no cookies, we never tell it who you are, and you can{" "}
@@ -76,8 +79,9 @@ export default function PrivacyPage() {
         <ul>
           <li>This site has no accounts right now. What you do here is saved in your own browser.</li>
           <li>
-            We never sell your data, and there is no advertising. The companies listed below handle some of it, only to
-            run and improve this site.
+            We never sell your data, and there are no ads on this site. We pay for ads for it on other sites, and we send
+            those sites nothing about you. The companies listed below handle some of your data, only to run and improve
+            this site.
           </li>
           <li>
             We count visits with a service called Umami. It sets no cookies, we never tell it who you are, and you can{" "}
@@ -150,17 +154,36 @@ export default function PrivacyPage() {
         <>
           <p>
             We want to know how many people use the site, how long they stay and how many come back. A company called
-            Umami does this counting for us. When you open a page, your browser sends Umami:
+            Umami does this counting for us. When you open a page, and when you do one of the things below, your browser
+            sends Umami:
           </p>
           <ul>
             <li>the address and title of the page, and the page or site you came from</li>
             <li>your screen size, your language, and the name of your browser and device</li>
-            <li>your IP address, because every request on the internet carries one.</li>
+            <li>your IP address, because every request on the internet carries one</li>
+            <li>
+              that the page stayed in view for 10 seconds, 1 minute or 5 minutes, that you scrolled past the first screen,
+              and that you reached the end of a lesson
+            </li>
+            <li>
+              that a guess was made, a simulator was used, an answer was checked or a lesson was marked as done
+            </li>
+            {accounts ? (
+              <li>which way of signing in was chosen, that a sign-in by email failed, and that an account was made</li>
+            ) : null}
+            <li>that an error page was shown.</li>
           </ul>
           <p>
-            Anything after a “?” or “#” in an address is cut off before it is sent, so Umami doesn’t get the words you
-            search for here. An ad for this site may lead to an address of its own, such as /go/youtube, so that we can
-            count how many people it brought.
+            These counts say which page it was. They don’t say{" "}
+            {accounts
+              ? "what you typed, whether an answer was right, or whose account it was"
+              : "what you typed or whether an answer was right"}
+            . Anything after a “?” or “#” in an address is cut off before it is
+            sent, so Umami doesn’t get the words you search for here.
+          </p>
+          <p>
+            An ad for this site may lead to an address of its own, such as /go/youtube. The name of that ad then goes with
+            your counts until you leave or reload, so that we can see whether the people it brought stayed.
           </p>
           <p>
             Umami uses your IP address to work out roughly where you are, such as your city, and to make a code that
@@ -170,11 +193,12 @@ export default function PrivacyPage() {
             Umami’s backups for a while after that.
           </p>
           <p>
-            This sets no cookie, and saves nothing in your browser unless you turn the counting off. We never see your
-            name or email address in the counts{accounts ? ", and we never connect them to your account" : ""}.
+            This sets no cookie, and saves nothing in your browser unless you turn the counting off. Umami is never sent
+            your name or email address{accounts ? ", and we don’t match the counts to accounts" : ""}.
+            {accounts ? " If you told us you are under 13, nothing more is counted until you close the browser." : ""}
           </p>
           <p>
-            We count visits to learn whether the site is useful. The law in the European Union and the United Kingdom
+            We count visits to learn whether the site is useful and which ads bring people who stay. The law in the European Union and the United Kingdom
             calls this a legitimate interest, and you can object to it. Turn the counting off here, turn on Do Not Track
             in your browser, or write to us.
           </p>
@@ -213,7 +237,7 @@ export default function PrivacyPage() {
               your progress and settings from the list above: lessons, problem answers, hints, notes, your one-sentence reasons,
               saved lessons, study days, your weekly goal and finished courses and tracks
             </li>
-            <li>a short summary of that progress, which the emails are written from</li>
+            <li>a short summary of that progress, which the emails and our totals are made from</li>
             <li>which emails you ticked, when you did and the words you agreed to, and every change since</li>
             <li>whether you are under 16</li>
             <li>a record of the emails we sent you</li>
@@ -265,9 +289,15 @@ export default function PrivacyPage() {
       body: (
         <ul>
           <li>To run your account and keep your progress in step across devices, because you asked for that.</li>
-          <li>To count visits, so that we know whether the site is useful.</li>
+          <li>To count visits, so that we know whether the site is useful and which ads bring people who stay.</li>
           {email ? (
             <>
+              <li>
+                To know whether accounts are used. On Mondays, and after someone makes an account, we get an email with
+                totals: how many accounts there are and how many are new. Once there are {TOTALS_FROM}, it also says how
+                many people studied that week, how many lessons and problems were finished, and how many people get
+                emails. It has no names or addresses in it.
+              </li>
               <li>To send the emails you ticked, because you agreed to them. You can change your mind at any time.</li>
               <li>To warn you before an unused account is deleted, so that nothing goes without notice.</li>
             </>
@@ -366,8 +396,10 @@ export default function PrivacyPage() {
                 least {RETENTION.inactiveWarningDays} days before that happens.
               </li>
               <li>The record of emails sent: {RETENTION.emailLogDays} days.</li>
+              <li>The emails with totals: until we delete them from our mailbox.</li>
             </>
           ) : null}
+          <li>Visit counts: 6 months.</li>
           <li>Bug reports in our database: {RETENTION.reportMonths} months.</li>
           <li>
             The daily fingerprints used to stop abuse: deleted within about{" "}
@@ -421,7 +453,8 @@ export default function PrivacyPage() {
       heading: "Children and parents",
       body: (
         <p>
-          Anyone under 13 can use the whole site without an account. If we learn that an account belongs to someone under
+          Anyone under 13 can use the whole site without an account. Their visits are counted like everyone else’s until
+          they tell us their age or turn the counting off. If we learn that an account belongs to someone under
           13, we delete it. A parent can ask what we hold about their child and have it deleted.
         </p>
       ),
@@ -442,7 +475,9 @@ export default function PrivacyPage() {
       body: (
         <p>
           The date at the top changes when this page does. If something important changes, this page says what changed
-          and from when. In December 2026 we began to count visits with Umami. Before that, visits were not counted. The{" "}
+          and from when. In December 2026 we began to count visits with Umami. Before that, visits were not counted. On December
+          29, 2026 we began to count how long pages stay in view, how far they are read, what is used on them, how people
+          sign in and error pages, and to keep an ad’s name with the whole visit.{accounts && email ? " We also began to email ourselves totals of accounts." : ""} The{" "}
           <Link href="/terms">terms</Link> are a separate page.
         </p>
       ),

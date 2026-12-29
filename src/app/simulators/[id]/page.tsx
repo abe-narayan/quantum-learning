@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { START_LEARNING_HREF } from "@/lib/nav";
 import { SIMULATORS, getSimulator } from "@/lib/simulators";
 import { simulatorPath } from "@/lib/simulatorLinks";
 import { SIMULATOR_LOADERS } from "./loaders";
@@ -60,10 +61,10 @@ export default async function SimulatorPage({ params }: SimulatorPageProps) {
             </Link>
           </nav>
           <h1 className="text-t5 leading-[1.12] wrap-break-word hyphens-auto [hyphenate-limit-chars:12]">{simulator.name}</h1>
-          <p className="lede mt-2">{curlQuotes(simulator.why)}</p>
+          <p className="lede mt-2 max-[700px]:hidden">{curlQuotes(simulator.why)}</p>
         </div>
         {simulator.lesson ? (
-          <p className="mt-2">
+          <p className="mt-2 max-[700px]:hidden">
             Lesson:{" "}
             {/* Padding on an inline link makes a 44 px target without moving the line. */}
             <Link href={simulator.lesson.href} className="py-3 underline">
@@ -75,7 +76,25 @@ export default async function SimulatorPage({ params }: SimulatorPageProps) {
 
       <Instrument />
 
-      <p className="mt-11 flex flex-wrap gap-x-8">
+      {/* On a phone the words come after the instrument, or its button is off the first screen. */}
+      <div className="mt-6 min-[700px]:hidden">
+        <p className="font-serif text-t3 leading-normal">{curlQuotes(simulator.why)}</p>
+        {simulator.lesson ? (
+          <p className="mt-3">
+            Lesson:{" "}
+            <Link href={simulator.lesson.href} className="py-3 underline">
+              {curlQuotes(simulator.lesson.title)}
+            </Link>
+          </p>
+        ) : null}
+      </div>
+
+      <p className="mt-9">
+        <Link href={START_LEARNING_HREF} className="btn min-h-12 max-[700px]:w-full">
+          New to this? Start with lesson 1
+        </Link>
+      </p>
+      <p className="mt-5 flex flex-wrap gap-x-8">
         {next ? (
           <Link href={simulatorPath(next.id)} className="inline-flex min-h-11 items-center underline">
             Next: {next.name}

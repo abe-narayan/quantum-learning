@@ -86,7 +86,7 @@ export function SimulatorFrame({
   const speeds = speed?.options ?? [1, 2];
 
   return (
-    <section aria-label={label} className={cn("not-prose @container/sim font-sans text-t2 text-ink", className)}>
+    <section data-simulator aria-label={label} className={cn("not-prose @container/sim font-sans text-t2 text-ink", className)}>
       <div className="panel">
         <div className="grid grid-cols-1 @min-[880px]/sim:grid-cols-[minmax(0,1fr)_clamp(18rem,27cqi,21.75rem)] @min-[880px]/sim:[reading-flow:grid-rows]">
           <div className="@container min-w-0">

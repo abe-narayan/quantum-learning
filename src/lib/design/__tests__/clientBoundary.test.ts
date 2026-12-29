@@ -189,8 +189,11 @@ const ALLOWED_BUDGET_KB: Record<string, number> = {
  * To 130 the same day, measured at 129.2: what a password must be, which the
  * form says before anything is sent, and when the account popup may show. The
  * first loads on /account only, the second only on a build with accounts.
+ *
+ * To 131 on 2026-12-29, measured at 130.2: the names of the visit counts
+ * (`lib/visitCounts.ts`) and the check for an app's own browser (`lib/inApp.ts`).
  */
-const CLIENT_DATA_TOTAL_CEILING_KB = 130;
+const CLIENT_DATA_TOTAL_CEILING_KB = 131;
 
 /**
  * The same sum, following `import()` as well: every non-component module that
@@ -217,8 +220,10 @@ const CLIENT_DATA_TOTAL_CEILING_KB = 130;
  *
  * To 152 the same day, measured at 151.2: the password and popup rules named
  * above.
+ *
+ * To 153 on 2026-12-29, measured at 152.2: the two small files named above.
  */
-const CLIENT_CODE_WITH_LAZY_CEILING_KB = 152;
+const CLIENT_CODE_WITH_LAZY_CEILING_KB = 153;
 
 /**
  * The other thing this app ships to a browser, which none of the budgets above

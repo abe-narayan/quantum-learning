@@ -3,6 +3,8 @@ import type { Problem } from "@/lib/problems/types";
 import { neighbors } from "./problemSequence";
 import { prerenderProblemMath } from "./renderProblemMath";
 import { ProblemViewClient } from "./ProblemViewClient";
+import { FirstWorkInvite } from "@/components/account/FirstWorkInvite";
+import { accountsEnabled, emailEnabled } from "@/lib/accounts/config";
 
 /**
  * Typesets the problem's math on the server and hands the markup to the client,
@@ -18,6 +20,7 @@ export function ProblemView({ problem, allLessons }: { problem: Problem; allLess
       lessonSlug={lesson?.slug}
       lessonTitle={lesson?.title}
       next={next ? { slug: next.slug } : null}
+      offer={accountsEnabled() ? <FirstWorkInvite page="problem" slug={problem.meta.slug} emails={emailEnabled()} /> : null}
     />
   );
 }

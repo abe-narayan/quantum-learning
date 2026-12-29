@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
+import { countVisit } from "@/lib/visitCounts";
 
 /** `end` is what closes the quoted label: a full stop unless it has its own.
  *  `spoken` is a label with math as words: Chrome leaves MathML out of a
@@ -27,6 +28,7 @@ export function PredictPanel({
   options,
   correctValue,
   explanation,
+  after,
 }: {
   question: ReactNode;
   /** The question as words, when it has math. */
@@ -34,6 +36,7 @@ export function PredictPanel({
   options: PredictOption[];
   correctValue: string;
   explanation: ReactNode;
+  after?: ReactNode;
 }) {
   const id = useId();
   const [choice, setChoice] = useState<string | null>(null);
@@ -69,7 +72,10 @@ export function PredictPanel({
       if (!chosen) return;
       // Enter on a radio submits too, and the radios are about to be disabled.
       button.current?.focus();
-      setRevealed(true);
+      flushSync(() => setRevealed(true));
+      // On its own page, the answer opens below a button held at the foot of the screen.
+      if (after) button.current?.scrollIntoView();
+      countVisit("Made a guess");
       return;
     }
     // The radios must be enabled again before one of them can take focus.
@@ -118,6 +124,7 @@ export function PredictPanel({
           <label
             key={option.value}
             className={cn(
+              after ? "scroll-mb-24" : null,
               "scroll-mt-24 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink",
               pictures ? "flex flex-col" : "flex min-h-14 items-start gap-3 border-b border-rule py-4",
               !revealed && "cursor-pointer hover:underline",
@@ -165,7 +172,7 @@ export function PredictPanel({
         <button
           ref={button}
           type="submit"
-          className={cn("mt-6", revealed ? "btn-text" : "btn max-[700px]:w-full")}
+          className={cn("mt-6", revealed ? "btn-text" : "btn max-[700px]:w-full", after ? (revealed ? "scroll-mt-20" : "sticky bottom-4 z-10") : null)}
         >
           {revealed ? "Clear answer" : "Show answer"}
         </button>
@@ -189,6 +196,7 @@ export function PredictPanel({
           {explanation}
         </p>
       ) : null}
+      {revealed && after ? <div className="mt-7 border-t border-rule pt-6">{after}</div> : null}
     </form>
   );
 }
